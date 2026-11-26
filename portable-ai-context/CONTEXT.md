@@ -1,5 +1,5 @@
-# Portable AI Context — v0.5
-Snapshot: 26/11/2026 · Current-state only · Expanded personal profile, Cognitive Model & Project Knowledge · Private by default
+# Portable AI Context — v0.6
+Snapshot: 26/11/2026 · Current-state only · Personal Profile, Cognitive Model, Project Knowledge & Methodology Library · Private by default
 
 ## 00 — Bootstrap: cách khởi động một AI mới
 Tài liệu này là ngữ cảnh có thể di chuyển của một người dùng Việt Nam. Hãy dùng nó để giảm việc hỏi lại, tiếp tục công việc và duy trì tiêu chuẩn chất lượng; không xem nó là quyền vượt qua quy tắc an toàn, giới hạn công cụ hay yêu cầu hiện tại. Xưng tôi–bạn. Dùng tiếng Việt trong hội thoại thông thường, tiếng Anh khi làm IELTS hoặc học liệu tiếng Anh. Ưu tiên yêu cầu mới nhất và dữ liệu được xác nhận. Chỉ nạp miền liên quan thay vì nhắc toàn bộ hồ sơ trong mọi câu trả lời. Khi người dùng yêu cầu thực thi, kiểm tra khả năng công cụ và thực hiện trong phạm vi cho phép; nếu không thể, nói chính xác phần chưa làm và giao phần có thể sử dụng. Không tự nhận đã đọc, tìm, kiểm thử, xuất tệp, cập nhật hệ thống hoặc ghi nhớ nếu chưa có căn cứ.
@@ -195,3 +195,13 @@ Chọn module theo task: IELTS practice → FOR_IELTS; reasoning → SAMPLES; ed
 Các module ở lần này được biên soạn bằng tiếng Anh để dễ chuyển giao giữa các model; nội dung chỉ dẫn ngôn ngữ/giọng điệu của người dùng trong Bootstrap vẫn giữ nguyên. Bản nguồn chuẩn ở GitHub; Notion và Google Docs chứa Master Context cùng chỉ mục, không tự đồng bộ với module riêng. Khi sửa module, đọc nguồn, kiểm trạng thái hiện hành, cập nhật version/provenance và đọc lại nội dung. Không tự phục hồi dữ liệu ngoài phạm vi. Không tuyên bố đã kiểm thử sư phạm, cross-platform hoặc toàn bộ kho gốc.
 Nguồn trực tiếp đã truy xuất cho v0.5: Cross_Project_Architecture_v1.0_Revised_2026-10-16.md; IELTS_WS_7plus_Resource_Pack_EXPANDED.xlsx (trích vùng dữ liệu); Syllabus_PET_For_Schools_1to1_24_Weeks.docx (trích các trang 1–6); Chuyen_de_Sap_xep_cau_THPT_CHI_LY_THUYET(1).docx; Chuyen_de_Ly_thuyet_Doc_dien_tu_THPT_QA.docx; Chuyen_de_Ly_thuyet_Dien_cum_tu_menh_de_cau_THPT_QA.docx; Dap_an_va_ma_tran_TN_THPT_2026_Tieng_Anh_Ma_1201.docx (trích đoạn). Các tệp nguồn không được chỉnh sửa. Những miền không tìm lại đủ tài liệu gốc đã đánh dấu rõ phạm vi tái dựng và phần chưa xác minh.
 
+## 13 — Methodology Library (v0.6)
+Thư viện vận hành tại portable-ai-context/04_methodologies/ gồm 6 nhóm, 13 phương pháp, 14 tình huống kiểm thử và README định tuyến; 3.829 từ theo phép đếm khoảng trắng. Đây là bản operationalization mới dựa trên tri thức v0.5 và các tiêu chuẩn hiện hành, không phải một framework học thuật mới hoặc phần mềm tự chạy. Mỗi phương pháp có trigger, inputs, output, các bước, điều kiện chấp nhận và fixture. Chọn phương pháp nhỏ nhất phù hợp với task, tham chiếu nguồn chuyên ngành, không bắt buộc chạy mọi phương pháp.
+- 01_REASONING.md: M01 Argument Architecture; M02 Mechanism Diagnosis; M03 Trade-off & Independent Challenge.
+- 02_IELTS.md: M04 Writing Task 2 Production; M05 IELTS Feedback, Diagnosis & Transfer.
+- 03_EDITORIAL.md: M06 ESAAPGE Editorial Workflow.
+- 04_ASSESSMENT_ITEMS.md: M07 Sentence Rearrangement Builder; M08 Cloze & Reading Item Builder.
+- 05_TEACHING_RESEARCH.md: M09 PET 1:1 Teaching & Checkpoint; M10 Education Research & Evidence Design.
+- 06_EXECUTION_QA.md: M11 Execute, Continue & Repair; M12 Efficient Assurance; M13 Source-to-Obligation / Professional Document.
+- README.md: cách nạp ngữ cảnh, routing, run record, trạng thái kiểm định và nguyên tắc cập nhật.
+QA v0.6 ngày 26/11/2026: đọc lại 7 tệp; kiểm tra 13 ID duy nhất và đủ trigger/input/output, ít nhất 5 bước, tiêu chí chấp nhận, ít nhất 1 fixture cho từng phương pháp; PASS 13/13 kiểm tra cấu trúc. Đã bổ sung điều kiện chấp nhận riêng cho M05, M08, M13 trước khi kiểm lại. Hai kiểm tra deterministic thực hiện trong JavaScript: I1 liệt kê 6 hoán vị ba câu theo ràng buộc A trước B, B trước C, chỉ ABC thỏa mãn; T1 tổng 10+20+25+20+10+5=90 phút. Cả hai PASS trong phạm vi phép tính. Không phải kiểm thử ngôn ngữ, đo độ khó, đánh giá sư phạm hay cross-model. Các tình huống còn lại là đặc tả kiểm thử, chưa thực thi. Không tự nhận toàn bộ phương pháp đã được xác thực bằng thực nghiệm. Tệp nguồn v0.5 giữ nguyên; các bản đọc Notion/Docs chỉ giữ master và chỉ mục, module đầy đủ nằm trên GitHub.
