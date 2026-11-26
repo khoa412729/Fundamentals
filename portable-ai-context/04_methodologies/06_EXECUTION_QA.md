@@ -28,4 +28,5 @@ Trigger: interpreting school direction, laws, circulars, administrative drafts. 
 3. Convert obligations into action, deadline if sourced, minimum evidence, owner and dependency. Flag actual ambiguities for competent authority. Do not turn suggested support into mandatory paperwork.
 4. Draft in the appropriate Vietnamese administrative register and format; fill only verified data, mark unknown placeholders, preserve distinction draft vs signed/submitted.
 5. Verify facts, references, role fit and deliverable. If actual evidence absent, supply collection templates, not fictitious completed proof.
+Hard checks: exact source, issuer, scope and responsible role established; mandatory and optional actions distinguished; missing facts and evidence clearly identified; draft status preserved; no invented legal reference or completed proof.
 Fixture X3: an instruction addressed to school management does not automatically impose all reporting tasks on an individual subject teacher. Identify the actual delegation and source first.
