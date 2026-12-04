@@ -70,16 +70,21 @@ function recordAdaptation(s,a,{actor,source,changes,reason,expectedRevision}){
  ahOk(typeof source==="string"&&source.trim()&&source.length<=200&&ahHas(s.facts,source)&&ahKnown(s.facts[source],actor),"adaptation source not known");
  ahOk(!["ah.change","lw.tick"].includes(s.facts[source].kind),"not independent evidence");
  ahOk(typeof reason==="string"&&reason.trim()&&reason.length<=2000,"adaptation reason required");
- ahValidateChanges(p,changes);
+ ahValidateChanges(p,changes);effectiveHuman(s,actor);
  const id=ahRecordId(actor,source);ahOk(id.length<=200&&!ahHas(s.facts,id),"duplicate or oversized adaptation");
- return applyCommand(s,a,{id,expectedRevision,authority:"gm",ops:[{type:"fact",record:{id,kind:"ah.change",actor,source,changes:ahCopy(changes),reason,at:s.clock.minute,knownBy:[actor]}}]});
+ return applyCommand(s,a,{id,expectedRevision,authority:"gm",ops:[{type:"fact",record:{id,kind:"ah.change",actor,source,changes:ahCopy(changes),reason,at:s.clock.minute,revision:s.revision+1,knownBy:[actor]}}]});
 }
 
 function effectiveHuman(s,actor){
  const p=ahBase(s,actor),a=p.adaptive??{};
  const goals=ahCopy(p.goals),skills=ahCopy(a.skills??{}),beliefs=Object.fromEntries((a.beliefTopics??[]).map(k=>[k,null])),evidence=[];
- for(const r of Object.values(s.facts)){
-  if(r.kind!=="ah.change"||r.actor!==actor)continue;
+ const records=Object.values(s.facts).filter(r=>r.kind==="ah.change"&&r.actor===actor);
+ const revisions=new Set();
+ for(const r of records){
+  ahOk(ahInt(r.revision,1,s.revision)&&!revisions.has(r.revision),"invalid adaptation revision");revisions.add(r.revision);
+ }
+ records.sort((x,y)=>x.revision-y.revision);
+ for(const r of records){
   ahOk(r.id===ahRecordId(actor,r.source)&&ahKnown(r,actor)&&ahHas(s.facts,r.source)&&ahKnown(s.facts[r.source],actor)&&!["ah.change","lw.tick"].includes(s.facts[r.source].kind),"invalid adaptation evidence");
   ahOk(ahInt(r.at,0,s.clock.minute),"invalid adaptation time");
   ahValidateChanges(p,r.changes);

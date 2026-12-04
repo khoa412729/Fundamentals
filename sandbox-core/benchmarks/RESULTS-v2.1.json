@@ -412,8 +412,8 @@
     ]
   },
   "adaptive_human": {
-    "total": 28,
-    "passed": 28,
+    "total": 30,
+    "passed": 30,
     "failed": 0,
     "results": [
       {
@@ -526,6 +526,14 @@
       },
       {
         "id": "A28 windows do not invent new goals",
+        "status": "PASS"
+      },
+      {
+        "id": "A29 adaptation order independent of JSON map ordering",
+        "status": "PASS"
+      },
+      {
+        "id": "A30 invalid adaptation revision blocks read and further write",
         "status": "PASS"
       }
     ]

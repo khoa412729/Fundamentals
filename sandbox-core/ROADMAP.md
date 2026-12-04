@@ -17,7 +17,7 @@ Actor intent and constraints, temporal memory retrieval, autonomy, causal world 
 Evidence: 31/31 new and 64/64 prior synthetic test groups passed in V8 with assertion shim. Golden chat scenarios remain unrun.
 
 ## Adaptive Human 2.1 — implemented
-Evidence-backed evolution of declared goals, skills and beliefs; optional relationship/memory utility effects, gates and goal windows. 28/28 new and 95/95 prior synthetic checks passed in V8. No psychological calibration or chat playtest claim.
+Evidence-backed evolution of declared goals, skills and beliefs; optional relationship/memory utility effects, gates and goal windows. 30/30 new and 95/95 prior synthetic checks passed in V8. No psychological calibration or chat playtest claim.
 
 ## Next: Living world 2.2–2.x
 Resource-backed actions and delegation with explicit authority, causal chains and faction dynamics; dynamic option generation reviewed by GM, evidence-driven progression beyond individual skills. Add targeted integration and actual playtests; avoid universal psychology and mandatory stats. No feature promotion based only on synthetic tests.
