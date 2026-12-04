@@ -128,7 +128,19 @@ function selectContext(s,a,{mode="gm",viewer=s.player,actorIds=[],factIds=[],max
  for(const name of arrayNames)for(const r of [...s[name]].reverse())if(related(r,focus)||name==="chronicle")add(name,r.id,r,3);
  candidates.sort((a,b)=>a.priority-b.priority);
  for(const {name,key,r} of candidates){
-  const item={type:name,data:mode==="gm"?copy(r):publicRecord(name,key,r)};
+  const data=mode==="gm"?copy(r):publicRecord(name,key,r);
+  // An autonomous private location/status change is not a player discovery.
+  // Hide affected fields rather than invent a last-known value.
+  if(mode==="player"&&name==="actors"){
+   for(const field of ["location","status"]){
+    const last=[...(s.audit??[])].reverse().find(x=>x.type==="actorUpdate"&&x.id===key&&x.before?.[field]!==x.after?.[field]);
+    if(last&&typeof last.reason==="string"&&last.reason.startsWith("lw:act:")){
+     const source=Object.hasOwn(s.facts,last.reason)?s.facts[last.reason]:null;
+     if(!source||source.kind!=="lw.action"||!visible(source,viewer))delete data[field];
+    }
+   }
+  }
+  const item={type:name,data};
   if(result.records.length>=maxRecords){result.truncated=true;break}
   const trial={...result,records:[...result.records,item],truncated:true};
   if(JSON.stringify(trial).length>maxChars){result.truncated=true;continue}

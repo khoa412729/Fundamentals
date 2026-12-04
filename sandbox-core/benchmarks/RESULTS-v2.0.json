@@ -281,8 +281,8 @@
     ]
   },
   "living_world": {
-    "total": 30,
-    "passed": 30,
+    "total": 31,
+    "passed": 31,
     "failed": 0,
     "results": [
       {
@@ -404,6 +404,10 @@
       {
         "id": "L30 no profile means no automated choice",
         "status": "PASS"
+      },
+      {
+        "id": "L31 private actor state change not leaked by public projection",
+        "status": "PASS"
       }
     ]
   },
@@ -421,6 +425,7 @@
   "limits": [
     "Authored choices, not generative autonomy",
     "No full narrative/long-run chat testing",
-    "No actual campaign integration"
+    "No actual campaign integration",
+    "Private autonomous location/status changes suppressed in integration player projection; general information disclosure remains GM responsibility."
   ]
 }

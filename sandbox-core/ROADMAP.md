@@ -14,7 +14,7 @@ Integration evidence: 28/28 synthetic integration checks, 36/36 prior groups; th
 ## Living world 2.0 — autonomy foundation implemented
 Actor intent and constraints, temporal memory retrieval, autonomy, causal world changes, delegation, evidence-driven progression. Prioritize failures in golden scenarios. AI owns qualitative reasoning; kernel owns invariant checking and deterministic transitions.
 
-Evidence: 30/30 new and 64/64 prior synthetic test groups passed in V8 with assertion shim. Golden chat scenarios remain unrun.
+Evidence: 31/31 new and 64/64 prior synthetic test groups passed in V8 with assertion shim. Golden chat scenarios remain unrun.
 
 ## Next: Living world 2.1–2.x
 Evidence-backed evolving motivations, richer constraints and belief revision; dynamic option generation reviewed by GM, resource-backed actions/delegation, faction dynamics, causal links and progression. Add targeted integration and actual playtests; avoid universal psychology and mandatory stats. No feature promotion based only on synthetic tests.
