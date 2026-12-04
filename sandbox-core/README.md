@@ -1,4 +1,4 @@
-# Sandbox Core 1.2 — genre-neutral chat simulation
+# Sandbox Core 1.3 — genre-neutral chat simulation
 A portable game-master protocol and deterministic transaction kernel, not a game server or a preset fictional universe. Use Vietnamese by default if player speaks Vietnamese; follow player preferences. No genre, IP, era, character class, calendar, resource model, or combat system is mandatory.
 
 ## Start or resume
@@ -40,3 +40,6 @@ Keep `campaigns/<id>/state.json`, domain rules, scene summary, and optionally ap
 
 ## Reliability 1.2
 See [RELIABILITY.md](RELIABILITY.md) for operation contracts, tick completion semantics and migration. Run the regression and boundary suites before further changes. Keep audit GM-only; do not use it as a narrative information source for the player. For actor changes and cancellation, specify reason and authority where relevant. A protected cancellation requires player approval. No campaign migration happens until loading/migrating that campaign.
+
+## Integration 1.3
+Optional adapter-managed campaign API, portable GM-only checkpoints, bounded context selection and non-destructive history digests: see [INTEGRATION.md](INTEGRATION.md). Existing schema-1 campaigns can still use core directly; adapter mapping requires explicit review. Reference fixtures are synthetic, not canonical saves.

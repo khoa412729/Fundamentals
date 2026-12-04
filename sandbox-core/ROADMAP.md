@@ -1,15 +1,17 @@
 # Sandbox Core development roadmap
-Current kernel 1.2; benchmark package 1.1 plus reliability boundary tests. Preserve existing campaign saves.
+Current kernel 1.2; integration layer 1.3; benchmark and reliability suites retained. Preserve existing campaign saves.
 
 ## Reliability 1.2 — implemented; V8 checks passed
 P0: K13 nonnegative revisions; K14 explicit array of ops; K15 consistent nonempty string approval references across all binding operations (not semantic verification); K16 explicit completed tick identity, validate rule/tick IDs and define migrations for historical ticks. Test rollback, stale state, duplicates and malformed input; no weakening of existing checks. Verify semantic compatibility before adopting tick policy.
 P1: K17 controlled actor updates with recorded history and field constraints; K18 cancellation with reason, authority and immutable audit trail. Add relationship/event lifecycle only after defining contracts.
 Exit evidence: 18/18 original groups and 18/18 added boundary/migration groups pass in V8 with assertion shim; Node CLI/CI still to run. No narrative maturity claim.
 
-## Next: integration 1.3
+## Integration 1.3 — implemented; V8 checks passed
 Checkpoint/load fidelity, state schema and migration fixtures, explicit campaign adapter interface, safe projections, compaction preserving replay evidence, bounded context. Three genres, at least one non-management. Separate actual chat trials from synthetic transactions. No per-message Git calls.
 
-## Living world 2.x
+Integration evidence: 28/28 synthetic integration checks, 36/36 prior groups; three genre fixtures. Actual campaign mapping, Node CLI/CI, physical compaction and chat replay remain open.
+
+## Next: Living world 2.x
 Actor intent and constraints, temporal memory retrieval, autonomy, causal world changes, delegation, evidence-driven progression. Prioritize failures in golden scenarios. AI owns qualitative reasoning; kernel owns invariant checking and deterministic transitions.
 
 ## Experience 3.x+
