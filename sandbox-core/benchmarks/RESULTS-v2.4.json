@@ -841,8 +841,8 @@
     ]
   },
   "orchestration": {
-    "total": 30,
-    "passed": 30,
+    "total": 34,
+    "passed": 34,
     "failed": 0,
     "results": [
       {
@@ -963,6 +963,22 @@
       },
       {
         "id": "U30 malformed rule rejected before state changes",
+        "status": "PASS"
+      },
+      {
+        "id": "U31 prior causal fact enables next interval personal action",
+        "status": "PASS"
+      },
+      {
+        "id": "U32 prior consequence can source a delegated task",
+        "status": "PASS"
+      },
+      {
+        "id": "U33 proposal barrier reported even when transition budget exhausted",
+        "status": "PASS"
+      },
+      {
+        "id": "U34 out-of-order standalone phase fails on resume",
         "status": "PASS"
       }
     ]

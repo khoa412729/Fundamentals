@@ -78,6 +78,13 @@ function runInterval(original,a,{cadence,tickId,target,expectedRevision,conseque
   start=get(s,startKey);
  }
  ok(s.clock.minute>=start.from&&s.clock.minute<=start.target,"clock outside open interval");
+ const validateOrder=()=>{
+  const o=get(s,orgKey),l=get(s,lwKey),e=ownPhase(s,start,"effects"),v=has(s.completedTicks??{},eventKey);
+  ok(!l||o,"human phase precedes organization");
+  ok(!e||o&&l,"effects precede required phases");
+  ok(!v||o&&l&&e,"events precede required phases");
+ };
+ validateOrder();
  while(transitions<maxTransitions){
   const pending=openAgenda(s);
   if(pending.length)return result("blocked","agenda",pending.map(r=>r.id));
@@ -107,7 +114,9 @@ function runInterval(original,a,{cadence,tickId,target,expectedRevision,conseque
   commit(doneKey,[privateFact(doneKey,{orchType:"done",cadence,tickId,at:target})]);
   return result("complete","done");
  }
- // Budget stops are normal checkpoints. Caller explicitly resumes with latest revision.
+ // A newly created decision barrier is more important than the transition budget.
+ const pending=openAgenda(s);
+ if(pending.length)return result("blocked","agenda",pending.map(r=>r.id));
  return result("paused","budget");
 }
 export {runInterval,intervalView};

@@ -28,7 +28,11 @@ function validateProfile(p){
   ok(["routine","proposal"].includes(o.kind)&&obj(o.impacts),"invalid action kind or impacts");
   for(const [g,v] of Object.entries(o.impacts))ok(has(p.goals,g)&&bounded(v,-100,100),"invalid motive impact");
   ok(bounded(o.cost??0,0,10000)&&bounded(o.cooldown??0,0,Number.MAX_SAFE_INTEGER),"invalid action cost/cooldown");
-  for(const k of ["requires","excludes","witnesses","claims"])validateIds(o[k]??[],"invalid "+k);
+  for(const k of ["witnesses","claims"])validateIds(o[k]??[],"invalid "+k);
+  for(const k of ["requires","excludes"]){
+   const refs=o[k]??[];
+   ok(Array.isArray(refs)&&refs.length<=100&&refs.every(x=>typeof x==="string"&&x.trim().length>0&&x.length<=200&&!["__proto__","constructor","prototype"].includes(x))&&new Set(refs).size===refs.length,"invalid fact references");
+  }
   if(o.once!==undefined)ok(typeof o.once==="boolean","invalid once");
   if(o.requiresStatus!==undefined)ok(str(o.requiresStatus),"invalid status gate");
   if(o.effect!==undefined){
