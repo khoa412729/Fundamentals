@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {newCampaign, transact, validate, playerView, uniform, selfTest} from './core.mjs';
+const fresh=()=>newCampaign('bench','generic','p',0,'bench-seed');
+const tx=(s,id,ops,extra={})=>transact(s,{id,expectedRevision:s.revision,ops,...extra});
+const cash=()=>tx(fresh(),'init',[{type:'resource',id:'cash',record:{amount:100,min:0,knownBy:['p']}}]);
+const fact=(id)=>({type:'fact',record:{id,knownBy:['p']}});
+const results=[];
+function test(id,fn){try{fn();results.push({id,status:'PASS'})}catch(e){results.push({id,status:'FAIL',detail:e.message})}}
+test('K01 built-in checks',()=>assert.equal(selfTest(),16));
+test('K02 read-only view',()=>{const s=cash(),before=JSON.stringify(s);playerView(s).resources.cash.amount=0;assert.equal(JSON.stringify(s),before)});
+test('K03 rollback entire transaction',()=>{const s=cash(),before=JSON.stringify(s);assert.throws(()=>tx(s,'x',[fact('a'),{type:'ledger',id:'l',resource:'cash',delta:-101}]));assert.equal(JSON.stringify(s),before)});
+test('K04 stale revision',()=>assert.throws(()=>transact(cash(),{id:'x',expectedRevision:0,ops:[]})));
+test('K05 replay idempotent',()=>{const s=cash(),cmd={id:'x',expectedRevision:s.revision,ops:[{type:'ledger',id:'l',resource:'cash',delta:-5}]};const next=transact(s,cmd);assert.deepEqual(transact(next,cmd),next)});
+test('K06 command collision',()=>{const s=tx(fresh(),'x',[fact('a')]);assert.throws(()=>transact(s,{id:'x',expectedRevision:0,ops:[fact('b')]}))});
+test('K07 deadline barrier',()=>{let s=tx(fresh(),'s',[{type:'schedule',record:{id:'a',due:10}}]);s=tx(s,'x',[{type:'advance',to:99}]);assert.equal(s.clock.minute,10)});
+test('K08 no premature resolution',()=>{const s=tx(fresh(),'s',[{type:'schedule',record:{id:'a',due:10}}]);assert.throws(()=>tx(s,'x',[{type:'resolve',id:'a'}]))});
+test('K09 hidden facts',()=>{const s=tx(fresh(),'s',[{type:'fact',record:{id:'hidden',knownBy:['npc']}}]);assert.equal(playerView(s).facts.length,0)});
+test('K10 deterministic RNG',()=>{for(let i=0;i<1000;i++){const u=uniform('s',String(i));assert.equal(u,uniform('s',String(i)));assert.ok(u>=0&&u<1)}});
+test('K11 JSON roundtrip',()=>{const s=cash(),cmd={id:'x',expectedRevision:s.revision,ops:[fact('a')]};assert.deepEqual(transact(JSON.parse(JSON.stringify(s)),cmd),transact(s,cmd))});
+test('K12 200 transactions',()=>{let s=cash();for(let i=0;i<200;i++)s=tx(s,'t'+i,[{type:'ledger',id:'l'+i,resource:'cash',delta:1}]);assert.equal(s.resources.cash.amount,300);assert.equal(s.revision,201);assert.equal(s.ledger.length,200)});
+test('K13 invalid negative revision',()=>{const s=fresh();s.revision=-1;assert.throws(()=>validate(s))});
+test('K14 malformed missing ops',()=>assert.throws(()=>transact(fresh(),{id:'x',expectedRevision:0})));
+test('K15 non-string binding approval',()=>assert.throws(()=>tx(cash(),'x',[{type:'ledger',id:'l',resource:'cash',delta:-1,binding:true}],{authority:'player',approvalRef:true})));
+test('K16 unique tick even if initially ineligible',()=>{let s=fresh();s.rules=[{id:'r',tick:'day',p:1,requires:['a'],event:{valence:'neutral',severity:1}}];s=tx(s,'first',[{type:'evaluate',tick:'day',tickId:'d1'}]);s=tx(s,'second',[fact('a'),{type:'evaluate',tick:'day',tickId:'d1'}]);assert.equal(Object.keys(s.events).length,0)});
+test('K17 actor update operation',()=>{let s=tx(fresh(),'a',[{type:'actor',record:{id:'npc',status:'old'}}]);s=tx(s,'b',[{type:'actorUpdate',id:'npc',status:'new'}]);assert.equal(s.actors.npc.status,'new')});
+test('K18 agenda cancellation operation',()=>{let s=tx(fresh(),'a',[{type:'schedule',record:{id:'a',due:10}}]);s=tx(s,'b',[{type:'cancel',id:'a'}]);assert.equal(s.agenda.a.status,'cancelled')});
+console.log(JSON.stringify({pass:results.filter(r=>r.status==='PASS').length,fail:results.filter(r=>r.status==='FAIL').length,results},null,2));
+if(results.some(r=>r.status==='FAIL'))process.exitCode=1;

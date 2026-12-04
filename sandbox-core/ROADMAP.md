@@ -1,0 +1,19 @@
+# Sandbox Core development roadmap
+Current kernel 1.0; benchmark package 1.1. Preserve existing campaign saves. No runtime changes in this package.
+
+## Next: reliability 1.2
+P0: K13 nonnegative revisions; K14 explicit array of ops; K15 consistent nonempty string approval references across all binding operations (not semantic verification); K16 explicit completed tick identity, validate rule/tick IDs and define migrations for historical ticks. Test rollback, stale state, duplicates and malformed input; no weakening of existing checks. Verify semantic compatibility before adopting tick policy.
+P1: K17 controlled actor updates with recorded history and field constraints; K18 cancellation with reason, authority and immutable audit trail. Add relationship/event lifecycle only after defining contracts.
+Exit: all 18 benchmark groups pass, plus new boundary and migration tests. Do not claim narrative maturity.
+
+## Then: integration 1.3
+Checkpoint/load fidelity, state schema and migration fixtures, explicit campaign adapter interface, safe projections, compaction preserving replay evidence, bounded context. Three genres, at least one non-management. Separate actual chat trials from synthetic transactions. No per-message Git calls.
+
+## Living world 2.x
+Actor intent and constraints, temporal memory retrieval, autonomy, causal world changes, delegation, evidence-driven progression. Prioritize failures in golden scenarios. AI owns qualitative reasoning; kernel owns invariant checking and deterministic transitions.
+
+## Experience 3.x+
+Pacing, ordinary life, consequence chains and emergent arcs. Ablations against plain chat. Long-run replay, evaluation, user playtesting. Iterate based on results rather than arbitrary version milestones.
+
+## Release gate
+Every change: test case, actual result, version, evidence, limitations, compatibility/migration notes. Keep baseline immutable. Critical agency, ledger, state, visibility errors block promotion. Benchmark suite intentionally exits nonzero on v1.0. No automatic deployment or simulation between chat turns.
