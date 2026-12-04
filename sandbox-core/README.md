@@ -1,4 +1,4 @@
-# Sandbox Core 2.1 — genre-neutral chat simulation
+# Sandbox Core 2.2 — genre-neutral chat simulation
 A portable game-master protocol and deterministic transaction kernel, not a game server or a preset fictional universe. Use Vietnamese by default if player speaks Vietnamese; follow player preferences. No genre, IP, era, character class, calendar, resource model, or combat system is mandatory.
 
 ## Start or resume
@@ -49,3 +49,6 @@ Opt-in bounded NPC autonomy, evidence-backed observations, directional relations
 
 ## Adaptive Human 2.1
 Evidence-backed goal/skill changes, subjective belief revision, time-bounded goal weights, and optional memory/relationship effects on NPC choices. See [ADAPTIVE_HUMAN.md](ADAPTIVE_HUMAN.md). GM authors grounded changes and options; no player psychology inference, automatic goal invention or mandatory stats. Legacy profiles remain compatible.
+
+## Organizational Intelligence 2.2
+Opt-in explicit mandates, scoped lifetime/per-action spending limits, evidence-backed routine work and helper consent, protected proposal approvals, atomic ledger posting and accountability reports. See [ORGANIZATION.md](ORGANIZATION.md). No real-world authority, automatic time advance or save migration.

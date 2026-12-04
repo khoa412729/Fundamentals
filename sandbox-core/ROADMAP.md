@@ -1,5 +1,5 @@
 # Sandbox Core development roadmap
-Current kernel 1.2; integration 1.3; Living World 2.0 + Adaptive Human 2.1; previous suites retained. Preserve existing campaign saves.
+Current kernel 1.2; integration 1.3; Living World 2.0 + Adaptive Human 2.1 + Organizational Intelligence 2.2; previous suites retained. Preserve existing campaign saves.
 
 ## Reliability 1.2 — implemented; V8 checks passed
 P0: K13 nonnegative revisions; K14 explicit array of ops; K15 consistent nonempty string approval references across all binding operations (not semantic verification); K16 explicit completed tick identity, validate rule/tick IDs and define migrations for historical ticks. Test rollback, stale state, duplicates and malformed input; no weakening of existing checks. Verify semantic compatibility before adopting tick policy.
@@ -19,8 +19,11 @@ Evidence: 31/31 new and 64/64 prior synthetic test groups passed in V8 with asse
 ## Adaptive Human 2.1 — implemented
 Evidence-backed evolution of declared goals, skills and beliefs; optional relationship/memory utility effects, gates and goal windows. 30/30 new and 95/95 prior synthetic checks passed in V8. No psychological calibration or chat playtest claim.
 
-## Next: Living world 2.2–2.x
-Resource-backed actions and delegation with explicit authority, causal chains and faction dynamics; dynamic option generation reviewed by GM, evidence-driven progression beyond individual skills. Add targeted integration and actual playtests; avoid universal psychology and mandatory stats. No feature promotion based only on synthetic tests.
+## Organizational Intelligence 2.2 — implemented
+Scoped mandates, resource-backed tasks, cooperative work with evidenced consent, motive gates, player escalation and reports. See test evidence; no chat playtest claim.
+
+## Next: Living world 2.3–2.x
+Causal chains, factions and institutional dynamics; dynamic option generation reviewed by GM, unified world/organization cadence, evidence-driven progression beyond individual skills. Add targeted integration and actual playtests; avoid universal psychology and mandatory stats. No feature promotion based only on synthetic tests.
 
 ## Experience 3.x+
 Pacing, ordinary life, consequence chains and emergent arcs. Ablations against plain chat. Long-run replay, evaluation, user playtesting. Iterate based on results rather than arbitrary version milestones.
