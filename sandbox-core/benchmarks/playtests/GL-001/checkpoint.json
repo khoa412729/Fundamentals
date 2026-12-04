@@ -1,0 +1,624 @@
+{
+  "format": 1,
+  "engine": "1.3",
+  "campaignId": "GL-001",
+  "revision": 24,
+  "minute": 30240,
+  "adapter": {
+    "id": "greyhaven-trial",
+    "version": "1",
+    "setting": {
+      "genre": "coastal research station management"
+    },
+    "cadences": [
+      "week"
+    ],
+    "resources": {
+      "cash": {
+        "unit": "USD cents",
+        "initial": 1200000,
+        "min": 0
+      }
+    },
+    "allowedOps": [
+      "advance",
+      "schedule",
+      "resolve",
+      "cancel",
+      "fact",
+      "actor",
+      "actorUpdate",
+      "relation",
+      "thread",
+      "threadUpdate",
+      "event",
+      "memory",
+      "history",
+      "commitment",
+      "roll",
+      "evaluate",
+      "ledger",
+      "resource"
+    ],
+    "bindingOps": [
+      "commitment"
+    ]
+  },
+  "scene": {
+    "id": "executive-review",
+    "actorIds": [
+      "mara",
+      "elias",
+      "linh"
+    ],
+    "factIds": [
+      "report",
+      "station"
+    ],
+    "pendingAgendaId": "org:request:replacement"
+  },
+  "noncanon": true,
+  "state": {
+    "schema": 1,
+    "id": "GL-001",
+    "setting": {
+      "genre": "coastal research station management",
+      "adapterId": "greyhaven-trial",
+      "adapterVersion": "1"
+    },
+    "player": "p",
+    "seed": "greyhaven-pilot-20261205",
+    "clock": {
+      "minute": 30240
+    },
+    "revision": 24,
+    "applied": {
+      "adapter-init": "{\"id\":\"adapter-init\",\"expectedRevision\":0,\"ops\":[{\"type\":\"resource\",\"id\":\"cash\",\"record\":{\"amount\":1200000,\"unit\":\"USD cents\",\"min\":0,\"knownBy\":[\"p\"]}}]}",
+      "scenario-init": "{\"id\":\"scenario-init\",\"expectedRevision\":1,\"ops\":[{\"type\":\"actor\",\"record\":{\"id\":\"mara\",\"name\":\"Mara Voss\",\"role\":\"Operations manager\",\"status\":\"working\",\"visibility\":\"public\",\"living\":{\"goals\":{\"continuity\":90,\"change\":20},\"traits\":[\"pragmatic\",\"protective of staff\"],\"options\":[{\"id\":\"rounds\",\"summary\":\"Mara reviews shift coverage.\",\"kind\":\"routine\",\"impacts\":{\"continuity\":2},\"witnesses\":[\"p\"]}]}}},{\"type\":\"actor\",\"record\":{\"id\":\"elias\",\"name\":\"Elias Reed\",\"role\":\"Chief engineer\",\"status\":\"working\",\"visibility\":\"public\",\"living\":{\"goals\":{\"reliability\":90,\"frugality\":15},\"traits\":[\"methodical\",\"blunt\"],\"options\":[{\"id\":\"inspect\",\"summary\":\"Elias inspects the aging seawater pump and logs vibration readings.\",\"kind\":\"routine\",\"impacts\":{\"reliability\":4},\"witnesses\":[\"p\"]},{\"id\":\"desk\",\"summary\":\"Elias reviews the maintenance budget.\",\"kind\":\"routine\",\"impacts\":{\"frugality\":2},\"witnesses\":[\"p\"]}]}}},{\"type\":\"actor\",\"record\":{\"id\":\"linh\",\"name\":\"Linh Tran\",\"role\":\"Research lead\",\"status\":\"working\",\"visibility\":\"public\",\"living\":{\"goals\":{\"research\":90,\"continuity\":35},\"traits\":[\"ambitious\",\"protective of research schedule\"],\"options\":[{\"id\":\"samples\",\"summary\":\"Linh completes routine sample processing.\",\"kind\":\"routine\",\"impacts\":{\"research\":4},\"witnesses\":[\"p\"]},{\"id\":\"defer\",\"summary\":\"Linh reviews the operational schedule.\",\"kind\":\"routine\",\"impacts\":{\"continuity\":2},\"witnesses\":[\"p\"]}]}}},{\"type\":\"fact\",\"record\":{\"id\":\"wear\",\"summary\":\"Seawater pump seal leaks; routine service is warranted.\",\"knownBy\":[\"p\",\"mara\",\"elias\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"mandate_fixture\",\"summary\":\"Test fixture: existing approved routine maintenance delegation, $1,500 total, $800 per task.\",\"knownBy\":[\"p\",\"mara\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"station\",\"summary\":\"Greyhaven is a small coastal research station; the player is acting director.\",\"visibility\":\"public\"}}]}",
+      "org:grant:maintenance": "{\"id\":\"org:grant:maintenance\",\"expectedRevision\":2,\"authority\":\"player\",\"approvalRef\":\"FIXTURE ONLY: routine maintenance mandate\",\"ops\":[{\"type\":\"commitment\",\"record\":{\"id\":\"org:grant:maintenance\",\"orgType\":\"grant\",\"grantId\":\"maintenance\",\"actor\":\"mara\",\"scopes\":[\"maintenance\"],\"resource\":\"cash\",\"totalCap\":150000,\"perActionCap\":80000,\"from\":0,\"until\":null,\"reason\":\"Pre-existing test-fixture delegation; not an actual user choice\",\"knownBy\":[\"p\",\"mara\"]}}]}",
+      "org:task:seal": "{\"id\":\"org:task:seal\",\"expectedRevision\":3,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"org:task:seal\",\"orgType\":\"task\",\"taskId\":\"seal\",\"actor\":\"mara\",\"scope\":\"maintenance\",\"summary\":\"Replace worn pump seal\",\"source\":\"wear\",\"resource\":\"cash\",\"amount\":60000,\"priority\":50,\"mode\":\"routine\",\"escalate\":false,\"until\":null,\"helpers\":[],\"impacts\":{},\"at\":0,\"knownBy\":[\"mara\"]}}]}",
+      "orch:start:week:w1": "{\"id\":\"orch:start:week:w1\",\"expectedRevision\":4,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"orch:start:week:w1\",\"orchType\":\"start\",\"cadence\":\"week\",\"tickId\":\"w1\",\"from\":0,\"target\":10080,\"consequences\":[{\"id\":\"service\",\"source\":\"org:outcome:seal\",\"match\":{\"status\":\"done\"},\"summary\":\"Seal service completed; follow-up inspection is warranted.\",\"knownBy\":[\"mara\",\"p\"]}],\"knownBy\":[]}}]}",
+      "orch:advance:week:w1:0": "{\"id\":\"orch:advance:week:w1:0\",\"expectedRevision\":5,\"authority\":\"gm\",\"ops\":[{\"type\":\"advance\",\"to\":10080}]}",
+      "org:step:week:w1": "{\"id\":\"org:step:week:w1\",\"expectedRevision\":6,\"authority\":\"gm\",\"ops\":[{\"type\":\"ledger\",\"id\":\"org:ledger:seal\",\"resource\":\"cash\",\"delta\":-60000,\"reason\":\"Replace worn pump seal\",\"binding\":false},{\"type\":\"fact\",\"record\":{\"id\":\"org:outcome:seal\",\"orgType\":\"outcome\",\"taskId\":\"seal\",\"actor\":\"mara\",\"helpers\":[],\"scope\":\"maintenance\",\"summary\":\"Replace worn pump seal\",\"status\":\"done\",\"grantId\":\"maintenance\",\"resource\":\"cash\",\"amount\":60000,\"at\":10080,\"knownBy\":[\"p\",\"mara\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"org:tick:week:w1\",\"orgType\":\"tick\",\"at\":10080,\"participants\":[\"mara\"],\"knownBy\":[]}}]}",
+      "lw:command:week:w1": "{\"id\":\"lw:command:week:w1\",\"expectedRevision\":7,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"lw:act:week:w1:elias\",\"kind\":\"lw.action\",\"actor\":\"elias\",\"option\":\"inspect\",\"summary\":\"Elias inspects the aging seawater pump and logs vibration readings.\",\"at\":10080,\"knownBy\":[\"elias\",\"p\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"lw:act:week:w1:linh\",\"kind\":\"lw.action\",\"actor\":\"linh\",\"option\":\"samples\",\"summary\":\"Linh completes routine sample processing.\",\"at\":10080,\"knownBy\":[\"linh\",\"p\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"lw:tick:week:w1\",\"kind\":\"lw.tick\",\"at\":10080,\"cadence\":\"week\",\"tickId\":\"w1\",\"actionCount\":2,\"knownBy\":[]}}]}",
+      "orch:effects:week:w1": "{\"id\":\"orch:effects:week:w1\",\"expectedRevision\":8,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"orch:effect:week:w1:service\",\"kind\":\"orch.effect\",\"source\":\"org:outcome:seal\",\"summary\":\"Seal service completed; follow-up inspection is warranted.\",\"at\":10080,\"knownBy\":[\"mara\",\"p\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"orch:effects:week:w1\",\"orchType\":\"effects\",\"cadence\":\"week\",\"tickId\":\"w1\",\"at\":10080,\"knownBy\":[]}}]}",
+      "orch:events:week:w1": "{\"id\":\"orch:events:week:w1\",\"expectedRevision\":9,\"authority\":\"gm\",\"ops\":[{\"type\":\"evaluate\",\"tick\":\"week\",\"tickId\":\"w1\"}]}",
+      "orch:done:week:w1": "{\"id\":\"orch:done:week:w1\",\"expectedRevision\":10,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"orch:done:week:w1\",\"orchType\":\"done\",\"cadence\":\"week\",\"tickId\":\"w1\",\"at\":10080,\"knownBy\":[]}}]}",
+      "org:task:inspection": "{\"id\":\"org:task:inspection\",\"expectedRevision\":11,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"org:task:inspection\",\"orgType\":\"task\",\"taskId\":\"inspection\",\"actor\":\"mara\",\"scope\":\"maintenance\",\"summary\":\"Commission follow-up pump inspection\",\"source\":\"orch:effect:week:w1:service\",\"resource\":\"cash\",\"amount\":30000,\"priority\":50,\"mode\":\"routine\",\"escalate\":false,\"until\":null,\"helpers\":[],\"impacts\":{},\"at\":10080,\"knownBy\":[\"mara\"]}}]}",
+      "orch:start:week:w2": "{\"id\":\"orch:start:week:w2\",\"expectedRevision\":12,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"orch:start:week:w2\",\"orchType\":\"start\",\"cadence\":\"week\",\"tickId\":\"w2\",\"from\":10080,\"target\":20160,\"consequences\":[],\"knownBy\":[]}}]}",
+      "orch:advance:week:w2:10080": "{\"id\":\"orch:advance:week:w2:10080\",\"expectedRevision\":13,\"authority\":\"gm\",\"ops\":[{\"type\":\"advance\",\"to\":20160}]}",
+      "org:step:week:w2": "{\"id\":\"org:step:week:w2\",\"expectedRevision\":14,\"authority\":\"gm\",\"ops\":[{\"type\":\"ledger\",\"id\":\"org:ledger:inspection\",\"resource\":\"cash\",\"delta\":-30000,\"reason\":\"Commission follow-up pump inspection\",\"binding\":false},{\"type\":\"fact\",\"record\":{\"id\":\"org:outcome:inspection\",\"orgType\":\"outcome\",\"taskId\":\"inspection\",\"actor\":\"mara\",\"helpers\":[],\"scope\":\"maintenance\",\"summary\":\"Commission follow-up pump inspection\",\"status\":\"done\",\"grantId\":\"maintenance\",\"resource\":\"cash\",\"amount\":30000,\"at\":20160,\"knownBy\":[\"p\",\"mara\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"org:tick:week:w2\",\"orgType\":\"tick\",\"at\":20160,\"participants\":[\"mara\"],\"knownBy\":[]}}]}",
+      "lw:command:week:w2": "{\"id\":\"lw:command:week:w2\",\"expectedRevision\":15,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"lw:act:week:w2:linh\",\"kind\":\"lw.action\",\"actor\":\"linh\",\"option\":\"samples\",\"summary\":\"Linh completes routine sample processing.\",\"at\":20160,\"knownBy\":[\"linh\",\"p\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"lw:act:week:w2:elias\",\"kind\":\"lw.action\",\"actor\":\"elias\",\"option\":\"inspect\",\"summary\":\"Elias inspects the aging seawater pump and logs vibration readings.\",\"at\":20160,\"knownBy\":[\"elias\",\"p\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"lw:tick:week:w2\",\"kind\":\"lw.tick\",\"at\":20160,\"cadence\":\"week\",\"tickId\":\"w2\",\"actionCount\":2,\"knownBy\":[]}}]}",
+      "orch:effects:week:w2": "{\"id\":\"orch:effects:week:w2\",\"expectedRevision\":16,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"orch:effects:week:w2\",\"orchType\":\"effects\",\"cadence\":\"week\",\"tickId\":\"w2\",\"at\":20160,\"knownBy\":[]}}]}",
+      "orch:events:week:w2": "{\"id\":\"orch:events:week:w2\",\"expectedRevision\":17,\"authority\":\"gm\",\"ops\":[{\"type\":\"evaluate\",\"tick\":\"week\",\"tickId\":\"w2\"}]}",
+      "orch:done:week:w2": "{\"id\":\"orch:done:week:w2\",\"expectedRevision\":18,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"orch:done:week:w2\",\"orchType\":\"done\",\"cadence\":\"week\",\"tickId\":\"w2\",\"at\":20160,\"knownBy\":[]}}]}",
+      "inspection-report": "{\"id\":\"inspection-report\",\"expectedRevision\":19,\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"report\",\"summary\":\"Follow-up inspection finds recurring vibration after seal service. Replacement pump quoted at $2,400; installation takes one day; no confirmed imminent failure.\",\"knownBy\":[\"p\",\"mara\",\"elias\",\"linh\"]}}]}",
+      "org:task:replacement": "{\"id\":\"org:task:replacement\",\"expectedRevision\":20,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"org:task:replacement\",\"orgType\":\"task\",\"taskId\":\"replacement\",\"actor\":\"mara\",\"scope\":\"maintenance\",\"summary\":\"Approve replacement seawater pump\",\"source\":\"report\",\"resource\":\"cash\",\"amount\":240000,\"priority\":50,\"mode\":\"proposal\",\"escalate\":true,\"until\":null,\"helpers\":[],\"impacts\":{},\"at\":20160,\"knownBy\":[\"mara\"]}}]}",
+      "orch:start:week:w3": "{\"id\":\"orch:start:week:w3\",\"expectedRevision\":21,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"orch:start:week:w3\",\"orchType\":\"start\",\"cadence\":\"week\",\"tickId\":\"w3\",\"from\":20160,\"target\":30240,\"consequences\":[],\"knownBy\":[]}}]}",
+      "orch:advance:week:w3:20160": "{\"id\":\"orch:advance:week:w3:20160\",\"expectedRevision\":22,\"authority\":\"gm\",\"ops\":[{\"type\":\"advance\",\"to\":30240}]}",
+      "org:step:week:w3": "{\"id\":\"org:step:week:w3\",\"expectedRevision\":23,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"org:request:replacement\",\"orgType\":\"request\",\"taskId\":\"replacement\",\"actor\":\"mara\",\"summary\":\"Approve replacement seawater pump\",\"amount\":240000,\"resource\":\"cash\",\"at\":30240,\"knownBy\":[\"p\",\"mara\"]}},{\"type\":\"schedule\",\"record\":{\"id\":\"org:request:replacement\",\"due\":30240,\"requiresApproval\":true,\"summary\":\"Approve replacement seawater pump — 240000 USD cents\",\"actor\":\"mara\",\"knownBy\":[\"p\",\"mara\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"org:tick:week:w3\",\"orgType\":\"tick\",\"at\":30240,\"participants\":[\"mara\"],\"knownBy\":[]}}]}"
+    },
+    "resources": {
+      "cash": {
+        "amount": 1110000,
+        "unit": "USD cents",
+        "min": 0,
+        "knownBy": [
+          "p"
+        ]
+      }
+    },
+    "actors": {
+      "mara": {
+        "id": "mara",
+        "name": "Mara Voss",
+        "role": "Operations manager",
+        "status": "working",
+        "visibility": "public",
+        "living": {
+          "goals": {
+            "continuity": 90,
+            "change": 20
+          },
+          "traits": [
+            "pragmatic",
+            "protective of staff"
+          ],
+          "options": [
+            {
+              "id": "rounds",
+              "summary": "Mara reviews shift coverage.",
+              "kind": "routine",
+              "impacts": {
+                "continuity": 2
+              },
+              "witnesses": [
+                "p"
+              ]
+            }
+          ]
+        }
+      },
+      "elias": {
+        "id": "elias",
+        "name": "Elias Reed",
+        "role": "Chief engineer",
+        "status": "working",
+        "visibility": "public",
+        "living": {
+          "goals": {
+            "reliability": 90,
+            "frugality": 15
+          },
+          "traits": [
+            "methodical",
+            "blunt"
+          ],
+          "options": [
+            {
+              "id": "inspect",
+              "summary": "Elias inspects the aging seawater pump and logs vibration readings.",
+              "kind": "routine",
+              "impacts": {
+                "reliability": 4
+              },
+              "witnesses": [
+                "p"
+              ]
+            },
+            {
+              "id": "desk",
+              "summary": "Elias reviews the maintenance budget.",
+              "kind": "routine",
+              "impacts": {
+                "frugality": 2
+              },
+              "witnesses": [
+                "p"
+              ]
+            }
+          ]
+        }
+      },
+      "linh": {
+        "id": "linh",
+        "name": "Linh Tran",
+        "role": "Research lead",
+        "status": "working",
+        "visibility": "public",
+        "living": {
+          "goals": {
+            "research": 90,
+            "continuity": 35
+          },
+          "traits": [
+            "ambitious",
+            "protective of research schedule"
+          ],
+          "options": [
+            {
+              "id": "samples",
+              "summary": "Linh completes routine sample processing.",
+              "kind": "routine",
+              "impacts": {
+                "research": 4
+              },
+              "witnesses": [
+                "p"
+              ]
+            },
+            {
+              "id": "defer",
+              "summary": "Linh reviews the operational schedule.",
+              "kind": "routine",
+              "impacts": {
+                "continuity": 2
+              },
+              "witnesses": [
+                "p"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "relations": {},
+    "facts": {
+      "wear": {
+        "id": "wear",
+        "summary": "Seawater pump seal leaks; routine service is warranted.",
+        "knownBy": [
+          "p",
+          "mara",
+          "elias"
+        ]
+      },
+      "mandate_fixture": {
+        "id": "mandate_fixture",
+        "summary": "Test fixture: existing approved routine maintenance delegation, $1,500 total, $800 per task.",
+        "knownBy": [
+          "p",
+          "mara"
+        ]
+      },
+      "station": {
+        "id": "station",
+        "summary": "Greyhaven is a small coastal research station; the player is acting director.",
+        "visibility": "public"
+      },
+      "org:grant:maintenance": {
+        "id": "org:grant:maintenance",
+        "orgType": "grant",
+        "grantId": "maintenance",
+        "actor": "mara",
+        "scopes": [
+          "maintenance"
+        ],
+        "resource": "cash",
+        "totalCap": 150000,
+        "perActionCap": 80000,
+        "from": 0,
+        "until": null,
+        "reason": "Pre-existing test-fixture delegation; not an actual user choice",
+        "knownBy": [
+          "p",
+          "mara"
+        ],
+        "kind": "commitment",
+        "approvalRef": "FIXTURE ONLY: routine maintenance mandate"
+      },
+      "org:task:seal": {
+        "id": "org:task:seal",
+        "orgType": "task",
+        "taskId": "seal",
+        "actor": "mara",
+        "scope": "maintenance",
+        "summary": "Replace worn pump seal",
+        "source": "wear",
+        "resource": "cash",
+        "amount": 60000,
+        "priority": 50,
+        "mode": "routine",
+        "escalate": false,
+        "until": null,
+        "helpers": [],
+        "impacts": {},
+        "at": 0,
+        "knownBy": [
+          "mara"
+        ]
+      },
+      "orch:start:week:w1": {
+        "id": "orch:start:week:w1",
+        "orchType": "start",
+        "cadence": "week",
+        "tickId": "w1",
+        "from": 0,
+        "target": 10080,
+        "consequences": [
+          {
+            "id": "service",
+            "source": "org:outcome:seal",
+            "match": {
+              "status": "done"
+            },
+            "summary": "Seal service completed; follow-up inspection is warranted.",
+            "knownBy": [
+              "mara",
+              "p"
+            ]
+          }
+        ],
+        "knownBy": []
+      },
+      "org:outcome:seal": {
+        "id": "org:outcome:seal",
+        "orgType": "outcome",
+        "taskId": "seal",
+        "actor": "mara",
+        "helpers": [],
+        "scope": "maintenance",
+        "summary": "Replace worn pump seal",
+        "status": "done",
+        "grantId": "maintenance",
+        "resource": "cash",
+        "amount": 60000,
+        "at": 10080,
+        "knownBy": [
+          "p",
+          "mara"
+        ]
+      },
+      "org:tick:week:w1": {
+        "id": "org:tick:week:w1",
+        "orgType": "tick",
+        "at": 10080,
+        "participants": [
+          "mara"
+        ],
+        "knownBy": []
+      },
+      "lw:act:week:w1:elias": {
+        "id": "lw:act:week:w1:elias",
+        "kind": "lw.action",
+        "actor": "elias",
+        "option": "inspect",
+        "summary": "Elias inspects the aging seawater pump and logs vibration readings.",
+        "at": 10080,
+        "knownBy": [
+          "elias",
+          "p"
+        ]
+      },
+      "lw:act:week:w1:linh": {
+        "id": "lw:act:week:w1:linh",
+        "kind": "lw.action",
+        "actor": "linh",
+        "option": "samples",
+        "summary": "Linh completes routine sample processing.",
+        "at": 10080,
+        "knownBy": [
+          "linh",
+          "p"
+        ]
+      },
+      "lw:tick:week:w1": {
+        "id": "lw:tick:week:w1",
+        "kind": "lw.tick",
+        "at": 10080,
+        "cadence": "week",
+        "tickId": "w1",
+        "actionCount": 2,
+        "knownBy": []
+      },
+      "orch:effect:week:w1:service": {
+        "id": "orch:effect:week:w1:service",
+        "kind": "orch.effect",
+        "source": "org:outcome:seal",
+        "summary": "Seal service completed; follow-up inspection is warranted.",
+        "at": 10080,
+        "knownBy": [
+          "mara",
+          "p"
+        ]
+      },
+      "orch:effects:week:w1": {
+        "id": "orch:effects:week:w1",
+        "orchType": "effects",
+        "cadence": "week",
+        "tickId": "w1",
+        "at": 10080,
+        "knownBy": []
+      },
+      "orch:done:week:w1": {
+        "id": "orch:done:week:w1",
+        "orchType": "done",
+        "cadence": "week",
+        "tickId": "w1",
+        "at": 10080,
+        "knownBy": []
+      },
+      "org:task:inspection": {
+        "id": "org:task:inspection",
+        "orgType": "task",
+        "taskId": "inspection",
+        "actor": "mara",
+        "scope": "maintenance",
+        "summary": "Commission follow-up pump inspection",
+        "source": "orch:effect:week:w1:service",
+        "resource": "cash",
+        "amount": 30000,
+        "priority": 50,
+        "mode": "routine",
+        "escalate": false,
+        "until": null,
+        "helpers": [],
+        "impacts": {},
+        "at": 10080,
+        "knownBy": [
+          "mara"
+        ]
+      },
+      "orch:start:week:w2": {
+        "id": "orch:start:week:w2",
+        "orchType": "start",
+        "cadence": "week",
+        "tickId": "w2",
+        "from": 10080,
+        "target": 20160,
+        "consequences": [],
+        "knownBy": []
+      },
+      "org:outcome:inspection": {
+        "id": "org:outcome:inspection",
+        "orgType": "outcome",
+        "taskId": "inspection",
+        "actor": "mara",
+        "helpers": [],
+        "scope": "maintenance",
+        "summary": "Commission follow-up pump inspection",
+        "status": "done",
+        "grantId": "maintenance",
+        "resource": "cash",
+        "amount": 30000,
+        "at": 20160,
+        "knownBy": [
+          "p",
+          "mara"
+        ]
+      },
+      "org:tick:week:w2": {
+        "id": "org:tick:week:w2",
+        "orgType": "tick",
+        "at": 20160,
+        "participants": [
+          "mara"
+        ],
+        "knownBy": []
+      },
+      "lw:act:week:w2:linh": {
+        "id": "lw:act:week:w2:linh",
+        "kind": "lw.action",
+        "actor": "linh",
+        "option": "samples",
+        "summary": "Linh completes routine sample processing.",
+        "at": 20160,
+        "knownBy": [
+          "linh",
+          "p"
+        ]
+      },
+      "lw:act:week:w2:elias": {
+        "id": "lw:act:week:w2:elias",
+        "kind": "lw.action",
+        "actor": "elias",
+        "option": "inspect",
+        "summary": "Elias inspects the aging seawater pump and logs vibration readings.",
+        "at": 20160,
+        "knownBy": [
+          "elias",
+          "p"
+        ]
+      },
+      "lw:tick:week:w2": {
+        "id": "lw:tick:week:w2",
+        "kind": "lw.tick",
+        "at": 20160,
+        "cadence": "week",
+        "tickId": "w2",
+        "actionCount": 2,
+        "knownBy": []
+      },
+      "orch:effects:week:w2": {
+        "id": "orch:effects:week:w2",
+        "orchType": "effects",
+        "cadence": "week",
+        "tickId": "w2",
+        "at": 20160,
+        "knownBy": []
+      },
+      "orch:done:week:w2": {
+        "id": "orch:done:week:w2",
+        "orchType": "done",
+        "cadence": "week",
+        "tickId": "w2",
+        "at": 20160,
+        "knownBy": []
+      },
+      "report": {
+        "id": "report",
+        "summary": "Follow-up inspection finds recurring vibration after seal service. Replacement pump quoted at $2,400; installation takes one day; no confirmed imminent failure.",
+        "knownBy": [
+          "p",
+          "mara",
+          "elias",
+          "linh"
+        ]
+      },
+      "org:task:replacement": {
+        "id": "org:task:replacement",
+        "orgType": "task",
+        "taskId": "replacement",
+        "actor": "mara",
+        "scope": "maintenance",
+        "summary": "Approve replacement seawater pump",
+        "source": "report",
+        "resource": "cash",
+        "amount": 240000,
+        "priority": 50,
+        "mode": "proposal",
+        "escalate": true,
+        "until": null,
+        "helpers": [],
+        "impacts": {},
+        "at": 20160,
+        "knownBy": [
+          "mara"
+        ]
+      },
+      "orch:start:week:w3": {
+        "id": "orch:start:week:w3",
+        "orchType": "start",
+        "cadence": "week",
+        "tickId": "w3",
+        "from": 20160,
+        "target": 30240,
+        "consequences": [],
+        "knownBy": []
+      },
+      "org:request:replacement": {
+        "id": "org:request:replacement",
+        "orgType": "request",
+        "taskId": "replacement",
+        "actor": "mara",
+        "summary": "Approve replacement seawater pump",
+        "amount": 240000,
+        "resource": "cash",
+        "at": 30240,
+        "knownBy": [
+          "p",
+          "mara"
+        ]
+      },
+      "org:tick:week:w3": {
+        "id": "org:tick:week:w3",
+        "orgType": "tick",
+        "at": 30240,
+        "participants": [
+          "mara"
+        ],
+        "knownBy": []
+      }
+    },
+    "memories": [],
+    "threads": {},
+    "agenda": {
+      "org:request:replacement": {
+        "id": "org:request:replacement",
+        "due": 30240,
+        "requiresApproval": true,
+        "summary": "Approve replacement seawater pump — 240000 USD cents",
+        "actor": "mara",
+        "knownBy": [
+          "p",
+          "mara"
+        ],
+        "status": "pending"
+      }
+    },
+    "events": {},
+    "ledger": [
+      {
+        "id": "org:ledger:seal",
+        "resource": "cash",
+        "delta": -60000,
+        "at": 10080,
+        "reason": "Replace worn pump seal",
+        "approvalRef": null
+      },
+      {
+        "id": "org:ledger:inspection",
+        "resource": "cash",
+        "delta": -30000,
+        "at": 20160,
+        "reason": "Commission follow-up pump inspection",
+        "approvalRef": null
+      }
+    ],
+    "chronicle": [],
+    "rules": [],
+    "rolls": {},
+    "completedTicks": {
+      "[\"week\",\"w1\"]": {
+        "at": 10080,
+        "source": "transaction"
+      },
+      "[\"week\",\"w2\"]": {
+        "at": 20160,
+        "source": "transaction"
+      }
+    },
+    "audit": []
+  },
+  "checksum": "87e9204e"
+}

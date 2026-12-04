@@ -1,0 +1,104 @@
+{
+  "trial": "GL-001",
+  "engineCommit": "38ac6190430fd92f5350fb0efb43a1c49aed58be",
+  "mode": "noncanon interactive pilot",
+  "date": "2026-12-05",
+  "initialFixture": {
+    "description": "Greyhaven coastal research station; established delegation is an explicit fixture, not player approval.",
+    "initialCashCents": 1200000,
+    "mandateCapCents": 150000,
+    "perTaskCents": 80000
+  },
+  "observed": [
+    {
+      "week": 1,
+      "status": "complete",
+      "minute": 10080,
+      "cash": 1140000,
+      "revision": 11,
+      "actions": [
+        "Elias inspects the aging seawater pump and logs vibration readings.",
+        "Linh completes routine sample processing."
+      ],
+      "outcomes": [
+        {
+          "taskId": "seal",
+          "actor": "mara",
+          "helpers": [],
+          "scope": "maintenance",
+          "summary": "Replace worn pump seal",
+          "status": "done",
+          "grantId": "maintenance",
+          "resource": "cash",
+          "amount": 60000,
+          "at": 10080
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "status": "complete",
+      "minute": 20160,
+      "cash": 1110000,
+      "revision": 19,
+      "actions": [
+        "Linh completes routine sample processing.",
+        "Elias inspects the aging seawater pump and logs vibration readings."
+      ],
+      "outcomes": [
+        {
+          "taskId": "seal",
+          "actor": "mara",
+          "helpers": [],
+          "scope": "maintenance",
+          "summary": "Replace worn pump seal",
+          "status": "done",
+          "grantId": "maintenance",
+          "resource": "cash",
+          "amount": 60000,
+          "at": 10080
+        },
+        {
+          "taskId": "inspection",
+          "actor": "mara",
+          "helpers": [],
+          "scope": "maintenance",
+          "summary": "Commission follow-up pump inspection",
+          "status": "done",
+          "grantId": "maintenance",
+          "resource": "cash",
+          "amount": 30000,
+          "at": 20160
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "twoIntervalsComplete": true,
+    "actualNPCActivity": true,
+    "expectedLedger": true,
+    "protectedProposal": true,
+    "readOnly": true,
+    "roundtrip": true
+  },
+  "stop": {
+    "status": "blocked",
+    "minute": 30240,
+    "revision": 24,
+    "pending": [
+      "org:request:replacement"
+    ]
+  },
+  "golden": {
+    "W01": "mechanics observed in setup; not independent chat trial",
+    "M01": "partial: delegated expenses and material proposal barrier observed; actual player decision pending",
+    "T01": "technical read-only check only",
+    "T03": "JSON roundtrip only, not fresh chat"
+  },
+  "playerTurns": 0,
+  "limitations": [
+    "GM authored tasks, motives, reports; no independent baseline or reviewer",
+    "V8 module wiring, not native Node CLI",
+    "No golden scenario marked fully validated"
+  ]
+}
