@@ -27,5 +27,7 @@
   "ledger": [],
   "chronicle": [],
   "rules": [],
-  "rolls": {}
+  "rolls": {},
+  "completedTicks": {},
+  "audit": []
 }

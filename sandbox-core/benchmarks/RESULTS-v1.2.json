@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-04",
+  "version": "1.2",
+  "parent_commit": "82ea2b5284dad63dbf55ecfc4689e488028dba21",
+  "runtime": "V8 JavaScript, assertion shim; ESM syntax stripped for evaluation; no Node CLI or CI run",
+  "baseline_reproduced": {
+    "total": 18,
+    "passed": 12,
+    "failed": 6,
+    "results": [
+      {
+        "id": "K01 built-in checks",
+        "status": "PASS"
+      },
+      {
+        "id": "K02 read-only view",
+        "status": "PASS"
+      },
+      {
+        "id": "K03 rollback entire transaction",
+        "status": "PASS"
+      },
+      {
+        "id": "K04 stale revision",
+        "status": "PASS"
+      },
+      {
+        "id": "K05 replay idempotent",
+        "status": "PASS"
+      },
+      {
+        "id": "K06 command collision",
+        "status": "PASS"
+      },
+      {
+        "id": "K07 deadline barrier",
+        "status": "PASS"
+      },
+      {
+        "id": "K08 no premature resolution",
+        "status": "PASS"
+      },
+      {
+        "id": "K09 hidden facts",
+        "status": "PASS"
+      },
+      {
+        "id": "K10 deterministic RNG",
+        "status": "PASS"
+      },
+      {
+        "id": "K11 JSON roundtrip",
+        "status": "PASS"
+      },
+      {
+        "id": "K12 200 transactions",
+        "status": "PASS"
+      },
+      {
+        "id": "K13 invalid negative revision",
+        "status": "FAIL",
+        "detail": "expected rejection"
+      },
+      {
+        "id": "K14 malformed missing ops",
+        "status": "FAIL",
+        "detail": "expected rejection"
+      },
+      {
+        "id": "K15 non-string binding approval",
+        "status": "FAIL",
+        "detail": "expected rejection"
+      },
+      {
+        "id": "K16 unique tick even if initially ineligible",
+        "status": "FAIL",
+        "detail": "expected 0, got 1"
+      },
+      {
+        "id": "K17 actor update operation",
+        "status": "FAIL",
+        "detail": "unknown operation actorUpdate"
+      },
+      {
+        "id": "K18 agenda cancellation operation",
+        "status": "FAIL",
+        "detail": "unknown operation cancel"
+      }
+    ]
+  },
+  "regression": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "results": [
+      {
+        "id": "K01 built-in checks",
+        "status": "PASS"
+      },
+      {
+        "id": "K02 read-only view",
+        "status": "PASS"
+      },
+      {
+        "id": "K03 rollback entire transaction",
+        "status": "PASS"
+      },
+      {
+        "id": "K04 stale revision",
+        "status": "PASS"
+      },
+      {
+        "id": "K05 replay idempotent",
+        "status": "PASS"
+      },
+      {
+        "id": "K06 command collision",
+        "status": "PASS"
+      },
+      {
+        "id": "K07 deadline barrier",
+        "status": "PASS"
+      },
+      {
+        "id": "K08 no premature resolution",
+        "status": "PASS"
+      },
+      {
+        "id": "K09 hidden facts",
+        "status": "PASS"
+      },
+      {
+        "id": "K10 deterministic RNG",
+        "status": "PASS"
+      },
+      {
+        "id": "K11 JSON roundtrip",
+        "status": "PASS"
+      },
+      {
+        "id": "K12 200 transactions",
+        "status": "PASS"
+      },
+      {
+        "id": "K13 invalid negative revision",
+        "status": "PASS"
+      },
+      {
+        "id": "K14 malformed missing ops",
+        "status": "PASS"
+      },
+      {
+        "id": "K15 non-string binding approval",
+        "status": "PASS"
+      },
+      {
+        "id": "K16 unique tick even if initially ineligible",
+        "status": "PASS"
+      },
+      {
+        "id": "K17 actor update operation",
+        "status": "PASS"
+      },
+      {
+        "id": "K18 agenda cancellation operation",
+        "status": "PASS"
+      }
+    ]
+  },
+  "boundary_migration": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "results": [
+      {
+        "id": "R01 legacy migration without rewriting original",
+        "status": "PASS"
+      },
+      {
+        "id": "R02 legacy skipped tick reconstruction",
+        "status": "PASS"
+      },
+      {
+        "id": "R03 legacy exact replay remains idempotent",
+        "status": "PASS"
+      },
+      {
+        "id": "R04 legacy invalid tick fails without mutation",
+        "status": "PASS"
+      },
+      {
+        "id": "R05 actor audit private and preserved on save",
+        "status": "PASS"
+      },
+      {
+        "id": "R06 protected actor fields and rollback",
+        "status": "PASS"
+      },
+      {
+        "id": "R07 actor unknown or empty rejected",
+        "status": "PASS"
+      },
+      {
+        "id": "R08 cancel unlocks agenda barrier",
+        "status": "PASS"
+      },
+      {
+        "id": "R09 protected cancellation needs approval",
+        "status": "PASS"
+      },
+      {
+        "id": "R10 cannot cancel resolved or cancelled agenda",
+        "status": "PASS"
+      },
+      {
+        "id": "R11 binding approval types all paths",
+        "status": "PASS"
+      },
+      {
+        "id": "R12 tick with no rules remains completed",
+        "status": "PASS"
+      },
+      {
+        "id": "R13 agenda prevents uncompleted tick",
+        "status": "PASS"
+      },
+      {
+        "id": "R14 invalid tick and rule ids rejected",
+        "status": "PASS"
+      },
+      {
+        "id": "R15 unsafe prototype access rejected",
+        "status": "PASS"
+      },
+      {
+        "id": "R16 invalid revision and ops shape",
+        "status": "PASS"
+      },
+      {
+        "id": "R17 migration and failed operation are atomic",
+        "status": "PASS"
+      },
+      {
+        "id": "R18 actor and cancel audit replay unchanged",
+        "status": "PASS"
+      }
+    ]
+  },
+  "built_in_checks": 16,
+  "golden_scenarios": {
+    "executed": 0,
+    "total": 16
+  },
+  "campaign_saves_changed": false,
+  "limitations": [
+    "No actual campaign migration attempted; synthetic schema-1 fixtures only.",
+    "No external or semantic approval verification.",
+    "No narrative playtest."
+  ]
+}
