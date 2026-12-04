@@ -90,11 +90,11 @@ function want(s,t){
  const h=effectiveHuman(s,t.actor);
  return Object.entries(t.impacts).reduce((n,[k,v])=>n+(h.activeGoals.includes(k)?h.goals[k]*v:0),0)>0;
 }
-function funds(s,t,reserved=0){
+function funds(s,t,reserved=0n){
  if(t.amount===0)return true;
  const r=s.resources[t.resource],floor=r.min??0;
  // No implicit credit if the adapter omitted a floor.
- return r.amount>=floor&&r.amount-floor>=reserved&&r.amount-floor-reserved>=t.amount;
+ return BigInt(r.amount)-BigInt(floor)-reserved>=BigInt(t.amount);
 }
 function validateTick(s,a,cadence,tickId){ok(id(cadence)&&a.cadences.includes(cadence)&&id(tickId),"invalid organization tick")}
 function planOrganization(s,a,{cadence,tickId}){
@@ -113,14 +113,14 @@ function planOrganization(s,a,{cadence,tickId}){
   if(!want(s,t)){block(t,"lead unwilling");continue}
   const people=[t.actor,...t.helpers];
   if(people.some(x=>busy.has(x))){block(t,"participant occupied");continue}
-  if(!funds(s,t,reservedFunds.get(t.resource)??0)){block(t,"insufficient funds");continue}
+  if(!funds(s,t,reservedFunds.get(t.resource)??0n)){block(t,"insufficient funds");continue}
   let match=null;
   if(t.mode==="routine")match=grants.find(({g,usage:u})=>u.active&&g.actor===t.actor&&g.scopes.includes(t.scope)&&g.resource===t.resource&&t.amount<=g.perActionCap&&t.amount<=u.remaining-(reservedCaps.get(g.grantId)??0));
   if(!match&&t.mode!=="proposal"&&!t.escalate){block(t,"outside mandate");continue}
   if(match){
    const gid=match.g.grantId;
    reservedCaps.set(gid,(reservedCaps.get(gid)??0)+t.amount);
-   reservedFunds.set(t.resource,(reservedFunds.get(t.resource)??0)+t.amount);
+   reservedFunds.set(t.resource,(reservedFunds.get(t.resource)??0n)+BigInt(t.amount));
    decisions.push({taskId:t.taskId,action:"execute",grantId:gid});
   }else decisions.push({taskId:t.taskId,action:"request",grantId:null});
   for(const x of people)busy.add(x);

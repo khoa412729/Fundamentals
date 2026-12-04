@@ -62,6 +62,19 @@ function applyCommand(s,a,cmd){
  check(object(cmd)&&Array.isArray(cmd.ops),"invalid command");
  // Exact committed replay must remain equivalent, even after new policy checks.
  if(Object.hasOwn(s.applied,cmd.id))return transact(s,cmd);
+ // Organization approvals must close the request and record its matching outcome/expense atomically.
+ for(const op of cmd.ops){
+  if(!object(op)||!["resolve","cancel"].includes(op.type)||typeof op.id!=="string"||!op.id.startsWith("org:request:"))continue;
+  const tid=op.id.slice("org:request:".length),t=s.facts["org:task:"+tid];
+  check(op.type==="resolve"&&t?.orgType==="task"&&s.facts[op.id]?.orgType==="request"&&cmd.id==="org:decision:"+tid&&cmd.authority==="player"&&str(cmd.approvalRef),"use resolveTaskRequest");
+  const outcomes=cmd.ops.filter(x=>x?.type==="fact"&&x.record?.id==="org:outcome:"+tid);
+  check(outcomes.length===1,"missing organization outcome");
+  const r=outcomes[0].record;
+  check(r.orgType==="outcome"&&r.taskId===tid&&r.actor===t.actor&&r.grantId===null&&r.resource===t.resource&&["done","declined"].includes(r.status)&&r.amount===(r.status==="done"?t.amount:0),"organization outcome mismatch");
+  const postings=cmd.ops.filter(x=>x?.type==="ledger");
+  check(r.status==="done"&&t.amount>0?postings.length===1&&postings[0].id==="org:ledger:"+tid&&postings[0].resource===t.resource&&postings[0].delta===-t.amount&&postings[0].binding===true:postings.length===0,"organization expense mismatch");
+  check(cmd.ops.length===2+postings.length,"unexpected organization decision operation");
+ }
  for(const op of cmd.ops){
   check(object(op)&&a.allowedOps.includes(op.type),"adapter operation not allowed");
   if(a.bindingOps.includes(op.type))check(cmd.authority==="player"&&str(cmd.approvalRef),"adapter approval required");

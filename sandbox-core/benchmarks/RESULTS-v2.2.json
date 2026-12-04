@@ -539,8 +539,8 @@
     ]
   },
   "organization": {
-    "total": 36,
-    "passed": 36,
+    "total": 39,
+    "passed": 39,
     "failed": 0,
     "results": [
       {
@@ -685,6 +685,18 @@
       },
       {
         "id": "O36 direct player approval does not consume mandate cap",
+        "status": "PASS"
+      },
+      {
+        "id": "O37 raw adapter cannot resolve or cancel organization request alone",
+        "status": "PASS"
+      },
+      {
+        "id": "O38 incomplete or mismatched approval posting rejected",
+        "status": "PASS"
+      },
+      {
+        "id": "O39 pending approval rechecks helpers and deadline",
         "status": "PASS"
       }
     ]
