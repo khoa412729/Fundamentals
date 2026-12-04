@@ -1,5 +1,5 @@
 # Sandbox Core development roadmap
-Current kernel 1.2; integration layer 1.3; benchmark and reliability suites retained. Preserve existing campaign saves.
+Current kernel 1.2; integration 1.3; Living World autonomy foundation 2.0; previous suites retained. Preserve existing campaign saves.
 
 ## Reliability 1.2 — implemented; V8 checks passed
 P0: K13 nonnegative revisions; K14 explicit array of ops; K15 consistent nonempty string approval references across all binding operations (not semantic verification); K16 explicit completed tick identity, validate rule/tick IDs and define migrations for historical ticks. Test rollback, stale state, duplicates and malformed input; no weakening of existing checks. Verify semantic compatibility before adopting tick policy.
@@ -11,8 +11,13 @@ Checkpoint/load fidelity, state schema and migration fixtures, explicit campaign
 
 Integration evidence: 28/28 synthetic integration checks, 36/36 prior groups; three genre fixtures. Actual campaign mapping, Node CLI/CI, physical compaction and chat replay remain open.
 
-## Next: Living world 2.x
+## Living world 2.0 — autonomy foundation implemented
 Actor intent and constraints, temporal memory retrieval, autonomy, causal world changes, delegation, evidence-driven progression. Prioritize failures in golden scenarios. AI owns qualitative reasoning; kernel owns invariant checking and deterministic transitions.
+
+Evidence: 30/30 new and 64/64 prior synthetic test groups passed in V8 with assertion shim. Golden chat scenarios remain unrun.
+
+## Next: Living world 2.1–2.x
+Evidence-backed evolving motivations, richer constraints and belief revision; dynamic option generation reviewed by GM, resource-backed actions/delegation, faction dynamics, causal links and progression. Add targeted integration and actual playtests; avoid universal psychology and mandatory stats. No feature promotion based only on synthetic tests.
 
 ## Experience 3.x+
 Pacing, ordinary life, consequence chains and emergent arcs. Ablations against plain chat. Long-run replay, evaluation, user playtesting. Iterate based on results rather than arbitrary version milestones.

@@ -1,4 +1,4 @@
-# Sandbox Core 1.3 — genre-neutral chat simulation
+# Sandbox Core 2.0 — genre-neutral chat simulation
 A portable game-master protocol and deterministic transaction kernel, not a game server or a preset fictional universe. Use Vietnamese by default if player speaks Vietnamese; follow player preferences. No genre, IP, era, character class, calendar, resource model, or combat system is mandatory.
 
 ## Start or resume
@@ -43,3 +43,6 @@ See [RELIABILITY.md](RELIABILITY.md) for operation contracts, tick completion se
 
 ## Integration 1.3
 Optional adapter-managed campaign API, portable GM-only checkpoints, bounded context selection and non-destructive history digests: see [INTEGRATION.md](INTEGRATION.md). Existing schema-1 campaigns can still use core directly; adapter mapping requires explicit review. Reference fixtures are synthetic, not canonical saves.
+
+## Living World 2.0
+Opt-in bounded NPC autonomy, evidence-backed observations, directional relationships and memory recall. See [LIVING_WORLD.md](LIVING_WORLD.md). Run only on explicit completed campaign intervals; profiles and plans are GM-only. No automatic narrative, binding commitments, or background progression. Existing campaign saves untouched; checkpoint format remains integration 1.3.
