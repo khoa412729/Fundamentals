@@ -146,7 +146,8 @@ function stepOrganization(s,a,{cadence,tickId,expectedRevision}){
    ops.push({type:"schedule",record:{id:k,due:s.clock.minute,requiresApproval:true,summary:t.summary+" — "+t.amount+" "+(t.resource===null?"(no resource)":s.resources[t.resource].unit),actor:t.actor,knownBy:[s.player,t.actor]}});
   }
  }
- ops.push({type:"fact",record:{id:key("tick",cadence,tickId),orgType:"tick",at:s.clock.minute,knownBy:[]}});
+ const participants=[...new Set(plan.decisions.flatMap(d=>{const t=findTask(s,d.taskId);return [t.actor,...t.helpers]}))].sort();
+ ops.push({type:"fact",record:{id:key("tick",cadence,tickId),orgType:"tick",at:s.clock.minute,participants,knownBy:[]}});
  return submit(s,a,key("step",cadence,tickId),expectedRevision,ops);
 }
 function resolveTaskRequest(s,a,{taskId,decision,approvalRef,expectedRevision}){

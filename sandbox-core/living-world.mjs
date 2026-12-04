@@ -61,11 +61,13 @@ function validateTick(s,a,cadence,tickId){
  assertState(s,a);ok(wid(cadence)&&a.cadences.includes(cadence)&&wid(tickId),"invalid world tick");
  ok(!Object.values(s.agenda).some(r=>r.status==="pending"&&r.due<=s.clock.minute),"resolve due agenda first");
 }
-function planWorld(s,a,{cadence,tickId}){
+function planWorld(s,a,{cadence,tickId,excludedActors=[]}){
  validateTick(s,a,cadence,tickId);
+ validateIds(excludedActors,"invalid excluded actors");
+ const excluded=new Set(excludedActors);
  const marker=key("tick",cadence,tickId);
  if(has(s.facts,marker)){ok(s.facts[marker].kind==="lw.tick","reserved world id collision");return {duplicate:true,decisions:[]}}
- const actors=Object.keys(s.actors).filter(k=>k!==s.player&&s.actors[k].living!==undefined);
+ const actors=Object.keys(s.actors).filter(k=>k!==s.player&&!excluded.has(k)&&s.actors[k].living!==undefined);
  for(const actor of actors)actorProfile(s,actor);
  // Stable seeded arbitration of shared opportunities; actors reason from the same snapshot.
  actors.sort((x,y)=>uniform(s.seed,key("order",cadence,tickId,x))-uniform(s.seed,key("order",cadence,tickId,y))||x.localeCompare(y));
@@ -84,12 +86,12 @@ function planWorld(s,a,{cadence,tickId}){
  }
  return {duplicate:false,decisions};
 }
-function stepWorld(s,a,{cadence,tickId,expectedRevision}){
+function stepWorld(s,a,{cadence,tickId,expectedRevision,excludedActors=[]}){
  ok(expectedRevision===s.revision,"stale world revision");
  assertState(s,a);ok(wid(cadence)&&a.cadences.includes(cadence)&&wid(tickId),"invalid world tick");
  const marker=key("tick",cadence,tickId);
  if(has(s.facts,marker)){ok(s.facts[marker].kind==="lw.tick","reserved world id collision");return copy(s)}
- const plan=planWorld(s,a,{cadence,tickId}),ops=[];
+ const plan=planWorld(s,a,{cadence,tickId,excludedActors}),ops=[];
  for(const d of plan.decisions){
   const {actor,option:o}=d,actionId=key("act",cadence,tickId,actor);
   const witnesses=[...new Set([actor,...(o.witnesses??[])])];

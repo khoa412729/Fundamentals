@@ -1,5 +1,5 @@
 # Sandbox Core development roadmap
-Current kernel 1.2; integration 1.3; Living World 2.0 + Adaptive Human 2.1 + Organizational Intelligence 2.2 + Faction & Institutional Dynamics 2.3; previous suites retained. Preserve existing campaign saves.
+Current kernel 1.2; integration 1.3; Living World 2.0 + Adaptive Human 2.1 + Organizational Intelligence 2.2 + Faction & Institutional Dynamics 2.3 + World Orchestration 2.4; previous suites retained. Preserve existing campaign saves.
 
 ## Reliability 1.2 — implemented; V8 checks passed
 P0: K13 nonnegative revisions; K14 explicit array of ops; K15 consistent nonempty string approval references across all binding operations (not semantic verification); K16 explicit completed tick identity, validate rule/tick IDs and define migrations for historical ticks. Test rollback, stale state, duplicates and malformed input; no weakening of existing checks. Verify semantic compatibility before adopting tick policy.
@@ -25,8 +25,11 @@ Scoped mandates, resource-backed tasks, cooperative work with evidenced consent,
 ## Faction & Institutional Dynamics 2.3 — implemented foundation
 Evidence-backed groups, membership network, issue positions, bilateral pacts and advisory collective decisions. No automatic formation, formal legitimacy or influence weights. See benchmark evidence.
 
-## Next: Living world 2.4–2.x
-Causal chains and unified world/organization/faction cadence, dynamic option generation reviewed by GM, evidence-driven progression beyond individual skills. Add actual golden scenario playtests before expanding further. Add targeted integration and actual playtests; avoid universal psychology and mandatory stats. No feature promotion based only on synthetic tests.
+## World Orchestration 2.4 — implemented foundation
+Unified explicit interval with deadline barriers, cross-phase participation, bounded causal effects and resumable checkpoints. See evidence; not a gameplay maturity claim.
+
+## Next: Golden Scenario Playtesting & validation
+Pause feature expansion. Execute the 16 golden scenarios on isolated fixtures with actual chat transcripts, distinguish technical assertions from human experience, compare against plain chat where feasible, and prioritize observed failures. Run native Node suites/CI when available. Dynamic option generation and broader progression deferred until evidence supports them.
 
 ## Experience 3.x+
 Pacing, ordinary life, consequence chains and emergent arcs. Ablations against plain chat. Long-run replay, evaluation, user playtesting. Iterate based on results rather than arbitrary version milestones.
