@@ -1,4 +1,4 @@
-# Sandbox Core 2.2 — genre-neutral chat simulation
+# Sandbox Core 2.3 — genre-neutral chat simulation
 A portable game-master protocol and deterministic transaction kernel, not a game server or a preset fictional universe. Use Vietnamese by default if player speaks Vietnamese; follow player preferences. No genre, IP, era, character class, calendar, resource model, or combat system is mandatory.
 
 ## Start or resume
@@ -52,3 +52,6 @@ Evidence-backed goal/skill changes, subjective belief revision, time-bounded goa
 
 ## Organizational Intelligence 2.2
 Opt-in explicit mandates, scoped lifetime/per-action spending limits, evidence-backed routine work and helper consent, protected proposal approvals, atomic ledger posting and accountability reports. See [ORGANIZATION.md](ORGANIZATION.md). No real-world authority, automatic time advance or save migration.
+
+## Faction & Institutional Dynamics 2.3
+Evidence-backed faction formation, overlapping membership, issue positions, bilateral pacts and nonbinding collective initiatives with private ballots and explicit disclosure. See [FACTIONS.md](FACTIONS.md). No new authority or spending follows from faction support; GM must use existing player/organization approval contracts. Existing saves untouched.
