@@ -1,5 +1,6 @@
 import {uniform} from './core.mjs';
 import {assertState,applyCommand} from './integration.mjs';
+import {validateAdaptiveProfile,effectiveHuman,adaptiveEligible,adaptiveUtility} from './adaptive-human.mjs';
 
 const ok=(v,m)=>{if(!v)throw Error(m)};
 const obj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
@@ -35,6 +36,7 @@ function validateProfile(p){
    for(const v of Object.values(o.effect))ok(v===null||str(v),"invalid effect value");
   }
  }
+ validateAdaptiveProfile(p);
  return true;
 }
 
@@ -55,9 +57,6 @@ function eligible(s,actor,o,now){
  if(past.some(f=>now-f.at<(o.cooldown??0)))return false;
  return true;
 }
-function score(p,o){
- return Object.entries(o.impacts).reduce((n,[g,v])=>n+p.goals[g]*v,0)-(o.cost??0);
-}
 function validateTick(s,a,cadence,tickId){
  assertState(s,a);ok(wid(cadence)&&a.cadences.includes(cadence)&&wid(tickId),"invalid world tick");
  ok(!Object.values(s.agenda).some(r=>r.status==="pending"&&r.due<=s.clock.minute),"resolve due agenda first");
@@ -74,7 +73,8 @@ function planWorld(s,a,{cadence,tickId}){
  for(const actor of actors){
   const p=actorProfile(s,actor);
   if(s.actors[actor].availability==="unavailable")continue;
-  const candidates=p.options.filter(o=>eligible(s,actor,o,s.clock.minute)).map(o=>({o,score:score(p,o)}))
+  const h=effectiveHuman(s,actor);
+  const candidates=p.options.filter(o=>eligible(s,actor,o,s.clock.minute)&&adaptiveEligible(h,o)).map(o=>({o,score:adaptiveUtility(s,actor,p,h,o)}))
    .filter(x=>x.score>0).sort((x,y)=>y.score-x.score||uniform(s.seed,key("choice",cadence,tickId,actor,x.o.id))-uniform(s.seed,key("choice",cadence,tickId,actor,y.o.id))||x.o.id.localeCompare(y.o.id));
   const choice=candidates.find(x=>(x.o.claims??[]).every(c=>!claims.has(c)));
   if(!choice)continue;

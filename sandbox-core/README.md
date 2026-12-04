@@ -1,4 +1,4 @@
-# Sandbox Core 2.0 — genre-neutral chat simulation
+# Sandbox Core 2.1 — genre-neutral chat simulation
 A portable game-master protocol and deterministic transaction kernel, not a game server or a preset fictional universe. Use Vietnamese by default if player speaks Vietnamese; follow player preferences. No genre, IP, era, character class, calendar, resource model, or combat system is mandatory.
 
 ## Start or resume
@@ -46,3 +46,6 @@ Optional adapter-managed campaign API, portable GM-only checkpoints, bounded con
 
 ## Living World 2.0
 Opt-in bounded NPC autonomy, evidence-backed observations, directional relationships and memory recall. See [LIVING_WORLD.md](LIVING_WORLD.md). Run only on explicit completed campaign intervals; profiles and plans are GM-only. No automatic narrative, binding commitments, or background progression. Existing campaign saves untouched; checkpoint format remains integration 1.3.
+
+## Adaptive Human 2.1
+Evidence-backed goal/skill changes, subjective belief revision, time-bounded goal weights, and optional memory/relationship effects on NPC choices. See [ADAPTIVE_HUMAN.md](ADAPTIVE_HUMAN.md). GM authors grounded changes and options; no player psychology inference, automatic goal invention or mandatory stats. Legacy profiles remain compatible.
