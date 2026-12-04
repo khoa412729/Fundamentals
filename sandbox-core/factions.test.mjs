@@ -45,5 +45,8 @@ test("F27 resource-free and esports adapters supported",()=>{for(const a of [exp
 test("F28 dissolved group initiative closes without mandate",()=>{let s=init(create(fresh()),{quorum:1});s=member(s,"a","leave");s=dissolveFaction(s,prison,{group:"g",expectedRevision:s.revision});s=close(s);assert.equal(s.facts["fac:result:i"].status,"dissolved")});
 test("F29 read-only views never advance state",()=>{const s=member(create(fresh())),before=JSON.stringify(s);network(s,prison);factionView(s,prison,"g","reform");institutionalReport(s,prison);assert.equal(JSON.stringify(s),before)});
 test("F30 closing twice rejected",()=>{const s=close(advance(init(member(create(fresh())))));assert.throws(()=>close(s))});
+test("F31 delayed tally ignores postdeadline departure",()=>{let s=vote(vote(init(member(create(fresh())))),"b");s=advance(s);s=member(s,"b","leave");s=close(s);assert.equal(s.facts["fac:result:i"].support,2);assert.equal(s.facts["fac:result:i"].status,"supported")});
+test("F32 delayed tally ignores postdeadline dissolution",()=>{let s=vote(init(create(fresh()),{quorum:1}));s=advance(s);s=member(s,"a","leave");s=dissolveFaction(s,prison,{group:"g",expectedRevision:s.revision});s=close(s);assert.equal(s.facts["fac:result:i"].status,"supported")});
+test("F33 malformed witness list rejected",()=>{assert.throws(()=>create(fresh(),"g","a",{witnesses:"p"}));assert.throws(()=>member(create(fresh()),"b","join",{witnesses:"p"}));const s=close(advance(init(member(create(fresh())))));assert.throws(()=>publish(s,{witnesses:"p"}))});
 console.log(JSON.stringify({pass:results.filter(r=>r.status==="PASS").length,fail:results.filter(r=>r.status==="FAIL").length,results},null,2));
 if(results.some(r=>r.status==="FAIL"))process.exitCode=1;

@@ -23,9 +23,9 @@ function group(s,g){
  const r=get(s,"group",g);ok(id(g)&&r?.facType==="group"&&r.group===g,"unknown faction");return r;
 }
 function active(s,g){group(s,g);return !get(s,"end",g)}
-function memberMap(s,g){
- const f=group(s,g),m=new Map([[f.founder,f]]);
- for(const r of rows(s,"member").filter(r=>r.group===g)){
+function memberMap(s,g,before=Infinity){
+ const f=group(s,g),m=new Map(f.at<before?[[f.founder,f]]:[]);
+ for(const r of rows(s,"member").filter(r=>r.group===g&&r.at<before)){
   if(r.action==="join")m.set(r.actor,r);else m.delete(r.actor);
  }
  return m;
@@ -39,12 +39,14 @@ function createFaction(s,a,{group:g,founder,name,kind="informal",source,witnesse
  check(s,a,expectedRevision);
  ok(id(g)&&npc(s,founder)&&text(name)&&["informal","formal"].includes(kind)&&evidence(s,source,founder),"invalid faction or founding evidence");
  // "formal" describes an existing evidenced group; it grants no institutional power.
+ ok(Array.isArray(witnesses),"witnesses array required");
  return write(s,a,expectedRevision,[{id:key("group",g),facType:"group",group:g,founder,name,kind,source,knownBy:witnessed(s,[founder,...witnesses])}]);
 }
 function changeMembership(s,a,{group:g,actor,action,source,witnesses=[],expectedRevision}){
  check(s,a,expectedRevision);ok(active(s,g)&&npc(s,actor)&&["join","leave"].includes(action)&&evidence(s,source,actor),"invalid membership evidence");
  const m=memberMap(s,g);ok(action==="join"?!m.has(actor):m.has(actor),"invalid membership transition");
  ok(!rows(s,"member").some(r=>r.group===g&&r.actor===actor&&r.source===source),"membership evidence already used");
+ ok(Array.isArray(witnesses),"witnesses array required");
  return write(s,a,expectedRevision,[{id:key("member",g,actor,String(s.revision+1)),facType:"member",group:g,actor,action,source,knownBy:witnessed(s,[actor,...witnesses])}]);
 }
 function dissolveFaction(s,a,{group:g,expectedRevision}){
@@ -82,6 +84,7 @@ function recordPact(s,a,{left,right,leftActor,rightActor,leftSource,rightSource,
  ok(evidence(s,leftSource,leftActor)&&evidence(s,rightSource,rightActor),"bilateral evidence required");
  const pair=[left,right].sort();
  ok(!rows(s,"pact").some(r=>r.groups[0]===pair[0]&&r.groups[1]===pair[1]&&(r.sources.includes(leftSource)||r.sources.includes(rightSource))),"pact evidence already used");
+ ok(Array.isArray(witnesses),"witnesses array required");
  return write(s,a,expectedRevision,[{id:key("pact",...pair,String(s.revision+1)),facType:"pact",groups:pair,actors:[leftActor,rightActor],sources:[leftSource,rightSource],stance,knownBy:witnessed(s,[leftActor,rightActor,...witnesses])}]);
 }
 function pactView(s,a,left,right){
@@ -102,9 +105,13 @@ function castBallot(s,a,{initiative,actor,vote,source,expectedRevision}){
  return write(s,a,expectedRevision,[{id:key("ballot",initiative,actor),facType:"ballot",initiative,actor,vote,source,knownBy:[actor]}]);
 }
 function tally(s,r){
- const electorate=new Set(r.electorate),current=new Set(active(s,r.group)?memberMap(s,r.group).keys():[]),ballots=rows(s,"ballot").filter(b=>b.initiative===r.initiative&&electorate.has(b.actor)&&current.has(b.actor));
+ const electorate=new Set(r.electorate),end=get(s,"end",r.group);
+ // Freeze eligibility at the exclusive deadline even if the GM tallies later.
+ const dissolved=!!end&&end.at<r.closes;
+ const current=new Set(dissolved?[]:memberMap(s,r.group,r.closes).keys());
+ const ballots=rows(s,"ballot").filter(b=>b.initiative===r.initiative&&b.at<r.closes&&electorate.has(b.actor)&&current.has(b.actor));
  const support=ballots.filter(b=>b.vote==="support").length,oppose=ballots.filter(b=>b.vote==="oppose").length,abstain=ballots.filter(b=>b.vote==="abstain").length,participation=ballots.length;
- const status=!active(s,r.group)?"dissolved":participation<r.quorum?"no_quorum":support>oppose?"supported":support<oppose?"opposed":"tied";
+ const status=dissolved?"dissolved":participation<r.quorum?"no_quorum":support>oppose?"supported":support<oppose?"opposed":"tied";
  return {support,oppose,abstain,participation,quorum:r.quorum,status};
 }
 function closeInitiative(s,a,{initiative,expectedRevision}){
@@ -116,6 +123,7 @@ function closeInitiative(s,a,{initiative,expectedRevision}){
 function publishResult(s,a,{initiative,reporter,witnesses,summary,expectedRevision}){
  check(s,a,expectedRevision);const r=get(s,"result",initiative);
  ok(r?.facType==="result"&&npc(s,reporter)&&knows(r,reporter)&&text(summary),"invalid result disclosure");
+ ok(Array.isArray(witnesses),"witnesses array required");
  const recipients=witnessed(s,[reporter,...witnesses]);
  return write(s,a,expectedRevision,[{id:key("report",initiative,String(s.revision+1)),facType:"report",initiative,reporter,summary,status:r.status,support:r.support,oppose:r.oppose,abstain:r.abstain,participation:r.participation,quorum:r.quorum,knownBy:recipients}]);
 }
