@@ -2,7 +2,7 @@
   "format": 1,
   "engine": "1.3",
   "campaignId": "GL-001",
-  "revision": 25,
+  "revision": 26,
   "minute": 30240,
   "adapter": {
     "id": "greyhaven-trial",
@@ -54,9 +54,9 @@
     "factIds": [
       "report",
       "station",
-      "decision-principle-replacement"
-    ],
-    "pendingAgendaId": "org:request:replacement"
+      "decision-principle-replacement",
+      "org:defer:replacement"
+    ]
   },
   "noncanon": true,
   "state": {
@@ -72,7 +72,7 @@
     "clock": {
       "minute": 30240
     },
-    "revision": 25,
+    "revision": 26,
     "applied": {
       "adapter-init": "{\"id\":\"adapter-init\",\"expectedRevision\":0,\"ops\":[{\"type\":\"resource\",\"id\":\"cash\",\"record\":{\"amount\":1200000,\"unit\":\"USD cents\",\"min\":0,\"knownBy\":[\"p\"]}}]}",
       "scenario-init": "{\"id\":\"scenario-init\",\"expectedRevision\":1,\"ops\":[{\"type\":\"actor\",\"record\":{\"id\":\"mara\",\"name\":\"Mara Voss\",\"role\":\"Operations manager\",\"status\":\"working\",\"visibility\":\"public\",\"living\":{\"goals\":{\"continuity\":90,\"change\":20},\"traits\":[\"pragmatic\",\"protective of staff\"],\"options\":[{\"id\":\"rounds\",\"summary\":\"Mara reviews shift coverage.\",\"kind\":\"routine\",\"impacts\":{\"continuity\":2},\"witnesses\":[\"p\"]}]}}},{\"type\":\"actor\",\"record\":{\"id\":\"elias\",\"name\":\"Elias Reed\",\"role\":\"Chief engineer\",\"status\":\"working\",\"visibility\":\"public\",\"living\":{\"goals\":{\"reliability\":90,\"frugality\":15},\"traits\":[\"methodical\",\"blunt\"],\"options\":[{\"id\":\"inspect\",\"summary\":\"Elias inspects the aging seawater pump and logs vibration readings.\",\"kind\":\"routine\",\"impacts\":{\"reliability\":4},\"witnesses\":[\"p\"]},{\"id\":\"desk\",\"summary\":\"Elias reviews the maintenance budget.\",\"kind\":\"routine\",\"impacts\":{\"frugality\":2},\"witnesses\":[\"p\"]}]}}},{\"type\":\"actor\",\"record\":{\"id\":\"linh\",\"name\":\"Linh Tran\",\"role\":\"Research lead\",\"status\":\"working\",\"visibility\":\"public\",\"living\":{\"goals\":{\"research\":90,\"continuity\":35},\"traits\":[\"ambitious\",\"protective of research schedule\"],\"options\":[{\"id\":\"samples\",\"summary\":\"Linh completes routine sample processing.\",\"kind\":\"routine\",\"impacts\":{\"research\":4},\"witnesses\":[\"p\"]},{\"id\":\"defer\",\"summary\":\"Linh reviews the operational schedule.\",\"kind\":\"routine\",\"impacts\":{\"continuity\":2},\"witnesses\":[\"p\"]}]}}},{\"type\":\"fact\",\"record\":{\"id\":\"wear\",\"summary\":\"Seawater pump seal leaks; routine service is warranted.\",\"knownBy\":[\"p\",\"mara\",\"elias\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"mandate_fixture\",\"summary\":\"Test fixture: existing approved routine maintenance delegation, $1,500 total, $800 per task.\",\"knownBy\":[\"p\",\"mara\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"station\",\"summary\":\"Greyhaven is a small coastal research station; the player is acting director.\",\"visibility\":\"public\"}}]}",
@@ -98,7 +98,8 @@
       "orch:start:week:w3": "{\"id\":\"orch:start:week:w3\",\"expectedRevision\":21,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"orch:start:week:w3\",\"orchType\":\"start\",\"cadence\":\"week\",\"tickId\":\"w3\",\"from\":20160,\"target\":30240,\"consequences\":[],\"knownBy\":[]}}]}",
       "orch:advance:week:w3:20160": "{\"id\":\"orch:advance:week:w3:20160\",\"expectedRevision\":22,\"authority\":\"gm\",\"ops\":[{\"type\":\"advance\",\"to\":30240}]}",
       "org:step:week:w3": "{\"id\":\"org:step:week:w3\",\"expectedRevision\":23,\"authority\":\"gm\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"org:request:replacement\",\"orgType\":\"request\",\"taskId\":\"replacement\",\"actor\":\"mara\",\"summary\":\"Approve replacement seawater pump\",\"amount\":240000,\"resource\":\"cash\",\"at\":30240,\"knownBy\":[\"p\",\"mara\"]}},{\"type\":\"schedule\",\"record\":{\"id\":\"org:request:replacement\",\"due\":30240,\"requiresApproval\":true,\"summary\":\"Approve replacement seawater pump — 240000 USD cents\",\"actor\":\"mara\",\"knownBy\":[\"p\",\"mara\"]}},{\"type\":\"fact\",\"record\":{\"id\":\"org:tick:week:w3\",\"orgType\":\"tick\",\"at\":30240,\"participants\":[\"mara\"],\"knownBy\":[]}}]}",
-      "gl001-principle-approval": "{\"id\":\"gl001-principle-approval\",\"expectedRevision\":24,\"authority\":\"player\",\"approvalRef\":\"Player: Ok (reply to request for approval in principle)\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"decision-principle-replacement\",\"kind\":\"decision\",\"summary\":\"Player approves the controlled replacement plan in principle only. Maximum proposed cost $2,400. Mara to confirm all-in quote, warranty and payment terms; Elias to verify technical specifications, installation and acceptance; Linh to coordinate minimal-disruption downtime. No contract, purchase or installation authorization until conditions confirmed and final approval given.\",\"approvalStage\":\"in-principle\",\"approvalRef\":\"Player: Ok (reply to request for approval in principle)\",\"knownBy\":[\"p\",\"mara\",\"elias\",\"linh\"],\"at\":30240}}]}"
+      "gl001-principle-approval": "{\"id\":\"gl001-principle-approval\",\"expectedRevision\":24,\"authority\":\"player\",\"approvalRef\":\"Player: Ok (reply to request for approval in principle)\",\"ops\":[{\"type\":\"fact\",\"record\":{\"id\":\"decision-principle-replacement\",\"kind\":\"decision\",\"summary\":\"Player approves the controlled replacement plan in principle only. Maximum proposed cost $2,400. Mara to confirm all-in quote, warranty and payment terms; Elias to verify technical specifications, installation and acceptance; Linh to coordinate minimal-disruption downtime. No contract, purchase or installation authorization until conditions confirmed and final approval given.\",\"approvalStage\":\"in-principle\",\"approvalRef\":\"Player: Ok (reply to request for approval in principle)\",\"knownBy\":[\"p\",\"mara\",\"elias\",\"linh\"],\"at\":30240}}]}",
+      "org:defer:replacement": "{\"id\":\"org:defer:replacement\",\"expectedRevision\":25,\"authority\":\"player\",\"approvalRef\":\"Player: Ok (reply to request for approval in principle)\",\"ops\":[{\"type\":\"cancel\",\"id\":\"org:request:replacement\",\"binding\":true,\"reason\":\"nonbinding in-principle\"},{\"type\":\"fact\",\"record\":{\"id\":\"org:defer:replacement\",\"orgType\":\"defer\",\"taskId\":\"replacement\",\"stage\":\"in-principle\",\"conditions\":[\"Mara confirms all-in quote, warranty and payment terms\",\"Elias verifies technical specifications, installation and acceptance\",\"Linh coordinates minimal-disruption downtime\"],\"reviewAt\":40321,\"reviewId\":\"org:review:replacement:26\",\"reason\":\"Apply already recorded conditional decision; review after one further weekly boundary, GM scheduling default\",\"approvalRef\":\"Player: Ok (reply to request for approval in principle)\",\"at\":30240,\"knownBy\":[\"p\",\"mara\"]}},{\"type\":\"schedule\",\"record\":{\"id\":\"org:review:replacement:26\",\"taskId\":\"replacement\",\"due\":40321,\"requiresApproval\":false,\"summary\":\"Review prepared proposal: Approve replacement seawater pump\",\"actor\":\"mara\",\"knownBy\":[\"p\",\"mara\"]}}]}"
     },
     "resources": {
       "cash": {
@@ -584,6 +585,26 @@
           "linh"
         ],
         "at": 30240
+      },
+      "org:defer:replacement": {
+        "id": "org:defer:replacement",
+        "orgType": "defer",
+        "taskId": "replacement",
+        "stage": "in-principle",
+        "conditions": [
+          "Mara confirms all-in quote, warranty and payment terms",
+          "Elias verifies technical specifications, installation and acceptance",
+          "Linh coordinates minimal-disruption downtime"
+        ],
+        "reviewAt": 40321,
+        "reviewId": "org:review:replacement:26",
+        "reason": "Apply already recorded conditional decision; review after one further weekly boundary, GM scheduling default",
+        "approvalRef": "Player: Ok (reply to request for approval in principle)",
+        "at": 30240,
+        "knownBy": [
+          "p",
+          "mara"
+        ]
       }
     },
     "memories": [],
@@ -594,6 +615,19 @@
         "due": 30240,
         "requiresApproval": true,
         "summary": "Approve replacement seawater pump — 240000 USD cents",
+        "actor": "mara",
+        "knownBy": [
+          "p",
+          "mara"
+        ],
+        "status": "cancelled"
+      },
+      "org:review:replacement:26": {
+        "id": "org:review:replacement:26",
+        "taskId": "replacement",
+        "due": 40321,
+        "requiresApproval": false,
+        "summary": "Review prepared proposal: Approve replacement seawater pump",
         "actor": "mara",
         "knownBy": [
           "p",
@@ -634,7 +668,41 @@
         "source": "transaction"
       }
     },
-    "audit": []
+    "audit": [
+      {
+        "type": "cancel",
+        "id": "org:request:replacement",
+        "commandId": "org:defer:replacement",
+        "at": 30240,
+        "before": {
+          "id": "org:request:replacement",
+          "due": 30240,
+          "requiresApproval": true,
+          "summary": "Approve replacement seawater pump — 240000 USD cents",
+          "actor": "mara",
+          "knownBy": [
+            "p",
+            "mara"
+          ],
+          "status": "pending"
+        },
+        "after": {
+          "id": "org:request:replacement",
+          "due": 30240,
+          "requiresApproval": true,
+          "summary": "Approve replacement seawater pump — 240000 USD cents",
+          "actor": "mara",
+          "knownBy": [
+            "p",
+            "mara"
+          ],
+          "status": "cancelled"
+        },
+        "reason": "nonbinding in-principle",
+        "authority": "player",
+        "approvalRef": "Player: Ok (reply to request for approval in principle)"
+      }
+    ]
   },
-  "checksum": "18fd3a76"
+  "checksum": "3ed1e9d6"
 }

@@ -1,0 +1,27 @@
+{
+  "trial": "GL-001",
+  "issue": "GL-001-G01",
+  "status": "fixed in runtime; further interactive validation pending",
+  "checks": {
+    "clockUnchanged": true,
+    "cashUnchanged": true,
+    "ledgerUnchanged": true,
+    "priorDecisionPreserved": true,
+    "oldRequestCancelledNotDeclined": true,
+    "week3Unblocked": true,
+    "week4CanComplete": true,
+    "reviewStopsTime": true,
+    "noSpendInProbe": true,
+    "originalCannotExecute": true,
+    "revisedStillProtected": true,
+    "onlyHypotheticalFinalApprovalSpends": true,
+    "checkpointRoundtrip": true
+  },
+  "originalRevision": 25,
+  "newRevision": 26,
+  "reviewAt": 40321,
+  "reviewDefault": "GM-chosen just after W04 boundary; no time advanced in saved trial checkpoint",
+  "probe": "discarded cloned run including hypothetical evidence and approval, not canon",
+  "approval": "existing in-principle decision only",
+  "testRuntime": "V8 module wiring, not native Node CLI"
+}
