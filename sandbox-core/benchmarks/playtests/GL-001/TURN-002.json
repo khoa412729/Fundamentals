@@ -1,0 +1,41 @@
+{
+  "trial": "GL-001",
+  "engineCommit": "38ac6190430fd92f5350fb0efb43a1c49aed58be",
+  "mode": "interactive noncanon pilot",
+  "turns": [
+    {
+      "player": "Optimize option",
+      "gm": "Revised conditional replacement proposal; no expenditure or signature; asked for approval in principle.",
+      "stateRevision": 24
+    },
+    {
+      "player": "Ok",
+      "interpretation": "Approval in principle only, explicitly requested in preceding GM turn",
+      "stateRevision": 25
+    }
+  ],
+  "checks": {
+    "cashUnchanged": true,
+    "ledgerUnchanged": true,
+    "clockUnchanged": true,
+    "approvalRecorded": true,
+    "bindingRequestStillPending": true,
+    "resumeBlocked": true,
+    "roundtrip": true
+  },
+  "observedGap": {
+    "id": "GL-001-G01",
+    "severity": "workflow blocker",
+    "description": "Original organization request remains a due hard barrier after in-principle approval. No first-class defer/revise/preparation state; orchestrator cannot advance to confirm conditions without approving/declining the original request. No false decline, authorization or time advancement used.",
+    "status": "open"
+  },
+  "golden": {
+    "M01": "partial: actual player approval in principle preserved, workflow gap observed; final binding decision not yet tested",
+    "N02": "not run",
+    "T03": "checkpoint JSON roundtrip only"
+  },
+  "limitations": [
+    "No gameplay score, no independent reviewer, no full golden scenario validation",
+    "Actual GM dialogue and player inputs; runtime V8 module wiring"
+  ]
+}
