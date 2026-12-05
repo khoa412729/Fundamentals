@@ -66,6 +66,14 @@ function applyCommand(s,a,cmd){
  for(const op of cmd.ops){
   if(!object(op)||!["resolve","cancel"].includes(op.type)||typeof op.id!=="string"||!op.id.startsWith("org:request:"))continue;
   const tid=op.id.slice("org:request:".length),t=s.facts["org:task:"+tid];
+  if(op.type==="cancel"&&cmd.id==="org:defer:"+tid){
+   const d=cmd.ops.find(x=>x?.type==="fact"&&x.record?.id===cmd.id)?.record;
+   const ag=cmd.ops.find(x=>x?.type==="schedule")?.record;
+   check(t?.orgType==="task"&&s.facts[op.id]?.orgType==="request"&&s.agenda[op.id]?.status==="pending"&&!s.facts["org:outcome:"+tid]&&cmd.authority==="player"&&str(cmd.approvalRef)&&op.binding===true,"invalid deferral");
+   check(d?.orgType==="defer"&&d.taskId===tid&&["in-principle","revise","defer"].includes(d.stage)&&str(d.reason)&&Array.isArray(d.conditions)&&d.conditions.every(str)&&Number.isSafeInteger(d.reviewAt)&&d.reviewAt>s.clock.minute&&d.reviewId==="org:review:"+tid+":"+(s.revision+1),"invalid deferral record");
+   check(ag?.id===d.reviewId&&ag.taskId===tid&&ag.due===d.reviewAt&&ag.requiresApproval===false&&cmd.ops.length===3,"deferral needs future review and no expense");
+   continue;
+  }
   check(op.type==="resolve"&&t?.orgType==="task"&&s.facts[op.id]?.orgType==="request"&&cmd.id==="org:decision:"+tid&&cmd.authority==="player"&&str(cmd.approvalRef),"use resolveTaskRequest");
   const outcomes=cmd.ops.filter(x=>x?.type==="fact"&&x.record?.id==="org:outcome:"+tid);
   check(outcomes.length===1,"missing organization outcome");
@@ -74,6 +82,24 @@ function applyCommand(s,a,cmd){
   const postings=cmd.ops.filter(x=>x?.type==="ledger");
   check(r.status==="done"&&t.amount>0?postings.length===1&&postings[0].id==="org:ledger:"+tid&&postings[0].resource===t.resource&&postings[0].delta===-t.amount&&postings[0].binding===true:postings.length===0,"organization expense mismatch");
   check(cmd.ops.length===2+postings.length,"unexpected organization decision operation");
+ }
+ // A review milestone cannot be silently resolved or cancelled.
+ for(const op of cmd.ops){
+  if(!object(op)||!["resolve","cancel"].includes(op.type)||typeof op.id!=="string"||!op.id.startsWith("org:review:"))continue;
+  const ag=s.agenda[op.id],tid=ag?.taskId,t=s.facts["org:task:"+tid],d=s.facts["org:defer:"+tid];
+  check(op.type==="resolve"&&ag?.status==="pending"&&ag.due<=s.clock.minute&&t?.orgType==="task"&&d?.orgType==="defer"&&cmd.id==="org:reviewDecision:"+tid+":"+(s.revision+1),"use reviewTaskRequest");
+  const ch=cmd.ops.find(x=>x?.type==="fact"&&x.record?.id===cmd.id)?.record;
+  check(ch?.orgType==="reviewDecision"&&ch.taskId===tid&&ch.reviewId===op.id&&["resubmit","decline","postpone"].includes(ch.decision)&&str(ch.reason)&&!cmd.ops.some(x=>x?.type==="ledger"),"invalid review closure");
+  if(ch.decision==="resubmit"){
+   const n=ch.revisedTaskId,nt=cmd.ops.find(x=>x?.type==="fact"&&x.record?.id==="org:task:"+n)?.record,req=cmd.ops.find(x=>x?.type==="fact"&&x.record?.id==="org:request:"+n)?.record,out=cmd.ops.find(x=>x?.type==="fact"&&x.record?.id==="org:outcome:"+tid)?.record,sch=cmd.ops.find(x=>x?.type==="schedule")?.record;
+   check(cmd.authority==="gm"&&str(n)&&nt?.orgType==="task"&&nt.taskId===n&&nt.revises===tid&&nt.actor===t.actor&&nt.scope===t.scope&&nt.resource===t.resource&&nt.mode==="proposal"&&req?.orgType==="request"&&req.taskId===n&&req.amount===nt.amount&&sch?.id===req.id&&sch.due===s.clock.minute&&sch.requiresApproval===true&&out?.orgType==="outcome"&&out.taskId===tid&&out.status==="superseded"&&out.amount===0&&Array.isArray(nt.helpers)&&JSON.stringify(nt.helpers)===JSON.stringify(t.helpers)&&nt.helpers.every(h=>cmd.ops.some(x=>x?.type==="fact"&&x.record?.id==="org:consent:"+n+":"+h&&x.record.orgType==="consent"&&x.record.helper===h&&x.record.taskId===n))&&cmd.ops.length===6+nt.helpers.length,"incomplete revised proposal");
+  }else if(ch.decision==="decline"){
+   const out=cmd.ops.find(x=>x?.type==="fact"&&x.record?.id==="org:outcome:"+tid)?.record;
+   check(cmd.authority==="player"&&str(cmd.approvalRef)&&op.binding===true&&out?.orgType==="outcome"&&out.taskId===tid&&out.status==="declined"&&out.amount===0&&cmd.ops.length===3,"invalid review decline");
+  }else{
+   const sch=cmd.ops.find(x=>x?.type==="schedule")?.record;
+   check(cmd.authority==="player"&&str(cmd.approvalRef)&&op.binding===true&&Number.isSafeInteger(ch.reviewAt)&&ch.reviewAt>s.clock.minute&&sch?.id==="org:review:"+tid+":"+(s.revision+1)&&sch.taskId===tid&&sch.due===ch.reviewAt&&sch.requiresApproval===false&&cmd.ops.length===3,"invalid review postponement");
+  }
  }
  for(const op of cmd.ops){
   check(object(op)&&a.allowedOps.includes(op.type),"adapter operation not allowed");

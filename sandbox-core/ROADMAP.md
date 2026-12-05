@@ -28,6 +28,9 @@ Evidence-backed groups, membership network, issue positions, bilateral pacts and
 ## World Orchestration 2.4 — implemented foundation
 Unified explicit interval with deadline barriers, cross-phase participation, bounded causal effects and resumable checkpoints. See evidence; not a gameplay maturity claim.
 
+## Decision lifecycle 2.4.1 — playtest-driven patch
+GL-001-G01: preserve nonbinding approvals, schedule review, supersede and resubmit with fresh final approval. Continue interactive validation.
+
 ## Next: Golden Scenario Playtesting & validation
 Pause feature expansion. Execute the 16 golden scenarios on isolated fixtures with actual chat transcripts, distinguish technical assertions from human experience, compare against plain chat where feasible, and prioritize observed failures. Run native Node suites/CI when available. Dynamic option generation and broader progression deferred until evidence supports them.
 

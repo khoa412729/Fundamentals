@@ -1,4 +1,4 @@
-# Sandbox Core 2.4 — genre-neutral chat simulation
+# Sandbox Core 2.4.1 — genre-neutral chat simulation
 A portable game-master protocol and deterministic transaction kernel, not a game server or a preset fictional universe. Use Vietnamese by default if player speaks Vietnamese; follow player preferences. No genre, IP, era, character class, calendar, resource model, or combat system is mandatory.
 
 ## Start or resume
@@ -58,3 +58,6 @@ Evidence-backed faction formation, overlapping membership, issue positions, bila
 
 ## World Orchestration 2.4
 Use [ORCHESTRATION.md](ORCHESTRATION.md) and runInterval for opt-in coordinated simulation: deadline-aware time advancement, faction tally, organizational work, personal autonomy with participant exclusion, bounded authored consequences, core events and resumable player-decision barriers. Do not mix standalone phases with an open orchestrated interval. Existing saves unchanged.
+
+## Decision lifecycle 2.4.1
+[Decision lifecycle](DECISION_LIFECYCLE.md): in-principle/revise/defer, scheduled review, evidenced resubmission and fresh final approval. Fix from GL-001 pilot.

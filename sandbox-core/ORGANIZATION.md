@@ -14,3 +14,5 @@ Outcome means the authored routine work is completed and expense posted, not pro
 node sandbox-core/organization.test.mjs (plus all previous test suites). Tests use synthetic campaign fixtures. Final evidence stored in benchmarks/RESULTS-v2.2.json. No real-world money or contact operations.
 
 Adapter guard: organization request resolution requires the matching outcome and any binding ledger posting in the same transaction. Raw adapter cancellation and incomplete approval commands are rejected; use resolveTaskRequest, which also rechecks feasibility. The raw kernel remains trusted GM-only. Fund reservation arithmetic uses internal BigInt, never stored in JSON. Final V8 result: 39 new + 125 existing groups passed.
+
+Decision lifecycle extension: see [DECISION_LIFECYCLE.md](DECISION_LIFECYCLE.md).

@@ -161,12 +161,67 @@ function resolveTaskRequest(s,a,{taskId,decision,approvalRef,expectedRevision}){
  // Declining closes the agenda without spending; approval posts a binding ledger and outcome atomically.
  return submit(s,a,key("decision",taskId),expectedRevision,[{type:"resolve",id:k,binding:true},...outcomeOps(s,t,{status:decision==="approve"?"done":"declined",binding:true})],approvalRef);
 }
+// A nonbinding decision closes the old agenda, not the underlying task.
+function reviewAgenda(s,t,due){
+ return {id:key("review",t.taskId,String(s.revision+1)),taskId:t.taskId,due,requiresApproval:false,summary:"Review prepared proposal: "+t.summary,actor:t.actor,knownBy:[s.player,t.actor,...t.helpers]};
+}
+function deferTaskRequest(s,a,{taskId,stage="defer",conditions=[],reviewAt,reason,approvalRef,expectedRevision}){
+ checkRev(s,a,expectedRevision);approval(approvalRef);
+ const t=findTask(s,taskId),k=key("request",taskId),d=key("defer",taskId);
+ ok(["in-principle","revise","defer"].includes(stage)&&text(reason),"invalid decision stage");
+ ok(Array.isArray(conditions)&&conditions.length<=20&&conditions.every(x=>text(x))&&new Set(conditions).size===conditions.length,"invalid conditions");
+ ok(nat(reviewAt)&&reviewAt>s.clock.minute,"review must be future");
+ ok(get(s,"request",taskId)?.orgType==="request"&&s.agenda[k]?.status==="pending"&&s.agenda[k].due<=s.clock.minute&&s.agenda[k].requiresApproval&&!get(s,"outcome",taskId)&&!get(s,"defer",taskId),"request not deferable");
+ const ag=reviewAgenda(s,t,reviewAt);
+ return submit(s,a,d,expectedRevision,[{type:"cancel",id:k,binding:true,reason:"nonbinding "+stage},{type:"fact",record:{id:d,orgType:"defer",taskId,stage,conditions:copy(conditions),reviewAt,reviewId:ag.id,reason,approvalRef,at:s.clock.minute,knownBy:[s.player,t.actor,...t.helpers]}},{type:"schedule",record:ag}],approvalRef);
+}
+function activeReview(s,t){
+ const d=get(s,"defer",t.taskId);
+ ok(d?.orgType==="defer"&&!get(s,"outcome",t.taskId),"no open deferred request");
+ const ag=Object.values(s.agenda).filter(r=>r.taskId===t.taskId&&r.id.startsWith(key("review",t.taskId)+":")&&r.status==="pending");
+ ok(ag.length===1,"invalid review state");return {d,ag:ag[0]};
+}
+function reviewTaskRequest(s,a,{taskId,decision,reason,approvalRef,reviewAt,revisedTaskId,source,summary,amount,conditionEvidence=[],helperEvidence=[],expectedRevision}){
+ checkRev(s,a,expectedRevision);
+ const t=findTask(s,taskId),{d,ag}=activeReview(s,t);
+ ok(ag.due<=s.clock.minute&&["resubmit","decline","postpone"].includes(decision)&&text(reason),"review not due or invalid");
+ const k=key("reviewDecision",taskId,String(s.revision+1));
+ const ch={id:k,orgType:"reviewDecision",taskId,reviewId:ag.id,decision,reason,at:s.clock.minute,knownBy:[s.player,t.actor,...t.helpers]};
+ if(decision==="postpone"){
+  approval(approvalRef);ok(nat(reviewAt)&&reviewAt>s.clock.minute,"review must be future");
+  return submit(s,a,k,expectedRevision,[{type:"resolve",id:ag.id,binding:true},{type:"fact",record:{...ch,reviewAt}},{type:"schedule",record:reviewAgenda(s,t,reviewAt)}],approvalRef);
+ }
+ if(decision==="decline"){
+  approval(approvalRef);
+  return submit(s,a,k,expectedRevision,[{type:"resolve",id:ag.id,binding:true},{type:"fact",record:ch},...outcomeOps(s,t,{status:"declined",binding:true})],approvalRef);
+ }
+ ok(approvalRef===undefined,"resubmission is not approval");
+ ok(id(revisedTaskId)&&revisedTaskId!==taskId&&!get(s,"task",revisedTaskId)&&!get(s,"request",revisedTaskId)&&!get(s,"outcome",revisedTaskId),"invalid revised task ID");
+ ok(sourceKnown(s,source,t.actor)&&known(s.facts[source],s.player),"revised proposal needs known evidence");
+ ok(Array.isArray(conditionEvidence)&&conditionEvidence.length===d.conditions.length&&conditionEvidence.every((e,j)=>obj(e)&&e.condition===d.conditions[j]&&sourceKnown(s,e.source,t.actor)&&known(s.facts[e.source],s.player)),"all conditions require known evidence");
+ ok(text(summary)&&nat(amount),"invalid revised proposal");
+ const nt={taskId:revisedTaskId,actor:t.actor,scope:t.scope,summary,source,resource:t.resource,amount,priority:t.priority,mode:"proposal",escalate:true,until:t.until,helpers:copy(t.helpers),impacts:copy(t.impacts),revises:taskId};
+ taskShape(s,nt);ok(nt.until===null||nt.until>s.clock.minute,"task expired; decline or revise separately");
+ ok(Array.isArray(helperEvidence)&&helperEvidence.length===nt.helpers.length&&nt.helpers.every((h,j)=>helperEvidence[j]?.helper===h&&sourceKnown(s,helperEvidence[j].source,h)),"renewed helper consent required");
+ const consentOps=helperEvidence.map(e=>({type:"fact",record:{id:key("consent",revisedTaskId,e.helper),orgType:"consent",taskId:revisedTaskId,helper:e.helper,source:e.source,at:s.clock.minute,knownBy:[t.actor,e.helper]}}));
+ const rk=key("request",revisedTaskId);
+ return submit(s,a,k,expectedRevision,[
+  {type:"resolve",id:ag.id},
+  {type:"fact",record:{...ch,revisedTaskId,conditionEvidence:copy(conditionEvidence),abovePriorQuote:amount>t.amount}},
+  ...outcomeOps(s,t,{status:"superseded"}),
+  {type:"fact",record:{id:key("task",revisedTaskId),orgType:"task",...nt,at:s.clock.minute,knownBy:[t.actor,...t.helpers]}},
+  ...consentOps,
+  {type:"fact",record:{id:rk,orgType:"request",taskId:revisedTaskId,actor:t.actor,summary,amount,resource:t.resource,at:s.clock.minute,knownBy:[s.player,t.actor]}},
+  {type:"schedule",record:{id:rk,due:s.clock.minute,requiresApproval:true,summary:summary+" — "+amount+" "+(t.resource===null?"(no resource)":s.resources[t.resource].unit),actor:t.actor,knownBy:[s.player,t.actor]}}
+ ]);
+}
 function organizationReport(s,a){
  assertState(s,a);
  const mandates=rows(s,"grant").map(g=>grantUsage(s,findGrant(s,g.grantId)));
  const outcomes=rows(s,"outcome").filter(r=>known(r,s.player)).map(r=>({taskId:r.taskId,actor:r.actor,helpers:copy(r.helpers),scope:r.scope,summary:r.summary,status:r.status,grantId:r.grantId,resource:r.resource,amount:r.amount,at:r.at}));
  const pending=rows(s,"request").filter(r=>!get(s,"outcome",r.taskId)&&s.agenda[r.id]?.status==="pending"&&known(r,s.player)).map(r=>({taskId:r.taskId,actor:r.actor,summary:r.summary,amount:r.amount,resource:r.resource}));
- return {campaignId:s.id,revision:s.revision,mandates,outcomes,pending};
+ const deferred=rows(s,"defer").filter(r=>!get(s,"outcome",r.taskId)&&known(r,s.player)).map(r=>{const t=findTask(s,r.taskId),{ag}=activeReview(s,t);return {taskId:r.taskId,stage:r.stage,conditions:copy(r.conditions),reviewAt:ag.due,summary:t.summary,amount:t.amount,resource:t.resource}});
+ return {campaignId:s.id,revision:s.revision,mandates,outcomes,pending,deferred};
 }
 
-export {grantMandate,revokeMandate,mandateStatus,queueTask,recordConsent,planOrganization,stepOrganization,resolveTaskRequest,organizationReport};
+export {grantMandate,revokeMandate,mandateStatus,queueTask,recordConsent,planOrganization,stepOrganization,resolveTaskRequest,organizationReport,deferTaskRequest,reviewTaskRequest};
