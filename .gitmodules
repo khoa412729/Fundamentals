@@ -1,0 +1,11 @@
+[submodule "ai-skills/anthropic"]
+	path = ai-skills/anthropic
+	url = https://github.com/anthropics/skills.git
+
+[submodule "ai-skills/openai-legacy"]
+	path = ai-skills/openai-legacy
+	url = https://github.com/openai/skills.git
+
+[submodule "ai-skills/openai-plugins"]
+	path = ai-skills/openai-plugins
+	url = https://github.com/openai/plugins.git
