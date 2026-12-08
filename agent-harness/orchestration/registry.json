@@ -3,134 +3,16 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 2,
-  "parentBlob": "285af8114be20f2ccd3851d221c824265bb0822f",
-  "parentDigest": "f94a4204aea506dcbb68a518a0884d0996b16daf0c437efbb95e6e3e414b9ebc",
+  "revision": 3,
+  "parentBlob": "b1b3171f0e3bee59ad2ab23bddff607d7d43cf04",
+  "parentDigest": "38b2435cc099957e3276b6a9079d8b18ada0fd5d9f32efdecf29e5130a4da060",
   "operation": {
     "actor": "khoa412729",
     "command": {
-      "id": "upah-acc-poc",
-      "op": "register",
-      "record": {
-        "id": "upah-acc-poc",
-        "owner": "khoa412729",
-        "authority": "User explicitly authorized v1.0 implementation and two-domain POC; bounded read-only ACC and isolated repo workspace",
-        "scope": "operations; exact task bindings only; no sensitive data, new permission or cost",
-        "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/unified/DESIGN.md",
-        "decisions": [
-          "POC domain artifact, user-initiated execution, no background or student data"
-        ],
-        "unified": {
-          "version": "1.0.0",
-          "domain": "operations",
-          "bindings": [
-            {
-              "taskId": "ops",
-              "adapter": "acc",
-              "target": "ops",
-              "mode": "read"
-            },
-            {
-              "taskId": "system",
-              "adapter": "acc",
-              "target": "system",
-              "mode": "read"
-            },
-            {
-              "taskId": "report",
-              "adapter": "github",
-              "target": "agent-harness/unified/workspaces/operations/acc-audit.json",
-              "mode": "write"
-            }
-          ]
-        },
-        "state": {
-          "schema": 1,
-          "version": "0.7.0",
-          "goalId": "upah-acc-poc",
-          "objective": "operations end-to-end POC",
-          "criteria": [
-            "Live bounded Ops read and historical terminal ACC checkpoint digest verified",
-            "Actual audit report published and read back; no queue or runtime changes"
-          ],
-          "allowedKinds": [
-            "read",
-            "publish"
-          ],
-          "budget": {
-            "tasks": 3,
-            "attempts": 5,
-            "perTask": 2
-          },
-          "status": "ACTIVE",
-          "attempts": 0,
-          "tasks": [
-            {
-              "id": "ops",
-              "kind": "read",
-              "depends": [],
-              "priority": 3,
-              "purpose": "Observe current Ops telemetry",
-              "gate": "Expected schema and bounded counters",
-              "status": "PENDING",
-              "attempts": 0,
-              "evidence": null
-            },
-            {
-              "id": "system",
-              "kind": "read",
-              "depends": [
-                "ops"
-              ],
-              "priority": 2,
-              "purpose": "Verify accepted historical system job",
-              "gate": "Terminal COMPLETED, SHA-256, identity and result agree",
-              "status": "PENDING",
-              "attempts": 0,
-              "evidence": null
-            },
-            {
-              "id": "report",
-              "kind": "publish",
-              "depends": [
-                "system"
-              ],
-              "priority": 1,
-              "purpose": "Publish bounded operations audit",
-              "gate": "Report reproduces verified observations and limitations",
-              "status": "PENDING",
-              "attempts": 0,
-              "evidence": null
-            }
-          ],
-          "events": [
-            {
-              "seq": 1,
-              "type": "GOAL_CREATED"
-            }
-          ],
-          "finalQA": null,
-          "stopReason": null
-        }
-      },
-      "schedule": {
-        "id": "upah-acc-poc",
-        "priority": 80,
-        "depends": [],
-        "resources": [
-          {
-            "path": "acc-readonly/ops",
-            "mode": "read"
-          },
-          {
-            "path": "acc-readonly/system",
-            "mode": "read"
-          },
-          {
-            "path": "agent-harness/unified/workspaces/operations/acc-audit.json",
-            "mode": "write"
-          }
-        ]
+      "id": "upah-edu-poc",
+      "op": "start",
+      "args": {
+        "id": "handout"
       }
     }
   },
@@ -138,115 +20,16 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 2,
-    "parentDigest": "7c5e1fc8933b64838cab4d8bff2299a371df4f0ab41ea7e4c2d82649412ac2ad",
-    "parentBlob": "285af8114be20f2ccd3851d221c824265bb0822f",
+    "revision": 3,
+    "parentDigest": "63ccde6dc2850dee9d34a681a84e9aa5ffa5e75dbaea9d4a0343a8a70796f0f9",
+    "parentBlob": "b1b3171f0e3bee59ad2ab23bddff607d7d43cf04",
     "operation": {
       "actor": "khoa412729",
       "command": {
-        "id": "upah-acc-poc",
-        "op": "register",
-        "record": {
-          "id": "upah-acc-poc",
-          "owner": "khoa412729",
-          "authority": "User explicitly authorized v1.0 implementation and two-domain POC; bounded read-only ACC and isolated repo workspace",
-          "scope": "operations; exact task bindings only; no sensitive data, new permission or cost",
-          "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/unified/DESIGN.md",
-          "decisions": [
-            "POC domain artifact, user-initiated execution, no background or student data"
-          ],
-          "unified": {
-            "version": "1.0.0",
-            "domain": "operations",
-            "bindings": [
-              {
-                "taskId": "ops",
-                "adapter": "acc",
-                "target": "ops",
-                "mode": "read"
-              },
-              {
-                "taskId": "system",
-                "adapter": "acc",
-                "target": "system",
-                "mode": "read"
-              },
-              {
-                "taskId": "report",
-                "adapter": "github",
-                "target": "agent-harness/unified/workspaces/operations/acc-audit.json",
-                "mode": "write"
-              }
-            ]
-          },
-          "state": {
-            "schema": 1,
-            "version": "0.7.0",
-            "goalId": "upah-acc-poc",
-            "objective": "operations end-to-end POC",
-            "criteria": [
-              "Live bounded Ops read and historical terminal ACC checkpoint digest verified",
-              "Actual audit report published and read back; no queue or runtime changes"
-            ],
-            "allowedKinds": [
-              "read",
-              "publish"
-            ],
-            "budget": {
-              "tasks": 3,
-              "attempts": 5,
-              "perTask": 2
-            },
-            "status": "ACTIVE",
-            "attempts": 0,
-            "tasks": [
-              {
-                "id": "ops",
-                "kind": "read",
-                "depends": [],
-                "priority": 3,
-                "purpose": "Observe current Ops telemetry",
-                "gate": "Expected schema and bounded counters",
-                "status": "PENDING",
-                "attempts": 0,
-                "evidence": null
-              },
-              {
-                "id": "system",
-                "kind": "read",
-                "depends": [
-                  "ops"
-                ],
-                "priority": 2,
-                "purpose": "Verify accepted historical system job",
-                "gate": "Terminal COMPLETED, SHA-256, identity and result agree",
-                "status": "PENDING",
-                "attempts": 0,
-                "evidence": null
-              },
-              {
-                "id": "report",
-                "kind": "publish",
-                "depends": [
-                  "system"
-                ],
-                "priority": 1,
-                "purpose": "Publish bounded operations audit",
-                "gate": "Report reproduces verified observations and limitations",
-                "status": "PENDING",
-                "attempts": 0,
-                "evidence": null
-              }
-            ],
-            "events": [
-              {
-                "seq": 1,
-                "type": "GOAL_CREATED"
-              }
-            ],
-            "finalQA": null,
-            "stopReason": null
-          }
+        "id": "upah-edu-poc",
+        "op": "start",
+        "args": {
+          "id": "handout"
         }
       }
     },
@@ -290,7 +73,7 @@
             "perTask": 2
           },
           "status": "ACTIVE",
-          "attempts": 0,
+          "attempts": 1,
           "tasks": [
             {
               "id": "handout",
@@ -299,8 +82,8 @@
               "priority": 1,
               "purpose": "Create usable speaking causal reasoning handout",
               "gate": "6 prompts, 6 keyed answers, teacher instructions and no candidate warning",
-              "status": "PENDING",
-              "attempts": 0,
+              "status": "RUNNING",
+              "attempts": 1,
               "evidence": null
             }
           ],
@@ -308,6 +91,12 @@
             {
               "seq": 1,
               "type": "GOAL_CREATED"
+            },
+            {
+              "seq": 2,
+              "type": "ATTEMPT_STARTED",
+              "id": "handout",
+              "attempt": 1
             }
           ],
           "finalQA": null,
@@ -417,7 +206,7 @@
         }
       }
     ],
-    "digest": "63ccde6dc2850dee9d34a681a84e9aa5ffa5e75dbaea9d4a0343a8a70796f0f9"
+    "digest": "9848ec98b81ffe2ddeed6334a067781cb8cc3418859897b65fe42d8e79d6d905"
   },
   "meta": [
     {
@@ -451,5 +240,5 @@
       ]
     }
   ],
-  "digest": "38b2435cc099957e3276b6a9079d8b18ada0fd5d9f32efdecf29e5130a4da060"
+  "digest": "f4deb64d2c275878c8781c672d9a7de015ba18572732b1acc1c0dcb753662a19"
 }
