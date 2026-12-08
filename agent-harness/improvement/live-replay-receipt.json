@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "date": "2026-12-08",
+  "status": "PASS_LIMITED_SCOPE",
+  "proposalDigest": "1a0ea2d3213bd850be17ed854d74c879d46ad0b96eb591d95a8b35d820ffd3cc",
+  "source": {
+    "path": "agent-harness/orchestration/poc/registry.json",
+    "historicalReceiptBlob": "423097eccbc0ccfda53981adaee7ab70c182195b"
+  },
+  "execution": "Actual GitHub connector reads and pure MWO snapshot validation/link replay in four separate Code Mode batches; verified output recorded immediately from tool results.",
+  "batches": [
+    {
+      "batch": 1,
+      "range": [
+        0,
+        3
+      ],
+      "commits": [
+        "2c8343b4dda799f05e49eb5f01e83c68cac24eb3",
+        "0ac4c9ed3e448b26aedba2b46dfd3f040b837969",
+        "75ca53e20e7c8aaba9099a4858f8b94c2f23706f",
+        "8664f55bf8a9e4650d7a4970256d619874489d9f"
+      ],
+      "startBlob": "ea1d88501bd80b352a2d94ebcde125bc956b034a",
+      "endBlob": "bae9e3ee8a922385b2965edfb3627d40b080b825",
+      "sourceReads": 4,
+      "snapshotReads": 4,
+      "plannedCalls": 8,
+      "observedConnectorReads": 8,
+      "verifiedLinks": 3,
+      "passed": true
+    },
+    {
+      "batch": 2,
+      "range": [
+        3,
+        6
+      ],
+      "commits": [
+        "8664f55bf8a9e4650d7a4970256d619874489d9f",
+        "ab4aa8c377f37b290e228e3e65957efa941205ae",
+        "ae845487277965c408ed5e882bf7c1e032e7a1e7",
+        "870b8918c463456b8810ec51d560f76431bf8744"
+      ],
+      "startBlob": "bae9e3ee8a922385b2965edfb3627d40b080b825",
+      "endBlob": "4561b7ea8ab59efb091e01530cbabbff8c650efa",
+      "sourceReads": 4,
+      "snapshotReads": 4,
+      "plannedCalls": 8,
+      "observedConnectorReads": 8,
+      "verifiedLinks": 3,
+      "passed": true
+    },
+    {
+      "batch": 3,
+      "range": [
+        6,
+        9
+      ],
+      "commits": [
+        "870b8918c463456b8810ec51d560f76431bf8744",
+        "a58eb35eef3bfbe60ad5fa595baf014dbcd6f032",
+        "a7dcb547775b84f40b2d04d35d4ecb4290296fd6",
+        "c6e9ddab73f12a5da3c18916661d2c5bfd855a75"
+      ],
+      "startBlob": "4561b7ea8ab59efb091e01530cbabbff8c650efa",
+      "endBlob": "82fb51a4c8164259f9940309d5f941b44d76bfe3",
+      "sourceReads": 4,
+      "snapshotReads": 4,
+      "plannedCalls": 8,
+      "observedConnectorReads": 8,
+      "verifiedLinks": 3,
+      "passed": true
+    },
+    {
+      "batch": 4,
+      "range": [
+        9,
+        12
+      ],
+      "commits": [
+        "c6e9ddab73f12a5da3c18916661d2c5bfd855a75",
+        "f39d1089f28ea6cdfa4ca561f1cf411df3cee2c8",
+        "5fb27202d34632bcad41c81e978d9068bb564db7",
+        "e31986119397a1182fae05b34050ba56e82860c9"
+      ],
+      "startBlob": "82fb51a4c8164259f9940309d5f941b44d76bfe3",
+      "endBlob": "953750e9fb8735e8a18a787fb30ab76619e3d80a",
+      "sourceReads": 4,
+      "snapshotReads": 4,
+      "plannedCalls": 8,
+      "observedConnectorReads": 8,
+      "verifiedLinks": 3,
+      "passed": true
+    }
+  ],
+  "actual": {
+    "uniqueSnapshots": 13,
+    "links": 12,
+    "overlapAnchors": 3,
+    "readCallsWithinReplayBatches": 32,
+    "maxCallsPerBatch": 8,
+    "batchCapErrors": 0,
+    "registryWrites": 0,
+    "terminalSelection": "NONE"
+  },
+  "limitations": [
+    "Read-only replay POC; no production policy adoption.",
+    "Actual replay counts exclude development, publication and receipt reads; four support/source reads per batch.",
+    "Live replay used overlapping anchors; modeled comparisons use independent item chunks and a synthetic cap, not a matched live comparison.",
+    "Eight is a selected conservative budget, not a measured platform maximum."
+  ]
+}
