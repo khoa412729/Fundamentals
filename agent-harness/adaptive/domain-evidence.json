@@ -1,0 +1,188 @@
+{
+  "education": {
+    "source": {
+      "ref": "c2f0ed4cd6ecb3826ad4c298fdc7f3f46acf54a6",
+      "path": "unified/workspaces/education/causal-reasoning.md",
+      "blob": "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+    },
+    "digest": "0cd53d4635aee5989abf6cd5539f914e99d1e1a1c8db31e9dc318258bf3fd948",
+    "prompts": 6,
+    "answers": 6,
+    "structuralPass": true,
+    "semanticReview": "Six answers provide plausible intermediate mechanisms; qualification is explicit in A1–A4 and A6 but weaker in A5; not student pilot."
+  },
+  "operations": {
+    "source": "ACC Ops!A1:B7",
+    "verified": {
+      "mode": "RUN",
+      "lastWorkerUtc": "2026-12-08T15:43:06.651Z",
+      "status": "OK",
+      "processed": 0,
+      "deferred": 0
+    },
+    "rawDigest": "8065afa7480b476ce718b3a902315cb4caedfb3ef2d66b27ef367ca8c3bb9b49",
+    "execution": "live connector read; no writes"
+  },
+  "unifiedTests": [
+    {
+      "name": "empty operational state",
+      "passed": true
+    },
+    {
+      "name": "registered binding replay",
+      "passed": true
+    },
+    {
+      "name": "start replay",
+      "passed": true
+    },
+    {
+      "name": "exact scoped Github route",
+      "passed": true
+    },
+    {
+      "name": "no intent no effect",
+      "passed": true
+    },
+    {
+      "name": "wrong target denied",
+      "passed": true
+    },
+    {
+      "name": "wrong task denied",
+      "passed": true
+    },
+    {
+      "name": "wrong actor denied",
+      "passed": true
+    },
+    {
+      "name": "wrong repo denied",
+      "passed": true
+    },
+    {
+      "name": "missing grant denied",
+      "passed": true
+    },
+    {
+      "name": "grant scope mismatch",
+      "passed": true
+    },
+    {
+      "name": "grant false denied",
+      "passed": true
+    },
+    {
+      "name": "no governance write",
+      "passed": true
+    },
+    {
+      "name": "no ACC source write",
+      "passed": true
+    },
+    {
+      "name": "traversal denied",
+      "passed": true
+    },
+    {
+      "name": "extra binding fields denied",
+      "passed": true
+    },
+    {
+      "name": "unbound claim denied",
+      "passed": true
+    },
+    {
+      "name": "wrong resource mode denied",
+      "passed": true
+    },
+    {
+      "name": "no task binding mismatch",
+      "passed": true
+    },
+    {
+      "name": "ACC submit prohibited",
+      "passed": true
+    },
+    {
+      "name": "ACC arbitrary range denied",
+      "passed": true
+    },
+    {
+      "name": "ACC disabled by default",
+      "passed": true
+    },
+    {
+      "name": "ACC explicit grant exact range",
+      "passed": true
+    },
+    {
+      "name": "ACC virtual path not GitHub",
+      "passed": true
+    },
+    {
+      "name": "valid Ops shape",
+      "passed": true
+    },
+    {
+      "name": "missing telemetry rejected",
+      "passed": true
+    },
+    {
+      "name": "batch bound enforced",
+      "passed": true
+    },
+    {
+      "name": "ACC valid synthetic terminal row",
+      "passed": true
+    },
+    {
+      "name": "ACC tampered digest rejected",
+      "passed": true
+    },
+    {
+      "name": "ACC mismatched result rejected",
+      "passed": true
+    },
+    {
+      "name": "DONE blocked not success",
+      "passed": true
+    },
+    {
+      "name": "pending not success",
+      "passed": true
+    },
+    {
+      "name": "verified write recovery",
+      "passed": true
+    },
+    {
+      "name": "absence safe retry",
+      "passed": true
+    },
+    {
+      "name": "ambiguous write holds",
+      "passed": true
+    },
+    {
+      "name": "match but failed gate holds",
+      "passed": true
+    },
+    {
+      "name": "read-only repeat safe",
+      "passed": true
+    },
+    {
+      "name": "QA failure reselects task",
+      "passed": true
+    },
+    {
+      "name": "retry attempt recorded",
+      "passed": true
+    },
+    {
+      "name": "terminal no effects",
+      "passed": true
+    }
+  ]
+}
