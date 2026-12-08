@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "owner": "khoa412729",
-  "revision": 20,
-  "parentBlob": "36750a9c127d2b12797ec0196b126c6106eab92f",
-  "parentDigest": "549a3728d9bc9fbada48e845b73d5628291a1a03338260a62e516ef5100c1b29",
+  "revision": 22,
+  "parentBlob": "6c92b10939ba346bee317d63992ada5cdeeff850",
+  "parentDigest": "abcf0dd82105312fbcb69620739d0dc135af16deb033cdf41fb0abe5df0e1453",
   "history": [
     {
       "id": "pge-v080",
@@ -774,16 +774,23 @@
         "version": "0.9.0",
         "owner": "khoa412729",
         "budget": 32,
-        "revision": 4,
-        "parentBlob": "36750a9c127d2b12797ec0196b126c6106eab92f",
-        "parentDigest": "5750493aeba29bf88df84416869d05d91ad248dd65c4f002b6f86cbfbfa180c1",
+        "revision": 6,
+        "parentBlob": "6c92b10939ba346bee317d63992ada5cdeeff850",
+        "parentDigest": "ad80f38473d95d0f4cfbdac9d296fc4645c72c8ae3c83f23cc4dc9d7e59e230a",
         "operation": {
           "actor": "khoa412729",
           "command": {
             "id": "v23-retry-acc",
-            "op": "start",
+            "op": "complete",
             "args": {
-              "id": "observe"
+              "passed": true,
+              "ref": "git-blob:2342c448f28f1b3b2706c7cb5ff386a3b70e2688",
+              "criteria": [
+                {
+                  "criterion": "verified",
+                  "passed": true
+                }
+              ]
             }
           }
         },
@@ -791,16 +798,23 @@
           "schema": 1,
           "version": "0.8.0",
           "owner": "khoa412729",
-          "revision": 4,
-          "parentDigest": "6be3da57ba19f627d4d37b8e3c5f798f1e432b834c0c05259f7f02576c63d0d8",
-          "parentBlob": "36750a9c127d2b12797ec0196b126c6106eab92f",
+          "revision": 6,
+          "parentDigest": "4a3dcc1819a2884868ab396ece08499bd4247719f9098658e22a9017dcc8d36b",
+          "parentBlob": "6c92b10939ba346bee317d63992ada5cdeeff850",
           "operation": {
             "actor": "khoa412729",
             "command": {
               "id": "v23-retry-acc",
-              "op": "start",
+              "op": "complete",
               "args": {
-                "id": "observe"
+                "passed": true,
+                "ref": "git-blob:2342c448f28f1b3b2706c7cb5ff386a3b70e2688",
+                "criteria": [
+                  {
+                    "criterion": "verified",
+                    "passed": true
+                  }
+                ]
               }
             }
           },
@@ -828,7 +842,7 @@
                   "attempts": 2,
                   "perTask": 2
                 },
-                "status": "ACTIVE",
+                "status": "COMPLETED",
                 "attempts": 2,
                 "tasks": [
                   {
@@ -838,9 +852,13 @@
                     "depends": [],
                     "purpose": "Read scoped evidence",
                     "gate": "Verified source and result",
-                    "status": "RUNNING",
+                    "status": "DONE",
                     "attempts": 2,
-                    "evidence": null
+                    "evidence": {
+                      "ref": "git-blob:2342c448f28f1b3b2706c7cb5ff386a3b70e2688",
+                      "summary": "Verified receipt 2df5722a31a28e8a2a1e6080786f54f0fac3ca7754728d07fc455cf604422a96",
+                      "gatePassed": true
+                    }
                   }
                 ],
                 "events": [
@@ -866,10 +884,31 @@
                     "type": "ATTEMPT_STARTED",
                     "id": "observe",
                     "attempt": 2
+                  },
+                  {
+                    "seq": 5,
+                    "type": "TASK_DONE",
+                    "id": "observe",
+                    "attempt": 2,
+                    "ref": "git-blob:2342c448f28f1b3b2706c7cb5ff386a3b70e2688"
+                  },
+                  {
+                    "seq": 6,
+                    "type": "GOAL_COMPLETED",
+                    "ref": "git-blob:2342c448f28f1b3b2706c7cb5ff386a3b70e2688"
                   }
                 ],
-                "finalQA": null,
-                "stopReason": null
+                "finalQA": {
+                  "passed": true,
+                  "ref": "git-blob:2342c448f28f1b3b2706c7cb5ff386a3b70e2688",
+                  "criteria": [
+                    {
+                      "criterion": "verified",
+                      "passed": true
+                    }
+                  ]
+                },
+                "stopReason": "all tasks and final criteria verified"
               },
               "unified": {
                 "version": "1.0.0",
@@ -885,7 +924,7 @@
               }
             }
           ],
-          "digest": "558bbf7ddc96a99804fdc6dc8a9a6339e63dd884f415746c8f2fded9201573eb"
+          "digest": "aaa53c0b167b217d389b27b34f69cabb757e2b4b027e96a0b3b90db4626534c5"
         },
         "meta": [
           {
@@ -900,16 +939,29 @@
             ]
           }
         ],
-        "digest": "6897d35f0d17f506d3b5630a768d0c000b338e209a51dd6cca41ff191ef70830"
+        "digest": "c06f83c726e12886075239d70e72dc3fbba5803e362f1c29600fbd8c45513fc1"
       },
-      "status": "ACTIVE",
-      "receipt": null,
-      "feedback": null
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "2df5722a31a28e8a2a1e6080786f54f0fac3ca7754728d07fc455cf604422a96",
+        "blob": "2342c448f28f1b3b2706c7cb5ff386a3b70e2688",
+        "status": "PASS"
+      },
+      "feedback": {
+        "goal": "v23-retry-acc",
+        "state": "6897d35f0d17f506d3b5630a768d0c000b338e209a51dd6cca41ff191ef70830",
+        "receipt": "2df5722a31a28e8a2a1e6080786f54f0fac3ca7754728d07fc455cf604422a96",
+        "action": "KEEP",
+        "policyChanged": false,
+        "retryAuthorized": false,
+        "digest": "14e3ada2d988d803742ebb2e8e29f8c955c7b289df68d5d8054cfc5b80b2931a"
+      }
     }
   ],
   "event": {
-    "op": "start",
-    "id": "v23-retry-acc"
+    "op": "complete",
+    "id": "v23-retry-acc",
+    "evidenceBlob": "2342c448f28f1b3b2706c7cb5ff386a3b70e2688"
   },
-  "digest": "33c9dffe00211315750733422d295c77dc0cc4843546962c043abe7c056895e5"
+  "digest": "9562574c6564696baa83e9d8ecdff10f0294d7970830140c389649880d91065f"
 }
