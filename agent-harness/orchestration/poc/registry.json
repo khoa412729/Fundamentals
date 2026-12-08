@@ -3,23 +3,16 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 6,
-  "revision": 6,
-  "parentBlob": "d457e67ea412b326278e8047606e7fcc08e89e6e",
-  "parentDigest": "65e9259ccf6e87c0cdcd1da390eabd8efe2501208863adde8e1953ec9f71f141",
+  "revision": 7,
+  "parentBlob": "4561b7ea8ab59efb091e01530cbabbff8c650efa",
+  "parentDigest": "104dc84f20866ba49debf3c216659185abbbff17f3ad12cabc4fa9946f2abe88",
   "operation": {
     "actor": "khoa412729",
     "command": {
-      "id": "goal-a",
-      "op": "complete",
+      "id": "goal-c",
+      "op": "start",
       "args": {
-        "passed": true,
-        "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt",
-        "criteria": [
-          {
-            "criterion": "Fixture exact readback",
-            "passed": true
-          }
-        ]
+        "id": "write"
       }
     }
   },
@@ -27,23 +20,16 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 6,
-    "parentDigest": "e668a312e2f98677c3a27778fb9585ce7d23c7230138f72a7b654c234a01ecb5",
-    "parentBlob": "d457e67ea412b326278e8047606e7fcc08e89e6e",
+    "revision": 7,
+    "parentDigest": "5d8991c0a1411c89d34a270e36082ca5f6bcff50dd05f294a5624a1c01cf85ed",
+    "parentBlob": "4561b7ea8ab59efb091e01530cbabbff8c650efa",
     "operation": {
       "actor": "khoa412729",
       "command": {
-        "id": "goal-a",
-        "op": "complete",
+        "id": "goal-c",
+        "op": "start",
         "args": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt",
-          "criteria": [
-            {
-              "criterion": "Fixture exact readback",
-              "passed": true
-            }
-          ]
+          "id": "write"
         }
       }
     },
@@ -205,7 +191,7 @@
             "perTask": 2
           },
           "status": "ACTIVE",
-          "attempts": 0,
+          "attempts": 1,
           "tasks": [
             {
               "id": "write",
@@ -214,8 +200,8 @@
               "depends": [],
               "purpose": "Write agent-harness/orchestration/poc/dependent.txt",
               "gate": "Exact readback at pinned commit",
-              "status": "PENDING",
-              "attempts": 0,
+              "status": "RUNNING",
+              "attempts": 1,
               "evidence": null
             }
           ],
@@ -223,6 +209,12 @@
             {
               "seq": 1,
               "type": "GOAL_CREATED"
+            },
+            {
+              "seq": 2,
+              "type": "ATTEMPT_STARTED",
+              "id": "write",
+              "attempt": 1
             }
           ],
           "finalQA": null,
@@ -230,7 +222,7 @@
         }
       }
     ],
-    "digest": "5d8991c0a1411c89d34a270e36082ca5f6bcff50dd05f294a5624a1c01cf85ed"
+    "digest": "a6a184f7b4533961987fca7fbd60a190b1233b9f1eaf12393806d85708247e97"
   },
   "meta": [
     {
@@ -269,5 +261,5 @@
       ]
     }
   ],
-  "digest": "104dc84f20866ba49debf3c216659185abbbff17f3ad12cabc4fa9946f2abe88"
+  "digest": "c739f4134d7c27da4c0c4724d18c2965677b64d6da5c9958f27293897d94afe6"
 }
