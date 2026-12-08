@@ -16,3 +16,7 @@ No Work, Codex, AI API, Scheduled Tasks, external server, or automatic chat rest
 > Áp dụng Agent Harness v0.7 trong Fundamentals/agent-harness. Đọc PROTOCOL.md, xác lập mục tiêu và tiêu chí nghiệm thu, tự chọn và thực thi liên tiếp các tác vụ trong một lượt, lưu checkpoint ở các điểm kiểm soát, tự QA và sửa lỗi trong phạm vi được phép. Chỉ dừng khi đạt tiêu chí hoàn thành hoặc gặp trở ngại thực sự; nếu dừng, báo rõ trạng thái và bước tiếp theo.
 
 The POC completed 8 tasks (6 initial + 2 added dynamically), 9 task attempts, 1 deliberate QA failure repaired, 3 verified checkpoint restores, 6/6 final gates, with one user goal turn and zero additional continuation turns. An actual per-batch tool-call limit was encountered and recovered in the same chat turn. The compact serialized state was 4033 characters vs 8008 for full state (49.64% fewer characters; not a measured token saving). No measured matched manual baseline. See acceptance for exact limitations. This prompt invokes a protocol; it does not install a native runtime, create a scheduler or guarantee platform availability.
+
+## v0.8 candidate — Persistent Goal Engine
+
+[Architecture and bootstrap](persistent-goals/README.md) · [SOP](persistent-goals/SOP.md) · [Live registry](persistent-goals/registry.json). v0.7 remains intact; the new wrapper is a Chat-first durable registry, not a native background agent. Fresh-chat acceptance pending. Resume with `PGE resume khoa412729/Fundamentals`.
