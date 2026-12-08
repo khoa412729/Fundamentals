@@ -1,11 +1,13 @@
 {
   "version": "3.0.0",
-  "status": "RECEIPT_PENDING_RECONCILIATION",
+  "status": "FINISHED",
   "goal": "v30-domain-review",
-  "revision": 24,
-  "registryBlob": "ea79cc4c45326b519d73d7fc4c33afb2cf9491d5",
-  "registryDigest": "9d5fca472a17afb7e329b60a8bb5c3ca5cbde99167fc157e907f70bf8cfeb3e3",
+  "revision": 25,
+  "digest": "5b92ac3d8572d89e8f4e4073356355d8d2e4a898df05f1d22e98eb200e0dd9ba",
+  "parentBlob": "ea79cc4c45326b519d73d7fc4c33afb2cf9491d5",
+  "baseline": "e1669927627ac52e111212088e917c0553461688",
   "receiptPath": "agent-harness/personal-os/evidence/domain-receipt.json",
+  "receiptBlob": "f651f1948f4edc14ad78b14c83507916ac097dff",
   "receiptDigest": "f2d5ee9fb5691b8c17a52ed40c95d61927f52518223050c999c09497c70b6acf",
-  "next": "read back receipt from exact current branch head, verify identity and apply autonomous finish; no duplicate read"
+  "next": "independently reread persisted receipt and apply final QA"
 }

@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "owner": "khoa412729",
-  "revision": 24,
-  "parentBlob": "33339298d04cbead70f2c0e14f44a4ee3fb9b316",
-  "parentDigest": "259cbe0f68e3a991a1a5d3878e00938ad60d565b07cf37074b5e85843558eb15",
+  "revision": 25,
+  "parentBlob": "ea79cc4c45326b519d73d7fc4c33afb2cf9491d5",
+  "parentDigest": "9d5fca472a17afb7e329b60a8bb5c3ca5cbde99167fc157e907f70bf8cfeb3e3",
   "history": [
     {
       "id": "pge-v080",
@@ -1020,16 +1020,21 @@
         "schema": 1,
         "version": "0.8.0",
         "owner": "khoa412729",
-        "revision": 2,
-        "parentDigest": "bb1e53a6ff00682bde822c64dc11cba3bd1ad1ff09e86b4fb31f0c82e182f9ce",
-        "parentBlob": "33339298d04cbead70f2c0e14f44a4ee3fb9b316",
+        "revision": 3,
+        "parentDigest": "71277d1eb7823ab8b78de6f5d21caa7e04a05a0d3a7b24486e33d832baffc904",
+        "parentBlob": "ea79cc4c45326b519d73d7fc4c33afb2cf9491d5",
         "operation": {
           "actor": "khoa412729",
           "command": {
             "id": "v30-domain-review",
-            "op": "start",
+            "op": "finish",
             "args": {
-              "id": "observe"
+              "id": "observe",
+              "result": {
+                "passed": true,
+                "ref": "git-blob:f651f1948f4edc14ad78b14c83507916ac097dff",
+                "summary": "Verified receipt f2d5ee9fb5691b8c17a52ed40c95d61927f52518223050c999c09497c70b6acf"
+              }
             }
           }
         },
@@ -1067,9 +1072,13 @@
                   "depends": [],
                   "purpose": "Read scoped evidence",
                   "gate": "Verified source and result",
-                  "status": "RUNNING",
+                  "status": "DONE",
                   "attempts": 1,
-                  "evidence": null
+                  "evidence": {
+                    "ref": "git-blob:f651f1948f4edc14ad78b14c83507916ac097dff",
+                    "summary": "Verified receipt f2d5ee9fb5691b8c17a52ed40c95d61927f52518223050c999c09497c70b6acf",
+                    "gatePassed": true
+                  }
                 }
               ],
               "events": [
@@ -1082,6 +1091,13 @@
                   "type": "ATTEMPT_STARTED",
                   "id": "observe",
                   "attempt": 1
+                },
+                {
+                  "seq": 3,
+                  "type": "TASK_DONE",
+                  "id": "observe",
+                  "attempt": 1,
+                  "ref": "git-blob:f651f1948f4edc14ad78b14c83507916ac097dff"
                 }
               ],
               "finalQA": null,
@@ -1089,16 +1105,334 @@
             }
           }
         ],
-        "digest": "71277d1eb7823ab8b78de6f5d21caa7e04a05a0d3a7b24486e33d832baffc904"
+        "digest": "ea1dc852f07b142b2f46bff0e39d0e84be52d58ab75478e955ba700892c1f772"
       },
       "status": "ACTIVE",
-      "receipt": null,
-      "feedback": null
+      "receipt": {
+        "digest": "f2d5ee9fb5691b8c17a52ed40c95d61927f52518223050c999c09497c70b6acf",
+        "blob": "f651f1948f4edc14ad78b14c83507916ac097dff",
+        "status": "PASS"
+      },
+      "feedback": {
+        "goal": "v30-domain-review",
+        "state": "71277d1eb7823ab8b78de6f5d21caa7e04a05a0d3a7b24486e33d832baffc904",
+        "receipt": "f2d5ee9fb5691b8c17a52ed40c95d61927f52518223050c999c09497c70b6acf",
+        "action": "KEEP",
+        "policyChanged": false,
+        "retryAuthorized": false,
+        "digest": "af5a87ba585ca48e513db516c44e8eca56bac516f8299eb12ff2febe487cd5b2"
+      }
     }
   ],
   "event": {
-    "op": "start",
-    "id": "v30-domain-review"
+    "op": "finish",
+    "id": "v30-domain-review",
+    "receipt": {
+      "goal": "v30-domain-review",
+      "state": "71277d1eb7823ab8b78de6f5d21caa7e04a05a0d3a7b24486e33d832baffc904",
+      "planDigest": "c4a4301b97351cc88c58c966e346f95414faec27c500aef3faf432af636ebcd3",
+      "status": "PASS",
+      "result": {
+        "planDigest": "c4a4301b97351cc88c58c966e346f95414faec27c500aef3faf432af636ebcd3",
+        "outputs": [
+          {
+            "id": "review-lesson",
+            "domain": "education",
+            "pin": [
+              "khoa412729/Fundamentals",
+              "agent-harness/unified/workspaces/education/causal-reasoning.md",
+              "e1669927627ac52e111212088e917c0553461688",
+              "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+            ],
+            "contentDigest": "0cd53d4635aee5989abf6cd5539f914e99d1e1a1c8db31e9dc318258bf3fd948",
+            "result": {
+              "headings": [
+                "# Causal reasoning — speaking practice",
+                "## Technique",
+                "## Practice prompts",
+                "## Model answers",
+                "## Teacher instructions"
+              ],
+              "headingCount": 5,
+              "lineCount": 27,
+              "lesson": {
+                "promptNumbers": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answerNumbers": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "criteria": [
+                  "cause",
+                  "mechanism",
+                  "result",
+                  "qualification"
+                ],
+                "level": "B2 / IELTS Speaking Part 3",
+                "minutes": 20
+              },
+              "reviewScope": "structural check, not semantic scoring or student pilot"
+            }
+          },
+          {
+            "id": "review-execution-qa",
+            "domain": "administration",
+            "pin": [
+              "khoa412729/Fundamentals",
+              "portable-ai-context/04_methodologies/06_EXECUTION_QA.md",
+              "e1669927627ac52e111212088e917c0553461688",
+              "d8d9e17828975e3346de64be70dea4d992170f51"
+            ],
+            "contentDigest": "1b62f376b9e808662bef82dda53f65cdc9c214fd6f91529ffacec164fb399cd4",
+            "result": {
+              "headings": [
+                "# High-Agency Execution & Risk-Based QA",
+                "## M11 — Execute, Continue & Repair",
+                "## M12 — Efficient Assurance",
+                "## M13 — Source-to-Obligation / Professional Document"
+              ],
+              "headingCount": 4,
+              "lineCount": 33,
+              "administration": {
+                "method": "M13",
+                "steps": [
+                  {
+                    "number": 1,
+                    "text": "Read supplied source, identify issuer, date, number, scope, effective date and addressees. For current law or updates check official sources. If unavailable, state what is missing, do not infer from filename."
+                  },
+                  {
+                    "number": 2,
+                    "text": "Extract exact obligation and responsible role with source location. Separate mandatory, conditional, recommended and unclear items; distinguish teacher of subject, homeroom teacher, department and school management."
+                  },
+                  {
+                    "number": 3,
+                    "text": "Convert obligations into action, deadline if sourced, minimum evidence, owner and dependency. Flag actual ambiguities for competent authority. Do not turn suggested support into mandatory paperwork."
+                  },
+                  {
+                    "number": 4,
+                    "text": "Draft in the appropriate Vietnamese administrative register and format; fill only verified data, mark unknown placeholders, preserve distinction draft vs signed/submitted."
+                  },
+                  {
+                    "number": 5,
+                    "text": "Verify facts, references, role fit and deliverable. If actual evidence absent, supply collection templates, not fictitious completed proof."
+                  }
+                ],
+                "hardChecks": "exact source, issuer, scope and responsible role established; mandatory and optional actions distinguished; missing facts and evidence clearly identified; draft status preserved; no invented legal reference or completed proof.",
+                "requiresActualSource": true,
+                "draftOnly": true
+              },
+              "reviewScope": "process inventory; no actual school directive or legal compliance determination"
+            }
+          },
+          {
+            "id": "review-methodologies",
+            "domain": "knowledge",
+            "pin": [
+              "khoa412729/Fundamentals",
+              "portable-ai-context/04_methodologies/README.md",
+              "e1669927627ac52e111212088e917c0553461688",
+              "0688b1ac27a43ae280c0cab9df3efc37816e5f31"
+            ],
+            "contentDigest": "8ddd2f6910495250eb890c66c0084cff48f1836260588666f94eb4811991fbef",
+            "result": {
+              "headings": [
+                "# Methodology Library — v0.6",
+                "## Use",
+                "## Common run record",
+                "## Routing examples"
+              ],
+              "headingCount": 4,
+              "lineCount": 21,
+              "knowledge": {
+                "modules": [
+                  {
+                    "file": "01_REASONING.md",
+                    "methods": [
+                      "M01",
+                      "M02",
+                      "M03"
+                    ],
+                    "description": "M01 argument architecture, M02 mechanism diagnosis, M03 trade-offs and challenge."
+                  },
+                  {
+                    "file": "02_IELTS.md",
+                    "methods": [
+                      "M04",
+                      "M05"
+                    ],
+                    "description": "M04 Task 2 production, M05 feedback and transfer."
+                  },
+                  {
+                    "file": "03_EDITORIAL.md",
+                    "methods": [
+                      "M06"
+                    ],
+                    "description": "M06 ESAAPGE editorial and authority calibration."
+                  },
+                  {
+                    "file": "04_ASSESSMENT_ITEMS.md",
+                    "methods": [
+                      "M07",
+                      "M08"
+                    ],
+                    "description": "M07 rearrangement, M08 cloze/reading."
+                  },
+                  {
+                    "file": "05_TEACHING_RESEARCH.md",
+                    "methods": [
+                      "M09",
+                      "M10"
+                    ],
+                    "description": "M09 PET teaching, M10 education research."
+                  },
+                  {
+                    "file": "06_EXECUTION_QA.md",
+                    "methods": [
+                      "M11",
+                      "M12",
+                      "M13"
+                    ],
+                    "description": "M11 execution/repair, M12 risk-based QA, M13 source-to-obligation."
+                  }
+                ],
+                "methodCount": 13
+              },
+              "reviewScope": "index inventory; linked module content not read by this task"
+            }
+          },
+          {
+            "id": "audit-release",
+            "domain": "engineering",
+            "pin": [
+              "khoa412729/Fundamentals",
+              "agent-harness/autonomous/acceptance-v2.3.0.json",
+              "e1669927627ac52e111212088e917c0553461688",
+              "00395033ca68262c55d5fc4543bcb73afc59cd4d"
+            ],
+            "contentDigest": "eb344a6b475cfec1bfe555bd331271aa3b6c520a7661f3fde26062173863c903",
+            "result": {
+              "headings": [],
+              "headingCount": 0,
+              "lineCount": 113,
+              "release": {
+                "version": "2.3.0",
+                "status": "PASS_LIMITED_SCOPE",
+                "tests": {
+                  "legacy": 332,
+                  "new": 22,
+                  "total": 354,
+                  "failed": 0
+                },
+                "registry": 22
+              },
+              "reviewScope": "pinned historical acceptance; not fresh regression"
+            }
+          },
+          {
+            "id": "review-acc-guide",
+            "domain": "operations",
+            "pin": [
+              "khoa412729/Fundamentals",
+              "automation/README.md",
+              "e1669927627ac52e111212088e917c0553461688",
+              "65b097ad7fb13d7901783a9ffe78f8e776040ff1"
+            ],
+            "contentDigest": "1284edae59c4b3bf3baafda2e1e55736250525e46f13896c20ab65b2970b7abd",
+            "result": {
+              "headings": [
+                "# AI Command Center",
+                "## Install",
+                "## Queue protocol",
+                "## v0.2 — installed and functionally accepted",
+                "### Upgrade and acceptance",
+                "### Live acceptance evidence",
+                "## CI/CD",
+                "## v0.3.0 — bounded Data Processing Engine (accepted)",
+                "## v0.4.0 — Multi-step Workflow Engine (accepted)",
+                "## v0.5.0 — Scheduling & Error Recovery (accepted)",
+                "## v0.6.0 — Operational Hardening (accepted)"
+              ],
+              "headingCount": 11,
+              "lineCount": 106,
+              "operations": {
+                "acceptedReleaseHeading": "## v0.6.0 — Operational Hardening (accepted)",
+                "queueProtocolPresent": true,
+                "liveHealthObserved": false
+              },
+              "reviewScope": "operating guide inventory; not live worker health"
+            }
+          },
+          {
+            "id": "review-lesson",
+            "domain": "education",
+            "pin": [
+              "khoa412729/Fundamentals",
+              "agent-harness/unified/workspaces/education/causal-reasoning.md",
+              "e1669927627ac52e111212088e917c0553461688",
+              "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+            ],
+            "contentDigest": "0cd53d4635aee5989abf6cd5539f914e99d1e1a1c8db31e9dc318258bf3fd948",
+            "result": {
+              "headings": [
+                "# Causal reasoning — speaking practice",
+                "## Technique",
+                "## Practice prompts",
+                "## Model answers",
+                "## Teacher instructions"
+              ],
+              "headingCount": 5,
+              "lineCount": 27,
+              "lesson": {
+                "promptNumbers": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "answerNumbers": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ],
+                "criteria": [
+                  "cause",
+                  "mechanism",
+                  "result",
+                  "qualification"
+                ],
+                "level": "B2 / IELTS Speaking Part 3",
+                "minutes": 20
+              },
+              "reviewScope": "structural check, not semantic scoring or student pilot"
+            }
+          }
+        ],
+        "calls": 5,
+        "sourceBytes": 28807,
+        "providerTokens": null,
+        "policyChanged": false,
+        "digest": "673053fd47ca17437b49b6807cdfbe249c3ce10e1dc99ef83d5df0a13936a6c3"
+      },
+      "calls": 5,
+      "digest": "f2d5ee9fb5691b8c17a52ed40c95d61927f52518223050c999c09497c70b6acf"
+    },
+    "evidenceBlob": "f651f1948f4edc14ad78b14c83507916ac097dff",
+    "trustedDigest": "f2d5ee9fb5691b8c17a52ed40c95d61927f52518223050c999c09497c70b6acf"
   },
-  "digest": "9d5fca472a17afb7e329b60a8bb5c3ca5cbde99167fc157e907f70bf8cfeb3e3"
+  "digest": "5b92ac3d8572d89e8f4e4073356355d8d2e4a898df05f1d22e98eb200e0dd9ba"
 }
