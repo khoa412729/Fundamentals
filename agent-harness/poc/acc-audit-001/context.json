@@ -15,7 +15,7 @@
     "tasks": 12,
     "attempts": 18,
     "perTask": 2,
-    "attemptsUsed": 3
+    "attemptsUsed": 9
   },
   "tasks": [
     {
@@ -48,30 +48,34 @@
     {
       "id": "draft",
       "kind": "draft",
-      "status": "PENDING",
-      "attempts": 0,
+      "status": "DONE",
+      "attempts": 1,
       "depends": [
         "release",
         "queue",
         "ops",
         "checkpoint-audit",
         "error-audit"
-      ]
+      ],
+      "ref": "agent-harness/poc/acc-audit-001/evidence.json",
+      "summary": "Draft built from observations. Intentionally seeded metric-label error for QA exercise; not published."
     },
     {
       "id": "qa",
       "kind": "qa",
-      "status": "PENDING",
-      "attempts": 0,
+      "status": "DONE",
+      "attempts": 2,
       "depends": [
         "draft"
-      ]
+      ],
+      "ref": "agent-harness/poc/acc-audit-001/qa-history.json",
+      "summary": "All seven rubric checks passed after correction."
     },
     {
       "id": "publish",
       "kind": "publish",
-      "status": "PENDING",
-      "attempts": 0,
+      "status": "RUNNING",
+      "attempts": 1,
       "depends": [
         "qa"
       ]
@@ -79,27 +83,31 @@
     {
       "id": "checkpoint-audit",
       "kind": "read",
-      "status": "PENDING",
-      "attempts": 0,
+      "status": "DONE",
+      "attempts": 1,
       "depends": [
         "release",
         "queue"
-      ]
+      ],
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/b0173b90d492358bf71c61a90fbf4fb04bf411bb/automation/acceptance-v0.6.0.json",
+      "summary": "6/6 terminal checkpoint digests independently recomputed and matched."
     },
     {
       "id": "error-audit",
       "kind": "read",
-      "status": "PENDING",
-      "attempts": 0,
+      "status": "DONE",
+      "attempts": 1,
       "depends": [
         "queue"
-      ]
+      ],
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/b0173b90d492358bf71c61a90fbf4fb04bf411bb/automation/acceptance-v0.2.1.json",
+      "summary": "13/13 expected errors reconciled; VERSION formatting defect and successful retest confirmed."
     }
   ],
   "next": {
-    "kind": "EXECUTE",
-    "id": "error-audit"
+    "kind": "RECOVER",
+    "id": "publish"
   },
-  "lastEventSeq": 9,
+  "lastEventSeq": 20,
   "stopReason": null
 }

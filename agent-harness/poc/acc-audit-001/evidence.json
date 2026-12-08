@@ -10,6 +10,16 @@
       },
       "verified": true,
       "priorUncommittedReadsDiscarded": true
+    },
+    {
+      "stage": "observations batch",
+      "commit": "c073800911b267e2b1e864c7ed86b50a3e2e6304",
+      "blob": "6060b2fae8a7ef9eec647d7560302c16c2e405f2",
+      "next": {
+        "kind": "EXECUTE",
+        "id": "error-audit"
+      },
+      "verified": true
     }
   ],
   "platformLimit": "Code Mode maximum number of tool calls reached in preceding batch; resumed from actual Git checkpoint in same user turn.",
@@ -234,5 +244,251 @@
     "status": "OK",
     "processed": "0",
     "deferred": "0"
+  },
+  "errors": {
+    "matched": 13,
+    "expectedCount": 13,
+    "actualCount": 13,
+    "sourceBlobs": [
+      {
+        "path": "automation/acceptance-v0.2.json",
+        "sha": "179e581aee2491252382854bae50067caa44d35e"
+      },
+      {
+        "path": "automation/acceptance-v0.3.0.json",
+        "sha": "7a69029fb8ce4cfe9ff9a1a6ddd48fccc4dda0b3"
+      },
+      {
+        "path": "automation/acceptance-v0.4.0.json",
+        "sha": "7aa3a695e2be1f1878428483545a7c3304f2323f"
+      },
+      {
+        "path": "automation/acceptance-v0.5.0.json",
+        "sha": "a897923d6207da3c622dd36f1d8c6b4fd1112a62"
+      },
+      {
+        "path": "automation/acceptance-v0.6.0.json",
+        "sha": "6e0d1a767571d11d83d120443c6d000fdaa52131"
+      },
+      {
+        "path": "automation/acceptance-v0.2.1.json",
+        "sha": "4509ec136e046a089215a3a0c2e5bc71d88382f2"
+      }
+    ],
+    "remediation": "PASS_AFTER_REMEDIATION",
+    "initialVersionVerdict": "FAIL",
+    "retestVerdict": "PASS",
+    "comparison": "exact multiset of id, command, result and processed timestamp",
+    "expected": [
+      {
+        "id": "V02-INVALID-001",
+        "command": "TEST_UNREGISTERED_COMMAND",
+        "result": "Unknown command",
+        "processedUtc": "2026-12-08T03:43:08.427Z"
+      },
+      {
+        "id": "V02-DUP-001",
+        "command": "PING",
+        "result": "Invalid or duplicate queue entry",
+        "processedUtc": "2026-12-08T03:43:08.681Z"
+      },
+      {
+        "id": "V02-DUP-001",
+        "command": "PING",
+        "result": "Invalid or duplicate queue entry",
+        "processedUtc": "2026-12-08T03:43:09.037Z"
+      },
+      {
+        "id": "V030-SMOKE-INVALID-001",
+        "command": "DATA_UNKNOWN",
+        "result": "Unknown command",
+        "processedUtc": "2026-12-08T08:53:09.659Z"
+      },
+      {
+        "id": "V040-SMOKE-INVALID-001",
+        "command": "WF_UNKNOWN",
+        "result": "Unknown command",
+        "processedUtc": "2026-12-08T09:03:09.503Z"
+      },
+      {
+        "id": "V050-SMOKE-EXHAUST-001",
+        "command": "JOB_DEMO_EXHAUST",
+        "result": "{\"jobId\":\"V050-SMOKE-EXHAUST-001\",\"workflow\":\"WF_SYSTEM_CHECK\",\"command\":\"JOB_DEMO_EXHAUST\",\"runtimeVersion\":\"0.5.0\",\"outcome\":\"FAILED\",\"counts\":{\"done\":1,\"blocked\":0,\"error\":1,\"skipped\":1},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":3,\"status\":\"ERROR\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":0,\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}],\"createdAt\":\"2026-12-08T09:33:11.984Z\",\"finishedAt\":\"2026-12-08T09:53:08.313Z\",\"retryCount\":2,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.984Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.984Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:10.843Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:10.843Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T09:43:10.351Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T09:43:10.351Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T09:48:10.302Z\"},{\"kind\":\"ERROR\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T09:48:10.302Z\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"kind\":\"SKIPPED\",\"step\":\"health\",\"attempt\":0,\"atUtc\":\"2026-12-08T09:53:08.313Z\",\"reason\":\"Dependency not satisfied\"}]}",
+        "processedUtc": "2026-12-08T09:53:08.313Z"
+      },
+      {
+        "id": "V050-SMOKE-BAD-SCHEDULE-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "result": "Invalid schedule or checkpoint; manual review required",
+        "processedUtc": "2026-12-08T09:33:13.213Z"
+      },
+      {
+        "id": "V050-SMOKE-BAD-CHECKPOINT-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "result": "Invalid schedule or checkpoint; manual review required",
+        "processedUtc": "2026-12-08T09:33:13.344Z"
+      },
+      {
+        "id": "V050-SMOKE-UNKNOWN-001",
+        "command": "JOB_UNKNOWN",
+        "result": "Unknown command",
+        "processedUtc": "2026-12-08T09:33:13.648Z"
+      },
+      {
+        "id": "V060-SMOKE-EXHAUST-001",
+        "command": "JOB_DEMO_EXHAUST",
+        "result": "{\"jobId\":\"V060-SMOKE-EXHAUST-001\",\"workflow\":\"WF_SYSTEM_CHECK\",\"command\":\"JOB_DEMO_EXHAUST\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"FAILED\",\"counts\":{\"done\":1,\"blocked\":0,\"error\":1,\"skipped\":1},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.6.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":3,\"status\":\"ERROR\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":0,\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}],\"createdAt\":\"2026-12-08T10:13:12.694Z\",\"finishedAt\":\"2026-12-08T10:33:06.240Z\",\"retryCount\":2,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:12.694Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:12.694Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:09.591Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:09.591Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:12.704Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:12.704Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T10:28:06.704Z\"},{\"kind\":\"ERROR\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T10:28:06.704Z\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"kind\":\"SKIPPED\",\"step\":\"health\",\"attempt\":0,\"atUtc\":\"2026-12-08T10:33:06.240Z\",\"reason\":\"Dependency not satisfied\"}]}",
+        "processedUtc": "2026-12-08T10:33:06.240Z"
+      },
+      {
+        "id": "V060-SMOKE-BAD-DIGEST-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "result": "Invalid schedule or checkpoint; manual review required",
+        "processedUtc": "2026-12-08T10:13:13.511Z"
+      },
+      {
+        "id": "V060-SMOKE-BAD-SCHEDULE-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "result": "Invalid schedule or checkpoint; manual review required",
+        "processedUtc": "2026-12-08T10:13:13.801Z"
+      },
+      {
+        "id": "V060-SMOKE-UNKNOWN-001",
+        "command": "JOB_UNKNOWN",
+        "result": "Unknown command",
+        "processedUtc": "2026-12-08T10:13:14.073Z"
+      }
+    ]
+  },
+  "hashes": {
+    "total": 6,
+    "matched": 6,
+    "knownAnswerVectors": "PASS",
+    "items": [
+      {
+        "id": "V060-SMOKE-SYSTEM-001",
+        "stored": "1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a",
+        "computed": "1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a",
+        "accepted": "1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a",
+        "cursor": 3,
+        "status": "DONE",
+        "valid": true
+      },
+      {
+        "id": "V060-SMOKE-AUDIT-001",
+        "stored": "2d3c35403ce74b204c3a1357b6a973373591ff00740218e593ac296935ee7363",
+        "computed": "2d3c35403ce74b204c3a1357b6a973373591ff00740218e593ac296935ee7363",
+        "accepted": "2d3c35403ce74b204c3a1357b6a973373591ff00740218e593ac296935ee7363",
+        "cursor": 3,
+        "status": "DONE",
+        "valid": true
+      },
+      {
+        "id": "V060-SMOKE-REVIEW-001",
+        "stored": "cda5d0f80a6bd8623fa9faab87962380d9d33670815a5742a7b3cddf5fdf6b16",
+        "computed": "cda5d0f80a6bd8623fa9faab87962380d9d33670815a5742a7b3cddf5fdf6b16",
+        "accepted": "cda5d0f80a6bd8623fa9faab87962380d9d33670815a5742a7b3cddf5fdf6b16",
+        "cursor": 3,
+        "status": "DONE",
+        "valid": true
+      },
+      {
+        "id": "V060-SMOKE-RETRY-001",
+        "stored": "34bc0aa0221d1edc145c9b74eae76ef20c0f51a6bf917f71eeea874f1f730673",
+        "computed": "34bc0aa0221d1edc145c9b74eae76ef20c0f51a6bf917f71eeea874f1f730673",
+        "accepted": "34bc0aa0221d1edc145c9b74eae76ef20c0f51a6bf917f71eeea874f1f730673",
+        "cursor": 3,
+        "status": "DONE",
+        "valid": true
+      },
+      {
+        "id": "V060-SMOKE-EXHAUST-001",
+        "stored": "3bd01a08fce65469ba5a03d4785ad8dc802299f0d2006aa0fcaf8026104017a3",
+        "computed": "3bd01a08fce65469ba5a03d4785ad8dc802299f0d2006aa0fcaf8026104017a3",
+        "accepted": "3bd01a08fce65469ba5a03d4785ad8dc802299f0d2006aa0fcaf8026104017a3",
+        "cursor": 3,
+        "status": "ERROR",
+        "valid": true
+      },
+      {
+        "id": "V060-SMOKE-SCHEDULED-001",
+        "stored": "872e88b59e40ce5491c30b95dfabcf41ac2b40e6010e110f12b1702a7046f6f5",
+        "computed": "872e88b59e40ce5491c30b95dfabcf41ac2b40e6010e110f12b1702a7046f6f5",
+        "accepted": "872e88b59e40ce5491c30b95dfabcf41ac2b40e6010e110f12b1702a7046f6f5",
+        "cursor": 3,
+        "status": "DONE",
+        "valid": true
+      }
+    ]
+  },
+  "seededDefect": {
+    "field": "metricLabel",
+    "initial": "runtime test pass rate",
+    "expected": "raw DONE share, not acceptance rate",
+    "intentional": true
+  },
+  "draft": {
+    "version": "0.6.0",
+    "revision": 8,
+    "sourceBlob": "fb97878fe4f2b636df6ac7d908ef2bbd128d36ca",
+    "smokePassed": 30,
+    "smokeTotal": 30,
+    "counts": {
+      "total": 76,
+      "done": 63,
+      "error": 13,
+      "pending": 0,
+      "other": 0
+    },
+    "rawDoneShare": 82.89473684210526,
+    "metricLabel": "raw DONE share, not acceptance rate",
+    "expectedErrors": 13,
+    "historicalVersionRetest": "PASS_AFTER_REMEDIATION",
+    "registry": 22,
+    "workerUtc": "2026-12-08T11:03:06.653Z",
+    "workerMode": "RUN",
+    "checkpointMatches": 6,
+    "checkpointTotal": 6,
+    "limitations": [
+      "No runtime probe during rollback; interruption and load not live-qualified.",
+      "SHA-256 is unkeyed integrity detection, not authentication.",
+      "Snapshot reflects observed reads, not a transactional or continuous monitoring guarantee."
+    ]
+  },
+  "qa": [
+    {
+      "attempt": 1,
+      "checks": {
+        "identity": true,
+        "queue": true,
+        "testRate": false,
+        "errors": true,
+        "registry": true,
+        "hashes": true,
+        "limitations": true
+      },
+      "passed": false,
+      "observedMetricLabel": "runtime test pass rate",
+      "correction": null
+    },
+    {
+      "attempt": 2,
+      "checks": {
+        "identity": true,
+        "queue": true,
+        "testRate": true,
+        "errors": true,
+        "registry": true,
+        "hashes": true,
+        "limitations": true
+      },
+      "passed": true,
+      "observedMetricLabel": "raw DONE share, not acceptance rate",
+      "correction": "Corrected intentionally seeded metric label"
+    }
+  ],
+  "publication": {
+    "candidateSha256": "9fbb0e7da3348316e160c9cf7a4339e65a10c9f02342af96d9dcbb0a16e90f12",
+    "expectedPath": "agent-harness/poc/acc-audit-001/audit-report.md"
   }
 }

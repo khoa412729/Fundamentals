@@ -23,7 +23,7 @@
     "perTask": 2
   },
   "status": "ACTIVE",
-  "attempts": 3,
+  "attempts": 9,
   "tasks": [
     {
       "id": "release",
@@ -83,9 +83,13 @@
       ],
       "purpose": "Create audit candidate",
       "gate": "Required structured fields present",
-      "status": "PENDING",
-      "attempts": 0,
-      "evidence": null
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": {
+        "ref": "agent-harness/poc/acc-audit-001/evidence.json",
+        "summary": "Draft built from observations. Intentionally seeded metric-label error for QA exercise; not published.",
+        "gatePassed": true
+      }
     },
     {
       "id": "qa",
@@ -96,9 +100,13 @@
       ],
       "purpose": "Validate and repair candidate against sources",
       "gate": "All numeric and provenance checks pass",
-      "status": "PENDING",
-      "attempts": 0,
-      "evidence": null
+      "status": "DONE",
+      "attempts": 2,
+      "evidence": {
+        "ref": "agent-harness/poc/acc-audit-001/qa-history.json",
+        "summary": "All seven rubric checks passed after correction.",
+        "gatePassed": true
+      }
     },
     {
       "id": "publish",
@@ -109,8 +117,8 @@
       ],
       "purpose": "Publish verified audit report in dedicated POC directory",
       "gate": "GitHub commit and report readback match",
-      "status": "PENDING",
-      "attempts": 0,
+      "status": "RUNNING",
+      "attempts": 1,
       "evidence": null
     },
     {
@@ -123,9 +131,13 @@
       ],
       "purpose": "Recompute terminal SHA-256 from live rows and compare saved digests",
       "gate": "Each stored, computed, and accepted digest matches",
-      "status": "PENDING",
-      "attempts": 0,
-      "evidence": null
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": {
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/b0173b90d492358bf71c61a90fbf4fb04bf411bb/automation/acceptance-v0.6.0.json",
+        "summary": "6/6 terminal checkpoint digests independently recomputed and matched.",
+        "gatePassed": true
+      }
     },
     {
       "id": "error-audit",
@@ -136,9 +148,13 @@
       ],
       "purpose": "Reconcile expected negative cases and historical formatting remediation",
       "gate": "Multiset of actual ERROR rows matches verified historic test evidence",
-      "status": "PENDING",
-      "attempts": 0,
-      "evidence": null
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": {
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/b0173b90d492358bf71c61a90fbf4fb04bf411bb/automation/acceptance-v0.2.1.json",
+        "summary": "13/13 expected errors reconciled; VERSION formatting defect and successful retest confirmed.",
+        "gatePassed": true
+      }
     }
   ],
   "events": [
@@ -202,6 +218,78 @@
       "id": "ops",
       "attempt": 1,
       "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105"
+    },
+    {
+      "seq": 10,
+      "type": "ATTEMPT_STARTED",
+      "id": "error-audit",
+      "attempt": 1
+    },
+    {
+      "seq": 11,
+      "type": "TASK_DONE",
+      "id": "error-audit",
+      "attempt": 1,
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/b0173b90d492358bf71c61a90fbf4fb04bf411bb/automation/acceptance-v0.2.1.json"
+    },
+    {
+      "seq": 12,
+      "type": "ATTEMPT_STARTED",
+      "id": "checkpoint-audit",
+      "attempt": 1
+    },
+    {
+      "seq": 13,
+      "type": "TASK_DONE",
+      "id": "checkpoint-audit",
+      "attempt": 1,
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/b0173b90d492358bf71c61a90fbf4fb04bf411bb/automation/acceptance-v0.6.0.json"
+    },
+    {
+      "seq": 14,
+      "type": "ATTEMPT_STARTED",
+      "id": "draft",
+      "attempt": 1
+    },
+    {
+      "seq": 15,
+      "type": "TASK_DONE",
+      "id": "draft",
+      "attempt": 1,
+      "ref": "agent-harness/poc/acc-audit-001/evidence.json"
+    },
+    {
+      "seq": 16,
+      "type": "ATTEMPT_STARTED",
+      "id": "qa",
+      "attempt": 1
+    },
+    {
+      "seq": 17,
+      "type": "QA_FAILED",
+      "id": "qa",
+      "attempt": 1,
+      "ref": "agent-harness/poc/acc-audit-001/qa-history.json",
+      "reason": "testRate"
+    },
+    {
+      "seq": 18,
+      "type": "ATTEMPT_STARTED",
+      "id": "qa",
+      "attempt": 2
+    },
+    {
+      "seq": 19,
+      "type": "TASK_DONE",
+      "id": "qa",
+      "attempt": 2,
+      "ref": "agent-harness/poc/acc-audit-001/qa-history.json"
+    },
+    {
+      "seq": 20,
+      "type": "ATTEMPT_STARTED",
+      "id": "publish",
+      "attempt": 1
     }
   ],
   "finalQA": null,

@@ -1,0 +1,32 @@
+[
+  {
+    "attempt": 1,
+    "checks": {
+      "identity": true,
+      "queue": true,
+      "testRate": false,
+      "errors": true,
+      "registry": true,
+      "hashes": true,
+      "limitations": true
+    },
+    "passed": false,
+    "observedMetricLabel": "runtime test pass rate",
+    "correction": null
+  },
+  {
+    "attempt": 2,
+    "checks": {
+      "identity": true,
+      "queue": true,
+      "testRate": true,
+      "errors": true,
+      "registry": true,
+      "hashes": true,
+      "limitations": true
+    },
+    "passed": true,
+    "observedMetricLabel": "raw DONE share, not acceptance rate",
+    "correction": "Corrected intentionally seeded metric label"
+  }
+]
