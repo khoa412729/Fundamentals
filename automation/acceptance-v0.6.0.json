@@ -1068,7 +1068,8 @@
       }
     ],
     "checkpointVerifier": "Independent JavaScript SHA-256; empty and abc known-answer vectors passed",
-    "remediation": "None required for observed results"
+    "remediation": "None required for observed results",
+    "remainingGate": "Six persistent jobs require terminal results and independent comparison of checkpoint/event prefixes across invocations. Preserve observedRow evidence before next review."
   },
   "acceptance": "DEPLOYED_RUNTIME_ACCEPTANCE_PENDING",
   "limitations": [
@@ -1092,13 +1093,20 @@
     },
     "Overview": {
       "range": "A1:B30",
-      "verified": true
+      "verified": true,
+      "liveFormulasPreserved": true
     },
     "Ops": {
       "range": "A1:B7",
       "mode": "RUN",
       "verified": true
     },
-    "status": "DEPLOYED; RUNTIME ACCEPTANCE PENDING"
+    "status": "DEPLOYED; 24/30 LIVE PASS; FINAL ACCEPTANCE PENDING",
+    "queueSnapshot": {
+      "total": 76,
+      "done": 58,
+      "error": 12,
+      "pending": 6
+    }
   }
 }
