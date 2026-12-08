@@ -59,18 +59,26 @@
         "observedRow": [
           "V021-SMOKE-VERSION-002",
           "VERSION",
-          "PENDING"
+          "DONE",
+          "0.2.1",
+          "2026-12-08T08:48:05.692Z"
         ],
-        "verdict": "PENDING"
+        "verdict": "PASS",
+        "actualType": "string",
+        "processedUtc": "2026-12-08T08:48:05.692Z"
       }
     },
-    "runtimeVersionVerified": true
+    "runtimeVersionVerified": true,
+    "finalVerdict": "PASS",
+    "finalTestsPassed": 3,
+    "finalTestsTotal": 3
   },
-  "acceptance": "CONDITIONAL_PASS_PENDING_VERSION_RETEST",
+  "acceptance": "PASS_AFTER_REMEDIATION",
   "limitations": [
     "Rollback not exercised",
     "Load/quota and long-term credential validity not tested",
     "Text format applies to existing grid through row 1000; future grid expansion and code-level type enforcement not tested",
     "No change to release pointer for this evidence-only commit"
-  ]
+  ],
+  "completedAtUtc": "2026-12-08T08:48:05.692Z"
 }
