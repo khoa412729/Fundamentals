@@ -1,0 +1,37 @@
+{
+  "execution": "Actual Code Mode regression on verified runtime bundle; imports/exports stripped; native ESM CLI not executed",
+  "testedCandidate": "1a998ee900c1a630495283ee4ad2638bd88c9341",
+  "legacy": {
+    "v07": 31,
+    "v08": 45,
+    "v09": 45,
+    "v10": 40,
+    "v11": 34,
+    "v12": 29,
+    "v13": 22,
+    "v20": 36,
+    "v21": 22,
+    "total": 304,
+    "failed": 0
+  },
+  "new": {
+    "learning": 18,
+    "bundle": 10,
+    "total": 28,
+    "failed": 0
+  },
+  "total": 332,
+  "failed": 0,
+  "redGreen": {
+    "execution": "Actual pinned source red-green seeded forged-receipt fixture",
+    "oldEngineBlob": "0fc18a3ec437d8e5eca5ea2e4e92e80dbd00f170",
+    "newEngineBlob": "2e8bcbefeee9b1692146803fd75ff967c485e661",
+    "oldRejected": false,
+    "newRejected": true,
+    "fix": "Anchor evaluated evidence digest to actual persisted experiment; approval assertion cannot bypass observed byte tradeoff."
+  },
+  "notes": [
+    "One regression runner invocation failed due to top-level await in test wrapper; corrected runner and reran, all tests passed. No source change required.",
+    "Runtime bundle remains experimental; regression uses it only in test environment."
+  ]
+}
