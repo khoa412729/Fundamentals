@@ -1,10 +1,10 @@
 {
-  "status": "LIVE_READS_VERIFIED",
-  "sourceCommit": "f4f0aa6e9ce79edc2276923958ec3b67611741a5",
+  "status": "BOUNDED_GOALS_COMPLETED",
+  "sourceCommit": "4f216daab09bd6234b58d4ad80cbb49c7473ef4d",
   "evidenceBlob": "0a67bc2cbb801f7f1561c2f6c971abc00386ad65",
-  "finishDigests": {
-    "edu": "1d0abb972927c718308bd232be3de1a19f71592eb33c52c8d39bf4b74bfbff55",
-    "ops": "20b275da32bbc4ae06c8b04b4de2ec4a2254ae2820ad0e27a06d85a11bc53298"
+  "completed": {
+    "edu": "39026cb6e509ba61356b3760afbf1871d759bf56b4ce7c2e29d0caa2cd6b3fc4",
+    "ops": "d8f3931b252c83291a6a2f1697830d69871d0cc09cdcda709edba599bceab227"
   },
-  "next": "final QA of bounded goals, repair adapter route source injection, regression"
+  "next": "security hardening, regression, candidate ref and final scope decision"
 }

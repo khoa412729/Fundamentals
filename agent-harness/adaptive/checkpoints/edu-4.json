@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "version": "0.8.0",
+  "owner": "khoa412729",
+  "revision": 4,
+  "parentDigest": "1d0abb972927c718308bd232be3de1a19f71592eb33c52c8d39bf4b74bfbff55",
+  "parentBlob": "f3b6e42cba61c3002b633c1194614bfa11a698fd",
+  "operation": {
+    "actor": "khoa412729",
+    "command": {
+      "id": "adaptive-edu",
+      "op": "complete",
+      "args": {
+        "passed": true,
+        "ref": "git-blob:0a67bc2cbb801f7f1561c2f6c971abc00386ad65",
+        "criteria": [
+          {
+            "criterion": "verified",
+            "passed": true
+          }
+        ]
+      }
+    }
+  },
+  "goals": [
+    {
+      "id": "adaptive-edu",
+      "owner": "khoa412729",
+      "authority": "user-authorized read-only POC",
+      "scope": "1968b40355c2ac758e6a725565e23298361a5bb62e16ab15bae2cc1eec92d613",
+      "provenance": "v2.0 governed adapter",
+      "decisions": [],
+      "state": {
+        "schema": 1,
+        "version": "0.7.0",
+        "goalId": "adaptive-edu",
+        "objective": "Verify bounded read-only evidence",
+        "criteria": [
+          "verified"
+        ],
+        "allowedKinds": [
+          "read"
+        ],
+        "budget": {
+          "tasks": 1,
+          "attempts": 2,
+          "perTask": 2
+        },
+        "status": "COMPLETED",
+        "attempts": 1,
+        "tasks": [
+          {
+            "id": "observe",
+            "kind": "read",
+            "priority": 1,
+            "depends": [],
+            "purpose": "Read scoped evidence",
+            "gate": "Verified source and result",
+            "status": "DONE",
+            "attempts": 1,
+            "evidence": {
+              "ref": "git-blob:0a67bc2cbb801f7f1561c2f6c971abc00386ad65",
+              "summary": "Verified receipt ca6a7f2742c1625592f0ac4596db1ec195f261fac6acf1048602edf2efcc0ef0",
+              "gatePassed": true
+            }
+          }
+        ],
+        "events": [
+          {
+            "seq": 1,
+            "type": "GOAL_CREATED"
+          },
+          {
+            "seq": 2,
+            "type": "ATTEMPT_STARTED",
+            "id": "observe",
+            "attempt": 1
+          },
+          {
+            "seq": 3,
+            "type": "TASK_DONE",
+            "id": "observe",
+            "attempt": 1,
+            "ref": "git-blob:0a67bc2cbb801f7f1561c2f6c971abc00386ad65"
+          },
+          {
+            "seq": 4,
+            "type": "GOAL_COMPLETED",
+            "ref": "git-blob:0a67bc2cbb801f7f1561c2f6c971abc00386ad65"
+          }
+        ],
+        "finalQA": {
+          "passed": true,
+          "ref": "git-blob:0a67bc2cbb801f7f1561c2f6c971abc00386ad65",
+          "criteria": [
+            {
+              "criterion": "verified",
+              "passed": true
+            }
+          ]
+        },
+        "stopReason": "all tasks and final criteria verified"
+      }
+    }
+  ],
+  "digest": "39026cb6e509ba61356b3760afbf1871d759bf56b4ce7c2e29d0caa2cd6b3fc4"
+}
