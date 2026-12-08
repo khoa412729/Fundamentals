@@ -1,0 +1,48 @@
+{
+  "classification": "actual evidence readback",
+  "registryBlob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+  "checks": [
+    {
+      "path": "operational/evidence/release-audit.json",
+      "blob": "2890ff44138b1fb561bf562cd6e9050df82fee57",
+      "goal": "v21-release-audit",
+      "passed": true
+    },
+    {
+      "path": "operational/evidence/lesson-review.json",
+      "blob": "d97a872eb5a504764e4afdb8b61adeb8e3d831a6",
+      "goal": "v21-lesson-review",
+      "passed": true
+    },
+    {
+      "path": "operational/evidence/acc-health.json",
+      "blob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+      "goal": "v21-acc-health",
+      "passed": true
+    },
+    {
+      "path": "autonomous/evidence/lesson-receipt.json",
+      "blob": "a3a3f7b5e119cfe8557b04f885fe082c29b4cb3a",
+      "goal": "v23-recover-lesson",
+      "passed": true
+    },
+    {
+      "path": "autonomous/evidence/acc-receipt.json",
+      "blob": "2342c448f28f1b3b2706c7cb5ff386a3b70e2688",
+      "goal": "v23-retry-acc",
+      "passed": true
+    },
+    {
+      "path": "personal-os/evidence/domain-receipt.json",
+      "blob": "f651f1948f4edc14ad78b14c83507916ac097dff",
+      "goal": "v30-domain-review",
+      "passed": true
+    },
+    {
+      "path": "personal-os/evidence/acc-receipt.json",
+      "blob": "0f29b83bc075380b104d451ea8873ad3b5496bf8",
+      "goal": "v30-acc-observation",
+      "passed": true
+    }
+  ]
+}
