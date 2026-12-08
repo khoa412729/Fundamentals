@@ -42,7 +42,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install pinned clasp
-        run: npm install --global --ignore-scripts @google/clasp@3.5.0
+        run: npm install --global --ignore-scripts @google/clasp@3.4.1
       - name: Synchronize or verify
         env:
           APPS_SCRIPT_CLASPRC: ${{ secrets.APPS_SCRIPT_CLASPRC }}
