@@ -3,16 +3,21 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 8,
-  "parentBlob": "0cd13c100fe5ece302553be31367be56a043c652",
-  "parentDigest": "01b516638d45e13d773a3a4e11bc7fb2d6d430a19fa2388c63108f9afd49a5dd",
+  "revision": 9,
+  "parentBlob": "49457bb2850a0b2adf21e6215543f525d183c9fd",
+  "parentDigest": "167f4b54b09705c4917b9217ddd194a8d69187efa8a09b7296111bfea2b7a63c",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-acc-poc",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "ops"
+        "id": "ops",
+        "result": {
+          "passed": true,
+          "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105&range=A1:B7",
+          "summary": "{\"mode\":\"RUN\",\"lastWorkerUtc\":\"2026-12-08T13:43:05.805Z\",\"status\":\"OK\",\"processed\":0,\"deferred\":0}"
+        }
       }
     }
   },
@@ -20,16 +25,21 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 8,
-    "parentDigest": "1ca39b2a30c590d059d84a665085702e28e5b5648941284b1759935ab5174a13",
-    "parentBlob": "0cd13c100fe5ece302553be31367be56a043c652",
+    "revision": 9,
+    "parentDigest": "07fcbf31a1d7b635ee71ef3d4262b597b7191f27626a4961ba9ea74969e7d244",
+    "parentBlob": "49457bb2850a0b2adf21e6215543f525d183c9fd",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "upah-acc-poc",
-        "op": "start",
+        "op": "finish",
         "args": {
-          "id": "ops"
+          "id": "ops",
+          "result": {
+            "passed": true,
+            "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105&range=A1:B7",
+            "summary": "{\"mode\":\"RUN\",\"lastWorkerUtc\":\"2026-12-08T13:43:05.805Z\",\"status\":\"OK\",\"processed\":0,\"deferred\":0}"
+          }
         }
       }
     },
@@ -207,9 +217,13 @@
               "priority": 3,
               "purpose": "Observe current Ops telemetry",
               "gate": "Expected schema and bounded counters",
-              "status": "RUNNING",
+              "status": "DONE",
               "attempts": 1,
-              "evidence": null
+              "evidence": {
+                "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105&range=A1:B7",
+                "summary": "{\"mode\":\"RUN\",\"lastWorkerUtc\":\"2026-12-08T13:43:05.805Z\",\"status\":\"OK\",\"processed\":0,\"deferred\":0}",
+                "gatePassed": true
+              }
             },
             {
               "id": "system",
@@ -248,6 +262,13 @@
               "type": "ATTEMPT_STARTED",
               "id": "ops",
               "attempt": 1
+            },
+            {
+              "seq": 3,
+              "type": "TASK_DONE",
+              "id": "ops",
+              "attempt": 1,
+              "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105&range=A1:B7"
             }
           ],
           "finalQA": null,
@@ -255,7 +276,7 @@
         }
       }
     ],
-    "digest": "07fcbf31a1d7b635ee71ef3d4262b597b7191f27626a4961ba9ea74969e7d244"
+    "digest": "bf7f9a83d984c62335b09b242e5ee5267b822fe9d80929ad19447eda35c7a2f3"
   },
   "meta": [
     {
@@ -289,5 +310,5 @@
       ]
     }
   ],
-  "digest": "167f4b54b09705c4917b9217ddd194a8d69187efa8a09b7296111bfea2b7a63c"
+  "digest": "3b08b7b12ed49849b634693fa47c32c18dd98a76abfc767cc5714814af8d879c"
 }
