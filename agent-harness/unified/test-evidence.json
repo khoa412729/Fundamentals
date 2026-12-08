@@ -1,0 +1,444 @@
+{
+  "version": "1.0.0",
+  "execution": "Actual Code Mode JavaScript execution of reviewed pinned pure source; legacy suites re-executed; not Node CLI",
+  "sourcePins": [
+    {
+      "path": "agent-harness/controller.mjs",
+      "blob": "b4d3a6306899bf462a544d438988a1d666726ee6"
+    },
+    {
+      "path": "agent-harness/persistent-goals/engine.mjs",
+      "blob": "3ea47a8edb4b59c4bc172472e81c595708a2f2dd"
+    },
+    {
+      "path": "agent-harness/orchestration/engine.mjs",
+      "blob": "cdfcd45e0311f12f75001cfd839b5b5e2e8ea978"
+    },
+    {
+      "path": "agent-harness/unified/engine.mjs",
+      "blob": "bcab2c19f32467aa2bd1a1aadecc4ce745d84165"
+    },
+    {
+      "path": "agent-harness/self-test.mjs",
+      "blob": "7e40c462b397f4f4dc19bed9c3e91d84bd3bd1d0"
+    },
+    {
+      "path": "agent-harness/persistent-goals/self-test.mjs",
+      "blob": "9d6b2029363a3510a21b9ac5f5e98a4109e3c589"
+    },
+    {
+      "path": "agent-harness/orchestration/self-test.mjs",
+      "blob": "573fade9ac12ed525b66d9ec191635cbd9fd34c9"
+    },
+    {
+      "path": "agent-harness/unified/self-test.mjs",
+      "blob": "15e74cafa0cd36a9fa5e65717a28e993629996b4"
+    }
+  ],
+  "newChecks": [
+    {
+      "name": "empty operational state",
+      "passed": true
+    },
+    {
+      "name": "registered binding replay",
+      "passed": true
+    },
+    {
+      "name": "start replay",
+      "passed": true
+    },
+    {
+      "name": "exact scoped Github route",
+      "passed": true
+    },
+    {
+      "name": "no intent no effect",
+      "passed": true
+    },
+    {
+      "name": "wrong target denied",
+      "passed": true
+    },
+    {
+      "name": "wrong task denied",
+      "passed": true
+    },
+    {
+      "name": "wrong actor denied",
+      "passed": true
+    },
+    {
+      "name": "wrong repo denied",
+      "passed": true
+    },
+    {
+      "name": "missing grant denied",
+      "passed": true
+    },
+    {
+      "name": "grant scope mismatch",
+      "passed": true
+    },
+    {
+      "name": "grant false denied",
+      "passed": true
+    },
+    {
+      "name": "no governance write",
+      "passed": true
+    },
+    {
+      "name": "no ACC source write",
+      "passed": true
+    },
+    {
+      "name": "traversal denied",
+      "passed": true
+    },
+    {
+      "name": "extra binding fields denied",
+      "passed": true
+    },
+    {
+      "name": "unbound claim denied",
+      "passed": true
+    },
+    {
+      "name": "wrong resource mode denied",
+      "passed": true
+    },
+    {
+      "name": "no task binding mismatch",
+      "passed": true
+    },
+    {
+      "name": "ACC submit prohibited",
+      "passed": true
+    },
+    {
+      "name": "ACC arbitrary range denied",
+      "passed": true
+    },
+    {
+      "name": "ACC disabled by default",
+      "passed": true
+    },
+    {
+      "name": "ACC explicit grant exact range",
+      "passed": true
+    },
+    {
+      "name": "ACC virtual path not GitHub",
+      "passed": true
+    },
+    {
+      "name": "valid Ops shape",
+      "passed": true
+    },
+    {
+      "name": "missing telemetry rejected",
+      "passed": true
+    },
+    {
+      "name": "batch bound enforced",
+      "passed": true
+    },
+    {
+      "name": "ACC valid synthetic terminal row",
+      "passed": true
+    },
+    {
+      "name": "ACC tampered digest rejected",
+      "passed": true
+    },
+    {
+      "name": "ACC mismatched result rejected",
+      "passed": true
+    },
+    {
+      "name": "DONE blocked not success",
+      "passed": true
+    },
+    {
+      "name": "pending not success",
+      "passed": true
+    },
+    {
+      "name": "verified write recovery",
+      "passed": true
+    },
+    {
+      "name": "absence safe retry",
+      "passed": true
+    },
+    {
+      "name": "ambiguous write holds",
+      "passed": true
+    },
+    {
+      "name": "match but failed gate holds",
+      "passed": true
+    },
+    {
+      "name": "read-only repeat safe",
+      "passed": true
+    },
+    {
+      "name": "QA failure reselects task",
+      "passed": true
+    },
+    {
+      "name": "retry attempt recorded",
+      "passed": true
+    },
+    {
+      "name": "terminal no effects",
+      "passed": true
+    }
+  ],
+  "legacy": {
+    "v07": 31,
+    "v08": [
+      "SHA256 empty",
+      "SHA256 abc",
+      "SHA256 multiblock",
+      "canonical Unicode ordering",
+      "nonfinite rejected",
+      "undefined rejected",
+      "genesis valid",
+      "empty discovery",
+      "wrong reader owner",
+      "registration replay",
+      "discover next action",
+      "duplicate goal",
+      "dependency order",
+      "wrong writer owner",
+      "stale digest",
+      "missing expected blob",
+      "multiple active goals fail closed",
+      "explicit selection",
+      "missing goal",
+      "digest tamper",
+      "decision replay",
+      "rehashed scope expansion",
+      "wrong parent blob",
+      "skipped revision",
+      "serialized running intent",
+      "no duplicate execution",
+      "verified recovery advances",
+      "recovery replay",
+      "ambiguous blocks",
+      "blocked cannot restart",
+      "safe retry selected",
+      "retry exhausted",
+      "evidence required",
+      "final QA required",
+      "criteria exact",
+      "completion",
+      "terminal not auto selected",
+      "terminal immutable",
+      "completed evidence immutable on replay",
+      "compact evidence",
+      "compact decisions",
+      "migration provenance required",
+      "migration recovery",
+      "simulated competing writer CAS",
+      "simulated storage readback"
+    ],
+    "v09": [
+      {
+        "name": "genesis valid",
+        "passed": true
+      },
+      {
+        "name": "empty selection",
+        "passed": true
+      },
+      {
+        "name": "priority descending",
+        "passed": true
+      },
+      {
+        "name": "tie lexical",
+        "passed": true
+      },
+      {
+        "name": "dependency waits despite higher priority",
+        "passed": true
+      },
+      {
+        "name": "unknown dependency rejected",
+        "passed": true
+      },
+      {
+        "name": "self dependency rejected",
+        "passed": true
+      },
+      {
+        "name": "duplicate registration rejected",
+        "passed": true
+      },
+      {
+        "name": "invalid priority rejected",
+        "passed": true
+      },
+      {
+        "name": "path traversal rejected",
+        "passed": true
+      },
+      {
+        "name": "wildcard rejected",
+        "passed": true
+      },
+      {
+        "name": "absolute path rejected",
+        "passed": true
+      },
+      {
+        "name": "wrong mode rejected",
+        "passed": true
+      },
+      {
+        "name": "wrong goal start rejected",
+        "passed": true
+      },
+      {
+        "name": "global held intent",
+        "passed": true
+      },
+      {
+        "name": "contention reported",
+        "passed": true
+      },
+      {
+        "name": "second start rejected",
+        "passed": true
+      },
+      {
+        "name": "duplicate start rejected",
+        "passed": true
+      },
+      {
+        "name": "wrong finish rejected",
+        "passed": true
+      },
+      {
+        "name": "effect permitted only during held intent",
+        "passed": true
+      },
+      {
+        "name": "other goal effect denied",
+        "passed": true
+      },
+      {
+        "name": "out-of-scope effect denied",
+        "passed": true
+      },
+      {
+        "name": "case alias effect denied",
+        "passed": true
+      },
+      {
+        "name": "prefix sibling denied",
+        "passed": true
+      },
+      {
+        "name": "read-read no conflict",
+        "passed": true
+      },
+      {
+        "name": "ancestor write conflict",
+        "passed": true
+      },
+      {
+        "name": "case alias conflict conservative",
+        "passed": true
+      },
+      {
+        "name": "sibling no conflict",
+        "passed": true
+      },
+      {
+        "name": "read claim denies write",
+        "passed": true
+      },
+      {
+        "name": "final QA selected",
+        "passed": true
+      },
+      {
+        "name": "early completion rejected",
+        "passed": true
+      },
+      {
+        "name": "dependency not unlocked by task finish",
+        "passed": true
+      },
+      {
+        "name": "dependency unlock after goal completion",
+        "passed": true
+      },
+      {
+        "name": "all terminal none",
+        "passed": true
+      },
+      {
+        "name": "terminal not reopened",
+        "passed": true
+      },
+      {
+        "name": "all transitions replay",
+        "passed": true
+      },
+      {
+        "name": "wrong parent rejected",
+        "passed": true
+      },
+      {
+        "name": "digest tamper rejected",
+        "passed": true
+      },
+      {
+        "name": "wrong owner rejected",
+        "passed": true
+      },
+      {
+        "name": "stale digest rejected",
+        "passed": true
+      },
+      {
+        "name": "schedule immutable",
+        "passed": true
+      },
+      {
+        "name": "ambiguous effect holds slot",
+        "passed": true
+      },
+      {
+        "name": "safe retry releases slot",
+        "passed": true
+      },
+      {
+        "name": "global budget blocks further starts",
+        "passed": true
+      },
+      {
+        "name": "failed prerequisite remains waiting",
+        "passed": true
+      }
+    ]
+  },
+  "counts": {
+    "newPassed": 40,
+    "legacyPassed": 121,
+    "total": 161
+  },
+  "corrections": [
+    "Review bound ACC terminal result identity, steps, event trace and counts to checkpoint; rejected blank Ops counters."
+  ],
+  "limitations": [
+    "ACC tests use synthetic rows; live observation separate.",
+    "No independent semantic QA or native runtime integration."
+  ]
+}
