@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {validateRelease,scriptId,canonical} from './validate-release.mjs';
+import {validateRelease,scriptId,canonical,assertGuardFresh} from './validate-release.mjs';
 
 const mode=process.argv[2];
 assert.ok(['verify','promote'].includes(mode),'invalid mode');
@@ -44,10 +44,12 @@ try {
   } else {
     assert.equal(canonical(remote.source),canonical(previous),'Remote drift: no deployment performed');
     assert.equal(mode,'promote','Verification found previous version, not target; no write');
+    assertGuardFresh(r);
     const recheck=snapshot('recheck');
     assert.equal(canonical(recheck.source),canonical(remote.source),'Remote changed during preflight');
     assert.deepEqual(recheck.manifest,remote.manifest,'Manifest changed during preflight');
     assert.equal(recheck.name,remote.name);
+    assertGuardFresh(r);
     fs.writeFileSync(remote.sourcePath,target);
     clasp(remote.dir,'push','--force');
     const post=snapshot('post');

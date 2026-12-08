@@ -1,0 +1,684 @@
+/** @OnlyCurrentDoc */
+const BRIDGE_VERSION = '0.6.0';
+const EXPECTED_ID = '1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ';
+const HEADERS = ['ID', 'Command', 'Status', 'Result', 'Processed UTC', 'Not Before UTC', 'Checkpoint JSON'];
+const MAX_BATCH = 20;
+const MAX_QUEUE_ROWS = 1000, MAX_RESULT_CHARS = 40000, WORKER_BUDGET_MS = 240000;
+const MAX_DATA_ROWS = 500;
+const MAX_DATA_COLS = 20;
+
+function queueSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss || ss.getId() !== EXPECTED_ID) throw new Error('Wrong bound spreadsheet');
+  const sheet = ss.getSheetByName('Commands');
+  if (!sheet || JSON.stringify(sheet.getRange(1, 1, 1, 7).getValues()[0]) !== JSON.stringify(HEADERS)) {
+    throw new Error('Queue schema mismatch');
+  }
+  return sheet;
+}
+
+const COMMANDS = ['PING','TIME_UTC','VERSION','SYSTEM_HEALTH','QUEUE_SUMMARY','LIST_SHEETS','GENERATE_REPORT','DATA_PROFILE','DATA_VALIDATE','DATA_SUMMARY','WORKFLOW_LIST','WF_SYSTEM_CHECK','WF_DATA_AUDIT','WF_DATA_REVIEW','SCHEDULER_STATUS','JOB_SYSTEM_CHECK','JOB_DATA_AUDIT','JOB_DATA_REVIEW','JOB_DEMO_RETRY','JOB_DEMO_EXHAUST','OPS_STATUS','CHECKPOINT_CHECK'];
+
+// Snapshot is taken before the current command's terminal status is written.
+function summarizeQueue_(rows) {
+  const counts = {total:0,pending:0,done:0,error:0,other:0};
+  const byCommand = {};
+  COMMANDS.concat(['UNKNOWN']).forEach(c => { byCommand[c] = {total:0,pending:0,done:0,error:0,other:0}; });
+  rows.forEach(row => {
+    if (!row.some(v => v !== '' && v != null)) return;
+    const key = ({PENDING:'pending',DONE:'done',ERROR:'error'})[row[2]];
+    const status = ['pending','done','error'].includes(key) ? key : 'other';
+    const command = COMMANDS.includes(row[1]) ? row[1] : 'UNKNOWN';
+    counts.total++; counts[status]++;
+    byCommand[command].total++; byCommand[command][status]++;
+  });
+  return {counts,byCommand};
+}
+
+
+function dataType_(value, formula) {
+  if (formula) return 'formula';
+  if (value === '' || value == null || (typeof value === 'string' && !value.trim())) return 'blank';
+  if (typeof value === 'number' && Number.isFinite(value)) return 'number';
+  if (typeof value === 'string') return 'text';
+  if (typeof value === 'boolean') return 'boolean';
+  if (Object.prototype.toString.call(value) === '[object Date]') return 'date';
+  return 'other';
+}
+
+// Fixed, bounded input; return aggregates and column positions, never raw cell values.
+function analyzeData_(values, formulas) {
+  const width = values[0].length;
+  const issues = {invalidHeaders:0,duplicateHeaders:0,missingCells:0,formulaCells:0,emptyRows:0,otherCells:0};
+  const seen = new Set();
+  const columns = values[0].map((v,i) => {
+    const literal = typeof v === 'string' && v.trim() && !formulas[0][i];
+    if (!literal) issues.invalidHeaders++;
+    else {
+      const key = v.trim().toLowerCase();
+      if (seen.has(key)) issues.duplicateHeaders++;
+      seen.add(key);
+    }
+    if (formulas[0][i]) issues.formulaCells++;
+    return {column:i+1,types:{blank:0,number:0,text:0,boolean:0,date:0,formula:0,other:0},numeric:{count:0,min:null,max:null,mean:null}};
+  });
+  let activeRows=0;
+  for(let r=1;r<values.length;r++){
+    const types=values[r].map((v,c)=>dataType_(v,formulas[r][c]));
+    if(types.every(t=>t==='blank')) { issues.emptyRows++; continue; }
+    activeRows++;
+    types.forEach((t,c)=>{
+      const col=columns[c];
+      col.types[t]++;
+      if(t==='blank') issues.missingCells++;
+      if(t==='formula') issues.formulaCells++;
+      if(t==='other') issues.otherCells++;
+      if(t==='number'){
+        const v=values[r][c], n=col.numeric;
+        n.count++;
+        n.min=n.min===null?v:Math.min(n.min,v);
+        n.max=n.max===null?v:Math.max(n.max,v);
+        n.mean=n.count===1?v:n.mean*((n.count-1)/n.count)+v/n.count;
+      }
+    });
+  }
+  columns.forEach(c=>{if(c.numeric.mean!==null&&!Number.isFinite(c.numeric.mean))c.numeric.mean=null;});
+  return {activeRows,columns:width,issues,valid:activeRows>0&&Object.values(issues).every(x=>x===0),profiles:columns};
+}
+
+function readData_(sheet) {
+  const data=sheet.getParent().getSheetByName('Data');
+  if(!data) return {error:'Data sheet missing'};
+  const rows=data.getLastRow(), cols=data.getLastColumn();
+  if(rows<1||cols<1) return {error:'Data sheet has no header'};
+  if(rows>MAX_DATA_ROWS+1||cols>MAX_DATA_COLS) return {error:'Data exceeds 500 rows or 20 columns'};
+  const range=data.getRange(1,1,rows,cols);
+  return analyzeData_(range.getValues(),range.getFormulas());
+}
+
+
+const MAX_WORKFLOW_STEPS = 5;
+const WORKFLOW_TASKS = ['VERSION','PING','SYSTEM_HEALTH','DATA_PROFILE','DATA_VALIDATE','DATA_SUMMARY'];
+const WORKFLOW_GATES = {version:'VERSION',pong:'PING',healthy:'SYSTEM_HEALTH',validData:'DATA_VALIDATE'};
+const WORKFLOWS = {
+  WF_SYSTEM_CHECK:[
+    {id:'version',command:'VERSION',depends:[],gate:'version'},
+    {id:'ping',command:'PING',depends:['version'],gate:'pong'},
+    {id:'health',command:'SYSTEM_HEALTH',depends:['ping'],gate:'healthy'}
+  ],
+  WF_DATA_AUDIT:[
+    {id:'profile',command:'DATA_PROFILE',depends:[]},
+    {id:'validate',command:'DATA_VALIDATE',depends:['profile'],gate:'validData'},
+    {id:'summary',command:'DATA_SUMMARY',depends:['validate']}
+  ],
+  WF_DATA_REVIEW:[
+    {id:'profile',command:'DATA_PROFILE',depends:[]},
+    {id:'validate',command:'DATA_VALIDATE',depends:['profile']},
+    {id:'summary',command:'DATA_SUMMARY',depends:['validate']}
+  ]
+};
+
+function validatePlan_(plan) {
+  if(!Array.isArray(plan)||!plan.length||plan.length>MAX_WORKFLOW_STEPS) return false;
+  const seen=new Set();
+  for(const step of plan){
+    if(!step||typeof step.id!=='string'||!/^[a-z][a-z0-9_]{0,31}$/.test(step.id)||seen.has(step.id)||
+      !WORKFLOW_TASKS.includes(step.command)||!Array.isArray(step.depends)||
+      new Set(step.depends).size!==step.depends.length||!step.depends.every(d=>seen.has(d))) return false;
+    if(step.gate!==undefined&&(!Object.prototype.hasOwnProperty.call(WORKFLOW_GATES,step.gate)||WORKFLOW_GATES[step.gate]!==step.command)) return false;
+    seen.add(step.id);
+  }
+  return true;
+}
+
+function gatePass_(gate,value){
+  switch(gate){
+    case 'version': return value===BRIDGE_VERSION;
+    case 'pong': return value==='PONG';
+    case 'healthy': return !!value&&value.runtimeVersion===BRIDGE_VERSION&&value.workerTriggers===1&&value.maxBatch===MAX_BATCH;
+    case 'validData': return !!value&&value.valid===true;
+    default: return false;
+  }
+}
+
+function dataOutput_(command,data,now){
+  if(data.error) return ['ERROR',data.error,now];
+  const base={sheet:'Data',activeRows:data.activeRows,columns:data.columns};
+  let value;
+  if(command==='DATA_PROFILE') value={...base,profiles:data.profiles.map(c=>({column:c.column,types:c.types}))};
+  else if(command==='DATA_VALIDATE') value={...base,valid:data.valid,issues:data.issues};
+  else if(command==='DATA_SUMMARY') value={...base,numeric:data.profiles.map(c=>({column:c.column,...c.numeric}))};
+  else return ['ERROR','Unknown data command',now];
+  return ['DONE',JSON.stringify(value),now];
+}
+
+function runWorkflow_(name,plan,execute,now){
+  if(!validatePlan_(plan)) return ['ERROR','Invalid workflow definition',now];
+  const steps=[],states=new Map();
+  for(const step of plan){
+    const entry={id:step.id,command:step.command,depends:step.depends,...(step.gate?{gate:step.gate}:{})};
+    if(step.depends.some(d=>states.get(d)!=='DONE')){
+      entry.status='SKIPPED'; entry.reason='Dependency not satisfied';
+    } else {
+      try{
+        const output=execute(step.command);
+        if(!Array.isArray(output)||!['DONE','ERROR'].includes(output[0])||typeof output[1]!=='string') throw new Error('Invalid step output');
+        if(output[0]==='ERROR'){
+          entry.status='ERROR'; entry.reason=output[1];
+        } else {
+          const typed=step.command==='SYSTEM_HEALTH'||step.command.startsWith('DATA_')?JSON.parse(output[1]):output[1];
+          entry.result=typed;
+          entry.status=step.gate&&!gatePass_(step.gate,typed)?'BLOCKED':'DONE';
+          if(entry.status==='BLOCKED') entry.reason='Quality gate not satisfied';
+        }
+      }catch(err){entry.status='ERROR';entry.reason='Step execution failed';}
+    }
+    states.set(step.id,entry.status);steps.push(entry);
+  }
+  const outcome=steps.some(x=>x.status==='ERROR')?'FAILED':steps.some(x=>x.status==='BLOCKED'||x.status==='SKIPPED')?'BLOCKED':'COMPLETED';
+  const counts={done:0,blocked:0,error:0,skipped:0};
+  steps.forEach(x=>counts[x.status.toLowerCase()]++);
+  return [outcome==='FAILED'?'ERROR':'DONE',JSON.stringify({workflow:name,runtimeVersion:BRIDGE_VERSION,outcome,counts,steps}),now];
+}
+
+function executeWorkflow_(name,now,rows,sheet){
+  // A single bounded data analysis is shared by every data step in this invocation.
+  let snapshot,loaded=false;
+  const execute=command=>{
+    if(command.startsWith('DATA_')){
+      if(!loaded){snapshot=readData_(sheet);loaded=true;}
+      return dataOutput_(command,snapshot,now);
+    }
+    return executeCommand_(command,now,rows,sheet);
+  };
+  return runWorkflow_(name,WORKFLOWS[name],execute,now);
+}
+
+
+const JOB_PLANS={JOB_SYSTEM_CHECK:'WF_SYSTEM_CHECK',JOB_DATA_AUDIT:'WF_DATA_AUDIT',JOB_DATA_REVIEW:'WF_DATA_REVIEW',JOB_DEMO_RETRY:'WF_SYSTEM_CHECK',JOB_DEMO_EXHAUST:'WF_SYSTEM_CHECK'};
+const MAX_ATTEMPTS=3, RETRY_DELAYS_MS=[60000,120000], CHECKPOINT_LIMIT=40000;
+const isJob_=c=>Object.prototype.hasOwnProperty.call(JOB_PLANS,c);
+function utc_(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x;}
+function jobPlan_(name){return isJob_(name)?WORKFLOWS[JOB_PLANS[name]]:null;}
+function newJob_(id,command,schedule,now){
+  if(!isJob_(command)||!utc_(now)||(schedule!==''&&!utc_(schedule)))throw new Error('Invalid job schedule');
+  return {schema:2,version:BRIDGE_VERSION,id,command,schedule,createdAt:now,nextAt:schedule||now,cursor:0,attempt:0,inFlight:false,steps:[],events:[],snapshot:null};
+}
+function digest_(s){
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8)
+    .map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
+}
+function sealCheckpoint_(state){
+  return JSON.stringify({algorithm:'SHA-256',state,digest:digest_(JSON.stringify(state))});
+}
+function openCheckpoint_(raw){
+  if(typeof raw!=='string'||raw.length>CHECKPOINT_LIMIT)throw new Error('Invalid checkpoint');
+  const e=JSON.parse(raw);
+  if(!e||e.algorithm!=='SHA-256'||!e.state||typeof e.state!=='object'||Array.isArray(e.state)||
+    Object.keys(e).length!==3||typeof e.digest!=='string'||!/^[a-f0-9]{64}$/.test(e.digest)||
+    digest_(JSON.stringify(e.state))!==e.digest)throw new Error('Checkpoint checksum mismatch');
+  return e.state;
+}
+// Replay the event sequence; checksum detects accidental corruption, not malicious writers.
+function checkpointTraceValid_(j,plan){
+  const events=j.events;
+  if(!events.every((e,i)=>e&&utc_(e.atUtc)&&Date.parse(e.atUtc)>=Date.parse(j.createdAt)&&
+     (!j.schedule||Date.parse(e.atUtc)>=Date.parse(j.schedule))&&
+     (!i||Date.parse(e.atUtc)>=Date.parse(events[i-1].atUtc))&&
+     ['ATTEMPT_STARTED','RETRY_WAIT','DONE','BLOCKED','ERROR','SKIPPED'].includes(e.kind)&&
+     Number.isInteger(e.attempt)&&e.attempt>=0&&e.attempt<=MAX_ATTEMPTS))return false;
+  let pos=0;
+  for(let i=0;i<=j.cursor&&i<plan.length;i++){
+    const p=plan[i],completed=i<j.cursor,record=completed?j.steps[i]:null;
+    const depsOK=p.depends.every(d=>j.steps.slice(0,i).some(x=>x.id===d&&x.status==='DONE'));
+    let n=0,inFlight=false,ended=false,retryAt=null,last=null;
+    while(pos<events.length&&events[pos].step===p.id){
+      const e=events[pos++];last=e;
+      if(ended)return false;
+      if(e.kind==='ATTEMPT_STARTED'){
+        if(!depsOK||inFlight||e.attempt!==n+1||n>=MAX_ATTEMPTS||(retryAt!==null&&Date.parse(e.atUtc)<retryAt))return false;
+        n++;inFlight=true;retryAt=null;
+      }else if(e.kind==='RETRY_WAIT'){
+        if(!inFlight||e.attempt!==n||n>=MAX_ATTEMPTS)return false;
+        inFlight=false;retryAt=Date.parse(e.atUtc)+RETRY_DELAYS_MS[n-1];
+      }else{
+        if(!completed||e.kind!==record.status||e.attempt!==record.attempts||e.reason!==record.reason)return false;
+        if(e.kind==='SKIPPED'){
+          if(depsOK||n!==0||e.attempt!==0||inFlight)return false;
+        }else if(!depsOK||!inFlight||e.attempt!==n)return false;
+        inFlight=false;ended=true;
+      }
+    }
+    if(completed){
+      if(!ended||n!==record.attempts)return false;
+      const has=Object.prototype.hasOwnProperty.call(record,'result');
+      if(record.status==='DONE'&&(!has||(p.gate&&!gatePass_(p.gate,record.result))))return false;
+      if(record.status==='BLOCKED'&&(!has||!p.gate||gatePass_(p.gate,record.result)))return false;
+      if(['ERROR','SKIPPED'].includes(record.status)&&has)return false;
+    }else{
+      if(ended||n!==j.attempt||inFlight!==j.inFlight)return false;
+      if(retryAt!==null&&Date.parse(j.nextAt)!==retryAt)return false;
+      if(inFlight&&last&&Date.parse(j.nextAt)>Date.parse(last.atUtc))return false;
+      if(n===0&&i>0&&j.nextAt!==events[pos-1]?.atUtc)return false;
+    }
+  }
+  return pos===events.length;
+}
+function restoreJob_(raw,id,command,schedule){
+  if(typeof raw!=='string'||raw.length>CHECKPOINT_LIMIT)throw new Error('Invalid checkpoint');
+  const j=openCheckpoint_(raw),plan=jobPlan_(command);
+  if(!j||!plan||j.schema!==2||j.version!==BRIDGE_VERSION||j.id!==id||j.command!==command||j.schedule!==schedule||
+     !utc_(j.createdAt)||!utc_(j.nextAt)||!Number.isInteger(j.cursor)||j.cursor<0||j.cursor>=plan.length||
+     !Number.isInteger(j.attempt)||j.attempt<0||j.attempt>MAX_ATTEMPTS||typeof j.inFlight!=='boolean'||
+     (j.inFlight&&j.attempt===0)||(!j.inFlight&&j.attempt===MAX_ATTEMPTS)||
+     !Array.isArray(j.steps)||j.steps.length!==j.cursor||!Array.isArray(j.events)||j.events.length>40||
+     (j.snapshot!==null&&(!j.snapshot||typeof j.snapshot!=='object'||Array.isArray(j.snapshot))))throw new Error('Invalid checkpoint');
+  for(let i=0;i<j.steps.length;i++){
+    const x=j.steps[i],p=plan[i];
+    if(!x||x.id!==p.id||x.command!==p.command||JSON.stringify(x.depends)!==JSON.stringify(p.depends)||
+       x.gate!==p.gate||!['DONE','BLOCKED','ERROR','SKIPPED'].includes(x.status)||
+       !Number.isInteger(x.attempts)||x.attempts<0||x.attempts>MAX_ATTEMPTS||
+       (x.status==='SKIPPED'&&(x.attempts!==0||Object.prototype.hasOwnProperty.call(x,'result')))||
+       (x.status!=='SKIPPED'&&x.attempts<1))throw new Error('Invalid checkpoint step');
+  }
+  if(!checkpointTraceValid_(j,plan))throw new Error('Checkpoint trace mismatch');
+  return j;
+}
+function jobEvent_(j,kind,step,now,reason){
+  j.events.push({kind,step:step.id,attempt:j.attempt,atUtc:now,...(reason?{reason}:{})});
+}
+function finishJobStep_(j,step,entry,now){
+  j.steps.push({id:step.id,command:step.command,depends:step.depends,...(step.gate?{gate:step.gate}:{}),attempts:j.attempt,...entry});
+  jobEvent_(j,entry.status,step,now,entry.reason);
+  j.cursor++;j.attempt=0;j.inFlight=false;j.nextAt=now;
+}
+function retryJob_(j,step,now,reason){
+  j.inFlight=false;
+  if(j.attempt<MAX_ATTEMPTS){
+    j.nextAt=new Date(Date.parse(now)+RETRY_DELAYS_MS[j.attempt-1]).toISOString();
+    jobEvent_(j,'RETRY_WAIT',step,now,reason);
+  } else finishJobStep_(j,step,{status:'ERROR',reason:'Retry limit reached: '+reason},now);
+}
+function retryableJobError_(err){
+  // Conservative classification; never persist raw exception text.
+  if(err&&err.accDemoTransient===true)return 'Simulated transient error';
+  const m=String(err&&err.message||'');
+  return /temporarily unavailable|service unavailable|internal error|try again later|timed? out|timeout|too many times in a short time/i.test(m)?'Transient service error':null;
+}
+function jobOutput_(j,now){
+  const plan=jobPlan_(j.command);
+  if(j.cursor<plan.length)return ['PENDING','','',j.schedule,sealCheckpoint_(j)];
+  const counts={done:0,blocked:0,error:0,skipped:0};
+  j.steps.forEach(x=>counts[x.status.toLowerCase()]++);
+  const outcome=counts.error?'FAILED':counts.blocked||counts.skipped?'BLOCKED':'COMPLETED';
+  const result={jobId:j.id,workflow:JOB_PLANS[j.command],command:j.command,runtimeVersion:BRIDGE_VERSION,outcome,counts,steps:j.steps,createdAt:j.createdAt,finishedAt:now,retryCount:j.events.filter(e=>e.kind==='RETRY_WAIT').length,events:j.events};
+  return [outcome==='FAILED'?'ERROR':'DONE',JSON.stringify(result),now,j.schedule,sealCheckpoint_(j)];
+}
+// One transition per job per invocation. Persist attempt intent before read-only execution.
+function jobTick_(j,now,execute,save){
+  if(Date.parse(now)<Date.parse(j.nextAt))return false;
+  const plan=jobPlan_(j.command),step=plan[j.cursor];
+  if(!step||!validatePlan_(plan))throw new Error('Invalid job plan');
+  if(j.inFlight){
+    retryJob_(j,step,now,'Interrupted attempt');
+    save(j,now);return true;
+  }
+  if(step.depends.some(d=>!j.steps.some(x=>x.id===d&&x.status==='DONE'))){
+    finishJobStep_(j,step,{status:'SKIPPED',reason:'Dependency not satisfied'},now);save(j,now);return true;
+  }
+  j.attempt++;j.inFlight=true;jobEvent_(j,'ATTEMPT_STARTED',step,now);save(j,now);
+  let entry;
+  try{
+    const output=execute(step.command,j);
+    if(!Array.isArray(output)||!['DONE','ERROR'].includes(output[0])||typeof output[1]!=='string')throw new Error('Invalid step output');
+    if(output[0]==='ERROR')entry={status:'ERROR',reason:output[1]};
+    else{
+      const value=step.command==='SYSTEM_HEALTH'||step.command.startsWith('DATA_')?JSON.parse(output[1]):output[1];
+      entry={status:step.gate&&!gatePass_(step.gate,value)?'BLOCKED':'DONE',result:value};
+      if(entry.status==='BLOCKED')entry.reason='Quality gate not satisfied';
+    }
+  }catch(err){
+    const reason=retryableJobError_(err);
+    if(reason){retryJob_(j,step,now,reason);save(j,now);return true;}
+    entry={status:'ERROR',reason:'Step execution failed'};
+  }
+  finishJobStep_(j,step,entry,now);save(j,now);return true;
+}
+function jobExecute_(command,j,now,rows,sheet){
+  // Explicit demo commands only: deterministic failure injection in PING.
+  if(command==='PING'&&(j.command==='JOB_DEMO_EXHAUST'||(j.command==='JOB_DEMO_RETRY'&&j.attempt===1))){
+    const err=new Error('Controlled demo fault');err.accDemoTransient=true;throw err;
+  }
+  if(command.startsWith('DATA_')){
+    if(j.snapshot===null)j.snapshot=readData_(sheet);
+    return dataOutput_(command,j.snapshot,now);
+  }
+  return executeCommand_(command,now,rows,sheet);
+}
+function schedulerStatus_(rows,now){
+  const counts={pending:0,scheduled:0,active:0,waitingRetry:0,interrupted:0,invalid:0};
+  rows.forEach(r=>{
+    if(r[2]!=='PENDING'||!isJob_(r[1]))return;
+    counts.pending++;
+    try{
+      const schedule=r[5]||'',raw=r[6]||'';
+      if(schedule!==''&&!utc_(schedule))throw new Error('Invalid schedule');
+      if(!raw){if(schedule&&Date.parse(schedule)>Date.parse(now))counts.scheduled++;else counts.active++;return;}
+      const j=restoreJob_(raw,r[0],r[1],schedule);
+      if(j.inFlight)counts.interrupted++;
+      else if(j.attempt>0&&Date.parse(j.nextAt)>Date.parse(now))counts.waitingRetry++;
+      else counts.active++;
+    }catch(e){counts.invalid++;}
+  });
+  return {runtimeVersion:BRIDGE_VERSION,maxAttempts:MAX_ATTEMPTS,retryDelaysMs:RETRY_DELAYS_MS,stepsPerInvocation:1,counts};
+}
+
+
+function opsMode_(ops){
+  if(!ops)return 'INVALID';
+  const r=ops.getRange(1,1,2,2),v=r.getValues(),f=r.getFormulas();
+  if(f.some(row=>row.some(Boolean))||JSON.stringify(v[0])!==JSON.stringify(['Setting','Value'])||v[1][0]!=='Worker mode'||!['RUN','PAUSE'].includes(v[1][1]))return 'INVALID';
+  return v[1][1];
+}
+function queueWithinLimit_(count){return Number.isSafeInteger(count)&&count>=0&&count<=MAX_QUEUE_ROWS;}
+function boundedResult_(output,now){
+  return typeof output[1]==='string'&&output[1].length<=MAX_RESULT_CHARS?output:['ERROR','Result size limit exceeded',now];
+}
+function checkpointCheck_(rows){
+  const counts={pendingJobs:0,uninitialized:0,verified:0,invalid:0};
+  rows.forEach(r=>{
+    if(r[2]!=='PENDING'||!isJob_(r[1]))return;
+    counts.pendingJobs++;
+    try{
+      if(typeof r[0]!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(r[0])||(r[5]!==''&&r[5]!=null&&!utc_(r[5])))throw new Error('Invalid entry');
+      if(r[6]===''||r[6]==null)counts.uninitialized++;
+      else{restoreJob_(r[6],r[0],r[1],r[5]||'');counts.verified++;}
+    }catch(e){counts.invalid++;}
+  });
+  return {runtimeVersion:BRIDGE_VERSION,algorithm:'SHA-256',schema:2,counts};
+}
+function opsStatus_(rows,sheet){
+  const ops=sheet.getParent().getSheetByName('Ops');
+  return {runtimeVersion:BRIDGE_VERSION,mode:opsMode_(ops),queue:summarizeQueue_(rows).counts,limits:{maxQueueRows:MAX_QUEUE_ROWS,maxBatch:MAX_BATCH,maxResultChars:MAX_RESULT_CHARS,maxCheckpointChars:CHECKPOINT_LIMIT,softBudgetMs:WORKER_BUDGET_MS},checkpoint:{schema:2,algorithm:'SHA-256'}};
+}
+function opsTelemetry_(ops,status,processed,deferred){
+  if(!ops)return;
+  try{ops.getRange(4,2,4,1).setNumberFormat('@').setValues([[new Date().toISOString()],[status],[String(processed)],[String(deferred)]]);SpreadsheetApp.flush();}
+  catch(e){console.log('Operational telemetry write deferred');}
+}
+
+function executeCommand_(command, now, rows, sheet) {
+  const result = value => ['DONE', typeof value === 'string' ? value : JSON.stringify(value), now];
+  switch (command) {
+    case 'PING': return result('PONG');
+    case 'TIME_UTC': return result(now);
+    case 'VERSION': return result(BRIDGE_VERSION);
+    case 'SYSTEM_HEALTH': return result({
+      runtimeVersion:BRIDGE_VERSION, checkedAtUtc:now,
+      workerTriggers:ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'processCommands').length,
+      maxBatch:MAX_BATCH, queue:summarizeQueue_(rows).counts
+    });
+    case 'QUEUE_SUMMARY': return result(summarizeQueue_(rows).counts);
+    case 'LIST_SHEETS': {
+      const tabs = sheet.getParent().getSheets();
+      return result({total:tabs.length,names:tabs.slice(0,50).map(s=>s.getName()),truncated:tabs.length>50});
+    }
+    case 'GENERATE_REPORT': return result({runtimeVersion:BRIDGE_VERSION,asOfUtc:now,...summarizeQueue_(rows)});
+    case 'DATA_PROFILE':
+    case 'DATA_VALIDATE':
+    case 'DATA_SUMMARY': {
+      return dataOutput_(command,readData_(sheet),now);
+    }
+    case 'SCHEDULER_STATUS': return result(schedulerStatus_(rows,now));
+    case 'OPS_STATUS': return result(opsStatus_(rows,sheet));
+    case 'CHECKPOINT_CHECK': return result(checkpointCheck_(rows));
+    case 'WORKFLOW_LIST': return result({runtimeVersion:BRIDGE_VERSION,maxSteps:MAX_WORKFLOW_STEPS,workflows:Object.keys(WORKFLOWS).map(name=>({name,steps:WORKFLOWS[name]}))});
+    case 'WF_SYSTEM_CHECK':
+    case 'WF_DATA_AUDIT':
+    case 'WF_DATA_REVIEW': return executeWorkflow_(command,now,rows,sheet);
+    default: return ['ERROR', 'Unknown command', now];
+  }
+}
+
+// Optional pure self-test, no spreadsheet writes or trigger changes.
+function selfTest() {
+  const t = '2026-12-08T00:00:00.000Z';
+  const rows = [['A','PING','DONE','PONG',t],['B','GENERATE_REPORT','PENDING','',''],['C','BAD','ERROR','Unknown command',t],['','','','','']];
+  const assert = (ok,msg) => { if (!ok) throw new Error(msg); };
+  const summary = summarizeQueue_(rows);
+  assert(summary.counts.total===3 && summary.counts.done===1 && summary.counts.pending===1 && summary.counts.error===1,'counts');
+  assert(summary.byCommand.UNKNOWN.error===1,'unknown grouping');
+  assert(executeCommand_('PING',t,rows,null)[1]==='PONG','ping');
+  assert(executeCommand_('TIME_UTC',t,rows,null)[1]===t,'time');
+  assert(executeCommand_('INVALID',t,rows,null)[0]==='ERROR','reject');
+  assert(JSON.parse(executeCommand_('QUEUE_SUMMARY',t,rows,null)[1]).total===3,'summary');
+  assert(JSON.parse(executeCommand_('GENERATE_REPORT',t,rows,null)[1]).runtimeVersion==='0.6.0','version');
+  assert(executeCommand_('VERSION',t,rows,null)[1]==='0.6.0','version command');
+  assert(COMMANDS.includes('VERSION') && summarizeQueue_([['D','VERSION','DONE','0.6.0',t]]).byCommand.VERSION.done===1,'version registry');
+  const fakeSheet={getParent:()=>({getSheets:()=>[{getName:()=> 'Commands'}]})};
+  assert(JSON.parse(executeCommand_('LIST_SHEETS',t,rows,fakeSheet)[1]).names[0]==='Commands','list sheets');
+  const values=[['Item','Group','Value','Note'],['A','X',10,'ok'],['B','X',20,'ok'],['C','Y',30,'ok'],['D','Y',40,'']];
+  const formulas=values.map(r=>r.map(()=> ''));
+  const dataRange={getValues:()=>values,getFormulas:()=>formulas};
+  const mockData={getLastRow:()=>5,getLastColumn:()=>4,getRange:()=>dataRange};
+  const mockQueue={getParent:()=>({getSheetByName:n=>n==='Data'?mockData:null})};
+  const parsed=c=>JSON.parse(executeCommand_(c,t,rows,mockQueue)[1]);
+  assert(parsed('DATA_PROFILE').activeRows===4,'profile rows');
+  assert(parsed('DATA_PROFILE').profiles[2].types.number===4,'profile numeric type');
+  assert(parsed('DATA_PROFILE').profiles[3].types.blank===1,'profile missing');
+  assert(parsed('DATA_VALIDATE').valid===false && parsed('DATA_VALIDATE').issues.missingCells===1,'validation missing');
+  const numeric=parsed('DATA_SUMMARY').numeric[2];
+  assert(numeric.count===4&&numeric.min===10&&numeric.max===40&&numeric.mean===25,'numeric aggregates');
+  assert(parsed('DATA_SUMMARY').numeric[0].count===0&&parsed('DATA_SUMMARY').numeric[0].mean===null,'non-numeric');
+  const clean=analyzeData_([['x'],[1]],[[''],['']]);
+  assert(clean.valid && clean.activeRows===1,'valid dataset');
+  const bad=analyzeData_([['X',' x ',''],[1,2,3],['','','']],[['','',''],['','=1',''],['','','']]);
+  assert(!bad.valid&&bad.issues.duplicateHeaders===1&&bad.issues.invalidHeaders===1,'header validation');
+  assert(bad.issues.emptyRows===1&&bad.issues.formulaCells===1&&bad.profiles[1].numeric.count===0,'formula exclusion and empty row');
+  assert(dataType_('   ','')==='blank'&&dataType_(false,'')==='boolean'&&dataType_(new Date(),'')==='date','typed cells');
+  const missing={getParent:()=>({getSheetByName:()=>null})};
+  assert(executeCommand_('DATA_PROFILE',t,rows,missing)[0]==='ERROR','missing data sheet');
+  const oversized={getParent:()=>({getSheetByName:()=>({getLastRow:()=>502,getLastColumn:()=>4,getRange:()=>{throw new Error('must not read');}})})};
+  assert(executeCommand_('DATA_PROFILE',t,rows,oversized)[0]==='ERROR','bounded read');
+  assert(!analyzeData_([['x']],[['']]).valid,'header-only invalid');
+  const workflowResult=o=>JSON.parse(o[1]);
+  const audit=workflowResult(executeCommand_('WF_DATA_AUDIT',t,rows,mockQueue));
+  assert(audit.outcome==='BLOCKED'&&audit.counts.done===1&&audit.counts.blocked===1&&audit.counts.skipped===1,'audit gate');
+  assert(audit.steps[1].result.issues.missingCells===1&&audit.steps[2].status==='SKIPPED'&&!('result' in audit.steps[2]),'blocked dependency');
+  const review=workflowResult(executeCommand_('WF_DATA_REVIEW',t,rows,mockQueue));
+  assert(review.outcome==='COMPLETED'&&review.counts.done===3&&review.steps[1].result.valid===false,'review permits findings');
+  assert(review.steps[2].result.numeric[2].mean===25,'review summary');
+  const cleanValues=[['Value'],[10],[20]];
+  let reads=0;
+  const cleanQueue={getParent:()=>({getSheetByName:()=>({getLastRow:()=>3,getLastColumn:()=>1,getRange:()=>{reads++;return {getValues:()=>cleanValues,getFormulas:()=>[[''],[''],['']]};}})})};
+  const cleanAudit=workflowResult(executeCommand_('WF_DATA_AUDIT',t,rows,cleanQueue));
+  assert(cleanAudit.outcome==='COMPLETED'&&cleanAudit.steps[2].result.numeric[0].mean===15,'clean audit');
+  assert(reads===1,'shared data read');
+  const missingRun=executeCommand_('WF_DATA_AUDIT',t,rows,missing);
+  assert(missingRun[0]==='ERROR'&&workflowResult(missingRun).outcome==='FAILED','missing data workflow');
+  assert(workflowResult(missingRun).steps.slice(1).every(x=>x.status==='SKIPPED'),'failed dependency');
+  const health=JSON.stringify({runtimeVersion:BRIDGE_VERSION,workerTriggers:1,maxBatch:20});
+  const systemExec=c=>['DONE',c==='VERSION'?BRIDGE_VERSION:c==='PING'?'PONG':health,t];
+  assert(workflowResult(runWorkflow_('WF_SYSTEM_CHECK',WORKFLOWS.WF_SYSTEM_CHECK,systemExec,t)).outcome==='COMPLETED','system workflow');
+  let calls=0;
+  const wrong=workflowResult(runWorkflow_('WF_SYSTEM_CHECK',WORKFLOWS.WF_SYSTEM_CHECK,c=>{calls++;return ['DONE','old',t];},t));
+  assert(wrong.outcome==='BLOCKED'&&calls===1&&wrong.counts.skipped===2,'stop dependent steps');
+  const thrown=runWorkflow_('WF_SYSTEM_CHECK',WORKFLOWS.WF_SYSTEM_CHECK,()=>{throw new Error('private');},t);
+  assert(thrown[0]==='ERROR'&&workflowResult(thrown).steps[0].reason==='Step execution failed'&&!thrown[1].includes('private'),'isolated exception');
+  assert(!validatePlan_([{id:'x',command:'PING',depends:['future']}]),'reject forward dependency');
+  assert(!validatePlan_([{id:'x',command:'WF_DATA_AUDIT',depends:[]}]),'reject recursion');
+  assert(!validatePlan_([{id:'x',command:'PING',depends:[],gate:'validData'}]),'reject wrong gate');
+  assert(!validatePlan_([{id:'x',command:'PING',depends:[]},{id:'x',command:'PING',depends:[]}]),'reject duplicate step');
+  assert(!validatePlan_(Array.from({length:6},(_,i)=>({id:'x'+i,command:'PING',depends:[]}))),'step bound');
+  const list=workflowResult(executeCommand_('WORKFLOW_LIST',t,rows,null));
+  assert(list.workflows.length===3&&list.workflows.every(w=>validatePlan_(w.steps)),'workflow catalog');
+  assert(!gatePass_('validData',{valid:'true'})&&!gatePass_('healthy',{runtimeVersion:BRIDGE_VERSION,workerTriggers:2,maxBatch:20}),'strict gates');
+  const at=m=>new Date(Date.parse(t)+m*60000).toISOString();
+  const j=newJob_('J','JOB_SYSTEM_CHECK',at(2),t);
+  let persisted=null, executions=0, saves=0;
+  const save=(state,now)=>{persisted=JSON.parse(JSON.stringify(state));saves++;};
+  const exec=c=>{executions++;return systemExec(c);};
+  assert(jobTick_(j,t,exec,save)===false&&executions===0&&saves===0,'not before gate');
+  assert(jobTick_(j,at(2),exec,save)&&j.cursor===1&&saves===2&&executions===1,'one step and intent checkpoint');
+  const j2=restoreJob_(sealCheckpoint_(persisted),'J','JOB_SYSTEM_CHECK',at(2));
+  jobTick_(j2,at(7),exec,save);
+  assert(j2.cursor===2&&j2.steps[0].result===BRIDGE_VERSION&&executions===2,'resume without repeating completed step');
+  const j3=restoreJob_(sealCheckpoint_(persisted),'J','JOB_SYSTEM_CHECK',at(2));
+  jobTick_(j3,at(12),exec,save);
+  assert(JSON.parse(jobOutput_(j3,at(12))[1]).outcome==='COMPLETED'&&executions===3,'durable completion');
+  const d=newJob_('R','JOB_DEMO_RETRY','',t);
+  const demoExec=(c,state)=>c==='SYSTEM_HEALTH'?systemExec(c):jobExecute_(c,state,t,rows,null);
+  jobTick_(d,t,demoExec,save);
+  jobTick_(d,at(5),demoExec,save);
+  assert(d.cursor===1&&d.attempt===1&&d.nextAt===at(6)&&!d.inFlight,'transient retry delay');
+  assert(!jobTick_(d,at(5),demoExec,save),'retry not due');
+  const d2=restoreJob_(sealCheckpoint_(persisted),'R','JOB_DEMO_RETRY','');
+  jobTick_(d2,at(10),demoExec,save);
+  assert(d2.cursor===2&&d2.steps[1].attempts===2&&d2.steps[1].status==='DONE','retry success');
+  jobTick_(d2,at(15),demoExec,save);
+  assert(JSON.parse(jobOutput_(d2,at(15))[1]).retryCount===1,'retry history');
+  const e=newJob_('E','JOB_DEMO_EXHAUST','',t);
+  [0,5,10,15,20].forEach(m=>jobTick_(e,at(m),demoExec,save));
+  const eo=jobOutput_(e,at(20)),er=JSON.parse(eo[1]);
+  assert(eo[0]==='ERROR'&&er.outcome==='FAILED'&&er.steps[1].attempts===3,'retry exhaustion');
+  assert(er.steps[2].status==='SKIPPED'&&er.retryCount===2,'exhausted dependency');
+  const a=newJob_('A','JOB_DATA_AUDIT','',t);
+  [0,5,10].forEach(m=>jobTick_(a,at(m),(c,state)=>jobExecute_(c,state,at(m),rows,mockQueue),save));
+  assert(JSON.parse(jobOutput_(a,at(10))[1]).outcome==='BLOCKED'&&a.steps[2].status==='SKIPPED','durable quality gate');
+  const dr=newJob_('D','JOB_DATA_REVIEW','',t);
+  jobTick_(dr,t,(c,state)=>jobExecute_(c,state,t,rows,mockQueue),save);
+  const dr2=restoreJob_(sealCheckpoint_(persisted),'D','JOB_DATA_REVIEW','');
+  [5,10].forEach(m=>jobTick_(dr2,at(m),(c,state)=>jobExecute_(c,state,at(m),rows,missing),save));
+  assert(dr2.steps[2].result.numeric[2].mean===25,'persisted aggregate snapshot across invocations');
+  const interrupted=newJob_('I','JOB_SYSTEM_CHECK','',t);
+  let intent;
+  try{jobTick_(interrupted,t,()=>{throw new Error('must not execute');},state=>{intent=sealCheckpoint_(state);throw new Error('simulated interruption after intent');});}catch(e){}
+  const recovered=restoreJob_(intent,'I','JOB_SYSTEM_CHECK','');
+  assert(recovered.inFlight&&recovered.attempt===1,'intent survives interruption');
+  let retryCalls=0;
+  jobTick_(recovered,at(5),()=>{retryCalls++;return systemExec('VERSION');},save);
+  assert(!recovered.inFlight&&recovered.nextAt===at(6)&&retryCalls===0,'recover interrupted attempt');
+  jobTick_(recovered,at(10),()=>{retryCalls++;return systemExec('VERSION');},save);
+  assert(recovered.cursor===1&&recovered.steps[0].attempts===2&&retryCalls===1,'resume interrupted step');
+  let reject=false;try{restoreJob_(sealCheckpoint_(recovered),'OTHER','JOB_SYSTEM_CHECK','');}catch(e){reject=true;}
+  assert(reject,'checkpoint identity');
+  reject=false;try{newJob_('X','JOB_SYSTEM_CHECK','2026-12-08',t);}catch(e){reject=true;}
+  assert(reject,'reject invalid schedule');
+  const perm=newJob_('P','JOB_SYSTEM_CHECK','',t);
+  jobTick_(perm,t,()=>{throw new Error('Permission denied');},save);
+  assert(perm.steps[0].status==='ERROR'&&perm.steps[0].attempts===1&&!JSON.stringify(perm).includes('Permission denied'),'permanent error not retried');
+  const st=schedulerStatus_([['J','JOB_SYSTEM_CHECK','PENDING','','',at(2),'']],t);
+  assert(st.counts.scheduled===1&&st.counts.pending===1,'scheduler status');
+  assert(!retryableJobError_(new Error('Daily quota exceeded'))&&!!retryableJobError_(new Error('Service temporarily unavailable')),'retry classification');
+  const badRestore=(raw,id='J',command='JOB_SYSTEM_CHECK',schedule=at(2))=>{try{restoreJob_(raw,id,command,schedule);return false;}catch(e){return true;}};
+  assert(digest_('abc')==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad','known SHA-256 vector');
+  const sealed=sealCheckpoint_(j);
+  assert(openCheckpoint_(sealed).schema===2&&openCheckpoint_(sealed).id==='J','sealed roundtrip');
+  assert(badRestore(sealed.replace('0.6.0','0.6.9')),'reject altered payload');
+  assert(badRestore(JSON.stringify(j)),'reject unsigned legacy checkpoint');
+  const forged=JSON.parse(JSON.stringify(j));forged.events[0].attempt=2;
+  assert(badRestore(sealCheckpoint_(forged)),'reject resealed invalid attempt trace');
+  const wrongResult=JSON.parse(JSON.stringify(j));wrongResult.steps[0].result='bad';
+  assert(badRestore(sealCheckpoint_(wrongResult)),'reject resealed failed gate');
+  const invalidTime=JSON.parse(JSON.stringify(j));invalidTime.events[0].atUtc=t;
+  assert(badRestore(sealCheckpoint_(invalidTime)),'reject pre-schedule event');
+  assert(badRestore(sealCheckpoint_(j),'OTHER'),'reject checkpoint transplant');
+  const ck=checkpointCheck_([['J','JOB_SYSTEM_CHECK','PENDING','','',at(2),sealed],['U','JOB_SYSTEM_CHECK','PENDING','','','',''],['X','JOB_SYSTEM_CHECK','PENDING','','','','bad']]);
+  assert(ck.counts.verified===1&&ck.counts.uninitialized===1&&ck.counts.invalid===1,'checkpoint scan');
+  assert(queueWithinLimit_(1000)&&!queueWithinLimit_(1001)&&!queueWithinLimit_(-1),'queue limit');
+  assert(boundedResult_(['DONE','a'.repeat(40001),t],t)[0]==='ERROR','result cap');
+  assert(boundedResult_(['DONE','a'.repeat(40000),t],t)[0]==='DONE','result boundary');
+  const fakeOps=(mode,formula='')=>({getRange:()=>({getValues:()=>[['Setting','Value'],['Worker mode',mode]],getFormulas:()=>[['',''],['',formula]]})});
+  assert(opsMode_(fakeOps('RUN'))==='RUN'&&opsMode_(fakeOps('PAUSE'))==='PAUSE','maintenance control');
+  assert(opsMode_(fakeOps('RUN','=1'))==='INVALID'&&opsMode_(fakeOps('unknown'))==='INVALID'&&opsMode_(null)==='INVALID','fail closed control');
+  const os=opsStatus_(rows,{getParent:()=>({getSheetByName:()=>fakeOps('RUN')})});
+  assert(os.mode==='RUN'&&os.limits.maxQueueRows===1000&&os.limits.maxBatch===20&&os.checkpoint.schema===2,'operational status');
+  assert(openCheckpoint_(jobOutput_(j3,at(12))[4]).cursor===3,'terminal sealed checkpoint');
+  console.log('77 assertions passed');
+}
+
+function processCommands() {
+  const lock=LockService.getScriptLock();
+  if(!lock.tryLock(1000))return;
+  const deadline=Date.now()+WORKER_BUDGET_MS;
+  let ops=null,processed=0,deferred=0,workerStatus='OK';
+  try{
+    const sheet=queueSheet_(),count=sheet.getLastRow()-1;
+    ops=sheet.getParent().getSheetByName('Ops');
+    const mode=opsMode_(ops);
+    if(mode!=='RUN'){workerStatus=mode==='PAUSE'?'PAUSED':'INVALID_CONTROL';return;}
+    if(!queueWithinLimit_(count)){workerStatus='QUEUE_LIMIT';return;}
+    if(count===0){workerStatus='IDLE';return;}
+    const range=sheet.getRange(2,1,count,7),rows=range.getValues(),formulas=range.getFormulas(),seen=new Map();
+    rows.forEach(row=>{if(typeof row[0]==='string'&&row[0])seen.set(row[0],(seen.get(row[0])||0)+1);});
+    for(let i=0;i<rows.length&&processed<MAX_BATCH&&Date.now()<deadline;i++){
+      try{
+      const [id,command,status,result,timestamp,schedule,raw]=rows[i];
+      if(status!=='PENDING')continue;
+      if(opsMode_(ops)!=='RUN'){workerStatus='PAUSED_OR_INVALID_CONTROL';break;}
+      const now=new Date().toISOString(),target=sheet.getRange(i+2,1,1,7);
+      const unchanged=()=>JSON.stringify(target.getValues()[0])===JSON.stringify(rows[i])&&JSON.stringify(target.getFormulas()[0])===JSON.stringify(formulas[i]);
+      if(!unchanged())continue;
+      const invalid=formulas[i].some(Boolean)||typeof id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(id)||seen.get(id)!==1||result!==''||timestamp!=='';
+      let output;
+      if(invalid)output=['ERROR','Invalid or duplicate queue entry',now];
+      else if(!isJob_(command)&&(schedule!==''||raw!==''))output=['ERROR','Scheduling fields reserved for JOB commands',now];
+      else if(isJob_(command)){
+        let j;
+        try{
+          if(schedule!==''&&!utc_(schedule))throw new Error('Invalid schedule');
+          j=raw===''?newJob_(id,command,schedule,now):restoreJob_(raw,id,command,schedule);
+        }catch(e){output=['ERROR','Invalid schedule or checkpoint; manual review required',now];}
+        if(j){
+          const save=(state,at)=>{
+            const next=jobOutput_(state,at);
+            if(next[4].length>CHECKPOINT_LIMIT||next[1].length>CHECKPOINT_LIMIT)throw new Error('Checkpoint size limit');
+            if(!unchanged())throw new Error('Queue row changed during checkpoint');
+            sheet.getRange(i+2,4,1,4).setNumberFormat('@');
+            sheet.getRange(i+2,3,1,5).setValues([next]);
+            SpreadsheetApp.flush();
+            rows[i]=[id,command,...next];formulas[i]=['','','','','','',''];
+          };
+          try{
+            if(jobTick_(j,now,(c,state)=>jobExecute_(c,state,now,rows,sheet),save))processed++;
+            continue;
+          }catch(e){
+            if(e&&e.message==='Checkpoint size limit')output=['ERROR','Checkpoint size limit; retained last persisted checkpoint',now];
+            else throw e;
+          }
+        }
+      }else{
+        try{output=executeCommand_(command,now,rows,sheet);}
+        catch(e){output=['ERROR','Command execution failed',now];}
+      }
+      if(!unchanged())continue;
+      output=boundedResult_(output,now);
+      sheet.getRange(i+2,4,1,2).setNumberFormat('@');
+      sheet.getRange(i+2,3,1,3).setValues([output]);
+      rows[i]=[id,command,...output,schedule,rows[i][6]];processed++;
+      }catch(e){deferred++;processed++;console.log('Queue row deferred; existing checkpoint preserved');}
+    }
+    if(workerStatus==='OK'&&deferred)workerStatus='ROW_ERRORS_DEFERRED';
+    else if(workerStatus==='OK'&&processed>=MAX_BATCH)workerStatus='BATCH_LIMIT';
+    else if(workerStatus==='OK'&&Date.now()>=deadline)workerStatus='TIME_BUDGET';
+    SpreadsheetApp.flush();
+  }catch(e){workerStatus='WORKER_ERROR';throw e;}
+  finally{opsTelemetry_(ops,workerStatus,processed,deferred);lock.releaseLock();}
+}
+
+function install() {
+  const sheet = queueSheet_();
+  processCommands();
+  const existing = ScriptApp.getProjectTriggers().filter(
+    t => t.getHandlerFunction() === 'processCommands');
+  if (!existing.length) ScriptApp.newTrigger('processCommands').timeBased().everyMinutes(5).create();
+  sheet.getParent().getSheetByName('Guide').getRange('B2')
+    .setValue('Installed v0.6.0; verify SYSTEM_HEALTH via scheduled execution');
+}
+
+function uninstall() {
+  const sheet = queueSheet_();
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'processCommands')
+    .forEach(t => ScriptApp.deleteTrigger(t));
+  sheet.getParent().getSheetByName('Guide').getRange('B2').setValue('Trigger removed by owner');
+}
