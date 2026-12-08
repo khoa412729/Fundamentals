@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "cross-project-pm-qual-01",
+  "scope": "host-operated QA method transfer and evidence references; no new engine, registry, runtime route, data transfer or release",
+  "fundamentals": {
+    "ref": "a4ba4ab4d3b32758562ff751838a49f132e0be32",
+    "pins": {
+      "agent-harness/PROTOCOL.md": "44dd488c5e721cda09c8d468dec976d94a68e071",
+      "agent-harness/controller.mjs": "b4d3a6306899bf462a544d438988a1d666726ee6",
+      "agent-harness/runtime/engine.mjs": "55f20b54ea42e2760744644536bf5ad43fd02c17",
+      "agent-harness/runtime/adapter.mjs": "cda1900db4c25f5917cb170e08f99c8a0ccbe7a2",
+      "agent-harness/operational/registry.json": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+      "portable-ai-context/04_methodologies/06_EXECUTION_QA.md": "d8d9e17828975e3346de64be70dea4d992170f51"
+    }
+  },
+  "rift": {
+    "repo": "khoa412729/Rift-suite",
+    "goal": "PM-QUAL-01",
+    "branch": "dev/prematch-product-qualification",
+    "baseline": "a4f65627eea3a15aaf256de515060dc0f9e9b970",
+    "q0": {
+      "ref": "https://github.com/khoa412729/Rift-suite/actions/runs/48125021780",
+      "classification": "prior LC08 observed success; retained Q0 evidence"
+    },
+    "q1": {
+      "ref": "8602898f198cb7967eb90d0c58a6b79756562e7e",
+      "path": "docs/audit/product-qualification/Q1_NATIVE.json",
+      "blob": "7c252b9f5cb08fe7c02bfb096e150e9ed20b11d9",
+      "run": 48141354169,
+      "job": 147743555957,
+      "scenarios": 5,
+      "actions": 141,
+      "assertions": 56,
+      "conclusion": "success",
+      "artifact": "16204473076",
+      "scope": "native scripted UI only"
+    },
+    "q2": {
+      "ref": "6bc50d8bb9cc3a7b172968241e0e97824f2fa648",
+      "path": "docs/audit/product-qualification/Q2_REVIEW.md",
+      "blob": "cace7c79b53fd05c3818ef2450197693fc2f3de9",
+      "classification": "same-host source/output review, not independent"
+    },
+    "q3": {
+      "ref": "6bc50d8bb9cc3a7b172968241e0e97824f2fa648",
+      "sha256": "9fc8d7570b14cc01e29df1d472498e27a4697c4eb0d2d515e5957b9437f4b3a0",
+      "pr": 4,
+      "pairedRun": 48145844356,
+      "regressionRun": 48145917905,
+      "classification": "candidate committed, CI not yet certified at receipt capture"
+    }
+  },
+  "external": [
+    "physical-device/human acceptance",
+    "independent strategic/client evidence",
+    "source rights and release authorization"
+  ],
+  "boundary": "Rift GOAL.json is sole operational goal authority; receipt is historical evidence, not a second ledger. Host must reconcile live evidence and fresh authorization. CI local structural/replay checks do not authenticate cross-repo references; no network/token added."
+}

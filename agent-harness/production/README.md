@@ -16,3 +16,7 @@ Resume using Personal AI OS resume; verify current main, acceptance and checkpoi
 ## Release evidence
 
 [Acceptance](acceptance-v3.2.0.json) · [Checkpoint](checkpoint.json) · [Final candidate CI](https://github.com/khoa412729/Fundamentals/actions/runs/48139687701).
+
+## Candidate cross-project adoption
+
+[PM-QUAL-01 operational integration](cross-project/README.md) — host-operated method transfer over existing M11/M12 and controller; no new runtime route or production release. Verify current branch and live Rift goal before use.

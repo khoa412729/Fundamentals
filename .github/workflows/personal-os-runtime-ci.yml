@@ -20,3 +20,4 @@ jobs:
       - run: node --check agent-harness/runtime/engine.mjs
       - run: node agent-harness/runtime/regression.mjs
       - run: node agent-harness/production/verify.mjs
+      - run: node agent-harness/production/cross-project/verify.mjs
