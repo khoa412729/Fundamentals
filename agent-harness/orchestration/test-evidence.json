@@ -1,0 +1,194 @@
+{
+  "version": "0.9.0",
+  "engineBlob": "cdfcd45e0311f12f75001cfd839b5b5e2e8ea978",
+  "testBlob": "573fade9ac12ed525b66d9ec191635cbd9fd34c9",
+  "controllerBlob": "b4d3a6306899bf462a544d438988a1d666726ee6",
+  "pgeBlob": "3ea47a8edb4b59c4bc172472e81c595708a2f2dd",
+  "execution": "Actual JS Code Mode evaluation of reviewed pinned source and fixtures",
+  "checks": [
+    {
+      "name": "genesis valid",
+      "passed": true
+    },
+    {
+      "name": "empty selection",
+      "passed": true
+    },
+    {
+      "name": "priority descending",
+      "passed": true
+    },
+    {
+      "name": "tie lexical",
+      "passed": true
+    },
+    {
+      "name": "dependency waits despite higher priority",
+      "passed": true
+    },
+    {
+      "name": "unknown dependency rejected",
+      "passed": true
+    },
+    {
+      "name": "self dependency rejected",
+      "passed": true
+    },
+    {
+      "name": "duplicate registration rejected",
+      "passed": true
+    },
+    {
+      "name": "invalid priority rejected",
+      "passed": true
+    },
+    {
+      "name": "path traversal rejected",
+      "passed": true
+    },
+    {
+      "name": "wildcard rejected",
+      "passed": true
+    },
+    {
+      "name": "absolute path rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong mode rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong goal start rejected",
+      "passed": true
+    },
+    {
+      "name": "global held intent",
+      "passed": true
+    },
+    {
+      "name": "contention reported",
+      "passed": true
+    },
+    {
+      "name": "second start rejected",
+      "passed": true
+    },
+    {
+      "name": "duplicate start rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong finish rejected",
+      "passed": true
+    },
+    {
+      "name": "effect permitted only during held intent",
+      "passed": true
+    },
+    {
+      "name": "other goal effect denied",
+      "passed": true
+    },
+    {
+      "name": "out-of-scope effect denied",
+      "passed": true
+    },
+    {
+      "name": "case alias effect denied",
+      "passed": true
+    },
+    {
+      "name": "prefix sibling denied",
+      "passed": true
+    },
+    {
+      "name": "read-read no conflict",
+      "passed": true
+    },
+    {
+      "name": "ancestor write conflict",
+      "passed": true
+    },
+    {
+      "name": "case alias conflict conservative",
+      "passed": true
+    },
+    {
+      "name": "sibling no conflict",
+      "passed": true
+    },
+    {
+      "name": "read claim denies write",
+      "passed": true
+    },
+    {
+      "name": "final QA selected",
+      "passed": true
+    },
+    {
+      "name": "early completion rejected",
+      "passed": true
+    },
+    {
+      "name": "dependency not unlocked by task finish",
+      "passed": true
+    },
+    {
+      "name": "dependency unlock after goal completion",
+      "passed": true
+    },
+    {
+      "name": "all terminal none",
+      "passed": true
+    },
+    {
+      "name": "terminal not reopened",
+      "passed": true
+    },
+    {
+      "name": "all transitions replay",
+      "passed": true
+    },
+    {
+      "name": "wrong parent rejected",
+      "passed": true
+    },
+    {
+      "name": "digest tamper rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong owner rejected",
+      "passed": true
+    },
+    {
+      "name": "stale digest rejected",
+      "passed": true
+    },
+    {
+      "name": "schedule immutable",
+      "passed": true
+    },
+    {
+      "name": "ambiguous effect holds slot",
+      "passed": true
+    },
+    {
+      "name": "safe retry releases slot",
+      "passed": true
+    },
+    {
+      "name": "global budget blocks further starts",
+      "passed": true
+    },
+    {
+      "name": "failed prerequisite remains waiting",
+      "passed": true
+    }
+  ],
+  "passed": 45,
+  "count": 45,
+  "livePoc": "PENDING",
+  "legacyRegression": "pending; prior acceptance not claimed as new execution"
+}
