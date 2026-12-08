@@ -2,21 +2,16 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 26,
-  "parentDigest": "552f1356ae0b45a9184bf7fb1a56554812881caba1f4708469701fbcd50fb755",
-  "parentBlob": "3b0cb63c2c3433468dd4ceb9c0e7437b76483eff",
+  "revision": 27,
+  "parentDigest": "36243325477b10d74c89ea3f2f53f355bd30fc0e0bb295f0af6e025f0d27cfea",
+  "parentBlob": "4343ea5ed6894be24ec5be3dcff193039e196434",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-v100",
-      "op": "finish",
+      "op": "start",
       "args": {
-        "id": "tests",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/c0a26ac8f88ee94256c29edb3eeab1c0ac5e0354/agent-harness/unified/test-evidence.json",
-          "summary": "40 new and 121 actually re-executed legacy checks passed; live two-domain POC separate."
-        }
+        "id": "poc"
       }
     }
   },
@@ -582,7 +577,7 @@
           "perTask": 2
         },
         "status": "ACTIVE",
-        "attempts": 3,
+        "attempts": 4,
         "tasks": [
           {
             "id": "design",
@@ -642,8 +637,8 @@
             ],
             "purpose": "Two distinct real domain workflows and recovery",
             "gate": "Two distinct real domain workflows and recovery",
-            "status": "PENDING",
-            "attempts": 0,
+            "status": "RUNNING",
+            "attempts": 1,
             "evidence": null
           },
           {
@@ -703,6 +698,12 @@
             "id": "tests",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/c0a26ac8f88ee94256c29edb3eeab1c0ac5e0354/agent-harness/unified/test-evidence.json"
+          },
+          {
+            "seq": 8,
+            "type": "ATTEMPT_STARTED",
+            "id": "poc",
+            "attempt": 1
           }
         ],
         "finalQA": null,
@@ -710,5 +711,5 @@
       }
     }
   ],
-  "digest": "36243325477b10d74c89ea3f2f53f355bd30fc0e0bb295f0af6e025f0d27cfea"
+  "digest": "ada898fe0f2a6225257d2fe0910fdf6253c1e33734abc001696d42731c89b276"
 }
