@@ -57,3 +57,5 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 - [Multi-Workflow Orchestration v0.9](agent-harness/orchestration/README.md) — cooperative serial multi-goal POC; resume: `MWO resume khoa412729/Fundamentals`.
 
 - [Unified Personal Agent Harness v1.0](agent-harness/unified/README.md) — unified Chat-first protocol and bounded optional ACC read-only adapter; resume: `UPAH resume khoa412729/Fundamentals`.
+
+- [Workflow Self-evaluation & Improvement v1.1](agent-harness/improvement/README.md) — pinned incident evaluation, regression checks and staged human-approved improvement; no automatic policy adoption.
