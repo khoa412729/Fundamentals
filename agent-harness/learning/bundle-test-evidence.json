@@ -1,0 +1,53 @@
+{
+  "checks": [
+    {
+      "name": "all ten source modules verified",
+      "passed": true
+    },
+    {
+      "name": "independent control manifest matched",
+      "passed": true
+    },
+    {
+      "name": "altered content denied",
+      "passed": true
+    },
+    {
+      "name": "changed source blob denied",
+      "passed": true
+    },
+    {
+      "name": "changed digest denied",
+      "passed": true
+    },
+    {
+      "name": "extra module denied",
+      "passed": true
+    },
+    {
+      "name": "missing module denied",
+      "passed": true
+    },
+    {
+      "name": "reordered modules denied",
+      "passed": true
+    },
+    {
+      "name": "wrong source release denied",
+      "passed": true
+    },
+    {
+      "name": "manifest copy cannot alter verifier",
+      "passed": true
+    }
+  ],
+  "execution": "actual fixture checks against real persisted bundle; replay and control readback verified",
+  "sourcePins": [
+    "b4d3a6306899bf462a544d438988a1d666726ee6",
+    "3ea47a8edb4b59c4bc172472e81c595708a2f2dd",
+    "baccd728ccefc604ad1759113f04a747ed0948ef",
+    "b3a013f6dca6936faa932c4343bbaab2afa59b8a",
+    "10aac45629327d18beb1e2dba50b360088330205",
+    "047feab5f7ea1c8cf6f387d9acc2071eaa27f308"
+  ]
+}
