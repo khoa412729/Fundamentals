@@ -1,0 +1,24 @@
+{
+  "version": "2.0.0",
+  "capabilities": [
+    {
+      "domain": "engineering",
+      "kind": "immutable-read",
+      "strategy": "read",
+      "prefix": "agent-harness/"
+    },
+    {
+      "domain": "education",
+      "kind": "context-projection",
+      "strategy": "project",
+      "prefix": "agent-harness/"
+    },
+    {
+      "domain": "operations",
+      "kind": "immutable-read",
+      "strategy": "read",
+      "prefix": "agent-harness/"
+    }
+  ],
+  "digest": "242f57aa81f043de69512446387674abed51d14319f40501b240f65cab078609"
+}
