@@ -1,0 +1,1279 @@
+{
+  "baseline": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+  "classification": "Git tree inventory; file identity and location, not inspection or execution of every asset",
+  "counts": {
+    "trackedBlobs": 265,
+    "submodulePins": 3,
+    "methods": 13,
+    "acceptedHarnessReleases": 13,
+    "existingCIWorkflows": 3
+  },
+  "methods": [
+    {
+      "path": "portable-ai-context/04_methodologies/01_REASONING.md",
+      "blob": "a9472eb10805d9cb7c99a4640596b1367e67d8c8",
+      "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+      "ids": [
+        "M01",
+        "M02",
+        "M03"
+      ]
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/02_IELTS.md",
+      "blob": "1f8c63569bc5decc0b6a56619548d2cf84661e31",
+      "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+      "ids": [
+        "M04",
+        "M05"
+      ]
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/03_EDITORIAL.md",
+      "blob": "69a0a1a8735edd6668a829988c20571b5d7e1807",
+      "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+      "ids": [
+        "M06"
+      ]
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/04_ASSESSMENT_ITEMS.md",
+      "blob": "42a09d27340f0c90f8474b88c3c8f700996226de",
+      "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+      "ids": [
+        "M07",
+        "M08"
+      ]
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/05_TEACHING_RESEARCH.md",
+      "blob": "2639b06d4660c1d6f9e85c837b8465282406a144",
+      "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+      "ids": [
+        "M09",
+        "M10"
+      ]
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/06_EXECUTION_QA.md",
+      "blob": "d8d9e17828975e3346de64be70dea4d992170f51",
+      "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+      "ids": [
+        "M11",
+        "M12",
+        "M13"
+      ]
+    }
+  ],
+  "submodules": [
+    {
+      "path": "ai-skills/anthropic",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "status": "reference only; not installed or executed"
+    },
+    {
+      "path": "ai-skills/openai-legacy",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "status": "reference only; not installed or executed"
+    },
+    {
+      "path": "ai-skills/openai-plugins",
+      "commit": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "status": "reference only; not installed or executed"
+    }
+  ],
+  "harness": [
+    {
+      "path": "agent-harness/acceptance-v0.7.0.json",
+      "blob": "ea0e589a9d7308fa4e202cf288caff393bbcf2cc"
+    },
+    {
+      "path": "agent-harness/adaptive/acceptance-v2.0.0.json",
+      "blob": "18b360d9529248b59bcc8c64eb415c76976165a9"
+    },
+    {
+      "path": "agent-harness/autonomous/acceptance-v2.3.0.json",
+      "blob": "00395033ca68262c55d5fc4543bcb73afc59cd4d"
+    },
+    {
+      "path": "agent-harness/experience/acceptance-v1.3.0.json",
+      "blob": "5a434b6fb261efa5dfc34db0fa8108e435bf66d1"
+    },
+    {
+      "path": "agent-harness/improvement/acceptance-v1.1.0.json",
+      "blob": "ea2f3429d7d42ef8f5f9b45d0cc48f708f760506"
+    },
+    {
+      "path": "agent-harness/learning/acceptance-v2.2.0.json",
+      "blob": "4e813b555ab043e6aa5c92e35ba1af1b22263bfe"
+    },
+    {
+      "path": "agent-harness/operational/acceptance-v2.1.0.json",
+      "blob": "e2e6ed83a9c0926ed1ffcc19ce762b167411df59"
+    },
+    {
+      "path": "agent-harness/orchestration/acceptance-v0.9.0.json",
+      "blob": "02cd7a194e40f2684d6a2802d3b683a661c53e59"
+    },
+    {
+      "path": "agent-harness/persistent-goals/acceptance-v0.8.0.json",
+      "blob": "52162672b13bc9bbdbd22a50a17c3407fc6c246a"
+    },
+    {
+      "path": "agent-harness/personal-os/acceptance-v3.0.0.json",
+      "blob": "f4ad1a8ab0866fa3f19739e8177f6cdd55aff1c0"
+    },
+    {
+      "path": "agent-harness/resource/acceptance-v1.2.0.json",
+      "blob": "d4881e9aea8a0aff8e961fa247607914f4fde90a"
+    },
+    {
+      "path": "agent-harness/runtime/acceptance-v3.1.0.json",
+      "blob": "543fa8af0145dfe69a2d2080954c5bdfcec3b122"
+    },
+    {
+      "path": "agent-harness/unified/acceptance-v1.0.0.json",
+      "blob": "fc00b044b213ef1adfcf5353cc5765b4121d701d"
+    }
+  ],
+  "automation": [
+    {
+      "path": "automation/acceptance-v0.2.1.json",
+      "blob": "4509ec136e046a089215a3a0c2e5bc71d88382f2"
+    },
+    {
+      "path": "automation/acceptance-v0.2.json",
+      "blob": "179e581aee2491252382854bae50067caa44d35e"
+    },
+    {
+      "path": "automation/acceptance-v0.3.0.json",
+      "blob": "7a69029fb8ce4cfe9ff9a1a6ddd48fccc4dda0b3"
+    },
+    {
+      "path": "automation/acceptance-v0.4.0.json",
+      "blob": "7aa3a695e2be1f1878428483545a7c3304f2323f"
+    },
+    {
+      "path": "automation/acceptance-v0.5.0.json",
+      "blob": "a897923d6207da3c622dd36f1d8c6b4fd1112a62"
+    },
+    {
+      "path": "automation/acceptance-v0.6.0.json",
+      "blob": "6e0d1a767571d11d83d120443c6d000fdaa52131"
+    }
+  ],
+  "workflows": [
+    {
+      "path": ".github/workflows/apps-script-cd.yml",
+      "blob": "1a764ef30fddb047881ca6c6a748f51a69f38819"
+    },
+    {
+      "path": ".github/workflows/apps-script-ci.yml",
+      "blob": "ca830bfce9239fb4faddf092d8983a45c92f96a4"
+    },
+    {
+      "path": ".github/workflows/personal-os-runtime-ci.yml",
+      "blob": "9649c6d40331141daae981a995aa84bf625505c6"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "github",
+      "status": "live-read/write verified in this goal",
+      "use": "source, version control, CI",
+      "scope": "private Fundamentals repository"
+    },
+    {
+      "id": "google-drive",
+      "status": "live metadata and Docs reads verified",
+      "use": "source document lookup; no original edits"
+    },
+    {
+      "id": "google-sheets",
+      "status": "live-read/write verified in this goal",
+      "use": "ACC queue only"
+    },
+    {
+      "id": "apps-script",
+      "status": "existing v0.6 runtime; submitted fresh health job",
+      "use": "allowlisted workflow only"
+    },
+    {
+      "id": "github-actions",
+      "status": "existing CI; no new OAuth/secrets",
+      "use": "deterministic verification"
+    },
+    {
+      "id": "other connected tools",
+      "status": "not exercised; no blanket authorization",
+      "use": "only after task-specific scope"
+    }
+  ],
+  "assets": [
+    {
+      "path": ".github/workflows/apps-script-cd.yml",
+      "blob": "1a764ef30fddb047881ca6c6a748f51a69f38819"
+    },
+    {
+      "path": ".github/workflows/apps-script-ci.yml",
+      "blob": "ca830bfce9239fb4faddf092d8983a45c92f96a4"
+    },
+    {
+      "path": ".github/workflows/personal-os-runtime-ci.yml",
+      "blob": "9649c6d40331141daae981a995aa84bf625505c6"
+    },
+    {
+      "path": ".gitmodules",
+      "blob": "b94dbf80834f3f53a65d00fe26dcb27f20447afa"
+    },
+    {
+      "path": "README.md",
+      "blob": "4a9b85a586dd10e9c434f1afa34d17ebb4717e57"
+    },
+    {
+      "path": "agent-harness/PROTOCOL.md",
+      "blob": "44dd488c5e721cda09c8d468dec976d94a68e071"
+    },
+    {
+      "path": "agent-harness/README.md",
+      "blob": "b45cfcc5fc4bb17a8a897679da2a4961f9ac2321"
+    },
+    {
+      "path": "agent-harness/ROADMAP.md",
+      "blob": "110b1870e9ceb131a43a7d2bbb3efb808ccc39b7"
+    },
+    {
+      "path": "agent-harness/acceptance-v0.7.0.json",
+      "blob": "ea0e589a9d7308fa4e202cf288caff393bbcf2cc"
+    },
+    {
+      "path": "agent-harness/adaptive/README.md",
+      "blob": "1d0f7eec4964bf664022592dcd0d31f3ab9d2412"
+    },
+    {
+      "path": "agent-harness/adaptive/acceptance-v2.0.0.json",
+      "blob": "18b360d9529248b59bcc8c64eb415c76976165a9"
+    },
+    {
+      "path": "agent-harness/adaptive/capabilities.json",
+      "blob": "515537741d7750638632fa26a3ddf57edc5eca30"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoint.json",
+      "blob": "b1efedabdc55c8e45599d1be622209c8fa750289"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/edu-0.json",
+      "blob": "6417ed5af89469894f86d836895b5287c65cb13b"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/edu-1.json",
+      "blob": "cadc95c534179e306c4898e8e12e7403ad8fa8f6"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/edu-2.json",
+      "blob": "b3e732e70df5d12ff8936f87c9083f06f6872aae"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/edu-3.json",
+      "blob": "f3b6e42cba61c3002b633c1194614bfa11a698fd"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/edu-4.json",
+      "blob": "392f681fa65ad0187fad46616c22dd36740143f7"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/eng-0.json",
+      "blob": "6417ed5af89469894f86d836895b5287c65cb13b"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/eng-1.json",
+      "blob": "c94beba8f70c0c05f66951017c14282f246ede5f"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/eng-2.json",
+      "blob": "2a897431e83161591247f2327706aba8ae9fb7f5"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/eng-3.json",
+      "blob": "0ba8b91b21e629dc092bc65077a38b5c8ed62fe3"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/eng-4.json",
+      "blob": "ab2416396efc479a00a6ed3c61c3336ac57a8ba0"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/ops-0.json",
+      "blob": "ad9c78536d1a61ff485c2d3b70e4987bc1c48808"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/ops-1.json",
+      "blob": "6fd1f6d2d75df129ca969ba57aff5f34c080e2ec"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/ops-2.json",
+      "blob": "0ac56c1dfaef55e14b2fcc477ccf3edf98870bb7"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/ops-3.json",
+      "blob": "a410f76cde6da340025fc38d8e2f7018a637df9c"
+    },
+    {
+      "path": "agent-harness/adaptive/checkpoints/ops-4.json",
+      "blob": "f938ba4e6a2f6bb23413635a24dfdec5fed6a923"
+    },
+    {
+      "path": "agent-harness/adaptive/domain-evidence.json",
+      "blob": "8a654159cb3cdfd6281244d8cfc5c77a3350abfd"
+    },
+    {
+      "path": "agent-harness/adaptive/engine.mjs",
+      "blob": "7eeac9425148ffb016357913c1755839dcac426e"
+    },
+    {
+      "path": "agent-harness/adaptive/engineering-governed.json",
+      "blob": "d3f6890dfad1fcaded50eee25a0d977d541d2667"
+    },
+    {
+      "path": "agent-harness/adaptive/engineering-intent.json",
+      "blob": "500f36b5fae9a039052099d65c78a8a97a91709c"
+    },
+    {
+      "path": "agent-harness/adaptive/engineering-replay.json",
+      "blob": "2487e42dad9ee42fd87fc5bd49fc2ef394056487"
+    },
+    {
+      "path": "agent-harness/adaptive/governance-test-evidence.json",
+      "blob": "5e7c47c6602fa97f864e24531b115c7ec5ccb946"
+    },
+    {
+      "path": "agent-harness/adaptive/governance-test.mjs",
+      "blob": "474675db4c8019e8bddcf31a46147fcb68d9e3b3"
+    },
+    {
+      "path": "agent-harness/adaptive/governed-live.json",
+      "blob": "0a67bc2cbb801f7f1561c2f6c971abc00386ad65"
+    },
+    {
+      "path": "agent-harness/adaptive/governed.mjs",
+      "blob": "c3651af858abb05044835d0cca5325996fbd30b7"
+    },
+    {
+      "path": "agent-harness/adaptive/hardening-evidence.json",
+      "blob": "15c68663be17411098d40eedd94b4a315db281ff"
+    },
+    {
+      "path": "agent-harness/adaptive/hardening-test.mjs",
+      "blob": "9dadc10d676604037040d9a40b57b727dcff0722"
+    },
+    {
+      "path": "agent-harness/adaptive/registry-anchor-evidence.json",
+      "blob": "78ae712c9848fe4cf0f806bc9e5b5fabaace3439"
+    },
+    {
+      "path": "agent-harness/adaptive/regression-v2.json",
+      "blob": "ebab772c168f1b50d44a7afef70f3679d35991fb"
+    },
+    {
+      "path": "agent-harness/adaptive/self-test.mjs",
+      "blob": "5cb00eb6be7fc34ee3fcbc3a4ec355d53a4a867a"
+    },
+    {
+      "path": "agent-harness/autonomous/README.md",
+      "blob": "857125e1db210bf9faf653766023232a7446d9c0"
+    },
+    {
+      "path": "agent-harness/autonomous/acceptance-v2.3.0.json",
+      "blob": "00395033ca68262c55d5fc4543bcb73afc59cd4d"
+    },
+    {
+      "path": "agent-harness/autonomous/checkpoint.json",
+      "blob": "a247f9b9a4a407823c77e7ab2ec5775b5814515d"
+    },
+    {
+      "path": "agent-harness/autonomous/engine.mjs",
+      "blob": "0ef8fb096dd98a01b9048952ed92a62143d05c81"
+    },
+    {
+      "path": "agent-harness/autonomous/evidence/acc-interruption.json",
+      "blob": "93029087a20a0d54da639233fde25b424c4b1084"
+    },
+    {
+      "path": "agent-harness/autonomous/evidence/acc-receipt.json",
+      "blob": "2342c448f28f1b3b2706c7cb5ff386a3b70e2688"
+    },
+    {
+      "path": "agent-harness/autonomous/evidence/lesson-receipt.json",
+      "blob": "a3a3f7b5e119cfe8557b04f885fe082c29b4cb3a"
+    },
+    {
+      "path": "agent-harness/autonomous/evidence/recovery-decision.json",
+      "blob": "982e18bc5e0fc9ee8cc1372cae3be4d2cbc1f47a"
+    },
+    {
+      "path": "agent-harness/autonomous/regression-v2.3.json",
+      "blob": "ae494900f623edad6377ee831a878211148cc4ec"
+    },
+    {
+      "path": "agent-harness/autonomous/self-test.mjs",
+      "blob": "18b437df66d51b61157039b991a5b3fbd870633e"
+    },
+    {
+      "path": "agent-harness/autonomous/test-evidence.json",
+      "blob": "133a3bf1804eb321aa57802c9c3de2ac8ce08832"
+    },
+    {
+      "path": "agent-harness/controller.mjs",
+      "blob": "b4d3a6306899bf462a544d438988a1d666726ee6"
+    },
+    {
+      "path": "agent-harness/experience/README.md",
+      "blob": "7be580fad017448cb803f7f305a715fe595670f2"
+    },
+    {
+      "path": "agent-harness/experience/acceptance-v1.3.0.json",
+      "blob": "5a434b6fb261efa5dfc34db0fa8108e435bf66d1"
+    },
+    {
+      "path": "agent-harness/experience/additional-verifiers.json",
+      "blob": "778a2dcd4a5fbd98f3dc333a780db6d9a33c2474"
+    },
+    {
+      "path": "agent-harness/experience/checkpoint.json",
+      "blob": "4d3d60ac97cfd98ce8f1b4fa13f5615091aa98e2"
+    },
+    {
+      "path": "agent-harness/experience/engine.mjs",
+      "blob": "9cddd068065f32ac9592460f3ccb5975c621bbdf"
+    },
+    {
+      "path": "agent-harness/experience/live-replay.json",
+      "blob": "e5bc7d87f564b5495e101bbee40f191c6c7b1aea"
+    },
+    {
+      "path": "agent-harness/experience/registry.json",
+      "blob": "dd80f65091da913d3a9c513bff2dd8686137060d"
+    },
+    {
+      "path": "agent-harness/experience/repair-evidence.json",
+      "blob": "a8f660751cede24316deb4837aabd6b9ae1703fc"
+    },
+    {
+      "path": "agent-harness/experience/self-test.mjs",
+      "blob": "8f452d49a7ea7dfb197523e82a19379a20c4732c"
+    },
+    {
+      "path": "agent-harness/goal-template.json",
+      "blob": "833fab4a44fd4aacdf82cfd1078f6cdc670782f5"
+    },
+    {
+      "path": "agent-harness/improvement/DESIGN.md",
+      "blob": "51f0c81e4c31e5d96ad5028148da4c5c3a023e48"
+    },
+    {
+      "path": "agent-harness/improvement/README.md",
+      "blob": "00005f7dcbbf304dddac26bc11c9a93f320c0618"
+    },
+    {
+      "path": "agent-harness/improvement/acceptance-v1.1.0.json",
+      "blob": "ea2f3429d7d42ef8f5f9b45d0cc48f708f760506"
+    },
+    {
+      "path": "agent-harness/improvement/adoption-gate.json",
+      "blob": "8fd12917f90bf91f9e6afcc1a6fd1646b7aead37"
+    },
+    {
+      "path": "agent-harness/improvement/engine.mjs",
+      "blob": "5fe985f59dc0acd2bd0451c0f8ca33be7b68ef29"
+    },
+    {
+      "path": "agent-harness/improvement/evaluation.json",
+      "blob": "41a7fefbe47f3eeadfe038757f8740ac0af12b50"
+    },
+    {
+      "path": "agent-harness/improvement/live-replay-receipt.json",
+      "blob": "5d383adb6efe3993d0ec68770b9dfe5332dda549"
+    },
+    {
+      "path": "agent-harness/improvement/regression-evidence.json",
+      "blob": "3ce878381c041eff33074bd2ca0a09730b455f9b"
+    },
+    {
+      "path": "agent-harness/improvement/self-test.mjs",
+      "blob": "0e51d38d475d9c18a7bbc19b6eda0ba763adc086"
+    },
+    {
+      "path": "agent-harness/learning/README.md",
+      "blob": "13bb5b9194fec98679ae5e7a696e915177170ffd"
+    },
+    {
+      "path": "agent-harness/learning/acceptance-v2.2.0.json",
+      "blob": "4e813b555ab043e6aa5c92e35ba1af1b22263bfe"
+    },
+    {
+      "path": "agent-harness/learning/advisory-receipt.json",
+      "blob": "4e749488197ffd069f560ff751bb4ad452986881"
+    },
+    {
+      "path": "agent-harness/learning/bundle-control.json",
+      "blob": "10aac45629327d18beb1e2dba50b360088330205"
+    },
+    {
+      "path": "agent-harness/learning/bundle-replay.json",
+      "blob": "047feab5f7ea1c8cf6f387d9acc2071eaa27f308"
+    },
+    {
+      "path": "agent-harness/learning/bundle-test-evidence.json",
+      "blob": "2a156f87a1b81f425ae1f01a446da63a47b0992f"
+    },
+    {
+      "path": "agent-harness/learning/bundle-test.mjs",
+      "blob": "60ff25765e27667ff12d8c91aab24ea47c9315c5"
+    },
+    {
+      "path": "agent-harness/learning/bundle-verifier.mjs",
+      "blob": "baccd728ccefc604ad1759113f04a747ed0948ef"
+    },
+    {
+      "path": "agent-harness/learning/checkpoint.json",
+      "blob": "f3eef815fdd498bed43af5158ec03bcd49bf78ed"
+    },
+    {
+      "path": "agent-harness/learning/corpus.json",
+      "blob": "9c1ddc5677dd672f5a037ec1c10b9142fa42294c"
+    },
+    {
+      "path": "agent-harness/learning/engine.mjs",
+      "blob": "2e8bcbefeee9b1692146803fd75ff967c485e661"
+    },
+    {
+      "path": "agent-harness/learning/hardening-evidence.json",
+      "blob": "b6af2758ede282cbcc418aa738901bb69b620a04"
+    },
+    {
+      "path": "agent-harness/learning/proposal.json",
+      "blob": "64db53727b0c2e1c635f5dd0a2e9477da9a18970"
+    },
+    {
+      "path": "agent-harness/learning/registry.json",
+      "blob": "f94531f7272b601642c4899b073ee20424d7b041"
+    },
+    {
+      "path": "agent-harness/learning/regression-v2.2.json",
+      "blob": "bfe6645699d0c491cdc4f3a05f2027622c14b129"
+    },
+    {
+      "path": "agent-harness/learning/runtime-bundle.json",
+      "blob": "b3a013f6dca6936faa932c4343bbaab2afa59b8a"
+    },
+    {
+      "path": "agent-harness/learning/self-test.mjs",
+      "blob": "73fd518a6347654c608bc85264e7b40d1f73a12a"
+    },
+    {
+      "path": "agent-harness/learning/snapshots/000.json",
+      "blob": "9e559052f3599c5a8a5c6effb253db09aee73e6e"
+    },
+    {
+      "path": "agent-harness/learning/snapshots/001.json",
+      "blob": "f94531f7272b601642c4899b073ee20424d7b041"
+    },
+    {
+      "path": "agent-harness/learning/test-evidence.json",
+      "blob": "1c8289da0db6fb7ed6e49957ea86439d2b85caaa"
+    },
+    {
+      "path": "agent-harness/operational/README.md",
+      "blob": "8c4d9c2fc37528cdf578146132720c365637bdf7"
+    },
+    {
+      "path": "agent-harness/operational/acceptance-v2.1.0.json",
+      "blob": "e2e6ed83a9c0926ed1ffcc19ce762b167411df59"
+    },
+    {
+      "path": "agent-harness/operational/bootstrap.json",
+      "blob": "32855971cac007c84377299a64109b96608b837e"
+    },
+    {
+      "path": "agent-harness/operational/checkpoint.json",
+      "blob": "d1b762bd8e6d1af9f59c37c6e3968752c551bc2a"
+    },
+    {
+      "path": "agent-harness/operational/engine.mjs",
+      "blob": "6245a391402c612231e94c4a7c774b0c80993247"
+    },
+    {
+      "path": "agent-harness/operational/evidence/acc-health.json",
+      "blob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684"
+    },
+    {
+      "path": "agent-harness/operational/evidence/lesson-review.json",
+      "blob": "d97a872eb5a504764e4afdb8b61adeb8e3d831a6"
+    },
+    {
+      "path": "agent-harness/operational/evidence/matched-release-audit.json",
+      "blob": "07029f231a49b8fca79b3a3e8e872332bffcf7fe"
+    },
+    {
+      "path": "agent-harness/operational/evidence/release-audit.json",
+      "blob": "2890ff44138b1fb561bf562cd6e9050df82fee57"
+    },
+    {
+      "path": "agent-harness/operational/hardening-evidence.json",
+      "blob": "9619de602e0d691f5ed446344d4dafe2ae834a77"
+    },
+    {
+      "path": "agent-harness/operational/learning-index.json",
+      "blob": "21c3d7a6c771db23c404493f467365ac6e95d766"
+    },
+    {
+      "path": "agent-harness/operational/registry.json",
+      "blob": "2f5de3c35eed523cde7c95835a337d07569a1c5f"
+    },
+    {
+      "path": "agent-harness/operational/regression-v2.1.json",
+      "blob": "74fd20d12c45ed1b227c88246dc64ca94b9f4fbc"
+    },
+    {
+      "path": "agent-harness/operational/self-test.mjs",
+      "blob": "f7c4ad6eadf4a9d9b4cdab17a67040141b8ec74f"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/000.json",
+      "blob": "f474de61a06d74167e1bf5c1e06b0c35b7463773"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/001.json",
+      "blob": "c3726d0125bd92f1261016e7bb51d69a01316df0"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/002.json",
+      "blob": "53174ea2814b84df14214d4628cca2dfb5073e54"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/003.json",
+      "blob": "c8fb093650286f145df65c32ba50ba4f3b7d461f"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/004.json",
+      "blob": "8f1b41d5930d4d4a81522927dbd08baf39e073ac"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/005.json",
+      "blob": "61f0af6b566fd50ae2182cbb867294333a76f046"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/006.json",
+      "blob": "9a566d59b9ac6d080456bb8d244e5ea4c9739dce"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/007.json",
+      "blob": "292b41e48fc46483b96ff9866f31ba8b959dcb62"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/008.json",
+      "blob": "c6592749011905597fe7bae192805f54361de910"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/009.json",
+      "blob": "42606f3187dee7ee33a807f0b7a1e7d45b1acb94"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/010.json",
+      "blob": "5ae38981ff36cb3c8bfd4567b5908f37ef81d5eb"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/011.json",
+      "blob": "9d9b8a538b5866d2c2d649e05be941c8d3fc88cc"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/012.json",
+      "blob": "978bf21e17b39b05fd54f5a432972fed782e37f9"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/013.json",
+      "blob": "9891a056c3448365d8787ef568926c429860a8b2"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/014.json",
+      "blob": "aaf96788e11c23b6c57a2f5040b265890dc71917"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/015.json",
+      "blob": "ed3730ac097748811b4de8a18fe1ae317d6291d3"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/016.json",
+      "blob": "9a94f63f3b1d5c769558ea53b8fa6b55c9770435"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/017.json",
+      "blob": "c433dcc2f68f5b8b668dddc6af56be1685706da9"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/018.json",
+      "blob": "eeca622f954c1397c1265ba593d2370373a9ea90"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/019.json",
+      "blob": "36750a9c127d2b12797ec0196b126c6106eab92f"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/020.json",
+      "blob": "cea5446a8c6b9d5c8451d6213b334bf2f69adb8b"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/021.json",
+      "blob": "6c92b10939ba346bee317d63992ada5cdeeff850"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/022.json",
+      "blob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/023.json",
+      "blob": "33339298d04cbead70f2c0e14f44a4ee3fb9b316"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/024.json",
+      "blob": "ea79cc4c45326b519d73d7fc4c33afb2cf9491d5"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/025.json",
+      "blob": "8162ff5a7696241918455971e03a763daf6d8d86"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/026.json",
+      "blob": "8c1df07ee6ef9010ae400174f7f674d2f4119b3c"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/027.json",
+      "blob": "821723e666034437fd37d717d9ce4dc5fd32509c"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/028.json",
+      "blob": "b0b7caf95dfd856494495958565add80854b63ec"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/029.json",
+      "blob": "86449ca90e2a3a4cffe7f9d3b4757b73b48c5020"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/030.json",
+      "blob": "2f5de3c35eed523cde7c95835a337d07569a1c5f"
+    },
+    {
+      "path": "agent-harness/orchestration/DESIGN.md",
+      "blob": "141b2136a8b789e6345aaec12f0c079ac7973e83"
+    },
+    {
+      "path": "agent-harness/orchestration/README.md",
+      "blob": "ab12b6f20bb507f25987dd49133d39e638d895bc"
+    },
+    {
+      "path": "agent-harness/orchestration/acceptance-v0.9.0.json",
+      "blob": "02cd7a194e40f2684d6a2802d3b683a661c53e59"
+    },
+    {
+      "path": "agent-harness/orchestration/engine.mjs",
+      "blob": "cdfcd45e0311f12f75001cfd839b5b5e2e8ea978"
+    },
+    {
+      "path": "agent-harness/orchestration/poc/dependent.txt",
+      "blob": "f76c4062f66115baee6d7cb0916b275cc5f4e931"
+    },
+    {
+      "path": "agent-harness/orchestration/poc/receipt.json",
+      "blob": "423097eccbc0ccfda53981adaee7ab70c182195b"
+    },
+    {
+      "path": "agent-harness/orchestration/poc/registry.json",
+      "blob": "953750e9fb8735e8a18a787fb30ab76619e3d80a"
+    },
+    {
+      "path": "agent-harness/orchestration/poc/shared.txt",
+      "blob": "63a80f232370ba87a6dc7458611fa3958ba6d2ff"
+    },
+    {
+      "path": "agent-harness/orchestration/registry.json",
+      "blob": "0f63ac8aa04f5d9481dcfc68fae802d3a9ede502"
+    },
+    {
+      "path": "agent-harness/orchestration/self-test.mjs",
+      "blob": "573fade9ac12ed525b66d9ec191635cbd9fd34c9"
+    },
+    {
+      "path": "agent-harness/orchestration/test-evidence.json",
+      "blob": "6389c50198f2342074d64b9e034ec64891881bde"
+    },
+    {
+      "path": "agent-harness/persistent-goals/README.md",
+      "blob": "ddf02b047d5c0b778ab842a8a84ba747959285d1"
+    },
+    {
+      "path": "agent-harness/persistent-goals/SOP.md",
+      "blob": "3524f6ac5474b1895faad64027ba6193592706ee"
+    },
+    {
+      "path": "agent-harness/persistent-goals/acceptance-v0.8.0.json",
+      "blob": "52162672b13bc9bbdbd22a50a17c3407fc6c246a"
+    },
+    {
+      "path": "agent-harness/persistent-goals/cross-chat-receipt.json",
+      "blob": "bae776754673f3e163d77ec851cd81d312e41561"
+    },
+    {
+      "path": "agent-harness/persistent-goals/dev-checkpoint.json",
+      "blob": "32d42c965ba9ff9fc116de360f847625d148a561"
+    },
+    {
+      "path": "agent-harness/persistent-goals/engine.mjs",
+      "blob": "3ea47a8edb4b59c4bc172472e81c595708a2f2dd"
+    },
+    {
+      "path": "agent-harness/persistent-goals/registry.json",
+      "blob": "b366e32f30f5e3b02ab496d235ba0a4854332b41"
+    },
+    {
+      "path": "agent-harness/persistent-goals/self-test.mjs",
+      "blob": "9d6b2029363a3510a21b9ac5f5e98a4109e3c589"
+    },
+    {
+      "path": "agent-harness/persistent-goals/test-evidence.json",
+      "blob": "22f22f8e24ce14d48635969647532b1a4effd0ca"
+    },
+    {
+      "path": "agent-harness/personal-os/README.md",
+      "blob": "313ad7f4e8830268b6088bdc16c50e70fc0a5f94"
+    },
+    {
+      "path": "agent-harness/personal-os/acceptance-v3.0.0.json",
+      "blob": "f4ad1a8ab0866fa3f19739e8177f6cdd55aff1c0"
+    },
+    {
+      "path": "agent-harness/personal-os/catalog.json",
+      "blob": "9dfbde61cd8373d084dc51ed2593db1386501dfe"
+    },
+    {
+      "path": "agent-harness/personal-os/catalog.mjs",
+      "blob": "127e249e8a14a15a1e5dfa0dae5f0aa24c920415"
+    },
+    {
+      "path": "agent-harness/personal-os/checkpoint.json",
+      "blob": "977724445fe80b413d040f6d0d0db6b3812fd2f5"
+    },
+    {
+      "path": "agent-harness/personal-os/dispatch-test.mjs",
+      "blob": "f69650cb86d977f731bb4cf10b0a20c828c1344f"
+    },
+    {
+      "path": "agent-harness/personal-os/document-capability.mjs",
+      "blob": "77b78c661bffd24b3c021becd750ca9476cdd296"
+    },
+    {
+      "path": "agent-harness/personal-os/engine.mjs",
+      "blob": "ed275bb38dbe899adac2f9ee72cfe24ed22b16a6"
+    },
+    {
+      "path": "agent-harness/personal-os/evidence/acc-receipt.json",
+      "blob": "0f29b83bc075380b104d451ea8873ad3b5496bf8"
+    },
+    {
+      "path": "agent-harness/personal-os/evidence/domain-control.json",
+      "blob": "19a804e76db0037d309c056447e4edb52e8d31f9"
+    },
+    {
+      "path": "agent-harness/personal-os/evidence/domain-receipt.json",
+      "blob": "f651f1948f4edc14ad78b14c83507916ac097dff"
+    },
+    {
+      "path": "agent-harness/personal-os/integration-red.json",
+      "blob": "e08cff5c4541a3180bb4c0b08166fea7927c29e3"
+    },
+    {
+      "path": "agent-harness/personal-os/integrity-01.json",
+      "blob": "94387bef070cff46f82ebd6a30d281c28ef637c3"
+    },
+    {
+      "path": "agent-harness/personal-os/integrity-02.json",
+      "blob": "5c5ee6d5ea0c30dfb9e053de4f0c8121d5f8537a"
+    },
+    {
+      "path": "agent-harness/personal-os/integrity-final.json",
+      "blob": "ae73ed7144e37a27051dc640c034f6ca1551ed5e"
+    },
+    {
+      "path": "agent-harness/personal-os/live-control.json",
+      "blob": "1fb624e68a7c84cc996837ab0bdef53e4e9453e1"
+    },
+    {
+      "path": "agent-harness/personal-os/live-optimized.json",
+      "blob": "012f90c27e681ba6d3eb138b7a624d23a59cac68"
+    },
+    {
+      "path": "agent-harness/personal-os/plan.json",
+      "blob": "2bd2655da7786e4eff34c6be534d96c56c796926"
+    },
+    {
+      "path": "agent-harness/personal-os/receipt-integrity.json",
+      "blob": "e3b4a61c187361a22502b528991f0c7df2a18688"
+    },
+    {
+      "path": "agent-harness/personal-os/regression-final-affected.json",
+      "blob": "bbca70aa651f87b9db70d27a0f1da2fe88bae0cc"
+    },
+    {
+      "path": "agent-harness/personal-os/regression-part1.json",
+      "blob": "e68de2ef619b13ab3d71de34ec35964a3bd56788"
+    },
+    {
+      "path": "agent-harness/personal-os/regression-part2.json",
+      "blob": "9b60e2546598d7bd7718c03948c0cc64e5237fbb"
+    },
+    {
+      "path": "agent-harness/personal-os/regression-part3.json",
+      "blob": "17d3ae386b891160c019a315eb5302773c387c3e"
+    },
+    {
+      "path": "agent-harness/personal-os/regression-part4.json",
+      "blob": "b3c4d1296619e0bf51faf05a8de0298ca540181f"
+    },
+    {
+      "path": "agent-harness/personal-os/regression-part5.json",
+      "blob": "cf57e1dffcd7dac3af063552270cef4bcb0e07fc"
+    },
+    {
+      "path": "agent-harness/personal-os/review-core.mjs",
+      "blob": "dcfa6e64917c98d3a36a349fb75687e3b73fa428"
+    },
+    {
+      "path": "agent-harness/personal-os/self-test.mjs",
+      "blob": "a180ab9b9d2e1cb6a917454274fceea7b0855e80"
+    },
+    {
+      "path": "agent-harness/personal-os/semantic-review.md",
+      "blob": "e1608608cd25a12de59c699bcd64759178357e30"
+    },
+    {
+      "path": "agent-harness/personal-os/test-evidence-final.json",
+      "blob": "8d0322a2a6c6be1311d93b98f24888a2798e26c8"
+    },
+    {
+      "path": "agent-harness/personal-os/test-evidence-v3.json",
+      "blob": "7e0029df39ab0cff220b75b93555b3e36026574c"
+    },
+    {
+      "path": "agent-harness/poc/acc-audit-001/audit-report.md",
+      "blob": "dfff11f676144ba150c59380ec71be3453905054"
+    },
+    {
+      "path": "agent-harness/poc/acc-audit-001/candidate.md",
+      "blob": "dfff11f676144ba150c59380ec71be3453905054"
+    },
+    {
+      "path": "agent-harness/poc/acc-audit-001/checkpoint.json",
+      "blob": "751d48f97cd8c8ca81a264b7aae42705731c3fe6"
+    },
+    {
+      "path": "agent-harness/poc/acc-audit-001/context.json",
+      "blob": "eac0031f2494e0f005bcb525452abcc9c7da30c4"
+    },
+    {
+      "path": "agent-harness/poc/acc-audit-001/evidence.json",
+      "blob": "dc34c3326520c1b343f96e4dd8457b8c3305598b"
+    },
+    {
+      "path": "agent-harness/poc/acc-audit-001/goal.json",
+      "blob": "723e46186d3e84197bbee6d7ee3bbe1c782eca96"
+    },
+    {
+      "path": "agent-harness/poc/acc-audit-001/qa-history.json",
+      "blob": "f25078f0fe59ed2acd666fc688f8a4a4d4ed9651"
+    },
+    {
+      "path": "agent-harness/resource/DESIGN.md",
+      "blob": "2e5df0cc00c62fc9ab67eebb373679db0dcdb34d"
+    },
+    {
+      "path": "agent-harness/resource/README.md",
+      "blob": "9c44cba9656b073cd7fa6b72f21338e3ba39729d"
+    },
+    {
+      "path": "agent-harness/resource/acceptance-v1.2.0.json",
+      "blob": "d4881e9aea8a0aff8e961fa247607914f4fde90a"
+    },
+    {
+      "path": "agent-harness/resource/benchmark.json",
+      "blob": "c96de9470dc16314e9516030600c5af4238372b6"
+    },
+    {
+      "path": "agent-harness/resource/checkpoint.json",
+      "blob": "e05d5d2a34e346a3db0a64c458e221db90b13aae"
+    },
+    {
+      "path": "agent-harness/resource/engine.mjs",
+      "blob": "55db0886c3ce906bef0bce23cc0be4caf0435043"
+    },
+    {
+      "path": "agent-harness/resource/regression-evidence.json",
+      "blob": "8187770bbeb0e46a8ac09b373901108b7852a7a1"
+    },
+    {
+      "path": "agent-harness/resource/self-test.mjs",
+      "blob": "6dbb3fdaf1204244959ab0326d886e6724970f51"
+    },
+    {
+      "path": "agent-harness/runtime/README.md",
+      "blob": "8b91f2f2d4ec47770aa5d9d9817a2df1b2279772"
+    },
+    {
+      "path": "agent-harness/runtime/acceptance-v3.1.0.json",
+      "blob": "543fa8af0145dfe69a2d2080954c5bdfcec3b122"
+    },
+    {
+      "path": "agent-harness/runtime/adapter.mjs",
+      "blob": "cda1900db4c25f5917cb170e08f99c8a0ccbe7a2"
+    },
+    {
+      "path": "agent-harness/runtime/checkpoint.json",
+      "blob": "2085a20df8ad6e2f0247785f3bed621c0f74043e"
+    },
+    {
+      "path": "agent-harness/runtime/engine.mjs",
+      "blob": "55f20b54ea42e2760744644536bf5ad43fd02c17"
+    },
+    {
+      "path": "agent-harness/runtime/evidence/ci-final.json",
+      "blob": "f424483779b39e9b999d9652ed7cec32d9714b81"
+    },
+    {
+      "path": "agent-harness/runtime/evidence/ci-initial.json",
+      "blob": "cda3588a7b924f44f382ebad3d7817558a0ed95f"
+    },
+    {
+      "path": "agent-harness/runtime/evidence/host-tests.json",
+      "blob": "f0dd5c397c6afde1f9f1b5df19f2d19c5e995daa"
+    },
+    {
+      "path": "agent-harness/runtime/evidence/intent.json",
+      "blob": "cda5bd0102d6e245e3653ab3fcebcdf648d04021"
+    },
+    {
+      "path": "agent-harness/runtime/evidence/submission.json",
+      "blob": "f4bdee0679e3276c2d7a3a893c9a278d7e203b8c"
+    },
+    {
+      "path": "agent-harness/runtime/evidence/terminal.json",
+      "blob": "1a3112460f3ab2741153cf9f49d7c439c8f1d767"
+    },
+    {
+      "path": "agent-harness/runtime/reconcile-poc.mjs",
+      "blob": "f4c065a083b717c5513081d9a8d203f4921cc115"
+    },
+    {
+      "path": "agent-harness/runtime/regression.mjs",
+      "blob": "c97c47f95705eaa374ad99e340bddf0f505cbd3a"
+    },
+    {
+      "path": "agent-harness/runtime/self-test.mjs",
+      "blob": "11b96eb167ce60312db30b87c6f0df830d9baa3e"
+    },
+    {
+      "path": "agent-harness/self-test.mjs",
+      "blob": "7e40c462b397f4f4dc19bed9c3e91d84bd3bd1d0"
+    },
+    {
+      "path": "agent-harness/unified/DESIGN.md",
+      "blob": "ae3372ad87f634b2a9a141ac9ee35c5b51d32c98"
+    },
+    {
+      "path": "agent-harness/unified/README.md",
+      "blob": "0eee4c134bb56ddefe1ff752d5b94292504becdc"
+    },
+    {
+      "path": "agent-harness/unified/acceptance-v1.0.0.json",
+      "blob": "fc00b044b213ef1adfcf5353cc5765b4121d701d"
+    },
+    {
+      "path": "agent-harness/unified/engine.mjs",
+      "blob": "bcab2c19f32467aa2bd1a1aadecc4ce745d84165"
+    },
+    {
+      "path": "agent-harness/unified/poc-receipt.json",
+      "blob": "0f8d7a61ecb84ac68fb498c3770ae7b1d4bb969d"
+    },
+    {
+      "path": "agent-harness/unified/self-test.mjs",
+      "blob": "15e74cafa0cd36a9fa5e65717a28e993629996b4"
+    },
+    {
+      "path": "agent-harness/unified/test-evidence.json",
+      "blob": "33eaaa5dbe3ecd19d89a68f4a27dfe03ca230cd0"
+    },
+    {
+      "path": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+      "blob": "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+    },
+    {
+      "path": "agent-harness/unified/workspaces/operations/acc-audit.json",
+      "blob": "447381935b59539602e7ca0cf4cc55889d3f98b2"
+    },
+    {
+      "path": "ai-skills/README.md",
+      "blob": "8534d98b64b9ae2c8284464455c3819da488cc54"
+    },
+    {
+      "path": "automation/.gitignore",
+      "blob": "3156097fb5acc43db18b417f0a98fb46ee0fd117"
+    },
+    {
+      "path": "automation/CI-CD.md",
+      "blob": "5b6fa3092c013ac18b1c5d247f0cdfa988b46ca9"
+    },
+    {
+      "path": "automation/README.md",
+      "blob": "65b097ad7fb13d7901783a9ffe78f8e776040ff1"
+    },
+    {
+      "path": "automation/acceptance-v0.2.1.json",
+      "blob": "4509ec136e046a089215a3a0c2e5bc71d88382f2"
+    },
+    {
+      "path": "automation/acceptance-v0.2.json",
+      "blob": "179e581aee2491252382854bae50067caa44d35e"
+    },
+    {
+      "path": "automation/acceptance-v0.3.0.json",
+      "blob": "7a69029fb8ce4cfe9ff9a1a6ddd48fccc4dda0b3"
+    },
+    {
+      "path": "automation/acceptance-v0.4.0.json",
+      "blob": "7aa3a695e2be1f1878428483545a7c3304f2323f"
+    },
+    {
+      "path": "automation/acceptance-v0.5.0.json",
+      "blob": "a897923d6207da3c622dd36f1d8c6b4fd1112a62"
+    },
+    {
+      "path": "automation/acceptance-v0.6.0.json",
+      "blob": "6e0d1a767571d11d83d120443c6d000fdaa52131"
+    },
+    {
+      "path": "automation/apps-script/Code-v0.2.1.gs",
+      "blob": "33570f6b2dc697c4630ee835a02005094552a4f1"
+    },
+    {
+      "path": "automation/apps-script/Code-v0.2.gs",
+      "blob": "a1e50cd020e174cb2fe7e21c2079b605f6205dc2"
+    },
+    {
+      "path": "automation/apps-script/Code-v0.3.gs",
+      "blob": "e6d20beca78270dd5a39a14fe25f3caef11f3bb3"
+    },
+    {
+      "path": "automation/apps-script/Code-v0.4.gs",
+      "blob": "a67294f6c27f82a970a5f98cbcbfce3a85d0fcc0"
+    },
+    {
+      "path": "automation/apps-script/Code-v0.5.gs",
+      "blob": "fa4b6fca0bd0765950e09c01eefa54ea410881c7"
+    },
+    {
+      "path": "automation/apps-script/Code-v0.6.gs",
+      "blob": "fb97878fe4f2b636df6ac7d908ef2bbd128d36ca"
+    },
+    {
+      "path": "automation/apps-script/Code.gs",
+      "blob": "a9299e34487851f6e74f83985243e9b2f0310f3a"
+    },
+    {
+      "path": "automation/release.json",
+      "blob": "db32ee474d5c532a4abffba3cb7fbbab44d60b66"
+    },
+    {
+      "path": "automation/sync-apps-script.mjs",
+      "blob": "19e6e3ffb92def407a825b9e6b5ef81c89b670f6"
+    },
+    {
+      "path": "automation/validate-release.mjs",
+      "blob": "1a22bfdc9fbea5aa8cc93af4deeb60963973e10a"
+    },
+    {
+      "path": "portable-ai-context/02_cognitive_model/COGNITIVE_MODEL.md",
+      "blob": "fe3ee9c4f64d696ca3942c82f3980d77b4fb5dd0"
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/01_REASONING.md",
+      "blob": "a9472eb10805d9cb7c99a4640596b1367e67d8c8"
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/02_IELTS.md",
+      "blob": "1f8c63569bc5decc0b6a56619548d2cf84661e31"
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/03_EDITORIAL.md",
+      "blob": "69a0a1a8735edd6668a829988c20571b5d7e1807"
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/04_ASSESSMENT_ITEMS.md",
+      "blob": "42a09d27340f0c90f8474b88c3c8f700996226de"
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/05_TEACHING_RESEARCH.md",
+      "blob": "2639b06d4660c1d6f9e85c837b8465282406a144"
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/06_EXECUTION_QA.md",
+      "blob": "d8d9e17828975e3346de64be70dea4d992170f51"
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/README.md",
+      "blob": "0688b1ac27a43ae280c0cab9df3efc37816e5f31"
+    },
+    {
+      "path": "portable-ai-context/06_projects/CROSS_PROJECT_MAP.md",
+      "blob": "5908c989da331086173e5c87fe0421995d0499b1"
+    },
+    {
+      "path": "portable-ai-context/06_projects/EDUCATION_RESEARCH.md",
+      "blob": "b4c6c2202abc9d46a4bbcb6d0392bad0db4619aa"
+    },
+    {
+      "path": "portable-ai-context/06_projects/ESAAPGE.md",
+      "blob": "f0562df3b247cac4303b1ad2ec1190ec31275113"
+    },
+    {
+      "path": "portable-ai-context/06_projects/FOR_IELTS.md",
+      "blob": "a38caa9a3ddf4d46e4981a64e0ed062942362e0a"
+    },
+    {
+      "path": "portable-ai-context/06_projects/MECHANISMS.md",
+      "blob": "81360f687a80e588835c96dc38301ac121393672"
+    },
+    {
+      "path": "portable-ai-context/06_projects/PET_B1.md",
+      "blob": "68f856e65adea192ca756a5efd44196af8968f0b"
+    },
+    {
+      "path": "portable-ai-context/06_projects/SAMPLES.md",
+      "blob": "0a16349cd733bbe38e76e4fad955faa281996185"
+    },
+    {
+      "path": "portable-ai-context/06_projects/THPT_ENGLISH.md",
+      "blob": "dd269e7a7d8548e63988b821af50f1e26787a11c"
+    },
+    {
+      "path": "portable-ai-context/CONTEXT.md",
+      "blob": "cdf064911d85c045e211e29fb698dcf2ee152377"
+    },
+    {
+      "path": "portable-ai-context/README.md",
+      "blob": "43318b6e805ed78d74e2a7803bf5e5b3726e4af5"
+    }
+  ],
+  "notes": [
+    "SOP and methodologies are model/operator instructions, not installed executable workflows.",
+    "No upstream submodule contents or licenses inspected in this goal.",
+    "Do not copy student records, credentials or private source documents into repository."
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "classification": "same-assistant semantic review; not independent human validation",
+  "education": {
+    "criteria": [
+      [
+        "timing sum",
+        20
+      ],
+      [
+        "controlled answers",
+        "C1-c C2-a C3-b"
+      ],
+      [
+        "mechanism distinct from result",
+        "reviewed"
+      ],
+      [
+        "two unseen transfer questions",
+        "reviewed"
+      ],
+      [
+        "score not IELTS band",
+        "reviewed"
+      ]
+    ],
+    "findings": [
+      "Avoid claiming actual learning improvement from unlike prompts. Labelled transfer opportunity only.",
+      "Teacher key kept separate from student activities; transfer answers not supplied during test."
+    ]
+  },
+  "administration": {
+    "criteria": [
+      [
+        "source table rows",
+        39
+      ],
+      [
+        "nonempty actionable rows",
+        34
+      ],
+      [
+        "all completion unknown",
+        true
+      ],
+      [
+        "duplicate STT and missing STT flagged",
+        true
+      ]
+    ],
+    "findings": [
+      "Historical plan is not an approved current deadline list; source time blanks retained with context marked unconfirmed.",
+      "No student details, signatures or actual completion invented. Original document not edited."
+    ]
+  },
+  "knowledge": {
+    "criteria": [
+      [
+        "exact tree blobs",
+        265
+      ],
+      [
+        "method IDs",
+        13
+      ],
+      [
+        "skill installation claim",
+        false
+      ]
+    ],
+    "findings": [
+      "Three upstream Gitlinks verified; not read or installed."
+    ]
+  },
+  "pending": [
+    "actual operations output",
+    "native CI verification"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "version": "3.2.0",
+  "baseline": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+  "status": "operator routing catalog, not general NLU or new executable engine",
+  "routes": [
+    {
+      "id": "education-causal-speaking",
+      "domain": "Education",
+      "aliases": [
+        "soạn bài luyện causal reasoning",
+        "causal reasoning speaking lesson"
+      ],
+      "methods": [
+        "M01",
+        "M05",
+        "M12"
+      ],
+      "executor": "chat+github",
+      "sourcePins": [
+        {
+          "path": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+          "blob": "cc27bdb468f1feec0c68c278c5957dab18dc8f49",
+          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
+        },
+        {
+          "path": "portable-ai-context/04_methodologies/01_REASONING.md",
+          "blob": "a9472eb10805d9cb7c99a4640596b1367e67d8c8",
+          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
+        },
+        {
+          "path": "portable-ai-context/04_methodologies/02_IELTS.md",
+          "blob": "1f8c63569bc5decc0b6a56619548d2cf84661e31",
+          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
+        }
+      ],
+      "output": "agent-harness/production/outputs/education.md",
+      "gate": "20-minute ready-to-teach lesson, key and independent transfer; no student outcome claim"
+    },
+    {
+      "id": "administration-club-review",
+      "domain": "Administration",
+      "aliases": [
+        "rà soát kế hoạch clb tiếng anh 2025-2026"
+      ],
+      "methods": [
+        "M11",
+        "M12",
+        "M13"
+      ],
+      "executor": "chat+google-drive+github",
+      "sourcePins": [
+        {
+          "path": "portable-ai-context/04_methodologies/06_EXECUTION_QA.md",
+          "blob": "d8d9e17828975e3346de64be70dea4d992170f51",
+          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
+        }
+      ],
+      "externalSource": "historical plan; fresh document read and permission on each run",
+      "output": "agent-harness/production/outputs/administration.md",
+      "gate": "source-linked retrospective, all nonempty rows, no invented completion"
+    },
+    {
+      "id": "knowledge-inventory",
+      "domain": "Knowledge",
+      "aliases": [
+        "kiểm kê tài sản ai"
+      ],
+      "methods": [
+        "M11",
+        "M12"
+      ],
+      "executor": "github+chat",
+      "sourcePins": [
+        {
+          "path": "portable-ai-context/04_methodologies/README.md",
+          "blob": "0688b1ac27a43ae280c0cab9df3efc37816e5f31",
+          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
+        },
+        {
+          "path": "ai-skills/README.md",
+          "blob": "8534d98b64b9ae2c8284464455c3819da488cc54",
+          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
+        },
+        {
+          "path": "portable-ai-context/06_projects/CROSS_PROJECT_MAP.md",
+          "blob": "5908c989da331086173e5c87fe0421995d0499b1",
+          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
+        }
+      ],
+      "output": "agent-harness/production/outputs/knowledge.md",
+      "gate": "exact tree counts and pins, distinguish reference vs runtime"
+    },
+    {
+      "id": "operations-acc-health",
+      "domain": "Personal Operations",
+      "aliases": [
+        "chạy kiểm tra acc"
+      ],
+      "methods": [
+        "M11",
+        "M12"
+      ],
+      "executor": "v3.1-runtime-adapter+google-sheets+apps-script",
+      "sourcePins": [
+        {
+          "path": "agent-harness/runtime/adapter.mjs",
+          "blob": "cda1900db4c25f5917cb170e08f99c8a0ccbe7a2",
+          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
+        },
+        {
+          "path": "automation/release.json",
+          "blob": "db32ee474d5c532a4abffba3cb7fbbab44d60b66",
+          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
+        }
+      ],
+      "output": "agent-harness/production/outputs/operations.md",
+      "gate": "actual verified terminal output, not pending"
+    }
+  ],
+  "scope": "fresh user authorization per goal; no automatic submission or expanded permissions"
+}

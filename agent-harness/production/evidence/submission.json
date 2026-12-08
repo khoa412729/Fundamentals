@@ -1,0 +1,13 @@
+{
+  "kind": "SUBMITTED_READBACK",
+  "intentBlob": "0cddac9933bc3d7aec07d84f8431b56d454b790e",
+  "adapterBlob": "cda1900db4c25f5917cb170e08f99c8a0ccbe7a2",
+  "id": "V31-V32-PROD-HEALTH-001",
+  "row": 80,
+  "command": "WF_SYSTEM_CHECK",
+  "status": "PENDING",
+  "submittedUtc": "2026-12-08T19:08:06.734Z",
+  "preflightWorkerUtc": "2026-12-08T19:08:06.574Z",
+  "timeSource": "Sheets modified_time on immediate readback",
+  "writeReplies": 1
+}
