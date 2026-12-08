@@ -1,11 +1,11 @@
 {
   "version": "3.0.0",
-  "status": "HELD_INTENT",
+  "status": "RECEIPT_PENDING_RECONCILIATION",
   "goal": "v30-domain-review",
   "revision": 24,
-  "digest": "9d5fca472a17afb7e329b60a8bb5c3ca5cbde99167fc157e907f70bf8cfeb3e3",
-  "parentBlob": "33339298d04cbead70f2c0e14f44a4ee3fb9b316",
-  "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "registryBlob": "ea79cc4c45326b519d73d7fc4c33afb2cf9491d5",
+  "registryDigest": "9d5fca472a17afb7e329b60a8bb5c3ca5cbde99167fc157e907f70bf8cfeb3e3",
   "receiptPath": "agent-harness/personal-os/evidence/domain-receipt.json",
-  "next": "execute just-created held read once if known not attempted; otherwise reconcile receipt before retry"
+  "receiptDigest": "f2d5ee9fb5691b8c17a52ed40c95d61927f52518223050c999c09497c70b6acf",
+  "next": "read back receipt from exact current branch head, verify identity and apply autonomous finish; no duplicate read"
 }
