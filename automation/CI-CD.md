@@ -13,7 +13,7 @@ New-Item -ItemType Directory $dir | Out-Null
 Push-Location $dir
 '{"scriptId":"1AIV9mrDS4aVcRz1PmyAqjVz6S-WI6pqSmwii9X_8v9zmMwDjAoIE5Hfs"}' | Set-Content -Encoding ascii .clasp.json
 '{"timeZone":"Asia/Ho_Chi_Minh","oauthScopes":["https://www.googleapis.com/auth/script.projects","https://www.googleapis.com/auth/userinfo.email","https://www.googleapis.com/auth/userinfo.profile"]}' | Set-Content -Encoding ascii appsscript.json
-npx --yes --package=@google/clasp@3.5.0 clasp --auth "$dir\auth.json" login --creds "$creds" --use-project-scopes
+npx --yes --package=@google/clasp@3.4.1 clasp --auth "$dir\auth.json" login --creds "$creds" --use-project-scopes
 if ($LASTEXITCODE -ne 0 -or !(Test-Path "$dir\auth.json")) { throw "Login not confirmed. Stop and troubleshoot." }
 Get-Content -Raw "$dir\auth.json" | Set-Clipboard
 Pop-Location
