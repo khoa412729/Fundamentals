@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "version": "0.8.0",
+  "owner": "khoa412729",
+  "revision": 3,
+  "parentDigest": "6657bbc9b0f5f472554b0a01a2e06b86903c132ca37e3e3aed7fd7f4b6dda528",
+  "parentBlob": "2a897431e83161591247f2327706aba8ae9fb7f5",
+  "operation": {
+    "actor": "khoa412729",
+    "command": {
+      "id": "adaptive-eng",
+      "op": "finish",
+      "args": {
+        "id": "observe",
+        "result": {
+          "passed": true,
+          "ref": "git-blob:d3f6890dfad1fcaded50eee25a0d977d541d2667",
+          "summary": "Verified receipt 11bd3b2ba3f294935998605d644248b7eb59fa012a58c8ea4520389bc9aa0741"
+        }
+      }
+    }
+  },
+  "goals": [
+    {
+      "id": "adaptive-eng",
+      "owner": "khoa412729",
+      "authority": "user-authorized read-only POC",
+      "scope": "1e064ea5d887c44c8b94617d3a5864c80777063c18c9eab9ffae173a61130e3f",
+      "provenance": "v2.0 governed adapter",
+      "decisions": [],
+      "state": {
+        "schema": 1,
+        "version": "0.7.0",
+        "goalId": "adaptive-eng",
+        "objective": "Verify bounded read-only evidence",
+        "criteria": [
+          "verified"
+        ],
+        "allowedKinds": [
+          "read"
+        ],
+        "budget": {
+          "tasks": 1,
+          "attempts": 2,
+          "perTask": 2
+        },
+        "status": "ACTIVE",
+        "attempts": 1,
+        "tasks": [
+          {
+            "id": "observe",
+            "kind": "read",
+            "priority": 1,
+            "depends": [],
+            "purpose": "Read scoped evidence",
+            "gate": "Verified source and result",
+            "status": "DONE",
+            "attempts": 1,
+            "evidence": {
+              "ref": "git-blob:d3f6890dfad1fcaded50eee25a0d977d541d2667",
+              "summary": "Verified receipt 11bd3b2ba3f294935998605d644248b7eb59fa012a58c8ea4520389bc9aa0741",
+              "gatePassed": true
+            }
+          }
+        ],
+        "events": [
+          {
+            "seq": 1,
+            "type": "GOAL_CREATED"
+          },
+          {
+            "seq": 2,
+            "type": "ATTEMPT_STARTED",
+            "id": "observe",
+            "attempt": 1
+          },
+          {
+            "seq": 3,
+            "type": "TASK_DONE",
+            "id": "observe",
+            "attempt": 1,
+            "ref": "git-blob:d3f6890dfad1fcaded50eee25a0d977d541d2667"
+          }
+        ],
+        "finalQA": null,
+        "stopReason": null
+      }
+    }
+  ],
+  "digest": "209ec9f0e9f86c395a3f4d808a2573a88efb4650999f7079a6a6f1733ff0b91f"
+}
