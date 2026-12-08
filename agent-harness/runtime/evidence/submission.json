@@ -1,0 +1,29 @@
+{
+  "kind": "SUBMITTED_READBACK",
+  "goal": "runtime-v31-poc",
+  "workbook": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+  "intentBlob": "cda5bd0102d6e245e3653ab3fcebcdf648d04021",
+  "adapterBlob": "cda1900db4c25f5917cb170e08f99c8a0ccbe7a2",
+  "candidate": "79f6af188c51f04184e396ccb4462ce912052286",
+  "submittedUtc": "2026-12-08T18:43:08.077Z",
+  "timeSource": "Google Sheets modified_time on immediate readback; conservative submission-time proxy, not client clock",
+  "preflightWorkerUtc": "2026-12-08T18:43:07.922Z",
+  "writeReplies": 1,
+  "range": "Commands!A78:C79",
+  "rows": [
+    {
+      "row": 78,
+      "id": "V31-POC-SYSTEM-001",
+      "command": "WF_SYSTEM_CHECK",
+      "status": "PENDING"
+    },
+    {
+      "row": 79,
+      "id": "V31-POC-DATA-001",
+      "command": "WF_DATA_REVIEW",
+      "status": "PENDING"
+    }
+  ],
+  "initialUserGoalTurns": 1,
+  "additionalUserContinuationTurns": 0
+}
