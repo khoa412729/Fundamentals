@@ -1,9 +1,15 @@
 {
   "goal": "acc-github-cross-repo-bridge",
   "baseline": "a4ba4ab4d3b32758562ff751838a49f132e0be32",
-  "status": "CANDIDATE_CI_PENDING",
+  "status": "PASS_CANDIDATE_SCOPE_ACTIVATION_BLOCKED",
+  "phase": "OWNER_AUTH_AND_COMPATIBILITY",
+  "testedCommit": "2fa118faf90b3b2ed0112168db07ba087892a15d",
   "activeRuntime": "0.6.0",
-  "releasePointerUnchanged": true,
-  "scope": "candidate only until owner authorizes new HTTP scope and GitHub credentials; no Rift changes",
-  "next": "Verify candidate CI and source pins, then owner authorization and v3.1 adapter migration before live activation"
+  "ciRun": 48146479099,
+  "remaining": [
+    "Owner approval and configuration of GitHub fine-grained token(s) directly in Script Properties; actual Google UrlFetch scope authorization and manifest review.",
+    "Version-aware migration of v3.1/v3.2 adapter pinned to active ACC 0.6.0; compatibility tests before promotion.",
+    "Actual read-only runtime smoke and then separate bounded dispatch smoke on approved heads; no unattended dispatch until those pass."
+  ],
+  "next": "Preserve candidate branch and live v0.6; implement/test adapter migration before guarded activation; owner-only credential configuration and authorization required. No blind resubmission or release pointer change."
 }

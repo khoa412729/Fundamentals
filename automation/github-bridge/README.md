@@ -17,3 +17,7 @@ Baseline a4ba4ab4d3b32758562ff751838a49f132e0be32; active ACC v0.6.0 remains unc
 5. Rollback: disable submissions, drain/reconcile and use existing guarded CD rollback to v0.6; remove GitHub credentials and arm. Verify PING and old adapter. Do not attempt to restore v0.7 active job checkpoints in v0.6.
 
 References: https://developers.google.com/apps-script/reference/url-fetch/url-fetch-app ; https://docs.github.com/en/rest/actions/workflows?apiVersion=2026-03-10 ; https://docs.github.com/en/rest/actions/workflow-runs . No paid AI API. No deployment, credential access, new grant, or remote GitHub dispatch performed in this candidate development.
+
+## Candidate acceptance
+
+24/24 bridge cases passed, including retained legacy selfTest, and six deployment guard checks passed. [CI](https://github.com/khoa412729/Fundamentals/actions/runs/48146479099) · [Acceptance](acceptance.json). HTTP and Script Properties were mocked; two historical real connector observations were projected. The active deployment and main remain v0.6.0. Activation is blocked on compatibility and owner authorization; do not promote from this record alone.
