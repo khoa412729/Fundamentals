@@ -3,21 +3,23 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 6,
-  "revision": 11,
-  "parentBlob": "903fb402f73594f3e26ea8faec9713902945e8cb",
-  "parentDigest": "d0d43b2774c1cd201cdf2008794e4414bf0e0f446a2edb0aa96ce6f62c92205a",
+  "revision": 12,
+  "parentBlob": "452760f75a4a10f7ebeeee7c4f765fe1e5fadea7",
+  "parentDigest": "5a59826794807ba9fd395cd7e4d0581e4ea2b6b0d1ed1c51a0c64aaec7d83cf1",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "goal-b",
-      "op": "finish",
+      "op": "complete",
       "args": {
-        "id": "write",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt",
-          "summary": "Shared fixture appended after A and C completed, A's content preserved; exact readback."
-        }
+        "passed": true,
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt",
+        "criteria": [
+          {
+            "criterion": "Fixture exact readback",
+            "passed": true
+          }
+        ]
       }
     }
   },
@@ -25,21 +27,23 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 11,
-    "parentDigest": "c95cd35bb92dfac7bed15a1567ae37363b6de4c942c3008f9e3bb9531b051c4d",
-    "parentBlob": "903fb402f73594f3e26ea8faec9713902945e8cb",
+    "revision": 12,
+    "parentDigest": "fdd56be6d0ab031919379d05cb902195dd8fef91d2163af98a9a8fe4c90e1be6",
+    "parentBlob": "452760f75a4a10f7ebeeee7c4f765fe1e5fadea7",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "goal-b",
-        "op": "finish",
+        "op": "complete",
         "args": {
-          "id": "write",
-          "result": {
-            "passed": true,
-            "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt",
-            "summary": "Shared fixture appended after A and C completed, A's content preserved; exact readback."
-          }
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt",
+          "criteria": [
+            {
+              "criterion": "Fixture exact readback",
+              "passed": true
+            }
+          ]
         }
       }
     },
@@ -150,7 +154,7 @@
             "attempts": 2,
             "perTask": 2
           },
-          "status": "ACTIVE",
+          "status": "COMPLETED",
           "attempts": 1,
           "tasks": [
             {
@@ -186,10 +190,24 @@
               "id": "write",
               "attempt": 1,
               "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt"
+            },
+            {
+              "seq": 4,
+              "type": "GOAL_COMPLETED",
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt"
             }
           ],
-          "finalQA": null,
-          "stopReason": null
+          "finalQA": {
+            "passed": true,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt",
+            "criteria": [
+              {
+                "criterion": "Fixture exact readback",
+                "passed": true
+              }
+            ]
+          },
+          "stopReason": "all tasks and final criteria verified"
         }
       },
       {
@@ -274,7 +292,7 @@
         }
       }
     ],
-    "digest": "fdd56be6d0ab031919379d05cb902195dd8fef91d2163af98a9a8fe4c90e1be6"
+    "digest": "b616b75ea172a4fc89831760e0828ac2e20b09ff8f74fbdae7ffaa5d2f4ba569"
   },
   "meta": [
     {
@@ -313,5 +331,5 @@
       ]
     }
   ],
-  "digest": "5a59826794807ba9fd395cd7e4d0581e4ea2b6b0d1ed1c51a0c64aaec7d83cf1"
+  "digest": "e32c50db2ffd7bc3332d8b7687b7540ed7cc8f62cbf196d5e4a8658ea806a86a"
 }
