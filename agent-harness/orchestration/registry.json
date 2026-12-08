@@ -3,21 +3,246 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 0,
-  "parentBlob": null,
-  "parentDigest": null,
-  "operation": null,
+  "revision": 1,
+  "parentBlob": "ad9c78536d1a61ff485c2d3b70e4987bc1c48808",
+  "parentDigest": "b04a9444b58e2b3ff559f8d8810a942a61dd760ad24bf93675b9d81ce5b86142",
+  "operation": {
+    "actor": "khoa412729",
+    "command": {
+      "id": "upah-edu-poc",
+      "op": "register",
+      "record": {
+        "id": "upah-edu-poc",
+        "owner": "khoa412729",
+        "authority": "User explicitly authorized v1.0 implementation and two-domain POC; bounded read-only ACC and isolated repo workspace",
+        "scope": "education; exact task bindings only; no sensitive data, new permission or cost",
+        "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/unified/DESIGN.md",
+        "decisions": [
+          "POC domain artifact, user-initiated execution, no background or student data"
+        ],
+        "unified": {
+          "version": "1.0.0",
+          "domain": "education",
+          "bindings": [
+            {
+              "taskId": "handout",
+              "adapter": "github",
+              "target": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+              "mode": "write"
+            }
+          ]
+        },
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "upah-edu-poc",
+          "objective": "education end-to-end POC",
+          "criteria": [
+            "Six original causal reasoning practice prompts, model answers and teaching notes; no student data",
+            "Seeded missing-answer QA failure corrected with exact final readback"
+          ],
+          "allowedKinds": [
+            "publish"
+          ],
+          "budget": {
+            "tasks": 1,
+            "attempts": 3,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 0,
+          "tasks": [
+            {
+              "id": "handout",
+              "kind": "publish",
+              "depends": [],
+              "priority": 1,
+              "purpose": "Create usable speaking causal reasoning handout",
+              "gate": "6 prompts, 6 keyed answers, teacher instructions and no candidate warning",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        }
+      },
+      "schedule": {
+        "id": "upah-edu-poc",
+        "priority": 90,
+        "depends": [],
+        "resources": [
+          {
+            "path": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+            "mode": "write"
+          }
+        ]
+      }
+    }
+  },
   "pge": {
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 0,
-    "parentDigest": null,
-    "parentBlob": null,
-    "operation": null,
-    "goals": [],
-    "digest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9"
+    "revision": 1,
+    "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
+    "parentBlob": "ad9c78536d1a61ff485c2d3b70e4987bc1c48808",
+    "operation": {
+      "actor": "khoa412729",
+      "command": {
+        "id": "upah-edu-poc",
+        "op": "register",
+        "record": {
+          "id": "upah-edu-poc",
+          "owner": "khoa412729",
+          "authority": "User explicitly authorized v1.0 implementation and two-domain POC; bounded read-only ACC and isolated repo workspace",
+          "scope": "education; exact task bindings only; no sensitive data, new permission or cost",
+          "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/unified/DESIGN.md",
+          "decisions": [
+            "POC domain artifact, user-initiated execution, no background or student data"
+          ],
+          "unified": {
+            "version": "1.0.0",
+            "domain": "education",
+            "bindings": [
+              {
+                "taskId": "handout",
+                "adapter": "github",
+                "target": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+                "mode": "write"
+              }
+            ]
+          },
+          "state": {
+            "schema": 1,
+            "version": "0.7.0",
+            "goalId": "upah-edu-poc",
+            "objective": "education end-to-end POC",
+            "criteria": [
+              "Six original causal reasoning practice prompts, model answers and teaching notes; no student data",
+              "Seeded missing-answer QA failure corrected with exact final readback"
+            ],
+            "allowedKinds": [
+              "publish"
+            ],
+            "budget": {
+              "tasks": 1,
+              "attempts": 3,
+              "perTask": 2
+            },
+            "status": "ACTIVE",
+            "attempts": 0,
+            "tasks": [
+              {
+                "id": "handout",
+                "kind": "publish",
+                "depends": [],
+                "priority": 1,
+                "purpose": "Create usable speaking causal reasoning handout",
+                "gate": "6 prompts, 6 keyed answers, teacher instructions and no candidate warning",
+                "status": "PENDING",
+                "attempts": 0,
+                "evidence": null
+              }
+            ],
+            "events": [
+              {
+                "seq": 1,
+                "type": "GOAL_CREATED"
+              }
+            ],
+            "finalQA": null,
+            "stopReason": null
+          }
+        }
+      }
+    },
+    "goals": [
+      {
+        "id": "upah-edu-poc",
+        "owner": "khoa412729",
+        "authority": "User explicitly authorized v1.0 implementation and two-domain POC; bounded read-only ACC and isolated repo workspace",
+        "scope": "education; exact task bindings only; no sensitive data, new permission or cost",
+        "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/unified/DESIGN.md",
+        "decisions": [
+          "POC domain artifact, user-initiated execution, no background or student data"
+        ],
+        "unified": {
+          "version": "1.0.0",
+          "domain": "education",
+          "bindings": [
+            {
+              "taskId": "handout",
+              "adapter": "github",
+              "target": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+              "mode": "write"
+            }
+          ]
+        },
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "upah-edu-poc",
+          "objective": "education end-to-end POC",
+          "criteria": [
+            "Six original causal reasoning practice prompts, model answers and teaching notes; no student data",
+            "Seeded missing-answer QA failure corrected with exact final readback"
+          ],
+          "allowedKinds": [
+            "publish"
+          ],
+          "budget": {
+            "tasks": 1,
+            "attempts": 3,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 0,
+          "tasks": [
+            {
+              "id": "handout",
+              "kind": "publish",
+              "depends": [],
+              "priority": 1,
+              "purpose": "Create usable speaking causal reasoning handout",
+              "gate": "6 prompts, 6 keyed answers, teacher instructions and no candidate warning",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        }
+      }
+    ],
+    "digest": "7c5e1fc8933b64838cab4d8bff2299a371df4f0ab41ea7e4c2d82649412ac2ad"
   },
-  "meta": [],
-  "digest": "b04a9444b58e2b3ff559f8d8810a942a61dd760ad24bf93675b9d81ce5b86142"
+  "meta": [
+    {
+      "id": "upah-edu-poc",
+      "priority": 90,
+      "depends": [],
+      "resources": [
+        {
+          "path": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+          "mode": "write"
+        }
+      ]
+    }
+  ],
+  "digest": "f94a4204aea506dcbb68a518a0884d0996b16daf0c437efbb95e6e3e414b9ebc"
 }
