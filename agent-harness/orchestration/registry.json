@@ -3,16 +3,21 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 5,
-  "parentBlob": "4976826b8194d52f90af84d361fd5531050c3836",
-  "parentDigest": "599893faaa6a262ce9b58e6ea42653af902edd9f05c1e19caa571431bc9f81d1",
+  "revision": 6,
+  "parentBlob": "27a0342499b4db158317709fc31d744214f79424",
+  "parentDigest": "76fd7da3e8c16e6bb5e134d2bdb01d772db5ede4fd0d6b44ea62a73f259d305b",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-edu-poc",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "handout"
+        "id": "handout",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/f1f410d1cfdddc38e904b6ed41f1818fa3649e3f/agent-harness/unified/workspaces/education/causal-reasoning.md",
+          "summary": "6 numbered prompts, 6 keyed model answers, teaching instructions, candidate marker removed; exact readback; semantic review by same assistant, not independent classroom pilot."
+        }
       }
     }
   },
@@ -20,16 +25,21 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 5,
-    "parentDigest": "1f515a77da5c66337698648d826cc8b18ff8029e4dc566bafae42c5411ce87b0",
-    "parentBlob": "4976826b8194d52f90af84d361fd5531050c3836",
+    "revision": 6,
+    "parentDigest": "99f472578da0d59f8f97a2f804239757be430da25cdc46764e0e431b21b846ab",
+    "parentBlob": "27a0342499b4db158317709fc31d744214f79424",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "upah-edu-poc",
-        "op": "start",
+        "op": "finish",
         "args": {
-          "id": "handout"
+          "id": "handout",
+          "result": {
+            "passed": true,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/f1f410d1cfdddc38e904b6ed41f1818fa3649e3f/agent-harness/unified/workspaces/education/causal-reasoning.md",
+            "summary": "6 numbered prompts, 6 keyed model answers, teaching instructions, candidate marker removed; exact readback; semantic review by same assistant, not independent classroom pilot."
+          }
         }
       }
     },
@@ -82,9 +92,13 @@
               "priority": 1,
               "purpose": "Create usable speaking causal reasoning handout",
               "gate": "6 prompts, 6 keyed answers, teacher instructions and no candidate warning",
-              "status": "RUNNING",
+              "status": "DONE",
               "attempts": 2,
-              "evidence": null
+              "evidence": {
+                "ref": "https://github.com/khoa412729/Fundamentals/blob/f1f410d1cfdddc38e904b6ed41f1818fa3649e3f/agent-harness/unified/workspaces/education/causal-reasoning.md",
+                "summary": "6 numbered prompts, 6 keyed model answers, teaching instructions, candidate marker removed; exact readback; semantic review by same assistant, not independent classroom pilot.",
+                "gatePassed": true
+              }
             }
           ],
           "events": [
@@ -111,6 +125,13 @@
               "type": "ATTEMPT_STARTED",
               "id": "handout",
               "attempt": 2
+            },
+            {
+              "seq": 5,
+              "type": "TASK_DONE",
+              "id": "handout",
+              "attempt": 2,
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/f1f410d1cfdddc38e904b6ed41f1818fa3649e3f/agent-harness/unified/workspaces/education/causal-reasoning.md"
             }
           ],
           "finalQA": null,
@@ -220,7 +241,7 @@
         }
       }
     ],
-    "digest": "99f472578da0d59f8f97a2f804239757be430da25cdc46764e0e431b21b846ab"
+    "digest": "cbdf1768de3a7e34f69915b28d48170de9abe1b9dc7b25d9cc883c4825f1ccf5"
   },
   "meta": [
     {
@@ -254,5 +275,5 @@
       ]
     }
   ],
-  "digest": "76fd7da3e8c16e6bb5e134d2bdb01d772db5ede4fd0d6b44ea62a73f259d305b"
+  "digest": "d8b0735860d57e9a4d7e4f7df0d5e0b3be7028537a92f2b519d9de5bde2ca82f"
 }
