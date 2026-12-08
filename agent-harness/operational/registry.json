@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "owner": "khoa412729",
-  "revision": 12,
-  "parentBlob": "9d9b8a538b5866d2c2d649e05be941c8d3fc88cc",
-  "parentDigest": "8b6d81129669e48e8db0bd72568504d65c0d42636f3778d658ad8067e99ec360",
+  "revision": 15,
+  "parentBlob": "aaf96788e11c23b6c57a2f5040b265890dc71917",
+  "parentDigest": "90309d7d766872afc17b631b95e25aa0e3ea13962af2e181aa00268d22b4f2f3",
   "history": [
     {
       "id": "pge-v080",
@@ -600,12 +600,378 @@
         "retryAuthorized": false,
         "digest": "dd4ec33b3a61de1c396452a9dd2b8e17d7bcf61b7d4bb9b276e4bf4e3d4337c3"
       }
+    },
+    {
+      "id": "v23-recover-lesson",
+      "kind": "education",
+      "priority": 30,
+      "request": {
+        "id": "v23-recover-lesson",
+        "intent": "review-lesson",
+        "domain": "education",
+        "mode": "read",
+        "source": {
+          "path": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+          "ref": "41f2e0750c34b6f080e1777b91ba849cb93ce350",
+          "blob": "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+        }
+      },
+      "grant": {
+        "authorized": true,
+        "taskId": "v23-recover-lesson",
+        "domain": "education",
+        "mode": "read",
+        "pins": [
+          [
+            "khoa412729/Fundamentals",
+            "agent-harness/unified/workspaces/education/causal-reasoning.md",
+            "41f2e0750c34b6f080e1777b91ba849cb93ce350",
+            "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+          ]
+        ]
+      },
+      "state": {
+        "schema": 1,
+        "version": "0.8.0",
+        "owner": "khoa412729",
+        "revision": 2,
+        "parentDigest": "1a8edd4a6d3b373c652bb5e3db583335773fa6820950a8121b2fb4cd73cc0463",
+        "parentBlob": "aaf96788e11c23b6c57a2f5040b265890dc71917",
+        "operation": {
+          "actor": "khoa412729",
+          "command": {
+            "id": "v23-recover-lesson",
+            "op": "start",
+            "args": {
+              "id": "observe"
+            }
+          }
+        },
+        "goals": [
+          {
+            "id": "v23-recover-lesson",
+            "owner": "khoa412729",
+            "authority": "user-authorized read-only POC",
+            "scope": "c85e23ed16bdf3c66fdc757a13064eaf110138924a4beba884e316ecf2bf13c0",
+            "provenance": "v2.0 governed adapter",
+            "decisions": [],
+            "state": {
+              "schema": 1,
+              "version": "0.7.0",
+              "goalId": "v23-recover-lesson",
+              "objective": "Verify bounded read-only evidence",
+              "criteria": [
+                "verified"
+              ],
+              "allowedKinds": [
+                "read"
+              ],
+              "budget": {
+                "tasks": 1,
+                "attempts": 2,
+                "perTask": 2
+              },
+              "status": "ACTIVE",
+              "attempts": 1,
+              "tasks": [
+                {
+                  "id": "observe",
+                  "kind": "read",
+                  "priority": 1,
+                  "depends": [],
+                  "purpose": "Read scoped evidence",
+                  "gate": "Verified source and result",
+                  "status": "RUNNING",
+                  "attempts": 1,
+                  "evidence": null
+                }
+              ],
+              "events": [
+                {
+                  "seq": 1,
+                  "type": "GOAL_CREATED"
+                },
+                {
+                  "seq": 2,
+                  "type": "ATTEMPT_STARTED",
+                  "id": "observe",
+                  "attempt": 1
+                }
+              ],
+              "finalQA": null,
+              "stopReason": null
+            }
+          }
+        ],
+        "digest": "daca6ed9c23443c4ba49442223345ef98713dd6b9672dcc8fd9e1ad930cca768"
+      },
+      "status": "ACTIVE",
+      "receipt": null,
+      "feedback": null
+    },
+    {
+      "id": "v23-retry-acc",
+      "kind": "acc",
+      "priority": 20,
+      "request": {
+        "intent": "observe-acc",
+        "goalId": "v23-retry-acc",
+        "mode": "read"
+      },
+      "grant": {
+        "repo": "khoa412729/Fundamentals",
+        "goalId": "v23-retry-acc",
+        "taskId": "observe",
+        "authorized": true,
+        "accRead": true
+      },
+      "state": {
+        "schema": 1,
+        "version": "0.9.0",
+        "owner": "khoa412729",
+        "budget": 32,
+        "revision": 1,
+        "parentBlob": "9891a056c3448365d8787ef568926c429860a8b2",
+        "parentDigest": "b04a9444b58e2b3ff559f8d8810a942a61dd760ad24bf93675b9d81ce5b86142",
+        "operation": {
+          "actor": "khoa412729",
+          "command": {
+            "id": "v23-retry-acc",
+            "op": "register",
+            "record": {
+              "id": "v23-retry-acc",
+              "owner": "khoa412729",
+              "authority": "user-authorized read-only POC",
+              "scope": "ACC Ops A1:B7",
+              "provenance": "v2.0 governed adapter",
+              "decisions": [],
+              "state": {
+                "schema": 1,
+                "version": "0.7.0",
+                "goalId": "v23-retry-acc",
+                "objective": "Verify bounded read-only evidence",
+                "criteria": [
+                  "verified"
+                ],
+                "allowedKinds": [
+                  "read"
+                ],
+                "budget": {
+                  "tasks": 1,
+                  "attempts": 2,
+                  "perTask": 2
+                },
+                "status": "ACTIVE",
+                "attempts": 0,
+                "tasks": [
+                  {
+                    "id": "observe",
+                    "kind": "read",
+                    "priority": 1,
+                    "depends": [],
+                    "purpose": "Read scoped evidence",
+                    "gate": "Verified source and result",
+                    "status": "PENDING",
+                    "attempts": 0,
+                    "evidence": null
+                  }
+                ],
+                "events": [
+                  {
+                    "seq": 1,
+                    "type": "GOAL_CREATED"
+                  }
+                ],
+                "finalQA": null,
+                "stopReason": null
+              },
+              "unified": {
+                "version": "1.0.0",
+                "domain": "operations",
+                "bindings": [
+                  {
+                    "taskId": "observe",
+                    "adapter": "acc",
+                    "target": "ops",
+                    "mode": "read"
+                  }
+                ]
+              }
+            },
+            "schedule": {
+              "id": "v23-retry-acc",
+              "priority": 1,
+              "depends": [],
+              "resources": [
+                {
+                  "path": "acc-readonly/ops",
+                  "mode": "read"
+                }
+              ]
+            }
+          }
+        },
+        "pge": {
+          "schema": 1,
+          "version": "0.8.0",
+          "owner": "khoa412729",
+          "revision": 1,
+          "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
+          "parentBlob": "9891a056c3448365d8787ef568926c429860a8b2",
+          "operation": {
+            "actor": "khoa412729",
+            "command": {
+              "id": "v23-retry-acc",
+              "op": "register",
+              "record": {
+                "id": "v23-retry-acc",
+                "owner": "khoa412729",
+                "authority": "user-authorized read-only POC",
+                "scope": "ACC Ops A1:B7",
+                "provenance": "v2.0 governed adapter",
+                "decisions": [],
+                "state": {
+                  "schema": 1,
+                  "version": "0.7.0",
+                  "goalId": "v23-retry-acc",
+                  "objective": "Verify bounded read-only evidence",
+                  "criteria": [
+                    "verified"
+                  ],
+                  "allowedKinds": [
+                    "read"
+                  ],
+                  "budget": {
+                    "tasks": 1,
+                    "attempts": 2,
+                    "perTask": 2
+                  },
+                  "status": "ACTIVE",
+                  "attempts": 0,
+                  "tasks": [
+                    {
+                      "id": "observe",
+                      "kind": "read",
+                      "priority": 1,
+                      "depends": [],
+                      "purpose": "Read scoped evidence",
+                      "gate": "Verified source and result",
+                      "status": "PENDING",
+                      "attempts": 0,
+                      "evidence": null
+                    }
+                  ],
+                  "events": [
+                    {
+                      "seq": 1,
+                      "type": "GOAL_CREATED"
+                    }
+                  ],
+                  "finalQA": null,
+                  "stopReason": null
+                },
+                "unified": {
+                  "version": "1.0.0",
+                  "domain": "operations",
+                  "bindings": [
+                    {
+                      "taskId": "observe",
+                      "adapter": "acc",
+                      "target": "ops",
+                      "mode": "read"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "goals": [
+            {
+              "id": "v23-retry-acc",
+              "owner": "khoa412729",
+              "authority": "user-authorized read-only POC",
+              "scope": "ACC Ops A1:B7",
+              "provenance": "v2.0 governed adapter",
+              "decisions": [],
+              "state": {
+                "schema": 1,
+                "version": "0.7.0",
+                "goalId": "v23-retry-acc",
+                "objective": "Verify bounded read-only evidence",
+                "criteria": [
+                  "verified"
+                ],
+                "allowedKinds": [
+                  "read"
+                ],
+                "budget": {
+                  "tasks": 1,
+                  "attempts": 2,
+                  "perTask": 2
+                },
+                "status": "ACTIVE",
+                "attempts": 0,
+                "tasks": [
+                  {
+                    "id": "observe",
+                    "kind": "read",
+                    "priority": 1,
+                    "depends": [],
+                    "purpose": "Read scoped evidence",
+                    "gate": "Verified source and result",
+                    "status": "PENDING",
+                    "attempts": 0,
+                    "evidence": null
+                  }
+                ],
+                "events": [
+                  {
+                    "seq": 1,
+                    "type": "GOAL_CREATED"
+                  }
+                ],
+                "finalQA": null,
+                "stopReason": null
+              },
+              "unified": {
+                "version": "1.0.0",
+                "domain": "operations",
+                "bindings": [
+                  {
+                    "taskId": "observe",
+                    "adapter": "acc",
+                    "target": "ops",
+                    "mode": "read"
+                  }
+                ]
+              }
+            }
+          ],
+          "digest": "01d0fe2fba5fd74a59e967491e55cc759a2c5511f06d56964b13fd34f628c273"
+        },
+        "meta": [
+          {
+            "id": "v23-retry-acc",
+            "priority": 1,
+            "depends": [],
+            "resources": [
+              {
+                "path": "acc-readonly/ops",
+                "mode": "read"
+              }
+            ]
+          }
+        ],
+        "digest": "0ed9114166021f5afc531107a2f45e8e0b7fc43a2e3158981fff059cb3a3b85c"
+      },
+      "status": "ACTIVE",
+      "receipt": null,
+      "feedback": null
     }
   ],
   "event": {
-    "op": "complete",
-    "id": "v21-acc-health",
-    "evidenceBlob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684"
+    "op": "start",
+    "id": "v23-recover-lesson"
   },
-  "digest": "0568a91d69a809d08b07042f8e6e1e42fdf8721fb7aef845e4c44bd6a4fa448a"
+  "digest": "cb1291182d85d736083eefaf7576c0493649e61f9bda1a14f48f0bd98abf39dc"
 }
