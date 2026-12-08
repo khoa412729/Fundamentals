@@ -1,0 +1,9 @@
+{
+  "goal": "acc-github-cross-repo-bridge",
+  "baseline": "a4ba4ab4d3b32758562ff751838a49f132e0be32",
+  "status": "CANDIDATE_CI_PENDING",
+  "activeRuntime": "0.6.0",
+  "releasePointerUnchanged": true,
+  "scope": "candidate only until owner authorizes new HTTP scope and GitHub credentials; no Rift changes",
+  "next": "Verify candidate CI and source pins, then owner authorization and v3.1 adapter migration before live activation"
+}

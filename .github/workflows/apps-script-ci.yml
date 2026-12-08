@@ -24,3 +24,4 @@ jobs:
           node-version: '22'
       - run: node automation/validate-release.mjs
       - run: node --check automation/sync-apps-script.mjs
+      - run: node automation/github-bridge/self-test.mjs

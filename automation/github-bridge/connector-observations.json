@@ -1,0 +1,35 @@
+{
+  "classification": "actual GitHub connector reads, historical main runs selected from bounded repository-wide list; not Apps Script HTTP",
+  "runs": [
+    {
+      "id": 48041348713,
+      "workflow_id": 445008838,
+      "repository": {
+        "full_name": "khoa412729/Fundamentals"
+      },
+      "head_branch": "main",
+      "head_sha": "b0173b90d492358bf71c61a90fbf4fb04bf411bb",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-08T10:35:56Z",
+      "updated_at": "2026-12-08T10:36:08Z"
+    },
+    {
+      "id": 47981330534,
+      "workflow_id": 444998482,
+      "repository": {
+        "full_name": "khoa412729/Rift-suite"
+      },
+      "head_branch": "main",
+      "head_sha": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-08T03:45:43Z",
+      "updated_at": "2026-12-08T03:45:55Z"
+    }
+  ]
+}
