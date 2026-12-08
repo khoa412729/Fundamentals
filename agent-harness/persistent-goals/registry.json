@@ -2,21 +2,16 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 12,
-  "parentDigest": "71909b6431bc72a8ddf61d6b9c6f49ba2f7dfec31ee2866ac9ce36c7bf58dd43",
-  "parentBlob": "5ccf1d2a8650f30a48da9abfda1d044eedde4af9",
+  "revision": 13,
+  "parentDigest": "34954962d270beea854c46ddb9db76451f4717f55b37a0e9583e236c848b08f4",
+  "parentBlob": "6f10e943a42ade488b6cf922d8d49ff09c8eddee",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "mwo-v090",
-      "op": "finish",
+      "op": "start",
       "args": {
-        "id": "implementation",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/9758e535274ad9cbadc9124f71894b98f618c8e6/agent-harness/orchestration/engine.mjs",
-          "summary": "Orchestration source and 45 fixture checks written/read back. Review corrected case-sensitive scope and required active held intent."
-        }
+        "id": "tests"
       }
     }
   },
@@ -360,7 +355,7 @@
           "perTask": 2
         },
         "status": "ACTIVE",
-        "attempts": 2,
+        "attempts": 3,
         "tasks": [
           {
             "id": "design",
@@ -403,8 +398,8 @@
             ],
             "purpose": "Executed checks and regressions",
             "gate": "Executed checks and regressions",
-            "status": "PENDING",
-            "attempts": 0,
+            "status": "RUNNING",
+            "attempts": 1,
             "evidence": null
           },
           {
@@ -464,6 +459,12 @@
             "id": "implementation",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/9758e535274ad9cbadc9124f71894b98f618c8e6/agent-harness/orchestration/engine.mjs"
+          },
+          {
+            "seq": 6,
+            "type": "ATTEMPT_STARTED",
+            "id": "tests",
+            "attempt": 1
           }
         ],
         "finalQA": null,
@@ -471,5 +472,5 @@
       }
     }
   ],
-  "digest": "34954962d270beea854c46ddb9db76451f4717f55b37a0e9583e236c848b08f4"
+  "digest": "2ffbc40ae18bf968e05649d8f4cb1babe11138df25488e7693f486d2a022e217"
 }
