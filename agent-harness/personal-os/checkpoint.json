@@ -1,10 +1,10 @@
 {
   "version": "3.0.0",
-  "status": "FINISHED",
+  "status": "COMPLETED",
   "goal": "v30-acc-observation",
-  "revision": 29,
-  "digest": "d5333c66f28dd5ccb8d719c20658e29e6c90b7079080df9e50b9c1ea2ccefb69",
-  "parentBlob": "b0b7caf95dfd856494495958565add80854b63ec",
+  "revision": 30,
+  "digest": "7753100893518c32bb3ae01f0bfe8af88519c1f0adf7418b995d532abe4769a0",
+  "parentBlob": "86449ca90e2a3a4cffe7f9d3b4757b73b48c5020",
   "receiptPath": "agent-harness/personal-os/evidence/acc-receipt.json",
-  "next": "final QA"
+  "next": "final release verification"
 }
