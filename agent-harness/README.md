@@ -20,3 +20,7 @@ The POC completed 8 tasks (6 initial + 2 added dynamically), 9 task attempts, 1 
 ## v0.8 — Persistent Goal Engine (accepted, limited scope)
 
 [Architecture and bootstrap](persistent-goals/README.md) · [SOP](persistent-goals/SOP.md) · [Live registry](persistent-goals/registry.json). v0.7 remains intact; the new wrapper is a Chat-first durable registry, not a native background agent. Fresh-chat POC verified with explicit user attestation; see [acceptance](persistent-goals/acceptance-v0.8.0.json). Resume with `PGE resume khoa412729/Fundamentals`.
+
+## v0.9 — Multi-Workflow Orchestration
+
+[Operating protocol](orchestration/README.md) · [Live POC](orchestration/poc/receipt.json) · [Acceptance](orchestration/acceptance-v0.9.0.json). Multi-goal priority/dependency scheduling and cooperative serial resource arbitration; no parallel agents or automatic activation.
