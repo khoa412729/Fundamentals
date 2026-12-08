@@ -1,0 +1,16 @@
+{
+  "observation": {
+    "kind": "READ_INTERRUPTED",
+    "goal": "v23-retry-acc",
+    "state": "baf8d57d08c54a2a1a594319514b43b057993fb994f33d25412f63839510ce5f",
+    "attempt": 1,
+    "mode": "read",
+    "receiptAbsent": true,
+    "digest": "3d0a31c6632a9af62a5f1c9e834fd72858fd43da5e4ab7bd8a1a47400a84aec7"
+  },
+  "heldRegistryBlob": "eeca622f954c1397c1265ba593d2370373a9ea90",
+  "checkedCommit": "0aa6d2f9e3d88de36c3d72c001bb583c6699fc1d",
+  "checkedPath": "agent-harness/autonomous/evidence/acc-receipt.json",
+  "seededInterruption": "deliberate stop after START, before first adapter invocation; not platform outage",
+  "actualAdapterReadsBeforeInterruption": 0
+}
