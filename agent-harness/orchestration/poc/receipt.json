@@ -1,0 +1,146 @@
+{
+  "version": "0.9.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "date": "2026-12-08",
+  "scope": "Actual GitHub cooperative serial fixture POC, not parallel agents",
+  "engineBlob": "cdfcd45e0311f12f75001cfd839b5b5e2e8ea978",
+  "registry": "agent-harness/orchestration/poc/registry.json",
+  "chain": [
+    {
+      "revision": 0,
+      "commit": "2c8343b4dda799f05e49eb5f01e83c68cac24eb3",
+      "blob": "ea1d88501bd80b352a2d94ebcde125bc956b034a",
+      "digest": "3cc371aa9d3f22ca6198ff260bef5dd4ed71922f4444c03afb4ab9a77327bd1c"
+    },
+    {
+      "revision": 1,
+      "commit": "0ac4c9ed3e448b26aedba2b46dfd3f040b837969",
+      "blob": "eea77cac4b5879f997c7f6edafba58041ad836ab",
+      "digest": "d7112e724094d790fc6b5e74d89a276aed1c06fadd9e9cd0a9a8d4a3fc8b42a0"
+    },
+    {
+      "revision": 2,
+      "commit": "75ca53e20e7c8aaba9099a4858f8b94c2f23706f",
+      "blob": "fb3af70e647275c211d4db2b77a410f35dc2e2a2",
+      "digest": "89227a60ac22085fecec87825c83962380aaa474c3c7bc3c17359ce77749f43b"
+    },
+    {
+      "revision": 3,
+      "commit": "8664f55bf8a9e4650d7a4970256d619874489d9f",
+      "blob": "bae9e3ee8a922385b2965edfb3627d40b080b825",
+      "digest": "ba45cc6c20ceb54823e75bc27591cf4ef598c4cfbe5292569372add398ceba1c"
+    },
+    {
+      "revision": 4,
+      "commit": "ab4aa8c377f37b290e228e3e65957efa941205ae",
+      "blob": "64eaf0705282c4c1805aa2bd2a44435b328e2a58",
+      "digest": "f19ee0e57b0e59065b574bdb692a516e6f9709f1bdfe0e14f08342c2cc08958e"
+    },
+    {
+      "revision": 5,
+      "commit": "ae845487277965c408ed5e882bf7c1e032e7a1e7",
+      "blob": "d457e67ea412b326278e8047606e7fcc08e89e6e",
+      "digest": "65e9259ccf6e87c0cdcd1da390eabd8efe2501208863adde8e1953ec9f71f141"
+    },
+    {
+      "revision": 6,
+      "commit": "870b8918c463456b8810ec51d560f76431bf8744",
+      "blob": "4561b7ea8ab59efb091e01530cbabbff8c650efa",
+      "digest": "104dc84f20866ba49debf3c216659185abbbff17f3ad12cabc4fa9946f2abe88"
+    },
+    {
+      "revision": 7,
+      "commit": "a58eb35eef3bfbe60ad5fa595baf014dbcd6f032",
+      "blob": "f4db5c4aaba563e2390fdf91ae5cc24dee75619a",
+      "digest": "c739f4134d7c27da4c0c4724d18c2965677b64d6da5c9958f27293897d94afe6"
+    },
+    {
+      "revision": 8,
+      "commit": "a7dcb547775b84f40b2d04d35d4ecb4290296fd6",
+      "blob": "7178f89aee6e5cf63e924d0e17f3bb1c2d47965e",
+      "digest": "cf453509e4f18eb88926e09d591ff9ba0e47c1a076f051f618df3a3d9ef6f91f"
+    },
+    {
+      "revision": 9,
+      "commit": "c6e9ddab73f12a5da3c18916661d2c5bfd855a75",
+      "blob": "82fb51a4c8164259f9940309d5f941b44d76bfe3",
+      "digest": "2dfc4fb20cc7a6da9c0c2fe72c91b0366d6253c1a521f5f2486d1ab8573cbcd7"
+    },
+    {
+      "revision": 10,
+      "commit": "f39d1089f28ea6cdfa4ca561f1cf411df3cee2c8",
+      "blob": "903fb402f73594f3e26ea8faec9713902945e8cb",
+      "digest": "d0d43b2774c1cd201cdf2008794e4414bf0e0f446a2edb0aa96ce6f62c92205a"
+    },
+    {
+      "revision": 11,
+      "commit": "5fb27202d34632bcad41c81e978d9068bb564db7",
+      "blob": "452760f75a4a10f7ebeeee7c4f765fe1e5fadea7",
+      "digest": "5a59826794807ba9fd395cd7e4d0581e4ea2b6b0d1ed1c51a0c64aaec7d83cf1"
+    },
+    {
+      "revision": 12,
+      "commit": "e31986119397a1182fae05b34050ba56e82860c9",
+      "blob": "953750e9fb8735e8a18a787fb30ab76619e3d80a",
+      "digest": "e32c50db2ffd7bc3332d8b7687b7540ed7cc8f62cbf196d5e4a8658ea806a86a"
+    }
+  ],
+  "actual": {
+    "goals": 3,
+    "independentGoals": [
+      "goal-a",
+      "goal-b"
+    ],
+    "dependentGoal": {
+      "id": "goal-c",
+      "depends": [
+        "goal-a"
+      ]
+    },
+    "executionOrder": [
+      "goal-a",
+      "goal-c",
+      "goal-b"
+    ],
+    "completed": 3,
+    "attempts": 3,
+    "validatedSnapshots": 13,
+    "replayedTransitions": 12,
+    "competingStartRejected": true,
+    "competingEffectDenied": true,
+    "contentionReported": [
+      "goal-b"
+    ],
+    "staleCAS": {
+      "httpStatus": 409,
+      "staleBlob": "bae9e3ee8a922385b2965edfb3627d40b080b825",
+      "actualBlob": "64eaf0705282c4c1805aa2bd2a44435b328e2a58",
+      "unchangedReadback": true
+    },
+    "dependencyHeldUntilCompletion": true,
+    "fixtureEffects": [
+      {
+        "id": "goal-a",
+        "commit": "501ccc4cae2bbd0713af19014c79c8ff20ba39fb",
+        "blob": "a86a1c3df5463abda49989274a5bc7bc523c5625"
+      },
+      {
+        "id": "goal-c",
+        "commit": "df7dd760a83d888ecdd7f63ffad880ddab7f569c",
+        "blob": "f76c4062f66115baee6d7cb0916b275cc5f4e931"
+      },
+      {
+        "id": "goal-b",
+        "commit": "7009df9a48e97079656ffe7126b90ed00ea3647f",
+        "blob": "63a80f232370ba87a6dc7458611fa3958ba6d2ff"
+      }
+    ],
+    "finalSharedText": "MWO fixture: goal-a\nMWO fixture: goal-b after released slot\n",
+    "finalDependentText": "MWO fixture: goal-c after completed goal-a\n"
+  },
+  "limitations": [
+    "Competing start executed as pure rejection against actual persisted state; stale CAS is actual GitHub rejection, not two simultaneous clients.",
+    "No live crash or platform restart; pure recovery tests separate.",
+    "No distributed lock against non-cooperating writers or cross-registry coordination."
+  ]
+}
