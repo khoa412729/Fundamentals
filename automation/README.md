@@ -51,7 +51,7 @@ Pure selfTest was executed against the candidate source in a JavaScript environm
 
 [Bootstrap and release protocol](CI-CD.md): GitHub Actions and clasp, gated by explicit release pointer. CI/CD v0.2.1 deployment and runtime accepted; see [acceptance evidence](acceptance-v0.2.1.json). For current release use release.json; historical manual instructions above are not the active deployment method.
 
-## v0.3.0 — bounded Data Processing Engine (candidate)
+## v0.3.0 — bounded Data Processing Engine (accepted)
  
 Source: [Code-v0.3.gs](apps-script/Code-v0.3.gs). Existing queue format and permissions unchanged. Only the Data tab in the bound workbook is read by these new commands. Row 1 is the header; maximum 500 data rows and 20 columns. No personal records or credentials; the initial example is synthetic. Do not edit Data during the worker's run. No arbitrary target, external data or file access.
  
@@ -60,4 +60,19 @@ Source: [Code-v0.3.gs](apps-script/Code-v0.3.gs). Existing queue format and perm
 - DATA_SUMMARY: numeric count/min/max/mean per column; numbers only, excludes formula results, blank and nonnumeric values. No numeric values returns count=0 and null min/max/mean. Nonfinite mean returns null.
 - Missing or oversized Data sheet: ERROR. Command exceptions isolated to the affected row with a generic error. Result and Processed UTC format enforced as literal text per processed row.
  
-Self-test: 23 assertions. Runtime acceptance pending actual CD and queue readback. Synthetic fixture: four records, numeric column 3 values 10/20/30/40; one missing Note. Expected validation valid=false with missingCells=1; summary mean 25. Previous release retained. Rollback and load testing not claimed.
+Self-test: 23 assertions. Runtime accepted 7/7; see [v0.3 evidence](acceptance-v0.3.0.json). Synthetic fixture: four records, numeric column 3 values 10/20/30/40; one missing Note. Expected validation valid=false with missingCells=1; summary mean 25. Previous release retained. Rollback and load testing not claimed.
+
+## v0.4.0 — Multi-step Workflow Engine (candidate)
+
+[Source](apps-script/Code-v0.4.gs). Uses existing Commands A:E and bound workbook only. No OAuth expansion, new trigger, arbitrary script execution, external access or new file creation. All plans are fixed in versioned source, not editable from queue cells. Max five steps; dependencies must refer to earlier unique step IDs; no recursive workflows or dynamic expressions. One worker invocation executes the workflow; step results and terminal outcome are recorded in the queue Result JSON. No durable per-step checkpoints, resumption, retry, parallelism or compensation yet. Do not edit the input tab during a run.
+
+| Command | Purpose |
+|---|---|
+| WORKFLOW_LIST | Lists three plans and dependencies |
+| WF_SYSTEM_CHECK | VERSION → PING → SYSTEM_HEALTH; each step gated |
+| WF_DATA_AUDIT | DATA_PROFILE → DATA_VALIDATE (strict valid=true gate) → DATA_SUMMARY |
+| WF_DATA_REVIEW | DATA_PROFILE → DATA_VALIDATE → DATA_SUMMARY; findings allowed, step execution errors still block dependencies |
+
+Data workflows reuse a single bounded analysis of the Data tab; no raw values returned. Reads of values/formulas are separate API calls, not a transactional snapshot. Queue DONE means the workflow ran and reached COMPLETED or BLOCKED; ERROR means FAILED (step execution error). Inspect outcome and per-step DONE/BLOCKED/ERROR/SKIPPED. A blocked gate preserves findings, dependent steps are not invoked. New IDs required for reruns. Existing commands unchanged.
+
+Acceptance plan: CI 41 assertions; CD source readback; live version, health, ping, catalog, system check, strict audit blocked on existing synthetic missing cell, review completes with numeric mean 25, unknown command rejection. Pure test also covers clean audit and execution failure, invalid plan, gate and bounded shared read. Live clean branch and failure scenarios require separate controlled tests; no load or rollback claims.
