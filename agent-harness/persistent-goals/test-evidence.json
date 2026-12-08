@@ -1,0 +1,194 @@
+{
+  "version": "0.8.0",
+  "execution": "Actual JavaScript Code Mode execution using read-back v0.7 controller and v0.8 engine; storage CAS fixture simulated, not production",
+  "engineBlob": "3ea47a8edb4b59c4bc172472e81c595708a2f2dd",
+  "controllerBlob": "b4d3a6306899bf462a544d438988a1d666726ee6",
+  "testBlob": "9d6b2029363a3510a21b9ac5f5e98a4109e3c589",
+  "checks": [
+    {
+      "name": "SHA256 empty",
+      "passed": true
+    },
+    {
+      "name": "SHA256 abc",
+      "passed": true
+    },
+    {
+      "name": "SHA256 multiblock",
+      "passed": true
+    },
+    {
+      "name": "canonical Unicode ordering",
+      "passed": true
+    },
+    {
+      "name": "nonfinite rejected",
+      "passed": true
+    },
+    {
+      "name": "undefined rejected",
+      "passed": true
+    },
+    {
+      "name": "genesis valid",
+      "passed": true
+    },
+    {
+      "name": "empty discovery",
+      "passed": true
+    },
+    {
+      "name": "wrong reader owner",
+      "passed": true
+    },
+    {
+      "name": "registration replay",
+      "passed": true
+    },
+    {
+      "name": "discover next action",
+      "passed": true
+    },
+    {
+      "name": "duplicate goal",
+      "passed": true
+    },
+    {
+      "name": "dependency order",
+      "passed": true
+    },
+    {
+      "name": "wrong writer owner",
+      "passed": true
+    },
+    {
+      "name": "stale digest",
+      "passed": true
+    },
+    {
+      "name": "missing expected blob",
+      "passed": true
+    },
+    {
+      "name": "multiple active goals fail closed",
+      "passed": true
+    },
+    {
+      "name": "explicit selection",
+      "passed": true
+    },
+    {
+      "name": "missing goal",
+      "passed": true
+    },
+    {
+      "name": "digest tamper",
+      "passed": true
+    },
+    {
+      "name": "decision replay",
+      "passed": true
+    },
+    {
+      "name": "rehashed scope expansion",
+      "passed": true
+    },
+    {
+      "name": "wrong parent blob",
+      "passed": true
+    },
+    {
+      "name": "skipped revision",
+      "passed": true
+    },
+    {
+      "name": "serialized running intent",
+      "passed": true
+    },
+    {
+      "name": "no duplicate execution",
+      "passed": true
+    },
+    {
+      "name": "verified recovery advances",
+      "passed": true
+    },
+    {
+      "name": "recovery replay",
+      "passed": true
+    },
+    {
+      "name": "ambiguous blocks",
+      "passed": true
+    },
+    {
+      "name": "blocked cannot restart",
+      "passed": true
+    },
+    {
+      "name": "safe retry selected",
+      "passed": true
+    },
+    {
+      "name": "retry exhausted",
+      "passed": true
+    },
+    {
+      "name": "evidence required",
+      "passed": true
+    },
+    {
+      "name": "final QA required",
+      "passed": true
+    },
+    {
+      "name": "criteria exact",
+      "passed": true
+    },
+    {
+      "name": "completion",
+      "passed": true
+    },
+    {
+      "name": "terminal not auto selected",
+      "passed": true
+    },
+    {
+      "name": "terminal immutable",
+      "passed": true
+    },
+    {
+      "name": "completed evidence immutable on replay",
+      "passed": true
+    },
+    {
+      "name": "compact evidence",
+      "passed": true
+    },
+    {
+      "name": "compact decisions",
+      "passed": true
+    },
+    {
+      "name": "migration provenance required",
+      "passed": true
+    },
+    {
+      "name": "migration recovery",
+      "passed": true
+    },
+    {
+      "name": "simulated competing writer CAS",
+      "passed": true
+    },
+    {
+      "name": "simulated storage readback",
+      "passed": true
+    }
+  ],
+  "count": 45,
+  "legacyRegression": 31,
+  "sourceReadback": true,
+  "crossConversation": "PENDING",
+  "independentQA": false
+}
