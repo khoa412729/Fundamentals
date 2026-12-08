@@ -1,5 +1,11 @@
 {
   "status": "IN_PROGRESS",
   "base": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
-  "next": "verified module bundle experiment, tests, acceptance"
+  "replayAnchor": {
+    "blob": "047feab5f7ea1c8cf6f387d9acc2071eaa27f308",
+    "contentDigest": "e0866ab9ced42611a29820edbe025120098926cda1e06938911dd1f507738dde",
+    "digest": "d59e33a17cf23034b8cfe4438d7eac01d2a45b07320c3d86419e86502c4171d9",
+    "ref": "418142fe7469ec8b99f2299c4d7066931f380555"
+  },
+  "next": "persist learning registry and red-green verification"
 }
