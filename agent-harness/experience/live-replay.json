@@ -1,0 +1,185 @@
+{
+  "version": "1.3.0",
+  "candidate": "7fd5845f587dba211d512d64e1e467953af79d0c",
+  "registryDigest": "b26e934175b0a8c815b3633654df71bcb5ada87f200cb00725bb7e4483a3ce8a",
+  "query": {
+    "task": "immutable-read",
+    "engineVersion": "1.2.0",
+    "authorized": true,
+    "conditions": [
+      "authorized",
+      "exact-pins",
+      "independent",
+      "read-only",
+      "fresh-checks"
+    ]
+  },
+  "recordId": "immutable-read-dedup",
+  "baseline": {
+    "complete": true,
+    "events": [
+      {
+        "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+        "ids": [
+          "replay-a"
+        ],
+        "attempted": true,
+        "status": "OK",
+        "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72",
+        "bytes": 3567
+      },
+      {
+        "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/adoption-gate.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"8fd12917f90bf91f9e6afcc1a6fd1646b7aead37\"]",
+        "ids": [
+          "adoption"
+        ],
+        "attempted": true,
+        "status": "OK",
+        "contentDigest": "650aaa2fbeee0099f5790afc2f736c01c09431e1897e2b55144e1c981624bfaf",
+        "bytes": 2564
+      },
+      {
+        "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+        "ids": [
+          "replay-b"
+        ],
+        "attempted": true,
+        "status": "OK",
+        "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72",
+        "bytes": 3567
+      }
+    ],
+    "results": [
+      {
+        "id": "replay-a",
+        "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+        "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72"
+      },
+      {
+        "id": "adoption",
+        "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/adoption-gate.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"8fd12917f90bf91f9e6afcc1a6fd1646b7aead37\"]",
+        "contentDigest": "650aaa2fbeee0099f5790afc2f736c01c09431e1897e2b55144e1c981624bfaf"
+      },
+      {
+        "id": "replay-b",
+        "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+        "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72"
+      }
+    ],
+    "metrics": {
+      "readCalls": {
+        "value": 3,
+        "unit": "calls",
+        "kind": "observed",
+        "source": "adapter invocations; support excluded"
+      },
+      "returnedBytes": {
+        "value": 9698,
+        "unit": "bytes",
+        "kind": "observed",
+        "source": "verified response content UTF-8; support excluded"
+      },
+      "providerTokens": {
+        "value": null,
+        "unit": "tokens",
+        "kind": "unavailable",
+        "source": "provider telemetry not supplied"
+      },
+      "supportCallsPlanned": 0
+    }
+  },
+  "candidateRun": {
+    "complete": true,
+    "events": [
+      {
+        "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+        "ids": [
+          "replay-a",
+          "replay-b"
+        ],
+        "attempted": true,
+        "status": "OK",
+        "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72",
+        "bytes": 3567
+      },
+      {
+        "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/adoption-gate.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"8fd12917f90bf91f9e6afcc1a6fd1646b7aead37\"]",
+        "ids": [
+          "adoption"
+        ],
+        "attempted": true,
+        "status": "OK",
+        "contentDigest": "650aaa2fbeee0099f5790afc2f736c01c09431e1897e2b55144e1c981624bfaf",
+        "bytes": 2564
+      }
+    ],
+    "results": [
+      {
+        "id": "replay-a",
+        "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+        "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72"
+      },
+      {
+        "id": "adoption",
+        "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/adoption-gate.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"8fd12917f90bf91f9e6afcc1a6fd1646b7aead37\"]",
+        "contentDigest": "650aaa2fbeee0099f5790afc2f736c01c09431e1897e2b55144e1c981624bfaf"
+      },
+      {
+        "id": "replay-b",
+        "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+        "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72"
+      }
+    ],
+    "metrics": {
+      "readCalls": {
+        "value": 2,
+        "unit": "calls",
+        "kind": "observed",
+        "source": "adapter invocations; support excluded"
+      },
+      "returnedBytes": {
+        "value": 6131,
+        "unit": "bytes",
+        "kind": "observed",
+        "source": "verified response content UTF-8; support excluded"
+      },
+      "providerTokens": {
+        "value": null,
+        "unit": "tokens",
+        "kind": "unavailable",
+        "source": "provider telemetry not supplied"
+      },
+      "supportCallsPlanned": 0
+    }
+  },
+  "matched": {
+    "logicalOutputs": 3,
+    "outputDigest": "1d4ca14953c9c6b12fb637cf5f817df9d3929f2a473cb026ffe51eb0fedc0195",
+    "calls": {
+      "before": 3,
+      "after": 2,
+      "delta": 1,
+      "basisPoints": 3333,
+      "unit": "calls",
+      "kind": "observed",
+      "source": "adapter invocations; support excluded"
+    },
+    "bytes": {
+      "before": 9698,
+      "after": 6131,
+      "delta": 3567,
+      "basisPoints": 3678,
+      "unit": "bytes",
+      "kind": "observed",
+      "source": "verified response content UTF-8; support excluded"
+    }
+  },
+  "setupReads": 7,
+  "actualReadCalls": 12,
+  "limitations": [
+    "Same workload as v1.2; unoptimized control, not v1.2 optimized control",
+    "No measured incremental savings from registry",
+    "Connector blob identity trusted; no provider telemetry"
+  ],
+  "digest": "8a451f2c751a6efdb5eb8fcb8cad8ee7e50f4b09b76003d88e25937189a7fea0"
+}
