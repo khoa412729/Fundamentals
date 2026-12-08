@@ -190,5 +190,62 @@
   "passed": 45,
   "count": 45,
   "livePoc": "PENDING",
-  "legacyRegression": "pending; prior acceptance not claimed as new execution"
+  "legacyRegression": {
+    "v07": {
+      "passed": 31,
+      "testBlob": "7e40c462b397f4f4dc19bed9c3e91d84bd3bd1d0"
+    },
+    "v08": {
+      "passed": 45,
+      "checks": [
+        "SHA256 empty",
+        "SHA256 abc",
+        "SHA256 multiblock",
+        "canonical Unicode ordering",
+        "nonfinite rejected",
+        "undefined rejected",
+        "genesis valid",
+        "empty discovery",
+        "wrong reader owner",
+        "registration replay",
+        "discover next action",
+        "duplicate goal",
+        "dependency order",
+        "wrong writer owner",
+        "stale digest",
+        "missing expected blob",
+        "multiple active goals fail closed",
+        "explicit selection",
+        "missing goal",
+        "digest tamper",
+        "decision replay",
+        "rehashed scope expansion",
+        "wrong parent blob",
+        "skipped revision",
+        "serialized running intent",
+        "no duplicate execution",
+        "verified recovery advances",
+        "recovery replay",
+        "ambiguous blocks",
+        "blocked cannot restart",
+        "safe retry selected",
+        "retry exhausted",
+        "evidence required",
+        "final QA required",
+        "criteria exact",
+        "completion",
+        "terminal not auto selected",
+        "terminal immutable",
+        "completed evidence immutable on replay",
+        "compact evidence",
+        "compact decisions",
+        "migration provenance required",
+        "migration recovery",
+        "simulated competing writer CAS",
+        "simulated storage readback"
+      ],
+      "testBlob": "9d6b2029363a3510a21b9ac5f5e98a4109e3c589"
+    },
+    "execution": "Actual re-execution of pinned pure JS test suites in Code Mode"
+  }
 }
