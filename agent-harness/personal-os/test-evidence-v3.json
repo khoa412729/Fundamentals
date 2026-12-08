@@ -1,0 +1,167 @@
+{
+  "classification": "actual Code Mode JS fixture tests; fake blob placeholders for pure transitions; no external effects; not independent semantic validation",
+  "candidate": "3b96b1827752057831ae4e5d6a48ea1f7cd57575",
+  "sourcePins": {
+    "agent-harness/learning/runtime-bundle.json": "b3a013f6dca6936faa932c4343bbaab2afa59b8a",
+    "agent-harness/operational/engine.mjs": "6245a391402c612231e94c4a7c774b0c80993247",
+    "agent-harness/autonomous/engine.mjs": "0ef8fb096dd98a01b9048952ed92a62143d05c81",
+    "agent-harness/learning/engine.mjs": "2e8bcbefeee9b1692146803fd75ff967c485e661",
+    "agent-harness/personal-os/review-core.mjs": "dcfa6e64917c98d3a36a349fb75687e3b73fa428",
+    "agent-harness/personal-os/catalog.mjs": "127e249e8a14a15a1e5dfa0dae5f0aa24c920415",
+    "agent-harness/personal-os/document-capability.mjs": "77b78c661bffd24b3c021becd750ca9476cdd296",
+    "agent-harness/personal-os/engine.mjs": "7b1fc9704c0a7165d0faebce0493112349e28515",
+    "agent-harness/operational/registry.json": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1"
+  },
+  "results": [
+    {
+      "name": "five supported domains",
+      "passed": true
+    },
+    {
+      "name": "Vietnamese aliases",
+      "passed": true
+    },
+    {
+      "name": "normalize case and punctuation",
+      "passed": true
+    },
+    {
+      "name": "unknown unsupported",
+      "passed": true
+    },
+    {
+      "name": "mixed intent not guessed",
+      "passed": true
+    },
+    {
+      "name": "resume intent delegates",
+      "passed": true
+    },
+    {
+      "name": "explicit fresh grant required",
+      "passed": true
+    },
+    {
+      "name": "external signal cannot register",
+      "passed": true
+    },
+    {
+      "name": "write denied",
+      "passed": true
+    },
+    {
+      "name": "pin omission denied",
+      "passed": true
+    },
+    {
+      "name": "extra pin denied",
+      "passed": true
+    },
+    {
+      "name": "wrong task id denied",
+      "passed": true
+    },
+    {
+      "name": "batch cap enforced",
+      "passed": true
+    },
+    {
+      "name": "existing registry retained",
+      "passed": true
+    },
+    {
+      "name": "document registered in same ledger",
+      "passed": true
+    },
+    {
+      "name": "exact predecessor replay",
+      "passed": true
+    },
+    {
+      "name": "wrong predecessor rejected",
+      "passed": true
+    },
+    {
+      "name": "unheld document denied",
+      "passed": true
+    },
+    {
+      "name": "revoked fresh grant denied",
+      "passed": true
+    },
+    {
+      "name": "external signal cannot recover",
+      "passed": true
+    },
+    {
+      "name": "held unknown effect reconciles",
+      "passed": true
+    },
+    {
+      "name": "verified new held intent selects read",
+      "passed": true
+    },
+    {
+      "name": "actual code fixture five source reads",
+      "passed": true
+    },
+    {
+      "name": "domain result gates",
+      "passed": true
+    },
+    {
+      "name": "dedup repeated output exact",
+      "passed": true
+    },
+    {
+      "name": "verified receipt finishes without new read",
+      "passed": true
+    },
+    {
+      "name": "tampered receipt rejected",
+      "passed": true
+    },
+    {
+      "name": "resealed invalid domain gate rejected",
+      "passed": true
+    },
+    {
+      "name": "final evidence readback mandatory",
+      "passed": true
+    },
+    {
+      "name": "final QA completes same ledger",
+      "passed": true
+    },
+    {
+      "name": "terminal resume NONE",
+      "passed": true
+    },
+    {
+      "name": "adapter error blocked not pass",
+      "passed": true
+    },
+    {
+      "name": "wrong blob blocked",
+      "passed": true
+    },
+    {
+      "name": "bounded recovery consumes attempt",
+      "passed": true
+    },
+    {
+      "name": "old receipt cannot complete retry",
+      "passed": true
+    },
+    {
+      "name": "exact compact bootstrap",
+      "passed": true
+    },
+    {
+      "name": "registry snapshot pin mismatch denied",
+      "passed": true
+    }
+  ],
+  "total": 37,
+  "failed": 0
+}
