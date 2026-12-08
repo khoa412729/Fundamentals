@@ -723,5 +723,26 @@
     "No destructive queue-overflow, sustained load, real outage, worker termination or long-term OAuth test; resource boundary logic tested in self-test.",
     "No automatic archival/compaction; preserve historical terminal schema-1 checkpoints. Drain jobs before release.",
     "No new OAuth scope or trigger. Runtime tests pending."
-  ]
+  ],
+  "admin": {
+    "Registry": {
+      "range": "A1:D23",
+      "registeredCommands": 22,
+      "verified": true
+    },
+    "Guide": {
+      "range": "A1:B44",
+      "verified": true
+    },
+    "Overview": {
+      "range": "A1:B30",
+      "verified": true
+    },
+    "Ops": {
+      "range": "A1:B7",
+      "mode": "RUN",
+      "verified": true
+    },
+    "status": "DEPLOYED; RUNTIME ACCEPTANCE PENDING"
+  }
 }
