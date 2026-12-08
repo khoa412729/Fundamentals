@@ -1,0 +1,147 @@
+{
+  "execution": "Actual Code Mode JS; verified immutable v2.2 bundle for unchanged modules; updated operational engine fetched separately for v2.1 and recovery tests; native ESM CLI not run",
+  "testedCandidate": "934520f64bd26b0c84dde4cba241a1f428aabe21",
+  "suites": {
+    "v07": 31,
+    "v08": 45,
+    "v09": 45,
+    "v10": 40,
+    "v11": 34,
+    "v12": 29,
+    "v13": 22,
+    "v20": 36,
+    "v21": 22,
+    "v22": 28,
+    "v23": 22
+  },
+  "legacy": 332,
+  "new": 22,
+  "total": 354,
+  "failed": 0,
+  "newChecks": [
+    {
+      "name": "fresh user trigger ready",
+      "passed": true
+    },
+    {
+      "name": "external signal does not authorize read",
+      "passed": true
+    },
+    {
+      "name": "stale digest rejected",
+      "passed": true
+    },
+    {
+      "name": "revoked grant blocked",
+      "passed": true
+    },
+    {
+      "name": "missing lookup reconciles",
+      "passed": true
+    },
+    {
+      "name": "verified receipt selects finish",
+      "passed": true
+    },
+    {
+      "name": "wrong receipt goal reconciles",
+      "passed": true
+    },
+    {
+      "name": "wrong receipt digest reconciles",
+      "passed": true
+    },
+    {
+      "name": "self-sealed invalid domain receipt reconciles",
+      "passed": true
+    },
+    {
+      "name": "final evidence readback required",
+      "passed": true
+    },
+    {
+      "name": "verified final receipt completes",
+      "passed": true
+    },
+    {
+      "name": "recovery does not call read adapter",
+      "passed": true
+    },
+    {
+      "name": "persisted absence selects recovery",
+      "passed": true
+    },
+    {
+      "name": "mismatched attempt cannot recover",
+      "passed": true
+    },
+    {
+      "name": "retry consumes second attempt",
+      "passed": true
+    },
+    {
+      "name": "retry exhausted terminal block",
+      "passed": true
+    },
+    {
+      "name": "old receipt cannot finish second attempt",
+      "passed": true
+    },
+    {
+      "name": "actual second attempt receipt accepted",
+      "passed": true
+    },
+    {
+      "name": "wrong held checkpoint cannot execute",
+      "passed": true
+    },
+    {
+      "name": "authority blocker classified",
+      "passed": true
+    },
+    {
+      "name": "evidence reconciliation not immediate handoff",
+      "passed": true
+    },
+    {
+      "name": "metrics do not claim automatic activation",
+      "passed": true
+    }
+  ],
+  "redFailures": [
+    {
+      "name": "self-sealed invalid domain receipt reconciles",
+      "passed": false
+    },
+    {
+      "name": "authority blocker classified",
+      "passed": false,
+      "error": "TypeError: a.blocker is not a function"
+    },
+    {
+      "name": "evidence reconciliation not immediate handoff",
+      "passed": false,
+      "error": "TypeError: a.blocker is not a function"
+    }
+  ],
+  "integrity": {
+    "anchorBlob": "978bf21e17b39b05fd54f5a432972fed782e37f9",
+    "revisionFrom": 12,
+    "revisionTo": 22,
+    "snapshots": 11,
+    "links": 10,
+    "terminalBlob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
+    "receiptLinksVerified": true
+  },
+  "actual": {
+    "initialUserTurns": 1,
+    "additionalUserTurns": 0,
+    "newJobsCompleted": 2,
+    "adapterReads": 2,
+    "lessonRecoveryDuplicateReads": 0,
+    "interruptedReadAttempts": 2,
+    "organicConnectorDisconnectsObserved": 1,
+    "toolBatchCapObserved": 1,
+    "providerTokens": null
+  }
+}

@@ -70,3 +70,5 @@ v1.3 Experience Reuse: [acceptance](agent-harness/experience/acceptance-v1.3.0.j
 - [Operational Integration v2.1](agent-harness/operational/README.md) — opt-in common operational ledger and three bounded read-only workflows; [acceptance](agent-harness/operational/acceptance-v2.1.0.json).
 
 - [Continuous Learning v2.2](agent-harness/learning/README.md) — verified observations and staged improvement; no production policy adoption. [Acceptance](agent-harness/learning/acceptance-v2.2.0.json).
+
+- [Autonomous Operations v2.3](agent-harness/autonomous/README.md) — bounded user-activated recovery, [acceptance](agent-harness/autonomous/acceptance-v2.3.0.json).

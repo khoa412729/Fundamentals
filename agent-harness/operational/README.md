@@ -27,3 +27,7 @@ To roll back, stop new v2.1 effects and inspect the prior v2.0 release read-only
 ## Optional learning advice (v2.2)
 
 [Learning index](learning-index.json) references a separately verified advisory registry anchored to this operational baseline. Read [learning guide](../learning/README.md) before retrieval. No automatic production policy change; runtime bundle is REVIEW_REQUIRED. Use existing v2.1 dispatcher unchanged.
+
+## v2.3 recovery extension
+
+Use the [recovery guide](../autonomous/README.md) for held intent reconciliation and recover-read. Registry now at revision 22. Learning index remains a historical v2.1 anchor, not current authority. Do not downgrade extended registry to old code.

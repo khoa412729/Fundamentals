@@ -1,5 +1,11 @@
 {
-  "status": "IN_PROGRESS",
+  "status": "ACCEPTED_LIMITED_SCOPE",
   "baseline": "41f2e0750c34b6f080e1777b91ba849cb93ce350",
-  "next": "test recovery policy and run real persisted interruptions"
+  "testedCandidate": "934520f64bd26b0c84dde4cba241a1f428aabe21",
+  "registryBlob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
+  "registryDigest": "9562574c6564696baa83e9d8ecdff10f0294d7970830140c389649880d91065f",
+  "revision": 22,
+  "activeJobs": 0,
+  "next": "NONE within accepted scope; external activation and new workflows require separately scoped implementation",
+  "publication": "main readback required"
 }

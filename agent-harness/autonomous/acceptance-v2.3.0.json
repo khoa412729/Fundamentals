@@ -1,0 +1,112 @@
+{
+  "version": "2.3.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "baseline": "41f2e0750c34b6f080e1777b91ba849cb93ce350",
+  "testedCandidate": "934520f64bd26b0c84dde4cba241a1f428aabe21",
+  "scope": "User-activated bounded read-only recovery for existing operational workflows; no autonomous scheduling or generalized routing",
+  "registry": {
+    "blob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
+    "revision": 22,
+    "digest": "9562574c6564696baa83e9d8ecdff10f0294d7970830140c389649880d91065f",
+    "completedJobs": 5,
+    "newJobs": 2,
+    "legacyHistory": 9,
+    "priorAnchor": "978bf21e17b39b05fd54f5a432972fed782e37f9"
+  },
+  "actual": {
+    "initialUserTurns": 1,
+    "additionalUserTurns": 0,
+    "newJobsCompleted": 2,
+    "adapterReads": 2,
+    "lessonRecoveryDuplicateReads": 0,
+    "interruptedReadAttempts": 2,
+    "organicConnectorDisconnectsObserved": 1,
+    "toolBatchCapObserved": 1,
+    "providerTokens": null
+  },
+  "tests": {
+    "legacy": 332,
+    "new": 22,
+    "total": 354,
+    "failed": 0
+  },
+  "integrity": {
+    "anchorBlob": "978bf21e17b39b05fd54f5a432972fed782e37f9",
+    "revisionFrom": 12,
+    "revisionTo": 22,
+    "snapshots": 11,
+    "links": 10,
+    "terminalBlob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
+    "receiptLinksVerified": true
+  },
+  "trials": [
+    {
+      "goal": "v23-recover-lesson",
+      "kind": "deliberate interruption after persisted real receipt",
+      "adapterReads": 1,
+      "recoveryDuplicateReads": 0,
+      "result": "COMPLETED"
+    },
+    {
+      "goal": "v23-retry-acc",
+      "kind": "deliberate interruption before first adapter read; verified absent receipt, recover-read, second attempt actual ACC read",
+      "adapterReads": 1,
+      "attempts": 2,
+      "result": "COMPLETED",
+      "lastWorkerUtc": "2026-12-08T17:53:08.225Z"
+    }
+  ],
+  "repairs": [
+    "Reconcile invalid domain receipt before finish command; explicit blocker classification"
+  ],
+  "evidence": [
+    {
+      "path": "agent-harness/operational/registry.json",
+      "blob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1"
+    },
+    {
+      "path": "agent-harness/operational/snapshots/022.json",
+      "blob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1"
+    },
+    {
+      "path": "agent-harness/autonomous/test-evidence.json",
+      "blob": "133a3bf1804eb321aa57802c9c3de2ac8ce08832"
+    },
+    {
+      "path": "agent-harness/autonomous/evidence/lesson-receipt.json",
+      "blob": "a3a3f7b5e119cfe8557b04f885fe082c29b4cb3a"
+    },
+    {
+      "path": "agent-harness/autonomous/evidence/acc-interruption.json",
+      "blob": "93029087a20a0d54da639233fde25b424c4b1084"
+    },
+    {
+      "path": "agent-harness/autonomous/evidence/acc-receipt.json",
+      "blob": "2342c448f28f1b3b2706c7cb5ff386a3b70e2688"
+    },
+    {
+      "path": "agent-harness/autonomous/evidence/recovery-decision.json",
+      "blob": "982e18bc5e0fc9ee8cc1372cae3be4d2cbc1f47a"
+    },
+    {
+      "path": "agent-harness/operational/learning-index.json",
+      "blob": "21c3d7a6c771db23c404493f467365ac6e95d766"
+    },
+    {
+      "path": "agent-harness/operational/engine.mjs",
+      "blob": "fbc92c22c99c2fb61a8fcc87cf12f4591b6594be"
+    },
+    {
+      "path": "agent-harness/autonomous/engine.mjs",
+      "blob": "0ef8fb096dd98a01b9048952ed92a62143d05c81"
+    }
+  ],
+  "limitations": [
+    "No automatic activation, scheduled task, background process or autonomous cross-chat execution. External signal without fresh user authority returns NEEDS_AUTHORITY; a real external trigger was not tested. No new business workflow domain or expanded write access.",
+    "Recovery trials deliberately interrupted at safe points, not a real runtime crash. Organic connector disconnect separately recovered by host; no guarantee of future recovery. No matched intervention baseline; zero additional user turns applies to this turn only.",
+    "Read-only recovery depends on host verifying receipt existence or absence on the exact current commit, source pins, fresh grant and CAS. Stored grants and checksums are not authentication. NEW_HELD_INTENT is a trusted host assertion; no distributed exactly-once execution or durable one-shot claim enforced. Reconcile before replay; do not reuse a new-intent assertion after uncertainty.",
+    "Operational ledger extended, legacy snapshots retained; replay of revision 12 to 22 verified, prior chain accepted by v2.1. Learning registry remains historical advisory anchored to v2.1; no new learning policy adopted. Runtime bundle remains experimental; operational engine changed after bundle was built.",
+    "Actual ACC read-only telemetry snapshot, not worker SLA or queue execution. No changes to Apps Script, no native Node CLI run, no provider cost or total connector-call telemetry."
+  ],
+  "publication": "CAS main fast-forward and final readback"
+}

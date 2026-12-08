@@ -51,3 +51,7 @@ v1.3 Experience Reuse: [acceptance](experience/acceptance-v1.3.0.json). Opt-in, 
 ## v2.2 — Continuous Learning
 
 [Learning guide](learning/README.md) · [Advisory registry](learning/registry.json) · [Acceptance](learning/acceptance-v2.2.0.json). Exact pinned evidence, controlled runtime experiment and review gate; no autonomous learning or policy adoption.
+
+## v2.3 — Autonomous Operations
+
+[Recovery guide](autonomous/README.md) · [Acceptance](autonomous/acceptance-v2.3.0.json). Operational registry revision 22; recover-read extension. No automatic activation.
