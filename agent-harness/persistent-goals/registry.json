@@ -2,21 +2,35 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 30,
-  "parentDigest": "5b3fcd0c43d3965c2fc1f1f596dfa1e2a6ec1fcc4404ba5e7b5407efbcefad25",
-  "parentBlob": "4d38f8a6a73c5f2db589ef617fd1f151e0b5184c",
+  "revision": 31,
+  "parentDigest": "db66ca43002fe447d03e0a1b67d51a933e90a3a197d41e6f219416941a89660c",
+  "parentBlob": "26071e24863c1488bea8b93e230c06bd9f6a93a3",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-v100",
-      "op": "finish",
+      "op": "complete",
       "args": {
-        "id": "finalize",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/3244a2fdfb09f12bc7275fcaec7e77c041799d43/agent-harness/unified/acceptance-v1.0.0.json",
-          "summary": "Four scoped gates verified, governance readback, operational terminal state and prior baseline preserved; ACC submission remains outside acceptance."
-        }
+        "passed": true,
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/3244a2fdfb09f12bc7275fcaec7e77c041799d43/agent-harness/unified/acceptance-v1.0.0.json",
+        "criteria": [
+          {
+            "criterion": "Unified activation, routing, authorization and recovery over accepted v0.7–v0.9; optional ACC v0.6 adapter",
+            "passed": true
+          },
+          {
+            "criterion": "Actual end-to-end workflows in two distinct domains with evidence and failure recovery",
+            "passed": true
+          },
+          {
+            "criterion": "Executed technical and legacy regression checks; live ACC interface evidence explicitly scoped",
+            "passed": true
+          },
+          {
+            "criterion": "Versioned operating guide, rollback, final scope audit and preservation of prior releases",
+            "passed": true
+          }
+        ]
       }
     }
   },
@@ -581,7 +595,7 @@
           "attempts": 12,
           "perTask": 2
         },
-        "status": "ACTIVE",
+        "status": "COMPLETED",
         "attempts": 5,
         "tasks": [
           {
@@ -737,12 +751,38 @@
             "id": "finalize",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/3244a2fdfb09f12bc7275fcaec7e77c041799d43/agent-harness/unified/acceptance-v1.0.0.json"
+          },
+          {
+            "seq": 12,
+            "type": "GOAL_COMPLETED",
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/3244a2fdfb09f12bc7275fcaec7e77c041799d43/agent-harness/unified/acceptance-v1.0.0.json"
           }
         ],
-        "finalQA": null,
-        "stopReason": null
+        "finalQA": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/3244a2fdfb09f12bc7275fcaec7e77c041799d43/agent-harness/unified/acceptance-v1.0.0.json",
+          "criteria": [
+            {
+              "criterion": "Unified activation, routing, authorization and recovery over accepted v0.7–v0.9; optional ACC v0.6 adapter",
+              "passed": true
+            },
+            {
+              "criterion": "Actual end-to-end workflows in two distinct domains with evidence and failure recovery",
+              "passed": true
+            },
+            {
+              "criterion": "Executed technical and legacy regression checks; live ACC interface evidence explicitly scoped",
+              "passed": true
+            },
+            {
+              "criterion": "Versioned operating guide, rollback, final scope audit and preservation of prior releases",
+              "passed": true
+            }
+          ]
+        },
+        "stopReason": "all tasks and final criteria verified"
       }
     }
   ],
-  "digest": "db66ca43002fe447d03e0a1b67d51a933e90a3a197d41e6f219416941a89660c"
+  "digest": "48afcb0d389069afcf9de5971968044469a30d4141a2b80817538f2a56aa586a"
 }
