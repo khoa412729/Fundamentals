@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 29,
-  "parentDigest": "ec3429cd0352d4a0a5169c5b72798bd6dc17cb845b985e5ebcfe2d409d8d141e",
-  "parentBlob": "b2b964761cbdd75513c2614d61d9bd4bfc26a865",
+  "revision": 30,
+  "parentDigest": "5b3fcd0c43d3965c2fc1f1f596dfa1e2a6ec1fcc4404ba5e7b5407efbcefad25",
+  "parentBlob": "4d38f8a6a73c5f2db589ef617fd1f151e0b5184c",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-v100",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "finalize"
+        "id": "finalize",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/3244a2fdfb09f12bc7275fcaec7e77c041799d43/agent-harness/unified/acceptance-v1.0.0.json",
+          "summary": "Four scoped gates verified, governance readback, operational terminal state and prior baseline preserved; ACC submission remains outside acceptance."
+        }
       }
     }
   },
@@ -654,9 +659,13 @@
             ],
             "purpose": "Final evidence and governance",
             "gate": "Final evidence and governance",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/3244a2fdfb09f12bc7275fcaec7e77c041799d43/agent-harness/unified/acceptance-v1.0.0.json",
+              "summary": "Four scoped gates verified, governance readback, operational terminal state and prior baseline preserved; ACC submission remains outside acceptance.",
+              "gatePassed": true
+            }
           }
         ],
         "events": [
@@ -721,6 +730,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "finalize",
             "attempt": 1
+          },
+          {
+            "seq": 11,
+            "type": "TASK_DONE",
+            "id": "finalize",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/3244a2fdfb09f12bc7275fcaec7e77c041799d43/agent-harness/unified/acceptance-v1.0.0.json"
           }
         ],
         "finalQA": null,
@@ -728,5 +744,5 @@
       }
     }
   ],
-  "digest": "5b3fcd0c43d3965c2fc1f1f596dfa1e2a6ec1fcc4404ba5e7b5407efbcefad25"
+  "digest": "db66ca43002fe447d03e0a1b67d51a933e90a3a197d41e6f219416941a89660c"
 }
