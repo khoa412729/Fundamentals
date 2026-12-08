@@ -3,21 +3,23 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 6,
-  "revision": 5,
-  "parentBlob": "64eaf0705282c4c1805aa2bd2a44435b328e2a58",
-  "parentDigest": "f19ee0e57b0e59065b574bdb692a516e6f9709f1bdfe0e14f08342c2cc08958e",
+  "revision": 6,
+  "parentBlob": "d457e67ea412b326278e8047606e7fcc08e89e6e",
+  "parentDigest": "65e9259ccf6e87c0cdcd1da390eabd8efe2501208863adde8e1953ec9f71f141",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "goal-a",
-      "op": "finish",
+      "op": "complete",
       "args": {
-        "id": "write",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt",
-          "summary": "Exact fixture readback; competing start denied; actual stale CAS rejected and registry unchanged."
-        }
+        "passed": true,
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt",
+        "criteria": [
+          {
+            "criterion": "Fixture exact readback",
+            "passed": true
+          }
+        ]
       }
     }
   },
@@ -25,21 +27,23 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 5,
-    "parentDigest": "24474c3494059dcd6cd6c92302d5b80b85634ff6d78af1bb120699cd810268c2",
-    "parentBlob": "64eaf0705282c4c1805aa2bd2a44435b328e2a58",
+    "revision": 6,
+    "parentDigest": "e668a312e2f98677c3a27778fb9585ce7d23c7230138f72a7b654c234a01ecb5",
+    "parentBlob": "d457e67ea412b326278e8047606e7fcc08e89e6e",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "goal-a",
-        "op": "finish",
+        "op": "complete",
         "args": {
-          "id": "write",
-          "result": {
-            "passed": true,
-            "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt",
-            "summary": "Exact fixture readback; competing start denied; actual stale CAS rejected and registry unchanged."
-          }
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt",
+          "criteria": [
+            {
+              "criterion": "Fixture exact readback",
+              "passed": true
+            }
+          ]
         }
       }
     },
@@ -69,7 +73,7 @@
             "attempts": 2,
             "perTask": 2
           },
-          "status": "ACTIVE",
+          "status": "COMPLETED",
           "attempts": 1,
           "tasks": [
             {
@@ -105,10 +109,24 @@
               "id": "write",
               "attempt": 1,
               "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt"
+            },
+            {
+              "seq": 4,
+              "type": "GOAL_COMPLETED",
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt"
             }
           ],
-          "finalQA": null,
-          "stopReason": null
+          "finalQA": {
+            "passed": true,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt",
+            "criteria": [
+              {
+                "criterion": "Fixture exact readback",
+                "passed": true
+              }
+            ]
+          },
+          "stopReason": "all tasks and final criteria verified"
         }
       },
       {
@@ -212,7 +230,7 @@
         }
       }
     ],
-    "digest": "e668a312e2f98677c3a27778fb9585ce7d23c7230138f72a7b654c234a01ecb5"
+    "digest": "5d8991c0a1411c89d34a270e36082ca5f6bcff50dd05f294a5624a1c01cf85ed"
   },
   "meta": [
     {
@@ -251,5 +269,5 @@
       ]
     }
   ],
-  "digest": "65e9259ccf6e87c0cdcd1da390eabd8efe2501208863adde8e1953ec9f71f141"
+  "digest": "104dc84f20866ba49debf3c216659185abbbff17f3ad12cabc4fa9946f2abe88"
 }
