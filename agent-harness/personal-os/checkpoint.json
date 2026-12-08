@@ -1,12 +1,11 @@
 {
   "version": "3.0.0",
-  "status": "CANDIDATE_INTEGRATION",
+  "status": "REGISTERED",
+  "goal": "v30-domain-review",
+  "revision": 23,
+  "digest": "259cbe0f68e3a991a1a5d3878e00938ad60d565b07cf37074b5e85843558eb15",
+  "parentBlob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
   "baseline": "e1669927627ac52e111212088e917c0553461688",
-  "previousCandidate": "001bdaf57866cf482c8da40273af8a44e6ca40eb",
-  "registry": {
-    "revision": 22,
-    "blob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1"
-  },
-  "next": "run new integration tests and inherited affected regressions; register one bounded actual domain batch through existing operational ledger; compare matched control; verify and publish",
-  "priorEvidence": "regression-part1..5 and integrity-01..02 preserved; live-optimized/control refer to earlier candidate only"
+  "receiptPath": "agent-harness/personal-os/evidence/domain-receipt.json",
+  "next": "start selected job"
 }
