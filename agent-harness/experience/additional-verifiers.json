@@ -1,0 +1,429 @@
+{
+  "ctx": {
+    "query": {
+      "task": "context-projection",
+      "conditions": [
+        "authorized",
+        "exact-pins",
+        "required-fields",
+        "omission-manifest",
+        "fresh-checks"
+      ],
+      "engineVersion": "1.2.0",
+      "authorized": true
+    },
+    "recordId": "exact-context-projection",
+    "registryDigest": "b26e934175b0a8c815b3633654df71bcb5ada87f200cb00725bb7e4483a3ce8a",
+    "data": {
+      "version": "1.2.0",
+      "date": "2026-12-08",
+      "status": "PASS_LIMITED_SCOPE",
+      "execution": "Actual GitHub connector read callbacks in Code Mode using pinned optimizer; baseline and candidate in same batch; not simulated tool calls.",
+      "baselineCommit": "610feef114a0c89940b6b9af10e481d8b4edd221",
+      "engineCommit": "29b2df744570ce33a1792bf1b4cb5e88c5980977",
+      "sourcePins": [
+        "b4d3a6306899bf462a544d438988a1d666726ee6",
+        "3ea47a8edb4b59c4bc172472e81c595708a2f2dd",
+        "55db0886c3ce906bef0bce23cc0be4caf0435043"
+      ],
+      "requests": [
+        {
+          "repo": "khoa412729/Fundamentals",
+          "mode": "read",
+          "ref": "610feef114a0c89940b6b9af10e481d8b4edd221",
+          "path": "agent-harness/improvement/live-replay-receipt.json",
+          "blob": "5d383adb6efe3993d0ec68770b9dfe5332dda549",
+          "id": "replay-a"
+        },
+        {
+          "repo": "khoa412729/Fundamentals",
+          "mode": "read",
+          "ref": "610feef114a0c89940b6b9af10e481d8b4edd221",
+          "path": "agent-harness/improvement/adoption-gate.json",
+          "blob": "8fd12917f90bf91f9e6afcc1a6fd1646b7aead37",
+          "id": "adoption"
+        },
+        {
+          "repo": "khoa412729/Fundamentals",
+          "mode": "read",
+          "ref": "610feef114a0c89940b6b9af10e481d8b4edd221",
+          "path": "agent-harness/improvement/live-replay-receipt.json",
+          "blob": "5d383adb6efe3993d0ec68770b9dfe5332dda549",
+          "id": "replay-b"
+        }
+      ],
+      "baseline": {
+        "events": [
+          {
+            "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+            "ids": [
+              "replay-a"
+            ],
+            "attempted": true,
+            "status": "OK",
+            "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72",
+            "bytes": 3567
+          },
+          {
+            "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/adoption-gate.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"8fd12917f90bf91f9e6afcc1a6fd1646b7aead37\"]",
+            "ids": [
+              "adoption"
+            ],
+            "attempted": true,
+            "status": "OK",
+            "contentDigest": "650aaa2fbeee0099f5790afc2f736c01c09431e1897e2b55144e1c981624bfaf",
+            "bytes": 2564
+          },
+          {
+            "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+            "ids": [
+              "replay-b"
+            ],
+            "attempted": true,
+            "status": "OK",
+            "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72",
+            "bytes": 3567
+          }
+        ],
+        "results": [
+          {
+            "id": "replay-a",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+            "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72"
+          },
+          {
+            "id": "adoption",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/adoption-gate.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"8fd12917f90bf91f9e6afcc1a6fd1646b7aead37\"]",
+            "contentDigest": "650aaa2fbeee0099f5790afc2f736c01c09431e1897e2b55144e1c981624bfaf"
+          },
+          {
+            "id": "replay-b",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+            "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72"
+          }
+        ],
+        "complete": true
+      },
+      "candidate": {
+        "events": [
+          {
+            "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+            "ids": [
+              "replay-a",
+              "replay-b"
+            ],
+            "attempted": true,
+            "status": "OK",
+            "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72",
+            "bytes": 3567
+          },
+          {
+            "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/adoption-gate.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"8fd12917f90bf91f9e6afcc1a6fd1646b7aead37\"]",
+            "ids": [
+              "adoption"
+            ],
+            "attempted": true,
+            "status": "OK",
+            "contentDigest": "650aaa2fbeee0099f5790afc2f736c01c09431e1897e2b55144e1c981624bfaf",
+            "bytes": 2564
+          }
+        ],
+        "results": [
+          {
+            "id": "replay-a",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+            "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72"
+          },
+          {
+            "id": "adoption",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/adoption-gate.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"8fd12917f90bf91f9e6afcc1a6fd1646b7aead37\"]",
+            "contentDigest": "650aaa2fbeee0099f5790afc2f736c01c09431e1897e2b55144e1c981624bfaf"
+          },
+          {
+            "id": "replay-b",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+            "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72"
+          }
+        ],
+        "complete": true
+      },
+      "matched": {
+        "logicalOutputs": 3,
+        "outputDigest": "1d4ca14953c9c6b12fb637cf5f817df9d3929f2a473cb026ffe51eb0fedc0195",
+        "calls": {
+          "before": 3,
+          "after": 2,
+          "delta": 1,
+          "basisPoints": 3333,
+          "unit": "calls",
+          "kind": "observed",
+          "source": "adapter invocations; support excluded"
+        },
+        "bytes": {
+          "before": 9698,
+          "after": 6131,
+          "delta": 3567,
+          "basisPoints": 3678,
+          "unit": "bytes",
+          "kind": "observed",
+          "source": "verified response content UTF-8; support excluded"
+        }
+      },
+      "setup": {
+        "sharedSourceReads": 3,
+        "actualBatchConnectorCalls": 8,
+        "failedReads": 0,
+        "publicationAndDevelopmentExcluded": true
+      },
+      "context": {
+        "source": {
+          "path": "agent-harness/improvement/live-replay-receipt.json",
+          "ref": "610feef114a0c89940b6b9af10e481d8b4edd221",
+          "blob": "5d383adb6efe3993d0ec68770b9dfe5332dda549"
+        },
+        "maxBytes": 4096,
+        "required": [
+          "version",
+          "status",
+          "actual",
+          "limitations"
+        ],
+        "omitted": [
+          "batches",
+          "date",
+          "execution",
+          "proposalDigest",
+          "source"
+        ],
+        "verification": true,
+        "comparison": {
+          "before": 2967,
+          "after": 878,
+          "delta": 2089,
+          "basisPoints": 7041,
+          "unit": "bytes",
+          "kind": "observed",
+          "source": "canonical context envelope UTF-8"
+        },
+        "heuristic": {
+          "before": {
+            "value": 742,
+            "kind": "estimated",
+            "unit": "tokens"
+          },
+          "after": {
+            "value": 220,
+            "kind": "estimated",
+            "unit": "tokens"
+          },
+          "method": "ceil(UTF-8 bytes/4); not provider usage"
+        }
+      },
+      "unavailable": {
+        "providerTokens": null,
+        "latencyMs": null,
+        "actualCost": null,
+        "subscriptionUsage": null
+      },
+      "limitations": [
+        "One deliberately duplicated read in three logical requests; no broad representativeness.",
+        "Source setup three shared calls, not attributed to either arm; all-in standalone savings not measured.",
+        "Content bytes and context envelope bytes are separate metrics; neither is model token usage.",
+        "Task-specific exact-field verification, not semantic downstream model quality benchmark.",
+        "No v1.1 policy adoption or global optimization."
+      ]
+    },
+    "contract": {
+      "required": [
+        "version",
+        "status",
+        "matched"
+      ],
+      "source": {
+        "ref": "3bd1eb06332ef0a4df3c1ffd285523cc9d280f90",
+        "blob": "c96de9470dc16314e9516030600c5af4238372b6",
+        "path": "agent-harness/resource/benchmark.json"
+      },
+      "maxBytes": 4096
+    },
+    "result": {
+      "status": "READY",
+      "packet": {
+        "source": {
+          "ref": "3bd1eb06332ef0a4df3c1ffd285523cc9d280f90",
+          "blob": "c96de9470dc16314e9516030600c5af4238372b6",
+          "path": "agent-harness/resource/benchmark.json"
+        },
+        "fields": {
+          "version": "1.2.0",
+          "status": "PASS_LIMITED_SCOPE",
+          "matched": {
+            "logicalOutputs": 3,
+            "outputDigest": "1d4ca14953c9c6b12fb637cf5f817df9d3929f2a473cb026ffe51eb0fedc0195",
+            "calls": {
+              "before": 3,
+              "after": 2,
+              "delta": 1,
+              "basisPoints": 3333,
+              "unit": "calls",
+              "kind": "observed",
+              "source": "adapter invocations; support excluded"
+            },
+            "bytes": {
+              "before": 9698,
+              "after": 6131,
+              "delta": 3567,
+              "basisPoints": 3678,
+              "unit": "bytes",
+              "kind": "observed",
+              "source": "verified response content UTF-8; support excluded"
+            }
+          }
+        },
+        "omitted": [
+          "baseline",
+          "baselineCommit",
+          "candidate",
+          "context",
+          "date",
+          "engineCommit",
+          "execution",
+          "limitations",
+          "requests",
+          "setup",
+          "sourcePins",
+          "unavailable"
+        ]
+      },
+      "bytes": 791
+    },
+    "execution": "actual pure JS projection of pinned historical benchmark",
+    "digest": "cf583435a252a3ef510818888b130d03cf28ac2053370ea1f3bd0e2e1fb34423"
+  },
+  "guard": {
+    "query": {
+      "task": "matched-comparison",
+      "conditions": [
+        "authorized",
+        "exact-pins",
+        "fresh-checks"
+      ],
+      "engineVersion": "1.2.0",
+      "authorized": true
+    },
+    "recordId": "source-identity-guard",
+    "registryDigest": "b26e934175b0a8c815b3633654df71bcb5ada87f200cb00725bb7e4483a3ce8a",
+    "baseline": {
+      "complete": true,
+      "results": [
+        {
+          "id": "x",
+          "sourceKey": "source-a",
+          "contentDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "candidateRun": {
+      "complete": true,
+      "results": [
+        {
+          "id": "x",
+          "sourceKey": "source-b",
+          "contentDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "execution": "synthetic negative fixture",
+    "digest": "cd4075f4f85593a0dbacbbd44bf74b586c773dc42589dadffab5ed0f99ac977c"
+  },
+  "checks": [
+    {
+      "name": "three evidence-derived records",
+      "passed": true
+    },
+    {
+      "name": "exact match",
+      "passed": true
+    },
+    {
+      "name": "unknown task misses",
+      "passed": true
+    },
+    {
+      "name": "version mismatch misses",
+      "passed": true
+    },
+    {
+      "name": "authority required",
+      "passed": true
+    },
+    {
+      "name": "missing condition misses",
+      "passed": true
+    },
+    {
+      "name": "wrong source pin rejected",
+      "passed": true
+    },
+    {
+      "name": "unmatched evidence rejected",
+      "passed": true
+    },
+    {
+      "name": "failed regression rejected",
+      "passed": true
+    },
+    {
+      "name": "registry tampering rejected",
+      "passed": true
+    },
+    {
+      "name": "no historical pass substitution",
+      "passed": true
+    },
+    {
+      "name": "wrong record rejected",
+      "passed": true
+    },
+    {
+      "name": "fresh receipt accepted",
+      "passed": true
+    },
+    {
+      "name": "missing receipt digest rejected",
+      "passed": true
+    },
+    {
+      "name": "revoked authority cannot verify reuse",
+      "passed": true
+    },
+    {
+      "name": "forged digest rejected",
+      "passed": true
+    },
+    {
+      "name": "tampered receipt rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong trusted digest rejected",
+      "passed": true
+    },
+    {
+      "name": "exact-context-projection",
+      "passed": true
+    },
+    {
+      "name": "exact-context-projection tamper",
+      "passed": true
+    },
+    {
+      "name": "source-identity-guard",
+      "passed": true
+    },
+    {
+      "name": "source-identity-guard tamper",
+      "passed": true
+    }
+  ]
+}
