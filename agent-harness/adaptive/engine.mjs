@@ -7,6 +7,7 @@ function adaptive(p=persistentGoalEngine(),o=resourceOptimizer(p),e=experienceEn
  function registry(){return seal({version:'2.0.0',capabilities:copy(capabilities)});}
  function route(task,grant,reg,inputs){
   need(task&&typeof task.id==='string'&&/^[a-z0-9-]{1,64}$/.test(task.id)&&grant?.authorized===true&&grant.taskId===task.id&&grant.domain===task.domain&&grant.mode==='read'&&task.mode==='read','scope denied');
+  need(reg?.digest==='b26e934175b0a8c815b3633654df71bcb5ada87f200cb00725bb7e4483a3ce8a','unapproved experience registry');
   const cap=capabilities.find(c=>c.domain===task.domain&&c.kind===task.kind);need(cap,'unsupported capability');
   need(Number.isInteger(task.maxCalls)&&task.maxCalls>=1&&task.maxCalls<=8,'budget');
   let conditions=['authorized','exact-pins','fresh-checks'],strategy=cap.strategy;

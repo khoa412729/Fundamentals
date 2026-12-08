@@ -1,0 +1,69 @@
+{
+  "redRejected": false,
+  "greenRejected": true,
+  "checks": [
+    {
+      "name": "dedup selected",
+      "passed": true
+    },
+    {
+      "name": "dependent fallback",
+      "passed": true
+    },
+    {
+      "name": "authority denied",
+      "passed": true
+    },
+    {
+      "name": "domain denied",
+      "passed": true
+    },
+    {
+      "name": "write denied",
+      "passed": true
+    },
+    {
+      "name": "pin denied",
+      "passed": true
+    },
+    {
+      "name": "budget denied",
+      "passed": true
+    },
+    {
+      "name": "decision tamper denied",
+      "passed": true
+    },
+    {
+      "name": "fixture execution",
+      "passed": true
+    },
+    {
+      "name": "feedback keeps policy",
+      "passed": true
+    },
+    {
+      "name": "fake receipt denied",
+      "passed": true
+    },
+    {
+      "name": "failure stops",
+      "passed": true
+    },
+    {
+      "name": "failure review no retry",
+      "passed": true
+    },
+    {
+      "name": "unapproved registry rejected",
+      "passed": true
+    },
+    {
+      "name": "self-consistent regenerated unauthorized registry denied",
+      "passed": true
+    }
+  ],
+  "approvedDigest": "b26e934175b0a8c815b3633654df71bcb5ada87f200cb00725bb7e4483a3ce8a",
+  "sourceBlob": "dd80f65091da913d3a9c513bff2dd8686137060d",
+  "limitations": "Registry changes require explicit new release; digest not authorization."
+}

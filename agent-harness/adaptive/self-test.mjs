@@ -17,6 +17,7 @@ async function runAdaptiveTests(a,reg,inputs,requests){
  const bad=await a.execute(task,grant,reg,inputs,d,async()=>({sha:'bad'}));
  await check('failure stops',()=>bad.status==='BLOCKED'&&bad.actualCalls===1);
  await check('failure review no retry',()=>a.feedback(d,bad,bad.digest).status==='REVIEW'&&!a.feedback(d,bad,bad.digest).automaticRetry);
+ await check('unapproved registry rejected',()=>reject(()=>a.route(task,grant,{...reg,digest:'a'.repeat(64)},inputs)));
  return out;
 }
 export {runAdaptiveTests};
