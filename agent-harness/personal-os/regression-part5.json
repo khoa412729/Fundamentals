@@ -1,0 +1,130 @@
+{
+  "execution": "actual Code Mode JS; pinned historical evidence",
+  "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "results": {
+    "v22-learning": {
+      "total": 18,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "five provenance-separated observations",
+          "passed": true
+        },
+        {
+          "name": "source content tampering denied even with original blob",
+          "passed": true
+        },
+        {
+          "name": "wrong source ref denied",
+          "passed": true
+        },
+        {
+          "name": "missing source denied",
+          "passed": true
+        },
+        {
+          "name": "unapproved proposal denied",
+          "passed": true
+        },
+        {
+          "name": "unauthorized retrieval blocked",
+          "passed": true
+        },
+        {
+          "name": "unknown workload misses",
+          "passed": true
+        },
+        {
+          "name": "mutable workload misses",
+          "passed": true
+        },
+        {
+          "name": "write workload misses",
+          "passed": true
+        },
+        {
+          "name": "staged retrieval not adoption",
+          "passed": true
+        },
+        {
+          "name": "actual tradeoff forces review",
+          "passed": true
+        },
+        {
+          "name": "forged self-sealed evidence denied",
+          "passed": true
+        },
+        {
+          "name": "modified evidence digest denied",
+          "passed": true
+        },
+        {
+          "name": "approval assertion does not override tradeoff",
+          "passed": true
+        },
+        {
+          "name": "actual learning registry link verified",
+          "passed": true
+        },
+        {
+          "name": "wrong ancestor denied",
+          "passed": true
+        },
+        {
+          "name": "resealed adoption denied",
+          "passed": true
+        },
+        {
+          "name": "verified registry advice stays advisory",
+          "passed": true
+        }
+      ]
+    },
+    "v22-bundle": {
+      "total": 10,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "all ten source modules verified",
+          "passed": true
+        },
+        {
+          "name": "independent control manifest matched",
+          "passed": true
+        },
+        {
+          "name": "altered content denied",
+          "passed": true
+        },
+        {
+          "name": "changed source blob denied",
+          "passed": true
+        },
+        {
+          "name": "changed digest denied",
+          "passed": true
+        },
+        {
+          "name": "extra module denied",
+          "passed": true
+        },
+        {
+          "name": "missing module denied",
+          "passed": true
+        },
+        {
+          "name": "reordered modules denied",
+          "passed": true
+        },
+        {
+          "name": "wrong source release denied",
+          "passed": true
+        },
+        {
+          "name": "manifest copy cannot alter verifier",
+          "passed": true
+        }
+      ]
+    }
+  }
+}
