@@ -3,21 +3,16 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 9,
-  "parentBlob": "49457bb2850a0b2adf21e6215543f525d183c9fd",
-  "parentDigest": "167f4b54b09705c4917b9217ddd194a8d69187efa8a09b7296111bfea2b7a63c",
+  "revision": 10,
+  "parentBlob": "76ac8b69f865abf4d724bca07196c7f5380c83b1",
+  "parentDigest": "3b08b7b12ed49849b634693fa47c32c18dd98a76abfc767cc5714814af8d879c",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-acc-poc",
-      "op": "finish",
+      "op": "start",
       "args": {
-        "id": "ops",
-        "result": {
-          "passed": true,
-          "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105&range=A1:B7",
-          "summary": "{\"mode\":\"RUN\",\"lastWorkerUtc\":\"2026-12-08T13:43:05.805Z\",\"status\":\"OK\",\"processed\":0,\"deferred\":0}"
-        }
+        "id": "system"
       }
     }
   },
@@ -25,21 +20,16 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 9,
-    "parentDigest": "07fcbf31a1d7b635ee71ef3d4262b597b7191f27626a4961ba9ea74969e7d244",
-    "parentBlob": "49457bb2850a0b2adf21e6215543f525d183c9fd",
+    "revision": 10,
+    "parentDigest": "bf7f9a83d984c62335b09b242e5ee5267b822fe9d80929ad19447eda35c7a2f3",
+    "parentBlob": "76ac8b69f865abf4d724bca07196c7f5380c83b1",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "upah-acc-poc",
-        "op": "finish",
+        "op": "start",
         "args": {
-          "id": "ops",
-          "result": {
-            "passed": true,
-            "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105&range=A1:B7",
-            "summary": "{\"mode\":\"RUN\",\"lastWorkerUtc\":\"2026-12-08T13:43:05.805Z\",\"status\":\"OK\",\"processed\":0,\"deferred\":0}"
-          }
+          "id": "system"
         }
       }
     },
@@ -208,7 +198,7 @@
             "perTask": 2
           },
           "status": "ACTIVE",
-          "attempts": 1,
+          "attempts": 2,
           "tasks": [
             {
               "id": "ops",
@@ -234,8 +224,8 @@
               "priority": 2,
               "purpose": "Verify accepted historical system job",
               "gate": "Terminal COMPLETED, SHA-256, identity and result agree",
-              "status": "PENDING",
-              "attempts": 0,
+              "status": "RUNNING",
+              "attempts": 1,
               "evidence": null
             },
             {
@@ -269,6 +259,12 @@
               "id": "ops",
               "attempt": 1,
               "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105&range=A1:B7"
+            },
+            {
+              "seq": 4,
+              "type": "ATTEMPT_STARTED",
+              "id": "system",
+              "attempt": 1
             }
           ],
           "finalQA": null,
@@ -276,7 +272,7 @@
         }
       }
     ],
-    "digest": "bf7f9a83d984c62335b09b242e5ee5267b822fe9d80929ad19447eda35c7a2f3"
+    "digest": "7cc2e1e0cb1f91c20eb5c871d646f4332453988ed03ccb93880bdc0f7aa18c99"
   },
   "meta": [
     {
@@ -310,5 +306,5 @@
       ]
     }
   ],
-  "digest": "3b08b7b12ed49849b634693fa47c32c18dd98a76abfc767cc5714814af8d879c"
+  "digest": "02245b378ecb8eb326adb94cdca9d099d4e9a6c2fd9fb4b4cbcd13e2fbb06eed"
 }
