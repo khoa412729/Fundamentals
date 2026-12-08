@@ -1,0 +1,52 @@
+{
+  "education": {
+    "goal": "adaptive-edu",
+    "state": "7b396f1357bd1727e570303ef1f1acd8991fbb0c24b8c4566ff15be98f43aebc",
+    "decision": "301e6dbf83222ae4bcdfe144ec343708bf1a5c277d711ca61a848429025e4c53",
+    "contentDigest": "0cd53d4635aee5989abf6cd5539f914e99d1e1a1c8db31e9dc318258bf3fd948",
+    "prompts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "answers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "status": "PASS",
+    "scope": "structural gate only; semantic review separate",
+    "digest": "ca6a7f2742c1625592f0ac4596db1ec195f261fac6acf1048602edf2efcc0ef0"
+  },
+  "operations": {
+    "goal": "adaptive-ops",
+    "state": "b87d6f043e41aaf29627702dff06b6de1d0db602c10d93d7dfd1029244e25797",
+    "route": {
+      "adapter": "acc",
+      "workbook": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+      "sheet": "Ops",
+      "range": "A1:B7",
+      "mode": "read"
+    },
+    "telemetry": {
+      "mode": "RUN",
+      "lastWorkerUtc": "2026-12-08T15:48:06.752Z",
+      "status": "OK",
+      "processed": 0,
+      "deferred": 0
+    },
+    "rawDigest": "a62b1f3957e7c34930b01b449987fb2fd33ef20dd1d80ee38d6d29a2b82bb74d",
+    "status": "PASS",
+    "digest": "05163e0df2dfdca7abba0b064b7f1abfe4457391cb89da3e3855659626ace851"
+  },
+  "sourceCommit": "cab8779fad050fc6e87b1d85abda39fbf8ed6a26",
+  "chainVerified": true,
+  "execution": "actual connector callbacks after held state readback",
+  "recovery": "Prior batch printed both receipts before hitting Code Mode tool-call cap; persisted exact observed receipts in separate batch. No claim that the prior publication completed."
+}
