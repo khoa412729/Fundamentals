@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 15,
-  "parentDigest": "c06ef1894b63e5a96fd97946d980c1c62c43c9179129e0bb18ca741084c81a42",
-  "parentBlob": "546bb92d3a90d1523b1a4759e509cc6d8e49bbb4",
+  "revision": 16,
+  "parentDigest": "97f34304c13bc4b470137c8642808a210e85d091368fa871196905fb88a2f91a",
+  "parentBlob": "17b8d09cade1e24dc43ed837faa6151184080b1f",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "mwo-v090",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "poc"
+        "id": "poc",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/a95fa2dc91c556b54865a238bab29e8dd9818b09/agent-harness/orchestration/poc/receipt.json",
+          "summary": "Three live fixture goals completed A,C,B; contested start rejected, actual stale GitHub CAS 409, dependency gate and exact effect readbacks; 13 snapshots, 12 transitions verified."
+        }
       }
     }
   },
@@ -415,9 +420,13 @@
             ],
             "purpose": "Live GitHub multi-goal contention and dependency evidence",
             "gate": "Live GitHub multi-goal contention and dependency evidence",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/a95fa2dc91c556b54865a238bab29e8dd9818b09/agent-harness/orchestration/poc/receipt.json",
+              "summary": "Three live fixture goals completed A,C,B; contested start rejected, actual stale GitHub CAS 409, dependency gate and exact effect readbacks; 13 snapshots, 12 transitions verified.",
+              "gatePassed": true
+            }
           },
           {
             "id": "finalize",
@@ -482,6 +491,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "poc",
             "attempt": 1
+          },
+          {
+            "seq": 9,
+            "type": "TASK_DONE",
+            "id": "poc",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/a95fa2dc91c556b54865a238bab29e8dd9818b09/agent-harness/orchestration/poc/receipt.json"
           }
         ],
         "finalQA": null,
@@ -489,5 +505,5 @@
       }
     }
   ],
-  "digest": "97f34304c13bc4b470137c8642808a210e85d091368fa871196905fb88a2f91a"
+  "digest": "503e08dcec6126e28a0e520303eec973badd94408d9e616e5dfe398bacc29b21"
 }
