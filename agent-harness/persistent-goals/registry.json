@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 21,
-  "parentDigest": "7180264018d9022fb9b504bf8d5266f21734f7f2a738177a577366df54979321",
-  "parentBlob": "9b24e9f35f10f79272188659c8e24eb6f415d0d2",
+  "revision": 22,
+  "parentDigest": "fb9e88b21ef201fdabd5d9b1728e9bff3d412cf6580ca5657e28e45939f403a3",
+  "parentBlob": "94508c647d07719f701a207dc29f2bc77fc679f7",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-v100",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "design"
+        "id": "design",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/53ec57d0599a6739dd07dcaf9717343a73c5efdd/agent-harness/unified/DESIGN.md",
+          "summary": "Unified operational registry, immutable task binding, bounded workspace and read-only ACC scope, recovery and rollback contract."
+        }
       }
     }
   },
@@ -586,9 +591,13 @@
             "depends": [],
             "purpose": "Architecture and threat model",
             "gate": "Architecture and threat model",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/53ec57d0599a6739dd07dcaf9717343a73c5efdd/agent-harness/unified/DESIGN.md",
+              "summary": "Unified operational registry, immutable task binding, bounded workspace and read-only ACC scope, recovery and rollback contract.",
+              "gatePassed": true
+            }
           },
           {
             "id": "implementation",
@@ -653,6 +662,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "design",
             "attempt": 1
+          },
+          {
+            "seq": 3,
+            "type": "TASK_DONE",
+            "id": "design",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/53ec57d0599a6739dd07dcaf9717343a73c5efdd/agent-harness/unified/DESIGN.md"
           }
         ],
         "finalQA": null,
@@ -660,5 +676,5 @@
       }
     }
   ],
-  "digest": "fb9e88b21ef201fdabd5d9b1728e9bff3d412cf6580ca5657e28e45939f403a3"
+  "digest": "d5e5416c20ef6c0e493bb04fe8c6300b463e08c2d16159d704738621221e772c"
 }
