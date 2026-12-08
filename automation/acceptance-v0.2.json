@@ -1,0 +1,98 @@
+{
+  "version": "0.2.0",
+  "scope": "live queue functional acceptance only",
+  "status": "PASS",
+  "source_blob": "a1e50cd020e174cb2fe7e21c2079b605f6205dc2",
+  "source_range": "Commands!A5:E13",
+  "started_utc": "2026-12-08T03:43:06.011Z",
+  "finished_utc": "2026-12-08T03:43:09.037Z",
+  "tests": [
+    {
+      "id": "V02-HEALTH-001",
+      "command": "SYSTEM_HEALTH",
+      "expected_status": "DONE",
+      "observed_status": "DONE",
+      "result": "{\"runtimeVersion\":\"0.2.0\",\"checkedAtUtc\":\"2026-12-08T03:43:06.011Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":12,\"pending\":9,\"done\":3,\"error\":0,\"other\":0}}",
+      "processed_utc": "2026-12-08T03:43:06.011Z",
+      "pass": true
+    },
+    {
+      "id": "V02-SUMMARY-001",
+      "command": "QUEUE_SUMMARY",
+      "expected_status": "DONE",
+      "observed_status": "DONE",
+      "result": "{\"total\":12,\"pending\":8,\"done\":4,\"error\":0,\"other\":0}",
+      "processed_utc": "2026-12-08T03:43:06.223Z",
+      "pass": true
+    },
+    {
+      "id": "V02-SHEETS-001",
+      "command": "LIST_SHEETS",
+      "expected_status": "DONE",
+      "observed_status": "DONE",
+      "result": "{\"total\":4,\"names\":[\"Commands\",\"Guide\",\"Registry\",\"Overview\"],\"truncated\":false}",
+      "processed_utc": "2026-12-08T03:43:06.972Z",
+      "pass": true
+    },
+    {
+      "id": "V02-REPORT-001",
+      "command": "GENERATE_REPORT",
+      "expected_status": "DONE",
+      "observed_status": "DONE",
+      "result": "{\"runtimeVersion\":\"0.2.0\",\"asOfUtc\":\"2026-12-08T03:43:07.498Z\",\"counts\":{\"total\":12,\"pending\":6,\"done\":6,\"error\":0,\"other\":0},\"byCommand\":{\"PING\":{\"total\":5,\"pending\":3,\"done\":2,\"error\":0,\"other\":0},\"TIME_UTC\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"SYSTEM_HEALTH\":{\"total\":1,\"pending\":0,\"done\":1,\"error\":0,\"other\":0},\"QUEUE_SUMMARY\":{\"total\":1,\"pending\":0,\"done\":1,\"error\":0,\"other\":0},\"LIST_SHEETS\":{\"total\":1,\"pending\":0,\"done\":1,\"error\":0,\"other\":0},\"GENERATE_REPORT\":{\"total\":1,\"pending\":1,\"done\":0,\"error\":0,\"other\":0},\"UNKNOWN\":{\"total\":1,\"pending\":1,\"done\":0,\"error\":0,\"other\":0}}}",
+      "processed_utc": "2026-12-08T03:43:07.498Z",
+      "pass": true
+    },
+    {
+      "id": "V02-PING-001",
+      "command": "PING",
+      "expected_status": "DONE",
+      "observed_status": "DONE",
+      "result": "PONG",
+      "processed_utc": "2026-12-08T03:43:07.840Z",
+      "pass": true
+    },
+    {
+      "id": "V02-TIME-001",
+      "command": "TIME_UTC",
+      "expected_status": "DONE",
+      "observed_status": "DONE",
+      "result": "2026-12-08T03:43:08.090Z",
+      "processed_utc": "2026-12-08T03:43:08.090Z",
+      "pass": true
+    },
+    {
+      "id": "V02-INVALID-001",
+      "command": "TEST_UNREGISTERED_COMMAND",
+      "expected_status": "ERROR",
+      "observed_status": "ERROR",
+      "result": "Unknown command",
+      "processed_utc": "2026-12-08T03:43:08.427Z",
+      "pass": true
+    },
+    {
+      "id": "V02-DUP-001",
+      "command": "PING",
+      "expected_status": "ERROR",
+      "observed_status": "ERROR",
+      "result": "Invalid or duplicate queue entry",
+      "processed_utc": "2026-12-08T03:43:08.681Z",
+      "pass": true
+    },
+    {
+      "id": "V02-DUP-001",
+      "command": "PING",
+      "expected_status": "ERROR",
+      "observed_status": "ERROR",
+      "result": "Invalid or duplicate queue entry",
+      "processed_utc": "2026-12-08T03:43:09.037Z",
+      "pass": true
+    }
+  ],
+  "worker_triggers_reported": 1,
+  "limitations": [
+    "v0.2 scheduled execution log not directly inspected; trigger count and queue output verified",
+    "rollback, uninstall, extended load and long-term reliability not tested",
+    "negative test rows retained intentionally"
+  ]
+}
