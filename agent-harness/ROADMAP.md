@@ -21,6 +21,7 @@ Updated: 2026-12-08. This is a planning document, not a release announcement or 
 | v1.3 | Experience Reuse | Accepted — limited-scope POC | Reuse validated patterns and lessons from prior projects |
 | v2.0 | Adaptive Personal AI System | Accepted — limited-scope POC | Adapt workflows to varied domains and goals under user-controlled governance |
 | v2.1 | Operational Integration | Accepted — limited-scope POC | Common ledger, structured intent dispatch and actual workflow metrics |
+| v2.2 | Continuous Learning | Accepted — limited-scope POC | Verified operational observations, controlled experiments and staged advice |
 
 ## Proposed acceptance gates (to refine before implementation)
 
@@ -61,3 +62,6 @@ v2.0 accepted within the [bounded read-only POC scope](adaptive/acceptance-v2.0.
 
 
 v2.1 accepted within the [three-intent operational POC](operational/acceptance-v2.1.0.json); zero additional user turns observed in this execution, not a generalized autonomy claim. Broader workflow adoption, continuous learning and automatic activation remain unverified.
+
+
+v2.2 accepted within the [learning POC](learning/acceptance-v2.2.0.json). Runtime bundle remains REVIEW_REQUIRED due to increased cold-load bytes. Broader learning and production adoption remain unverified.

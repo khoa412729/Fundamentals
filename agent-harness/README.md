@@ -47,3 +47,7 @@ v1.3 Experience Reuse: [acceptance](experience/acceptance-v1.3.0.json). Opt-in, 
 ## v2.1 — Operational Integration
 
 [Bootstrap and operating guide](operational/README.md) · [Operational registry](operational/registry.json) · [Acceptance](operational/acceptance-v2.1.0.json). New supported v2.1 work uses this single ledger. Prior PGE/MWO/UPAH/adaptive histories are preserved; no active-goal migration or automatic policy change.
+
+## v2.2 — Continuous Learning
+
+[Learning guide](learning/README.md) · [Advisory registry](learning/registry.json) · [Acceptance](learning/acceptance-v2.2.0.json). Exact pinned evidence, controlled runtime experiment and review gate; no autonomous learning or policy adoption.

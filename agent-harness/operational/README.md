@@ -23,3 +23,7 @@ Every transition uses the exact previous outer Git blob, verifyLink, persist sna
 - acceptance-v2.1.0.json: accepted scope and limitations.
 
 To roll back, stop new v2.1 effects and inspect the prior v2.0 release read-only. Preserve v2.1 history and do not replay goals through legacy registries. No silent deletion/reset or force pushes. A future release must explicitly address capacity/migration, new capabilities and real-world adoption.
+
+## Optional learning advice (v2.2)
+
+[Learning index](learning-index.json) references a separately verified advisory registry anchored to this operational baseline. Read [learning guide](../learning/README.md) before retrieval. No automatic production policy change; runtime bundle is REVIEW_REQUIRED. Use existing v2.1 dispatcher unchanged.

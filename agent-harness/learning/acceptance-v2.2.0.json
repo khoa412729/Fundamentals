@@ -1,0 +1,92 @@
+{
+  "version": "2.2.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "baseline": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+  "testedCandidate": "303cd8805ff61138569a8112f1d3dada8c304557",
+  "scope": "Opt-in verified extraction of selected v2.1 operational evidence, staged experiment, independently pinned replay gate and operational-linked advisory learning registry. No production policy adoption.",
+  "learning": {
+    "sourceCount": 8,
+    "observations": 5,
+    "registryRevision": 1,
+    "registryDigest": "74a7dbefb7d00d77391c975a5ba1e8e08874c389f859d883e42045a9c54b1ec1",
+    "registryBlob": "f94531f7272b601642c4899b073ee20424d7b041",
+    "operationalAnchor": {
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "978bf21e17b39b05fd54f5a432972fed782e37f9",
+      "digest": "0568a91d69a809d08b07042f8e6e1e42fdf8721fb7aef845e4c44bd6a4fa448a"
+    },
+    "proposal": "verified-runtime-bundle",
+    "proposalStatus": "REVIEW_REQUIRED",
+    "productionAdopted": false
+  },
+  "actual": {
+    "tests": {
+      "legacy": 304,
+      "learning": 18,
+      "bundle": 10,
+      "total": 332,
+      "failed": 0
+    },
+    "sourceModules": 10,
+    "controlCalls": 10,
+    "candidateColdCalls": 4,
+    "controlContentBytes": 65285,
+    "candidateColdContentBytes": 87225,
+    "comparisonSupportReads": 2,
+    "outputDigest": "0d8cbbf1477da330feb8a3e6b516203d22f8f0c930354b1fd4c0fc091ab95c63",
+    "matched": true,
+    "providerTokens": null,
+    "initialUserTurns": 1,
+    "additionalUserTurns": 0
+  },
+  "repairs": [
+    "Anchor evaluated evidence digest to actual persisted experiment; approval assertion cannot bypass observed byte tradeoff."
+  ],
+  "evidence": [
+    {
+      "path": "agent-harness/learning/registry.json",
+      "blob": "f94531f7272b601642c4899b073ee20424d7b041"
+    },
+    {
+      "path": "agent-harness/learning/snapshots/001.json",
+      "blob": "f94531f7272b601642c4899b073ee20424d7b041"
+    },
+    {
+      "path": "agent-harness/operational/learning-index.json",
+      "blob": "21c3d7a6c771db23c404493f467365ac6e95d766"
+    },
+    {
+      "path": "agent-harness/learning/regression-v2.2.json",
+      "blob": "bfe6645699d0c491cdc4f3a05f2027622c14b129"
+    },
+    {
+      "path": "agent-harness/learning/bundle-replay.json",
+      "blob": "047feab5f7ea1c8cf6f387d9acc2071eaa27f308"
+    },
+    {
+      "path": "agent-harness/learning/corpus.json",
+      "blob": "9c1ddc5677dd672f5a037ec1c10b9142fa42294c"
+    },
+    {
+      "path": "agent-harness/learning/advisory-receipt.json",
+      "blob": "4e749488197ffd069f560ff751bb4ad452986881"
+    },
+    {
+      "path": "agent-harness/learning/test-evidence.json",
+      "blob": "1c8289da0db6fb7ed6e49957ea86439d2b85caaa"
+    },
+    {
+      "path": "agent-harness/learning/bundle-test-evidence.json",
+      "blob": "2a156f87a1b81f425ae1f01a446da63a47b0992f"
+    }
+  ],
+  "limitations": [
+    "Extractor is specific to eight pinned v2.1 evidence files. Registry has one evaluated proposal, not a general ingestion engine or continuous autonomous learning.",
+    "Operational linkage is a versioned advisory sidecar, not a change to live dispatcher or operational registry schema; current operational ledger unchanged.",
+    "Runtime bundle is a staged immutable experiment, not a production loader. Cold-path comparison includes two bootstrap modules, verifier and bundle; control read each module separately. Two comparison support reads and all development/publication overhead excluded from path counts. Output match covers routing and batch fixtures; full regression also rerun through verified bundle. No latency, cost or provider-token measurement.",
+    "Call count improves but returned content bytes increase; no overall resource improvement established. Experiment requires review; approval assertion cannot override the measured tradeoff. No actual user approval to adopt.",
+    "Code Mode JavaScript execution, not native Node ESM or Apps Script. Seeded forged receipt red-green demonstrated; corrected runner error and reran. Trusted host must authenticate current authority and independently verify source and receipt pins. No auto activation, scheduled or background work.",
+    "No matched intervention baseline. Zero additional user turns observed for this release only; no guarantee of zero intervention for future tasks."
+  ],
+  "publication": "CAS main fast-forward and verify readback"
+}
