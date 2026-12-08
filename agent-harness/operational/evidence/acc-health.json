@@ -1,0 +1,28 @@
+{
+  "receipt": {
+    "goal": "v21-acc-health",
+    "state": "45d855320fe14907289b9baddc60da2a64606354f13fd57de50b012744984a0e",
+    "route": {
+      "adapter": "acc",
+      "workbook": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+      "sheet": "Ops",
+      "range": "A1:B7",
+      "mode": "read"
+    },
+    "telemetry": {
+      "mode": "RUN",
+      "lastWorkerUtc": "2026-12-08T16:53:07.017Z",
+      "status": "OK",
+      "processed": 0,
+      "deferred": 0
+    },
+    "rawDigest": "db796afd81d6d1217bd3f2b2dab891f56998d9caebb5d0f9183f0979df6e7794",
+    "status": "PASS",
+    "digest": "e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176"
+  },
+  "sourceRegistryBlob": "5ae38981ff36cb3c8bfd4567b5908f37ef81d5eb",
+  "adapterCalls": 1,
+  "setupReads": 13,
+  "releasePin": "db32ee474d5c532a4abffba3cb7fbbab44d60b66",
+  "scope": "live telemetry snapshot; no worker modification, no SLA claim"
+}
