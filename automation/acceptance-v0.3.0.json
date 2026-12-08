@@ -1,0 +1,250 @@
+{
+  "release": "0.3.0",
+  "date": "2026-12-08",
+  "releaseCommit": "30c1dc6e31f6072733a0210375d7d9504dd1f360",
+  "sourceBlob": "e6d20beca78270dd5a39a14fe25f3caef11f3bb3",
+  "baseline": "0.2.1",
+  "ci": {
+    "runId": 48023628357,
+    "result": "PASS",
+    "assertionsPassed": 23
+  },
+  "cd": {
+    "runId": 48023628205,
+    "result": "PASS",
+    "mode": "promote",
+    "sourceReadback": "0.3.0",
+    "deployedAtUtc": "2026-12-08T08:52:25.430Z"
+  },
+  "runtime": {
+    "source": "AI Command Center / Commands!A20:E26",
+    "fixture": {
+      "source": "Data!A1:D5",
+      "synthetic": true,
+      "activeRows": 4,
+      "columns": 4,
+      "numericValues": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "missingCells": 1
+    },
+    "tests": [
+      {
+        "id": "V030-SMOKE-VERSION-001",
+        "command": "VERSION",
+        "status": "DONE",
+        "expected": "0.3.0",
+        "actual": "0.3.0",
+        "processedUtc": "2026-12-08T08:53:05.822Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V030-SMOKE-HEALTH-001",
+        "command": "SYSTEM_HEALTH",
+        "status": "DONE",
+        "expected": "runtimeVersion=0.3.0; workerTriggers=1; maxBatch=20",
+        "actual": {
+          "runtimeVersion": "0.3.0",
+          "checkedAtUtc": "2026-12-08T08:53:05.972Z",
+          "workerTriggers": 1,
+          "maxBatch": 20,
+          "queue": {
+            "total": 25,
+            "pending": 6,
+            "done": 16,
+            "error": 3,
+            "other": 0
+          }
+        },
+        "processedUtc": "2026-12-08T08:53:05.972Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V030-SMOKE-PING-001",
+        "command": "PING",
+        "status": "DONE",
+        "expected": "PONG",
+        "actual": "PONG",
+        "processedUtc": "2026-12-08T08:53:06.560Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V030-SMOKE-PROFILE-001",
+        "command": "DATA_PROFILE",
+        "status": "DONE",
+        "expected": "4 active rows, 4 columns, type counts match fixture",
+        "actual": {
+          "sheet": "Data",
+          "activeRows": 4,
+          "columns": 4,
+          "profiles": [
+            {
+              "column": 1,
+              "types": {
+                "blank": 0,
+                "number": 0,
+                "text": 4,
+                "boolean": 0,
+                "date": 0,
+                "formula": 0,
+                "other": 0
+              }
+            },
+            {
+              "column": 2,
+              "types": {
+                "blank": 0,
+                "number": 0,
+                "text": 4,
+                "boolean": 0,
+                "date": 0,
+                "formula": 0,
+                "other": 0
+              }
+            },
+            {
+              "column": 3,
+              "types": {
+                "blank": 0,
+                "number": 4,
+                "text": 0,
+                "boolean": 0,
+                "date": 0,
+                "formula": 0,
+                "other": 0
+              }
+            },
+            {
+              "column": 4,
+              "types": {
+                "blank": 1,
+                "number": 0,
+                "text": 3,
+                "boolean": 0,
+                "date": 0,
+                "formula": 0,
+                "other": 0
+              }
+            }
+          ]
+        },
+        "processedUtc": "2026-12-08T08:53:07.054Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V030-SMOKE-VALIDATE-001",
+        "command": "DATA_VALIDATE",
+        "status": "DONE",
+        "expected": "valid=false; missingCells=1; all other issue counts zero",
+        "actual": {
+          "sheet": "Data",
+          "activeRows": 4,
+          "columns": 4,
+          "valid": false,
+          "issues": {
+            "invalidHeaders": 0,
+            "duplicateHeaders": 0,
+            "missingCells": 1,
+            "formulaCells": 0,
+            "emptyRows": 0,
+            "otherCells": 0
+          }
+        },
+        "processedUtc": "2026-12-08T08:53:07.943Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V030-SMOKE-SUMMARY-001",
+        "command": "DATA_SUMMARY",
+        "status": "DONE",
+        "expected": "column 3 count=4, min=10, max=40, mean=25; remaining columns count=0 and null aggregates",
+        "actual": {
+          "sheet": "Data",
+          "activeRows": 4,
+          "columns": 4,
+          "numeric": [
+            {
+              "column": 1,
+              "count": 0,
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            {
+              "column": 2,
+              "count": 0,
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            {
+              "column": 3,
+              "count": 4,
+              "min": 10,
+              "max": 40,
+              "mean": 25
+            },
+            {
+              "column": 4,
+              "count": 0,
+              "min": null,
+              "max": null,
+              "mean": null
+            }
+          ]
+        },
+        "processedUtc": "2026-12-08T08:53:08.471Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V030-SMOKE-INVALID-001",
+        "command": "DATA_UNKNOWN",
+        "status": "ERROR",
+        "expected": "ERROR / Unknown command",
+        "actual": "Unknown command",
+        "processedUtc": "2026-12-08T08:53:09.659Z",
+        "verdict": "PASS"
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "expectedErrorCount": 1,
+    "finalVerdict": "PASS"
+  },
+  "admin": {
+    "Registry": {
+      "range": "A1:D11",
+      "verified": true,
+      "registeredCommands": 10
+    },
+    "Guide": {
+      "range": "A1:B20",
+      "verified": true
+    },
+    "Overview": {
+      "range": "A1:B15",
+      "verified": true,
+      "liveFormulasPreserved": true
+    },
+    "queueSnapshot": {
+      "total": 25,
+      "done": 21,
+      "error": 4,
+      "pending": 0,
+      "expectedErrorCount": 4
+    }
+  },
+  "acceptance": "PASS",
+  "completedAtUtc": "2026-12-08T08:53:09.659Z",
+  "limitations": [
+    "Live smoke tests cover six valid commands and one expected unknown-command rejection; remaining legacy commands were self-tested but not rerun live in v0.3.",
+    "Synthetic fixture only; no live boundary, formula, duplicate-header or oversized-data test; those cases are covered by pure assertions where applicable.",
+    "Rollback, uninstall, sustained load, quotas and long-term OAuth reliability not exercised.",
+    "Output text enforcement verified for VERSION on existing formatted grid; not independently tested on newly expanded grid.",
+    "No direct inspection of Apps Script executions log in this acceptance; scheduled processing inferred from queue timestamps and reported trigger count.",
+    "No release pointer change in this evidence-only commit."
+  ]
+}
