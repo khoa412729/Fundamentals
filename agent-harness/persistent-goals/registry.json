@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 17,
-  "parentDigest": "503e08dcec6126e28a0e520303eec973badd94408d9e616e5dfe398bacc29b21",
-  "parentBlob": "d28ba46a2c53911b3ab8c233ddcb58ed42987ba7",
+  "revision": 18,
+  "parentDigest": "626b002eaadafd71427681e3ae6959fc78484a34ecb793c53fd4e24a609be8cc",
+  "parentBlob": "63586061c34c0bfbe8f12c1e58b892d970a67324",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "mwo-v090",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "finalize"
+        "id": "finalize",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/f126a3d11836b7b3cdcc170eefd874864d09db3c/agent-harness/orchestration/acceptance-v0.9.0.json",
+          "summary": "Four acceptance gates verified, scope and documentation readback, operational registry genesis verified."
+        }
       }
     }
   },
@@ -432,9 +437,13 @@
             ],
             "purpose": "Final evidence and docs",
             "gate": "Final evidence and docs",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/f126a3d11836b7b3cdcc170eefd874864d09db3c/agent-harness/orchestration/acceptance-v0.9.0.json",
+              "summary": "Four acceptance gates verified, scope and documentation readback, operational registry genesis verified.",
+              "gatePassed": true
+            }
           }
         ],
         "events": [
@@ -499,6 +508,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "finalize",
             "attempt": 1
+          },
+          {
+            "seq": 11,
+            "type": "TASK_DONE",
+            "id": "finalize",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/f126a3d11836b7b3cdcc170eefd874864d09db3c/agent-harness/orchestration/acceptance-v0.9.0.json"
           }
         ],
         "finalQA": null,
@@ -506,5 +522,5 @@
       }
     }
   ],
-  "digest": "626b002eaadafd71427681e3ae6959fc78484a34ecb793c53fd4e24a609be8cc"
+  "digest": "5c0a378bcbc2f676aa847c18c98c809d8a7f579b6cc65b951347df3d89bdacb9"
 }
