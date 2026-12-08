@@ -1,0 +1,76 @@
+{
+  "states": {
+    "eng-0": {
+      "blob": "6417ed5af89469894f86d836895b5287c65cb13b",
+      "digest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9"
+    },
+    "eng-1": {
+      "blob": "c94beba8f70c0c05f66951017c14282f246ede5f",
+      "digest": "c9d35a24ae7ebf7424bcfd5e3e535c39592d4d725bb7282372aba27039939c70"
+    },
+    "eng-2": {
+      "blob": "2a897431e83161591247f2327706aba8ae9fb7f5",
+      "digest": "6657bbc9b0f5f472554b0a01a2e06b86903c132ca37e3e3aed7fd7f4b6dda528"
+    }
+  },
+  "task": {
+    "id": "engineering-governed",
+    "domain": "engineering",
+    "kind": "immutable-read",
+    "mode": "read",
+    "independent": true,
+    "maxCalls": 3,
+    "requests": [
+      {
+        "repo": "khoa412729/Fundamentals",
+        "mode": "read",
+        "ref": "610feef114a0c89940b6b9af10e481d8b4edd221",
+        "path": "agent-harness/improvement/live-replay-receipt.json",
+        "blob": "5d383adb6efe3993d0ec68770b9dfe5332dda549",
+        "id": "replay-a"
+      },
+      {
+        "repo": "khoa412729/Fundamentals",
+        "mode": "read",
+        "ref": "610feef114a0c89940b6b9af10e481d8b4edd221",
+        "path": "agent-harness/improvement/adoption-gate.json",
+        "blob": "8fd12917f90bf91f9e6afcc1a6fd1646b7aead37",
+        "id": "adoption"
+      },
+      {
+        "repo": "khoa412729/Fundamentals",
+        "mode": "read",
+        "ref": "610feef114a0c89940b6b9af10e481d8b4edd221",
+        "path": "agent-harness/improvement/live-replay-receipt.json",
+        "blob": "5d383adb6efe3993d0ec68770b9dfe5332dda549",
+        "id": "replay-b"
+      }
+    ]
+  },
+  "grant": {
+    "authorized": true,
+    "taskId": "engineering-governed",
+    "domain": "engineering",
+    "mode": "read",
+    "pins": [
+      [
+        "khoa412729/Fundamentals",
+        "agent-harness/improvement/live-replay-receipt.json",
+        "610feef114a0c89940b6b9af10e481d8b4edd221",
+        "5d383adb6efe3993d0ec68770b9dfe5332dda549"
+      ],
+      [
+        "khoa412729/Fundamentals",
+        "agent-harness/improvement/adoption-gate.json",
+        "610feef114a0c89940b6b9af10e481d8b4edd221",
+        "8fd12917f90bf91f9e6afcc1a6fd1646b7aead37"
+      ],
+      [
+        "khoa412729/Fundamentals",
+        "agent-harness/improvement/live-replay-receipt.json",
+        "610feef114a0c89940b6b9af10e481d8b4edd221",
+        "5d383adb6efe3993d0ec68770b9dfe5332dda549"
+      ]
+    ]
+  }
+}

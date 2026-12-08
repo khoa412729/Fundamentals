@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "version": "0.8.0",
+  "owner": "khoa412729",
+  "revision": 2,
+  "parentDigest": "c9d35a24ae7ebf7424bcfd5e3e535c39592d4d725bb7282372aba27039939c70",
+  "parentBlob": "c94beba8f70c0c05f66951017c14282f246ede5f",
+  "operation": {
+    "actor": "khoa412729",
+    "command": {
+      "id": "adaptive-eng",
+      "op": "start",
+      "args": {
+        "id": "observe"
+      }
+    }
+  },
+  "goals": [
+    {
+      "id": "adaptive-eng",
+      "owner": "khoa412729",
+      "authority": "user-authorized read-only POC",
+      "scope": "1e064ea5d887c44c8b94617d3a5864c80777063c18c9eab9ffae173a61130e3f",
+      "provenance": "v2.0 governed adapter",
+      "decisions": [],
+      "state": {
+        "schema": 1,
+        "version": "0.7.0",
+        "goalId": "adaptive-eng",
+        "objective": "Verify bounded read-only evidence",
+        "criteria": [
+          "verified"
+        ],
+        "allowedKinds": [
+          "read"
+        ],
+        "budget": {
+          "tasks": 1,
+          "attempts": 2,
+          "perTask": 2
+        },
+        "status": "ACTIVE",
+        "attempts": 1,
+        "tasks": [
+          {
+            "id": "observe",
+            "kind": "read",
+            "priority": 1,
+            "depends": [],
+            "purpose": "Read scoped evidence",
+            "gate": "Verified source and result",
+            "status": "RUNNING",
+            "attempts": 1,
+            "evidence": null
+          }
+        ],
+        "events": [
+          {
+            "seq": 1,
+            "type": "GOAL_CREATED"
+          },
+          {
+            "seq": 2,
+            "type": "ATTEMPT_STARTED",
+            "id": "observe",
+            "attempt": 1
+          }
+        ],
+        "finalQA": null,
+        "stopReason": null
+      }
+    }
+  ],
+  "digest": "6657bbc9b0f5f472554b0a01a2e06b86903c132ca37e3e3aed7fd7f4b6dda528"
+}
