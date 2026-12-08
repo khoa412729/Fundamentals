@@ -1,0 +1,102 @@
+{
+  "version": "0.8.0",
+  "goalId": "pge-v080",
+  "date": "2026-12-08",
+  "status": "TECHNICAL_RESUME_VERIFIED",
+  "activation": {
+    "command": "PGE resume khoa412729/Fundamentals",
+    "firstUserMessageInCurrentConversation": true,
+    "userInitiated": true,
+    "distinctConversationObservedInProvidedContext": true,
+    "explicitSeparateUserAttestation": false,
+    "interpretation": "Invocation matches the documented fresh-chat bootstrap. No separate explicit attestation was supplied; platform-injected prior-conversation summary is available, but no prior transcript was opened or retrieved. Goal ID, action, decisions and evidence were extracted from GitHub registry. This is not proof of model-context isolation."
+  },
+  "initial": {
+    "commit": "c0097f8b3a3431a3b731f73e08c04714dc98b5e7",
+    "blob": "76d3ff18449ea9b2285a6708c5ace370530f9c40",
+    "digest": "31e3e4705dce5c5255882120a66f68a504dca89767e956854361436cf2854618",
+    "revision": 2,
+    "next": {
+      "kind": "EXECUTE",
+      "id": "cross-chat"
+    },
+    "decisions": [
+      "Use private GitHub main as durable store; no scheduler or background model",
+      "Single active goal initially; exact expected branch head and blob readback; no force",
+      "Atomic registry snapshot in one GitHub file; blob SHA compare-and-swap via contents API; SHA-256 canonical JSON integrity and immediate predecessor replay; Git history is audit store.",
+      "Engine wraps v0.7 state transitions, never bypasses final QA; owner/scope explicit, fail closed for multiple active goals, unverified writes and terminal states.",
+      "Cross-chat POC resumes the real development goal; no automatic activation; fresh chat must fetch persisted registry and evidence, not original transcript."
+    ],
+    "done": [
+      {
+        "id": "baseline",
+        "evidence": {
+          "ref": "https://github.com/khoa412729/Fundamentals/tree/8ffc55e58b12353099d8242ee94d4781d65ae815/agent-harness",
+          "summary": "Protocol, roadmap, controller, v0.7 acceptance and ACC v0.6 documentation reviewed; root roadmap/protocol absent; actual paths under agent-harness.",
+          "gatePassed": true
+        }
+      },
+      {
+        "id": "design",
+        "evidence": {
+          "ref": "agent-harness/persistent-goals/dev-checkpoint.json",
+          "summary": "Decisions recorded; threats: stale writers, tamper, replay, ambiguous effect, scope expansion, false completion; no background runtime.",
+          "gatePassed": true
+        }
+      },
+      {
+        "id": "implementation",
+        "evidence": {
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/engine.mjs",
+          "summary": "Source committed and exact readback; SHA256 known vector passed; full tests next.",
+          "gatePassed": true
+        }
+      },
+      {
+        "id": "tests",
+        "evidence": {
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/test-evidence.json",
+          "summary": "45 actual pure/integration fixture checks, 31 v0.7 regression checks passed. Live Git CAS and fresh chat remain.",
+          "gatePassed": true
+        }
+      },
+      {
+        "id": "publish",
+        "evidence": {
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/6749a6ad37aafa69cd1037488bda4520e5554bf9/agent-harness/persistent-goals/acceptance-v0.8.0.json",
+          "summary": "Verified publication, GitHub genesis and migration readback, predecessor replay, actual stale write 409, governance docs and unchanged v0.6/v0.7 baseline. Acceptance record is explicitly pending fresh chat.",
+          "gatePassed": true
+        }
+      }
+    ]
+  },
+  "checks": {
+    "authenticatedLogin": "khoa412729",
+    "repoPrivate": true,
+    "ownerMatch": true,
+    "sha256KnownVector": true,
+    "allAncestorLinksReplayed": true,
+    "migrationStateAndDecisionsMatch": true,
+    "priorPublicationPinned": true,
+    "baselineScopeComparisonPassed": true,
+    "priorTestEvidence": {
+      "newChecks": 45,
+      "legacyChecks": 31,
+      "blob": "22f22f8e24ce14d48635969647532b1a4effd0ca",
+      "notRerunInThisConversation": true
+    },
+    "startIntent": {
+      "commit": "7bd4482c4e3b7471c26aa4aeb4203811d12c2147",
+      "blob": "cecce57d5dc8e0d6c2af9053a10d646ae3d7f299",
+      "digest": "56bf314c890d1c4648d89f244fcb960bef5f9dfc3a6184ea1eba6270bce1aba0",
+      "revision": 3,
+      "casAndPinnedAndLatestReadback": true,
+      "linkReplay": true
+    }
+  },
+  "limitations": [
+    "No independent platform conversation identifier or context-isolation proof.",
+    "Explicit separate user attestation absent; invocation is an implicit fresh-chat signal only.",
+    "No automatic activation, background runtime, or new ACC deployment."
+  ]
+}
