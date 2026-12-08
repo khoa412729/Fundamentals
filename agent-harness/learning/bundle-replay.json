@@ -1,0 +1,100 @@
+{
+  "proposalDigest": "230b4107c0421bea8e10187696d9a6cb1835d5155d6609a7955edc6c8f65234b",
+  "sourceVerified": true,
+  "matched": true,
+  "controlCalls": 10,
+  "candidateCalls": 4,
+  "controlContentBytes": 65285,
+  "candidateContentBytes": 87225,
+  "bundleContentBytes": 68414,
+  "outputDigest": "0d8cbbf1477da330feb8a3e6b516203d22f8f0c930354b1fd4c0fc091ab95c63",
+  "controlOutputDigest": "0d8cbbf1477da330feb8a3e6b516203d22f8f0c930354b1fd4c0fc091ab95c63",
+  "manifest": [
+    {
+      "path": "agent-harness/controller.mjs",
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "b4d3a6306899bf462a544d438988a1d666726ee6",
+      "sha256": "3e0badef9dde1d24457b8cdda485510ab0a9c767cfd001f53085e18eaa3ef01d"
+    },
+    {
+      "path": "agent-harness/persistent-goals/engine.mjs",
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "3ea47a8edb4b59c4bc172472e81c595708a2f2dd",
+      "sha256": "d58fd32341c8cd77fe0206b905f680eafb149ac2132600f82c6ec68eaf160781"
+    },
+    {
+      "path": "agent-harness/orchestration/engine.mjs",
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "cdfcd45e0311f12f75001cfd839b5b5e2e8ea978",
+      "sha256": "418f52d7324599b15d4b6873efae28bc744586c40ff2598436f85397f561b6b8"
+    },
+    {
+      "path": "agent-harness/unified/engine.mjs",
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "bcab2c19f32467aa2bd1a1aadecc4ce745d84165",
+      "sha256": "1219c27ac3180f635a02ec09e46697f8cc99b9995144215421b264f8bd6ba92c"
+    },
+    {
+      "path": "agent-harness/resource/engine.mjs",
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "55db0886c3ce906bef0bce23cc0be4caf0435043",
+      "sha256": "0e67ff1a4577c99611753232123c4b27ac2c8cb5b7eea195836c6ad7733eb5be"
+    },
+    {
+      "path": "agent-harness/experience/engine.mjs",
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "9cddd068065f32ac9592460f3ccb5975c621bbdf",
+      "sha256": "bbd0bb499b41fcfaed0ef19aa43cd61a1c3a184b9e830d8fc54609da81d0c058"
+    },
+    {
+      "path": "agent-harness/adaptive/engine.mjs",
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "7eeac9425148ffb016357913c1755839dcac426e",
+      "sha256": "48335460c104434bc65a5f9c495b1e6a728659112b2779ba57f6e63149ffa1bc"
+    },
+    {
+      "path": "agent-harness/adaptive/governed.mjs",
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "c3651af858abb05044835d0cca5325996fbd30b7",
+      "sha256": "1881e949fe19c5682b4424f2a41cc36b193aa34659a902ebb1acb06813ca62bb"
+    },
+    {
+      "path": "agent-harness/improvement/engine.mjs",
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "5fe985f59dc0acd2bd0451c0f8ca33be7b68ef29",
+      "sha256": "4a58660f9eedfa00d3b62f2e4e25c5a947f22ccb49e75c23118a0b7252ff7a76"
+    },
+    {
+      "path": "agent-harness/operational/engine.mjs",
+      "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+      "blob": "8a601811ab8baeee597f3c00e5e000d1d9ef62b3",
+      "sha256": "b8ddfd3aff64a2b3009e5511e4c808193e444d6d85cd5bebcb50d745a596c6e0"
+    }
+  ],
+  "candidatePins": [
+    {
+      "path": "agent-harness/controller.mjs",
+      "blob": "b4d3a6306899bf462a544d438988a1d666726ee6",
+      "contentDigest": "3e0badef9dde1d24457b8cdda485510ab0a9c767cfd001f53085e18eaa3ef01d"
+    },
+    {
+      "path": "agent-harness/persistent-goals/engine.mjs",
+      "blob": "3ea47a8edb4b59c4bc172472e81c595708a2f2dd",
+      "contentDigest": "d58fd32341c8cd77fe0206b905f680eafb149ac2132600f82c6ec68eaf160781"
+    },
+    {
+      "path": "agent-harness/learning/bundle-verifier.mjs",
+      "blob": "baccd728ccefc604ad1759113f04a747ed0948ef",
+      "contentDigest": "f191b3eb92e248efed60cc5a930a986d63324a802ed65994d3b8c6be74162854"
+    },
+    {
+      "path": "agent-harness/learning/runtime-bundle.json",
+      "blob": "b3a013f6dca6936faa932c4343bbaab2afa59b8a",
+      "contentDigest": "445dd50aff34ee6038f7b8575d8dff5909aca0e6069dbe2fe064a6bb8464f1e7"
+    }
+  ],
+  "controlBlob": "10aac45629327d18beb1e2dba50b360088330205",
+  "comparisonSupportReads": 2,
+  "scope": "actual immutable runtime load; candidate cold loader includes two bootstrap modules, verifier and bundle; control and candidate runs in separate batches; extra control/proposal comparison reads counted separately; bundle publication and development excluded",
+  "digest": "d59e33a17cf23034b8cfe4438d7eac01d2a45b07320c3d86419e86502c4171d9"
+}
