@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "cross-project-pm-qual-01",
+  "status": "PASS_SCOPED_CANDIDATE",
+  "testedCommit": "4c66b8913453eab19c3ad672721631825995e233",
+  "baseline": "a4ba4ab4d3b32758562ff751838a49f132e0be32",
+  "ci": {
+    "run": 48146258029,
+    "job": 147760936678,
+    "conclusion": "success",
+    "logReadback": true,
+    "existingChecks": 142,
+    "additionalChecks": 20,
+    "totalChecks": 162,
+    "facadeSmoke": "PASS",
+    "url": "https://github.com/khoa412729/Fundamentals/actions/runs/48146258029"
+  },
+  "scope": "Host-operated bidirectional QA method transfer; actual existing controller replay from observed Q1 and Q2 receipts, Q3 recovery selection, negative controls synthetic; no new engine or runtime route.",
+  "riftQualification": {
+    "candidate": "6bc50d8bb9cc3a7b172968241e0e97824f2fa648",
+    "nativePairedRun": 48145844356,
+    "conclusion": "success",
+    "authority": "Rift Suite docs/audit/product-qualification/GOAL.json is authoritative; follow live head for full regression and final qualification."
+  },
+  "invariants": {
+    "engineRuntimeProtocolRegistryUnchanged": true,
+    "existingCatalogUnchanged": true,
+    "ciPermissionsUnchanged": true,
+    "existingCIStepsPreserved": true,
+    "noNewRuntimeSubmission": true,
+    "noRepoMergeOrRelease": true
+  },
+  "limitations": [
+    "Local receipt validation does not authenticate remote sources; host verified exact cross-repo pins and run/job separately.",
+    "No automatic Chat activation, scheduling, new grants or cross-repository runtime dependency.",
+    "No independent strategic, human/device, classroom or learning outcome claim.",
+    "Not a new production release and not merged to main."
+  ],
+  "rollback": "Revert branch-only documentation, receipt, verification and additive CI step; existing v3.2 state untouched."
+}
