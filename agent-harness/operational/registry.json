@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "owner": "khoa412729",
-  "revision": 18,
-  "parentBlob": "c433dcc2f68f5b8b668dddc6af56be1685706da9",
-  "parentDigest": "3bfa9dec5a9cef9a87c90429e2a0ab83100a72bdb7efa1ac2c84a2d58139df28",
+  "revision": 20,
+  "parentBlob": "36750a9c127d2b12797ec0196b126c6106eab92f",
+  "parentDigest": "549a3728d9bc9fbada48e845b73d5628291a1a03338260a62e516ef5100c1b29",
   "history": [
     {
       "id": "pge-v080",
@@ -774,9 +774,9 @@
         "version": "0.9.0",
         "owner": "khoa412729",
         "budget": 32,
-        "revision": 2,
-        "parentBlob": "c433dcc2f68f5b8b668dddc6af56be1685706da9",
-        "parentDigest": "0ed9114166021f5afc531107a2f45e8e0b7fc43a2e3158981fff059cb3a3b85c",
+        "revision": 4,
+        "parentBlob": "36750a9c127d2b12797ec0196b126c6106eab92f",
+        "parentDigest": "5750493aeba29bf88df84416869d05d91ad248dd65c4f002b6f86cbfbfa180c1",
         "operation": {
           "actor": "khoa412729",
           "command": {
@@ -791,9 +791,9 @@
           "schema": 1,
           "version": "0.8.0",
           "owner": "khoa412729",
-          "revision": 2,
-          "parentDigest": "01d0fe2fba5fd74a59e967491e55cc759a2c5511f06d56964b13fd34f628c273",
-          "parentBlob": "c433dcc2f68f5b8b668dddc6af56be1685706da9",
+          "revision": 4,
+          "parentDigest": "6be3da57ba19f627d4d37b8e3c5f798f1e432b834c0c05259f7f02576c63d0d8",
+          "parentBlob": "36750a9c127d2b12797ec0196b126c6106eab92f",
           "operation": {
             "actor": "khoa412729",
             "command": {
@@ -829,7 +829,7 @@
                   "perTask": 2
                 },
                 "status": "ACTIVE",
-                "attempts": 1,
+                "attempts": 2,
                 "tasks": [
                   {
                     "id": "observe",
@@ -839,7 +839,7 @@
                     "purpose": "Read scoped evidence",
                     "gate": "Verified source and result",
                     "status": "RUNNING",
-                    "attempts": 1,
+                    "attempts": 2,
                     "evidence": null
                   }
                 ],
@@ -853,6 +853,19 @@
                     "type": "ATTEMPT_STARTED",
                     "id": "observe",
                     "attempt": 1
+                  },
+                  {
+                    "seq": 3,
+                    "type": "RECOVERY_CHECK",
+                    "id": "observe",
+                    "disposition": "SAFE_TO_RETRY",
+                    "ref": "git-blob:93029087a20a0d54da639233fde25b424c4b1084"
+                  },
+                  {
+                    "seq": 4,
+                    "type": "ATTEMPT_STARTED",
+                    "id": "observe",
+                    "attempt": 2
                   }
                 ],
                 "finalQA": null,
@@ -872,7 +885,7 @@
               }
             }
           ],
-          "digest": "ea8b10b2b9d8c78d741abc26b182be0681f6c06b1bdbd50cd2f06fba28f0a1d6"
+          "digest": "558bbf7ddc96a99804fdc6dc8a9a6339e63dd884f415746c8f2fded9201573eb"
         },
         "meta": [
           {
@@ -887,7 +900,7 @@
             ]
           }
         ],
-        "digest": "baf8d57d08c54a2a1a594319514b43b057993fb994f33d25412f63839510ce5f"
+        "digest": "6897d35f0d17f506d3b5630a768d0c000b338e209a51dd6cca41ff191ef70830"
       },
       "status": "ACTIVE",
       "receipt": null,
@@ -898,5 +911,5 @@
     "op": "start",
     "id": "v23-retry-acc"
   },
-  "digest": "385c86c7d31098db6b06a75561922d74d14ace405760c4b79530a0a97965346c"
+  "digest": "33c9dffe00211315750733422d295c77dc0cc4843546962c043abe7c056895e5"
 }
