@@ -3,21 +3,27 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 13,
-  "parentBlob": "d872517dc98d89e1f671da7706e296d481498af1",
-  "parentDigest": "06a7be429e0dc267d71829e8bdb1333194314d99bfeac52327d70a022a648b4b",
+  "revision": 14,
+  "parentBlob": "fb500be0dda07d8b6c9a84cfefb6db6d5be1aa19",
+  "parentDigest": "0c20862fa1f8101a3846862a30b1543b042dc8db175eedac94731c977d53d53f",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-acc-poc",
-      "op": "finish",
+      "op": "complete",
       "args": {
-        "id": "report",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json",
-          "summary": "Report exact readback; live Ops observation and historical terminal row checksum match pinned v0.6 acceptance. No ACC writes or new execution."
-        }
+        "passed": true,
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json",
+        "criteria": [
+          {
+            "criterion": "Live bounded Ops read and historical terminal ACC checkpoint digest verified",
+            "passed": true
+          },
+          {
+            "criterion": "Actual audit report published and read back; no queue or runtime changes",
+            "passed": true
+          }
+        ]
       }
     }
   },
@@ -25,21 +31,27 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 13,
-    "parentDigest": "8d4a44455901ee6f0b4877d29559462c4614d1922eea9765e412aea4733bcb1a",
-    "parentBlob": "d872517dc98d89e1f671da7706e296d481498af1",
+    "revision": 14,
+    "parentDigest": "8c6e10f1f668d4954f23259163961d69c036521d2e977085048adffdeedea006",
+    "parentBlob": "fb500be0dda07d8b6c9a84cfefb6db6d5be1aa19",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "upah-acc-poc",
-        "op": "finish",
+        "op": "complete",
         "args": {
-          "id": "report",
-          "result": {
-            "passed": true,
-            "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json",
-            "summary": "Report exact readback; live Ops observation and historical terminal row checksum match pinned v0.6 acceptance. No ACC writes or new execution."
-          }
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json",
+          "criteria": [
+            {
+              "criterion": "Live bounded Ops read and historical terminal ACC checkpoint digest verified",
+              "passed": true
+            },
+            {
+              "criterion": "Actual audit report published and read back; no queue or runtime changes",
+              "passed": true
+            }
+          ]
         }
       }
     },
@@ -207,7 +219,7 @@
             "attempts": 5,
             "perTask": 2
           },
-          "status": "ACTIVE",
+          "status": "COMPLETED",
           "attempts": 3,
           "tasks": [
             {
@@ -303,14 +315,32 @@
               "id": "report",
               "attempt": 1,
               "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json"
+            },
+            {
+              "seq": 8,
+              "type": "GOAL_COMPLETED",
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json"
             }
           ],
-          "finalQA": null,
-          "stopReason": null
+          "finalQA": {
+            "passed": true,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json",
+            "criteria": [
+              {
+                "criterion": "Live bounded Ops read and historical terminal ACC checkpoint digest verified",
+                "passed": true
+              },
+              {
+                "criterion": "Actual audit report published and read back; no queue or runtime changes",
+                "passed": true
+              }
+            ]
+          },
+          "stopReason": "all tasks and final criteria verified"
         }
       }
     ],
-    "digest": "8c6e10f1f668d4954f23259163961d69c036521d2e977085048adffdeedea006"
+    "digest": "87c49780c87927a4af01b4ba091ede796e5684f5f4271125df4d9e05413ca546"
   },
   "meta": [
     {
@@ -344,5 +374,5 @@
       ]
     }
   ],
-  "digest": "0c20862fa1f8101a3846862a30b1543b042dc8db175eedac94731c977d53d53f"
+  "digest": "4b502a7602f24f7f0ec4aec1eb4494b2f302f8425247174e09f6ec933be53dfb"
 }
