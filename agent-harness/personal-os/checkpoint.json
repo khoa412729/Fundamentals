@@ -1,17 +1,12 @@
 {
   "version": "3.0.0",
-  "status": "CANDIDATE",
+  "status": "CANDIDATE_INTEGRATION",
   "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "previousCandidate": "001bdaf57866cf482c8da40273af8a44e6ca40eb",
   "registry": {
     "revision": 22,
-    "blob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
-    "digest": "9562574c6564696baa83e9d8ecdff10f0294d7970830140c389649880d91065f"
+    "blob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1"
   },
-  "next": "verify inherited code, execute bounded read-only candidate tests, verify evidence, then assess release",
-  "gates": {
-    "code": "candidate",
-    "regression": "pending",
-    "live": "pending",
-    "publication": "pending"
-  }
+  "next": "run new integration tests and inherited affected regressions; register one bounded actual domain batch through existing operational ledger; compare matched control; verify and publish",
+  "priorEvidence": "regression-part1..5 and integrity-01..02 preserved; live-optimized/control refer to earlier candidate only"
 }

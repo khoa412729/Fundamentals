@@ -2,23 +2,15 @@ import {persistentGoalEngine} from '../persistent-goals/engine.mjs';
 import {operational} from '../operational/engine.mjs';
 import {autonomous} from '../autonomous/engine.mjs';
 import {learning} from '../learning/engine.mjs';
-function personalOS({p,operational,autonomous,learning,catalog}) {
- const need=(x,m)=>{if(!x)throw Error(m)}, canon=x=>p.canonical(x), hash=x=>p.sha256(canon(x)), seal=x=>({...x,digest:hash(x)}), same=(a,b)=>canon(a)===canon(b), hex=(s,n)=>typeof s==="string"&&s.length===n&&/^[a-f0-9]+$/.test(s), norm=s=>s.normalize("NFC").trim().toLowerCase().replace(/[.!?]+$/u,"").replace(/\s+/gu," ");
- const utf8Bytes=s=>{let n=0;for(const ch of s){const c=ch.codePointAt(0);if(c>=0xd800&&c<=0xdfff)throw Error("invalid UTF-16");n+=c<128?1:c<2048?2:c<65536?3:4;}return n;};
- const allowed=["education","administration","knowledge","engineering","operations"];
- need(catalog.version==="3.0.0"&&catalog.routes.length===5&&new Set(catalog.routes.map(x=>x.id)).size===5&&new Set(catalog.routes.map(x=>x.domain)).size===5,"catalog schema");
- const aliases=new Set();
- for(const x of catalog.routes){need(allowed.includes(x.domain)&&x.mode==="read"&&x.adapter==="github"&&x.skill==="source-review"&&x.repo===catalog.repo&&x.ref===catalog.baseline&&hex(x.blob,40)&&typeof x.path==="string"&&!x.path.includes("..")&&Array.isArray(x.aliases)&&x.aliases.length>0,"invalid route");for(const a of x.aliases){need(a===norm(a)&&!aliases.has(a),"alias collision");aliases.add(a);}}
- const routes=JSON.parse(JSON.stringify(catalog.routes));
- function route(text){need(typeof text==="string"&&text.length>0&&text.length<=500,"invalid intent");const n=norm(text);if(n==="resume"||n==="tiếp tục"||n==="personal ai os resume")return {kind:"RESUME_LEGACY"};const matches=routes.filter(r=>r.aliases.includes(n));return matches.length===1?{kind:"ROUTE",id:matches[0].id,domain:matches[0].domain}:{kind:"UNSUPPORTED",reason:"host must map a clearly scoped read request; never infer permission"};}
- function pin(x){return [x.repo,x.path,x.ref,x.blob];}
- function plan(texts,grant){need(Array.isArray(texts)&&texts.length>0&&texts.length<=8,"bounded request");need(grant?.authorized===true&&grant.origin==="user-turn"&&grant.mode==="read"&&grant.repo===catalog.repo&&Array.isArray(grant.pins),"fresh authority required");const decisions=texts.map(route);need(decisions.every(d=>d.kind==="ROUTE"),"unsupported or ambiguous request");const items=decisions.map(d=>routes.find(r=>r.id===d.id));need(items.every(x=>grant.pins.some(y=>same(y,pin(x)))),"source not authorized");const keys=new Map();for(const x of items)keys.set(canon(pin(x)),pin(x));return seal({version:"3.0.0",mode:"read",items:items.map(x=>({id:x.id,domain:x.domain,pin:pin(x),skill:x.skill,adapter:x.adapter})),uniquePins:[...keys.values()],grantDigest:hash(grant)});}
- function project(item,content){need(typeof content==="string"&&content.length>0&&content.length<=200000,"invalid source text");const headings=content.split(/\r?\n/).filter(l=>/^#{1,6}\s+\S/.test(l));const result={headings:headings.slice(0,30),headingCount:headings.length,lineCount:content.split(/\r?\n/).length};if(item.id==="audit-release"){const j=JSON.parse(content);need(j.version==="2.3.0"&&j.status==="PASS_LIMITED_SCOPE"&&j.tests.total===354&&j.tests.failed===0,"release gate");result.release={version:j.version,status:j.status,tests:j.tests,registry:j.registry.revision};}else need(headings.length>0,"no heading evidence");return result;}
- async function execute(texts,grant,checkpoint,adapter,{deduplicate=true}={}){const expected=plan(texts,grant);need(same(expected,checkpoint),"checkpoint mismatch");need(typeof adapter==="function","adapter unavailable");const cache=new Map(),outputs=[];let calls=0,sourceBytes=0;for(const item of expected.items){const key=canon(item.pin);let file=deduplicate?cache.get(key):null;if(!file){calls++;file=await adapter(item.pin);need(file&&same(file.pin,item.pin)&&file.blob===item.pin[3]&&typeof file.content==="string","source identity mismatch");sourceBytes+=utf8Bytes(file.content);cache.set(key,file);}outputs.push({id:item.id,domain:item.domain,pin:item.pin,contentDigest:p.sha256(file.content),result:project(item,file.content)});}return seal({planDigest:expected.digest,outputs,calls,sourceBytes,providerTokens:null,policyChanged:false});}
- function resume(s,blob,request,lookup){operational.validate(s);return autonomous.next(s,blob,request,lookup);}
- function advice(...args){return learning.advice(...args);}
- function verifyRegistry(s,blob,snapshot,snapshotBlob){operational.validate(s);need(hex(blob,40)&&blob===snapshotBlob&&same(s,snapshot),"registry snapshot mismatch");return {revision:s.revision,digest:s.digest,blob,active:s.jobs.filter(j=>j.status==="ACTIVE").length};}
- return {route,plan,execute,resume,advice,verifyRegistry};
+import {resourceOptimizer} from '../resource/engine.mjs';
+import {domainReviewCore} from './review-core.mjs';
+import {catalogV3} from './catalog.mjs';
+import {createDocumentCapability} from './document-capability.mjs';
+function createOS(catalog=catalogV3()){
+ const p=persistentGoalEngine(),o=operational(),a=autonomous(o,p),l=learning(p),r=resourceOptimizer(p);
+ if(p.canonical(catalog)!==p.canonical(catalogV3()))throw Error('catalog pin mismatch');
+ const os=domainReviewCore({p,operational:o,autonomous:a,learning:l,catalog});
+ function bootstrapView(s,source,maxBytes=2048){o.validate(s);if(source.path!=='agent-harness/operational/registry.json')throw Error('registry source required');const required=['version','owner','revision','digest','parentBlob','parentDigest'];const packet=r.context(s,{required,optional:['event'],source,maxBytes});r.verifyContext(s,packet,required,source);return {packet,fullBytes:r.size(s),active:s.jobs.filter(j=>j.status==='ACTIVE').map(j=>({id:j.id,kind:j.kind,status:j.status})),limitations:'preflight only; full validated registry and ancestry required for effects'};}
+ return {...os,register:createDocumentCapability(p).registration,bootstrapView};
 }
-function createOS(catalog){return personalOS({p:persistentGoalEngine(),operational:operational(),autonomous:autonomous(),learning:learning(),catalog});}
-export {personalOS,createOS};
+export {createOS};
