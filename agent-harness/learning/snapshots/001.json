@@ -1,0 +1,95 @@
+{
+  "version": "2.2.0",
+  "revision": 1,
+  "parentBlob": "9e559052f3599c5a8a5c6effb253db09aee73e6e",
+  "parentDigest": "ad1b59351ccfb3d20e5c29c9635da19ed96b98256ab50108bf5deeef2fa83605",
+  "operationalAnchor": {
+    "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+    "blob": "978bf21e17b39b05fd54f5a432972fed782e37f9",
+    "digest": "0568a91d69a809d08b07042f8e6e1e42fdf8721fb7aef845e4c44bd6a4fa448a"
+  },
+  "corpusDigest": "759307019e05684fd1522829a7a31bc8987c27dbb70f4028480436674d4d4875",
+  "observations": [
+    {
+      "id": "setup-overhead",
+      "kind": "observed",
+      "setupReads": 38,
+      "businessReads": 4,
+      "scope": "three v2.1 jobs; publication excluded"
+    },
+    {
+      "id": "dedup-reuse",
+      "kind": "observed",
+      "matched": {
+        "logicalOutputs": 3,
+        "outputDigest": "53d28ea580fd34871ca8070c445451a75a92263c4f97cda1204cf1a7d3e46dc6",
+        "calls": {
+          "before": 3,
+          "after": 2,
+          "delta": 1,
+          "basisPoints": 3333,
+          "unit": "calls",
+          "kind": "observed",
+          "source": "adapter invocations; support excluded"
+        },
+        "bytes": {
+          "before": 11017,
+          "after": 7283,
+          "delta": 3734,
+          "basisPoints": 3389,
+          "unit": "bytes",
+          "kind": "observed",
+          "source": "verified response content UTF-8; support excluded"
+        }
+      },
+      "scope": "immutable payload only"
+    },
+    {
+      "id": "qualification-gap",
+      "kind": "semantic-review",
+      "finding": "A5 requires a more explicit limitation to align with teacher instructions on qualification",
+      "scope": "one lesson; no student pilot"
+    },
+    {
+      "id": "receipt-and-stop-guards",
+      "kind": "fixture-regression",
+      "repaired": [
+        "self-sealed shapeless receipt denied",
+        "exhausted failure can reach terminal blocked",
+        "forged kind rejected despite reseal"
+      ]
+    },
+    {
+      "id": "manual-intervention",
+      "kind": "observed",
+      "additionalTurns": 0,
+      "scope": "one development turn; no matched baseline"
+    }
+  ],
+  "entries": [
+    {
+      "id": "verified-runtime-bundle",
+      "proposalDigest": "230b4107c0421bea8e10187696d9a6cb1835d5155d6609a7955edc6c8f65234b",
+      "status": "REVIEW_REQUIRED",
+      "evidence": {
+        "blob": "047feab5f7ea1c8cf6f387d9acc2071eaa27f308",
+        "contentDigest": "e0866ab9ced42611a29820edbe025120098926cda1e06938911dd1f507738dde",
+        "digest": "d59e33a17cf23034b8cfe4438d7eac01d2a45b07320c3d86419e86502c4171d9",
+        "ref": "418142fe7469ec8b99f2299c4d7066931f380555"
+      },
+      "assessment": {
+        "status": "REVIEW_REQUIRED",
+        "policyChanged": false,
+        "tradeoff": true,
+        "callReduction": 6,
+        "additionalBytes": 21940
+      }
+    }
+  ],
+  "event": {
+    "type": "EVALUATED",
+    "proposalDigest": "230b4107c0421bea8e10187696d9a6cb1835d5155d6609a7955edc6c8f65234b",
+    "evidenceDigest": "d59e33a17cf23034b8cfe4438d7eac01d2a45b07320c3d86419e86502c4171d9"
+  },
+  "digest": "74a7dbefb7d00d77391c975a5ba1e8e08874c389f859d883e42045a9c54b1ec1"
+}

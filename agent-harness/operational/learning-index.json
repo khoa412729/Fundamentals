@@ -1,0 +1,12 @@
+{
+  "version": "2.2.0",
+  "operationalAnchor": {
+    "ref": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+    "blob": "978bf21e17b39b05fd54f5a432972fed782e37f9",
+    "digest": "0568a91d69a809d08b07042f8e6e1e42fdf8721fb7aef845e4c44bd6a4fa448a"
+  },
+  "registryPath": "agent-harness/learning/registry.json",
+  "registryDigest": "74a7dbefb7d00d77391c975a5ba1e8e08874c389f859d883e42045a9c54b1ec1",
+  "advisoryOnly": true,
+  "productionAdopted": false
+}

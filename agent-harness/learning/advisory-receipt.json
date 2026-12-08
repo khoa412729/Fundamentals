@@ -1,0 +1,19 @@
+{
+  "advice": {
+    "status": "HIT_STAGED",
+    "proposalDigest": "230b4107c0421bea8e10187696d9a6cb1835d5155d6609a7955edc6c8f65234b",
+    "productionAdopted": false,
+    "requiresFreshVerification": true,
+    "review": "REVIEW_REQUIRED",
+    "action": "compare only; do not substitute production loader",
+    "assessment": {
+      "status": "REVIEW_REQUIRED",
+      "policyChanged": false,
+      "tradeoff": true,
+      "callReduction": 6,
+      "additionalBytes": 21940
+    }
+  },
+  "registryDigest": "74a7dbefb7d00d77391c975a5ba1e8e08874c389f859d883e42045a9c54b1ec1",
+  "execution": "actual deterministic retrieval on verified operational evidence; no production loader change"
+}
