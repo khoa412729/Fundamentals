@@ -1,1 +1,2 @@
 MWO fixture: goal-a
+MWO fixture: goal-b after released slot
