@@ -1,0 +1,211 @@
+{
+  "red": [
+    {
+      "name": "fresh user trigger ready",
+      "passed": true
+    },
+    {
+      "name": "external signal does not authorize read",
+      "passed": true
+    },
+    {
+      "name": "stale digest rejected",
+      "passed": true
+    },
+    {
+      "name": "revoked grant blocked",
+      "passed": true
+    },
+    {
+      "name": "missing lookup reconciles",
+      "passed": true
+    },
+    {
+      "name": "verified receipt selects finish",
+      "passed": true
+    },
+    {
+      "name": "wrong receipt goal reconciles",
+      "passed": true
+    },
+    {
+      "name": "wrong receipt digest reconciles",
+      "passed": true
+    },
+    {
+      "name": "self-sealed invalid domain receipt reconciles",
+      "passed": false
+    },
+    {
+      "name": "final evidence readback required",
+      "passed": true
+    },
+    {
+      "name": "verified final receipt completes",
+      "passed": true
+    },
+    {
+      "name": "recovery does not call read adapter",
+      "passed": true
+    },
+    {
+      "name": "persisted absence selects recovery",
+      "passed": true
+    },
+    {
+      "name": "mismatched attempt cannot recover",
+      "passed": true
+    },
+    {
+      "name": "retry consumes second attempt",
+      "passed": true
+    },
+    {
+      "name": "retry exhausted terminal block",
+      "passed": true
+    },
+    {
+      "name": "old receipt cannot finish second attempt",
+      "passed": true
+    },
+    {
+      "name": "actual second attempt receipt accepted",
+      "passed": true
+    },
+    {
+      "name": "wrong held checkpoint cannot execute",
+      "passed": true
+    },
+    {
+      "name": "authority blocker classified",
+      "passed": false,
+      "error": "TypeError: a.blocker is not a function"
+    },
+    {
+      "name": "evidence reconciliation not immediate handoff",
+      "passed": false,
+      "error": "TypeError: a.blocker is not a function"
+    },
+    {
+      "name": "metrics do not claim automatic activation",
+      "passed": true
+    }
+  ],
+  "green": [
+    {
+      "name": "fresh user trigger ready",
+      "passed": true
+    },
+    {
+      "name": "external signal does not authorize read",
+      "passed": true
+    },
+    {
+      "name": "stale digest rejected",
+      "passed": true
+    },
+    {
+      "name": "revoked grant blocked",
+      "passed": true
+    },
+    {
+      "name": "missing lookup reconciles",
+      "passed": true
+    },
+    {
+      "name": "verified receipt selects finish",
+      "passed": true
+    },
+    {
+      "name": "wrong receipt goal reconciles",
+      "passed": true
+    },
+    {
+      "name": "wrong receipt digest reconciles",
+      "passed": true
+    },
+    {
+      "name": "self-sealed invalid domain receipt reconciles",
+      "passed": true
+    },
+    {
+      "name": "final evidence readback required",
+      "passed": true
+    },
+    {
+      "name": "verified final receipt completes",
+      "passed": true
+    },
+    {
+      "name": "recovery does not call read adapter",
+      "passed": true
+    },
+    {
+      "name": "persisted absence selects recovery",
+      "passed": true
+    },
+    {
+      "name": "mismatched attempt cannot recover",
+      "passed": true
+    },
+    {
+      "name": "retry consumes second attempt",
+      "passed": true
+    },
+    {
+      "name": "retry exhausted terminal block",
+      "passed": true
+    },
+    {
+      "name": "old receipt cannot finish second attempt",
+      "passed": true
+    },
+    {
+      "name": "actual second attempt receipt accepted",
+      "passed": true
+    },
+    {
+      "name": "wrong held checkpoint cannot execute",
+      "passed": true
+    },
+    {
+      "name": "authority blocker classified",
+      "passed": true
+    },
+    {
+      "name": "evidence reconciliation not immediate handoff",
+      "passed": true
+    },
+    {
+      "name": "metrics do not claim automatic activation",
+      "passed": true
+    }
+  ],
+  "fixturePins": [
+    {
+      "path": "operational/snapshots/015.json",
+      "blob": "ed3730ac097748811b4de8a18fe1ae317d6291d3"
+    },
+    {
+      "path": "operational/snapshots/018.json",
+      "blob": "eeca622f954c1397c1265ba593d2370373a9ea90"
+    },
+    {
+      "path": "operational/snapshots/020.json",
+      "blob": "cea5446a8c6b9d5c8451d6213b334bf2f69adb8b"
+    },
+    {
+      "path": "autonomous/evidence/lesson-receipt.json",
+      "blob": "a3a3f7b5e119cfe8557b04f885fe082c29b4cb3a"
+    },
+    {
+      "path": "autonomous/evidence/acc-interruption.json",
+      "blob": "93029087a20a0d54da639233fde25b424c4b1084"
+    },
+    {
+      "path": "autonomous/evidence/acc-receipt.json",
+      "blob": "2342c448f28f1b3b2706c7cb5ff386a3b70e2688"
+    }
+  ],
+  "scope": "actual Code Mode; real persisted snapshots and receipts, seeded adversarial cases"
+}

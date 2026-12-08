@@ -1,0 +1,35 @@
+import {autonomous} from './engine.mjs';
+import {operational} from '../operational/engine.mjs';
+import {persistentGoalEngine} from '../persistent-goals/engine.mjs';
+async function runAutonomousTests(a,o,fixtures){
+ const p=persistentGoalEngine(),out=[],test=async(name,fn)=>{try{out.push({name,passed:!!await fn()})}catch(e){out.push({name,passed:false,error:String(e)})}},reject=async fn=>{try{await fn();return false}catch{return true}},req=(s,b)=>({origin:'user-turn',registryBlob:b,registryDigest:s.digest,freshGrant:o.select(s).grant}),step=(s,b,x)=>o.apply(s,b,x.command),b='a'.repeat(40);
+ const {lesson,acc,second,lessonReceipt,interruption,accReceipt}=fixtures,ls=lesson.state,lb=lesson.blob,as=acc.state,ab=acc.blob,ss=second.state,sb=second.blob,lookup={kind:'RECEIPT',blob:lessonReceipt.blob,receipt:lessonReceipt.data.receipt};
+ await test('fresh user trigger ready',()=>a.trigger(ls,lb,req(ls,lb)).kind==='READY');
+ await test('external signal does not authorize read',()=>a.trigger(ls,lb,{...req(ls,lb),origin:'external-signal'}).kind==='NEEDS_AUTHORITY');
+ await test('stale digest rejected',()=>reject(()=>a.trigger(ls,lb,{...req(ls,lb),registryDigest:'x'})));
+ await test('revoked grant blocked',()=>a.trigger(ls,lb,{...req(ls,lb),freshGrant:{...o.select(ls).grant,authorized:false}}).kind==='NEEDS_AUTHORITY');
+ await test('missing lookup reconciles',()=>a.next(ls,lb,req(ls,lb)).kind==='RECONCILE');
+ await test('verified receipt selects finish',()=>a.next(ls,lb,req(ls,lb),lookup).command.op==='finish');
+ await test('wrong receipt goal reconciles',()=>a.next(ls,lb,req(ls,lb),{...lookup,receipt:{...lookup.receipt,goal:'other'}}).kind==='RECONCILE');
+ await test('wrong receipt digest reconciles',()=>a.next(ls,lb,req(ls,lb),{...lookup,receipt:{...lookup.receipt,digest:'a'.repeat(64)}}).kind==='RECONCILE');
+ await test('self-sealed invalid domain receipt reconciles',()=>{const {digest,...body}=lookup.receipt;const altered={...body,answers:[1]};return a.next(ls,lb,req(ls,lb),{...lookup,receipt:{...altered,digest:p.sha256(p.canonical(altered))}}).kind==='RECONCILE'});
+ const finished=step(ls,lb,a.next(ls,lb,req(ls,lb),lookup));
+ await test('final evidence readback required',()=>a.next(finished,b,req(finished,b)).kind==='RECONCILE');
+ await test('verified final receipt completes',()=>a.next(finished,b,req(finished,b),lookup).command.op==='complete');
+ await test('recovery does not call read adapter',async()=>{let calls=0;const rejected=await reject(()=>a.runRead(ls,lb,req(ls,lb),lookup,null,null,{github:()=>{calls++}}));return rejected&&calls===0});
+ const absent={kind:'ABSENT_VERIFIED',blob:interruption.blob,observation:interruption.data.observation};
+ await test('persisted absence selects recovery',()=>a.next(as,ab,req(as,ab),absent).command.op==='recover-read');
+ await test('mismatched attempt cannot recover',()=>a.next(as,ab,req(as,ab),{...absent,observation:{...absent.observation,attempt:2}}).kind==='RECONCILE');
+ const recovered=step(as,ab,a.next(as,ab,req(as,ab),absent));
+ await test('retry consumes second attempt',()=>{const n=step(recovered,b,a.next(recovered,b,req(recovered,b)));return o.select(n).state.pge.goals[0].state.attempts===2});
+ const lastObs=a.observation(ss,o.select(ss).id),exhausted=step(ss,sb,a.next(ss,sb,req(ss,sb),{kind:'ABSENT_VERIFIED',blob:b,observation:lastObs}));
+ await test('retry exhausted terminal block',()=>a.next(exhausted,b,req(exhausted,b)).command.op==='stop');
+ await test('old receipt cannot finish second attempt',()=>a.next(ss,sb,req(ss,sb),lookup).kind==='RECONCILE');
+ await test('actual second attempt receipt accepted',()=>a.next(ss,sb,req(ss,sb),{kind:'RECEIPT',blob:accReceipt.blob,receipt:accReceipt.data.receipt}).command.op==='finish');
+ await test('wrong held checkpoint cannot execute',()=>a.next(ss,sb,req(ss,sb),{kind:'NEW_HELD_INTENT',registryBlob:b,registryDigest:ss.digest}).kind==='RECONCILE');
+ await test('authority blocker classified',()=>a.blocker({kind:'NEEDS_AUTHORITY'}).humanRequired===true);
+ await test('evidence reconciliation not immediate handoff',()=>a.blocker({kind:'RECONCILE'}).humanRequired===false);
+ await test('metrics do not claim automatic activation',()=>a.metrics({recoveredReceipts:1,retriedInterruptedReads:1,additionalUserTurns:0,adapterReads:2}).autoActivation===false);
+ return out;
+}
+export {runAutonomousTests};
