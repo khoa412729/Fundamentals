@@ -1,59 +1,6 @@
 {
   "status": "IN_PROGRESS",
-  "base": "244a60373a175476b411fb8180ef2b4309820997",
-  "checks": [
-    {
-      "name": "dedup selected",
-      "passed": true
-    },
-    {
-      "name": "dependent fallback",
-      "passed": true
-    },
-    {
-      "name": "authority denied",
-      "passed": true
-    },
-    {
-      "name": "domain denied",
-      "passed": true
-    },
-    {
-      "name": "write denied",
-      "passed": true
-    },
-    {
-      "name": "pin denied",
-      "passed": true
-    },
-    {
-      "name": "budget denied",
-      "passed": true
-    },
-    {
-      "name": "decision tamper denied",
-      "passed": true
-    },
-    {
-      "name": "fixture execution",
-      "passed": true
-    },
-    {
-      "name": "feedback keeps policy",
-      "passed": true
-    },
-    {
-      "name": "fake receipt denied",
-      "passed": true
-    },
-    {
-      "name": "failure stops",
-      "passed": true
-    },
-    {
-      "name": "failure review no retry",
-      "passed": true
-    }
-  ],
-  "next": "live domain runs, repair, regression and acceptance"
+  "base": "8bbf7224597f3214c6e4fab204dbd6c7121c8819",
+  "next": "Persist held intents and perform governed live reads; verify transitions and regressions",
+  "checks": 15
 }

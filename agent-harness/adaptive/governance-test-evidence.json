@@ -1,0 +1,69 @@
+{
+  "checks": [
+    {
+      "name": "unified PGE link",
+      "passed": true
+    },
+    {
+      "name": "held ACC route",
+      "passed": true
+    },
+    {
+      "name": "unstarted denied",
+      "passed": true
+    },
+    {
+      "name": "ACC grant revoked",
+      "passed": true
+    },
+    {
+      "name": "wrong goal denied",
+      "passed": true
+    },
+    {
+      "name": "fixture ops verification",
+      "passed": true
+    },
+    {
+      "name": "feedback verified",
+      "passed": true
+    },
+    {
+      "name": "tampered receipt rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong state rejected",
+      "passed": true
+    },
+    {
+      "name": "finish transition replay",
+      "passed": true
+    },
+    {
+      "name": "PGE link replay",
+      "passed": true
+    },
+    {
+      "name": "education source scoped",
+      "passed": true
+    },
+    {
+      "name": "changed task denied",
+      "passed": true
+    },
+    {
+      "name": "revoked read denied",
+      "passed": true
+    },
+    {
+      "name": "unheld education denied",
+      "passed": true
+    }
+  ],
+  "fixture": true,
+  "limitations": [
+    "Pure JS; fixture blob IDs, actual persisted chain tested separately",
+    "GitHub read uses PGE plus exact grant, ACC uses legacy Unified; no expansion of legacy GitHub write binding"
+  ]
+}
