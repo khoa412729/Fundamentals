@@ -2,21 +2,16 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 4,
-  "parentDigest": "56bf314c890d1c4648d89f244fcb960bef5f9dfc3a6184ea1eba6270bce1aba0",
-  "parentBlob": "cecce57d5dc8e0d6c2af9053a10d646ae3d7f299",
+  "revision": 5,
+  "parentDigest": "379b671b8bcded46e68f715edfb0f9f658c1974d9c5506231ac3fd54209d967f",
+  "parentBlob": "efe0ead3e567bfb9a60ac7cd9a1cf30923c9049b",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "pge-v080",
-      "op": "recover",
+      "op": "start",
       "args": {
-        "id": "cross-chat",
-        "result": {
-          "disposition": "VERIFIED_DONE",
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/7a93f6221eab2a754a7643f5560c2bbcfd154fcc/agent-harness/persistent-goals/cross-chat-receipt.json",
-          "summary": "Actual user-initiated new conversation, explicit user attestation, no prior transcript retrieval; registry discovery, full chain replay, migration comparison, CAS start and exact readback verified. Platform summary available; no isolation claim."
-        }
+        "id": "finalize"
       }
     }
   },
@@ -60,7 +55,7 @@
           "perTask": 2
         },
         "status": "ACTIVE",
-        "attempts": 6,
+        "attempts": 7,
         "tasks": [
           {
             "id": "baseline",
@@ -171,8 +166,8 @@
             "priority": 94,
             "purpose": "finalize",
             "gate": "Final evidence and roadmap with gates",
-            "status": "PENDING",
-            "attempts": 0,
+            "status": "RUNNING",
+            "attempts": 1,
             "evidence": null
           }
         ],
@@ -272,6 +267,12 @@
             "id": "cross-chat",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/7a93f6221eab2a754a7643f5560c2bbcfd154fcc/agent-harness/persistent-goals/cross-chat-receipt.json"
+          },
+          {
+            "seq": 16,
+            "type": "ATTEMPT_STARTED",
+            "id": "finalize",
+            "attempt": 1
           }
         ],
         "finalQA": null,
@@ -279,5 +280,5 @@
       }
     }
   ],
-  "digest": "379b671b8bcded46e68f715edfb0f9f658c1974d9c5506231ac3fd54209d967f"
+  "digest": "372cfc6300c6195f37e7e7ebff1bb4028921bcee554b88fc067fd5a67d48cbdb"
 }
