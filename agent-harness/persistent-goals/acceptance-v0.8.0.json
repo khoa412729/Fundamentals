@@ -1,6 +1,6 @@
 {
   "version": "0.8.0",
-  "status": "CANDIDATE_DEPLOYED_PENDING_CROSS_CHAT",
+  "status": "PASS_LIMITED_SCOPE",
   "goalId": "pge-v080",
   "baselineCommit": "8ffc55e58b12353099d8242ee94d4781d65ae815",
   "date": "2026-12-08",
@@ -23,13 +23,14 @@
     },
     {
       "criterion": "Real new-conversation POC without transcript",
-      "status": "PENDING",
-      "evidence": "Requires a distinct user-initiated chat; not executed"
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Actual new user-initiated conversation; explicit attestation; GitHub registry discovery and advancement; no prior transcript retrieved. Platform summary available; not a context-isolation test.",
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/7a93f6221eab2a754a7643f5560c2bbcfd154fcc/agent-harness/persistent-goals/cross-chat-receipt.json"
     },
     {
       "criterion": "Documentation and roadmap updated; ACC/v0.7 code unchanged",
       "status": "PASS_LIMITED_SCOPE",
-      "evidence": "Root and harness README, ROADMAP and SOP readback; baseline compare and release blob unchanged"
+      "evidence": "Final scope comparison and pinned readback of four updated governance documents; unchanged ACC release and v0.7 controller/protocol/tests."
     }
   ],
   "actual": {
@@ -77,28 +78,69 @@
       ],
       "accFilesChanged": false,
       "v07ControllerProtocolTestsChanged": false
+    },
+    "crossChat": {
+      "receiptCommit": "7a93f6221eab2a754a7643f5560c2bbcfd154fcc",
+      "receiptBlob": "bae776754673f3e163d77ec851cd81d312e41561",
+      "initialRevision": 2,
+      "startRevision": 3,
+      "recoveredRevision": 4,
+      "userAttestation": true,
+      "noPriorTranscriptRetrieval": true,
+      "contextIsolationProven": false
+    },
+    "finalizeEvidence": {
+      "comparisonHead": "5690c5cb011d44d6d6e1ad15105fd0f3944756d0",
+      "intentCommit": "77cf699081775637aac7ee5a635dedb34973779f",
+      "intentRevision": 5,
+      "scopeDiffPassed": true,
+      "accReleaseAndAcceptanceUnchanged": true,
+      "v07ControllerProtocolTestsUnchanged": true,
+      "engineAndHistoricalTestEvidenceUnchanged": true,
+      "docs": [
+        {
+          "path": "README.md",
+          "blob": "1886edb79f1ea075bc8214c168035ed1de0057a1"
+        },
+        {
+          "path": "agent-harness/README.md",
+          "blob": "c529a3cb3c2fa521bb95ad343c40bba74058c8d2"
+        },
+        {
+          "path": "agent-harness/ROADMAP.md",
+          "blob": "f908809653cba80b8c1018850929411f61a3586b"
+        },
+        {
+          "path": "agent-harness/persistent-goals/README.md",
+          "blob": "ddf02b047d5c0b778ab842a8a84ba747959285d1"
+        }
+      ]
     }
   },
   "simulated": [
     "Pure fault injection and storage CAS fixture; no induced live crash or simultaneous cross-resource transaction"
   ],
   "unverified": [
-    "Actual fresh-chat continuation; automatic activation unsupported",
+    "Automatic activation unsupported; platform context isolation not demonstrated; fresh-chat continuation verified only in the observed user-attested case.",
     "Independent semantic QA, long-term operation, true multiwriter workload and external side-effect exactly-once",
     "No fresh ACC runtime smoke; unchanged release/source evidenced, historical acceptance retained",
     "No matched intervention or token baseline; Node ESM CLI not run, actual Code Mode JS executed"
   ],
   "metrics": {
     "initialUserGoalTurns": 1,
-    "additionalUserContinuationTurns": 0,
-    "crossConversationContinuations": 0,
+    "additionalUserContinuationTurns": 2,
+    "crossConversationContinuations": 1,
     "taskAttemptsAtMigration": 5,
-    "initialTasks": 7
+    "initialTasks": 7,
+    "explicitAttestationTurns": 1,
+    "taskAttemptsAtFinalIntent": 7,
+    "finalGateCount": 5,
+    "finalGatePassCount": 5
   },
   "resume": {
-    "command": "PGE resume khoa412729/Fundamentals (chat mới)",
+    "command": "PGE resume khoa412729/Fundamentals",
     "registry": "agent-harness/persistent-goals/registry.json",
-    "nextExpected": "cross-chat",
-    "instruction": "Discover next action from registry and verify fresh-chat receipt before final acceptance. Do not rely on previous transcript."
-  }
+    "instruction": "Registry is authoritative for terminal status; after completion there is no active goal to select. Do not auto-reopen. Historical test-evidence.json is frozen pre-cross-chat evidence, not the current acceptance status."
+  },
+  "closure": "All five gates verified. Registry finish and complete transitions must follow this evidence publication and readback; this file does not assert terminal registry state independently."
 }
