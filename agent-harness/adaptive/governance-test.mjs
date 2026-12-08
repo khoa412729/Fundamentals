@@ -1,0 +1,33 @@
+import {governed} from './governed.mjs';
+import {adaptive} from './engine.mjs';
+import {experienceEngine} from '../experience/engine.mjs';
+async function runGovernanceTests(g=governed(),a=adaptive(),reg,inputs){
+ const out=[],check=async(name,fn)=>{try{out.push({name,passed:!!await fn()})}catch(e){out.push({name,passed:false,error:String(e)})}},reject=async fn=>{try{await fn();return false}catch{return true}};
+ const r='khoa412729/Fundamentals',b='a'.repeat(40),id='adaptive-ops',z=g.m.init(g.owner),s=g.registerOps(z,b,id),held=g.step(s,b,id,'start',{id:'observe'},'ops'),grant={repo:r,goalId:id,taskId:'observe',authorized:true,accRead:true};
+ await check('unified PGE link',()=>g.u.verifyLink(z,b,s)&&g.u.verifyLink(s,b,held));
+ await check('held ACC route',()=>g.opsRoute(held,id,grant).range==='A1:B7');
+ await check('unstarted denied',()=>reject(()=>g.opsRoute(s,id,grant)));
+ await check('ACC grant revoked',()=>reject(()=>g.opsRoute(held,id,{...grant,accRead:false})));
+ await check('wrong goal denied',()=>reject(()=>g.opsRoute(held,'other',grant)));
+ const rows=[['Setting','Value'],['Worker mode','RUN'],['Instruction','fixture'],['Last worker UTC','2026-12-08T15:43:06.651Z'],['Last worker status','OK'],['Processed transitions',0],['Deferred row errors',0]],receipt=await g.runOps(held,id,grant,async()=>rows);
+ await check('fixture ops verification',()=>receipt.status==='PASS');
+ await check('feedback verified',()=>g.feedback(held,id,receipt,receipt.digest).action==='KEEP');
+ await check('tampered receipt rejected',()=>reject(()=>g.feedback(held,id,{...receipt,status:'BLOCKED'},receipt.digest)));
+ await check('wrong state rejected',()=>reject(()=>g.feedback(s,id,receipt,receipt.digest)));
+ const done=g.step(held,b,id,'finish',{id:'observe',result:{passed:true,ref:'fixture',summary:'verified'}},'ops');
+ await check('finish transition replay',()=>g.u.verifyLink(held,b,done));
+ const t={id:'edu',domain:'education',mode:'read',source:{path:'agent-harness/unified/workspaces/education/causal-reasoning.md',ref:b,blob:b}},gr={authorized:true,taskId:'edu',domain:'education',mode:'read',pins:[[r,t.source.path,b,b]]},p0=g.p.init(g.owner),p1=g.registerRead(p0,b,'adaptive-edu',t,gr),p2=g.step(p1,b,'adaptive-edu','start',{id:'observe'},'read');
+ await check('PGE link replay',()=>g.p.verifyLink(p0,b,p1)&&g.p.verifyLink(p1,b,p2));
+ await check('education source scoped',()=>g.educationRoute(p2,'adaptive-edu',t,gr).strategy==='markdown-structural-review');
+ await check('changed task denied',()=>reject(()=>g.educationRoute(p2,'adaptive-edu',{...t,source:{...t.source,path:'agent-harness/README.md'}},gr)));
+ await check('revoked read denied',()=>reject(()=>g.educationRoute(p2,'adaptive-edu',t,{...gr,authorized:false})));
+ await check('unheld education denied',()=>reject(()=>g.educationRoute(p1,'adaptive-edu',t,gr)));
+ const requests=inputs.benchmark.data.requests,et={id:'eng',domain:'engineering',kind:'immutable-read',mode:'read',independent:true,maxCalls:3,requests},eg={authorized:true,taskId:'eng',domain:'engineering',mode:'read',pins:requests.map(q=>[q.repo,q.path,q.ref,q.blob])},changed=JSON.parse(JSON.stringify(inputs));changed.benchmark.data.unauditedField='tampered';const regenerated=experienceEngine().extract(changed);
+ await check('regenerated unapproved registry denied',()=>reject(()=>a.route(et,eg,regenerated,changed)));
+ const src={path:'agent-harness/resource/benchmark.json',ref:b,blob:b},ct={id:'projection',domain:'education',kind:'context-projection',mode:'read',maxCalls:1,contract:{source:src,required:['version'],maxBytes:4096}},cg={authorized:true,taskId:'projection',domain:'education',mode:'read',pins:[[r,src.path,b,b]]};
+ await check('projection extra source keys denied',()=>reject(()=>a.route({...ct,contract:{...ct.contract,source:{...src,repo:'other/repo'}}},cg,reg,inputs)));
+ await check('projection permitted exact source',()=>a.route(ct,cg,reg,inputs).strategy==='project');
+ await check('capability registry includes actual governed routes',()=>g.registry().governed.length===3);
+ return out;
+}
+export {runGovernanceTests};

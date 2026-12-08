@@ -1,0 +1,170 @@
+{
+  "candidateParent": "0897a5aeee2e36a9c4f3697a3e19eeceaba0fcdf",
+  "execution": "actual Code Mode pure JS fixture checks; imported source assembled with import/export stripped",
+  "suites": {
+    "adaptive": [
+      {
+        "name": "dedup selected",
+        "passed": true
+      },
+      {
+        "name": "dependent fallback",
+        "passed": true
+      },
+      {
+        "name": "authority denied",
+        "passed": true
+      },
+      {
+        "name": "domain denied",
+        "passed": true
+      },
+      {
+        "name": "write denied",
+        "passed": true
+      },
+      {
+        "name": "pin denied",
+        "passed": true
+      },
+      {
+        "name": "budget denied",
+        "passed": true
+      },
+      {
+        "name": "decision tamper denied",
+        "passed": true
+      },
+      {
+        "name": "fixture execution",
+        "passed": true
+      },
+      {
+        "name": "feedback keeps policy",
+        "passed": true
+      },
+      {
+        "name": "fake receipt denied",
+        "passed": true
+      },
+      {
+        "name": "failure stops",
+        "passed": true
+      },
+      {
+        "name": "failure review no retry",
+        "passed": true
+      },
+      {
+        "name": "unapproved registry rejected",
+        "passed": true
+      }
+    ],
+    "hardening": [
+      {
+        "name": "education extra source fields rejected before adapter",
+        "passed": true
+      },
+      {
+        "name": "paused ACC not healthy",
+        "passed": true
+      },
+      {
+        "name": "revoked ACC grant prevents adapter",
+        "passed": true
+      }
+    ],
+    "governance": [
+      {
+        "name": "unified PGE link",
+        "passed": true
+      },
+      {
+        "name": "held ACC route",
+        "passed": true
+      },
+      {
+        "name": "unstarted denied",
+        "passed": true
+      },
+      {
+        "name": "ACC grant revoked",
+        "passed": true
+      },
+      {
+        "name": "wrong goal denied",
+        "passed": true
+      },
+      {
+        "name": "fixture ops verification",
+        "passed": true
+      },
+      {
+        "name": "feedback verified",
+        "passed": true
+      },
+      {
+        "name": "tampered receipt rejected",
+        "passed": true
+      },
+      {
+        "name": "wrong state rejected",
+        "passed": true
+      },
+      {
+        "name": "finish transition replay",
+        "passed": true
+      },
+      {
+        "name": "PGE link replay",
+        "passed": true
+      },
+      {
+        "name": "education source scoped",
+        "passed": true
+      },
+      {
+        "name": "changed task denied",
+        "passed": true
+      },
+      {
+        "name": "revoked read denied",
+        "passed": true
+      },
+      {
+        "name": "unheld education denied",
+        "passed": true
+      },
+      {
+        "name": "regenerated unapproved registry denied",
+        "passed": true
+      },
+      {
+        "name": "projection extra source keys denied",
+        "passed": true
+      },
+      {
+        "name": "projection permitted exact source",
+        "passed": true
+      },
+      {
+        "name": "capability registry includes actual governed routes",
+        "passed": true
+      }
+    ]
+  },
+  "total": 36,
+  "legacy": {
+    "v07": 31,
+    "v08": 45,
+    "v09": 45,
+    "v10": 40,
+    "v11": 34,
+    "v12": 29,
+    "v13": 22,
+    "total": 246,
+    "failed": 0,
+    "testedCandidate": "ac017f91958ef184d70312e9f660c7756d3258db",
+    "note": "Legacy modules unchanged after these tests; v2 modules rerun above"
+  }
+}

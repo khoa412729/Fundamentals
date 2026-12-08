@@ -1,24 +1,45 @@
 {
   "version": "2.0.0",
-  "capabilities": [
+  "adaptive": {
+    "version": "2.0.0",
+    "capabilities": [
+      {
+        "domain": "engineering",
+        "kind": "immutable-read",
+        "strategy": "read",
+        "prefix": "agent-harness/"
+      },
+      {
+        "domain": "education",
+        "kind": "context-projection",
+        "strategy": "project",
+        "prefix": "agent-harness/"
+      },
+      {
+        "domain": "operations",
+        "kind": "immutable-read",
+        "strategy": "read",
+        "prefix": "agent-harness/"
+      }
+    ],
+    "digest": "242f57aa81f043de69512446387674abed51d14319f40501b240f65cab078609"
+  },
+  "governed": [
     {
       "domain": "engineering",
       "kind": "immutable-read",
-      "strategy": "read",
-      "prefix": "agent-harness/"
+      "gate": "PGE exact task/grant digest"
     },
     {
       "domain": "education",
-      "kind": "context-projection",
-      "strategy": "project",
-      "prefix": "agent-harness/"
+      "kind": "markdown-structural-review",
+      "gate": "PGE exact education source"
     },
     {
       "domain": "operations",
-      "kind": "immutable-read",
-      "strategy": "read",
-      "prefix": "agent-harness/"
+      "kind": "acc-ops-observation",
+      "gate": "Unified held task and explicit ACC read grant"
     }
   ],
-  "digest": "242f57aa81f043de69512446387674abed51d14319f40501b240f65cab078609"
+  "digest": "fe594a9bdd80e456e5770ee54dd881524c2aedc9b81a1757d27bfc4d3fefa57b"
 }
