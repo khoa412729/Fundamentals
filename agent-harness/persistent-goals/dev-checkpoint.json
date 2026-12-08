@@ -5,7 +5,10 @@
   "authority": "User explicitly requested v0.8 in Chat; repo-only writes; no ACC release changes or new permissions/cost",
   "decisions": [
     "Use private GitHub main as durable store; no scheduler or background model",
-    "Single active goal initially; exact expected branch head and blob readback; no force"
+    "Single active goal initially; exact expected branch head and blob readback; no force",
+    "Atomic registry snapshot in one GitHub file; blob SHA compare-and-swap via contents API; SHA-256 canonical JSON integrity and immediate predecessor replay; Git history is audit store.",
+    "Engine wraps v0.7 state transitions, never bypasses final QA; owner/scope explicit, fail closed for multiple active goals, unverified writes and terminal states.",
+    "Cross-chat POC resumes the real development goal; no automatic activation; fresh chat must fetch persisted registry and evidence, not original transcript."
   ],
   "state": {
     "schema": 1,
@@ -33,7 +36,7 @@
       "perTask": 2
     },
     "status": "ACTIVE",
-    "attempts": 2,
+    "attempts": 3,
     "tasks": [
       {
         "id": "baseline",
@@ -59,9 +62,13 @@
         "priority": 99,
         "purpose": "design",
         "gate": "Threat model and design contract",
-        "status": "RUNNING",
+        "status": "DONE",
         "attempts": 1,
-        "evidence": null
+        "evidence": {
+          "ref": "agent-harness/persistent-goals/dev-checkpoint.json",
+          "summary": "Decisions recorded; threats: stale writers, tamper, replay, ambiguous effect, scope expansion, false completion; no background runtime.",
+          "gatePassed": true
+        }
       },
       {
         "id": "implementation",
@@ -72,8 +79,8 @@
         "priority": 98,
         "purpose": "implementation",
         "gate": "Source and test fixtures",
-        "status": "PENDING",
-        "attempts": 0,
+        "status": "RUNNING",
+        "attempts": 1,
         "evidence": null
       },
       {
@@ -152,6 +159,19 @@
         "type": "ATTEMPT_STARTED",
         "id": "design",
         "attempt": 1
+      },
+      {
+        "seq": 5,
+        "type": "TASK_DONE",
+        "id": "design",
+        "attempt": 1,
+        "ref": "agent-harness/persistent-goals/dev-checkpoint.json"
+      },
+      {
+        "seq": 6,
+        "type": "ATTEMPT_STARTED",
+        "id": "implementation",
+        "attempt": 1
       }
     ],
     "finalQA": null,
@@ -159,6 +179,6 @@
   },
   "next": {
     "kind": "RECOVER",
-    "id": "design"
+    "id": "implementation"
   }
 }
