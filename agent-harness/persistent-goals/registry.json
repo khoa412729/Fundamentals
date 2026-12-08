@@ -2,35 +2,124 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 19,
-  "parentDigest": "5c0a378bcbc2f676aa847c18c98c809d8a7f579b6cc65b951347df3d89bdacb9",
-  "parentBlob": "e369225a98ed278dee5deb40289a260439bdf0c8",
+  "revision": 20,
+  "parentDigest": "c60ac5d317467a26d0d9021bc2bc553d158bb1d2df71e1ce8ed2ebe3189b304b",
+  "parentBlob": "9036657c9f9e318148dbda7dd8f913771c0fa481",
   "operation": {
     "actor": "khoa412729",
     "command": {
-      "id": "mwo-v090",
-      "op": "complete",
-      "args": {
-        "passed": true,
-        "ref": "https://github.com/khoa412729/Fundamentals/blob/f126a3d11836b7b3cdcc170eefd874864d09db3c/agent-harness/orchestration/acceptance-v0.9.0.json",
-        "criteria": [
-          {
-            "criterion": "Deterministic multi-goal selection, priority and dependency validation",
-            "passed": true
+      "id": "upah-v100",
+      "op": "register",
+      "record": {
+        "id": "upah-v100",
+        "owner": "khoa412729",
+        "authority": "Explicit user request to develop, deploy and accept v1.0 in Fundamentals; repo writes and bounded read-only ACC verification; no worker/permissions/cost changes",
+        "scope": "khoa412729/Fundamentals; agent-harness/unified, governance README/ROADMAP and existing PGE/MWO registries; ACC read-only observation; no student data",
+        "provenance": "https://github.com/khoa412729/Fundamentals/commit/0579992cad3e983756c930ca88afbbe280f40fb5",
+        "decisions": [
+          "Reuse operational MWO registry as single unified operational state; no new competing registry.",
+          "Use pinned legacy development PGE ledger only for this development; disjoint operational POC output paths and explicit coordinator.",
+          "ACC adapter optional and restricted; fresh live read-only observation, no deployment or command submission unless separately authorized."
+        ],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "upah-v100",
+          "objective": "Deploy and accept Unified Personal Agent Harness v1.0 in limited Chat-first scope.",
+          "criteria": [
+            "Unified activation, routing, authorization and recovery over accepted v0.7–v0.9; optional ACC v0.6 adapter",
+            "Actual end-to-end workflows in two distinct domains with evidence and failure recovery",
+            "Executed technical and legacy regression checks; live ACC interface evidence explicitly scoped",
+            "Versioned operating guide, rollback, final scope audit and preservation of prior releases"
+          ],
+          "allowedKinds": [
+            "design",
+            "code",
+            "qa",
+            "poc",
+            "publish"
+          ],
+          "budget": {
+            "tasks": 8,
+            "attempts": 12,
+            "perTask": 2
           },
-          {
-            "criterion": "Shared-resource contention, bounded execution and fail-closed recovery",
-            "passed": true
-          },
-          {
-            "criterion": "Actual technical tests and live cooperative multi-goal POC",
-            "passed": true
-          },
-          {
-            "criterion": "Versioned documentation, scope comparison and preserved v0.6–v0.8 code",
-            "passed": true
-          }
-        ]
+          "status": "ACTIVE",
+          "attempts": 0,
+          "tasks": [
+            {
+              "id": "design",
+              "kind": "design",
+              "priority": 100,
+              "depends": [],
+              "purpose": "Architecture and threat model",
+              "gate": "Architecture and threat model",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            },
+            {
+              "id": "implementation",
+              "kind": "code",
+              "priority": 99,
+              "depends": [
+                "design"
+              ],
+              "purpose": "Unified layer and tests",
+              "gate": "Unified layer and tests",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            },
+            {
+              "id": "tests",
+              "kind": "qa",
+              "priority": 98,
+              "depends": [
+                "implementation"
+              ],
+              "purpose": "Executed new and regression checks",
+              "gate": "Executed new and regression checks",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            },
+            {
+              "id": "poc",
+              "kind": "poc",
+              "priority": 97,
+              "depends": [
+                "tests"
+              ],
+              "purpose": "Two distinct real domain workflows and recovery",
+              "gate": "Two distinct real domain workflows and recovery",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            },
+            {
+              "id": "finalize",
+              "kind": "publish",
+              "priority": 96,
+              "depends": [
+                "poc"
+              ],
+              "purpose": "Final evidence and governance",
+              "gate": "Final evidence and governance",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        }
       }
     }
   },
@@ -560,7 +649,118 @@
         },
         "stopReason": "all tasks and final criteria verified"
       }
+    },
+    {
+      "id": "upah-v100",
+      "owner": "khoa412729",
+      "authority": "Explicit user request to develop, deploy and accept v1.0 in Fundamentals; repo writes and bounded read-only ACC verification; no worker/permissions/cost changes",
+      "scope": "khoa412729/Fundamentals; agent-harness/unified, governance README/ROADMAP and existing PGE/MWO registries; ACC read-only observation; no student data",
+      "provenance": "https://github.com/khoa412729/Fundamentals/commit/0579992cad3e983756c930ca88afbbe280f40fb5",
+      "decisions": [
+        "Reuse operational MWO registry as single unified operational state; no new competing registry.",
+        "Use pinned legacy development PGE ledger only for this development; disjoint operational POC output paths and explicit coordinator.",
+        "ACC adapter optional and restricted; fresh live read-only observation, no deployment or command submission unless separately authorized."
+      ],
+      "state": {
+        "schema": 1,
+        "version": "0.7.0",
+        "goalId": "upah-v100",
+        "objective": "Deploy and accept Unified Personal Agent Harness v1.0 in limited Chat-first scope.",
+        "criteria": [
+          "Unified activation, routing, authorization and recovery over accepted v0.7–v0.9; optional ACC v0.6 adapter",
+          "Actual end-to-end workflows in two distinct domains with evidence and failure recovery",
+          "Executed technical and legacy regression checks; live ACC interface evidence explicitly scoped",
+          "Versioned operating guide, rollback, final scope audit and preservation of prior releases"
+        ],
+        "allowedKinds": [
+          "design",
+          "code",
+          "qa",
+          "poc",
+          "publish"
+        ],
+        "budget": {
+          "tasks": 8,
+          "attempts": 12,
+          "perTask": 2
+        },
+        "status": "ACTIVE",
+        "attempts": 0,
+        "tasks": [
+          {
+            "id": "design",
+            "kind": "design",
+            "priority": 100,
+            "depends": [],
+            "purpose": "Architecture and threat model",
+            "gate": "Architecture and threat model",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          },
+          {
+            "id": "implementation",
+            "kind": "code",
+            "priority": 99,
+            "depends": [
+              "design"
+            ],
+            "purpose": "Unified layer and tests",
+            "gate": "Unified layer and tests",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          },
+          {
+            "id": "tests",
+            "kind": "qa",
+            "priority": 98,
+            "depends": [
+              "implementation"
+            ],
+            "purpose": "Executed new and regression checks",
+            "gate": "Executed new and regression checks",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          },
+          {
+            "id": "poc",
+            "kind": "poc",
+            "priority": 97,
+            "depends": [
+              "tests"
+            ],
+            "purpose": "Two distinct real domain workflows and recovery",
+            "gate": "Two distinct real domain workflows and recovery",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          },
+          {
+            "id": "finalize",
+            "kind": "publish",
+            "priority": 96,
+            "depends": [
+              "poc"
+            ],
+            "purpose": "Final evidence and governance",
+            "gate": "Final evidence and governance",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          }
+        ],
+        "events": [
+          {
+            "seq": 1,
+            "type": "GOAL_CREATED"
+          }
+        ],
+        "finalQA": null,
+        "stopReason": null
+      }
     }
   ],
-  "digest": "c60ac5d317467a26d0d9021bc2bc553d158bb1d2df71e1ce8ed2ebe3189b304b"
+  "digest": "7180264018d9022fb9b504bf8d5266f21734f7f2a738177a577366df54979321"
 }
