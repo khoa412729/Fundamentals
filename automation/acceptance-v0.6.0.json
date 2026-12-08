@@ -79,7 +79,7 @@
           "0.6.0",
           "2026-12-08T10:08:05.829Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-HEALTH-001",
@@ -99,7 +99,7 @@
           "{\"runtimeVersion\":\"0.6.0\",\"checkedAtUtc\":\"2026-12-08T10:08:06.045Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":76,\"pending\":29,\"done\":38,\"error\":9,\"other\":0}}",
           "2026-12-08T10:08:06.045Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-PING-001",
@@ -119,7 +119,7 @@
           "PONG",
           "2026-12-08T10:08:06.470Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-TIME-001",
@@ -139,7 +139,7 @@
           "2026-12-08T10:08:06.947Z",
           "2026-12-08T10:08:06.947Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-QUEUE-001",
@@ -159,7 +159,7 @@
           "{\"total\":76,\"pending\":26,\"done\":41,\"error\":9,\"other\":0}",
           "2026-12-08T10:08:08.071Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-SHEETS-001",
@@ -179,7 +179,7 @@
           "{\"total\":6,\"names\":[\"Commands\",\"Guide\",\"Registry\",\"Overview\",\"Data\",\"Ops\"],\"truncated\":false}",
           "2026-12-08T10:08:08.303Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-REPORT-001",
@@ -199,7 +199,7 @@
           "{\"runtimeVersion\":\"0.6.0\",\"asOfUtc\":\"2026-12-08T10:08:08.586Z\",\"counts\":{\"total\":76,\"pending\":24,\"done\":43,\"error\":9,\"other\":0},\"byCommand\":{\"PING\":{\"total\":15,\"pending\":4,\"done\":9,\"error\":2,\"other\":0},\"TIME_UTC\":{\"total\":3,\"pending\":0,\"done\":3,\"error\":0,\"other\":0},\"VERSION\":{\"total\":6,\"pending\":0,\"done\":6,\"error\":0,\"other\":0},\"SYSTEM_HEALTH\":{\"total\":7,\"pending\":0,\"done\":7,\"error\":0,\"other\":0},\"QUEUE_SUMMARY\":{\"total\":2,\"pending\":0,\"done\":2,\"error\":0,\"other\":0},\"LIST_SHEETS\":{\"total\":2,\"pending\":0,\"done\":2,\"error\":0,\"other\":0},\"GENERATE_REPORT\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"DATA_PROFILE\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"DATA_VALIDATE\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"DATA_SUMMARY\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"WORKFLOW_LIST\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"WF_SYSTEM_CHECK\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"WF_DATA_AUDIT\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"WF_DATA_REVIEW\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"SCHEDULER_STATUS\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"JOB_SYSTEM_CHECK\":{\"total\":8,\"pending\":4,\"done\":2,\"error\":2,\"other\":0},\"JOB_DATA_AUDIT\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"JOB_DATA_REVIEW\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"JOB_DEMO_RETRY\":{\"total\":2,\"pending\":1,\"done\":1,\"error\":0,\"other\":0},\"JOB_DEMO_EXHAUST\":{\"total\":2,\"pending\":1,\"done\":0,\"error\":1,\"other\":0},\"OPS_STATUS\":{\"total\":1,\"pending\":1,\"done\":0,\"error\":0,\"other\":0},\"CHECKPOINT_CHECK\":{\"total\":1,\"pending\":1,\"done\":0,\"error\":0,\"other\":0},\"UNKNOWN\":{\"total\":5,\"pending\":1,\"done\":0,\"error\":4,\"other\":0}}}",
           "2026-12-08T10:08:08.586Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-PROFILE-001",
@@ -219,7 +219,7 @@
           "{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}",
           "2026-12-08T10:08:08.805Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-VALIDATE-001",
@@ -239,7 +239,7 @@
           "{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}}",
           "2026-12-08T10:08:09.759Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-SUMMARY-001",
@@ -259,7 +259,7 @@
           "{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"numeric\":[{\"column\":1,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":2,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":3,\"count\":4,\"min\":10,\"max\":40,\"mean\":25},{\"column\":4,\"count\":0,\"min\":null,\"max\":null,\"mean\":null}]}",
           "2026-12-08T10:08:10.852Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-LIST-001",
@@ -279,7 +279,7 @@
           "{\"runtimeVersion\":\"0.6.0\",\"maxSteps\":5,\"workflows\":[{\"name\":\"WF_SYSTEM_CHECK\",\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\"}]},{\"name\":\"WF_DATA_AUDIT\",\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[]},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"gate\":\"validData\"},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"]}]},{\"name\":\"WF_DATA_REVIEW\",\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[]},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"]},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"]}]}]}",
           "2026-12-08T10:08:12.923Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-WF-SYSTEM-001",
@@ -299,7 +299,7 @@
           "{\"workflow\":\"WF_SYSTEM_CHECK\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"result\":\"0.6.0\",\"status\":\"DONE\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"result\":\"PONG\",\"status\":\"DONE\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"result\":{\"runtimeVersion\":\"0.6.0\",\"checkedAtUtc\":\"2026-12-08T10:08:13.278Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":76,\"pending\":19,\"done\":48,\"error\":9,\"other\":0}},\"status\":\"DONE\"}]}",
           "2026-12-08T10:08:13.278Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-WF-AUDIT-001",
@@ -319,7 +319,7 @@
           "{\"workflow\":\"WF_DATA_AUDIT\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"BLOCKED\",\"counts\":{\"done\":1,\"blocked\":1,\"error\":0,\"skipped\":1},\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]},\"status\":\"DONE\"},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"gate\":\"validData\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}},\"status\":\"BLOCKED\",\"reason\":\"Quality gate not satisfied\"},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"],\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}]}",
           "2026-12-08T10:08:13.929Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-WF-REVIEW-001",
@@ -339,7 +339,7 @@
           "{\"workflow\":\"WF_DATA_REVIEW\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]},\"status\":\"DONE\"},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}},\"status\":\"DONE\"},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"],\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"numeric\":[{\"column\":1,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":2,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":3,\"count\":4,\"min\":10,\"max\":40,\"mean\":25},{\"column\":4,\"count\":0,\"min\":null,\"max\":null,\"mean\":null}]},\"status\":\"DONE\"}]}",
           "2026-12-08T10:08:14.507Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-SCHEDULER-001",
@@ -359,7 +359,7 @@
           "{\"runtimeVersion\":\"0.6.0\",\"maxAttempts\":3,\"retryDelaysMs\":[60000,120000],\"stepsPerInvocation\":1,\"counts\":{\"pending\":8,\"scheduled\":1,\"active\":5,\"waitingRetry\":0,\"interrupted\":0,\"invalid\":2}}",
           "2026-12-08T10:08:14.972Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-OPS-001",
@@ -379,7 +379,7 @@
           "{\"runtimeVersion\":\"0.6.0\",\"mode\":\"RUN\",\"queue\":{\"total\":76,\"pending\":15,\"done\":52,\"error\":9,\"other\":0},\"limits\":{\"maxQueueRows\":1000,\"maxBatch\":20,\"maxResultChars\":40000,\"maxCheckpointChars\":40000,\"softBudgetMs\":240000},\"checkpoint\":{\"schema\":2,\"algorithm\":\"SHA-256\"}}",
           "2026-12-08T10:08:15.203Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-CHECKPOINT-001",
@@ -399,7 +399,7 @@
           "{\"runtimeVersion\":\"0.6.0\",\"algorithm\":\"SHA-256\",\"schema\":2,\"counts\":{\"pendingJobs\":8,\"uninitialized\":6,\"verified\":0,\"invalid\":2}}",
           "2026-12-08T10:08:15.408Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-BATCH-1-001",
@@ -419,7 +419,7 @@
           "PONG",
           "2026-12-08T10:08:15.645Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-BATCH-2-001",
@@ -439,7 +439,7 @@
           "PONG",
           "2026-12-08T10:08:15.902Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-BATCH-3-001",
@@ -459,7 +459,7 @@
           "PONG",
           "2026-12-08T10:08:16.104Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "verdict": "PASS"
       },
       {
         "id": "V060-SMOKE-BATCH-4-001",
@@ -643,9 +643,9 @@
       }
     ],
     "total": 30,
-    "passed": 0,
+    "passed": 20,
     "failed": 0,
-    "pending": 30,
+    "pending": 10,
     "finalVerdict": "PENDING",
     "opsObservation": [
       [
@@ -676,7 +676,43 @@
         "Deferred row errors",
         "0"
       ]
-    ]
+    ],
+    "batchEvidence": {
+      "first20LastAtUtc": "2026-12-08T10:08:16.104Z",
+      "nextRowObservedStatus": "PENDING",
+      "workerTelemetry": [
+        [
+          "Setting",
+          "Value"
+        ],
+        [
+          "Worker mode",
+          "RUN"
+        ],
+        [
+          "Instruction",
+          "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+        ],
+        [
+          "Last worker UTC",
+          "2026-12-08T10:08:16.725Z"
+        ],
+        [
+          "Last worker status",
+          "BATCH_LIMIT"
+        ],
+        [
+          "Processed transitions",
+          "20"
+        ],
+        [
+          "Deferred row errors",
+          "0"
+        ]
+      ],
+      "firstBatchLimitObserved": true,
+      "subsequentBatchVerification": "PENDING"
+    }
   },
   "acceptance": "DEPLOYED_RUNTIME_ACCEPTANCE_PENDING",
   "limitations": [
