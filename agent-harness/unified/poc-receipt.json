@@ -1,0 +1,122 @@
+{
+  "version": "1.0.0",
+  "date": "2026-12-08",
+  "status": "PASS_LIMITED_SCOPE",
+  "operationalRegistry": {
+    "path": "agent-harness/orchestration/registry.json",
+    "genesisCommit": "05eae01a9b42ca22c688c01edbaf678dca49d0e8",
+    "genesisBlob": "ad9c78536d1a61ff485c2d3b70e4987bc1c48808",
+    "terminalCommit": "4f89c09705c3688b1d00b387c8035f850c19edd2",
+    "terminalBlob": "0f63ac8aa04f5d9481dcfc68fae802d3a9ede502",
+    "revision": 14,
+    "digest": "4b502a7602f24f7f0ec4aec1eb4494b2f302f8425247174e09f6ec933be53dfb",
+    "validatedSnapshots": 15,
+    "replayedTransitions": 14,
+    "verifiedInBatches": [
+      "0–7",
+      "7–14"
+    ],
+    "commonAnchor": "0cd13c100fe5ece302553be31367be56a043c652",
+    "activeSelection": "NONE"
+  },
+  "domains": [
+    {
+      "id": "upah-edu-poc",
+      "domain": "education",
+      "status": "COMPLETED",
+      "tasks": 1,
+      "attempts": 2,
+      "qualityFailures": 1,
+      "seededFailure": true,
+      "failedCandidate": {
+        "commit": "83df2bf9dc04f000c47e1441cfc7ca1b421f4ccc",
+        "blob": "1ef47cc27c5f09b421f5f4da42b67e5062e55b0d",
+        "prompts": 6,
+        "answers": 5,
+        "label": "not for classroom use"
+      },
+      "final": {
+        "path": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+        "commit": "f1f410d1cfdddc38e904b6ed41f1818fa3649e3f",
+        "blob": "cc27bdb468f1feec0c68c278c5957dab18dc8f49",
+        "prompts": 6,
+        "answers": 6,
+        "exactReadback": true,
+        "teacherInstructions": true
+      },
+      "semanticQA": "Same-assistant review; not independent; no classroom pilot."
+    },
+    {
+      "id": "upah-acc-poc",
+      "domain": "operations",
+      "status": "COMPLETED",
+      "tasks": 3,
+      "attempts": 3,
+      "actualLiveReads": 2,
+      "observations": {
+        "ops": {
+          "mode": "RUN",
+          "lastWorkerUtc": "2026-12-08T13:43:05.805Z",
+          "status": "OK",
+          "processed": 0,
+          "deferred": 0
+        },
+        "historicalTerminalJob": {
+          "id": "V060-SMOKE-SYSTEM-001",
+          "outcome": "COMPLETED",
+          "processedUtc": "2026-12-08T10:23:06.798Z",
+          "digest": "1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a",
+          "steps": [
+            {
+              "id": "version",
+              "status": "DONE",
+              "attempts": 1
+            },
+            {
+              "id": "ping",
+              "status": "DONE",
+              "attempts": 1
+            },
+            {
+              "id": "health",
+              "status": "DONE",
+              "attempts": 1
+            }
+          ]
+        }
+      },
+      "final": {
+        "path": "agent-harness/unified/workspaces/operations/acc-audit.json",
+        "commit": "504ea3699c9ce9923e06b010ecc48f0a5b4d909a",
+        "blob": "447381935b59539602e7ca0cf4cc55889d3f98b2",
+        "exactReadback": true
+      },
+      "verification": {
+        "checksumRecomputed": true,
+        "matchesHistoricalAcceptance": true,
+        "terminalIdentityStepsResultTraceChecked": true,
+        "releaseVersion": "0.6.0",
+        "releaseRevision": 8,
+        "priorRuntimeSmokePassed": 30,
+        "queueWrites": 0,
+        "runtimeChanges": 0
+      }
+    }
+  ],
+  "metrics": {
+    "userGoalTurns": 1,
+    "additionalUserContinuationTurns": 0,
+    "domainGoalsCompleted": 2,
+    "domainTasksCompleted": 4,
+    "domainAttempts": 5,
+    "seededQualityFailures": 1,
+    "repairs": 1,
+    "additionalQueueCommandsSubmitted": 0
+  },
+  "limitations": [
+    "ACC is integrated as a read-only observer of the existing v0.6 runtime, not a fresh command submission adapter.",
+    "No new worker invocation, source deployment, permissions or costs. No parallel agents, continuous activation, crash interruption or long-term operation tested.",
+    "A source-pin preflight failed once before writing the audit; pins were reread and verified, and the selected task then completed. No side effect from that failed preflight.",
+    "No independent semantic QA or measured token savings."
+  ]
+}
