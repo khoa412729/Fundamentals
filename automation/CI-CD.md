@@ -1,4 +1,4 @@
-# Apps Script CI/CD — bootstrap (not yet authenticated)
+# Apps Script CI/CD — operational guide
 
 CI runs without Google credentials. CD targets only the existing bound project 1AIV9mrDS4aVcRz1PmyAqjVz6S-WI6pqSmwii9X_8v9zmMwDjAoIE5Hfs; no new project, trigger or web deployment. The release pointer is [release.json](release.json). Initial release is the already accepted v0.2.0; first run in verify mode must not write. Promotion requires a baseline match; the worker's existing manifest and filename are preserved. Source-only synchronization is not runtime acceptance.
 
@@ -28,6 +28,14 @@ The scratch manifest is only for requesting OAuth scopes; never push it. The scr
 - CD clones remote into a clean temporary directory, requires exactly one JS/GS source and appsscript.json, compares source with target/expected baseline, checks remote again, writes only existing source, pushes via clasp, then clones and verifies source and manifest. Unexpected remote edits or extra files stop deployment. There is no atomic remote compare-and-swap; do not edit Apps Script during releases. A successful push changes trigger HEAD; verify with fresh SYSTEM_HEALTH/PING queue rows and read actual results.
 - Rollback: disable automatic CD if necessary, set release pointer to last accepted version with current remote as previous baseline, promote through the same checks. Never delete or recreate the existing trigger. In a failed post-push verification inspect remote before retry; rollback is explicit, not blind.
 - Stop: set APPS_SCRIPT_CD_ENABLED=false and delete secret/revoke dedicated OAuth grant if needed. GitHub CI continues. Neither secrets nor downloaded client files are stored in repo.
-- Initial state: CI/CD configuration committed; live Google auth, remote source verification and first promotion unverified. Existing runtime v0.2 remains untouched.
+- Historical bootstrap: CI/CD v0.2.1 was accepted and subsequent releases deployed automatically. See versioned acceptance reports; do not repeat initial authentication unless access is lost.
 
 References: https://developers.google.com/apps-script/api/how-tos/enable ; https://github.com/google/clasp ; https://developers.google.com/identity/protocols/oauth2
+
+
+## v0.6 guarded release protocol (revision >= 6)
+1. Stop new submissions and read all Commands rows. Require zero PENDING/other rows; retain historical records. Set Ops!B2 to PAUSE and confirm worker acknowledges PAUSED where the deployed version supports it. Prior v0.5 ignores Ops, so submission freeze is essential.
+2. Observe live queue and control state and record release.json preflight: workbookId, pending=0, other=0, queueRows, maintenanceMode=PAUSE, observedAtUtc (canonical ISO UTC). Use a fresh observation. Set previousVersion, previousSource and previousBlob to verified remote baseline, intent=promote or rollback, increment revision. Keep source immutable. CD validates attestation fields, direction, age <=15 minutes, and remote baseline; it does not independently read live Sheets with existing OAuth scope.
+3. Confirm actual CD source and manifest readback. On failure inspect remote before any new release. Do not overlap deployments or manual source edits.
+4. Once target source verified, set Ops!B2 RUN when target supports Ops and run fresh smoke tests. Active v0.6 schema-2 checkpoints cannot be resumed by older source. Drain before rollback. Source rollback alone does not prove runtime rollback.
+5. Actual v0.6 drill: revision 6 promote, revision 7 rollback to v0.5, revision 8 re-promote v0.6, all source readbacks verified. See [acceptance report](acceptance-v0.6.0.json); runtime acceptance is tracked separately.
