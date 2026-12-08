@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "owner": "khoa412729",
-  "revision": 27,
-  "parentBlob": "8c1df07ee6ef9010ae400174f7f674d2f4119b3c",
-  "parentDigest": "b7a3fd5f4a22e2d703f4a9011ba830ca5474f354e3c811bcadd60b2ececdd4b8",
+  "revision": 28,
+  "parentBlob": "821723e666034437fd37d717d9ce4dc5fd32509c",
+  "parentDigest": "4211a209d6a210edd229b905924b15183be4257a3acec0bb2a586374bccf0db4",
   "history": [
     {
       "id": "pge-v080",
@@ -1161,84 +1161,16 @@
         "version": "0.9.0",
         "owner": "khoa412729",
         "budget": 32,
-        "revision": 1,
-        "parentBlob": "8c1df07ee6ef9010ae400174f7f674d2f4119b3c",
-        "parentDigest": "b04a9444b58e2b3ff559f8d8810a942a61dd760ad24bf93675b9d81ce5b86142",
+        "revision": 2,
+        "parentBlob": "821723e666034437fd37d717d9ce4dc5fd32509c",
+        "parentDigest": "6fc0cb950f72e5f22dde18f6e3dab925dbdab594309547a79d4f163ad3863b67",
         "operation": {
           "actor": "khoa412729",
           "command": {
             "id": "v30-acc-observation",
-            "op": "register",
-            "record": {
-              "id": "v30-acc-observation",
-              "owner": "khoa412729",
-              "authority": "user-authorized read-only POC",
-              "scope": "ACC Ops A1:B7",
-              "provenance": "v2.0 governed adapter",
-              "decisions": [],
-              "state": {
-                "schema": 1,
-                "version": "0.7.0",
-                "goalId": "v30-acc-observation",
-                "objective": "Verify bounded read-only evidence",
-                "criteria": [
-                  "verified"
-                ],
-                "allowedKinds": [
-                  "read"
-                ],
-                "budget": {
-                  "tasks": 1,
-                  "attempts": 2,
-                  "perTask": 2
-                },
-                "status": "ACTIVE",
-                "attempts": 0,
-                "tasks": [
-                  {
-                    "id": "observe",
-                    "kind": "read",
-                    "priority": 1,
-                    "depends": [],
-                    "purpose": "Read scoped evidence",
-                    "gate": "Verified source and result",
-                    "status": "PENDING",
-                    "attempts": 0,
-                    "evidence": null
-                  }
-                ],
-                "events": [
-                  {
-                    "seq": 1,
-                    "type": "GOAL_CREATED"
-                  }
-                ],
-                "finalQA": null,
-                "stopReason": null
-              },
-              "unified": {
-                "version": "1.0.0",
-                "domain": "operations",
-                "bindings": [
-                  {
-                    "taskId": "observe",
-                    "adapter": "acc",
-                    "target": "ops",
-                    "mode": "read"
-                  }
-                ]
-              }
-            },
-            "schedule": {
-              "id": "v30-acc-observation",
-              "priority": 1,
-              "depends": [],
-              "resources": [
-                {
-                  "path": "acc-readonly/ops",
-                  "mode": "read"
-                }
-              ]
+            "op": "start",
+            "args": {
+              "id": "observe"
             }
           }
         },
@@ -1246,73 +1178,16 @@
           "schema": 1,
           "version": "0.8.0",
           "owner": "khoa412729",
-          "revision": 1,
-          "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
-          "parentBlob": "8c1df07ee6ef9010ae400174f7f674d2f4119b3c",
+          "revision": 2,
+          "parentDigest": "b79ab6420e093b3863a461c0c113c6aeae0d831697a22d10d49a60993204d216",
+          "parentBlob": "821723e666034437fd37d717d9ce4dc5fd32509c",
           "operation": {
             "actor": "khoa412729",
             "command": {
               "id": "v30-acc-observation",
-              "op": "register",
-              "record": {
-                "id": "v30-acc-observation",
-                "owner": "khoa412729",
-                "authority": "user-authorized read-only POC",
-                "scope": "ACC Ops A1:B7",
-                "provenance": "v2.0 governed adapter",
-                "decisions": [],
-                "state": {
-                  "schema": 1,
-                  "version": "0.7.0",
-                  "goalId": "v30-acc-observation",
-                  "objective": "Verify bounded read-only evidence",
-                  "criteria": [
-                    "verified"
-                  ],
-                  "allowedKinds": [
-                    "read"
-                  ],
-                  "budget": {
-                    "tasks": 1,
-                    "attempts": 2,
-                    "perTask": 2
-                  },
-                  "status": "ACTIVE",
-                  "attempts": 0,
-                  "tasks": [
-                    {
-                      "id": "observe",
-                      "kind": "read",
-                      "priority": 1,
-                      "depends": [],
-                      "purpose": "Read scoped evidence",
-                      "gate": "Verified source and result",
-                      "status": "PENDING",
-                      "attempts": 0,
-                      "evidence": null
-                    }
-                  ],
-                  "events": [
-                    {
-                      "seq": 1,
-                      "type": "GOAL_CREATED"
-                    }
-                  ],
-                  "finalQA": null,
-                  "stopReason": null
-                },
-                "unified": {
-                  "version": "1.0.0",
-                  "domain": "operations",
-                  "bindings": [
-                    {
-                      "taskId": "observe",
-                      "adapter": "acc",
-                      "target": "ops",
-                      "mode": "read"
-                    }
-                  ]
-                }
+              "op": "start",
+              "args": {
+                "id": "observe"
               }
             }
           },
@@ -1341,7 +1216,7 @@
                   "perTask": 2
                 },
                 "status": "ACTIVE",
-                "attempts": 0,
+                "attempts": 1,
                 "tasks": [
                   {
                     "id": "observe",
@@ -1350,8 +1225,8 @@
                     "depends": [],
                     "purpose": "Read scoped evidence",
                     "gate": "Verified source and result",
-                    "status": "PENDING",
-                    "attempts": 0,
+                    "status": "RUNNING",
+                    "attempts": 1,
                     "evidence": null
                   }
                 ],
@@ -1359,6 +1234,12 @@
                   {
                     "seq": 1,
                     "type": "GOAL_CREATED"
+                  },
+                  {
+                    "seq": 2,
+                    "type": "ATTEMPT_STARTED",
+                    "id": "observe",
+                    "attempt": 1
                   }
                 ],
                 "finalQA": null,
@@ -1378,7 +1259,7 @@
               }
             }
           ],
-          "digest": "b79ab6420e093b3863a461c0c113c6aeae0d831697a22d10d49a60993204d216"
+          "digest": "0bd6a34e7c34d443406b3e554c4ec56b9fc88275c9e18d8e734cefcaae8a5397"
         },
         "meta": [
           {
@@ -1393,7 +1274,7 @@
             ]
           }
         ],
-        "digest": "6fc0cb950f72e5f22dde18f6e3dab925dbdab594309547a79d4f163ad3863b67"
+        "digest": "6bdb5efeb14bfa3781f4c6509104edc10a575387d271bef938ef39e2b9c8a3c3"
       },
       "status": "ACTIVE",
       "receipt": null,
@@ -1401,22 +1282,8 @@
     }
   ],
   "event": {
-    "op": "register",
-    "id": "v30-acc-observation",
-    "priority": 10,
-    "request": {
-      "intent": "observe-acc",
-      "goalId": "v30-acc-observation",
-      "mode": "read"
-    },
-    "grant": {
-      "accRead": true,
-      "authorized": true,
-      "goalId": "v30-acc-observation",
-      "origin": "user-turn",
-      "repo": "khoa412729/Fundamentals",
-      "taskId": "observe"
-    }
+    "op": "start",
+    "id": "v30-acc-observation"
   },
-  "digest": "4211a209d6a210edd229b905924b15183be4257a3acec0bb2a586374bccf0db4"
+  "digest": "af3b752178c093a641f461ca94a1501633e7ad793703e28d9aae1dd9b83dbcf8"
 }
