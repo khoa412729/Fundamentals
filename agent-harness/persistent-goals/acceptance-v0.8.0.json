@@ -1,0 +1,104 @@
+{
+  "version": "0.8.0",
+  "status": "CANDIDATE_DEPLOYED_PENDING_CROSS_CHAT",
+  "goalId": "pge-v080",
+  "baselineCommit": "8ffc55e58b12353099d8242ee94d4781d65ae815",
+  "date": "2026-12-08",
+  "scope": "Chat-first pure controller plus GitHub connector, no ACC runtime change; user-initiated activation only",
+  "gates": [
+    {
+      "criterion": "Durable validated goal registry and deterministic retrieval",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Live GitHub genesis and exact migration; source owner checked; deterministic discovery"
+    },
+    {
+      "criterion": "Checkpoint integrity, conflict and permission checks",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "SHA-256 vectors, tamper/replay tests; actual GitHub stale SHA 409 and unchanged readback"
+    },
+    {
+      "criterion": "Logic integration regression and recovery tests with actual evidence",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "45 executed new checks, 31 v0.7 regression checks; storage fixture simulation labeled"
+    },
+    {
+      "criterion": "Real new-conversation POC without transcript",
+      "status": "PENDING",
+      "evidence": "Requires a distinct user-initiated chat; not executed"
+    },
+    {
+      "criterion": "Documentation and roadmap updated; ACC/v0.7 code unchanged",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Root and harness README, ROADMAP and SOP readback; baseline compare and release blob unchanged"
+    }
+  ],
+  "actual": {
+    "newChecks": 45,
+    "legacyChecks": 31,
+    "engineBlob": "3ea47a8edb4b59c4bc172472e81c595708a2f2dd",
+    "controllerBlob": "b4d3a6306899bf462a544d438988a1d666726ee6",
+    "testEvidenceBlob": "22f22f8e24ce14d48635969647532b1a4effd0ca",
+    "accAcceptanceBlob": "6e0d1a767571d11d83d120443c6d000fdaa52131",
+    "accReleaseBlob": "db32ee474d5c532a4abffba3cb7fbbab44d60b66",
+    "accReleaseMatchesBaseline": true,
+    "genesis": {
+      "commit": "5778dc5dc07ba0d874ca28a70ae59529d48ad0af",
+      "blob": "6417ed5af89469894f86d836895b5287c65cb13b",
+      "digest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9"
+    },
+    "migration": {
+      "commit": "510ef2e850d2197f0345d02d5eb39743d8dd561b",
+      "blob": "73330710d92b8f8eaac83f7e73c65616d8f4f8a4",
+      "digest": "5ae58336df0e5b593a502aa1bff5de037880101809f50c8160e759f6118bb1a5",
+      "exactState": true,
+      "parentBlobReadback": true,
+      "transitionReplay": true
+    },
+    "productionStaleCAS": {
+      "httpStatus": 409,
+      "rejected": true,
+      "readbackUnchanged": true,
+      "staleBlob": "6417ed5af89469894f86d836895b5287c65cb13b",
+      "actualBlob": "73330710d92b8f8eaac83f7e73c65616d8f4f8a4"
+    },
+    "baselineComparison": {
+      "commit": "510ef2e850d2197f0345d02d5eb39743d8dd561b",
+      "changedFiles": [
+        "README.md",
+        "agent-harness/README.md",
+        "agent-harness/ROADMAP.md",
+        "agent-harness/persistent-goals/README.md",
+        "agent-harness/persistent-goals/SOP.md",
+        "agent-harness/persistent-goals/dev-checkpoint.json",
+        "agent-harness/persistent-goals/engine.mjs",
+        "agent-harness/persistent-goals/registry.json",
+        "agent-harness/persistent-goals/self-test.mjs",
+        "agent-harness/persistent-goals/test-evidence.json"
+      ],
+      "accFilesChanged": false,
+      "v07ControllerProtocolTestsChanged": false
+    }
+  },
+  "simulated": [
+    "Pure fault injection and storage CAS fixture; no induced live crash or simultaneous cross-resource transaction"
+  ],
+  "unverified": [
+    "Actual fresh-chat continuation; automatic activation unsupported",
+    "Independent semantic QA, long-term operation, true multiwriter workload and external side-effect exactly-once",
+    "No fresh ACC runtime smoke; unchanged release/source evidenced, historical acceptance retained",
+    "No matched intervention or token baseline; Node ESM CLI not run, actual Code Mode JS executed"
+  ],
+  "metrics": {
+    "initialUserGoalTurns": 1,
+    "additionalUserContinuationTurns": 0,
+    "crossConversationContinuations": 0,
+    "taskAttemptsAtMigration": 5,
+    "initialTasks": 7
+  },
+  "resume": {
+    "command": "PGE resume khoa412729/Fundamentals (chat mới)",
+    "registry": "agent-harness/persistent-goals/registry.json",
+    "nextExpected": "cross-chat",
+    "instruction": "Discover next action from registry and verify fresh-chat receipt before final acceptance. Do not rely on previous transcript."
+  }
+}
