@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 41,
-  "parentDigest": "22d4bb57defc1dd01afc8c82083553a9bb7a8fb7815a5d2498cdcfefa620cbd8",
-  "parentBlob": "b35631b904e86b0ec0735368e5a5a895ac9bd66d",
+  "revision": 42,
+  "parentDigest": "1e6ac0607e3b76106b4909f6021d6e0fe5c7d6d4ce3c8a31d11c87b38f11d1d9",
+  "parentBlob": "ab340a3eb0bab856d759bc5cff6d52ee40ad74b5",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "wsei-v110",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "finalize"
+        "id": "finalize",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/8b8553906a1b8eea04299df67162fbe0f3bc4497/agent-harness/improvement/acceptance-v1.1.0.json",
+          "summary": "Four scoped gates verified; governance readback, prior releases preserved; candidate adoption remains unapproved."
+        }
       }
     }
   },
@@ -876,9 +881,13 @@
             ],
             "purpose": "finalize",
             "gate": "Versioned guide, scope audit and preservation of v0.6–v1.0",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/8b8553906a1b8eea04299df67162fbe0f3bc4497/agent-harness/improvement/acceptance-v1.1.0.json",
+              "summary": "Four scoped gates verified; governance readback, prior releases preserved; candidate adoption remains unapproved.",
+              "gatePassed": true
+            }
           }
         ],
         "events": [
@@ -943,6 +952,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "finalize",
             "attempt": 1
+          },
+          {
+            "seq": 11,
+            "type": "TASK_DONE",
+            "id": "finalize",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/8b8553906a1b8eea04299df67162fbe0f3bc4497/agent-harness/improvement/acceptance-v1.1.0.json"
           }
         ],
         "finalQA": null,
@@ -950,5 +966,5 @@
       }
     }
   ],
-  "digest": "1e6ac0607e3b76106b4909f6021d6e0fe5c7d6d4ce3c8a31d11c87b38f11d1d9"
+  "digest": "7f63ff5e25f8c6d4ffc3e7e29a3bf40183489803cd229fadc7fe4cdc985f7fbe"
 }
