@@ -1,0 +1,234 @@
+{
+  "classification": "executed fixture tests in Code Mode; no live effects",
+  "sourceCommit": "5c412f4f8aac28b038b374fc4aed8dc8de6717cf",
+  "sourcePins": [
+    [
+      "learning/runtime-bundle.json",
+      "b3a013f6dca6936faa932c4343bbaab2afa59b8a"
+    ],
+    [
+      "operational/engine.mjs",
+      "6245a391402c612231e94c4a7c774b0c80993247"
+    ],
+    [
+      "autonomous/engine.mjs",
+      "0ef8fb096dd98a01b9048952ed92a62143d05c81"
+    ],
+    [
+      "learning/engine.mjs",
+      "2e8bcbefeee9b1692146803fd75ff967c485e661"
+    ],
+    [
+      "personal-os/review-core.mjs",
+      "dcfa6e64917c98d3a36a349fb75687e3b73fa428"
+    ],
+    [
+      "personal-os/catalog.mjs",
+      "127e249e8a14a15a1e5dfa0dae5f0aa24c920415"
+    ],
+    [
+      "personal-os/document-capability.mjs",
+      "77b78c661bffd24b3c021becd750ca9476cdd296"
+    ],
+    [
+      "personal-os/engine.mjs",
+      "ed275bb38dbe899adac2f9ee72cfe24ed22b16a6"
+    ],
+    [
+      "personal-os/self-test.mjs",
+      "a180ab9b9d2e1cb6a917454274fceea7b0855e80"
+    ],
+    [
+      "personal-os/dispatch-test.mjs",
+      "f69650cb86d977f731bb4cf10b0a20c828c1344f"
+    ]
+  ],
+  "tests": [
+    {
+      "name": "five supported domains",
+      "passed": true
+    },
+    {
+      "name": "Vietnamese aliases",
+      "passed": true
+    },
+    {
+      "name": "normalize case and punctuation",
+      "passed": true
+    },
+    {
+      "name": "unknown unsupported",
+      "passed": true
+    },
+    {
+      "name": "mixed intent not guessed",
+      "passed": true
+    },
+    {
+      "name": "resume intent delegates",
+      "passed": true
+    },
+    {
+      "name": "explicit fresh grant required",
+      "passed": true
+    },
+    {
+      "name": "external signal cannot register",
+      "passed": true
+    },
+    {
+      "name": "write denied",
+      "passed": true
+    },
+    {
+      "name": "pin omission denied",
+      "passed": true
+    },
+    {
+      "name": "extra pin denied",
+      "passed": true
+    },
+    {
+      "name": "wrong task id denied",
+      "passed": true
+    },
+    {
+      "name": "batch cap enforced",
+      "passed": true
+    },
+    {
+      "name": "existing registry retained",
+      "passed": true
+    },
+    {
+      "name": "document registered in same ledger",
+      "passed": true
+    },
+    {
+      "name": "exact predecessor replay",
+      "passed": true
+    },
+    {
+      "name": "wrong predecessor rejected",
+      "passed": true
+    },
+    {
+      "name": "unheld document denied",
+      "passed": true
+    },
+    {
+      "name": "revoked fresh grant denied",
+      "passed": true
+    },
+    {
+      "name": "external signal cannot recover",
+      "passed": true
+    },
+    {
+      "name": "held unknown effect reconciles",
+      "passed": true
+    },
+    {
+      "name": "verified new held intent selects read",
+      "passed": true
+    },
+    {
+      "name": "actual code fixture five source reads",
+      "passed": true
+    },
+    {
+      "name": "domain result gates",
+      "passed": true
+    },
+    {
+      "name": "dedup repeated output exact",
+      "passed": true
+    },
+    {
+      "name": "verified receipt finishes without new read",
+      "passed": true
+    },
+    {
+      "name": "tampered receipt rejected",
+      "passed": true
+    },
+    {
+      "name": "resealed invalid domain gate rejected",
+      "passed": true
+    },
+    {
+      "name": "final evidence readback mandatory",
+      "passed": true
+    },
+    {
+      "name": "final QA completes same ledger",
+      "passed": true
+    },
+    {
+      "name": "terminal resume NONE",
+      "passed": true
+    },
+    {
+      "name": "adapter error blocked not pass",
+      "passed": true
+    },
+    {
+      "name": "wrong blob blocked",
+      "passed": true
+    },
+    {
+      "name": "bounded recovery consumes attempt",
+      "passed": true
+    },
+    {
+      "name": "old receipt cannot complete retry",
+      "passed": true
+    },
+    {
+      "name": "exact compact bootstrap",
+      "passed": true
+    },
+    {
+      "name": "registry snapshot pin mismatch denied",
+      "passed": true
+    },
+    {
+      "name": "ACC selects distinct connector",
+      "passed": true
+    },
+    {
+      "name": "education selects GitHub",
+      "passed": true
+    },
+    {
+      "name": "ACC exact route command",
+      "passed": true
+    },
+    {
+      "name": "mixed adapter request denied",
+      "passed": true
+    },
+    {
+      "name": "ACC external signal denied",
+      "passed": true
+    },
+    {
+      "name": "ACC read grant required",
+      "passed": true
+    },
+    {
+      "name": "ACC extra permission denied",
+      "passed": true
+    },
+    {
+      "name": "ACC wrong goal denied",
+      "passed": true
+    },
+    {
+      "name": "ACC registered in same operational ledger",
+      "passed": true
+    }
+  ],
+  "total": 46,
+  "passed": 46
+}
