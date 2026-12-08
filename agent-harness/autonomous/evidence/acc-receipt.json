@@ -1,0 +1,28 @@
+{
+  "receipt": {
+    "goal": "v23-retry-acc",
+    "state": "6897d35f0d17f506d3b5630a768d0c000b338e209a51dd6cca41ff191ef70830",
+    "route": {
+      "adapter": "acc",
+      "workbook": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+      "sheet": "Ops",
+      "range": "A1:B7",
+      "mode": "read"
+    },
+    "telemetry": {
+      "mode": "RUN",
+      "lastWorkerUtc": "2026-12-08T17:53:08.225Z",
+      "status": "OK",
+      "processed": 0,
+      "deferred": 0
+    },
+    "rawDigest": "91bfacce7ac87a32d9a4de9cc1b94ff7c3fede747e51609da0c41425dbf7d6ee",
+    "status": "PASS",
+    "digest": "2df5722a31a28e8a2a1e6080786f54f0fac3ca7754728d07fc455cf604422a96"
+  },
+  "heldRegistryBlob": "cea5446a8c6b9d5c8451d6213b334bf2f69adb8b",
+  "actualAdapterReads": 1,
+  "releasePin": "db32ee474d5c532a4abffba3cb7fbbab44d60b66",
+  "attempt": 2,
+  "scope": "actual ACC read-only observation after deliberately interrupted pre-read intent; no worker changes"
+}
