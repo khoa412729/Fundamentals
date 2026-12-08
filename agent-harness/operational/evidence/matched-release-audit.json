@@ -1,0 +1,106 @@
+{
+  "scope": "Actual matched immutable source workload; control executed in later batch, candidate was actual operational dispatcher; exact ordered source identities and content digests compared",
+  "baseline": {
+    "complete": true,
+    "events": [
+      {
+        "key": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/acceptance-v2.0.0.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"18b360d9529248b59bcc8c64eb415c76976165a9\"]",
+        "ids": [
+          "release"
+        ],
+        "attempted": true,
+        "status": "OK",
+        "contentDigest": "ed4609f07397e6820d85dca5e3f86d3e2106275803ffb9e17b89434480ca03d6",
+        "bytes": 3734
+      },
+      {
+        "key": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/regression-v2.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"ebab772c168f1b50d44a7afef70f3679d35991fb\"]",
+        "ids": [
+          "regression"
+        ],
+        "attempted": true,
+        "status": "OK",
+        "contentDigest": "6dbe51802c4a3f0329dbec4f1ba63eaf5ab81df7e51f13c71694a7728e845bcc",
+        "bytes": 3549
+      },
+      {
+        "key": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/acceptance-v2.0.0.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"18b360d9529248b59bcc8c64eb415c76976165a9\"]",
+        "ids": [
+          "release-check"
+        ],
+        "attempted": true,
+        "status": "OK",
+        "contentDigest": "ed4609f07397e6820d85dca5e3f86d3e2106275803ffb9e17b89434480ca03d6",
+        "bytes": 3734
+      }
+    ],
+    "results": [
+      {
+        "id": "release",
+        "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/acceptance-v2.0.0.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"18b360d9529248b59bcc8c64eb415c76976165a9\"]",
+        "contentDigest": "ed4609f07397e6820d85dca5e3f86d3e2106275803ffb9e17b89434480ca03d6"
+      },
+      {
+        "id": "regression",
+        "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/regression-v2.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"ebab772c168f1b50d44a7afef70f3679d35991fb\"]",
+        "contentDigest": "6dbe51802c4a3f0329dbec4f1ba63eaf5ab81df7e51f13c71694a7728e845bcc"
+      },
+      {
+        "id": "release-check",
+        "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/acceptance-v2.0.0.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"18b360d9529248b59bcc8c64eb415c76976165a9\"]",
+        "contentDigest": "ed4609f07397e6820d85dca5e3f86d3e2106275803ffb9e17b89434480ca03d6"
+      }
+    ],
+    "metrics": {
+      "readCalls": {
+        "value": 3,
+        "unit": "calls",
+        "kind": "observed",
+        "source": "adapter invocations; support excluded"
+      },
+      "returnedBytes": {
+        "value": 11017,
+        "unit": "bytes",
+        "kind": "observed",
+        "source": "verified response content UTF-8; support excluded"
+      },
+      "providerTokens": {
+        "value": null,
+        "unit": "tokens",
+        "kind": "unavailable",
+        "source": "provider telemetry not supplied"
+      },
+      "supportCallsPlanned": 0
+    }
+  },
+  "candidateReceiptBlob": "2890ff44138b1fb561bf562cd6e9050df82fee57",
+  "matched": {
+    "logicalOutputs": 3,
+    "outputDigest": "53d28ea580fd34871ca8070c445451a75a92263c4f97cda1204cf1a7d3e46dc6",
+    "calls": {
+      "before": 3,
+      "after": 2,
+      "delta": 1,
+      "basisPoints": 3333,
+      "unit": "calls",
+      "kind": "observed",
+      "source": "adapter invocations; support excluded"
+    },
+    "bytes": {
+      "before": 11017,
+      "after": 7283,
+      "delta": 3734,
+      "basisPoints": 3389,
+      "unit": "bytes",
+      "kind": "observed",
+      "source": "verified response content UTF-8; support excluded"
+    }
+  },
+  "controlSetupReads": 5,
+  "candidateSetupReads": 14,
+  "limitations": [
+    "not matched entire pipeline or intervention comparison",
+    "support/publication calls excluded from payload savings",
+    "no provider token telemetry"
+  ]
+}
