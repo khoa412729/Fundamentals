@@ -1,13 +1,13 @@
 {
   "version": "3.0.0",
-  "status": "FINISHED",
+  "status": "DOMAIN_JOB_COMPLETED",
   "goal": "v30-domain-review",
-  "revision": 25,
-  "digest": "5b92ac3d8572d89e8f4e4073356355d8d2e4a898df05f1d22e98eb200e0dd9ba",
-  "parentBlob": "ea79cc4c45326b519d73d7fc4c33afb2cf9491d5",
+  "revision": 26,
+  "digest": "b7a3fd5f4a22e2d703f4a9011ba830ca5474f354e3c811bcadd60b2ececdd4b8",
+  "parentBlob": "8162ff5a7696241918455971e03a763daf6d8d86",
   "baseline": "e1669927627ac52e111212088e917c0553461688",
   "receiptPath": "agent-harness/personal-os/evidence/domain-receipt.json",
   "receiptBlob": "f651f1948f4edc14ad78b14c83507916ac097dff",
   "receiptDigest": "f2d5ee9fb5691b8c17a52ed40c95d61927f52518223050c999c09497c70b6acf",
-  "next": "independently reread persisted receipt and apply final QA"
+  "next": "run matched control, affected regression, final evidence and publication gates"
 }
