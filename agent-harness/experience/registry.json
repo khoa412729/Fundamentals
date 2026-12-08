@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "version": "1.3.0",
+  "revision": 1,
+  "records": [
+    {
+      "id": "immutable-read-dedup",
+      "version": 1,
+      "kind": "pattern",
+      "task": "immutable-read",
+      "conditions": [
+        "authorized",
+        "exact-pins",
+        "independent",
+        "read-only",
+        "fresh-checks"
+      ],
+      "action": "group-identical-pins",
+      "source": "benchmark",
+      "status": "ACTIVE",
+      "engineVersion": "1.2.0",
+      "sourcePin": {
+        "ref": "3bd1eb06332ef0a4df3c1ffd285523cc9d280f90",
+        "blob": "c96de9470dc16314e9516030600c5af4238372b6",
+        "path": "agent-harness/resource/benchmark.json"
+      },
+      "evidenceDigest": "330d8dca85971130f3f89f645e67ff0a9c043207292abccded4a3444603d3ec6"
+    },
+    {
+      "id": "exact-context-projection",
+      "version": 1,
+      "kind": "pattern",
+      "task": "context-projection",
+      "conditions": [
+        "authorized",
+        "exact-pins",
+        "required-fields",
+        "omission-manifest",
+        "fresh-checks"
+      ],
+      "action": "project-exact-fields",
+      "source": "benchmark",
+      "status": "ACTIVE",
+      "engineVersion": "1.2.0",
+      "sourcePin": {
+        "ref": "3bd1eb06332ef0a4df3c1ffd285523cc9d280f90",
+        "blob": "c96de9470dc16314e9516030600c5af4238372b6",
+        "path": "agent-harness/resource/benchmark.json"
+      },
+      "evidenceDigest": "330d8dca85971130f3f89f645e67ff0a9c043207292abccded4a3444603d3ec6"
+    },
+    {
+      "id": "source-identity-guard",
+      "version": 1,
+      "kind": "lesson",
+      "task": "matched-comparison",
+      "conditions": [
+        "authorized",
+        "exact-pins",
+        "fresh-checks"
+      ],
+      "action": "compare-id-source-digest",
+      "source": "regression",
+      "status": "ACTIVE",
+      "engineVersion": "1.2.0",
+      "sourcePin": {
+        "ref": "3bd1eb06332ef0a4df3c1ffd285523cc9d280f90",
+        "blob": "8187770bbeb0e46a8ac09b373901108b7852a7a1",
+        "path": "agent-harness/resource/regression-evidence.json"
+      },
+      "evidenceDigest": "cab1aa4f13443b638661d76c147b5f446719ba6a454926d3cb3c8b133e3ae2a1"
+    }
+  ],
+  "digest": "b26e934175b0a8c815b3633654df71bcb5ada87f200cb00725bb7e4483a3ce8a"
+}
