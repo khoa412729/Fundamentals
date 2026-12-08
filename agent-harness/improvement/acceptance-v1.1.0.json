@@ -1,0 +1,153 @@
+{
+  "version": "1.1.0",
+  "date": "2026-12-08",
+  "status": "PASS_LIMITED_SCOPE",
+  "goalId": "wsei-v110",
+  "baselineCommit": "c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5",
+  "scope": "Chat-first on-demand evaluator and staged, governed improvement. No automatic production promotion or runtime changes.",
+  "gates": [
+    {
+      "criterion": "Pinned actual execution evidence, deduplication and separation of seeded faults",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Six pinned incident episodes: four organic and two seeded, linked symptoms deduplicated; recurrent batch limit in two versions."
+    },
+    {
+      "criterion": "Deterministic evaluation, bounded proposals and fail-closed adoption controls",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Deterministic sealed evaluation and staged read-only candidate; eight planned calls including support; actual no-approval gate rejects adoption."
+    },
+    {
+      "criterion": "Actual matched fixture comparison, regression execution and traceable improvement artifact",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Two matched modeled workloads, 34 new and 161 legacy checks actually executed, four live replay batches with 13 unique snapshots and 12 verified links."
+    },
+    {
+      "criterion": "Versioned guide, scope audit and preservation of v0.6–v1.0",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Versioned guide and roadmap readback; repository scope comparison preserves prior source/runtime/operational registry; no policy adoption."
+    }
+  ],
+  "actual": {
+    "newChecks": 34,
+    "legacyCounts": {
+      "v07": 31,
+      "v08": 45,
+      "v09": 45,
+      "v10": 40
+    },
+    "legacyChecks": 161,
+    "totalChecks": 195,
+    "incidents": {
+      "total": 6,
+      "organic": 4,
+      "seeded": 2,
+      "recurring": [
+        {
+          "category": "tool-batch-cap",
+          "count": 2,
+          "incidentIds": [
+            "v07-cap",
+            "v09-cap"
+          ]
+        }
+      ]
+    },
+    "liveReplay": {
+      "uniqueSnapshots": 13,
+      "links": 12,
+      "overlapAnchors": 3,
+      "readCallsWithinReplayBatches": 32,
+      "maxCallsPerBatch": 8,
+      "batchCapErrors": 0,
+      "registryWrites": 0,
+      "terminalSelection": "NONE"
+    },
+    "modeledComparison": [
+      {
+        "id": "mwo-replay",
+        "items": 13,
+        "modeledCap": 12,
+        "supportReads": 4,
+        "baseline": {
+          "batches": 1,
+          "plannedCalls": 17,
+          "modeledCapViolations": 1,
+          "modeledCoverage": 8
+        },
+        "candidate": {
+          "batches": 4,
+          "plannedCalls": 29,
+          "modeledCapViolations": 0,
+          "modeledCoverage": 13
+        },
+        "interpretation": "executed deterministic model fixture; not measured tool calls, tokens or latency"
+      },
+      {
+        "id": "upah-replay",
+        "items": 15,
+        "modeledCap": 12,
+        "supportReads": 4,
+        "baseline": {
+          "batches": 1,
+          "plannedCalls": 19,
+          "modeledCapViolations": 1,
+          "modeledCoverage": 8
+        },
+        "candidate": {
+          "batches": 4,
+          "plannedCalls": 31,
+          "modeledCapViolations": 0,
+          "modeledCoverage": 15
+        },
+        "interpretation": "executed deterministic model fixture; not measured tool calls, tokens or latency"
+      }
+    ],
+    "adoption": {
+      "status": "STAGED_NOT_ADOPTED",
+      "decision": {
+        "eligible": false,
+        "reason": "EXPLICIT_APPROVAL_REQUIRED"
+      },
+      "proposalDigest": "1a0ea2d3213bd850be17ed854d74c879d46ad0b96eb591d95a8b35d820ffd3cc",
+      "evidenceDigest": "418c8d089fa1ac7912e411305ed6e8a4dec98c6ad63e9b91369388b85d026fc0"
+    },
+    "pins": {
+      "evaluation": "41a7fefbe47f3eeadfe038757f8740ac0af12b50",
+      "regressions": "3ce878381c041eff33074bd2ca0a09730b455f9b",
+      "replay": "5d383adb6efe3993d0ec68770b9dfe5332dda549",
+      "adoption": "8fd12917f90bf91f9e6afcc1a6fd1646b7aead37",
+      "guide": "00005f7dcbbf304dddac26bc11c9a93f320c0618",
+      "roadmap": "db5a64260743d124b55b81341901dc3f7063c5dd"
+    },
+    "scopeComparison": {
+      "base": "c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5",
+      "files": [
+        "README.md",
+        "agent-harness/README.md",
+        "agent-harness/ROADMAP.md",
+        "agent-harness/improvement/DESIGN.md",
+        "agent-harness/improvement/README.md",
+        "agent-harness/improvement/adoption-gate.json",
+        "agent-harness/improvement/engine.mjs",
+        "agent-harness/improvement/evaluation.json",
+        "agent-harness/improvement/live-replay-receipt.json",
+        "agent-harness/improvement/regression-evidence.json",
+        "agent-harness/improvement/self-test.mjs",
+        "agent-harness/persistent-goals/registry.json"
+      ],
+      "allowed": true
+    },
+    "developmentFinalizeIntent": {
+      "revision": 41,
+      "blob": "ab340a3eb0bab856d759bc5cff6d52ee40ad74b5"
+    }
+  },
+  "limitations": [
+    "Selected historical records only; no exhaustive failure rate or causal conclusion.",
+    "Modeled cap 12 is hypothetical; maximum 8 is a conservative candidate budget, not measured platform limit.",
+    "Read-only replay performed, no matched live baseline or measured savings; extra source/anchor reads increase overhead.",
+    "No separate explicit human approval; proposal staged, not adopted. Pure gate checks data consistency; no authentication by digest or autonomous promotion.",
+    "No independent reviewer, Node CLI, scheduled/background run, production reliability or token/latency claim. ACC command submission remains outside v1.0 scope."
+  ],
+  "closure": "Final registry completion follows acceptance publication and readback. Terminal registry is authoritative."
+}
