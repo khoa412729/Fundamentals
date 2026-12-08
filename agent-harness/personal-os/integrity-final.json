@@ -1,0 +1,120 @@
+{
+  "classification": "actual Git readback and executable predecessor replay",
+  "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "sourceCommit": "974fa11dffb99b423c891001efd6bb4c68e8fb66",
+  "anchorBlob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
+  "links": [
+    {
+      "revision": 23,
+      "blob": "33339298d04cbead70f2c0e14f44a4ee3fb9b316",
+      "digest": "259cbe0f68e3a991a1a5d3878e00938ad60d565b07cf37074b5e85843558eb15"
+    },
+    {
+      "revision": 24,
+      "blob": "ea79cc4c45326b519d73d7fc4c33afb2cf9491d5",
+      "digest": "9d5fca472a17afb7e329b60a8bb5c3ca5cbde99167fc157e907f70bf8cfeb3e3"
+    },
+    {
+      "revision": 25,
+      "blob": "8162ff5a7696241918455971e03a763daf6d8d86",
+      "digest": "5b92ac3d8572d89e8f4e4073356355d8d2e4a898df05f1d22e98eb200e0dd9ba"
+    },
+    {
+      "revision": 26,
+      "blob": "8c1df07ee6ef9010ae400174f7f674d2f4119b3c",
+      "digest": "b7a3fd5f4a22e2d703f4a9011ba830ca5474f354e3c811bcadd60b2ececdd4b8"
+    },
+    {
+      "revision": 27,
+      "blob": "821723e666034437fd37d717d9ce4dc5fd32509c",
+      "digest": "4211a209d6a210edd229b905924b15183be4257a3acec0bb2a586374bccf0db4"
+    },
+    {
+      "revision": 28,
+      "blob": "b0b7caf95dfd856494495958565add80854b63ec",
+      "digest": "af3b752178c093a641f461ca94a1501633e7ad793703e28d9aae1dd9b83dbcf8"
+    },
+    {
+      "revision": 29,
+      "blob": "86449ca90e2a3a4cffe7f9d3b4757b73b48c5020",
+      "digest": "d5333c66f28dd5ccb8d719c20658e29e6c90b7079080df9e50b9c1ea2ccefb69"
+    },
+    {
+      "revision": 30,
+      "blob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+      "digest": "7753100893518c32bb3ae01f0bfe8af88519c1f0adf7418b995d532abe4769a0"
+    }
+  ],
+  "registry": {
+    "revision": 30,
+    "blob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+    "digest": "7753100893518c32bb3ae01f0bfe8af88519c1f0adf7418b995d532abe4769a0",
+    "terminalSnapshotMatch": true
+  },
+  "jobs": [
+    {
+      "id": "v21-release-audit",
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "7906a692e9949e03f3982da79b00826775cf92fe64518c4e94bb9a99cabdf856",
+        "blob": "2890ff44138b1fb561bf562cd6e9050df82fee57",
+        "status": "PASS"
+      }
+    },
+    {
+      "id": "v21-lesson-review",
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "4b2dc4468591a79c9b93a11232a653d8cc70e22e51e25cafd4e9440adc370c94",
+        "blob": "d97a872eb5a504764e4afdb8b61adeb8e3d831a6",
+        "status": "PASS"
+      }
+    },
+    {
+      "id": "v21-acc-health",
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176",
+        "blob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+        "status": "PASS"
+      }
+    },
+    {
+      "id": "v23-recover-lesson",
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "96fb33a300151d37cba2dc5db1acc019d189240a6c9ce41048f9888a1a537cdb",
+        "blob": "a3a3f7b5e119cfe8557b04f885fe082c29b4cb3a",
+        "status": "PASS"
+      }
+    },
+    {
+      "id": "v23-retry-acc",
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "2df5722a31a28e8a2a1e6080786f54f0fac3ca7754728d07fc455cf604422a96",
+        "blob": "2342c448f28f1b3b2706c7cb5ff386a3b70e2688",
+        "status": "PASS"
+      }
+    },
+    {
+      "id": "v30-domain-review",
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "f2d5ee9fb5691b8c17a52ed40c95d61927f52518223050c999c09497c70b6acf",
+        "blob": "f651f1948f4edc14ad78b14c83507916ac097dff",
+        "status": "PASS"
+      }
+    },
+    {
+      "id": "v30-acc-observation",
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "e28610c495e15999a0f4eb44ecd0b84dc4016fc1322eb799cb9123d5e36cc42e",
+        "blob": "0f29b83bc075380b104d451ea8873ad3b5496bf8",
+        "status": "PASS"
+      }
+    }
+  ],
+  "active": 0
+}
