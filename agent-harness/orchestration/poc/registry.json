@@ -3,16 +3,16 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 6,
-  "revision": 1,
-  "parentBlob": "ea1d88501bd80b352a2d94ebcde125bc956b034a",
-  "parentDigest": "3cc371aa9d3f22ca6198ff260bef5dd4ed71922f4444c03afb4ab9a77327bd1c",
+  "revision": 2,
+  "parentBlob": "eea77cac4b5879f997c7f6edafba58041ad836ab",
+  "parentDigest": "d7112e724094d790fc6b5e74d89a276aed1c06fadd9e9cd0a9a8d4a3fc8b42a0",
   "operation": {
     "actor": "khoa412729",
     "command": {
-      "id": "goal-a",
+      "id": "goal-b",
       "op": "register",
       "record": {
-        "id": "goal-a",
+        "id": "goal-b",
         "owner": "khoa412729",
         "authority": "User-authorized v0.9 development POC only",
         "scope": "isolated fixture agent-harness/orchestration/poc/shared.txt",
@@ -23,8 +23,8 @@
         "state": {
           "schema": 1,
           "version": "0.7.0",
-          "goalId": "goal-a",
-          "objective": "Write and verify fixture for goal-a",
+          "goalId": "goal-b",
+          "objective": "Write and verify fixture for goal-b",
           "criteria": [
             "Fixture exact readback"
           ],
@@ -62,8 +62,8 @@
         }
       },
       "schedule": {
-        "id": "goal-a",
-        "priority": 90,
+        "id": "goal-b",
+        "priority": 80,
         "depends": [],
         "resources": [
           {
@@ -78,16 +78,16 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 1,
-    "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
-    "parentBlob": "ea1d88501bd80b352a2d94ebcde125bc956b034a",
+    "revision": 2,
+    "parentDigest": "ee582a893acc79921c58bf9ae4dcbe7f37bcecdbb1226ca4573cb04c4542297b",
+    "parentBlob": "eea77cac4b5879f997c7f6edafba58041ad836ab",
     "operation": {
       "actor": "khoa412729",
       "command": {
-        "id": "goal-a",
+        "id": "goal-b",
         "op": "register",
         "record": {
-          "id": "goal-a",
+          "id": "goal-b",
           "owner": "khoa412729",
           "authority": "User-authorized v0.9 development POC only",
           "scope": "isolated fixture agent-harness/orchestration/poc/shared.txt",
@@ -98,8 +98,8 @@
           "state": {
             "schema": 1,
             "version": "0.7.0",
-            "goalId": "goal-a",
-            "objective": "Write and verify fixture for goal-a",
+            "goalId": "goal-b",
+            "objective": "Write and verify fixture for goal-b",
             "criteria": [
               "Fixture exact readback"
             ],
@@ -188,9 +188,59 @@
           "finalQA": null,
           "stopReason": null
         }
+      },
+      {
+        "id": "goal-b",
+        "owner": "khoa412729",
+        "authority": "User-authorized v0.9 development POC only",
+        "scope": "isolated fixture agent-harness/orchestration/poc/shared.txt",
+        "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/orchestration/DESIGN.md",
+        "decisions": [
+          "One fixture write; no external side effect"
+        ],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "goal-b",
+          "objective": "Write and verify fixture for goal-b",
+          "criteria": [
+            "Fixture exact readback"
+          ],
+          "allowedKinds": [
+            "poc"
+          ],
+          "budget": {
+            "tasks": 1,
+            "attempts": 2,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 0,
+          "tasks": [
+            {
+              "id": "write",
+              "kind": "poc",
+              "priority": 1,
+              "depends": [],
+              "purpose": "Write agent-harness/orchestration/poc/shared.txt",
+              "gate": "Exact readback at pinned commit",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        }
       }
     ],
-    "digest": "ee582a893acc79921c58bf9ae4dcbe7f37bcecdbb1226ca4573cb04c4542297b"
+    "digest": "83e7901240e021773643e5d6bba3c8e1774d0b540a2f2c04c9cdf016de1f46a0"
   },
   "meta": [
     {
@@ -203,7 +253,18 @@
           "mode": "write"
         }
       ]
+    },
+    {
+      "id": "goal-b",
+      "priority": 80,
+      "depends": [],
+      "resources": [
+        {
+          "path": "agent-harness/orchestration/poc/shared.txt",
+          "mode": "write"
+        }
+      ]
     }
   ],
-  "digest": "d7112e724094d790fc6b5e74d89a276aed1c06fadd9e9cd0a9a8d4a3fc8b42a0"
+  "digest": "89227a60ac22085fecec87825c83962380aaa474c3c7bc3c17359ce77749f43b"
 }
