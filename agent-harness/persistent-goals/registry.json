@@ -2,10 +2,448 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 0,
-  "parentDigest": null,
-  "parentBlob": null,
-  "operation": null,
-  "goals": [],
-  "digest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9"
+  "revision": 1,
+  "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
+  "parentBlob": "6417ed5af89469894f86d836895b5287c65cb13b",
+  "operation": {
+    "actor": "khoa412729",
+    "command": {
+      "id": "pge-v080",
+      "op": "register",
+      "record": {
+        "id": "pge-v080",
+        "owner": "khoa412729",
+        "authority": "User explicitly requested v0.8 in Chat; repo-only writes; no ACC release changes or new permissions/cost",
+        "scope": "khoa412729/Fundamentals; agent-harness/persistent-goals and governance README/ROADMAP only; no ACC changes, permissions, cost or background scheduling",
+        "provenance": "https://github.com/khoa412729/Fundamentals/blob/72929918351439e6ec647494e672bf7166e364d4/agent-harness/persistent-goals/dev-checkpoint.json",
+        "decisions": [
+          "Use private GitHub main as durable store; no scheduler or background model",
+          "Single active goal initially; exact expected branch head and blob readback; no force",
+          "Atomic registry snapshot in one GitHub file; blob SHA compare-and-swap via contents API; SHA-256 canonical JSON integrity and immediate predecessor replay; Git history is audit store.",
+          "Engine wraps v0.7 state transitions, never bypasses final QA; owner/scope explicit, fail closed for multiple active goals, unverified writes and terminal states.",
+          "Cross-chat POC resumes the real development goal; no automatic activation; fresh chat must fetch persisted registry and evidence, not original transcript."
+        ],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "pge-v080",
+          "objective": "Implement and deploy persistent goal engine v0.8; preserve ACC and v0.7; verify cross-conversation POC before final acceptance.",
+          "criteria": [
+            "Durable validated goal registry and deterministic retrieval",
+            "Checkpoint integrity, conflict and permission checks",
+            "Logic integration regression and recovery tests with actual evidence",
+            "Real new-conversation POC without transcript",
+            "Documentation and roadmap updated; ACC/v0.7 code unchanged"
+          ],
+          "allowedKinds": [
+            "read",
+            "design",
+            "code",
+            "qa",
+            "publish",
+            "poc"
+          ],
+          "budget": {
+            "tasks": 10,
+            "attempts": 16,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 5,
+          "tasks": [
+            {
+              "id": "baseline",
+              "kind": "read",
+              "depends": [],
+              "priority": 100,
+              "purpose": "baseline",
+              "gate": "Pinned baseline read",
+              "status": "DONE",
+              "attempts": 1,
+              "evidence": {
+                "ref": "https://github.com/khoa412729/Fundamentals/tree/8ffc55e58b12353099d8242ee94d4781d65ae815/agent-harness",
+                "summary": "Protocol, roadmap, controller, v0.7 acceptance and ACC v0.6 documentation reviewed; root roadmap/protocol absent; actual paths under agent-harness.",
+                "gatePassed": true
+              }
+            },
+            {
+              "id": "design",
+              "kind": "design",
+              "depends": [
+                "baseline"
+              ],
+              "priority": 99,
+              "purpose": "design",
+              "gate": "Threat model and design contract",
+              "status": "DONE",
+              "attempts": 1,
+              "evidence": {
+                "ref": "agent-harness/persistent-goals/dev-checkpoint.json",
+                "summary": "Decisions recorded; threats: stale writers, tamper, replay, ambiguous effect, scope expansion, false completion; no background runtime.",
+                "gatePassed": true
+              }
+            },
+            {
+              "id": "implementation",
+              "kind": "code",
+              "depends": [
+                "design"
+              ],
+              "priority": 98,
+              "purpose": "implementation",
+              "gate": "Source and test fixtures",
+              "status": "DONE",
+              "attempts": 1,
+              "evidence": {
+                "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/engine.mjs",
+                "summary": "Source committed and exact readback; SHA256 known vector passed; full tests next.",
+                "gatePassed": true
+              }
+            },
+            {
+              "id": "tests",
+              "kind": "qa",
+              "depends": [
+                "implementation"
+              ],
+              "priority": 97,
+              "purpose": "tests",
+              "gate": "Actual executed tests and baseline regression",
+              "status": "DONE",
+              "attempts": 1,
+              "evidence": {
+                "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/test-evidence.json",
+                "summary": "45 actual pure/integration fixture checks, 31 v0.7 regression checks passed. Live Git CAS and fresh chat remain.",
+                "gatePassed": true
+              }
+            },
+            {
+              "id": "publish",
+              "kind": "publish",
+              "depends": [
+                "tests"
+              ],
+              "priority": 96,
+              "purpose": "publish",
+              "gate": "Readback and scope comparison",
+              "status": "RUNNING",
+              "attempts": 1,
+              "evidence": null
+            },
+            {
+              "id": "cross-chat",
+              "kind": "poc",
+              "depends": [
+                "publish"
+              ],
+              "priority": 95,
+              "purpose": "cross-chat",
+              "gate": "Fresh chat discovers and advances durable goal",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            },
+            {
+              "id": "finalize",
+              "kind": "publish",
+              "depends": [
+                "cross-chat"
+              ],
+              "priority": 94,
+              "purpose": "finalize",
+              "gate": "Final evidence and roadmap with gates",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            },
+            {
+              "seq": 2,
+              "type": "ATTEMPT_STARTED",
+              "id": "baseline",
+              "attempt": 1
+            },
+            {
+              "seq": 3,
+              "type": "TASK_DONE",
+              "id": "baseline",
+              "attempt": 1,
+              "ref": "https://github.com/khoa412729/Fundamentals/tree/8ffc55e58b12353099d8242ee94d4781d65ae815/agent-harness"
+            },
+            {
+              "seq": 4,
+              "type": "ATTEMPT_STARTED",
+              "id": "design",
+              "attempt": 1
+            },
+            {
+              "seq": 5,
+              "type": "TASK_DONE",
+              "id": "design",
+              "attempt": 1,
+              "ref": "agent-harness/persistent-goals/dev-checkpoint.json"
+            },
+            {
+              "seq": 6,
+              "type": "ATTEMPT_STARTED",
+              "id": "implementation",
+              "attempt": 1
+            },
+            {
+              "seq": 7,
+              "type": "TASK_DONE",
+              "id": "implementation",
+              "attempt": 1,
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/engine.mjs"
+            },
+            {
+              "seq": 8,
+              "type": "ATTEMPT_STARTED",
+              "id": "tests",
+              "attempt": 1
+            },
+            {
+              "seq": 9,
+              "type": "TASK_DONE",
+              "id": "tests",
+              "attempt": 1,
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/test-evidence.json"
+            },
+            {
+              "seq": 10,
+              "type": "ATTEMPT_STARTED",
+              "id": "publish",
+              "attempt": 1
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        }
+      },
+      "migrationRef": "https://github.com/khoa412729/Fundamentals/blob/72929918351439e6ec647494e672bf7166e364d4/agent-harness/persistent-goals/dev-checkpoint.json"
+    }
+  },
+  "goals": [
+    {
+      "id": "pge-v080",
+      "owner": "khoa412729",
+      "authority": "User explicitly requested v0.8 in Chat; repo-only writes; no ACC release changes or new permissions/cost",
+      "scope": "khoa412729/Fundamentals; agent-harness/persistent-goals and governance README/ROADMAP only; no ACC changes, permissions, cost or background scheduling",
+      "provenance": "https://github.com/khoa412729/Fundamentals/blob/72929918351439e6ec647494e672bf7166e364d4/agent-harness/persistent-goals/dev-checkpoint.json",
+      "decisions": [
+        "Use private GitHub main as durable store; no scheduler or background model",
+        "Single active goal initially; exact expected branch head and blob readback; no force",
+        "Atomic registry snapshot in one GitHub file; blob SHA compare-and-swap via contents API; SHA-256 canonical JSON integrity and immediate predecessor replay; Git history is audit store.",
+        "Engine wraps v0.7 state transitions, never bypasses final QA; owner/scope explicit, fail closed for multiple active goals, unverified writes and terminal states.",
+        "Cross-chat POC resumes the real development goal; no automatic activation; fresh chat must fetch persisted registry and evidence, not original transcript."
+      ],
+      "state": {
+        "schema": 1,
+        "version": "0.7.0",
+        "goalId": "pge-v080",
+        "objective": "Implement and deploy persistent goal engine v0.8; preserve ACC and v0.7; verify cross-conversation POC before final acceptance.",
+        "criteria": [
+          "Durable validated goal registry and deterministic retrieval",
+          "Checkpoint integrity, conflict and permission checks",
+          "Logic integration regression and recovery tests with actual evidence",
+          "Real new-conversation POC without transcript",
+          "Documentation and roadmap updated; ACC/v0.7 code unchanged"
+        ],
+        "allowedKinds": [
+          "read",
+          "design",
+          "code",
+          "qa",
+          "publish",
+          "poc"
+        ],
+        "budget": {
+          "tasks": 10,
+          "attempts": 16,
+          "perTask": 2
+        },
+        "status": "ACTIVE",
+        "attempts": 5,
+        "tasks": [
+          {
+            "id": "baseline",
+            "kind": "read",
+            "depends": [],
+            "priority": 100,
+            "purpose": "baseline",
+            "gate": "Pinned baseline read",
+            "status": "DONE",
+            "attempts": 1,
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/tree/8ffc55e58b12353099d8242ee94d4781d65ae815/agent-harness",
+              "summary": "Protocol, roadmap, controller, v0.7 acceptance and ACC v0.6 documentation reviewed; root roadmap/protocol absent; actual paths under agent-harness.",
+              "gatePassed": true
+            }
+          },
+          {
+            "id": "design",
+            "kind": "design",
+            "depends": [
+              "baseline"
+            ],
+            "priority": 99,
+            "purpose": "design",
+            "gate": "Threat model and design contract",
+            "status": "DONE",
+            "attempts": 1,
+            "evidence": {
+              "ref": "agent-harness/persistent-goals/dev-checkpoint.json",
+              "summary": "Decisions recorded; threats: stale writers, tamper, replay, ambiguous effect, scope expansion, false completion; no background runtime.",
+              "gatePassed": true
+            }
+          },
+          {
+            "id": "implementation",
+            "kind": "code",
+            "depends": [
+              "design"
+            ],
+            "priority": 98,
+            "purpose": "implementation",
+            "gate": "Source and test fixtures",
+            "status": "DONE",
+            "attempts": 1,
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/engine.mjs",
+              "summary": "Source committed and exact readback; SHA256 known vector passed; full tests next.",
+              "gatePassed": true
+            }
+          },
+          {
+            "id": "tests",
+            "kind": "qa",
+            "depends": [
+              "implementation"
+            ],
+            "priority": 97,
+            "purpose": "tests",
+            "gate": "Actual executed tests and baseline regression",
+            "status": "DONE",
+            "attempts": 1,
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/test-evidence.json",
+              "summary": "45 actual pure/integration fixture checks, 31 v0.7 regression checks passed. Live Git CAS and fresh chat remain.",
+              "gatePassed": true
+            }
+          },
+          {
+            "id": "publish",
+            "kind": "publish",
+            "depends": [
+              "tests"
+            ],
+            "priority": 96,
+            "purpose": "publish",
+            "gate": "Readback and scope comparison",
+            "status": "RUNNING",
+            "attempts": 1,
+            "evidence": null
+          },
+          {
+            "id": "cross-chat",
+            "kind": "poc",
+            "depends": [
+              "publish"
+            ],
+            "priority": 95,
+            "purpose": "cross-chat",
+            "gate": "Fresh chat discovers and advances durable goal",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          },
+          {
+            "id": "finalize",
+            "kind": "publish",
+            "depends": [
+              "cross-chat"
+            ],
+            "priority": 94,
+            "purpose": "finalize",
+            "gate": "Final evidence and roadmap with gates",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          }
+        ],
+        "events": [
+          {
+            "seq": 1,
+            "type": "GOAL_CREATED"
+          },
+          {
+            "seq": 2,
+            "type": "ATTEMPT_STARTED",
+            "id": "baseline",
+            "attempt": 1
+          },
+          {
+            "seq": 3,
+            "type": "TASK_DONE",
+            "id": "baseline",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/tree/8ffc55e58b12353099d8242ee94d4781d65ae815/agent-harness"
+          },
+          {
+            "seq": 4,
+            "type": "ATTEMPT_STARTED",
+            "id": "design",
+            "attempt": 1
+          },
+          {
+            "seq": 5,
+            "type": "TASK_DONE",
+            "id": "design",
+            "attempt": 1,
+            "ref": "agent-harness/persistent-goals/dev-checkpoint.json"
+          },
+          {
+            "seq": 6,
+            "type": "ATTEMPT_STARTED",
+            "id": "implementation",
+            "attempt": 1
+          },
+          {
+            "seq": 7,
+            "type": "TASK_DONE",
+            "id": "implementation",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/engine.mjs"
+          },
+          {
+            "seq": 8,
+            "type": "ATTEMPT_STARTED",
+            "id": "tests",
+            "attempt": 1
+          },
+          {
+            "seq": 9,
+            "type": "TASK_DONE",
+            "id": "tests",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/test-evidence.json"
+          },
+          {
+            "seq": 10,
+            "type": "ATTEMPT_STARTED",
+            "id": "publish",
+            "attempt": 1
+          }
+        ],
+        "finalQA": null,
+        "stopReason": null
+      }
+    }
+  ],
+  "digest": "5ae58336df0e5b593a502aa1bff5de037880101809f50c8160e759f6118bb1a5"
 }
