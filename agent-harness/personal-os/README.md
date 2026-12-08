@@ -1,0 +1,7 @@
+# Personal AI Operating System v3.0 candidate
+
+Status: CANDIDATE, not accepted. Baseline e1669927627ac52e111212088e917c0553461688. Read parent PROTOCOL.md and current operational/autonomous guides. Explicit user activation only; no automatic background runtime.
+
+Use natural-language request; Chat host interprets scope, maps supported read-only intent to a catalog alias (or rejects ambiguity), verifies exact pins and current permission. Direct aliases are deliberately finite, not general NLU. Use plan then persist/read back plan before execute. The adapter must supply actual connector content and exact repo/path/ref/blob. This candidate supports source-review inventories only, not school administration, grading, personal calendar automation or arbitrary skill execution. No stored grant creates authority. Unsupported workflows require reviewed scope and adapter. Never send or modify external data through this facade.
+
+Operational registry is unchanged; resume delegates to v2.3 recovery and learning advice to v2.2, subject to their original gates. Source review plans are candidate evidence, not registered operational jobs. Verify actual registry snapshot and ancestor links using operational.verifyLink. No native installation or automatic activation. Review all source outputs before use. Existing workflow engines remain primary for full operational jobs. No cost or permission changes.

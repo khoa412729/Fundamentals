@@ -1,0 +1,17 @@
+{
+  "version": "3.0.0",
+  "status": "CANDIDATE",
+  "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "registry": {
+    "revision": 22,
+    "blob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
+    "digest": "9562574c6564696baa83e9d8ecdff10f0294d7970830140c389649880d91065f"
+  },
+  "next": "verify inherited code, execute bounded read-only candidate tests, verify evidence, then assess release",
+  "gates": {
+    "code": "candidate",
+    "regression": "pending",
+    "live": "pending",
+    "publication": "pending"
+  }
+}
