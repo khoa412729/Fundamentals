@@ -73,8 +73,7 @@
     ]
   },
   "pending": [
-    "independent educational pilot and school confirmation; not release gates",
-    "final CI on complete artifacts"
+    "independent classroom pilot and school completion confirmation; outside release gates"
   ],
   "operations": {
     "criteria": [
@@ -94,5 +93,12 @@
     "findings": [
       "A fresh runtime command completed; no reason to deploy a new worker."
     ]
+  },
+  "finalCI": {
+    "status": "PASS",
+    "candidate": "2f16354bd64e60cb4101877c54180cdcddbdb5a2",
+    "runId": 48139687701,
+    "productionChecks": 23,
+    "regressionChecks": 119
   }
 }

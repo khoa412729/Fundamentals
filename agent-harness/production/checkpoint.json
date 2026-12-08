@@ -1,0 +1,21 @@
+{
+  "version": "3.2.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "activeGoal": null,
+  "completedGoal": "production-adoption-v32",
+  "baseline": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+  "verifiedCandidate": "2f16354bd64e60cb4101877c54180cdcddbdb5a2",
+  "registry": {
+    "revision": 30,
+    "blob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+    "unchanged": true
+  },
+  "queue": {
+    "total": 79,
+    "done": 66,
+    "error": 13,
+    "pending": 0,
+    "terminalId": "V31-V32-PROD-HEALTH-001"
+  },
+  "resume": "Verify main and candidate pins, read acceptance and production catalog; fresh authorization for next actual task; no resubmission of terminal ID."
+}

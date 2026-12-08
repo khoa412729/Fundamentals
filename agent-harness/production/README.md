@@ -12,3 +12,7 @@ Four scoped production paths over the existing Personal AI OS v3.1, no new engin
 [Full inventory](inventory.json) contains exact baseline path/blob pairs; [catalog](catalog.json) references existing methods rather than replacing them. The existing 13 methods and v3.0 registry remain authoritative in their scope. Use v3.1 runtime only for its fixed commands with fresh scope. CI extends the existing read-only workflow; CD and Apps Script are unchanged. No new permissions, paid AI API or scheduler.
 
 Resume using Personal AI OS resume; verify current main, acceptance and checkpoint, plus v3.1 guide and parent protocol. Use production catalog as a routing reference, not an installed autonomous runtime. Measure actual outcome during usage, not number of engines. No claim of automatic Chat activation, independent review or savings without a matched baseline.
+
+## Release evidence
+
+[Acceptance](acceptance-v3.2.0.json) · [Checkpoint](checkpoint.json) · [Final candidate CI](https://github.com/khoa412729/Fundamentals/actions/runs/48139687701).

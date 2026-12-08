@@ -1,0 +1,108 @@
+{
+  "version": "3.2.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "baseline": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+  "verifiedCandidate": "2f16354bd64e60cb4101877c54180cdcddbdb5a2",
+  "date": "2026-12-09",
+  "scope": "Four host-operated adoption paths using existing methods, real historical administrative source, exact baseline asset inventory, one real ACC health workflow. Existing v3.1 runtime and v3.0 registry unchanged.",
+  "deliverables": [
+    {
+      "domain": "Education",
+      "path": "agent-harness/production/outputs/education.md",
+      "status": "DELIVERED_AND_CHECKED"
+    },
+    {
+      "domain": "Administration",
+      "path": "agent-harness/production/outputs/administration.md",
+      "status": "DELIVERED_AND_CHECKED"
+    },
+    {
+      "domain": "Knowledge",
+      "path": "agent-harness/production/outputs/knowledge.md",
+      "status": "DELIVERED_AND_CHECKED"
+    },
+    {
+      "domain": "Personal Operations",
+      "path": "agent-harness/production/outputs/operations.md",
+      "status": "DELIVERED_AND_CHECKED"
+    }
+  ],
+  "inventory": {
+    "baselineBlobs": 265,
+    "methods": 13,
+    "methodFiles": 6,
+    "upstreamGitlinks": 3,
+    "upstreamInstalled": 0,
+    "harnessAcceptanceRecords": 13,
+    "existingWorkflows": 3
+  },
+  "qa": {
+    "sameAssistantSemanticReview": "PASS_LIMITED_SCOPE",
+    "independentHumanValidation": "NOT_PERFORMED",
+    "actualFix": "Incorrect relative lesson link corrected before CI",
+    "nativeExecuted": 142,
+    "productionChecks": 23,
+    "regressionChecks": 119,
+    "facadeSmoke": "PASS",
+    "realWorkflow": "1/1",
+    "workerSteps": "3/3",
+    "adminNonemptyRows": 34,
+    "adminCompletion": "UNVERIFIED",
+    "classroomPilot": "NOT_PERFORMED"
+  },
+  "ci": {
+    "runId": 48139687701,
+    "jobId": 147737613837,
+    "head": "2f16354bd64e60cb4101877c54180cdcddbdb5a2",
+    "conclusion": "success",
+    "url": "https://github.com/khoa412729/Fundamentals/actions/runs/48139687701",
+    "logReadback": true
+  },
+  "metrics": {
+    "initialUserGoalTurns": 1,
+    "additionalUserContinuationTurns": 0,
+    "manualRuntimeActions": 0,
+    "manualPermissionGrants": 0,
+    "actualRuntimeWorkflows": 1,
+    "domainsUsingRuntime": "1/4",
+    "runtimeQueueLatencySeconds": 300.266,
+    "planCommitUtc": "2026-12-08T19:09:17Z",
+    "completeArtifactsCommitUtc": "2026-12-08T19:14:19Z",
+    "gitObservedDeliveryIntervalSeconds": 302,
+    "timingLimit": "Git commit-to-commit interval excludes discovery before plan and publication; Sheets timestamps measured separately; no AI wall-time or matched manual baseline.",
+    "timeSavingsMeasured": false,
+    "quality": "Artifact checks and self-review only; not learning gains or external approval."
+  },
+  "permissions": {
+    "paidAIAPIUsed": false,
+    "appsScriptDeploymentChanged": false,
+    "oauthOrSecretChanged": false,
+    "releaseManifestChanged": false,
+    "githubActionsRunnerBillingMeasured": false
+  },
+  "immutableCandidatePins": {
+    ".github/workflows/personal-os-runtime-ci.yml": "28eb611568e38eb3d472826acccdb35a2dae1ee0",
+    "agent-harness/production/catalog.json": "db8e6d0408c5f93c85cf30cde42e48e726b31825",
+    "agent-harness/production/evidence/admin-source.json": "659ee380e2a236393444b9b1cfabee64daebab6e",
+    "agent-harness/production/evidence/ci-initial.json": "6653f28aed964573a9e503522a00da3f3fabdaed",
+    "agent-harness/production/evidence/intent.json": "0cddac9933bc3d7aec07d84f8431b56d454b790e",
+    "agent-harness/production/evidence/submission.json": "c749c2d628afa2323fa9c2cf78e7057ce7d8388e",
+    "agent-harness/production/evidence/terminal.json": "41aafbe18168404526d893ccf189185556b384e3",
+    "agent-harness/production/inventory.json": "6cecfea94f26bfc8b0422e9a57d740acbf5dc853",
+    "agent-harness/production/outputs/administration.md": "8b6f70c56396b7e6e806d554d5ae201e048df3d4",
+    "agent-harness/production/outputs/education.md": "3bcdc7b6f27e93b04803991a21915451ddb7b15f",
+    "agent-harness/production/outputs/knowledge.md": "1ab58440ece0b2393013b13994cf97021f6e0cc5",
+    "agent-harness/production/outputs/operations.md": "01042776d85b307fa8de2b8e5873adb1a8b8fe2e",
+    "agent-harness/production/verify.mjs": "fd25899bf7336897e8e7cf856df59f5f599e2868"
+  },
+  "limitations": [
+    "Catalog is operator routing reference, not new executable dispatcher or general NLU.",
+    "Only one existing health workflow exercised; no general 22-command activation, no autonomous Chat wake-up.",
+    "School plan is historical; no activities verified completed, original document not edited or sent.",
+    "Lesson is ready-to-teach but not classroom-piloted or independently graded.",
+    "Inventory is baseline metadata; upstream content not installed or inspected.",
+    "No new permissions or paid AI API; existing runner quota may be consumed.",
+    "No matched baseline or token/billing measurement; no savings percentage claim."
+  ],
+  "rollback": "Revert adoption documentation/routing use to v3.1, preserve delivered artifacts and terminal queue evidence. No runtime rollback required."
+}

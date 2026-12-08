@@ -79,3 +79,7 @@ v2.3 accepted within [bounded recovery POC](autonomous/acceptance-v2.3.0.json). 
 ## v3.1 — Runtime Integration
 
 PASS_LIMITED_SCOPE: bounded ACC queue submission/reconciliation through existing v0.6 worker; two actual workflows, six verified steps, 119 native CI checks including 46 v3.0 regressions. Existing v3.0 registry unchanged. [Acceptance](runtime/acceptance-v3.1.0.json). No general runtime, automatic Chat activation or new permissions. Next: real-world adoption and evidence-based workflow expansion, not version growth for its own sake.
+
+## v3.2 — Production Adoption
+
+PASS_LIMITED_SCOPE: four scoped production artifacts, 265 pinned baseline blobs and 13 local methods, 34 historical plan rows, one real ACC health workflow and 142 native CI checks. [Acceptance](production/acceptance-v3.2.0.json). No classroom pilot, external administrative signoff, upstream skill installation, new engine or automatic activation. Next: use artifacts and measure actual outcomes; no speculative version growth.

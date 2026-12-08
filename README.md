@@ -1,6 +1,6 @@
 # Personal AI Knowledge & Skills
 
-**Current operational entry:** [Personal AI OS v3.1 — Runtime Integration](agent-harness/runtime/README.md) — PASS_LIMITED_SCOPE; bounded user-activated routing with existing ACC runtime. [Acceptance](agent-harness/runtime/acceptance-v3.1.0.json).
+**Current operational entry:** [Personal AI OS v3.2 — Production Adoption](agent-harness/production/README.md) — PASS_LIMITED_SCOPE; four scoped host-operated adoption paths using v3.1 runtime. [Acceptance](agent-harness/production/acceptance-v3.2.0.json).
 
 Kho riêng tư dành cho ngữ cảnh AI có thể chuyển giao, tri thức nghiệp vụ và thư viện kỹ năng.
 
@@ -78,3 +78,5 @@ v1.3 Experience Reuse: [acceptance](agent-harness/experience/acceptance-v1.3.0.j
 - [Personal AI Operating System v3.0](agent-harness/personal-os/README.md) — unified bounded dispatch and common ledger; 400 executed checks; no native background runtime.
 
 - [Personal AI OS v3.1 Runtime Integration](agent-harness/runtime/README.md) — two verified live ACC workflows, 119 native CI checks; existing Apps Script release and registry preserved. No automatic Chat activation.
+
+- [Personal AI OS v3.2 — Production Adoption](agent-harness/production/README.md): four delivered artifacts, one live health workflow, 142 native CI checks; existing runtime and registry preserved.
