@@ -3,27 +3,16 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 7,
-  "parentBlob": "d9be80ea0ee150b23b2d6ed1dc636398db55bce8",
-  "parentDigest": "d8b0735860d57e9a4d7e4f7df0d5e0b3be7028537a92f2b519d9de5bde2ca82f",
+  "revision": 8,
+  "parentBlob": "0cd13c100fe5ece302553be31367be56a043c652",
+  "parentDigest": "01b516638d45e13d773a3a4e11bc7fb2d6d430a19fa2388c63108f9afd49a5dd",
   "operation": {
     "actor": "khoa412729",
     "command": {
-      "id": "upah-edu-poc",
-      "op": "complete",
+      "id": "upah-acc-poc",
+      "op": "start",
       "args": {
-        "passed": true,
-        "ref": "https://github.com/khoa412729/Fundamentals/blob/f1f410d1cfdddc38e904b6ed41f1818fa3649e3f/agent-harness/unified/workspaces/education/causal-reasoning.md",
-        "criteria": [
-          {
-            "criterion": "Six original causal reasoning practice prompts, model answers and teaching notes; no student data",
-            "passed": true
-          },
-          {
-            "criterion": "Seeded missing-answer QA failure corrected with exact final readback",
-            "passed": true
-          }
-        ]
+        "id": "ops"
       }
     }
   },
@@ -31,27 +20,16 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 7,
-    "parentDigest": "cbdf1768de3a7e34f69915b28d48170de9abe1b9dc7b25d9cc883c4825f1ccf5",
-    "parentBlob": "d9be80ea0ee150b23b2d6ed1dc636398db55bce8",
+    "revision": 8,
+    "parentDigest": "1ca39b2a30c590d059d84a665085702e28e5b5648941284b1759935ab5174a13",
+    "parentBlob": "0cd13c100fe5ece302553be31367be56a043c652",
     "operation": {
       "actor": "khoa412729",
       "command": {
-        "id": "upah-edu-poc",
-        "op": "complete",
+        "id": "upah-acc-poc",
+        "op": "start",
         "args": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/f1f410d1cfdddc38e904b6ed41f1818fa3649e3f/agent-harness/unified/workspaces/education/causal-reasoning.md",
-          "criteria": [
-            {
-              "criterion": "Six original causal reasoning practice prompts, model answers and teaching notes; no student data",
-              "passed": true
-            },
-            {
-              "criterion": "Seeded missing-answer QA failure corrected with exact final readback",
-              "passed": true
-            }
-          ]
+          "id": "ops"
         }
       }
     },
@@ -220,7 +198,7 @@
             "perTask": 2
           },
           "status": "ACTIVE",
-          "attempts": 0,
+          "attempts": 1,
           "tasks": [
             {
               "id": "ops",
@@ -229,8 +207,8 @@
               "priority": 3,
               "purpose": "Observe current Ops telemetry",
               "gate": "Expected schema and bounded counters",
-              "status": "PENDING",
-              "attempts": 0,
+              "status": "RUNNING",
+              "attempts": 1,
               "evidence": null
             },
             {
@@ -264,6 +242,12 @@
             {
               "seq": 1,
               "type": "GOAL_CREATED"
+            },
+            {
+              "seq": 2,
+              "type": "ATTEMPT_STARTED",
+              "id": "ops",
+              "attempt": 1
             }
           ],
           "finalQA": null,
@@ -271,7 +255,7 @@
         }
       }
     ],
-    "digest": "1ca39b2a30c590d059d84a665085702e28e5b5648941284b1759935ab5174a13"
+    "digest": "07fcbf31a1d7b635ee71ef3d4262b597b7191f27626a4961ba9ea74969e7d244"
   },
   "meta": [
     {
@@ -305,5 +289,5 @@
       ]
     }
   ],
-  "digest": "01b516638d45e13d773a3a4e11bc7fb2d6d430a19fa2388c63108f9afd49a5dd"
+  "digest": "167f4b54b09705c4917b9217ddd194a8d69187efa8a09b7296111bfea2b7a63c"
 }
