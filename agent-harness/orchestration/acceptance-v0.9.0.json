@@ -1,0 +1,104 @@
+{
+  "version": "0.9.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "goalId": "mwo-v090",
+  "date": "2026-12-08",
+  "baselineCommit": "066bddc161e05b738785c0e56e23a97caa41e332",
+  "scope": "Chat-first cooperative serial multi-goal POC and empty operational registry; GitHub-only effects; no ACC runtime change",
+  "gates": [
+    {
+      "criterion": "Deterministic multi-goal selection, priority and dependency validation",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "45 new executed tests, deterministic priorities and dependency validation; live A,C,B order"
+    },
+    {
+      "criterion": "Shared-resource contention, bounded execution and fail-closed recovery",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Held intent, shared path contention, actual GitHub stale SHA 409, bounds and recovery fixtures"
+    },
+    {
+      "criterion": "Actual technical tests and live cooperative multi-goal POC",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "121 actual JS checks; three live fixture goals, 13 snapshots and 12 transitions"
+    },
+    {
+      "criterion": "Versioned documentation, scope comparison and preserved v0.6–v0.8 code",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Governance readback, scope diff limited to approved paths; v0.8 development registry advanced without rewriting completed goal"
+    }
+  ],
+  "actual": {
+    "newChecks": 45,
+    "legacyV07": 31,
+    "legacyV08": 45,
+    "totalChecks": 121,
+    "testEvidenceBlob": "6389c50198f2342074d64b9e034ec64891881bde",
+    "engineBlob": "cdfcd45e0311f12f75001cfd839b5b5e2e8ea978",
+    "livePocReceiptBlob": "423097eccbc0ccfda53981adaee7ab70c182195b",
+    "livePocReceiptCommit": "a95fa2dc91c556b54865a238bab29e8dd9818b09",
+    "livePocGoals": 3,
+    "livePocAttempts": 3,
+    "livePocExecutionOrder": [
+      "goal-a",
+      "goal-c",
+      "goal-b"
+    ],
+    "livePocSnapshots": 13,
+    "livePocTransitions": 12,
+    "staleCAS": {
+      "httpStatus": 409,
+      "staleBlob": "bae9e3ee8a922385b2965edfb3627d40b080b825",
+      "actualBlob": "64eaf0705282c4c1805aa2bd2a44435b328e2a58",
+      "unchangedReadback": true
+    },
+    "operationalGenesis": {
+      "commit": "05eae01a9b42ca22c688c01edbaf678dca49d0e8",
+      "blob": "ad9c78536d1a61ff485c2d3b70e4987bc1c48808",
+      "digest": "b04a9444b58e2b3ff559f8d8810a942a61dd760ad24bf93675b9d81ce5b86142"
+    },
+    "baselineComparison": {
+      "head": "6ae47c53025cb2347fd28d0039bb1a769d07154d",
+      "changedFiles": [
+        "README.md",
+        "agent-harness/README.md",
+        "agent-harness/ROADMAP.md",
+        "agent-harness/orchestration/DESIGN.md",
+        "agent-harness/orchestration/README.md",
+        "agent-harness/orchestration/engine.mjs",
+        "agent-harness/orchestration/poc/dependent.txt",
+        "agent-harness/orchestration/poc/receipt.json",
+        "agent-harness/orchestration/poc/registry.json",
+        "agent-harness/orchestration/poc/shared.txt",
+        "agent-harness/orchestration/registry.json",
+        "agent-harness/orchestration/self-test.mjs",
+        "agent-harness/orchestration/test-evidence.json",
+        "agent-harness/persistent-goals/registry.json"
+      ],
+      "scopePassed": true
+    },
+    "developmentFinalizeIntent": {
+      "revision": 17,
+      "blob": "63586061c34c0bfbe8f12c1e58b892d970a67324"
+    }
+  },
+  "corrections": [
+    "Source review required case-exact authorization and held active intent before effect; revised source tested.",
+    "Tool-call cap and uncertain receipt write reconciled via split replay and readback; HTTP 422 duplicate create attempt did not overwrite."
+  ],
+  "limitations": [
+    "No parallel workers, true simultaneous clients, or non-cooperating writer isolation.",
+    "No cross-registry lock, automatic activation, fairness guarantee, or exactly-once external effects.",
+    "No fresh-chat multi-goal POC, live crash test, long-term workload, matched token or intervention measurement.",
+    "Resource authorization is goal-level; adapter must enforce semantic task scope, canonical paths and actual permissions. No independent semantic QA.",
+    "Node ESM CLI not run; actual Code Mode JS tests run. Registry capacity and global attempt budget fixed; no automatic reset."
+  ],
+  "metrics": {
+    "developmentUserGoalTurns": 1,
+    "additionalUserContinuationTurns": 0,
+    "developmentTaskAttemptsAtFinalIntent": 5,
+    "liveFixtureGoals": 3,
+    "liveFixtureAttempts": 3
+  },
+  "closure": "Four gates passed; registry finish and complete must follow publication and readback. Terminal status is authoritative in v0.8 development registry.",
+  "resume": "MWO resume khoa412729/Fundamentals"
+}
