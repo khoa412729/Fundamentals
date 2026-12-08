@@ -1,0 +1,154 @@
+{
+  "red": [
+    {
+      "name": "three evidence-derived records",
+      "passed": true
+    },
+    {
+      "name": "exact match",
+      "passed": true
+    },
+    {
+      "name": "unknown task misses",
+      "passed": true
+    },
+    {
+      "name": "version mismatch misses",
+      "passed": true
+    },
+    {
+      "name": "authority required",
+      "passed": true
+    },
+    {
+      "name": "missing condition misses",
+      "passed": true
+    },
+    {
+      "name": "wrong source pin rejected",
+      "passed": true
+    },
+    {
+      "name": "unmatched evidence rejected",
+      "passed": true
+    },
+    {
+      "name": "failed regression rejected",
+      "passed": true
+    },
+    {
+      "name": "registry tampering rejected",
+      "passed": true
+    },
+    {
+      "name": "no historical pass substitution",
+      "passed": true
+    },
+    {
+      "name": "wrong record rejected",
+      "passed": true
+    },
+    {
+      "name": "fresh receipt accepted",
+      "passed": false,
+      "error": "Error: fresh verification required"
+    },
+    {
+      "name": "missing receipt digest rejected",
+      "passed": true
+    },
+    {
+      "name": "revoked authority cannot verify reuse",
+      "passed": true
+    },
+    {
+      "name": "forged digest rejected",
+      "passed": false,
+      "error": "Error: false"
+    },
+    {
+      "name": "tampered receipt rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong trusted digest rejected",
+      "passed": true
+    }
+  ],
+  "green": [
+    {
+      "name": "three evidence-derived records",
+      "passed": true
+    },
+    {
+      "name": "exact match",
+      "passed": true
+    },
+    {
+      "name": "unknown task misses",
+      "passed": true
+    },
+    {
+      "name": "version mismatch misses",
+      "passed": true
+    },
+    {
+      "name": "authority required",
+      "passed": true
+    },
+    {
+      "name": "missing condition misses",
+      "passed": true
+    },
+    {
+      "name": "wrong source pin rejected",
+      "passed": true
+    },
+    {
+      "name": "unmatched evidence rejected",
+      "passed": true
+    },
+    {
+      "name": "failed regression rejected",
+      "passed": true
+    },
+    {
+      "name": "registry tampering rejected",
+      "passed": true
+    },
+    {
+      "name": "no historical pass substitution",
+      "passed": true
+    },
+    {
+      "name": "wrong record rejected",
+      "passed": true
+    },
+    {
+      "name": "fresh receipt accepted",
+      "passed": true
+    },
+    {
+      "name": "missing receipt digest rejected",
+      "passed": true
+    },
+    {
+      "name": "revoked authority cannot verify reuse",
+      "passed": true
+    },
+    {
+      "name": "forged digest rejected",
+      "passed": true
+    },
+    {
+      "name": "tampered receipt rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong trusted digest rejected",
+      "passed": true
+    }
+  ],
+  "receiptBlob": "e5bc7d87f564b5495e101bbee40f191c6c7b1aea",
+  "receiptDigest": "8a451f2c751a6efdb5eb8fcb8cad8ee7e50f4b09b76003d88e25937189a7fea0"
+}
