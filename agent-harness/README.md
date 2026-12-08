@@ -1,11 +1,17 @@
 # Chat-first Agent Harness v0.7.0
 
-Candidate. Independent from ACC Apps Script v0.6.0; no release.json, worker, trigger, scope or deployment change. This is a reusable Chat execution protocol and pure JavaScript decision controller, not a persistent model runtime. Chat supplies cognitive planning, authorized tool adapters, semantic QA and commits. The controller can run in a compatible JavaScript tool environment or Node for pure tests; Chat cannot import arbitrary remote code directly. Read the protocol at the beginning of each relevant goal. A normal chat will not automatically load this folder; explicitly reference it or add the bootstrap instruction to project instructions if desired.
+Accepted within the single-turn POC scope. Independent from ACC Apps Script v0.6.0; no release.json, worker, trigger, scope or deployment change. This is a reusable Chat execution protocol and pure JavaScript decision controller, not a persistent model runtime. Chat supplies cognitive planning, authorized tool adapters, semantic QA and commits. The controller can run in a compatible JavaScript tool environment or Node for pure tests; Chat cannot import arbitrary remote code directly. Read the protocol at the beginning of each relevant goal. A normal chat will not automatically load this folder; explicitly reference it or add the bootstrap instruction to project instructions if desired.
 
 - [PROTOCOL.md](PROTOCOL.md): execution and safety contract
 - [controller.mjs](controller.mjs): deterministic state, dependency selection, QA retries, budget, recovery and termination
 - [self-test.mjs](self-test.mjs): run with Node (no dependencies)
 - [goal-template.json](goal-template.json): approved objective, scope, budgets, criteria and seed tasks
-- POC evidence will be stored under poc/ after verified execution.
+- [Acceptance evidence](acceptance-v0.7.0.json), [audit report](poc/acc-audit-001/audit-report.md), [terminal checkpoint](poc/acc-audit-001/checkpoint.json), [compact context](poc/acc-audit-001/context.json).
 
 No Work, Codex, AI API, Scheduled Tasks, external server, or automatic chat restart. Within a user-authorized turn, continue through ready tasks while tools and context permit. If waiting externally, stop rather than spin. Persistent checkpoints enable an explicitly initiated later turn to resume; they do not wake the model. Human approval is mandatory for new permissions, material costs, sensitive/destructive actions, or scope expansion. No claim that semantic QA is independent unless an independent check is actually performed.
+
+## Quick start for Chat
+
+> Áp dụng Agent Harness v0.7 trong Fundamentals/agent-harness. Đọc PROTOCOL.md, xác lập mục tiêu và tiêu chí nghiệm thu, tự chọn và thực thi liên tiếp các tác vụ trong một lượt, lưu checkpoint ở các điểm kiểm soát, tự QA và sửa lỗi trong phạm vi được phép. Chỉ dừng khi đạt tiêu chí hoàn thành hoặc gặp trở ngại thực sự; nếu dừng, báo rõ trạng thái và bước tiếp theo.
+
+The POC completed 8 tasks (6 initial + 2 added dynamically), 9 task attempts, 1 deliberate QA failure repaired, 3 verified checkpoint restores, 6/6 final gates, with one user goal turn and zero additional continuation turns. An actual per-batch tool-call limit was encountered and recovered in the same chat turn. The compact serialized state was 4033 characters vs 8008 for full state (49.64% fewer characters; not a measured token saving). No measured matched manual baseline. See acceptance for exact limitations. This prompt invokes a protocol; it does not install a native runtime, create a scheduler or guarantee platform availability.
