@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "version": "0.9.0",
+  "owner": "khoa412729",
+  "budget": 32,
+  "revision": 1,
+  "parentBlob": "ad9c78536d1a61ff485c2d3b70e4987bc1c48808",
+  "parentDigest": "b04a9444b58e2b3ff559f8d8810a942a61dd760ad24bf93675b9d81ce5b86142",
+  "operation": {
+    "actor": "khoa412729",
+    "command": {
+      "id": "adaptive-ops",
+      "op": "register",
+      "record": {
+        "id": "adaptive-ops",
+        "owner": "khoa412729",
+        "authority": "user-authorized read-only POC",
+        "scope": "ACC Ops A1:B7",
+        "provenance": "v2.0 governed adapter",
+        "decisions": [],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "adaptive-ops",
+          "objective": "Verify bounded read-only evidence",
+          "criteria": [
+            "verified"
+          ],
+          "allowedKinds": [
+            "read"
+          ],
+          "budget": {
+            "tasks": 1,
+            "attempts": 2,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 0,
+          "tasks": [
+            {
+              "id": "observe",
+              "kind": "read",
+              "priority": 1,
+              "depends": [],
+              "purpose": "Read scoped evidence",
+              "gate": "Verified source and result",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        },
+        "unified": {
+          "version": "1.0.0",
+          "domain": "operations",
+          "bindings": [
+            {
+              "taskId": "observe",
+              "adapter": "acc",
+              "target": "ops",
+              "mode": "read"
+            }
+          ]
+        }
+      },
+      "schedule": {
+        "id": "adaptive-ops",
+        "priority": 1,
+        "depends": [],
+        "resources": [
+          {
+            "path": "acc-readonly/ops",
+            "mode": "read"
+          }
+        ]
+      }
+    }
+  },
+  "pge": {
+    "schema": 1,
+    "version": "0.8.0",
+    "owner": "khoa412729",
+    "revision": 1,
+    "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
+    "parentBlob": "ad9c78536d1a61ff485c2d3b70e4987bc1c48808",
+    "operation": {
+      "actor": "khoa412729",
+      "command": {
+        "id": "adaptive-ops",
+        "op": "register",
+        "record": {
+          "id": "adaptive-ops",
+          "owner": "khoa412729",
+          "authority": "user-authorized read-only POC",
+          "scope": "ACC Ops A1:B7",
+          "provenance": "v2.0 governed adapter",
+          "decisions": [],
+          "state": {
+            "schema": 1,
+            "version": "0.7.0",
+            "goalId": "adaptive-ops",
+            "objective": "Verify bounded read-only evidence",
+            "criteria": [
+              "verified"
+            ],
+            "allowedKinds": [
+              "read"
+            ],
+            "budget": {
+              "tasks": 1,
+              "attempts": 2,
+              "perTask": 2
+            },
+            "status": "ACTIVE",
+            "attempts": 0,
+            "tasks": [
+              {
+                "id": "observe",
+                "kind": "read",
+                "priority": 1,
+                "depends": [],
+                "purpose": "Read scoped evidence",
+                "gate": "Verified source and result",
+                "status": "PENDING",
+                "attempts": 0,
+                "evidence": null
+              }
+            ],
+            "events": [
+              {
+                "seq": 1,
+                "type": "GOAL_CREATED"
+              }
+            ],
+            "finalQA": null,
+            "stopReason": null
+          },
+          "unified": {
+            "version": "1.0.0",
+            "domain": "operations",
+            "bindings": [
+              {
+                "taskId": "observe",
+                "adapter": "acc",
+                "target": "ops",
+                "mode": "read"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "goals": [
+      {
+        "id": "adaptive-ops",
+        "owner": "khoa412729",
+        "authority": "user-authorized read-only POC",
+        "scope": "ACC Ops A1:B7",
+        "provenance": "v2.0 governed adapter",
+        "decisions": [],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "adaptive-ops",
+          "objective": "Verify bounded read-only evidence",
+          "criteria": [
+            "verified"
+          ],
+          "allowedKinds": [
+            "read"
+          ],
+          "budget": {
+            "tasks": 1,
+            "attempts": 2,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 0,
+          "tasks": [
+            {
+              "id": "observe",
+              "kind": "read",
+              "priority": 1,
+              "depends": [],
+              "purpose": "Read scoped evidence",
+              "gate": "Verified source and result",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        },
+        "unified": {
+          "version": "1.0.0",
+          "domain": "operations",
+          "bindings": [
+            {
+              "taskId": "observe",
+              "adapter": "acc",
+              "target": "ops",
+              "mode": "read"
+            }
+          ]
+        }
+      }
+    ],
+    "digest": "956d4c9f4176deb846d9561cde8ed717a8729fc47a239032f1885a2fc158f10d"
+  },
+  "meta": [
+    {
+      "id": "adaptive-ops",
+      "priority": 1,
+      "depends": [],
+      "resources": [
+        {
+          "path": "acc-readonly/ops",
+          "mode": "read"
+        }
+      ]
+    }
+  ],
+  "digest": "b31153b250f72833f5da8e2d3fbee6e08af5db5070a71f0d7651e0a161c3bafa"
+}

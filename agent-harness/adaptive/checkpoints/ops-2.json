@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "version": "0.9.0",
+  "owner": "khoa412729",
+  "budget": 32,
+  "revision": 2,
+  "parentBlob": "6fd1f6d2d75df129ca969ba57aff5f34c080e2ec",
+  "parentDigest": "b31153b250f72833f5da8e2d3fbee6e08af5db5070a71f0d7651e0a161c3bafa",
+  "operation": {
+    "actor": "khoa412729",
+    "command": {
+      "id": "adaptive-ops",
+      "op": "start",
+      "args": {
+        "id": "observe"
+      }
+    }
+  },
+  "pge": {
+    "schema": 1,
+    "version": "0.8.0",
+    "owner": "khoa412729",
+    "revision": 2,
+    "parentDigest": "956d4c9f4176deb846d9561cde8ed717a8729fc47a239032f1885a2fc158f10d",
+    "parentBlob": "6fd1f6d2d75df129ca969ba57aff5f34c080e2ec",
+    "operation": {
+      "actor": "khoa412729",
+      "command": {
+        "id": "adaptive-ops",
+        "op": "start",
+        "args": {
+          "id": "observe"
+        }
+      }
+    },
+    "goals": [
+      {
+        "id": "adaptive-ops",
+        "owner": "khoa412729",
+        "authority": "user-authorized read-only POC",
+        "scope": "ACC Ops A1:B7",
+        "provenance": "v2.0 governed adapter",
+        "decisions": [],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "adaptive-ops",
+          "objective": "Verify bounded read-only evidence",
+          "criteria": [
+            "verified"
+          ],
+          "allowedKinds": [
+            "read"
+          ],
+          "budget": {
+            "tasks": 1,
+            "attempts": 2,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 1,
+          "tasks": [
+            {
+              "id": "observe",
+              "kind": "read",
+              "priority": 1,
+              "depends": [],
+              "purpose": "Read scoped evidence",
+              "gate": "Verified source and result",
+              "status": "RUNNING",
+              "attempts": 1,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            },
+            {
+              "seq": 2,
+              "type": "ATTEMPT_STARTED",
+              "id": "observe",
+              "attempt": 1
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        },
+        "unified": {
+          "version": "1.0.0",
+          "domain": "operations",
+          "bindings": [
+            {
+              "taskId": "observe",
+              "adapter": "acc",
+              "target": "ops",
+              "mode": "read"
+            }
+          ]
+        }
+      }
+    ],
+    "digest": "ec61b39276e1d9c3ffb1f4f0183fcfc8500d6ecad79ef70f6d252fe36570a07e"
+  },
+  "meta": [
+    {
+      "id": "adaptive-ops",
+      "priority": 1,
+      "depends": [],
+      "resources": [
+        {
+          "path": "acc-readonly/ops",
+          "mode": "read"
+        }
+      ]
+    }
+  ],
+  "digest": "b87d6f043e41aaf29627702dff06b6de1d0db602c10d93d7dfd1029244e25797"
+}

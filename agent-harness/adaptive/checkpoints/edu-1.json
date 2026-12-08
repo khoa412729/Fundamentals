@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "version": "0.8.0",
+  "owner": "khoa412729",
+  "revision": 1,
+  "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
+  "parentBlob": "6417ed5af89469894f86d836895b5287c65cb13b",
+  "operation": {
+    "actor": "khoa412729",
+    "command": {
+      "id": "adaptive-edu",
+      "op": "register",
+      "record": {
+        "id": "adaptive-edu",
+        "owner": "khoa412729",
+        "authority": "user-authorized read-only POC",
+        "scope": "1968b40355c2ac758e6a725565e23298361a5bb62e16ab15bae2cc1eec92d613",
+        "provenance": "v2.0 governed adapter",
+        "decisions": [],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "adaptive-edu",
+          "objective": "Verify bounded read-only evidence",
+          "criteria": [
+            "verified"
+          ],
+          "allowedKinds": [
+            "read"
+          ],
+          "budget": {
+            "tasks": 1,
+            "attempts": 2,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 0,
+          "tasks": [
+            {
+              "id": "observe",
+              "kind": "read",
+              "priority": 1,
+              "depends": [],
+              "purpose": "Read scoped evidence",
+              "gate": "Verified source and result",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        }
+      }
+    }
+  },
+  "goals": [
+    {
+      "id": "adaptive-edu",
+      "owner": "khoa412729",
+      "authority": "user-authorized read-only POC",
+      "scope": "1968b40355c2ac758e6a725565e23298361a5bb62e16ab15bae2cc1eec92d613",
+      "provenance": "v2.0 governed adapter",
+      "decisions": [],
+      "state": {
+        "schema": 1,
+        "version": "0.7.0",
+        "goalId": "adaptive-edu",
+        "objective": "Verify bounded read-only evidence",
+        "criteria": [
+          "verified"
+        ],
+        "allowedKinds": [
+          "read"
+        ],
+        "budget": {
+          "tasks": 1,
+          "attempts": 2,
+          "perTask": 2
+        },
+        "status": "ACTIVE",
+        "attempts": 0,
+        "tasks": [
+          {
+            "id": "observe",
+            "kind": "read",
+            "priority": 1,
+            "depends": [],
+            "purpose": "Read scoped evidence",
+            "gate": "Verified source and result",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          }
+        ],
+        "events": [
+          {
+            "seq": 1,
+            "type": "GOAL_CREATED"
+          }
+        ],
+        "finalQA": null,
+        "stopReason": null
+      }
+    }
+  ],
+  "digest": "bd57e0885187d6ccf9e3b9d3fbb41cb36eaeb1f02190ea2bf467178e6a30bd1d"
+}

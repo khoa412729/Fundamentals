@@ -1,6 +1,66 @@
 {
-  "status": "IN_PROGRESS",
-  "base": "8bbf7224597f3214c6e4fab204dbd6c7121c8819",
-  "next": "Persist held intents and perform governed live reads; verify transitions and regressions",
-  "checks": 15
+  "status": "HELD_READ_INTENTS",
+  "base": "a9703e970002b12c87f171821b94bf99c2755b6d",
+  "states": {
+    "edu-0": {
+      "blob": "6417ed5af89469894f86d836895b5287c65cb13b",
+      "digest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9"
+    },
+    "ops-0": {
+      "blob": "ad9c78536d1a61ff485c2d3b70e4987bc1c48808",
+      "digest": "b04a9444b58e2b3ff559f8d8810a942a61dd760ad24bf93675b9d81ce5b86142"
+    },
+    "edu-1": {
+      "blob": "cadc95c534179e306c4898e8e12e7403ad8fa8f6",
+      "digest": "bd57e0885187d6ccf9e3b9d3fbb41cb36eaeb1f02190ea2bf467178e6a30bd1d"
+    },
+    "ops-1": {
+      "blob": "6fd1f6d2d75df129ca969ba57aff5f34c080e2ec",
+      "digest": "b31153b250f72833f5da8e2d3fbee6e08af5db5070a71f0d7651e0a161c3bafa"
+    },
+    "edu-2": {
+      "blob": "b3e732e70df5d12ff8936f87c9083f06f6872aae",
+      "digest": "7b396f1357bd1727e570303ef1f1acd8991fbb0c24b8c4566ff15be98f43aebc"
+    },
+    "ops-2": {
+      "blob": "0ac56c1dfaef55e14b2fcc477ccf3edf98870bb7",
+      "digest": "b87d6f043e41aaf29627702dff06b6de1d0db602c10d93d7dfd1029244e25797"
+    }
+  },
+  "education": {
+    "task": {
+      "id": "edu",
+      "domain": "education",
+      "mode": "read",
+      "source": {
+        "path": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+        "ref": "244a60373a175476b411fb8180ef2b4309820997",
+        "blob": "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+      }
+    },
+    "grant": {
+      "authorized": true,
+      "taskId": "edu",
+      "domain": "education",
+      "mode": "read",
+      "pins": [
+        [
+          "khoa412729/Fundamentals",
+          "agent-harness/unified/workspaces/education/causal-reasoning.md",
+          "244a60373a175476b411fb8180ef2b4309820997",
+          "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+        ]
+      ]
+    }
+  },
+  "operations": {
+    "grant": {
+      "repo": "khoa412729/Fundamentals",
+      "goalId": "adaptive-ops",
+      "taskId": "observe",
+      "authorized": true,
+      "accRead": true
+    }
+  },
+  "next": "read back held states, verify predecessor chain, execute bounded live reads"
 }
