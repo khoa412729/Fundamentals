@@ -1,0 +1,96 @@
+{
+  "checks": [
+    {
+      "name": "five provenance-separated observations",
+      "passed": true
+    },
+    {
+      "name": "source content tampering denied even with original blob",
+      "passed": true
+    },
+    {
+      "name": "wrong source ref denied",
+      "passed": true
+    },
+    {
+      "name": "missing source denied",
+      "passed": true
+    },
+    {
+      "name": "unapproved proposal denied",
+      "passed": true
+    },
+    {
+      "name": "unauthorized retrieval blocked",
+      "passed": true
+    },
+    {
+      "name": "unknown workload misses",
+      "passed": true
+    },
+    {
+      "name": "mutable workload misses",
+      "passed": true
+    },
+    {
+      "name": "write workload misses",
+      "passed": true
+    },
+    {
+      "name": "staged retrieval not adoption",
+      "passed": true
+    },
+    {
+      "name": "actual tradeoff forces review",
+      "passed": true
+    },
+    {
+      "name": "forged self-sealed evidence denied",
+      "passed": true
+    },
+    {
+      "name": "modified evidence digest denied",
+      "passed": true
+    },
+    {
+      "name": "approval assertion does not override tradeoff",
+      "passed": true
+    },
+    {
+      "name": "actual learning registry link verified",
+      "passed": true
+    },
+    {
+      "name": "wrong ancestor denied",
+      "passed": true
+    },
+    {
+      "name": "resealed adoption denied",
+      "passed": true
+    },
+    {
+      "name": "verified registry advice stays advisory",
+      "passed": true
+    }
+  ],
+  "execution": "actual Code Mode JS; pinned real sources plus seeded tamper fixtures",
+  "sourcePins": [
+    "b4d3a6306899bf462a544d438988a1d666726ee6",
+    "3ea47a8edb4b59c4bc172472e81c595708a2f2dd",
+    "55db0886c3ce906bef0bce23cc0be4caf0435043",
+    "2e8bcbefeee9b1692146803fd75ff967c485e661",
+    "9c1ddc5677dd672f5a037ec1c10b9142fa42294c",
+    "64db53727b0c2e1c635f5dd0a2e9477da9a18970",
+    "047feab5f7ea1c8cf6f387d9acc2071eaa27f308",
+    "9e559052f3599c5a8a5c6effb253db09aee73e6e",
+    "f94531f7272b601642c4899b073ee20424d7b041",
+    "e2e6ed83a9c0926ed1ffcc19ce762b167411df59",
+    "74fd20d12c45ed1b227c88246dc64ca94b9f4fbc",
+    "07029f231a49b8fca79b3a3e8e872332bffcf7fe",
+    "2890ff44138b1fb561bf562cd6e9050df82fee57",
+    "d97a872eb5a504764e4afdb8b61adeb8e3d831a6",
+    "bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+    "9619de602e0d691f5ed446344d4dafe2ae834a77",
+    "978bf21e17b39b05fd54f5a432972fed782e37f9"
+  ]
+}
