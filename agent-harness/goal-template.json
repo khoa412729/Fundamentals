@@ -1,0 +1,58 @@
+{
+  "goalId": "example-goal",
+  "objective": "Define the deliverable and authorized scope",
+  "criteria": [
+    "Observable criterion"
+  ],
+  "allowedKinds": [
+    "read",
+    "draft",
+    "qa",
+    "publish"
+  ],
+  "budget": {
+    "tasks": 12,
+    "attempts": 18,
+    "perTask": 2
+  },
+  "tasks": [
+    {
+      "id": "inspect",
+      "kind": "read",
+      "priority": 100,
+      "depends": [],
+      "purpose": "Read authorized source",
+      "gate": "Source identity and data verified"
+    },
+    {
+      "id": "draft",
+      "kind": "draft",
+      "priority": 50,
+      "depends": [
+        "inspect"
+      ],
+      "purpose": "Produce deliverable",
+      "gate": "Required fields present"
+    },
+    {
+      "id": "qa",
+      "kind": "qa",
+      "priority": 40,
+      "depends": [
+        "draft"
+      ],
+      "purpose": "Check accuracy and scope",
+      "gate": "Rubric passes"
+    },
+    {
+      "id": "publish",
+      "kind": "publish",
+      "priority": 10,
+      "depends": [
+        "qa"
+      ],
+      "purpose": "Save authorized artifact",
+      "gate": "Readback verified"
+    }
+  ]
+}
