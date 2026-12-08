@@ -1,0 +1,31 @@
+{
+  "red": [
+    {
+      "name": "education extra source fields rejected before adapter",
+      "passed": false
+    },
+    {
+      "name": "paused ACC not healthy",
+      "passed": false
+    },
+    {
+      "name": "revoked ACC grant prevents adapter",
+      "passed": true
+    }
+  ],
+  "green": [
+    {
+      "name": "education extra source fields rejected before adapter",
+      "passed": true
+    },
+    {
+      "name": "paused ACC not healthy",
+      "passed": true
+    },
+    {
+      "name": "revoked ACC grant prevents adapter",
+      "passed": true
+    }
+  ],
+  "scope": "Fixture red-green; education source override and paused worker false-positive repaired. Adaptive JSON projection exact fields also tightened; integration regression pending."
+}
