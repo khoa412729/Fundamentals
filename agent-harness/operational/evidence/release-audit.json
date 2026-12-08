@@ -1,0 +1,92 @@
+{
+  "receipt": {
+    "goal": "v21-release-audit",
+    "state": "ea116882a4f58e0aaee90444b22071bd6a14fccf970b51a2ecdfb96da1f8338e",
+    "decision": "f96c7fe0019e9f3347431bdc73205266c5f100bb4236bfd9a333162872623d17",
+    "receipt": {
+      "decision": "f96c7fe0019e9f3347431bdc73205266c5f100bb4236bfd9a333162872623d17",
+      "status": "PASS",
+      "result": {
+        "complete": true,
+        "events": [
+          {
+            "key": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/acceptance-v2.0.0.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"18b360d9529248b59bcc8c64eb415c76976165a9\"]",
+            "ids": [
+              "release",
+              "release-check"
+            ],
+            "attempted": true,
+            "status": "OK",
+            "contentDigest": "ed4609f07397e6820d85dca5e3f86d3e2106275803ffb9e17b89434480ca03d6",
+            "bytes": 3734
+          },
+          {
+            "key": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/regression-v2.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"ebab772c168f1b50d44a7afef70f3679d35991fb\"]",
+            "ids": [
+              "regression"
+            ],
+            "attempted": true,
+            "status": "OK",
+            "contentDigest": "6dbe51802c4a3f0329dbec4f1ba63eaf5ab81df7e51f13c71694a7728e845bcc",
+            "bytes": 3549
+          }
+        ],
+        "results": [
+          {
+            "id": "release",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/acceptance-v2.0.0.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"18b360d9529248b59bcc8c64eb415c76976165a9\"]",
+            "contentDigest": "ed4609f07397e6820d85dca5e3f86d3e2106275803ffb9e17b89434480ca03d6"
+          },
+          {
+            "id": "regression",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/regression-v2.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"ebab772c168f1b50d44a7afef70f3679d35991fb\"]",
+            "contentDigest": "6dbe51802c4a3f0329dbec4f1ba63eaf5ab81df7e51f13c71694a7728e845bcc"
+          },
+          {
+            "id": "release-check",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/adaptive/acceptance-v2.0.0.json\",\"402b74647d7830cfb8999695dd5c45d8c92b06a8\",\"18b360d9529248b59bcc8c64eb415c76976165a9\"]",
+            "contentDigest": "ed4609f07397e6820d85dca5e3f86d3e2106275803ffb9e17b89434480ca03d6"
+          }
+        ],
+        "metrics": {
+          "readCalls": {
+            "value": 2,
+            "unit": "calls",
+            "kind": "observed",
+            "source": "adapter invocations; support excluded"
+          },
+          "returnedBytes": {
+            "value": 7283,
+            "unit": "bytes",
+            "kind": "observed",
+            "source": "verified response content UTF-8; support excluded"
+          },
+          "providerTokens": {
+            "value": null,
+            "unit": "tokens",
+            "kind": "unavailable",
+            "source": "provider telemetry not supplied"
+          },
+          "supportCallsPlanned": 0
+        }
+      },
+      "actualCalls": 2,
+      "digest": "c739a35ec0adc9df76a839014ae4060a1394b54c8c271b2b0835faa6fe461b40"
+    },
+    "status": "PASS",
+    "digest": "7906a692e9949e03f3982da79b00826775cf92fe64518c4e94bb9a99cabdf856"
+  },
+  "audit": {
+    "release": "2.0.0",
+    "status": "PASS_LIMITED_SCOPE",
+    "declaredTests": 282,
+    "legacyTests": 246,
+    "newTests": 36,
+    "allNewTestsPassed": true,
+    "consistent": true,
+    "scope": "actual release-document reconciliation, not rerunning tests"
+  },
+  "sourceRegistryBlob": "8f1b41d5930d4d4a81522927dbd08baf39e073ac",
+  "adapterCalls": 2,
+  "setupReads": 14
+}
