@@ -2,39 +2,124 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 7,
-  "parentDigest": "328e5c29f1122fea238785f446e824027928b2f6edee61cd0eee10a3ed89dafe",
-  "parentBlob": "627dc026d02b2911da75ef828f6c778a54540520",
+  "revision": 8,
+  "parentDigest": "8859fbe25fda0f4d29b0dda6c382558a7651f3fc0cd173d0e312ab523403d469",
+  "parentBlob": "ab5f1bc6c2f8adc4664680470b764aef69a15e3f",
   "operation": {
     "actor": "khoa412729",
     "command": {
-      "id": "pge-v080",
-      "op": "complete",
-      "args": {
-        "passed": true,
-        "ref": "https://github.com/khoa412729/Fundamentals/blob/1e35ea035a89f12b6b11ccc6c3f56c9b755b2ee5/agent-harness/persistent-goals/acceptance-v0.8.0.json",
-        "criteria": [
-          {
-            "criterion": "Durable validated goal registry and deterministic retrieval",
-            "passed": true
+      "id": "mwo-v090",
+      "op": "register",
+      "record": {
+        "id": "mwo-v090",
+        "owner": "khoa412729",
+        "authority": "User requested continuation from accepted v0.8 to v0.9 in Chat; repo-only writes, no new permissions/cost",
+        "scope": "khoa412729/Fundamentals; agent-harness/orchestration and governance README/ROADMAP plus v0.8 registry for development ledger; no ACC changes",
+        "provenance": "https://github.com/khoa412729/Fundamentals/commit/066bddc161e05b738785c0e56e23a97caa41e332",
+        "decisions": [
+          "Separate v0.9 orchestration registry; v0.8 remains compatible and development ledger stays in v0.8 registry.",
+          "Cooperative serial execution, one global RUNNING task, explicit goal dependencies and priority; no concurrent external effects.",
+          "GitHub path resource declarations, exact/prefix overlap; read/write conflicts, no automatic scope expansion or lock stealing; CAS on single registry file."
+        ],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "mwo-v090",
+          "objective": "Implement and verify v0.9 Multi-Workflow Orchestration, preserving accepted versions.",
+          "criteria": [
+            "Deterministic multi-goal selection, priority and dependency validation",
+            "Shared-resource contention, bounded execution and fail-closed recovery",
+            "Actual technical tests and live cooperative multi-goal POC",
+            "Versioned documentation, scope comparison and preserved v0.6–v0.8 code"
+          ],
+          "allowedKinds": [
+            "design",
+            "code",
+            "qa",
+            "poc",
+            "publish"
+          ],
+          "budget": {
+            "tasks": 8,
+            "attempts": 12,
+            "perTask": 2
           },
-          {
-            "criterion": "Checkpoint integrity, conflict and permission checks",
-            "passed": true
-          },
-          {
-            "criterion": "Logic integration regression and recovery tests with actual evidence",
-            "passed": true
-          },
-          {
-            "criterion": "Real new-conversation POC without transcript",
-            "passed": true
-          },
-          {
-            "criterion": "Documentation and roadmap updated; ACC/v0.7 code unchanged",
-            "passed": true
-          }
-        ]
+          "status": "ACTIVE",
+          "attempts": 0,
+          "tasks": [
+            {
+              "id": "design",
+              "kind": "design",
+              "priority": 100,
+              "depends": [],
+              "purpose": "Architecture and threat model",
+              "gate": "Architecture and threat model",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            },
+            {
+              "id": "implementation",
+              "kind": "code",
+              "priority": 99,
+              "depends": [
+                "design"
+              ],
+              "purpose": "Reviewed source and fixtures",
+              "gate": "Reviewed source and fixtures",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            },
+            {
+              "id": "tests",
+              "kind": "qa",
+              "priority": 98,
+              "depends": [
+                "implementation"
+              ],
+              "purpose": "Executed checks and regressions",
+              "gate": "Executed checks and regressions",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            },
+            {
+              "id": "poc",
+              "kind": "poc",
+              "priority": 97,
+              "depends": [
+                "tests"
+              ],
+              "purpose": "Live GitHub multi-goal contention and dependency evidence",
+              "gate": "Live GitHub multi-goal contention and dependency evidence",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            },
+            {
+              "id": "finalize",
+              "kind": "publish",
+              "priority": 96,
+              "depends": [
+                "poc"
+              ],
+              "purpose": "Final evidence and docs",
+              "gate": "Final evidence and docs",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        }
       }
     }
   },
@@ -342,7 +427,118 @@
         },
         "stopReason": "all tasks and final criteria verified"
       }
+    },
+    {
+      "id": "mwo-v090",
+      "owner": "khoa412729",
+      "authority": "User requested continuation from accepted v0.8 to v0.9 in Chat; repo-only writes, no new permissions/cost",
+      "scope": "khoa412729/Fundamentals; agent-harness/orchestration and governance README/ROADMAP plus v0.8 registry for development ledger; no ACC changes",
+      "provenance": "https://github.com/khoa412729/Fundamentals/commit/066bddc161e05b738785c0e56e23a97caa41e332",
+      "decisions": [
+        "Separate v0.9 orchestration registry; v0.8 remains compatible and development ledger stays in v0.8 registry.",
+        "Cooperative serial execution, one global RUNNING task, explicit goal dependencies and priority; no concurrent external effects.",
+        "GitHub path resource declarations, exact/prefix overlap; read/write conflicts, no automatic scope expansion or lock stealing; CAS on single registry file."
+      ],
+      "state": {
+        "schema": 1,
+        "version": "0.7.0",
+        "goalId": "mwo-v090",
+        "objective": "Implement and verify v0.9 Multi-Workflow Orchestration, preserving accepted versions.",
+        "criteria": [
+          "Deterministic multi-goal selection, priority and dependency validation",
+          "Shared-resource contention, bounded execution and fail-closed recovery",
+          "Actual technical tests and live cooperative multi-goal POC",
+          "Versioned documentation, scope comparison and preserved v0.6–v0.8 code"
+        ],
+        "allowedKinds": [
+          "design",
+          "code",
+          "qa",
+          "poc",
+          "publish"
+        ],
+        "budget": {
+          "tasks": 8,
+          "attempts": 12,
+          "perTask": 2
+        },
+        "status": "ACTIVE",
+        "attempts": 0,
+        "tasks": [
+          {
+            "id": "design",
+            "kind": "design",
+            "priority": 100,
+            "depends": [],
+            "purpose": "Architecture and threat model",
+            "gate": "Architecture and threat model",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          },
+          {
+            "id": "implementation",
+            "kind": "code",
+            "priority": 99,
+            "depends": [
+              "design"
+            ],
+            "purpose": "Reviewed source and fixtures",
+            "gate": "Reviewed source and fixtures",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          },
+          {
+            "id": "tests",
+            "kind": "qa",
+            "priority": 98,
+            "depends": [
+              "implementation"
+            ],
+            "purpose": "Executed checks and regressions",
+            "gate": "Executed checks and regressions",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          },
+          {
+            "id": "poc",
+            "kind": "poc",
+            "priority": 97,
+            "depends": [
+              "tests"
+            ],
+            "purpose": "Live GitHub multi-goal contention and dependency evidence",
+            "gate": "Live GitHub multi-goal contention and dependency evidence",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          },
+          {
+            "id": "finalize",
+            "kind": "publish",
+            "priority": 96,
+            "depends": [
+              "poc"
+            ],
+            "purpose": "Final evidence and docs",
+            "gate": "Final evidence and docs",
+            "status": "PENDING",
+            "attempts": 0,
+            "evidence": null
+          }
+        ],
+        "events": [
+          {
+            "seq": 1,
+            "type": "GOAL_CREATED"
+          }
+        ],
+        "finalQA": null,
+        "stopReason": null
+      }
     }
   ],
-  "digest": "8859fbe25fda0f4d29b0dda6c382558a7651f3fc0cd173d0e312ab523403d469"
+  "digest": "d3acc0b419901d15c20066fc1f9194b82fcbd1cc084c9082ee6c70f73b45b437"
 }
