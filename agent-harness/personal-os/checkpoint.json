@@ -1,11 +1,11 @@
 {
   "version": "3.0.0",
-  "status": "REGISTERED",
+  "status": "HELD_INTENT",
   "goal": "v30-domain-review",
-  "revision": 23,
-  "digest": "259cbe0f68e3a991a1a5d3878e00938ad60d565b07cf37074b5e85843558eb15",
-  "parentBlob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
+  "revision": 24,
+  "digest": "9d5fca472a17afb7e329b60a8bb5c3ca5cbde99167fc157e907f70bf8cfeb3e3",
+  "parentBlob": "33339298d04cbead70f2c0e14f44a4ee3fb9b316",
   "baseline": "e1669927627ac52e111212088e917c0553461688",
   "receiptPath": "agent-harness/personal-os/evidence/domain-receipt.json",
-  "next": "start selected job"
+  "next": "execute just-created held read once if known not attempted; otherwise reconcile receipt before retry"
 }

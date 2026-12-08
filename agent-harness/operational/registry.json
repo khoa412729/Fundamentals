@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "owner": "khoa412729",
-  "revision": 23,
-  "parentBlob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
-  "parentDigest": "9562574c6564696baa83e9d8ecdff10f0294d7970830140c389649880d91065f",
+  "revision": 24,
+  "parentBlob": "33339298d04cbead70f2c0e14f44a4ee3fb9b316",
+  "parentDigest": "259cbe0f68e3a991a1a5d3878e00938ad60d565b07cf37074b5e85843558eb15",
   "history": [
     {
       "id": "pge-v080",
@@ -1020,61 +1020,16 @@
         "schema": 1,
         "version": "0.8.0",
         "owner": "khoa412729",
-        "revision": 1,
-        "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
-        "parentBlob": "3957cd8855702ae5fe4039c9ecbcd2873d52e3d1",
+        "revision": 2,
+        "parentDigest": "bb1e53a6ff00682bde822c64dc11cba3bd1ad1ff09e86b4fb31f0c82e182f9ce",
+        "parentBlob": "33339298d04cbead70f2c0e14f44a4ee3fb9b316",
         "operation": {
           "actor": "khoa412729",
           "command": {
             "id": "v30-domain-review",
-            "op": "register",
-            "record": {
-              "id": "v30-domain-review",
-              "owner": "khoa412729",
-              "authority": "user-authorized read-only POC",
-              "scope": "88fa3c9001663c8a9a705eb3d182e2fa107982902f652268f1a7d57a690410d9",
-              "provenance": "v2.0 governed adapter",
-              "decisions": [],
-              "state": {
-                "schema": 1,
-                "version": "0.7.0",
-                "goalId": "v30-domain-review",
-                "objective": "Verify bounded read-only evidence",
-                "criteria": [
-                  "verified"
-                ],
-                "allowedKinds": [
-                  "read"
-                ],
-                "budget": {
-                  "tasks": 1,
-                  "attempts": 2,
-                  "perTask": 2
-                },
-                "status": "ACTIVE",
-                "attempts": 0,
-                "tasks": [
-                  {
-                    "id": "observe",
-                    "kind": "read",
-                    "priority": 1,
-                    "depends": [],
-                    "purpose": "Read scoped evidence",
-                    "gate": "Verified source and result",
-                    "status": "PENDING",
-                    "attempts": 0,
-                    "evidence": null
-                  }
-                ],
-                "events": [
-                  {
-                    "seq": 1,
-                    "type": "GOAL_CREATED"
-                  }
-                ],
-                "finalQA": null,
-                "stopReason": null
-              }
+            "op": "start",
+            "args": {
+              "id": "observe"
             }
           }
         },
@@ -1103,7 +1058,7 @@
                 "perTask": 2
               },
               "status": "ACTIVE",
-              "attempts": 0,
+              "attempts": 1,
               "tasks": [
                 {
                   "id": "observe",
@@ -1112,8 +1067,8 @@
                   "depends": [],
                   "purpose": "Read scoped evidence",
                   "gate": "Verified source and result",
-                  "status": "PENDING",
-                  "attempts": 0,
+                  "status": "RUNNING",
+                  "attempts": 1,
                   "evidence": null
                 }
               ],
@@ -1121,6 +1076,12 @@
                 {
                   "seq": 1,
                   "type": "GOAL_CREATED"
+                },
+                {
+                  "seq": 2,
+                  "type": "ATTEMPT_STARTED",
+                  "id": "observe",
+                  "attempt": 1
                 }
               ],
               "finalQA": null,
@@ -1128,7 +1089,7 @@
             }
           }
         ],
-        "digest": "bb1e53a6ff00682bde822c64dc11cba3bd1ad1ff09e86b4fb31f0c82e182f9ce"
+        "digest": "71277d1eb7823ab8b78de6f5d21caa7e04a05a0d3a7b24486e33d832baffc904"
       },
       "status": "ACTIVE",
       "receipt": null,
@@ -1136,64 +1097,8 @@
     }
   ],
   "event": {
-    "op": "register",
-    "id": "v30-domain-review",
-    "priority": 10,
-    "request": {
-      "id": "v30-domain-review",
-      "intent": "review-domain-batch",
-      "domain": "cross-domain",
-      "mode": "read",
-      "texts": [
-        "review lesson",
-        "review administrative qa",
-        "review knowledge index",
-        "audit release",
-        "review operations guide",
-        "review lesson"
-      ],
-      "planDigest": "c4a4301b97351cc88c58c966e346f95414faec27c500aef3faf432af636ebcd3"
-    },
-    "grant": {
-      "authorized": true,
-      "origin": "user-turn",
-      "mode": "read",
-      "repo": "khoa412729/Fundamentals",
-      "taskId": "v30-domain-review",
-      "domain": "cross-domain",
-      "pins": [
-        [
-          "khoa412729/Fundamentals",
-          "agent-harness/unified/workspaces/education/causal-reasoning.md",
-          "e1669927627ac52e111212088e917c0553461688",
-          "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
-        ],
-        [
-          "khoa412729/Fundamentals",
-          "portable-ai-context/04_methodologies/06_EXECUTION_QA.md",
-          "e1669927627ac52e111212088e917c0553461688",
-          "d8d9e17828975e3346de64be70dea4d992170f51"
-        ],
-        [
-          "khoa412729/Fundamentals",
-          "portable-ai-context/04_methodologies/README.md",
-          "e1669927627ac52e111212088e917c0553461688",
-          "0688b1ac27a43ae280c0cab9df3efc37816e5f31"
-        ],
-        [
-          "khoa412729/Fundamentals",
-          "agent-harness/autonomous/acceptance-v2.3.0.json",
-          "e1669927627ac52e111212088e917c0553461688",
-          "00395033ca68262c55d5fc4543bcb73afc59cd4d"
-        ],
-        [
-          "khoa412729/Fundamentals",
-          "automation/README.md",
-          "e1669927627ac52e111212088e917c0553461688",
-          "65b097ad7fb13d7901783a9ffe78f8e776040ff1"
-        ]
-      ]
-    }
+    "op": "start",
+    "id": "v30-domain-review"
   },
-  "digest": "259cbe0f68e3a991a1a5d3878e00938ad60d565b07cf37074b5e85843558eb15"
+  "digest": "9d5fca472a17afb7e329b60a8bb5c3ca5cbde99167fc157e907f70bf8cfeb3e3"
 }
