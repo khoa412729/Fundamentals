@@ -1,0 +1,104 @@
+{
+  "version": "2.2.0",
+  "base": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+  "sourcePins": {
+    "acceptance": {
+      "path": "agent-harness/operational/acceptance-v2.1.0.json",
+      "blob": "e2e6ed83a9c0926ed1ffcc19ce762b167411df59",
+      "digest": "5d66b44fe4d79b626b0494d3cdde2d76a25438da0b8e51caa54efc9c3cef1fa6"
+    },
+    "regression": {
+      "path": "agent-harness/operational/regression-v2.1.json",
+      "blob": "74fd20d12c45ed1b227c88246dc64ca94b9f4fbc",
+      "digest": "0500e209e127974c3554faf27f8aa2e1d5ba5675d2a40dd6d395e06f4e470c2f"
+    },
+    "matched": {
+      "path": "agent-harness/operational/evidence/matched-release-audit.json",
+      "blob": "07029f231a49b8fca79b3a3e8e872332bffcf7fe",
+      "digest": "bd83526d6276574172c758a6b87455e21d4c8a48acd5873f51ab7da64c28f3ac"
+    },
+    "audit": {
+      "path": "agent-harness/operational/evidence/release-audit.json",
+      "blob": "2890ff44138b1fb561bf562cd6e9050df82fee57",
+      "digest": "d91a592cdac5d06b837896c4a3a67e9673e81689af4df8c3dea3e23f3e137802"
+    },
+    "lesson": {
+      "path": "agent-harness/operational/evidence/lesson-review.json",
+      "blob": "d97a872eb5a504764e4afdb8b61adeb8e3d831a6",
+      "digest": "d2fb04b5131def6c2c102698b11215bd44635d993cb9a973ae5a6725cb7b2492"
+    },
+    "acc": {
+      "path": "agent-harness/operational/evidence/acc-health.json",
+      "blob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+      "digest": "73a97d93006430d109048236b47e634cab808ebd804ee539df2413d917eeaf58"
+    },
+    "hardening": {
+      "path": "agent-harness/operational/hardening-evidence.json",
+      "blob": "9619de602e0d691f5ed446344d4dafe2ae834a77",
+      "digest": "a5f7d4473225a3d91a270366d07aaf4a587a802e70781a387b7a4e916f5f7bf0"
+    },
+    "registry": {
+      "path": "agent-harness/operational/registry.json",
+      "blob": "978bf21e17b39b05fd54f5a432972fed782e37f9",
+      "digest": "ee3e55da8792ac59ebf38165c4ba665d3358b4ee93750e4724554157d45cbe73"
+    }
+  },
+  "observations": [
+    {
+      "id": "setup-overhead",
+      "kind": "observed",
+      "setupReads": 38,
+      "businessReads": 4,
+      "scope": "three v2.1 jobs; publication excluded"
+    },
+    {
+      "id": "dedup-reuse",
+      "kind": "observed",
+      "matched": {
+        "logicalOutputs": 3,
+        "outputDigest": "53d28ea580fd34871ca8070c445451a75a92263c4f97cda1204cf1a7d3e46dc6",
+        "calls": {
+          "before": 3,
+          "after": 2,
+          "delta": 1,
+          "basisPoints": 3333,
+          "unit": "calls",
+          "kind": "observed",
+          "source": "adapter invocations; support excluded"
+        },
+        "bytes": {
+          "before": 11017,
+          "after": 7283,
+          "delta": 3734,
+          "basisPoints": 3389,
+          "unit": "bytes",
+          "kind": "observed",
+          "source": "verified response content UTF-8; support excluded"
+        }
+      },
+      "scope": "immutable payload only"
+    },
+    {
+      "id": "qualification-gap",
+      "kind": "semantic-review",
+      "finding": "A5 requires a more explicit limitation to align with teacher instructions on qualification",
+      "scope": "one lesson; no student pilot"
+    },
+    {
+      "id": "receipt-and-stop-guards",
+      "kind": "fixture-regression",
+      "repaired": [
+        "self-sealed shapeless receipt denied",
+        "exhausted failure can reach terminal blocked",
+        "forged kind rejected despite reseal"
+      ]
+    },
+    {
+      "id": "manual-intervention",
+      "kind": "observed",
+      "additionalTurns": 0,
+      "scope": "one development turn; no matched baseline"
+    }
+  ],
+  "digest": "759307019e05684fd1522829a7a31bc8987c27dbb70f4028480436674d4d4875"
+}

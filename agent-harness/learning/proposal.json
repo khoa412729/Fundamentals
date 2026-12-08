@@ -1,0 +1,17 @@
+{
+  "version": "2.2.0",
+  "base": "7fab55b178f6ff5f84556f96ccec01a4702ebfee",
+  "corpusDigest": "759307019e05684fd1522829a7a31bc8987c27dbb70f4028480436674d4d4875",
+  "id": "verified-runtime-bundle",
+  "status": "STAGED",
+  "approvalRequired": true,
+  "scope": "immutable reviewed JS module loading only",
+  "policy": {
+    "sameSourcePins": true,
+    "validateContentDigest": true,
+    "noAuthorityReuse": true,
+    "noPolicyChange": true
+  },
+  "objective": "Reduce repeated connector reads for reviewed runtime source; compare complete module content and functional output.",
+  "digest": "230b4107c0421bea8e10187696d9a6cb1835d5155d6609a7955edc6c8f65234b"
+}
