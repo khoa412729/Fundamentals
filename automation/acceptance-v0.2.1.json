@@ -1,0 +1,76 @@
+{
+  "release": "0.2.1",
+  "date": "2026-12-08",
+  "releaseCommit": "11741175e937220709af59557192c80e8efaa97c",
+  "sourceBlob": "33570f6b2dc697c4630ee835a02005094552a4f1",
+  "baseline": "0.2.0",
+  "ci": {
+    "runId": 48021589401,
+    "result": "PASS",
+    "assertionsPassed": 10
+  },
+  "cd": {
+    "runId": 48021589443,
+    "result": "PASS",
+    "mode": "promote",
+    "sourceReadback": "0.2.1",
+    "manifestPreserved": true,
+    "deployedAtUtc": "2026-12-08T08:39:35.668Z"
+  },
+  "runtime": {
+    "source": "AI Command Center / Commands!A16:E19",
+    "initialTests": [
+      {
+        "id": "V021-SMOKE-VERSION-001",
+        "status": "DONE",
+        "expected": "0.2.1",
+        "formattedActual": "2000.2.1",
+        "rawActual": 36557,
+        "numberFormat": {
+          "type": "DATE",
+          "pattern": "yyyy.m.d"
+        },
+        "verdict": "FAIL",
+        "processedUtc": "2026-12-08T08:43:05.643Z"
+      },
+      {
+        "id": "V021-SMOKE-HEALTH-001",
+        "status": "DONE",
+        "runtimeVersion": "0.2.1",
+        "workerTriggers": 1,
+        "maxBatch": 20,
+        "verdict": "PASS",
+        "processedUtc": "2026-12-08T08:43:05.659Z"
+      },
+      {
+        "id": "V021-SMOKE-PING-001",
+        "status": "DONE",
+        "actual": "PONG",
+        "verdict": "PASS",
+        "processedUtc": "2026-12-08T08:43:06.618Z"
+      }
+    ],
+    "remediation": {
+      "description": "Set future Result cells D19:D1000 to TEXT; preserve original failing cell D16 and historical records. No script source change.",
+      "applied": true,
+      "retest": {
+        "id": "V021-SMOKE-VERSION-002",
+        "expected": "0.2.1",
+        "observedRow": [
+          "V021-SMOKE-VERSION-002",
+          "VERSION",
+          "PENDING"
+        ],
+        "verdict": "PENDING"
+      }
+    },
+    "runtimeVersionVerified": true
+  },
+  "acceptance": "CONDITIONAL_PASS_PENDING_VERSION_RETEST",
+  "limitations": [
+    "Rollback not exercised",
+    "Load/quota and long-term credential validity not tested",
+    "Text format applies to existing grid through row 1000; future grid expansion and code-level type enforcement not tested",
+    "No change to release pointer for this evidence-only commit"
+  ]
+}
