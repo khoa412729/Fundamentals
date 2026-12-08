@@ -15,29 +15,35 @@
     "tasks": 12,
     "attempts": 18,
     "perTask": 2,
-    "attemptsUsed": 0
+    "attemptsUsed": 3
   },
   "tasks": [
     {
       "id": "release",
       "kind": "read",
-      "status": "PENDING",
-      "attempts": 0,
-      "depends": []
+      "status": "DONE",
+      "attempts": 1,
+      "depends": [],
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/b0173b90d492358bf71c61a90fbf4fb04bf411bb/automation/acceptance-v0.6.0.json",
+      "summary": "Accepted 0.6.0 revision 8; source blob matches release and acceptance."
     },
     {
       "id": "queue",
       "kind": "read",
-      "status": "PENDING",
-      "attempts": 0,
-      "depends": []
+      "status": "DONE",
+      "attempts": 1,
+      "depends": [],
+      "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0",
+      "summary": "76 rows; 63 DONE; 13 ERROR; 0 PENDING; 30 accepted smoke rows unchanged."
     },
     {
       "id": "ops",
       "kind": "read",
-      "status": "PENDING",
-      "attempts": 0,
-      "depends": []
+      "status": "DONE",
+      "attempts": 1,
+      "depends": [],
+      "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105",
+      "summary": "22 commands; RUN/OK; last worker 2026-12-08T11:03:06.653Z; 0 deferred."
     },
     {
       "id": "draft",
@@ -47,7 +53,9 @@
       "depends": [
         "release",
         "queue",
-        "ops"
+        "ops",
+        "checkpoint-audit",
+        "error-audit"
       ]
     },
     {
@@ -67,12 +75,31 @@
       "depends": [
         "qa"
       ]
+    },
+    {
+      "id": "checkpoint-audit",
+      "kind": "read",
+      "status": "PENDING",
+      "attempts": 0,
+      "depends": [
+        "release",
+        "queue"
+      ]
+    },
+    {
+      "id": "error-audit",
+      "kind": "read",
+      "status": "PENDING",
+      "attempts": 0,
+      "depends": [
+        "queue"
+      ]
     }
   ],
   "next": {
     "kind": "EXECUTE",
-    "id": "release"
+    "id": "error-audit"
   },
-  "lastEventSeq": 1,
+  "lastEventSeq": 9,
   "stopReason": null
 }

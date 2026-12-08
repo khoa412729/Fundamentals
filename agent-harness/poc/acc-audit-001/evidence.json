@@ -1,0 +1,238 @@
+{
+  "recovery": [
+    {
+      "stage": "initial persisted checkpoint after tool-call cap",
+      "commit": "6bd558bdd3dca5611ea9be7f9805549f51b6aa69",
+      "blob": "a2923b2e71833b484d422ed27f1371b501abb59a",
+      "next": {
+        "kind": "EXECUTE",
+        "id": "release"
+      },
+      "verified": true,
+      "priorUncommittedReadsDiscarded": true
+    }
+  ],
+  "platformLimit": "Code Mode maximum number of tool calls reached in preceding batch; resumed from actual Git checkpoint in same user turn.",
+  "release": {
+    "version": "0.6.0",
+    "revision": 8,
+    "manifestBlob": "db32ee474d5c532a4abffba3cb7fbbab44d60b66",
+    "sourceBlob": "fb97878fe4f2b636df6ac7d908ef2bbd128d36ca",
+    "acceptance": "PASS",
+    "passed": 30,
+    "total": 30,
+    "acceptanceBlob": "6e0d1a767571d11d83d120443c6d000fdaa52131"
+  },
+  "queue": {
+    "header": [
+      "ID",
+      "Command",
+      "Status",
+      "Result",
+      "Processed UTC",
+      "Not Before UTC",
+      "Checkpoint JSON"
+    ],
+    "counts": {
+      "total": 76,
+      "done": 63,
+      "error": 13,
+      "pending": 0,
+      "other": 0
+    },
+    "acceptedRowsUnchanged": true,
+    "rawDoneShare": 82.89473684210526,
+    "errorRows": [
+      {
+        "id": "V02-INVALID-001",
+        "command": "TEST_UNREGISTERED_COMMAND",
+        "result": "Unknown command",
+        "processedUtc": "2026-12-08T03:43:08.427Z"
+      },
+      {
+        "id": "V02-DUP-001",
+        "command": "PING",
+        "result": "Invalid or duplicate queue entry",
+        "processedUtc": "2026-12-08T03:43:08.681Z"
+      },
+      {
+        "id": "V02-DUP-001",
+        "command": "PING",
+        "result": "Invalid or duplicate queue entry",
+        "processedUtc": "2026-12-08T03:43:09.037Z"
+      },
+      {
+        "id": "V030-SMOKE-INVALID-001",
+        "command": "DATA_UNKNOWN",
+        "result": "Unknown command",
+        "processedUtc": "2026-12-08T08:53:09.659Z"
+      },
+      {
+        "id": "V040-SMOKE-INVALID-001",
+        "command": "WF_UNKNOWN",
+        "result": "Unknown command",
+        "processedUtc": "2026-12-08T09:03:09.503Z"
+      },
+      {
+        "id": "V050-SMOKE-EXHAUST-001",
+        "command": "JOB_DEMO_EXHAUST",
+        "result": "{\"jobId\":\"V050-SMOKE-EXHAUST-001\",\"workflow\":\"WF_SYSTEM_CHECK\",\"command\":\"JOB_DEMO_EXHAUST\",\"runtimeVersion\":\"0.5.0\",\"outcome\":\"FAILED\",\"counts\":{\"done\":1,\"blocked\":0,\"error\":1,\"skipped\":1},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":3,\"status\":\"ERROR\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":0,\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}],\"createdAt\":\"2026-12-08T09:33:11.984Z\",\"finishedAt\":\"2026-12-08T09:53:08.313Z\",\"retryCount\":2,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.984Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.984Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:10.843Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:10.843Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T09:43:10.351Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T09:43:10.351Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T09:48:10.302Z\"},{\"kind\":\"ERROR\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T09:48:10.302Z\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"kind\":\"SKIPPED\",\"step\":\"health\",\"attempt\":0,\"atUtc\":\"2026-12-08T09:53:08.313Z\",\"reason\":\"Dependency not satisfied\"}]}",
+        "processedUtc": "2026-12-08T09:53:08.313Z"
+      },
+      {
+        "id": "V050-SMOKE-BAD-SCHEDULE-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "result": "Invalid schedule or checkpoint; manual review required",
+        "processedUtc": "2026-12-08T09:33:13.213Z"
+      },
+      {
+        "id": "V050-SMOKE-BAD-CHECKPOINT-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "result": "Invalid schedule or checkpoint; manual review required",
+        "processedUtc": "2026-12-08T09:33:13.344Z"
+      },
+      {
+        "id": "V050-SMOKE-UNKNOWN-001",
+        "command": "JOB_UNKNOWN",
+        "result": "Unknown command",
+        "processedUtc": "2026-12-08T09:33:13.648Z"
+      },
+      {
+        "id": "V060-SMOKE-EXHAUST-001",
+        "command": "JOB_DEMO_EXHAUST",
+        "result": "{\"jobId\":\"V060-SMOKE-EXHAUST-001\",\"workflow\":\"WF_SYSTEM_CHECK\",\"command\":\"JOB_DEMO_EXHAUST\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"FAILED\",\"counts\":{\"done\":1,\"blocked\":0,\"error\":1,\"skipped\":1},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.6.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":3,\"status\":\"ERROR\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":0,\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}],\"createdAt\":\"2026-12-08T10:13:12.694Z\",\"finishedAt\":\"2026-12-08T10:33:06.240Z\",\"retryCount\":2,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:12.694Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:12.694Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:09.591Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:09.591Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:12.704Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:12.704Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T10:28:06.704Z\"},{\"kind\":\"ERROR\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T10:28:06.704Z\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"kind\":\"SKIPPED\",\"step\":\"health\",\"attempt\":0,\"atUtc\":\"2026-12-08T10:33:06.240Z\",\"reason\":\"Dependency not satisfied\"}]}",
+        "processedUtc": "2026-12-08T10:33:06.240Z"
+      },
+      {
+        "id": "V060-SMOKE-BAD-DIGEST-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "result": "Invalid schedule or checkpoint; manual review required",
+        "processedUtc": "2026-12-08T10:13:13.511Z"
+      },
+      {
+        "id": "V060-SMOKE-BAD-SCHEDULE-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "result": "Invalid schedule or checkpoint; manual review required",
+        "processedUtc": "2026-12-08T10:13:13.801Z"
+      },
+      {
+        "id": "V060-SMOKE-UNKNOWN-001",
+        "command": "JOB_UNKNOWN",
+        "result": "Unknown command",
+        "processedUtc": "2026-12-08T10:13:14.073Z"
+      }
+    ],
+    "terminalCheckpoints": [
+      {
+        "id": "V060-SMOKE-SYSTEM-001",
+        "accepted": "1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a",
+        "row": [
+          "V060-SMOKE-SYSTEM-001",
+          "JOB_SYSTEM_CHECK",
+          "DONE",
+          "{\"jobId\":\"V060-SMOKE-SYSTEM-001\",\"workflow\":\"WF_SYSTEM_CHECK\",\"command\":\"JOB_SYSTEM_CHECK\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.6.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"PONG\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.6.0\",\"checkedAtUtc\":\"2026-12-08T10:23:06.798Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":76,\"pending\":6,\"done\":58,\"error\":12,\"other\":0}}}],\"createdAt\":\"2026-12-08T10:13:07.001Z\",\"finishedAt\":\"2026-12-08T10:23:06.798Z\",\"retryCount\":0,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:07.001Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:07.001Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:06.224Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:06.224Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:06.798Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:06.798Z\"}]}",
+          "2026-12-08T10:23:06.798Z",
+          "",
+          "{\"algorithm\":\"SHA-256\",\"state\":{\"schema\":2,\"version\":\"0.6.0\",\"id\":\"V060-SMOKE-SYSTEM-001\",\"command\":\"JOB_SYSTEM_CHECK\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T10:13:07.001Z\",\"nextAt\":\"2026-12-08T10:23:06.798Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.6.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"PONG\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.6.0\",\"checkedAtUtc\":\"2026-12-08T10:23:06.798Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":76,\"pending\":6,\"done\":58,\"error\":12,\"other\":0}}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:07.001Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:07.001Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:06.224Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:06.224Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:06.798Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:06.798Z\"}],\"snapshot\":null},\"digest\":\"1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a\"}"
+        ]
+      },
+      {
+        "id": "V060-SMOKE-AUDIT-001",
+        "accepted": "2d3c35403ce74b204c3a1357b6a973373591ff00740218e593ac296935ee7363",
+        "row": [
+          "V060-SMOKE-AUDIT-001",
+          "JOB_DATA_AUDIT",
+          "DONE",
+          "{\"jobId\":\"V060-SMOKE-AUDIT-001\",\"workflow\":\"WF_DATA_AUDIT\",\"command\":\"JOB_DATA_AUDIT\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"BLOCKED\",\"counts\":{\"done\":1,\"blocked\":1,\"error\":0,\"skipped\":1},\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"gate\":\"validData\",\"attempts\":1,\"status\":\"BLOCKED\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}},\"reason\":\"Quality gate not satisfied\"},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"],\"attempts\":0,\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}],\"createdAt\":\"2026-12-08T10:13:07.765Z\",\"finishedAt\":\"2026-12-08T10:23:08.367Z\",\"retryCount\":0,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:07.765Z\"},{\"kind\":\"DONE\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:07.765Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:07.089Z\"},{\"kind\":\"BLOCKED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:07.089Z\",\"reason\":\"Quality gate not satisfied\"},{\"kind\":\"SKIPPED\",\"step\":\"summary\",\"attempt\":0,\"atUtc\":\"2026-12-08T10:23:08.367Z\",\"reason\":\"Dependency not satisfied\"}]}",
+          "2026-12-08T10:23:08.367Z",
+          "",
+          "{\"algorithm\":\"SHA-256\",\"state\":{\"schema\":2,\"version\":\"0.6.0\",\"id\":\"V060-SMOKE-AUDIT-001\",\"command\":\"JOB_DATA_AUDIT\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T10:13:07.765Z\",\"nextAt\":\"2026-12-08T10:23:08.367Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"gate\":\"validData\",\"attempts\":1,\"status\":\"BLOCKED\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}},\"reason\":\"Quality gate not satisfied\"},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"],\"attempts\":0,\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:07.765Z\"},{\"kind\":\"DONE\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:07.765Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:07.089Z\"},{\"kind\":\"BLOCKED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:07.089Z\",\"reason\":\"Quality gate not satisfied\"},{\"kind\":\"SKIPPED\",\"step\":\"summary\",\"attempt\":0,\"atUtc\":\"2026-12-08T10:23:08.367Z\",\"reason\":\"Dependency not satisfied\"}],\"snapshot\":{\"activeRows\":4,\"columns\":4,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0},\"valid\":false,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":4,\"min\":10,\"max\":40,\"mean\":25}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}}]}},\"digest\":\"2d3c35403ce74b204c3a1357b6a973373591ff00740218e593ac296935ee7363\"}"
+        ]
+      },
+      {
+        "id": "V060-SMOKE-REVIEW-001",
+        "accepted": "cda5d0f80a6bd8623fa9faab87962380d9d33670815a5742a7b3cddf5fdf6b16",
+        "row": [
+          "V060-SMOKE-REVIEW-001",
+          "JOB_DATA_REVIEW",
+          "DONE",
+          "{\"jobId\":\"V060-SMOKE-REVIEW-001\",\"workflow\":\"WF_DATA_REVIEW\",\"command\":\"JOB_DATA_REVIEW\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}}},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"numeric\":[{\"column\":1,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":2,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":3,\"count\":4,\"min\":10,\"max\":40,\"mean\":25},{\"column\":4,\"count\":0,\"min\":null,\"max\":null,\"mean\":null}]}}],\"createdAt\":\"2026-12-08T10:13:09.574Z\",\"finishedAt\":\"2026-12-08T10:23:09.811Z\",\"retryCount\":0,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:09.574Z\"},{\"kind\":\"DONE\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:09.574Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:07.925Z\"},{\"kind\":\"DONE\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:07.925Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"summary\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:09.811Z\"},{\"kind\":\"DONE\",\"step\":\"summary\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:09.811Z\"}]}",
+          "2026-12-08T10:23:09.811Z",
+          "",
+          "{\"algorithm\":\"SHA-256\",\"state\":{\"schema\":2,\"version\":\"0.6.0\",\"id\":\"V060-SMOKE-REVIEW-001\",\"command\":\"JOB_DATA_REVIEW\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T10:13:09.574Z\",\"nextAt\":\"2026-12-08T10:23:09.811Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}}},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"numeric\":[{\"column\":1,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":2,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":3,\"count\":4,\"min\":10,\"max\":40,\"mean\":25},{\"column\":4,\"count\":0,\"min\":null,\"max\":null,\"mean\":null}]}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:09.574Z\"},{\"kind\":\"DONE\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:09.574Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:07.925Z\"},{\"kind\":\"DONE\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:07.925Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"summary\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:09.811Z\"},{\"kind\":\"DONE\",\"step\":\"summary\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:09.811Z\"}],\"snapshot\":{\"activeRows\":4,\"columns\":4,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0},\"valid\":false,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":4,\"min\":10,\"max\":40,\"mean\":25}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}}]}},\"digest\":\"cda5d0f80a6bd8623fa9faab87962380d9d33670815a5742a7b3cddf5fdf6b16\"}"
+        ]
+      },
+      {
+        "id": "V060-SMOKE-RETRY-001",
+        "accepted": "34bc0aa0221d1edc145c9b74eae76ef20c0f51a6bf917f71eeea874f1f730673",
+        "row": [
+          "V060-SMOKE-RETRY-001",
+          "JOB_DEMO_RETRY",
+          "DONE",
+          "{\"jobId\":\"V060-SMOKE-RETRY-001\",\"workflow\":\"WF_SYSTEM_CHECK\",\"command\":\"JOB_DEMO_RETRY\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.6.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":2,\"status\":\"DONE\",\"result\":\"PONG\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.6.0\",\"checkedAtUtc\":\"2026-12-08T10:28:05.775Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":76,\"pending\":3,\"done\":61,\"error\":12,\"other\":0}}}],\"createdAt\":\"2026-12-08T10:13:11.185Z\",\"finishedAt\":\"2026-12-08T10:28:05.775Z\",\"retryCount\":1,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:11.185Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:11.185Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:08.676Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:08.676Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:11.509Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:11.509Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:28:05.775Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:28:05.775Z\"}]}",
+          "2026-12-08T10:28:05.775Z",
+          "",
+          "{\"algorithm\":\"SHA-256\",\"state\":{\"schema\":2,\"version\":\"0.6.0\",\"id\":\"V060-SMOKE-RETRY-001\",\"command\":\"JOB_DEMO_RETRY\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T10:13:11.185Z\",\"nextAt\":\"2026-12-08T10:28:05.775Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.6.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":2,\"status\":\"DONE\",\"result\":\"PONG\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.6.0\",\"checkedAtUtc\":\"2026-12-08T10:28:05.775Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":76,\"pending\":3,\"done\":61,\"error\":12,\"other\":0}}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:11.185Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:11.185Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:08.676Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:08.676Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:11.509Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:11.509Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:28:05.775Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:28:05.775Z\"}],\"snapshot\":null},\"digest\":\"34bc0aa0221d1edc145c9b74eae76ef20c0f51a6bf917f71eeea874f1f730673\"}"
+        ]
+      },
+      {
+        "id": "V060-SMOKE-EXHAUST-001",
+        "accepted": "3bd01a08fce65469ba5a03d4785ad8dc802299f0d2006aa0fcaf8026104017a3",
+        "row": [
+          "V060-SMOKE-EXHAUST-001",
+          "JOB_DEMO_EXHAUST",
+          "ERROR",
+          "{\"jobId\":\"V060-SMOKE-EXHAUST-001\",\"workflow\":\"WF_SYSTEM_CHECK\",\"command\":\"JOB_DEMO_EXHAUST\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"FAILED\",\"counts\":{\"done\":1,\"blocked\":0,\"error\":1,\"skipped\":1},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.6.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":3,\"status\":\"ERROR\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":0,\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}],\"createdAt\":\"2026-12-08T10:13:12.694Z\",\"finishedAt\":\"2026-12-08T10:33:06.240Z\",\"retryCount\":2,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:12.694Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:12.694Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:09.591Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:09.591Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:12.704Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:12.704Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T10:28:06.704Z\"},{\"kind\":\"ERROR\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T10:28:06.704Z\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"kind\":\"SKIPPED\",\"step\":\"health\",\"attempt\":0,\"atUtc\":\"2026-12-08T10:33:06.240Z\",\"reason\":\"Dependency not satisfied\"}]}",
+          "2026-12-08T10:33:06.240Z",
+          "",
+          "{\"algorithm\":\"SHA-256\",\"state\":{\"schema\":2,\"version\":\"0.6.0\",\"id\":\"V060-SMOKE-EXHAUST-001\",\"command\":\"JOB_DEMO_EXHAUST\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T10:13:12.694Z\",\"nextAt\":\"2026-12-08T10:33:06.240Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.6.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":3,\"status\":\"ERROR\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":0,\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:12.694Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:13:12.694Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:09.591Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:09.591Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:12.704Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T10:23:12.704Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T10:28:06.704Z\"},{\"kind\":\"ERROR\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T10:28:06.704Z\",\"reason\":\"Retry limit reached: Simulated transient error\"},{\"kind\":\"SKIPPED\",\"step\":\"health\",\"attempt\":0,\"atUtc\":\"2026-12-08T10:33:06.240Z\",\"reason\":\"Dependency not satisfied\"}],\"snapshot\":null},\"digest\":\"3bd01a08fce65469ba5a03d4785ad8dc802299f0d2006aa0fcaf8026104017a3\"}"
+        ]
+      },
+      {
+        "id": "V060-SMOKE-SCHEDULED-001",
+        "accepted": "872e88b59e40ce5491c30b95dfabcf41ac2b40e6010e110f12b1702a7046f6f5",
+        "row": [
+          "V060-SMOKE-SCHEDULED-001",
+          "JOB_SYSTEM_CHECK",
+          "DONE",
+          "{\"jobId\":\"V060-SMOKE-SCHEDULED-001\",\"workflow\":\"WF_SYSTEM_CHECK\",\"command\":\"JOB_SYSTEM_CHECK\",\"runtimeVersion\":\"0.6.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.6.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"PONG\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.6.0\",\"checkedAtUtc\":\"2026-12-08T10:28:07.699Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":76,\"pending\":2,\"done\":62,\"error\":12,\"other\":0}}}],\"createdAt\":\"2026-12-08T10:18:10.685Z\",\"finishedAt\":\"2026-12-08T10:28:07.699Z\",\"retryCount\":0,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:10.685Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:10.685Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:15.132Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:15.132Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:28:07.699Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:28:07.699Z\"}]}",
+          "2026-12-08T10:28:07.699Z",
+          "2026-12-08T10:16:22.000Z",
+          "{\"algorithm\":\"SHA-256\",\"state\":{\"schema\":2,\"version\":\"0.6.0\",\"id\":\"V060-SMOKE-SCHEDULED-001\",\"command\":\"JOB_SYSTEM_CHECK\",\"schedule\":\"2026-12-08T10:16:22.000Z\",\"createdAt\":\"2026-12-08T10:18:10.685Z\",\"nextAt\":\"2026-12-08T10:28:07.699Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.6.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"PONG\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.6.0\",\"checkedAtUtc\":\"2026-12-08T10:28:07.699Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":76,\"pending\":2,\"done\":62,\"error\":12,\"other\":0}}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:10.685Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:18:10.685Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:15.132Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:23:15.132Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:28:07.699Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T10:28:07.699Z\"}],\"snapshot\":null},\"digest\":\"872e88b59e40ce5491c30b95dfabcf41ac2b40e6010e110f12b1702a7046f6f5\"}"
+        ]
+      }
+    ]
+  },
+  "ops": {
+    "registry": 22,
+    "commands": [
+      "PING",
+      "TIME_UTC",
+      "VERSION",
+      "SYSTEM_HEALTH",
+      "QUEUE_SUMMARY",
+      "LIST_SHEETS",
+      "GENERATE_REPORT",
+      "DATA_PROFILE",
+      "DATA_VALIDATE",
+      "DATA_SUMMARY",
+      "WORKFLOW_LIST",
+      "WF_SYSTEM_CHECK",
+      "WF_DATA_AUDIT",
+      "WF_DATA_REVIEW",
+      "SCHEDULER_STATUS",
+      "JOB_SYSTEM_CHECK",
+      "JOB_DATA_AUDIT",
+      "JOB_DATA_REVIEW",
+      "JOB_DEMO_RETRY",
+      "JOB_DEMO_EXHAUST",
+      "OPS_STATUS",
+      "CHECKPOINT_CHECK"
+    ],
+    "mode": "RUN",
+    "lastWorkerUtc": "2026-12-08T11:03:06.653Z",
+    "status": "OK",
+    "processed": "0",
+    "deferred": "0"
+  }
+}

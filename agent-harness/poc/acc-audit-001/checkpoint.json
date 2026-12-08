@@ -23,7 +23,7 @@
     "perTask": 2
   },
   "status": "ACTIVE",
-  "attempts": 0,
+  "attempts": 3,
   "tasks": [
     {
       "id": "release",
@@ -32,9 +32,13 @@
       "depends": [],
       "purpose": "Inspect accepted release and source",
       "gate": "Source identity, revision and acceptance match",
-      "status": "PENDING",
-      "attempts": 0,
-      "evidence": null
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": {
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/b0173b90d492358bf71c61a90fbf4fb04bf411bb/automation/acceptance-v0.6.0.json",
+        "summary": "Accepted 0.6.0 revision 8; source blob matches release and acceptance.",
+        "gatePassed": true
+      }
     },
     {
       "id": "queue",
@@ -43,9 +47,13 @@
       "depends": [],
       "purpose": "Read live Commands",
       "gate": "Header, counts and accepted v0.6 rows reconcile",
-      "status": "PENDING",
-      "attempts": 0,
-      "evidence": null
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": {
+        "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0",
+        "summary": "76 rows; 63 DONE; 13 ERROR; 0 PENDING; 30 accepted smoke rows unchanged.",
+        "gatePassed": true
+      }
     },
     {
       "id": "ops",
@@ -54,9 +62,13 @@
       "depends": [],
       "purpose": "Read Registry and Ops",
       "gate": "22 commands and live worker state observed",
-      "status": "PENDING",
-      "attempts": 0,
-      "evidence": null
+      "status": "DONE",
+      "attempts": 1,
+      "evidence": {
+        "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105",
+        "summary": "22 commands; RUN/OK; last worker 2026-12-08T11:03:06.653Z; 0 deferred.",
+        "gatePassed": true
+      }
     },
     {
       "id": "draft",
@@ -65,7 +77,9 @@
       "depends": [
         "release",
         "queue",
-        "ops"
+        "ops",
+        "checkpoint-audit",
+        "error-audit"
       ],
       "purpose": "Create audit candidate",
       "gate": "Required structured fields present",
@@ -98,12 +112,96 @@
       "status": "PENDING",
       "attempts": 0,
       "evidence": null
+    },
+    {
+      "id": "checkpoint-audit",
+      "kind": "read",
+      "priority": 65,
+      "depends": [
+        "release",
+        "queue"
+      ],
+      "purpose": "Recompute terminal SHA-256 from live rows and compare saved digests",
+      "gate": "Each stored, computed, and accepted digest matches",
+      "status": "PENDING",
+      "attempts": 0,
+      "evidence": null
+    },
+    {
+      "id": "error-audit",
+      "kind": "read",
+      "priority": 70,
+      "depends": [
+        "queue"
+      ],
+      "purpose": "Reconcile expected negative cases and historical formatting remediation",
+      "gate": "Multiset of actual ERROR rows matches verified historic test evidence",
+      "status": "PENDING",
+      "attempts": 0,
+      "evidence": null
     }
   ],
   "events": [
     {
       "seq": 1,
       "type": "GOAL_CREATED"
+    },
+    {
+      "seq": 2,
+      "type": "ATTEMPT_STARTED",
+      "id": "release",
+      "attempt": 1
+    },
+    {
+      "seq": 3,
+      "type": "TASK_DONE",
+      "id": "release",
+      "attempt": 1,
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/b0173b90d492358bf71c61a90fbf4fb04bf411bb/automation/acceptance-v0.6.0.json"
+    },
+    {
+      "seq": 4,
+      "type": "TASK_ADDED",
+      "id": "checkpoint-audit",
+      "before": [
+        "draft"
+      ],
+      "reason": "Acceptance evidence contains 6 terminal checkpoint digests; verify the live rows independently."
+    },
+    {
+      "seq": 5,
+      "type": "ATTEMPT_STARTED",
+      "id": "queue",
+      "attempt": 1
+    },
+    {
+      "seq": 6,
+      "type": "TASK_DONE",
+      "id": "queue",
+      "attempt": 1,
+      "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0"
+    },
+    {
+      "seq": 7,
+      "type": "TASK_ADDED",
+      "id": "error-audit",
+      "before": [
+        "draft"
+      ],
+      "reason": "Live queue contains 13 ERROR rows; raw status is insufficient to classify failures."
+    },
+    {
+      "seq": 8,
+      "type": "ATTEMPT_STARTED",
+      "id": "ops",
+      "attempt": 1
+    },
+    {
+      "seq": 9,
+      "type": "TASK_DONE",
+      "id": "ops",
+      "attempt": 1,
+      "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105"
     }
   ],
   "finalQA": null,
