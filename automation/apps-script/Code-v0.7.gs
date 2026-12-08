@@ -345,7 +345,7 @@ function jobTick_(j,now,execute,save){
   }catch(err){
     const reason=ghDispatchStep_(step.command)?null:retryableJobError_(err);
     if(reason){retryJob_(j,step,now,reason);save(j,now);return true;}
-    entry={status:'ERROR',reason:'Step execution failed'};
+    entry={status:'ERROR',reason:ghDispatchStep_(step.command)?'Dispatch stopped; reconcile arm and GitHub run before new submission':'Step execution failed'};
   }
   finishJobStep_(j,step,entry,now);save(j,now);return true;
 }

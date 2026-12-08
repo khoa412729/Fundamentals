@@ -1,0 +1,12 @@
+{
+  "classification": "observed CI failure and repair, not live HTTP",
+  "failedRun": 48146248123,
+  "failedCommit": "fe5ccdffd0ccb00f5b437a98ab76d77682da5712",
+  "observed": {
+    "legacy77": "PASS",
+    "deploymentGuard6": "PASS",
+    "bridge": "22/23",
+    "failedCase": "job complete across checkpoints"
+  },
+  "rootCause": "Fixture used 20:00 creation time for Rift run even though dispatch occurred at 20:10; anti-replay check correctly rejected. Update fixture timestamp, preserve temporal guard, add direct stale-run negative test. Improve sanitized dispatch failure message."
+}
