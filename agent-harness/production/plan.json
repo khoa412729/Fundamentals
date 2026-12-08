@@ -1,0 +1,60 @@
+{
+  "version": "3.2.0",
+  "baseline": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+  "goal": "production-adoption-v32",
+  "status": "ACTIVE",
+  "tasks": [
+    {
+      "id": "edu",
+      "domain": "Education",
+      "objective": "Ready-to-teach 20-minute causal reasoning speaking lesson with independent transfer assessment",
+      "methods": [
+        "M01",
+        "M05",
+        "M12"
+      ]
+    },
+    {
+      "id": "admin",
+      "domain": "Administration",
+      "objective": "Actual source-based administrative support artifact; if school directive unavailable, operational change-control handover",
+      "methods": [
+        "M11",
+        "M12",
+        "M13"
+      ]
+    },
+    {
+      "id": "knowledge",
+      "domain": "Knowledge",
+      "objective": "Pinned actionable inventory and routing index of existing repository assets and skills",
+      "methods": [
+        "M11",
+        "M12"
+      ]
+    },
+    {
+      "id": "ops",
+      "domain": "Personal Operations",
+      "objective": "Fresh actual ACC runtime health report and next action using v3.1 adapter",
+      "methods": [
+        "M11",
+        "M12"
+      ]
+    }
+  ],
+  "gates": [
+    "usable artifacts",
+    "source trace",
+    "QA findings",
+    "live runtime receipt",
+    "CI/readback",
+    "metrics; no fake savings"
+  ],
+  "scope": "Repository development writes and one existing bound ACC health workflow; no student records, messages, redeployment, new permissions or API purchase",
+  "budget": {
+    "maxTasks": 12,
+    "attemptsPerTask": 3
+  },
+  "initialUserGoalTurns": 1
+}

@@ -1,0 +1,19 @@
+{
+  "status": "PREPARED_NOT_SUBMITTED",
+  "intent": {
+    "repo": "khoa412729/Fundamentals",
+    "workbook": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+    "releaseBlob": "fb97878fe4f2b636df6ac7d908ef2bbd128d36ca",
+    "baseline": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
+    "goal": "production-v32-operations",
+    "commands": [
+      {
+        "id": "V31-V32-PROD-HEALTH-001",
+        "command": "WF_SYSTEM_CHECK"
+      }
+    ]
+  },
+  "adapterBlob": "cda1900db4c25f5917cb170e08f99c8a0ccbe7a2",
+  "expectedRow": 80,
+  "note": "V31 prefix required by unchanged v3.1 adapter; stored intent not authority; never resubmit after ambiguous write"
+}
