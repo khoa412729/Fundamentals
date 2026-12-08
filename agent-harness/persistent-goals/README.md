@@ -1,4 +1,4 @@
-# Persistent Goal Engine v0.8.0 — candidate deployed, cross-chat gate pending
+# Persistent Goal Engine v0.8.0 — accepted within cross-chat POC scope
 
 PGE wraps the accepted v0.7 controller; ACC v0.6 remains an optional external adapter and is unchanged. GitHub private main is the trusted durable store. No Work, Codex, AI API, scheduled task or continuous model runtime. Chat is the orchestrator, the pure engine supplies deterministic state decisions; no tool sandbox or model wake-up.
 
@@ -20,5 +20,5 @@ SHA-256 of canonical JSON is an unkeyed integrity check, not a signature. GitHub
 
 ## Bootstrap
 
-In a fresh Chat with GitHub access, invoke: `PGE resume khoa412729/Fundamentals`. Fetch this file and SOP, discover active goal from verified registry, not from the previous transcript. This does not install automatic activation. If connector is absent or access fails, stop. The goal is not accepted until fresh-chat continuation has been observed and documented.
+In a fresh Chat with GitHub access, invoke: `PGE resume khoa412729/Fundamentals`. Fetch this file and SOP, discover active goal from verified registry, not from the previous transcript. This does not install automatic activation. If connector is absent or access fails, stop. Fresh-chat continuation was observed and documented in the [receipt](cross-chat-receipt.json) with explicit user attestation. The live registry is authoritative for terminal state; the [acceptance record](acceptance-v0.8.0.json) documents gate evidence. A completed goal is not selected again.
 
