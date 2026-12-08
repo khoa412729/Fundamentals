@@ -2,21 +2,39 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 6,
-  "parentDigest": "372cfc6300c6195f37e7e7ebff1bb4028921bcee554b88fc067fd5a67d48cbdb",
-  "parentBlob": "4bca389d757d742e2279d5a62c3531cd621958b9",
+  "revision": 7,
+  "parentDigest": "328e5c29f1122fea238785f446e824027928b2f6edee61cd0eee10a3ed89dafe",
+  "parentBlob": "627dc026d02b2911da75ef828f6c778a54540520",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "pge-v080",
-      "op": "finish",
+      "op": "complete",
       "args": {
-        "id": "finalize",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/1e35ea035a89f12b6b11ccc6c3f56c9b755b2ee5/agent-harness/persistent-goals/acceptance-v0.8.0.json",
-          "summary": "All five limited-scope gates verified; updated README/ROADMAP readback, scope comparison, ACC/v0.7 unchanged and acceptance evidence committed."
-        }
+        "passed": true,
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/1e35ea035a89f12b6b11ccc6c3f56c9b755b2ee5/agent-harness/persistent-goals/acceptance-v0.8.0.json",
+        "criteria": [
+          {
+            "criterion": "Durable validated goal registry and deterministic retrieval",
+            "passed": true
+          },
+          {
+            "criterion": "Checkpoint integrity, conflict and permission checks",
+            "passed": true
+          },
+          {
+            "criterion": "Logic integration regression and recovery tests with actual evidence",
+            "passed": true
+          },
+          {
+            "criterion": "Real new-conversation POC without transcript",
+            "passed": true
+          },
+          {
+            "criterion": "Documentation and roadmap updated; ACC/v0.7 code unchanged",
+            "passed": true
+          }
+        ]
       }
     }
   },
@@ -59,7 +77,7 @@
           "attempts": 16,
           "perTask": 2
         },
-        "status": "ACTIVE",
+        "status": "COMPLETED",
         "attempts": 7,
         "tasks": [
           {
@@ -289,12 +307,42 @@
             "id": "finalize",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/1e35ea035a89f12b6b11ccc6c3f56c9b755b2ee5/agent-harness/persistent-goals/acceptance-v0.8.0.json"
+          },
+          {
+            "seq": 18,
+            "type": "GOAL_COMPLETED",
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/1e35ea035a89f12b6b11ccc6c3f56c9b755b2ee5/agent-harness/persistent-goals/acceptance-v0.8.0.json"
           }
         ],
-        "finalQA": null,
-        "stopReason": null
+        "finalQA": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/1e35ea035a89f12b6b11ccc6c3f56c9b755b2ee5/agent-harness/persistent-goals/acceptance-v0.8.0.json",
+          "criteria": [
+            {
+              "criterion": "Durable validated goal registry and deterministic retrieval",
+              "passed": true
+            },
+            {
+              "criterion": "Checkpoint integrity, conflict and permission checks",
+              "passed": true
+            },
+            {
+              "criterion": "Logic integration regression and recovery tests with actual evidence",
+              "passed": true
+            },
+            {
+              "criterion": "Real new-conversation POC without transcript",
+              "passed": true
+            },
+            {
+              "criterion": "Documentation and roadmap updated; ACC/v0.7 code unchanged",
+              "passed": true
+            }
+          ]
+        },
+        "stopReason": "all tasks and final criteria verified"
       }
     }
   ],
-  "digest": "328e5c29f1122fea238785f446e824027928b2f6edee61cd0eee10a3ed89dafe"
+  "digest": "8859fbe25fda0f4d29b0dda6c382558a7651f3fc0cd173d0e312ab523403d469"
 }
