@@ -1,0 +1,30 @@
+{
+  "receipt": {
+    "goal": "v23-recover-lesson",
+    "state": "daca6ed9c23443c4ba49442223345ef98713dd6b9672dcc8fd9e1ad930cca768",
+    "decision": "004862ede2944d8443e4d83a6bed3ce4b2cd07528028248f3843b46b1dca02da",
+    "contentDigest": "0cd53d4635aee5989abf6cd5539f914e99d1e1a1c8db31e9dc318258bf3fd948",
+    "prompts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "answers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "status": "PASS",
+    "scope": "structural gate only; semantic review separate",
+    "digest": "96fb33a300151d37cba2dc5db1acc019d189240a6c9ce41048f9888a1a537cdb"
+  },
+  "heldRegistryBlob": "ed3730ac097748811b4de8a18fe1ae317d6291d3",
+  "actualAdapterReads": 1,
+  "interruption": "deliberate checkpoint after receipt publication before finish; next execution reloads persisted receipt; no actual platform outage"
+}
