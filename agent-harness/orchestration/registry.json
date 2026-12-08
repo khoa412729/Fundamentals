@@ -3,16 +3,21 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 10,
-  "parentBlob": "76ac8b69f865abf4d724bca07196c7f5380c83b1",
-  "parentDigest": "3b08b7b12ed49849b634693fa47c32c18dd98a76abfc767cc5714814af8d879c",
+  "revision": 11,
+  "parentBlob": "8528ab1abb179b242a6e87214306be855d18aaa6",
+  "parentDigest": "02245b378ecb8eb326adb94cdca9d099d4e9a6c2fd9fb4b4cbcd13e2fbb06eed",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-acc-poc",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "system"
+        "id": "system",
+        "result": {
+          "passed": true,
+          "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0&range=A69:G69",
+          "summary": "{\"id\":\"V060-SMOKE-SYSTEM-001\",\"outcome\":\"COMPLETED\",\"processedUtc\":\"2026-12-08T10:23:06.798Z\",\"digest\":\"1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a\",\"steps\":[{\"id\":\"version\",\"status\":\"DONE\",\"attempts\":1},{\"id\":\"ping\",\"status\":\"DONE\",\"attempts\":1},{\"id\":\"health\",\"status\":\"DONE\",\"attempts\":1}]}"
+        }
       }
     }
   },
@@ -20,16 +25,21 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 10,
-    "parentDigest": "bf7f9a83d984c62335b09b242e5ee5267b822fe9d80929ad19447eda35c7a2f3",
-    "parentBlob": "76ac8b69f865abf4d724bca07196c7f5380c83b1",
+    "revision": 11,
+    "parentDigest": "7cc2e1e0cb1f91c20eb5c871d646f4332453988ed03ccb93880bdc0f7aa18c99",
+    "parentBlob": "8528ab1abb179b242a6e87214306be855d18aaa6",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "upah-acc-poc",
-        "op": "start",
+        "op": "finish",
         "args": {
-          "id": "system"
+          "id": "system",
+          "result": {
+            "passed": true,
+            "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0&range=A69:G69",
+            "summary": "{\"id\":\"V060-SMOKE-SYSTEM-001\",\"outcome\":\"COMPLETED\",\"processedUtc\":\"2026-12-08T10:23:06.798Z\",\"digest\":\"1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a\",\"steps\":[{\"id\":\"version\",\"status\":\"DONE\",\"attempts\":1},{\"id\":\"ping\",\"status\":\"DONE\",\"attempts\":1},{\"id\":\"health\",\"status\":\"DONE\",\"attempts\":1}]}"
+          }
         }
       }
     },
@@ -224,9 +234,13 @@
               "priority": 2,
               "purpose": "Verify accepted historical system job",
               "gate": "Terminal COMPLETED, SHA-256, identity and result agree",
-              "status": "RUNNING",
+              "status": "DONE",
               "attempts": 1,
-              "evidence": null
+              "evidence": {
+                "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0&range=A69:G69",
+                "summary": "{\"id\":\"V060-SMOKE-SYSTEM-001\",\"outcome\":\"COMPLETED\",\"processedUtc\":\"2026-12-08T10:23:06.798Z\",\"digest\":\"1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a\",\"steps\":[{\"id\":\"version\",\"status\":\"DONE\",\"attempts\":1},{\"id\":\"ping\",\"status\":\"DONE\",\"attempts\":1},{\"id\":\"health\",\"status\":\"DONE\",\"attempts\":1}]}",
+                "gatePassed": true
+              }
             },
             {
               "id": "report",
@@ -265,6 +279,13 @@
               "type": "ATTEMPT_STARTED",
               "id": "system",
               "attempt": 1
+            },
+            {
+              "seq": 5,
+              "type": "TASK_DONE",
+              "id": "system",
+              "attempt": 1,
+              "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0&range=A69:G69"
             }
           ],
           "finalQA": null,
@@ -272,7 +293,7 @@
         }
       }
     ],
-    "digest": "7cc2e1e0cb1f91c20eb5c871d646f4332453988ed03ccb93880bdc0f7aa18c99"
+    "digest": "90edcee907fd177a0e05be02354816665d1203dc50750ba5f6925310be85e090"
   },
   "meta": [
     {
@@ -306,5 +327,5 @@
       ]
     }
   ],
-  "digest": "02245b378ecb8eb326adb94cdca9d099d4e9a6c2fd9fb4b4cbcd13e2fbb06eed"
+  "digest": "6cdb1cbb18027f0fe7512d56ca782d5a37f3aca499251777ea5d2f8f7f4298e0"
 }
