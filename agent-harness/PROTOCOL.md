@@ -16,3 +16,8 @@ Task cap <=32, attempt cap <=96, attempts per task <=3, single running task, eve
 
 ## Metrics
 Record initial user goal turns, additional user continuation turns, completed tasks/attempts, replans, failed QA and repairs, checkpoint readbacks, blocked reasons and actual terminal result. Compare observed follow-ups with a genuinely matched measured baseline when available; a one-task-per-turn calculation is a hypothetical comparison only. Historical ACC development required external trigger waits and is not a matched baseline. Do not claim continuous autonomy, zero latency, actual token savings or automatic restart from this POC.
+
+
+## v3.0 facade extension (no policy change)
+
+Use [Personal AI OS](personal-os/README.md) for the supported bounded read-only routes. Same current-user scope, CAS, receipt verification and recovery rules apply. Compact projection is preflight only. Do not downgrade registry with document jobs to legacy engine. Unsupported intents, new permissions and external writes are not authorized by bootstrap.

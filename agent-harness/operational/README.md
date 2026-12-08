@@ -31,3 +31,8 @@ To roll back, stop new v2.1 effects and inspect the prior v2.0 release read-only
 ## v2.3 recovery extension
 
 Use the [recovery guide](../autonomous/README.md) for held intent reconciliation and recover-read. Registry now at revision 22. Learning index remains a historical v2.1 anchor, not current authority. Do not downgrade extended registry to old code.
+
+
+## v3.0 extension
+
+Registry revision 30, seven completed jobs, nine imported historical references. Use [Personal AI OS](../personal-os/README.md) and final accepted engine pins. Document jobs use an exact scoped GitHub source batch on the same ledger; ACC remains a distinct read-only workflow. Older counts above are historical. Never downgrade to an engine that does not validate document jobs. No ACC runtime or learning policy changes.

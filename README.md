@@ -1,5 +1,7 @@
 # Personal AI Knowledge & Skills
 
+**Current operational entry:** [Personal AI OS v3.0](agent-harness/personal-os/README.md) — PASS_LIMITED_SCOPE; explicit user-activated bounded workflows. [Acceptance](agent-harness/personal-os/acceptance-v3.0.0.json).
+
 Kho riêng tư dành cho ngữ cảnh AI có thể chuyển giao, tri thức nghiệp vụ và thư viện kỹ năng.
 
 | Miền | Điểm vào | Nội dung | Trạng thái |
@@ -72,3 +74,5 @@ v1.3 Experience Reuse: [acceptance](agent-harness/experience/acceptance-v1.3.0.j
 - [Continuous Learning v2.2](agent-harness/learning/README.md) — verified observations and staged improvement; no production policy adoption. [Acceptance](agent-harness/learning/acceptance-v2.2.0.json).
 
 - [Autonomous Operations v2.3](agent-harness/autonomous/README.md) — bounded user-activated recovery, [acceptance](agent-harness/autonomous/acceptance-v2.3.0.json).
+
+- [Personal AI Operating System v3.0](agent-harness/personal-os/README.md) — unified bounded dispatch and common ledger; 400 executed checks; no native background runtime.

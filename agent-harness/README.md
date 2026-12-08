@@ -1,4 +1,6 @@
-# Chat-first Agent Harness v0.7.0
+# Chat-first Agent Harness
+
+Current accepted entry: [Personal AI OS v3.0](personal-os/README.md). Historical v0.7 foundation below.
 
 Accepted within the single-turn POC scope. Independent from ACC Apps Script v0.6.0; no release.json, worker, trigger, scope or deployment change. This is a reusable Chat execution protocol and pure JavaScript decision controller, not a persistent model runtime. Chat supplies cognitive planning, authorized tool adapters, semantic QA and commits. The controller can run in a compatible JavaScript tool environment or Node for pure tests; Chat cannot import arbitrary remote code directly. Read the protocol at the beginning of each relevant goal. A normal chat will not automatically load this folder; explicitly reference it or add the bootstrap instruction to project instructions if desired.
 
@@ -55,3 +57,8 @@ v1.3 Experience Reuse: [acceptance](experience/acceptance-v1.3.0.json). Opt-in, 
 ## v2.3 — Autonomous Operations
 
 [Recovery guide](autonomous/README.md) · [Acceptance](autonomous/acceptance-v2.3.0.json). Operational registry revision 22; recover-read extension. No automatic activation.
+
+
+## v3.0 — Personal AI Operating System
+
+[Unified bootstrap and guide](personal-os/README.md) · [Acceptance](personal-os/acceptance-v3.0.0.json). PASS_LIMITED_SCOPE: 354 inherited checks (four reconstructed), 46 new checks; two actual governed jobs, five source-review domains, two connectors. Registry revision 30. User activation and fresh authority remain required.

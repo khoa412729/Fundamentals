@@ -1,0 +1,111 @@
+{
+  "version": "3.0.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "verifiedCandidate": "3ff253a1f8bbbd42b4f682e14e5289b10a2f48b9",
+  "date": "2026-12-09",
+  "scope": "User-activated bounded cross-domain read-only facade integrated into existing operational ledger; two actual jobs, two connectors; no generalized OS claim.",
+  "tests": {
+    "legacy": 354,
+    "legacyOriginal": 350,
+    "legacyReconstructed": 4,
+    "new": 46,
+    "total": 400,
+    "failed": 0,
+    "affectedLegacyRerun": 44,
+    "classification": "executed JS fixture/verifier assertions; 44 reruns not counted twice"
+  },
+  "registry": {
+    "revision": 30,
+    "blob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+    "digest": "7753100893518c32bb3ae01f0bfe8af88519c1f0adf7418b995d532abe4769a0",
+    "completed": 7,
+    "active": 0,
+    "historicalRefs": 9,
+    "replayedLinks": 30,
+    "verifiedReceipts": 7
+  },
+  "observed": {
+    "newCompletedJobs": 2,
+    "domains": 5,
+    "connectors": 2,
+    "logicalDomainOutputs": 6,
+    "uniqueDomainReads": 5,
+    "accBusinessRangeReads": 1,
+    "additionalUserContinuationTurns": 0,
+    "initialUserGoalTurns": 1,
+    "receiptReconciliationsWithoutRepeatBusinessRead": 2,
+    "control": {
+      "outputsEqual": true,
+      "controlCalls": 6,
+      "optimizedCalls": 5,
+      "controlBytes": 30342,
+      "optimizedBytes": 28807,
+      "providerTokens": null
+    },
+    "bootstrap": {
+      "fullBytes": 18571,
+      "projectedBytes": 572,
+      "scope": "v2.3 registry preflight projection; not sufficient for effects"
+    },
+    "providerTokens": null,
+    "actualCost": null,
+    "matchedInterventionBaseline": null
+  },
+  "redGreen": {
+    "actualFailures": [
+      "TextEncoder unavailable in tool host; UTF-8 counter replacement",
+      "local variable shadowing in document dispatch; fixed"
+    ],
+    "toolRecovery": "actual per-batch cap, bounded reruns; no user intervention",
+    "evidence": [
+      "agent-harness/personal-os/plan.json",
+      "agent-harness/personal-os/integration-red.json",
+      "agent-harness/personal-os/test-evidence-final.json"
+    ]
+  },
+  "codePins": {
+    "agent-harness/autonomous/engine.mjs": "0ef8fb096dd98a01b9048952ed92a62143d05c81",
+    "agent-harness/learning/engine.mjs": "2e8bcbefeee9b1692146803fd75ff967c485e661",
+    "agent-harness/learning/runtime-bundle.json": "b3a013f6dca6936faa932c4343bbaab2afa59b8a",
+    "agent-harness/operational/engine.mjs": "6245a391402c612231e94c4a7c774b0c80993247",
+    "agent-harness/personal-os/catalog.json": "9dfbde61cd8373d084dc51ed2593db1386501dfe",
+    "agent-harness/personal-os/catalog.mjs": "127e249e8a14a15a1e5dfa0dae5f0aa24c920415",
+    "agent-harness/personal-os/dispatch-test.mjs": "f69650cb86d977f731bb4cf10b0a20c828c1344f",
+    "agent-harness/personal-os/document-capability.mjs": "77b78c661bffd24b3c021becd750ca9476cdd296",
+    "agent-harness/personal-os/engine.mjs": "ed275bb38dbe899adac2f9ee72cfe24ed22b16a6",
+    "agent-harness/personal-os/review-core.mjs": "dcfa6e64917c98d3a36a349fb75687e3b73fa428",
+    "agent-harness/personal-os/self-test.mjs": "a180ab9b9d2e1cb6a917454274fceea7b0855e80"
+  },
+  "evidencePins": {
+    "agent-harness/personal-os/plan.json": "2bd2655da7786e4eff34c6be534d96c56c796926",
+    "agent-harness/personal-os/integration-red.json": "e08cff5c4541a3180bb4c0b08166fea7927c29e3",
+    "agent-harness/personal-os/regression-part1.json": "e68de2ef619b13ab3d71de34ec35964a3bd56788",
+    "agent-harness/personal-os/regression-part2.json": "9b60e2546598d7bd7718c03948c0cc64e5237fbb",
+    "agent-harness/personal-os/regression-part3.json": "17d3ae386b891160c019a315eb5302773c387c3e",
+    "agent-harness/personal-os/regression-part4.json": "b3c4d1296619e0bf51faf05a8de0298ca540181f",
+    "agent-harness/personal-os/regression-part5.json": "cf57e1dffcd7dac3af063552270cef4bcb0e07fc",
+    "agent-harness/personal-os/regression-final-affected.json": "bbca70aa651f87b9db70d27a0f1da2fe88bae0cc",
+    "agent-harness/personal-os/test-evidence-final.json": "8d0322a2a6c6be1311d93b98f24888a2798e26c8",
+    "agent-harness/personal-os/integrity-01.json": "94387bef070cff46f82ebd6a30d281c28ef637c3",
+    "agent-harness/personal-os/integrity-02.json": "5c5ee6d5ea0c30dfb9e053de4f0c8121d5f8537a",
+    "agent-harness/personal-os/integrity-final.json": "ae73ed7144e37a27051dc640c034f6ca1551ed5e",
+    "agent-harness/personal-os/receipt-integrity.json": "e3b4a61c187361a22502b528991f0c7df2a18688",
+    "agent-harness/personal-os/evidence/domain-receipt.json": "f651f1948f4edc14ad78b14c83507916ac097dff",
+    "agent-harness/personal-os/evidence/domain-control.json": "19a804e76db0037d309c056447e4edb52e8d31f9",
+    "agent-harness/personal-os/evidence/acc-receipt.json": "0f29b83bc075380b104d451ea8873ad3b5496bf8"
+  },
+  "changedInheritedCode": [
+    "agent-harness/operational/engine.mjs"
+  ],
+  "limits": [
+    "Finite alias catalog with five immutable source-review domains and one live ACC observation route; not general NLU, arbitrary skills or general connector orchestration.",
+    "Administration is methodology inventory, not an official school directive or completed administrative procedure; knowledge is index inventory, not all linked content; education is structural review plus same-host qualitative QA, not student pilot.",
+    "Explicit user activation and current scoped authorization remain required. No native automatic startup, scheduled background work or actual fresh-chat v3 resume test; prior v0.8 fresh-chat POC retained.",
+    "No external effects beyond authorized GitHub development writes; no ACC deployment changes; no new service or permission.",
+    "Code Mode executed pinned JS with a bounded import/export loader; native Node/CI not executed. Four inherited v1.3 verifier assertions reconstructed against pinned fixtures; 350 original checks plus four reconstructed.",
+    "Receipt recovery after deliberate pause is actual; interrupted-read retry is fixture-tested, not live crash or exactly-once guarantee. Full registry and ancestry needed for effects.",
+    "Provider token usage, financial cost and matched intervention baseline unavailable; measured bytes and business connector reads only; no broad end-to-end resource claim.",
+    "Learning advisory remains staged; no autonomous policy adoption, upstream skill installation or runtime-bundle optimization adoption."
+  ]
+}

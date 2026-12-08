@@ -1,10 +1,20 @@
 {
   "version": "3.0.0",
-  "status": "COMPLETED",
-  "goal": "v30-acc-observation",
-  "revision": 30,
-  "digest": "7753100893518c32bb3ae01f0bfe8af88519c1f0adf7418b995d532abe4769a0",
-  "parentBlob": "86449ca90e2a3a4cffe7f9d3b4757b73b48c5020",
-  "receiptPath": "agent-harness/personal-os/evidence/acc-receipt.json",
-  "next": "final release verification"
+  "status": "PASS_LIMITED_SCOPE",
+  "phase": "RELEASE_READY",
+  "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "verifiedCandidate": "3ff253a1f8bbbd42b4f682e14e5289b10a2f48b9",
+  "registry": {
+    "revision": 30,
+    "blob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+    "digest": "7753100893518c32bb3ae01f0bfe8af88519c1f0adf7418b995d532abe4769a0",
+    "completed": 7,
+    "active": 0,
+    "historicalRefs": 9,
+    "replayedLinks": 30,
+    "verifiedReceipts": 7
+  },
+  "activeGoal": null,
+  "next": "Explicitly user-activated new supported goal; verify main and latest release pins first.",
+  "publication": "Fast-forward main after release commit; verify main readback separately."
 }
