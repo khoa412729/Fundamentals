@@ -3,16 +3,21 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 6,
-  "revision": 4,
-  "parentBlob": "bae9e3ee8a922385b2965edfb3627d40b080b825",
-  "parentDigest": "ba45cc6c20ceb54823e75bc27591cf4ef598c4cfbe5292569372add398ceba1c",
+  "revision": 5,
+  "parentBlob": "64eaf0705282c4c1805aa2bd2a44435b328e2a58",
+  "parentDigest": "f19ee0e57b0e59065b574bdb692a516e6f9709f1bdfe0e14f08342c2cc08958e",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "goal-a",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "write"
+        "id": "write",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt",
+          "summary": "Exact fixture readback; competing start denied; actual stale CAS rejected and registry unchanged."
+        }
       }
     }
   },
@@ -20,16 +25,21 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 4,
-    "parentDigest": "ba8dd8077e4201b4c5204b7e95213c39eaf337f3adb0b80f955ad0e175cf8ea7",
-    "parentBlob": "bae9e3ee8a922385b2965edfb3627d40b080b825",
+    "revision": 5,
+    "parentDigest": "24474c3494059dcd6cd6c92302d5b80b85634ff6d78af1bb120699cd810268c2",
+    "parentBlob": "64eaf0705282c4c1805aa2bd2a44435b328e2a58",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "goal-a",
-        "op": "start",
+        "op": "finish",
         "args": {
-          "id": "write"
+          "id": "write",
+          "result": {
+            "passed": true,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt",
+            "summary": "Exact fixture readback; competing start denied; actual stale CAS rejected and registry unchanged."
+          }
         }
       }
     },
@@ -69,9 +79,13 @@
               "depends": [],
               "purpose": "Write agent-harness/orchestration/poc/shared.txt",
               "gate": "Exact readback at pinned commit",
-              "status": "RUNNING",
+              "status": "DONE",
               "attempts": 1,
-              "evidence": null
+              "evidence": {
+                "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt",
+                "summary": "Exact fixture readback; competing start denied; actual stale CAS rejected and registry unchanged.",
+                "gatePassed": true
+              }
             }
           ],
           "events": [
@@ -84,6 +98,13 @@
               "type": "ATTEMPT_STARTED",
               "id": "write",
               "attempt": 1
+            },
+            {
+              "seq": 3,
+              "type": "TASK_DONE",
+              "id": "write",
+              "attempt": 1,
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/501ccc4cae2bbd0713af19014c79c8ff20ba39fb/agent-harness/orchestration/poc/shared.txt"
             }
           ],
           "finalQA": null,
@@ -191,7 +212,7 @@
         }
       }
     ],
-    "digest": "24474c3494059dcd6cd6c92302d5b80b85634ff6d78af1bb120699cd810268c2"
+    "digest": "e668a312e2f98677c3a27778fb9585ce7d23c7230138f72a7b654c234a01ecb5"
   },
   "meta": [
     {
@@ -230,5 +251,5 @@
       ]
     }
   ],
-  "digest": "f19ee0e57b0e59065b574bdb692a516e6f9709f1bdfe0e14f08342c2cc08958e"
+  "digest": "65e9259ccf6e87c0cdcd1da390eabd8efe2501208863adde8e1953ec9f71f141"
 }
