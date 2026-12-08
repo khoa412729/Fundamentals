@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "version": "0.9.0",
+  "owner": "khoa412729",
+  "budget": 32,
+  "revision": 3,
+  "parentBlob": "0ac56c1dfaef55e14b2fcc477ccf3edf98870bb7",
+  "parentDigest": "b87d6f043e41aaf29627702dff06b6de1d0db602c10d93d7dfd1029244e25797",
+  "operation": {
+    "actor": "khoa412729",
+    "command": {
+      "id": "adaptive-ops",
+      "op": "finish",
+      "args": {
+        "id": "observe",
+        "result": {
+          "passed": true,
+          "ref": "git-blob:0a67bc2cbb801f7f1561c2f6c971abc00386ad65",
+          "summary": "Verified receipt 05163e0df2dfdca7abba0b064b7f1abfe4457391cb89da3e3855659626ace851"
+        }
+      }
+    }
+  },
+  "pge": {
+    "schema": 1,
+    "version": "0.8.0",
+    "owner": "khoa412729",
+    "revision": 3,
+    "parentDigest": "ec61b39276e1d9c3ffb1f4f0183fcfc8500d6ecad79ef70f6d252fe36570a07e",
+    "parentBlob": "0ac56c1dfaef55e14b2fcc477ccf3edf98870bb7",
+    "operation": {
+      "actor": "khoa412729",
+      "command": {
+        "id": "adaptive-ops",
+        "op": "finish",
+        "args": {
+          "id": "observe",
+          "result": {
+            "passed": true,
+            "ref": "git-blob:0a67bc2cbb801f7f1561c2f6c971abc00386ad65",
+            "summary": "Verified receipt 05163e0df2dfdca7abba0b064b7f1abfe4457391cb89da3e3855659626ace851"
+          }
+        }
+      }
+    },
+    "goals": [
+      {
+        "id": "adaptive-ops",
+        "owner": "khoa412729",
+        "authority": "user-authorized read-only POC",
+        "scope": "ACC Ops A1:B7",
+        "provenance": "v2.0 governed adapter",
+        "decisions": [],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "adaptive-ops",
+          "objective": "Verify bounded read-only evidence",
+          "criteria": [
+            "verified"
+          ],
+          "allowedKinds": [
+            "read"
+          ],
+          "budget": {
+            "tasks": 1,
+            "attempts": 2,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 1,
+          "tasks": [
+            {
+              "id": "observe",
+              "kind": "read",
+              "priority": 1,
+              "depends": [],
+              "purpose": "Read scoped evidence",
+              "gate": "Verified source and result",
+              "status": "DONE",
+              "attempts": 1,
+              "evidence": {
+                "ref": "git-blob:0a67bc2cbb801f7f1561c2f6c971abc00386ad65",
+                "summary": "Verified receipt 05163e0df2dfdca7abba0b064b7f1abfe4457391cb89da3e3855659626ace851",
+                "gatePassed": true
+              }
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            },
+            {
+              "seq": 2,
+              "type": "ATTEMPT_STARTED",
+              "id": "observe",
+              "attempt": 1
+            },
+            {
+              "seq": 3,
+              "type": "TASK_DONE",
+              "id": "observe",
+              "attempt": 1,
+              "ref": "git-blob:0a67bc2cbb801f7f1561c2f6c971abc00386ad65"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        },
+        "unified": {
+          "version": "1.0.0",
+          "domain": "operations",
+          "bindings": [
+            {
+              "taskId": "observe",
+              "adapter": "acc",
+              "target": "ops",
+              "mode": "read"
+            }
+          ]
+        }
+      }
+    ],
+    "digest": "8acdb1c71fa45512b4abdd75ac19e4f2e919948eb99f6a144300c0e681fbf8bc"
+  },
+  "meta": [
+    {
+      "id": "adaptive-ops",
+      "priority": 1,
+      "depends": [],
+      "resources": [
+        {
+          "path": "acc-readonly/ops",
+          "mode": "read"
+        }
+      ]
+    }
+  ],
+  "digest": "20b275da32bbc4ae06c8b04b4de2ec4a2254ae2820ad0e27a06d85a11bc53298"
+}
