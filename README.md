@@ -48,3 +48,8 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 ## Automation
 
 - [AI Command Center](automation/README.md) — Google Sheets command queue and restricted Apps Script worker; v0.2 installed; live functional acceptance 9/9 PASS ([evidence](automation/acceptance-v0.2.json)); long-term reliability not yet verified.
+
+## Chat-first agent harness
+
+- [Agent Harness v0.7](agent-harness/README.md) — accepted single-turn POC.
+- [Persistent Goal Engine v0.8](agent-harness/persistent-goals/README.md) — candidate deployed; actual cross-conversation POC pending. [Roadmap](agent-harness/ROADMAP.md). Resume: `PGE resume khoa412729/Fundamentals`.
