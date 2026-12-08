@@ -2,14 +2,19 @@
   "version": "0.8.0",
   "goalId": "pge-v080",
   "date": "2026-12-08",
-  "status": "TECHNICAL_RESUME_VERIFIED",
+  "status": "PASS_LIMITED_SCOPE",
   "activation": {
     "command": "PGE resume khoa412729/Fundamentals",
     "firstUserMessageInCurrentConversation": true,
     "userInitiated": true,
     "distinctConversationObservedInProvidedContext": true,
-    "explicitSeparateUserAttestation": false,
-    "interpretation": "Invocation matches the documented fresh-chat bootstrap. No separate explicit attestation was supplied; platform-injected prior-conversation summary is available, but no prior transcript was opened or retrieved. Goal ID, action, decisions and evidence were extracted from GitHub registry. This is not proof of model-context isolation."
+    "explicitSeparateUserAttestation": true,
+    "interpretation": "User explicitly attested that the resume invocation occurred in a new conversation. No prior transcript was opened or retrieved; platform-provided prior-conversation summary was available. Goal, next task, decisions and evidence were extracted from GitHub. No claim of model-context isolation.",
+    "attestation": {
+      "date": "2026-12-08",
+      "localTime": "20:11+07:00",
+      "text": "Xác nhận đây là cuộc trò chuyện mới. Tiếp tục PGE, hoàn tất nghiệm thu v0.8 theo SOP và đồng bộ GitHub."
+    }
   },
   "initial": {
     "commit": "c0097f8b3a3431a3b731f73e08c04714dc98b5e7",
@@ -96,7 +101,6 @@
   },
   "limitations": [
     "No independent platform conversation identifier or context-isolation proof.",
-    "Explicit separate user attestation absent; invocation is an implicit fresh-chat signal only.",
     "No automatic activation, background runtime, or new ACC deployment."
   ]
 }
