@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 3,
-  "parentDigest": "31e3e4705dce5c5255882120a66f68a504dca89767e956854361436cf2854618",
-  "parentBlob": "76d3ff18449ea9b2285a6708c5ace370530f9c40",
+  "revision": 4,
+  "parentDigest": "56bf314c890d1c4648d89f244fcb960bef5f9dfc3a6184ea1eba6270bce1aba0",
+  "parentBlob": "cecce57d5dc8e0d6c2af9053a10d646ae3d7f299",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "pge-v080",
-      "op": "start",
+      "op": "recover",
       "args": {
-        "id": "cross-chat"
+        "id": "cross-chat",
+        "result": {
+          "disposition": "VERIFIED_DONE",
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/7a93f6221eab2a754a7643f5560c2bbcfd154fcc/agent-harness/persistent-goals/cross-chat-receipt.json",
+          "summary": "Actual user-initiated new conversation, explicit user attestation, no prior transcript retrieval; registry discovery, full chain replay, migration comparison, CAS start and exact readback verified. Platform summary available; no isolation claim."
+        }
       }
     }
   },
@@ -149,9 +154,13 @@
             "priority": 95,
             "purpose": "cross-chat",
             "gate": "Fresh chat discovers and advances durable goal",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/7a93f6221eab2a754a7643f5560c2bbcfd154fcc/agent-harness/persistent-goals/cross-chat-receipt.json",
+              "summary": "Actual user-initiated new conversation, explicit user attestation, no prior transcript retrieval; registry discovery, full chain replay, migration comparison, CAS start and exact readback verified. Platform summary available; no isolation claim.",
+              "gatePassed": true
+            }
           },
           {
             "id": "finalize",
@@ -249,6 +258,20 @@
             "type": "ATTEMPT_STARTED",
             "id": "cross-chat",
             "attempt": 1
+          },
+          {
+            "seq": 14,
+            "type": "RECOVERY_CHECK",
+            "id": "cross-chat",
+            "disposition": "VERIFIED_DONE",
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/7a93f6221eab2a754a7643f5560c2bbcfd154fcc/agent-harness/persistent-goals/cross-chat-receipt.json"
+          },
+          {
+            "seq": 15,
+            "type": "TASK_DONE",
+            "id": "cross-chat",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/7a93f6221eab2a754a7643f5560c2bbcfd154fcc/agent-harness/persistent-goals/cross-chat-receipt.json"
           }
         ],
         "finalQA": null,
@@ -256,5 +279,5 @@
       }
     }
   ],
-  "digest": "56bf314c890d1c4648d89f244fcb960bef5f9dfc3a6184ea1eba6270bce1aba0"
+  "digest": "379b671b8bcded46e68f715edfb0f9f658c1974d9c5506231ac3fd54209d967f"
 }
