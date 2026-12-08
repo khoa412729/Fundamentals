@@ -1,11 +1,10 @@
 {
   "version": "3.0.0",
-  "status": "HELD_INTENT",
+  "status": "RECEIPT_PENDING_RECONCILIATION",
   "goal": "v30-acc-observation",
   "revision": 28,
   "digest": "af3b752178c093a641f461ca94a1501633e7ad793703e28d9aae1dd9b83dbcf8",
-  "parentBlob": "821723e666034437fd37d717d9ce4dc5fd32509c",
-  "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "registryBlob": "b0b7caf95dfd856494495958565add80854b63ec",
   "receiptPath": "agent-harness/personal-os/evidence/acc-receipt.json",
-  "next": "execute bounded ACC read"
+  "next": "reconcile persisted receipt"
 }

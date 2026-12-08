@@ -1,0 +1,31 @@
+{
+  "classification": "actual connector observation",
+  "heldRegistryBlob": "b0b7caf95dfd856494495958565add80854b63ec",
+  "acceptedReleaseBlob": "db32ee474d5c532a4abffba3cb7fbbab44d60b66",
+  "metadataVerified": {
+    "sheet": "Ops",
+    "sheetId": 105,
+    "range": "A1:B7"
+  },
+  "receipt": {
+    "goal": "v30-acc-observation",
+    "state": "6bdb5efeb14bfa3781f4c6509104edc10a575387d271bef938ef39e2b9c8a3c3",
+    "route": {
+      "adapter": "acc",
+      "workbook": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+      "sheet": "Ops",
+      "range": "A1:B7",
+      "mode": "read"
+    },
+    "telemetry": {
+      "mode": "RUN",
+      "lastWorkerUtc": "2026-12-08T18:23:10.011Z",
+      "status": "OK",
+      "processed": 0,
+      "deferred": 0
+    },
+    "rawDigest": "5e513302e68e1d426d2e2ca2737be8e9bfc9c414de3080f02873748ee97e6df3",
+    "status": "PASS",
+    "digest": "e28610c495e15999a0f4eb44ecd0b84dc4016fc1322eb799cb9123d5e36cc42e"
+  }
+}
