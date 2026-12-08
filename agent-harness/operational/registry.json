@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "owner": "khoa412729",
-  "revision": 28,
-  "parentBlob": "821723e666034437fd37d717d9ce4dc5fd32509c",
-  "parentDigest": "4211a209d6a210edd229b905924b15183be4257a3acec0bb2a586374bccf0db4",
+  "revision": 29,
+  "parentBlob": "b0b7caf95dfd856494495958565add80854b63ec",
+  "parentDigest": "af3b752178c093a641f461ca94a1501633e7ad793703e28d9aae1dd9b83dbcf8",
   "history": [
     {
       "id": "pge-v080",
@@ -1161,16 +1161,21 @@
         "version": "0.9.0",
         "owner": "khoa412729",
         "budget": 32,
-        "revision": 2,
-        "parentBlob": "821723e666034437fd37d717d9ce4dc5fd32509c",
-        "parentDigest": "6fc0cb950f72e5f22dde18f6e3dab925dbdab594309547a79d4f163ad3863b67",
+        "revision": 3,
+        "parentBlob": "b0b7caf95dfd856494495958565add80854b63ec",
+        "parentDigest": "6bdb5efeb14bfa3781f4c6509104edc10a575387d271bef938ef39e2b9c8a3c3",
         "operation": {
           "actor": "khoa412729",
           "command": {
             "id": "v30-acc-observation",
-            "op": "start",
+            "op": "finish",
             "args": {
-              "id": "observe"
+              "id": "observe",
+              "result": {
+                "passed": true,
+                "ref": "git-blob:0f29b83bc075380b104d451ea8873ad3b5496bf8",
+                "summary": "Verified receipt e28610c495e15999a0f4eb44ecd0b84dc4016fc1322eb799cb9123d5e36cc42e"
+              }
             }
           }
         },
@@ -1178,16 +1183,21 @@
           "schema": 1,
           "version": "0.8.0",
           "owner": "khoa412729",
-          "revision": 2,
-          "parentDigest": "b79ab6420e093b3863a461c0c113c6aeae0d831697a22d10d49a60993204d216",
-          "parentBlob": "821723e666034437fd37d717d9ce4dc5fd32509c",
+          "revision": 3,
+          "parentDigest": "0bd6a34e7c34d443406b3e554c4ec56b9fc88275c9e18d8e734cefcaae8a5397",
+          "parentBlob": "b0b7caf95dfd856494495958565add80854b63ec",
           "operation": {
             "actor": "khoa412729",
             "command": {
               "id": "v30-acc-observation",
-              "op": "start",
+              "op": "finish",
               "args": {
-                "id": "observe"
+                "id": "observe",
+                "result": {
+                  "passed": true,
+                  "ref": "git-blob:0f29b83bc075380b104d451ea8873ad3b5496bf8",
+                  "summary": "Verified receipt e28610c495e15999a0f4eb44ecd0b84dc4016fc1322eb799cb9123d5e36cc42e"
+                }
               }
             }
           },
@@ -1225,9 +1235,13 @@
                     "depends": [],
                     "purpose": "Read scoped evidence",
                     "gate": "Verified source and result",
-                    "status": "RUNNING",
+                    "status": "DONE",
                     "attempts": 1,
-                    "evidence": null
+                    "evidence": {
+                      "ref": "git-blob:0f29b83bc075380b104d451ea8873ad3b5496bf8",
+                      "summary": "Verified receipt e28610c495e15999a0f4eb44ecd0b84dc4016fc1322eb799cb9123d5e36cc42e",
+                      "gatePassed": true
+                    }
                   }
                 ],
                 "events": [
@@ -1240,6 +1254,13 @@
                     "type": "ATTEMPT_STARTED",
                     "id": "observe",
                     "attempt": 1
+                  },
+                  {
+                    "seq": 3,
+                    "type": "TASK_DONE",
+                    "id": "observe",
+                    "attempt": 1,
+                    "ref": "git-blob:0f29b83bc075380b104d451ea8873ad3b5496bf8"
                   }
                 ],
                 "finalQA": null,
@@ -1259,7 +1280,7 @@
               }
             }
           ],
-          "digest": "0bd6a34e7c34d443406b3e554c4ec56b9fc88275c9e18d8e734cefcaae8a5397"
+          "digest": "ce63f6543ebebc48e453c8632d222a7b54b2de0eed7db2ddec9fb6dfb3c7440d"
         },
         "meta": [
           {
@@ -1274,16 +1295,51 @@
             ]
           }
         ],
-        "digest": "6bdb5efeb14bfa3781f4c6509104edc10a575387d271bef938ef39e2b9c8a3c3"
+        "digest": "f09aa153be92411cd7fe948813902d0fa6cf1ff9376dc859bf7aa73987511d24"
       },
       "status": "ACTIVE",
-      "receipt": null,
-      "feedback": null
+      "receipt": {
+        "digest": "e28610c495e15999a0f4eb44ecd0b84dc4016fc1322eb799cb9123d5e36cc42e",
+        "blob": "0f29b83bc075380b104d451ea8873ad3b5496bf8",
+        "status": "PASS"
+      },
+      "feedback": {
+        "goal": "v30-acc-observation",
+        "state": "6bdb5efeb14bfa3781f4c6509104edc10a575387d271bef938ef39e2b9c8a3c3",
+        "receipt": "e28610c495e15999a0f4eb44ecd0b84dc4016fc1322eb799cb9123d5e36cc42e",
+        "action": "KEEP",
+        "policyChanged": false,
+        "retryAuthorized": false,
+        "digest": "5870b38b8be963a519de262ff77526f095034429ad7ef2d578af964166e65f1f"
+      }
     }
   ],
   "event": {
-    "op": "start",
-    "id": "v30-acc-observation"
+    "op": "finish",
+    "id": "v30-acc-observation",
+    "receipt": {
+      "goal": "v30-acc-observation",
+      "state": "6bdb5efeb14bfa3781f4c6509104edc10a575387d271bef938ef39e2b9c8a3c3",
+      "route": {
+        "adapter": "acc",
+        "workbook": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+        "sheet": "Ops",
+        "range": "A1:B7",
+        "mode": "read"
+      },
+      "telemetry": {
+        "mode": "RUN",
+        "lastWorkerUtc": "2026-12-08T18:23:10.011Z",
+        "status": "OK",
+        "processed": 0,
+        "deferred": 0
+      },
+      "rawDigest": "5e513302e68e1d426d2e2ca2737be8e9bfc9c414de3080f02873748ee97e6df3",
+      "status": "PASS",
+      "digest": "e28610c495e15999a0f4eb44ecd0b84dc4016fc1322eb799cb9123d5e36cc42e"
+    },
+    "evidenceBlob": "0f29b83bc075380b104d451ea8873ad3b5496bf8",
+    "trustedDigest": "e28610c495e15999a0f4eb44ecd0b84dc4016fc1322eb799cb9123d5e36cc42e"
   },
-  "digest": "af3b752178c093a641f461ca94a1501633e7ad793703e28d9aae1dd9b83dbcf8"
+  "digest": "d5333c66f28dd5ccb8d719c20658e29e6c90b7079080df9e50b9c1ea2ccefb69"
 }
