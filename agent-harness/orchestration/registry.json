@@ -3,16 +3,21 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 12,
-  "parentBlob": "9bea66d7d7305e41f8e7c5012b4d83d26c4da5cb",
-  "parentDigest": "6cdb1cbb18027f0fe7512d56ca782d5a37f3aca499251777ea5d2f8f7f4298e0",
+  "revision": 13,
+  "parentBlob": "d872517dc98d89e1f671da7706e296d481498af1",
+  "parentDigest": "06a7be429e0dc267d71829e8bdb1333194314d99bfeac52327d70a022a648b4b",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-acc-poc",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "report"
+        "id": "report",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json",
+          "summary": "Report exact readback; live Ops observation and historical terminal row checksum match pinned v0.6 acceptance. No ACC writes or new execution."
+        }
       }
     }
   },
@@ -20,16 +25,21 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 12,
-    "parentDigest": "90edcee907fd177a0e05be02354816665d1203dc50750ba5f6925310be85e090",
-    "parentBlob": "9bea66d7d7305e41f8e7c5012b4d83d26c4da5cb",
+    "revision": 13,
+    "parentDigest": "8d4a44455901ee6f0b4877d29559462c4614d1922eea9765e412aea4733bcb1a",
+    "parentBlob": "d872517dc98d89e1f671da7706e296d481498af1",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "upah-acc-poc",
-        "op": "start",
+        "op": "finish",
         "args": {
-          "id": "report"
+          "id": "report",
+          "result": {
+            "passed": true,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json",
+            "summary": "Report exact readback; live Ops observation and historical terminal row checksum match pinned v0.6 acceptance. No ACC writes or new execution."
+          }
         }
       }
     },
@@ -241,9 +251,13 @@
               "priority": 1,
               "purpose": "Publish bounded operations audit",
               "gate": "Report reproduces verified observations and limitations",
-              "status": "RUNNING",
+              "status": "DONE",
               "attempts": 1,
-              "evidence": null
+              "evidence": {
+                "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json",
+                "summary": "Report exact readback; live Ops observation and historical terminal row checksum match pinned v0.6 acceptance. No ACC writes or new execution.",
+                "gatePassed": true
+              }
             }
           ],
           "events": [
@@ -282,6 +296,13 @@
               "type": "ATTEMPT_STARTED",
               "id": "report",
               "attempt": 1
+            },
+            {
+              "seq": 7,
+              "type": "TASK_DONE",
+              "id": "report",
+              "attempt": 1,
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/504ea3699c9ce9923e06b010ecc48f0a5b4d909a/agent-harness/unified/workspaces/operations/acc-audit.json"
             }
           ],
           "finalQA": null,
@@ -289,7 +310,7 @@
         }
       }
     ],
-    "digest": "8d4a44455901ee6f0b4877d29559462c4614d1922eea9765e412aea4733bcb1a"
+    "digest": "8c6e10f1f668d4954f23259163961d69c036521d2e977085048adffdeedea006"
   },
   "meta": [
     {
@@ -323,5 +344,5 @@
       ]
     }
   ],
-  "digest": "06a7be429e0dc267d71829e8bdb1333194314d99bfeac52327d70a022a648b4b"
+  "digest": "0c20862fa1f8101a3846862a30b1543b042dc8db175eedac94731c977d53d53f"
 }
