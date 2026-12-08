@@ -2,21 +2,16 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 22,
-  "parentDigest": "fb9e88b21ef201fdabd5d9b1728e9bff3d412cf6580ca5657e28e45939f403a3",
-  "parentBlob": "94508c647d07719f701a207dc29f2bc77fc679f7",
+  "revision": 23,
+  "parentDigest": "d5e5416c20ef6c0e493bb04fe8c6300b463e08c2d16159d704738621221e772c",
+  "parentBlob": "84cc18c7c207798a14f902b6ca79272e1aef7ac0",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-v100",
-      "op": "finish",
+      "op": "start",
       "args": {
-        "id": "design",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/53ec57d0599a6739dd07dcaf9717343a73c5efdd/agent-harness/unified/DESIGN.md",
-          "summary": "Unified operational registry, immutable task binding, bounded workspace and read-only ACC scope, recovery and rollback contract."
-        }
+        "id": "implementation"
       }
     }
   },
@@ -582,7 +577,7 @@
           "perTask": 2
         },
         "status": "ACTIVE",
-        "attempts": 1,
+        "attempts": 2,
         "tasks": [
           {
             "id": "design",
@@ -608,8 +603,8 @@
             ],
             "purpose": "Unified layer and tests",
             "gate": "Unified layer and tests",
-            "status": "PENDING",
-            "attempts": 0,
+            "status": "RUNNING",
+            "attempts": 1,
             "evidence": null
           },
           {
@@ -669,6 +664,12 @@
             "id": "design",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/53ec57d0599a6739dd07dcaf9717343a73c5efdd/agent-harness/unified/DESIGN.md"
+          },
+          {
+            "seq": 4,
+            "type": "ATTEMPT_STARTED",
+            "id": "implementation",
+            "attempt": 1
           }
         ],
         "finalQA": null,
@@ -676,5 +677,5 @@
       }
     }
   ],
-  "digest": "d5e5416c20ef6c0e493bb04fe8c6300b463e08c2d16159d704738621221e772c"
+  "digest": "a9d407d4555c5857b1b80f498b01b563f2b7a340c59e81ec9ab291a25d5572de"
 }
