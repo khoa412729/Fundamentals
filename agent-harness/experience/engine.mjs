@@ -16,7 +16,7 @@ function experienceEngine(p=persistentGoalEngine()){
  }
  function validate(reg,inputs){need(valid(reg)&&p.canonical(reg)===p.canonical(extract(inputs)),'registry mismatch');return true}
  function retrieve(reg,inputs,q){validate(reg,inputs);need(q&&typeof q.task==='string'&&Array.isArray(q.conditions)&&typeof q.engineVersion==='string'&&typeof q.authorized==='boolean','invalid query');if(!q.authorized)return {status:'BLOCKED',reason:'AUTHORITY_REQUIRED'};if(q.engineVersion!=='1.2.0')return {status:'MISS',reason:'VERSION_MISMATCH'};const candidates=reg.records.filter(x=>x.task===q.task&&x.status==='ACTIVE'&&x.conditions.every(c=>q.conditions.includes(c)));return candidates.length===1?{status:'HIT',record:copy(candidates[0]),requiresFreshVerification:true}: {status:'MISS',reason:'NO_EXACT_MATCH'};}
- function verifyReuse(hit,receipt){need(hit.status==='HIT'&&receipt&&receipt.fresh===true&&receipt.authorized===true&&receipt.recordId===hit.record.id&&receipt.passed===true&&typeof receipt.evidenceDigest==='string'&&/^[a-f0-9]{64}$/.test(receipt.evidenceDigest),'fresh verification required');return {status:'VERIFIED',recordId:hit.record.id,evidenceDigest:receipt.evidenceDigest};}
+ function verifyReuse(reg,inputs,q,receipt){const hit=retrieve(reg,inputs,q);need(hit.status==='HIT'&&receipt&&receipt.fresh===true&&receipt.authorized===true&&receipt.recordId===hit.record.id&&receipt.passed===true&&typeof receipt.evidenceDigest==='string'&&/^[a-f0-9]{64}$/.test(receipt.evidenceDigest),'fresh verification required');return {status:'VERIFIED',recordId:hit.record.id,evidenceDigest:receipt.evidenceDigest};}
  return {extract,validate,retrieve,verifyReuse};
 }
 export {experienceEngine};

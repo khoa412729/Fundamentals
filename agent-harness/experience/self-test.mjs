@@ -11,10 +11,11 @@ function runExperienceTests(e,inputs){
  check('unmatched evidence rejected',()=>{const x=cp(inputs);x.benchmark.data.candidate.results=[];return reject(()=>e.extract(x))});
  check('failed regression rejected',()=>{const x=cp(inputs);x.regression.data.redGreen.after.failed=1;return reject(()=>e.extract(x))});
  check('registry tampering rejected',()=>{const x=cp(r);x.records[0].action='write';return reject(()=>e.validate(x,inputs))});
- check('no historical pass substitution',()=>reject(()=>e.verifyReuse(hit,{fresh:false,passed:true})));
- check('wrong record rejected',()=>reject(()=>e.verifyReuse(hit,{fresh:true,authorized:true,passed:true,recordId:'other',evidenceDigest:'a'.repeat(64)})));
- check('fresh receipt accepted',()=>e.verifyReuse(hit,{fresh:true,authorized:true,passed:true,recordId:hit.record.id,evidenceDigest:'a'.repeat(64)}).status==='VERIFIED');
- check('missing receipt digest rejected',()=>reject(()=>e.verifyReuse(hit,{fresh:true,authorized:true,passed:true,recordId:hit.record.id})));
+ check('no historical pass substitution',()=>reject(()=>e.verifyReuse(r,inputs,q,{fresh:false,passed:true})));
+ check('wrong record rejected',()=>reject(()=>e.verifyReuse(r,inputs,q,{fresh:true,authorized:true,passed:true,recordId:'other',evidenceDigest:'a'.repeat(64)})));
+ check('fresh receipt accepted',()=>e.verifyReuse(r,inputs,q,{fresh:true,authorized:true,passed:true,recordId:hit.record.id,evidenceDigest:'a'.repeat(64)}).status==='VERIFIED');
+ check('missing receipt digest rejected',()=>reject(()=>e.verifyReuse(r,inputs,q,{fresh:true,authorized:true,passed:true,recordId:hit.record.id})));
+ check('revoked authority cannot verify reuse',()=>reject(()=>e.verifyReuse(r,inputs,{...q,authorized:false},{fresh:true,authorized:true,passed:true,recordId:hit.record.id,evidenceDigest:'a'.repeat(64)})));
  return out;
 }
 export {runExperienceTests};
