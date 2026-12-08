@@ -1,0 +1,548 @@
+{
+  "release": "0.4.0",
+  "date": "2026-12-08",
+  "releaseCommit": "deb8631055f98f8e4e3d7188b24d2bd3db607edf",
+  "sourceBlob": "a67294f6c27f82a970a5f98cbcbfce3a85d0fcc0",
+  "baseline": "0.3.0",
+  "ci": {
+    "runId": 48024468136,
+    "result": "PASS",
+    "assertionsPassed": 41
+  },
+  "cd": {
+    "runId": 48024468218,
+    "result": "PASS",
+    "mode": "promote",
+    "sourceReadback": "0.4.0",
+    "deployedAtUtc": "2026-12-08T08:57:44.846Z"
+  },
+  "runtime": {
+    "source": "AI Command Center / Commands!A27:E34",
+    "fixture": {
+      "source": "Data!A1:D5",
+      "synthetic": true,
+      "activeRows": 4,
+      "columns": 4,
+      "numericValues": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "missingCells": 1
+    },
+    "tests": [
+      {
+        "id": "V040-SMOKE-VERSION-001",
+        "command": "VERSION",
+        "status": "DONE",
+        "expected": "0.4.0 literal string",
+        "actual": "0.4.0",
+        "processedUtc": "2026-12-08T09:03:06.062Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V040-SMOKE-HEALTH-001",
+        "command": "SYSTEM_HEALTH",
+        "status": "DONE",
+        "expected": "runtimeVersion=0.4.0; workerTriggers=1; maxBatch=20",
+        "actual": {
+          "runtimeVersion": "0.4.0",
+          "checkedAtUtc": "2026-12-08T09:03:06.081Z",
+          "workerTriggers": 1,
+          "maxBatch": 20,
+          "queue": {
+            "total": 33,
+            "pending": 7,
+            "done": 22,
+            "error": 4,
+            "other": 0
+          }
+        },
+        "processedUtc": "2026-12-08T09:03:06.081Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V040-SMOKE-PING-001",
+        "command": "PING",
+        "status": "DONE",
+        "expected": "PONG",
+        "actual": "PONG",
+        "processedUtc": "2026-12-08T09:03:06.471Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V040-SMOKE-LIST-001",
+        "command": "WORKFLOW_LIST",
+        "status": "DONE",
+        "expected": "3 exact fixed workflow definitions; maxSteps=5; correct gates and dependencies",
+        "actual": {
+          "runtimeVersion": "0.4.0",
+          "maxSteps": 5,
+          "workflows": [
+            {
+              "name": "WF_SYSTEM_CHECK",
+              "steps": [
+                {
+                  "id": "version",
+                  "command": "VERSION",
+                  "depends": [],
+                  "gate": "version"
+                },
+                {
+                  "id": "ping",
+                  "command": "PING",
+                  "depends": [
+                    "version"
+                  ],
+                  "gate": "pong"
+                },
+                {
+                  "id": "health",
+                  "command": "SYSTEM_HEALTH",
+                  "depends": [
+                    "ping"
+                  ],
+                  "gate": "healthy"
+                }
+              ]
+            },
+            {
+              "name": "WF_DATA_AUDIT",
+              "steps": [
+                {
+                  "id": "profile",
+                  "command": "DATA_PROFILE",
+                  "depends": []
+                },
+                {
+                  "id": "validate",
+                  "command": "DATA_VALIDATE",
+                  "depends": [
+                    "profile"
+                  ],
+                  "gate": "validData"
+                },
+                {
+                  "id": "summary",
+                  "command": "DATA_SUMMARY",
+                  "depends": [
+                    "validate"
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "WF_DATA_REVIEW",
+              "steps": [
+                {
+                  "id": "profile",
+                  "command": "DATA_PROFILE",
+                  "depends": []
+                },
+                {
+                  "id": "validate",
+                  "command": "DATA_VALIDATE",
+                  "depends": [
+                    "profile"
+                  ]
+                },
+                {
+                  "id": "summary",
+                  "command": "DATA_SUMMARY",
+                  "depends": [
+                    "validate"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "processedUtc": "2026-12-08T09:03:07.281Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V040-SMOKE-SYSTEM-001",
+        "command": "WF_SYSTEM_CHECK",
+        "status": "DONE",
+        "expected": "COMPLETED; three DONE steps with correct results and strict gates",
+        "actual": {
+          "workflow": "WF_SYSTEM_CHECK",
+          "runtimeVersion": "0.4.0",
+          "outcome": "COMPLETED",
+          "counts": {
+            "done": 3,
+            "blocked": 0,
+            "error": 0,
+            "skipped": 0
+          },
+          "steps": [
+            {
+              "id": "version",
+              "command": "VERSION",
+              "depends": [],
+              "gate": "version",
+              "result": "0.4.0",
+              "status": "DONE"
+            },
+            {
+              "id": "ping",
+              "command": "PING",
+              "depends": [
+                "version"
+              ],
+              "gate": "pong",
+              "result": "PONG",
+              "status": "DONE"
+            },
+            {
+              "id": "health",
+              "command": "SYSTEM_HEALTH",
+              "depends": [
+                "ping"
+              ],
+              "gate": "healthy",
+              "result": {
+                "runtimeVersion": "0.4.0",
+                "checkedAtUtc": "2026-12-08T09:03:07.929Z",
+                "workerTriggers": 1,
+                "maxBatch": 20,
+                "queue": {
+                  "total": 33,
+                  "pending": 4,
+                  "done": 25,
+                  "error": 4,
+                  "other": 0
+                }
+              },
+              "status": "DONE"
+            }
+          ]
+        },
+        "processedUtc": "2026-12-08T09:03:07.929Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V040-SMOKE-AUDIT-001",
+        "command": "WF_DATA_AUDIT",
+        "status": "DONE",
+        "expected": "BLOCKED; profile DONE; validate BLOCKED with missingCells=1; summary SKIPPED, no result",
+        "actual": {
+          "workflow": "WF_DATA_AUDIT",
+          "runtimeVersion": "0.4.0",
+          "outcome": "BLOCKED",
+          "counts": {
+            "done": 1,
+            "blocked": 1,
+            "error": 0,
+            "skipped": 1
+          },
+          "steps": [
+            {
+              "id": "profile",
+              "command": "DATA_PROFILE",
+              "depends": [],
+              "result": {
+                "sheet": "Data",
+                "activeRows": 4,
+                "columns": 4,
+                "profiles": [
+                  {
+                    "column": 1,
+                    "types": {
+                      "blank": 0,
+                      "number": 0,
+                      "text": 4,
+                      "boolean": 0,
+                      "date": 0,
+                      "formula": 0,
+                      "other": 0
+                    }
+                  },
+                  {
+                    "column": 2,
+                    "types": {
+                      "blank": 0,
+                      "number": 0,
+                      "text": 4,
+                      "boolean": 0,
+                      "date": 0,
+                      "formula": 0,
+                      "other": 0
+                    }
+                  },
+                  {
+                    "column": 3,
+                    "types": {
+                      "blank": 0,
+                      "number": 4,
+                      "text": 0,
+                      "boolean": 0,
+                      "date": 0,
+                      "formula": 0,
+                      "other": 0
+                    }
+                  },
+                  {
+                    "column": 4,
+                    "types": {
+                      "blank": 1,
+                      "number": 0,
+                      "text": 3,
+                      "boolean": 0,
+                      "date": 0,
+                      "formula": 0,
+                      "other": 0
+                    }
+                  }
+                ]
+              },
+              "status": "DONE"
+            },
+            {
+              "id": "validate",
+              "command": "DATA_VALIDATE",
+              "depends": [
+                "profile"
+              ],
+              "gate": "validData",
+              "result": {
+                "sheet": "Data",
+                "activeRows": 4,
+                "columns": 4,
+                "valid": false,
+                "issues": {
+                  "invalidHeaders": 0,
+                  "duplicateHeaders": 0,
+                  "missingCells": 1,
+                  "formulaCells": 0,
+                  "emptyRows": 0,
+                  "otherCells": 0
+                }
+              },
+              "status": "BLOCKED",
+              "reason": "Quality gate not satisfied"
+            },
+            {
+              "id": "summary",
+              "command": "DATA_SUMMARY",
+              "depends": [
+                "validate"
+              ],
+              "status": "SKIPPED",
+              "reason": "Dependency not satisfied"
+            }
+          ]
+        },
+        "processedUtc": "2026-12-08T09:03:08.264Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V040-SMOKE-REVIEW-001",
+        "command": "WF_DATA_REVIEW",
+        "status": "DONE",
+        "expected": "COMPLETED; three DONE steps; validation finding retained; numeric column 3 count=4/min=10/max=40/mean=25",
+        "actual": {
+          "workflow": "WF_DATA_REVIEW",
+          "runtimeVersion": "0.4.0",
+          "outcome": "COMPLETED",
+          "counts": {
+            "done": 3,
+            "blocked": 0,
+            "error": 0,
+            "skipped": 0
+          },
+          "steps": [
+            {
+              "id": "profile",
+              "command": "DATA_PROFILE",
+              "depends": [],
+              "result": {
+                "sheet": "Data",
+                "activeRows": 4,
+                "columns": 4,
+                "profiles": [
+                  {
+                    "column": 1,
+                    "types": {
+                      "blank": 0,
+                      "number": 0,
+                      "text": 4,
+                      "boolean": 0,
+                      "date": 0,
+                      "formula": 0,
+                      "other": 0
+                    }
+                  },
+                  {
+                    "column": 2,
+                    "types": {
+                      "blank": 0,
+                      "number": 0,
+                      "text": 4,
+                      "boolean": 0,
+                      "date": 0,
+                      "formula": 0,
+                      "other": 0
+                    }
+                  },
+                  {
+                    "column": 3,
+                    "types": {
+                      "blank": 0,
+                      "number": 4,
+                      "text": 0,
+                      "boolean": 0,
+                      "date": 0,
+                      "formula": 0,
+                      "other": 0
+                    }
+                  },
+                  {
+                    "column": 4,
+                    "types": {
+                      "blank": 1,
+                      "number": 0,
+                      "text": 3,
+                      "boolean": 0,
+                      "date": 0,
+                      "formula": 0,
+                      "other": 0
+                    }
+                  }
+                ]
+              },
+              "status": "DONE"
+            },
+            {
+              "id": "validate",
+              "command": "DATA_VALIDATE",
+              "depends": [
+                "profile"
+              ],
+              "result": {
+                "sheet": "Data",
+                "activeRows": 4,
+                "columns": 4,
+                "valid": false,
+                "issues": {
+                  "invalidHeaders": 0,
+                  "duplicateHeaders": 0,
+                  "missingCells": 1,
+                  "formulaCells": 0,
+                  "emptyRows": 0,
+                  "otherCells": 0
+                }
+              },
+              "status": "DONE"
+            },
+            {
+              "id": "summary",
+              "command": "DATA_SUMMARY",
+              "depends": [
+                "validate"
+              ],
+              "result": {
+                "sheet": "Data",
+                "activeRows": 4,
+                "columns": 4,
+                "numeric": [
+                  {
+                    "column": 1,
+                    "count": 0,
+                    "min": null,
+                    "max": null,
+                    "mean": null
+                  },
+                  {
+                    "column": 2,
+                    "count": 0,
+                    "min": null,
+                    "max": null,
+                    "mean": null
+                  },
+                  {
+                    "column": 3,
+                    "count": 4,
+                    "min": 10,
+                    "max": 40,
+                    "mean": 25
+                  },
+                  {
+                    "column": 4,
+                    "count": 0,
+                    "min": null,
+                    "max": null,
+                    "mean": null
+                  }
+                ]
+              },
+              "status": "DONE"
+            }
+          ]
+        },
+        "processedUtc": "2026-12-08T09:03:08.808Z",
+        "verdict": "PASS"
+      },
+      {
+        "id": "V040-SMOKE-INVALID-001",
+        "command": "WF_UNKNOWN",
+        "status": "ERROR",
+        "expected": "ERROR / Unknown command",
+        "actual": "Unknown command",
+        "processedUtc": "2026-12-08T09:03:09.503Z",
+        "verdict": "PASS"
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "expectedErrorCount": 1,
+    "finalVerdict": "PASS",
+    "branches": {
+      "systemAllGatesPass": "LIVE_PASS",
+      "strictAuditInvalidData": "LIVE_PASS",
+      "strictAuditDependentStepSkipped": "LIVE_PASS",
+      "reviewAllowsValidationFinding": "LIVE_PASS",
+      "strictAuditValidData": "SELF_TEST_PASS_ONLY",
+      "stepExecutionFailureAndDependentSkip": "SELF_TEST_PASS_ONLY",
+      "invalidPlanRejection": "SELF_TEST_PASS_ONLY",
+      "sharedDataAnalysis": "SELF_TEST_PASS_ONLY"
+    }
+  },
+  "admin": {
+    "Registry": {
+      "range": "A1:D15",
+      "verified": true,
+      "registeredCommands": 14
+    },
+    "Guide": {
+      "range": "A1:B28",
+      "verified": true
+    },
+    "Overview": {
+      "range": "A1:B21",
+      "verified": true,
+      "liveFormulasPreserved": true
+    },
+    "queueSnapshot": {
+      "total": 33,
+      "done": 28,
+      "error": 5,
+      "pending": 0,
+      "expectedErrorCount": 5
+    }
+  },
+  "remediation": "None required for observed smoke tests",
+  "acceptance": "PASS",
+  "completedAtUtc": "2026-12-08T09:03:09.503Z",
+  "limitations": [
+    "Acceptance is limited to eight live smoke tests and 41 pure assertions, not comprehensive production qualification.",
+    "Strict audit valid-data branch and actual step execution failure branch were exercised only in self-test, not live; no additional fixture mutation performed.",
+    "Fixed source-defined workflows only; maximum five steps; one invocation; no durable checkpoint, automatic retry, resume, parallel execution or compensation.",
+    "Data values/formulas read separately; not a transactional snapshot. No concurrent-edit stress testing.",
+    "Synthetic fixture only; rollback, uninstall, sustained load, quotas, long-term OAuth reliability not exercised.",
+    "Four legacy non-workflow commands TIME_UTC, QUEUE_SUMMARY, LIST_SHEETS and GENERATE_REPORT not rerun live in v0.4.",
+    "Scheduled processing inferred from queue timestamps and reported trigger count; Apps Script executions log not independently inspected.",
+    "Evidence-only commit; release pointer unchanged."
+  ]
+}
