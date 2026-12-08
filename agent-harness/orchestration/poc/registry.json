@@ -3,16 +3,21 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 6,
-  "revision": 7,
-  "parentBlob": "4561b7ea8ab59efb091e01530cbabbff8c650efa",
-  "parentDigest": "104dc84f20866ba49debf3c216659185abbbff17f3ad12cabc4fa9946f2abe88",
+  "revision": 8,
+  "parentBlob": "f4db5c4aaba563e2390fdf91ae5cc24dee75619a",
+  "parentDigest": "c739f4134d7c27da4c0c4724d18c2965677b64d6da5c9958f27293897d94afe6",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "goal-c",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "write"
+        "id": "write",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt",
+          "summary": "Exact fixture readback; dependency A completed before C start."
+        }
       }
     }
   },
@@ -20,16 +25,21 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 7,
-    "parentDigest": "5d8991c0a1411c89d34a270e36082ca5f6bcff50dd05f294a5624a1c01cf85ed",
-    "parentBlob": "4561b7ea8ab59efb091e01530cbabbff8c650efa",
+    "revision": 8,
+    "parentDigest": "a6a184f7b4533961987fca7fbd60a190b1233b9f1eaf12393806d85708247e97",
+    "parentBlob": "f4db5c4aaba563e2390fdf91ae5cc24dee75619a",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "goal-c",
-        "op": "start",
+        "op": "finish",
         "args": {
-          "id": "write"
+          "id": "write",
+          "result": {
+            "passed": true,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt",
+            "summary": "Exact fixture readback; dependency A completed before C start."
+          }
         }
       }
     },
@@ -200,9 +210,13 @@
               "depends": [],
               "purpose": "Write agent-harness/orchestration/poc/dependent.txt",
               "gate": "Exact readback at pinned commit",
-              "status": "RUNNING",
+              "status": "DONE",
               "attempts": 1,
-              "evidence": null
+              "evidence": {
+                "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt",
+                "summary": "Exact fixture readback; dependency A completed before C start.",
+                "gatePassed": true
+              }
             }
           ],
           "events": [
@@ -215,6 +229,13 @@
               "type": "ATTEMPT_STARTED",
               "id": "write",
               "attempt": 1
+            },
+            {
+              "seq": 3,
+              "type": "TASK_DONE",
+              "id": "write",
+              "attempt": 1,
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt"
             }
           ],
           "finalQA": null,
@@ -222,7 +243,7 @@
         }
       }
     ],
-    "digest": "a6a184f7b4533961987fca7fbd60a190b1233b9f1eaf12393806d85708247e97"
+    "digest": "b6069cc3afaa502842a7e5624a9f971c58952676a87af8d0cdba37f4eba57b97"
   },
   "meta": [
     {
@@ -261,5 +282,5 @@
       ]
     }
   ],
-  "digest": "c739f4134d7c27da4c0c4724d18c2965677b64d6da5c9958f27293897d94afe6"
+  "digest": "cf453509e4f18eb88926e09d591ff9ba0e47c1a076f051f618df3a3d9ef6f91f"
 }
