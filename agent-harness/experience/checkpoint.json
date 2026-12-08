@@ -1,64 +1,6 @@
 {
-  "status": "IN_PROGRESS",
-  "base": "3bd1eb06332ef0a4df3c1ffd285523cc9d280f90",
-  "next": "live matched replay and final acceptance",
-  "tests": [
-    {
-      "name": "three evidence-derived records",
-      "passed": true
-    },
-    {
-      "name": "exact match",
-      "passed": true
-    },
-    {
-      "name": "unknown task misses",
-      "passed": true
-    },
-    {
-      "name": "version mismatch misses",
-      "passed": true
-    },
-    {
-      "name": "authority required",
-      "passed": true
-    },
-    {
-      "name": "missing condition misses",
-      "passed": true
-    },
-    {
-      "name": "wrong source pin rejected",
-      "passed": true
-    },
-    {
-      "name": "unmatched evidence rejected",
-      "passed": true
-    },
-    {
-      "name": "failed regression rejected",
-      "passed": true
-    },
-    {
-      "name": "registry tampering rejected",
-      "passed": true
-    },
-    {
-      "name": "no historical pass substitution",
-      "passed": true
-    },
-    {
-      "name": "wrong record rejected",
-      "passed": true
-    },
-    {
-      "name": "fresh receipt accepted",
-      "passed": true
-    },
-    {
-      "name": "missing receipt digest rejected",
-      "passed": true
-    }
-  ],
-  "legacyRTO": 29
+  "status": "ACCEPTED_LIMITED_SCOPE",
+  "testedCandidate": "2b58c00ff919601d6260276ec0f571e67fc27b14",
+  "next": "Explicit user activation for future milestone",
+  "publication": "main readback required"
 }

@@ -1,0 +1,50 @@
+{
+  "version": "1.3.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "testedCandidate": "2b58c00ff919601d6260276ec0f571e67fc27b14",
+  "baseline": "3bd1eb06332ef0a4df3c1ffd285523cc9d280f90",
+  "actual": {
+    "v07": 31,
+    "v08": 45,
+    "v09": 45,
+    "v10": 40,
+    "v11": 34,
+    "v12": 29,
+    "v13": 22,
+    "total": 246,
+    "failed": 0,
+    "liveCalls": {
+      "before": 3,
+      "after": 2,
+      "setup": 7
+    },
+    "bytes": {
+      "before": 9698,
+      "after": 6131
+    }
+  },
+  "evidence": [
+    {
+      "path": "agent-harness/experience/registry.json",
+      "blob": "dd80f65091da913d3a9c513bff2dd8686137060d"
+    },
+    {
+      "path": "agent-harness/experience/live-replay.json",
+      "blob": "e5bc7d87f564b5495e101bbee40f191c6c7b1aea"
+    },
+    {
+      "path": "agent-harness/experience/additional-verifiers.json",
+      "blob": "778a2dcd4a5fbd98f3dc333a780db6d9a33c2474"
+    }
+  ],
+  "limitations": [
+    "Pure JS Code Mode regression, not Node CLI or live ACC",
+    "Trusted adapter must independently verify source and receipt pins and current authorization; digest alone is not authenticity or freshness",
+    "Fixed three-record registry, no general extraction or automatic learning",
+    "Source identity negative fixture synthetic; context projection actual pure computation",
+    "Live comparison unoptimized control, no incremental savings over v1.2; no provider tokens or cost",
+    "No automatic activation or production middleware; no PGE-native checkpoint",
+    "Two extra verifier checks per record executed in development harness, not standalone self-test"
+  ],
+  "publication": "Expected-head fast-forward and readback required"
+}

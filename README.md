@@ -61,3 +61,6 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 - [Workflow Self-evaluation & Improvement v1.1](agent-harness/improvement/README.md) — pinned incident evaluation, regression checks and staged human-approved improvement; no automatic policy adoption.
 
 - [Resource & Token Optimization v1.2](agent-harness/resource/README.md) — measured scoped immutable reads and context bytes; provider token savings unverified; opt-in POC.
+
+
+v1.3 Experience Reuse: [acceptance](agent-harness/experience/acceptance-v1.3.0.json). Opt-in, three pinned patterns; trusted adapter required.

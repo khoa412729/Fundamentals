@@ -1,0 +1,3 @@
+# Experience Reuse v1.3
+
+Opt-in POC. Read PROTOCOL and resource README. Fetch exact pinned evidence through authorized connector; validate registry with extract/validate, retrieve using current task conditions. HIT is advice only. Execute fresh authorized checks, independently pin receipt and verify its digest before verifyReuse. Do not trust caller-supplied authority, freshness or digest alone. MISS falls back to ordinary workflow; BLOCKED stops. No automatic learning or writes. Three fixed records only. See acceptance, live-replay, repair-evidence and additional-verifiers. Rollback: bypass registry and use v1.2 directly. No legacy changes.

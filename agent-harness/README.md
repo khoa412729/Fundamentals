@@ -36,3 +36,6 @@ The POC completed 8 tasks (6 initial + 2 added dynamically), 9 task attempts, 1 
 ## v1.2 — Resource & Token Optimization
 
 [Operating guide](resource/README.md) · [Live matched benchmark](resource/benchmark.json) · [Regression evidence](resource/regression-evidence.json) · [Acceptance](resource/acceptance-v1.2.0.json). Additive opt-in optimizer; no provider token telemetry or automatic policy adoption.
+
+
+v1.3 Experience Reuse: [acceptance](experience/acceptance-v1.3.0.json). Opt-in, three pinned patterns; trusted adapter required.
