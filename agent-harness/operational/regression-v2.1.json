@@ -1,0 +1,130 @@
+{
+  "execution": "Actual Code Mode JS regression; imports/exports stripped, native Node CLI not run",
+  "testedCandidate": "053c1b590a50602bcc44820a314bae7e9163068c",
+  "suites": {
+    "v07": 31,
+    "v08": 45,
+    "v09": 45,
+    "v10": 40,
+    "v11": 34,
+    "v12": 29,
+    "v13": 22,
+    "v20": 36,
+    "v21": 22
+  },
+  "total": 304,
+  "failed": 0,
+  "v21": [
+    {
+      "name": "genesis has nine imported terminal references",
+      "passed": true
+    },
+    {
+      "name": "deterministic priority dispatch",
+      "passed": true
+    },
+    {
+      "name": "held intent takes precedence",
+      "passed": true
+    },
+    {
+      "name": "exact transition replay",
+      "passed": true
+    },
+    {
+      "name": "wrong predecessor blob rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong selected job denied",
+      "passed": true
+    },
+    {
+      "name": "duplicate registration denied",
+      "passed": true
+    },
+    {
+      "name": "historical id reuse denied",
+      "passed": true
+    },
+    {
+      "name": "write rejected",
+      "passed": true
+    },
+    {
+      "name": "unknown workflow rejected",
+      "passed": true
+    },
+    {
+      "name": "no fresh grant prevents effects",
+      "passed": true
+    },
+    {
+      "name": "unstarted execution rejected",
+      "passed": true
+    },
+    {
+      "name": "successful receipt",
+      "passed": true
+    },
+    {
+      "name": "self-sealed shapeless receipt denied",
+      "passed": true
+    },
+    {
+      "name": "finish persists advisory feedback",
+      "passed": true
+    },
+    {
+      "name": "wrong final evidence rejected",
+      "passed": true
+    },
+    {
+      "name": "complete selects next workflow",
+      "passed": true
+    },
+    {
+      "name": "exhausted failure can reach terminal blocked",
+      "passed": true
+    },
+    {
+      "name": "tampered ledger rejected",
+      "passed": true
+    },
+    {
+      "name": "forged kind rejected despite reseal",
+      "passed": true
+    },
+    {
+      "name": "bounded planner counts support",
+      "passed": true
+    },
+    {
+      "name": "metrics distinguish provider token unknown",
+      "passed": true
+    }
+  ],
+  "integrity": {
+    "snapshots": 13,
+    "links": 12,
+    "registryBlob": "978bf21e17b39b05fd54f5a432972fed782e37f9",
+    "allReceiptBlobsMatched": true
+  },
+  "metrics": {
+    "completed": 3,
+    "registered": 3,
+    "additionalUserTurns": 0,
+    "connectorCalls": 4,
+    "providerTokens": null,
+    "policyChanged": false,
+    "source": "host-observed counters; no causal comparison",
+    "digest": "b1a59b476ed0fe4216cd4bd22a5fdd6fa361249cc4ff5f27019c464cf0d1ee37",
+    "connectorCallsMeaning": "business adapter reads only",
+    "businessSetupReads": 38,
+    "controlReads": 3,
+    "controlSetupReads": 5,
+    "publicationAndDevelopmentCalls": "not aggregated",
+    "initialUserTurns": 1,
+    "scope": "this single v2.1 turn; observed no matched intervention baseline"
+  }
+}
