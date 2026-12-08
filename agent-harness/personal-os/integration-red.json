@@ -1,0 +1,7 @@
+{
+  "candidate": "aea776c9833d15997fef3b69c52c1fafdb52b76b",
+  "classification": "actual organic fixture failure during integrated run; no external adapter effect",
+  "error": "ReferenceError: Cannot access 'd' before initialization",
+  "rootCause": "document capability parameter shadowed by legacy route decision const d in operational.execute",
+  "repair": "rename capability parameter to docCap; strengthen lesson metadata check"
+}

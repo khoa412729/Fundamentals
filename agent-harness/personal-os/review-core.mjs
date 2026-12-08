@@ -21,7 +21,7 @@ function domainReviewCore({p,operational,autonomous,learning,catalog}) {
    if(item.id==="review-lesson"){
     const prompts=[...content.matchAll(/^(\d+)\.\s+(.+)$/gm)].map(m=>({number:+m[1],text:m[2]}));
     const answers=[...content.matchAll(/^A(\d+)\.\s+(.+)$/gm)].map(m=>({number:+m[1],text:m[2]}));
-    need(same(prompts.map(x=>x.number),[1,2,3,4,5,6])&&same(answers.map(x=>x.number),[1,2,3,4,5,6])&&content.includes("cause, mechanism, result, qualification"),"lesson inventory gate");
+    need(same(prompts.map(x=>x.number),[1,2,3,4,5,6])&&same(answers.map(x=>x.number),[1,2,3,4,5,6])&&content.includes("cause, mechanism, result, qualification")&&content.includes("Level: B2 / IELTS Speaking Part 3 practice. Time: 20 minutes."),"lesson inventory gate");
     result.lesson={promptNumbers:prompts.map(x=>x.number),answerNumbers:answers.map(x=>x.number),criteria:["cause","mechanism","result","qualification"],level:"B2 / IELTS Speaking Part 3",minutes:20};
     result.reviewScope="structural check, not semantic scoring or student pilot";
    }else if(item.id==="review-execution-qa"){
