@@ -2,7 +2,7 @@
   "version": "3.2.0",
   "baseline": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a",
   "goal": "production-adoption-v32",
-  "status": "ACTIVE",
+  "status": "DELIVERED_CI_PENDING",
   "tasks": [
     {
       "id": "edu",
@@ -12,7 +12,9 @@
         "M01",
         "M05",
         "M12"
-      ]
+      ],
+      "status": "DELIVERED",
+      "artifact": "agent-harness/production/outputs/education.md"
     },
     {
       "id": "admin",
@@ -22,7 +24,9 @@
         "M11",
         "M12",
         "M13"
-      ]
+      ],
+      "status": "DELIVERED",
+      "artifact": "agent-harness/production/outputs/administration.md"
     },
     {
       "id": "knowledge",
@@ -31,7 +35,9 @@
       "methods": [
         "M11",
         "M12"
-      ]
+      ],
+      "status": "DELIVERED",
+      "artifact": "agent-harness/production/outputs/knowledge.md"
     },
     {
       "id": "ops",
@@ -40,7 +46,9 @@
       "methods": [
         "M11",
         "M12"
-      ]
+      ],
+      "status": "DELIVERED",
+      "artifact": "agent-harness/production/outputs/operations.md"
     }
   ],
   "gates": [

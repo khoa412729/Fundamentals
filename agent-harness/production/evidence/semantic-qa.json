@@ -73,7 +73,26 @@
     ]
   },
   "pending": [
-    "actual operations output",
-    "native CI verification"
-  ]
+    "independent educational pilot and school confirmation; not release gates",
+    "final CI on complete artifacts"
+  ],
+  "operations": {
+    "criteria": [
+      [
+        "terminal receipt and exact ID",
+        "PASS"
+      ],
+      [
+        "system version/ping/health",
+        "3/3"
+      ],
+      [
+        "worker corroboration and queue reconciliation",
+        "PASS"
+      ]
+    ],
+    "findings": [
+      "A fresh runtime command completed; no reason to deploy a new worker."
+    ]
+  }
 }

@@ -1,0 +1,15 @@
+{
+  "runId": 48139402552,
+  "jobId": 147736579305,
+  "head": "ce42e7665c9989e9b04e21477e24bab0154aa8b4",
+  "conclusion": "success",
+  "logLines": [
+    "2026-12-08T19:13:08.7825610Z   \"total\": 30,",
+    "2026-12-08T19:13:08.7826079Z   \"passed\": 30,",
+    "2026-12-08T19:13:09.2644527Z {\"classification\":\"v3.0 regression\",\"total\":46,\"passed\":46,\"failed\":[]}",
+    "2026-12-08T19:13:09.5417001Z {\"classification\":\"registry replay, baseline integrity, POC reconciliation fixtures\",\"total\":43,\"passed\":43,\"failed\":[]}",
+    "2026-12-08T19:13:09.6344684Z {\"classification\":\"production structural/integrity checks; not independent semantic review\",\"total\":20,\"passed\":20,\"failed\":[]}"
+  ],
+  "productionChecks": 20,
+  "regressionChecks": 119
+}
