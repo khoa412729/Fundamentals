@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 37,
-  "parentDigest": "5a9da7eeab0e28744a81976a16a26ae9ce299b001c44a20c7b9c91546b9db80c",
-  "parentBlob": "95e5729d21730ab2e7e65f3ef4b80d31f0e48f6e",
+  "revision": 38,
+  "parentDigest": "b9be6bc920a802d6cf85579344fc47a9c6e5c617811941fe36d6eaf97dfa7728",
+  "parentBlob": "78a20f2da526eee3a5862cdde207245213f6c145",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "wsei-v110",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "tests"
+        "id": "tests",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/77c64cebd33981cdd2a89ef79a165879b2ed1fc2/agent-harness/improvement/evaluation.json",
+          "summary": "34 actual new checks, 161 actually rerun legacy checks in regression-evidence.json; matched modeled comparison complete; live replay remains."
+        }
       }
     }
   },
@@ -842,9 +847,13 @@
             ],
             "purpose": "tests",
             "gate": "Actual matched fixture comparison, regression execution and traceable improvement artifact",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/77c64cebd33981cdd2a89ef79a165879b2ed1fc2/agent-harness/improvement/evaluation.json",
+              "summary": "34 actual new checks, 161 actually rerun legacy checks in regression-evidence.json; matched modeled comparison complete; live replay remains.",
+              "gatePassed": true
+            }
           },
           {
             "id": "poc",
@@ -909,6 +918,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "tests",
             "attempt": 1
+          },
+          {
+            "seq": 7,
+            "type": "TASK_DONE",
+            "id": "tests",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/77c64cebd33981cdd2a89ef79a165879b2ed1fc2/agent-harness/improvement/evaluation.json"
           }
         ],
         "finalQA": null,
@@ -916,5 +932,5 @@
       }
     }
   ],
-  "digest": "b9be6bc920a802d6cf85579344fc47a9c6e5c617811941fe36d6eaf97dfa7728"
+  "digest": "c69dd439d477d769a01b3d720f00a3c889807c5f85e05002fa6e20626d70b290"
 }
