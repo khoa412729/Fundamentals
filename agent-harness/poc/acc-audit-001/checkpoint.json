@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "version": "0.7.0",
+  "goalId": "acc-audit-001",
+  "objective": "Publish a reproducible read-only operational audit of accepted ACC v0.6 using live queue, registry, Ops, pinned acceptance files and checksum evidence; do not change ACC runtime.",
+  "criteria": [
+    "Release identity and source blob match accepted v0.6 revision 8",
+    "Live queue reconciles to accepted cases; registry and Ops observed",
+    "All ERROR rows reconciled to expected test evidence; historical VERSION remediation disclosed",
+    "All six terminal checkpoint digests independently recomputed and matched",
+    "Seeded QA defect detected, corrected; final report verified on GitHub",
+    "Original release manifest and Apps Script source unchanged; no ACC writes"
+  ],
+  "allowedKinds": [
+    "read",
+    "draft",
+    "qa",
+    "publish"
+  ],
+  "budget": {
+    "tasks": 12,
+    "attempts": 18,
+    "perTask": 2
+  },
+  "status": "ACTIVE",
+  "attempts": 0,
+  "tasks": [
+    {
+      "id": "release",
+      "kind": "read",
+      "priority": 100,
+      "depends": [],
+      "purpose": "Inspect accepted release and source",
+      "gate": "Source identity, revision and acceptance match",
+      "status": "PENDING",
+      "attempts": 0,
+      "evidence": null
+    },
+    {
+      "id": "queue",
+      "kind": "read",
+      "priority": 90,
+      "depends": [],
+      "purpose": "Read live Commands",
+      "gate": "Header, counts and accepted v0.6 rows reconcile",
+      "status": "PENDING",
+      "attempts": 0,
+      "evidence": null
+    },
+    {
+      "id": "ops",
+      "kind": "read",
+      "priority": 80,
+      "depends": [],
+      "purpose": "Read Registry and Ops",
+      "gate": "22 commands and live worker state observed",
+      "status": "PENDING",
+      "attempts": 0,
+      "evidence": null
+    },
+    {
+      "id": "draft",
+      "kind": "draft",
+      "priority": 40,
+      "depends": [
+        "release",
+        "queue",
+        "ops"
+      ],
+      "purpose": "Create audit candidate",
+      "gate": "Required structured fields present",
+      "status": "PENDING",
+      "attempts": 0,
+      "evidence": null
+    },
+    {
+      "id": "qa",
+      "kind": "qa",
+      "priority": 30,
+      "depends": [
+        "draft"
+      ],
+      "purpose": "Validate and repair candidate against sources",
+      "gate": "All numeric and provenance checks pass",
+      "status": "PENDING",
+      "attempts": 0,
+      "evidence": null
+    },
+    {
+      "id": "publish",
+      "kind": "publish",
+      "priority": 20,
+      "depends": [
+        "qa"
+      ],
+      "purpose": "Publish verified audit report in dedicated POC directory",
+      "gate": "GitHub commit and report readback match",
+      "status": "PENDING",
+      "attempts": 0,
+      "evidence": null
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "type": "GOAL_CREATED"
+    }
+  ],
+  "finalQA": null,
+  "stopReason": null
+}

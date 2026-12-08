@@ -1,0 +1,78 @@
+{
+  "goalId": "acc-audit-001",
+  "version": "0.7.0",
+  "objective": "Publish a reproducible read-only operational audit of accepted ACC v0.6 using live queue, registry, Ops, pinned acceptance files and checksum evidence; do not change ACC runtime.",
+  "status": "ACTIVE",
+  "criteria": [
+    "Release identity and source blob match accepted v0.6 revision 8",
+    "Live queue reconciles to accepted cases; registry and Ops observed",
+    "All ERROR rows reconciled to expected test evidence; historical VERSION remediation disclosed",
+    "All six terminal checkpoint digests independently recomputed and matched",
+    "Seeded QA defect detected, corrected; final report verified on GitHub",
+    "Original release manifest and Apps Script source unchanged; no ACC writes"
+  ],
+  "budget": {
+    "tasks": 12,
+    "attempts": 18,
+    "perTask": 2,
+    "attemptsUsed": 0
+  },
+  "tasks": [
+    {
+      "id": "release",
+      "kind": "read",
+      "status": "PENDING",
+      "attempts": 0,
+      "depends": []
+    },
+    {
+      "id": "queue",
+      "kind": "read",
+      "status": "PENDING",
+      "attempts": 0,
+      "depends": []
+    },
+    {
+      "id": "ops",
+      "kind": "read",
+      "status": "PENDING",
+      "attempts": 0,
+      "depends": []
+    },
+    {
+      "id": "draft",
+      "kind": "draft",
+      "status": "PENDING",
+      "attempts": 0,
+      "depends": [
+        "release",
+        "queue",
+        "ops"
+      ]
+    },
+    {
+      "id": "qa",
+      "kind": "qa",
+      "status": "PENDING",
+      "attempts": 0,
+      "depends": [
+        "draft"
+      ]
+    },
+    {
+      "id": "publish",
+      "kind": "publish",
+      "status": "PENDING",
+      "attempts": 0,
+      "depends": [
+        "qa"
+      ]
+    }
+  ],
+  "next": {
+    "kind": "EXECUTE",
+    "id": "release"
+  },
+  "lastEventSeq": 1,
+  "stopReason": null
+}
