@@ -3,76 +3,16 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 6,
-  "revision": 3,
-  "parentBlob": "fb3af70e647275c211d4db2b77a410f35dc2e2a2",
-  "parentDigest": "89227a60ac22085fecec87825c83962380aaa474c3c7bc3c17359ce77749f43b",
+  "revision": 4,
+  "parentBlob": "bae9e3ee8a922385b2965edfb3627d40b080b825",
+  "parentDigest": "ba45cc6c20ceb54823e75bc27591cf4ef598c4cfbe5292569372add398ceba1c",
   "operation": {
     "actor": "khoa412729",
     "command": {
-      "id": "goal-c",
-      "op": "register",
-      "record": {
-        "id": "goal-c",
-        "owner": "khoa412729",
-        "authority": "User-authorized v0.9 development POC only",
-        "scope": "isolated fixture agent-harness/orchestration/poc/dependent.txt",
-        "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/orchestration/DESIGN.md",
-        "decisions": [
-          "One fixture write; no external side effect"
-        ],
-        "state": {
-          "schema": 1,
-          "version": "0.7.0",
-          "goalId": "goal-c",
-          "objective": "Write and verify fixture for goal-c",
-          "criteria": [
-            "Fixture exact readback"
-          ],
-          "allowedKinds": [
-            "poc"
-          ],
-          "budget": {
-            "tasks": 1,
-            "attempts": 2,
-            "perTask": 2
-          },
-          "status": "ACTIVE",
-          "attempts": 0,
-          "tasks": [
-            {
-              "id": "write",
-              "kind": "poc",
-              "priority": 1,
-              "depends": [],
-              "purpose": "Write agent-harness/orchestration/poc/dependent.txt",
-              "gate": "Exact readback at pinned commit",
-              "status": "PENDING",
-              "attempts": 0,
-              "evidence": null
-            }
-          ],
-          "events": [
-            {
-              "seq": 1,
-              "type": "GOAL_CREATED"
-            }
-          ],
-          "finalQA": null,
-          "stopReason": null
-        }
-      },
-      "schedule": {
-        "id": "goal-c",
-        "priority": 100,
-        "depends": [
-          "goal-a"
-        ],
-        "resources": [
-          {
-            "path": "agent-harness/orchestration/poc/dependent.txt",
-            "mode": "write"
-          }
-        ]
+      "id": "goal-a",
+      "op": "start",
+      "args": {
+        "id": "write"
       }
     }
   },
@@ -80,63 +20,16 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 3,
-    "parentDigest": "83e7901240e021773643e5d6bba3c8e1774d0b540a2f2c04c9cdf016de1f46a0",
-    "parentBlob": "fb3af70e647275c211d4db2b77a410f35dc2e2a2",
+    "revision": 4,
+    "parentDigest": "ba8dd8077e4201b4c5204b7e95213c39eaf337f3adb0b80f955ad0e175cf8ea7",
+    "parentBlob": "bae9e3ee8a922385b2965edfb3627d40b080b825",
     "operation": {
       "actor": "khoa412729",
       "command": {
-        "id": "goal-c",
-        "op": "register",
-        "record": {
-          "id": "goal-c",
-          "owner": "khoa412729",
-          "authority": "User-authorized v0.9 development POC only",
-          "scope": "isolated fixture agent-harness/orchestration/poc/dependent.txt",
-          "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/orchestration/DESIGN.md",
-          "decisions": [
-            "One fixture write; no external side effect"
-          ],
-          "state": {
-            "schema": 1,
-            "version": "0.7.0",
-            "goalId": "goal-c",
-            "objective": "Write and verify fixture for goal-c",
-            "criteria": [
-              "Fixture exact readback"
-            ],
-            "allowedKinds": [
-              "poc"
-            ],
-            "budget": {
-              "tasks": 1,
-              "attempts": 2,
-              "perTask": 2
-            },
-            "status": "ACTIVE",
-            "attempts": 0,
-            "tasks": [
-              {
-                "id": "write",
-                "kind": "poc",
-                "priority": 1,
-                "depends": [],
-                "purpose": "Write agent-harness/orchestration/poc/dependent.txt",
-                "gate": "Exact readback at pinned commit",
-                "status": "PENDING",
-                "attempts": 0,
-                "evidence": null
-              }
-            ],
-            "events": [
-              {
-                "seq": 1,
-                "type": "GOAL_CREATED"
-              }
-            ],
-            "finalQA": null,
-            "stopReason": null
-          }
+        "id": "goal-a",
+        "op": "start",
+        "args": {
+          "id": "write"
         }
       }
     },
@@ -167,7 +60,7 @@
             "perTask": 2
           },
           "status": "ACTIVE",
-          "attempts": 0,
+          "attempts": 1,
           "tasks": [
             {
               "id": "write",
@@ -176,8 +69,8 @@
               "depends": [],
               "purpose": "Write agent-harness/orchestration/poc/shared.txt",
               "gate": "Exact readback at pinned commit",
-              "status": "PENDING",
-              "attempts": 0,
+              "status": "RUNNING",
+              "attempts": 1,
               "evidence": null
             }
           ],
@@ -185,6 +78,12 @@
             {
               "seq": 1,
               "type": "GOAL_CREATED"
+            },
+            {
+              "seq": 2,
+              "type": "ATTEMPT_STARTED",
+              "id": "write",
+              "attempt": 1
             }
           ],
           "finalQA": null,
@@ -292,7 +191,7 @@
         }
       }
     ],
-    "digest": "ba8dd8077e4201b4c5204b7e95213c39eaf337f3adb0b80f955ad0e175cf8ea7"
+    "digest": "24474c3494059dcd6cd6c92302d5b80b85634ff6d78af1bb120699cd810268c2"
   },
   "meta": [
     {
@@ -331,5 +230,5 @@
       ]
     }
   ],
-  "digest": "ba45cc6c20ceb54823e75bc27591cf4ef598c4cfbe5292569372add398ceba1c"
+  "digest": "f19ee0e57b0e59065b574bdb692a516e6f9709f1bdfe0e14f08342c2cc08958e"
 }
