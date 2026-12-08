@@ -36,7 +36,7 @@
       "perTask": 2
     },
     "status": "ACTIVE",
-    "attempts": 4,
+    "attempts": 5,
     "tasks": [
       {
         "id": "baseline",
@@ -96,9 +96,13 @@
         "priority": 97,
         "purpose": "tests",
         "gate": "Actual executed tests and baseline regression",
-        "status": "RUNNING",
+        "status": "DONE",
         "attempts": 1,
-        "evidence": null
+        "evidence": {
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/test-evidence.json",
+          "summary": "45 actual pure/integration fixture checks, 31 v0.7 regression checks passed. Live Git CAS and fresh chat remain.",
+          "gatePassed": true
+        }
       },
       {
         "id": "publish",
@@ -109,8 +113,8 @@
         "priority": 96,
         "purpose": "publish",
         "gate": "Readback and scope comparison",
-        "status": "PENDING",
-        "attempts": 0,
+        "status": "RUNNING",
+        "attempts": 1,
         "evidence": null
       },
       {
@@ -189,6 +193,19 @@
         "type": "ATTEMPT_STARTED",
         "id": "tests",
         "attempt": 1
+      },
+      {
+        "seq": 9,
+        "type": "TASK_DONE",
+        "id": "tests",
+        "attempt": 1,
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/test-evidence.json"
+      },
+      {
+        "seq": 10,
+        "type": "ATTEMPT_STARTED",
+        "id": "publish",
+        "attempt": 1
       }
     ],
     "finalQA": null,
@@ -196,6 +213,6 @@
   },
   "next": {
     "kind": "RECOVER",
-    "id": "tests"
+    "id": "publish"
   }
 }
