@@ -1224,7 +1224,7 @@
     ],
     "checkpointVerifier": "Independent JavaScript SHA-256; empty and abc known-answer vectors passed",
     "remediation": "None required for observed results",
-    "remainingGate": "Confirm EXHAUST terminal FAILED and dependent SKIPPED, preserving checksum and prefix evidence",
+    "remainingGate": "Confirm EXHAUST terminal FAILED and dependent SKIPPED; verify final SHA-256 and preserve checkpoint prefix. Do not release with active jobs.",
     "checkpointEvidenceHistory": [
       [
         {
@@ -1711,12 +1711,12 @@
       "mode": "RUN",
       "verified": true
     },
-    "status": "DEPLOYED; 27/30 LIVE PASS; FINAL ACCEPTANCE PENDING",
+    "status": "DEPLOYED; 29/30 LIVE PASS; FINAL ACCEPTANCE PENDING",
     "queueSnapshot": {
       "total": 76,
-      "done": 61,
+      "done": 63,
       "error": 12,
-      "pending": 3
+      "pending": 1
     }
   }
 }
