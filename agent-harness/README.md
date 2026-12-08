@@ -32,3 +32,7 @@ The POC completed 8 tasks (6 initial + 2 added dynamically), 9 task attempts, 1 
 ## v1.1 — Workflow Self-evaluation & Improvement
 
 [Operating guide](improvement/README.md) · [Evaluation](improvement/evaluation.json) · [Live bounded replay](improvement/live-replay-receipt.json) · [Acceptance](improvement/acceptance-v1.1.0.json). On-demand evaluator; candidate remains staged pending explicit adoption approval.
+
+## v1.2 — Resource & Token Optimization
+
+[Operating guide](resource/README.md) · [Live matched benchmark](resource/benchmark.json) · [Regression evidence](resource/regression-evidence.json) · [Acceptance](resource/acceptance-v1.2.0.json). Additive opt-in optimizer; no provider token telemetry or automatic policy adoption.

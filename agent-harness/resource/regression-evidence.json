@@ -1,0 +1,170 @@
+{
+  "version": "1.2.0",
+  "execution": "Actual Code Mode execution of pinned pure JS; imports/exports stripped for harness evaluation; Node CLI not run. Legacy console wrapper removed for v0.7/v0.8.",
+  "baselineCommit": "610feef114a0c89940b6b9af10e481d8b4edd221",
+  "engineCommit": "29b2df744570ce33a1792bf1b4cb5e88c5980977",
+  "actual": {
+    "v07": 31,
+    "v08": 45,
+    "v09": 45,
+    "v10": 40,
+    "v11": 34,
+    "v12": 29,
+    "legacyTotal": 195,
+    "finalTotal": 224,
+    "failedFinal": 0
+  },
+  "newChecks": [
+    {
+      "name": "UTF-8 Vietnamese and emoji",
+      "passed": true
+    },
+    {
+      "name": "unpaired surrogate rejected",
+      "passed": true
+    },
+    {
+      "name": "null unavailable not zero",
+      "passed": true
+    },
+    {
+      "name": "estimated tokens explicitly labeled",
+      "passed": true
+    },
+    {
+      "name": "mixed provenance cannot compare",
+      "passed": true
+    },
+    {
+      "name": "zero baseline no percentage",
+      "passed": true
+    },
+    {
+      "name": "baseline preserves duplicate reads",
+      "passed": true
+    },
+    {
+      "name": "optimized merges exact pins",
+      "passed": true
+    },
+    {
+      "name": "different ref never merges",
+      "passed": true
+    },
+    {
+      "name": "conflicting pin rejected",
+      "passed": true
+    },
+    {
+      "name": "duplicate logical id rejected",
+      "passed": true
+    },
+    {
+      "name": "mutable ref rejected",
+      "passed": true
+    },
+    {
+      "name": "write rejected",
+      "passed": true
+    },
+    {
+      "name": "path traversal rejected",
+      "passed": true
+    },
+    {
+      "name": "support included in budget",
+      "passed": true
+    },
+    {
+      "name": "budget cannot exceed eight",
+      "passed": true
+    },
+    {
+      "name": "matched logical outputs",
+      "passed": true
+    },
+    {
+      "name": "pin mismatch aborts without retry",
+      "passed": true
+    },
+    {
+      "name": "failed call counted",
+      "passed": true
+    },
+    {
+      "name": "incomplete comparison rejected",
+      "passed": true
+    },
+    {
+      "name": "unequal outputs rejected",
+      "passed": true
+    },
+    {
+      "name": "same bytes at different source not matched",
+      "passed": true
+    },
+    {
+      "name": "required fields exact and omissions disclosed",
+      "passed": true
+    },
+    {
+      "name": "missing required field fails closed",
+      "passed": true
+    },
+    {
+      "name": "mandatory overflow blocks rather than truncates",
+      "passed": true
+    },
+    {
+      "name": "optional included if fits",
+      "passed": true
+    },
+    {
+      "name": "tampered projected value rejected",
+      "passed": true
+    },
+    {
+      "name": "tampered source rejected",
+      "passed": true
+    },
+    {
+      "name": "tampered omission manifest rejected",
+      "passed": true
+    }
+  ],
+  "redGreen": {
+    "oldCommit": "d20c0e4a6f9c78438331eec9c4d891cb82b025e7",
+    "oldEngineBlob": "64fe0e43310d899e56650a13bfbc39d15f25318d",
+    "newEngineBlob": "55db0886c3ce906bef0bce23cc0be4caf0435043",
+    "testBlob": "6dbb3fdaf1204244959ab0326d886e6724970f51",
+    "before": {
+      "passed": 28,
+      "total": 29,
+      "failed": "same bytes at different source not matched"
+    },
+    "after": {
+      "passed": 29,
+      "total": 29,
+      "failed": 0
+    }
+  },
+  "legacyPins": [
+    "b4d3a6306899bf462a544d438988a1d666726ee6",
+    "3ea47a8edb4b59c4bc172472e81c595708a2f2dd",
+    "cdfcd45e0311f12f75001cfd839b5b5e2e8ea978",
+    "bcab2c19f32467aa2bd1a1aadecc4ce745d84165",
+    "7e40c462b397f4f4dc19bed9c3e91d84bd3bd1d0",
+    "9d6b2029363a3510a21b9ac5f5e98a4109e3c589",
+    "573fade9ac12ed525b66d9ec191635cbd9fd34c9",
+    "15e74cafa0cd36a9fa5e65717a28e993629996b4",
+    "5fe985f59dc0acd2bd0451c0f8ca33be7b68ef29",
+    "0e51d38d475d9c18a7bbc19b6eda0ba763adc086"
+  ],
+  "v11InputPins": [
+    "ea0e589a9d7308fa4e202cf288caff393bbcf2cc",
+    "423097eccbc0ccfda53981adaee7ab70c182195b",
+    "0f8d7a61ecb84ac68fb498c3770ae7b1d4bb969d",
+    "fc00b044b213ef1adfcf5353cc5765b4121d701d"
+  ],
+  "harnessCorrection": "An initial v0.8 invocation hit ReferenceError: console is not defined in Code Mode; removed console wrapper and reran v0.7/v0.8 successfully. Not a product failure."
+}

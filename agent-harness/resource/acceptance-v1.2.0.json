@@ -1,0 +1,80 @@
+{
+  "version": "1.2.0",
+  "date": "2026-12-08",
+  "status": "PASS_LIMITED_SCOPE",
+  "goalId": "rto-v120",
+  "baselineCommit": "610feef114a0c89940b6b9af10e481d8b4edd221",
+  "testedCandidate": "29b2df744570ce33a1792bf1b4cb5e88c5980977",
+  "scope": "On-demand additive pure optimizer, real matched immutable GitHub read trial and exact-field context projection; not production middleware.",
+  "gates": [
+    {
+      "criterion": "Metric provenance",
+      "status": "PASS",
+      "evidence": "Observed UTF-8 bytes and adapter calls; estimated tokens and unavailable provider usage separated; tests."
+    },
+    {
+      "criterion": "Fail-closed immutable optimization",
+      "status": "PASS",
+      "evidence": "29 new tests, scoped pin and budget checks, source identity red-green correction."
+    },
+    {
+      "criterion": "Matched actual trial",
+      "status": "PASS",
+      "evidence": "benchmark.json; three matched outputs; calls 3 to 2; verified content bytes 9698 to 6131; context 2967 to 878."
+    },
+    {
+      "criterion": "Regression",
+      "status": "PASS",
+      "evidence": "regression-evidence.json; 195 legacy + 29 new = 224 passing final checks."
+    },
+    {
+      "criterion": "Candidate scope and operating guide",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "GitHub comparison base to tested candidate: only three added resource files; publication restricted to resource files and three navigation docs. Final main CAS/readback is a separate deployment postcondition."
+    }
+  ],
+  "actual": {
+    "finalChecks": 224,
+    "newChecks": 29,
+    "legacyChecks": 195,
+    "readCalls": {
+      "before": 3,
+      "after": 2
+    },
+    "returnedContentBytes": {
+      "before": 9698,
+      "after": 6131
+    },
+    "canonicalContextBytes": {
+      "before": 2967,
+      "after": 878
+    },
+    "sharedSetupReads": 3,
+    "actualBenchmarkBatchCalls": 8,
+    "logicalOutputs": 3,
+    "organicCodeDefectsRepaired": 1
+  },
+  "estimated": {
+    "contextTokensBefore": 742,
+    "contextTokensAfter": 220,
+    "method": "ceil(bytes/4), not measured model tokens"
+  },
+  "unavailable": {
+    "actualProviderTokens": null,
+    "actualCost": null,
+    "latency": null,
+    "subscriptionUsage": null
+  },
+  "compatibility": "No changes to ACC, legacy engine, operational/development registry or staged v1.1 adoption gate; v1.2 is opt-in.",
+  "limitations": [
+    "One deliberately duplicated read in three logical requests; no broad representativeness.",
+    "Source setup three shared calls, not attributed to either arm; all-in standalone savings not measured.",
+    "Content bytes and context envelope bytes are separate metrics; neither is model token usage.",
+    "Task-specific exact-field verification, not semantic downstream model quality benchmark.",
+    "No v1.1 policy adoption or global optimization.",
+    "No Node CLI or live ACC regression; no native runtime installation or cross-chat recovery test for v1.2.",
+    "Development checkpoint uses separate branch file rather than PGE-native registry.",
+    "No independent semantic reviewer or downstream quality outcome benchmark."
+  ],
+  "publication": "Publish only after scope comparison and expected-main-head fast-forward; verify exact main head and evidence files afterward."
+}
