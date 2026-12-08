@@ -1,0 +1,257 @@
+{
+  "classification": "executed inherited fixtures against final modified operational engine",
+  "sourceCommit": "c6d0cd39bdb1bc00dbb714cbafba218b279f756a",
+  "sourcePins": [
+    [
+      "learning/runtime-bundle.json",
+      "b3a013f6dca6936faa932c4343bbaab2afa59b8a"
+    ],
+    [
+      "operational/engine.mjs",
+      "6245a391402c612231e94c4a7c774b0c80993247"
+    ],
+    [
+      "autonomous/engine.mjs",
+      "0ef8fb096dd98a01b9048952ed92a62143d05c81"
+    ],
+    [
+      "personal-os/review-core.mjs",
+      "dcfa6e64917c98d3a36a349fb75687e3b73fa428"
+    ],
+    [
+      "personal-os/catalog.mjs",
+      "127e249e8a14a15a1e5dfa0dae5f0aa24c920415"
+    ],
+    [
+      "personal-os/document-capability.mjs",
+      "77b78c661bffd24b3c021becd750ca9476cdd296"
+    ],
+    [
+      "operational/self-test.mjs",
+      "f7c4ad6eadf4a9d9b4cdab17a67040141b8ec74f"
+    ],
+    [
+      "autonomous/self-test.mjs",
+      "18b437df66d51b61157039b991a5b3fbd870633e"
+    ]
+  ],
+  "fixturePins": [
+    [
+      "genesis",
+      "operational/snapshots/000.json",
+      "f474de61a06d74167e1bf5c1e06b0c35b7463773"
+    ],
+    [
+      "lesson",
+      "operational/snapshots/015.json",
+      "ed3730ac097748811b4de8a18fe1ae317d6291d3"
+    ],
+    [
+      "acc",
+      "operational/snapshots/018.json",
+      "eeca622f954c1397c1265ba593d2370373a9ea90"
+    ],
+    [
+      "second",
+      "operational/snapshots/020.json",
+      "cea5446a8c6b9d5c8451d6213b334bf2f69adb8b"
+    ],
+    [
+      "lessonReceipt",
+      "autonomous/evidence/lesson-receipt.json",
+      "a3a3f7b5e119cfe8557b04f885fe082c29b4cb3a"
+    ],
+    [
+      "interruption",
+      "autonomous/evidence/acc-interruption.json",
+      "93029087a20a0d54da639233fde25b424c4b1084"
+    ],
+    [
+      "accReceipt",
+      "autonomous/evidence/acc-receipt.json",
+      "2342c448f28f1b3b2706c7cb5ff386a3b70e2688"
+    ]
+  ],
+  "total": 44,
+  "passed": 44,
+  "v21": [
+    {
+      "name": "genesis has nine imported terminal references",
+      "passed": true
+    },
+    {
+      "name": "deterministic priority dispatch",
+      "passed": true
+    },
+    {
+      "name": "held intent takes precedence",
+      "passed": true
+    },
+    {
+      "name": "exact transition replay",
+      "passed": true
+    },
+    {
+      "name": "wrong predecessor blob rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong selected job denied",
+      "passed": true
+    },
+    {
+      "name": "duplicate registration denied",
+      "passed": true
+    },
+    {
+      "name": "historical id reuse denied",
+      "passed": true
+    },
+    {
+      "name": "write rejected",
+      "passed": true
+    },
+    {
+      "name": "unknown workflow rejected",
+      "passed": true
+    },
+    {
+      "name": "no fresh grant prevents effects",
+      "passed": true
+    },
+    {
+      "name": "unstarted execution rejected",
+      "passed": true
+    },
+    {
+      "name": "successful receipt",
+      "passed": true
+    },
+    {
+      "name": "self-sealed shapeless receipt denied",
+      "passed": true
+    },
+    {
+      "name": "finish persists advisory feedback",
+      "passed": true
+    },
+    {
+      "name": "wrong final evidence rejected",
+      "passed": true
+    },
+    {
+      "name": "complete selects next workflow",
+      "passed": true
+    },
+    {
+      "name": "exhausted failure can reach terminal blocked",
+      "passed": true
+    },
+    {
+      "name": "tampered ledger rejected",
+      "passed": true
+    },
+    {
+      "name": "forged kind rejected despite reseal",
+      "passed": true
+    },
+    {
+      "name": "bounded planner counts support",
+      "passed": true
+    },
+    {
+      "name": "metrics distinguish provider token unknown",
+      "passed": true
+    }
+  ],
+  "v23": [
+    {
+      "name": "fresh user trigger ready",
+      "passed": true
+    },
+    {
+      "name": "external signal does not authorize read",
+      "passed": true
+    },
+    {
+      "name": "stale digest rejected",
+      "passed": true
+    },
+    {
+      "name": "revoked grant blocked",
+      "passed": true
+    },
+    {
+      "name": "missing lookup reconciles",
+      "passed": true
+    },
+    {
+      "name": "verified receipt selects finish",
+      "passed": true
+    },
+    {
+      "name": "wrong receipt goal reconciles",
+      "passed": true
+    },
+    {
+      "name": "wrong receipt digest reconciles",
+      "passed": true
+    },
+    {
+      "name": "self-sealed invalid domain receipt reconciles",
+      "passed": true
+    },
+    {
+      "name": "final evidence readback required",
+      "passed": true
+    },
+    {
+      "name": "verified final receipt completes",
+      "passed": true
+    },
+    {
+      "name": "recovery does not call read adapter",
+      "passed": true
+    },
+    {
+      "name": "persisted absence selects recovery",
+      "passed": true
+    },
+    {
+      "name": "mismatched attempt cannot recover",
+      "passed": true
+    },
+    {
+      "name": "retry consumes second attempt",
+      "passed": true
+    },
+    {
+      "name": "retry exhausted terminal block",
+      "passed": true
+    },
+    {
+      "name": "old receipt cannot finish second attempt",
+      "passed": true
+    },
+    {
+      "name": "actual second attempt receipt accepted",
+      "passed": true
+    },
+    {
+      "name": "wrong held checkpoint cannot execute",
+      "passed": true
+    },
+    {
+      "name": "authority blocker classified",
+      "passed": true
+    },
+    {
+      "name": "evidence reconciliation not immediate handoff",
+      "passed": true
+    },
+    {
+      "name": "metrics do not claim automatic activation",
+      "passed": true
+    }
+  ]
+}
