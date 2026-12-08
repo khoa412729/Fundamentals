@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 33,
-  "parentDigest": "e57afbece63a381ff2114e04c39c47cbfe1ca3cde72a60802d3e3af775bcb7f0",
-  "parentBlob": "300e9301c26d405d52526a876c0df74e47a3a4d0",
+  "revision": 34,
+  "parentDigest": "9bb438870d8af7aa15389ae9a2c3079c84e5392a4f23bf869b8ac41487184a69",
+  "parentBlob": "4eb14b433e0048187f4e8d7f15562b4f7806a3ef",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "wsei-v110",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "design"
+        "id": "design",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/b6b919a065c9ec5286e2d67a8cb83e17738f8159/agent-harness/improvement/DESIGN.md",
+          "summary": "Pinned incident corpus, conservative read-only batch proposal, matched model fixture and actual replay, no self-approval or runtime changes."
+        }
       }
     }
   },
@@ -808,9 +813,13 @@
             "depends": [],
             "purpose": "design",
             "gate": "Pinned actual execution evidence, deduplication and separation of seeded faults",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/b6b919a065c9ec5286e2d67a8cb83e17738f8159/agent-harness/improvement/DESIGN.md",
+              "summary": "Pinned incident corpus, conservative read-only batch proposal, matched model fixture and actual replay, no self-approval or runtime changes.",
+              "gatePassed": true
+            }
           },
           {
             "id": "implementation",
@@ -875,6 +884,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "design",
             "attempt": 1
+          },
+          {
+            "seq": 3,
+            "type": "TASK_DONE",
+            "id": "design",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/b6b919a065c9ec5286e2d67a8cb83e17738f8159/agent-harness/improvement/DESIGN.md"
           }
         ],
         "finalQA": null,
@@ -882,5 +898,5 @@
       }
     }
   ],
-  "digest": "9bb438870d8af7aa15389ae9a2c3079c84e5392a4f23bf869b8ac41487184a69"
+  "digest": "f630a810f280c96a012fb6fbc8f79fdab64def3316727d38acdfb8e4a3a0430f"
 }
