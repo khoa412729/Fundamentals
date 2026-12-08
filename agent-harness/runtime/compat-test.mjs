@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {runtimeProfile,compatibleAdapter,createCompatibleRuntimeOS} from './compat.mjs';
+import vm from 'node:vm';
+import {runtimeProfile,compatibleAdapter,createCompatibleRuntimeOS,reconcileCompatibleReceipt} from './compat.mjs';
 import {runtimeAdapter} from './adapter.mjs';
 const repo='khoa412729/Fundamentals',workbook='1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ',a6={version:'0.6.0',sourceBlob:'fb97878fe4f2b636df6ac7d908ef2bbd128d36ca'},a7={version:'0.7.0',sourceBlob:'8b78b5c823af6ece2bc30f699e67ea3a1f7da88a'},a=compatibleAdapter(a7),t='2026-12-09T00:00:00.000Z',id='V31-COMPAT-001',goal='compat-test',head='a'.repeat(40),heads={fund:head,rift:'b'.repeat(40)};
 const header=['ID','Command','Status','Result','Processed UTC','Not Before UTC','Checkpoint JSON'];
@@ -51,4 +52,15 @@ test('cross wrong external run ID denied',()=>assert.throws(()=>a.observe(cross,
 test('cross external rerun denied',()=>assert.throws(()=>a.observe(cross,cg,[header,jobRow('JOB_GH_CROSS_CI',crossSteps())],{...proof,fund:{...proof.fund,run_attempt:2}})));
 test('tampered checkpoint denied',()=>{const r=jobRow('JOB_GH_CROSS_CI',crossSteps());r[6]=r[6].replace('COMPLETED','X').replace('"cursor":4','"cursor":3');assert.throws(()=>a.observe(cross,cg,[header,r],proof))});
 test('formula in original queue denied',()=>assert.throws(()=>a.observe(cross,cg,[header,[id,'JOB_GH_CROSS_CI','PENDING','=1']])));
+test('reconcile binds submission and telemetry',()=>{const intent=i('GH_READ_FUND'),r=row('GH_READ_FUND',read('fund')),sub={releaseBlob:a7.sourceBlob,goal,submittedUtc:t,rows:[{id,command:'GH_READ_FUND',row:2,status:'PENDING'}]};assert.equal(reconcileCompatibleReceipt(a7,intent,g,sub,[header,r],ctx.ops).status,'VERIFIED');assert.throws(()=>reconcileCompatibleReceipt(a7,intent,g,{...sub,submittedUtc:'2026-12-09T00:01:00.000Z'},[header,r],ctx.ops));assert.throws(()=>reconcileCompatibleReceipt(a7,intent,g,sub,[header,['prior','PING','DONE','PONG',t],r],ctx.ops));});
+test('worker-produced v0.7 legacy and persistent receipts integrate with host',()=>{
+ const src=readFileSync(new URL('../../automation/apps-script/Code-v0.7.gs',import.meta.url),'utf8');
+ const context=vm.createContext({console,Utilities:{DigestAlgorithm:{SHA_256:'SHA_256'},Charset:{UTF_8:'UTF_8'},computeDigest:(_,s)=>Array.from(createHash('sha256').update(s).digest())},ScriptApp:{getProjectTriggers:()=>[{getHandlerFunction:()=> 'processCommands'}]}});
+ vm.runInContext(src,context);context.t=t;context.id=id;
+ const direct=vm.runInContext("executeCommand_('WF_SYSTEM_CHECK',t,[],null)",context);
+ assert.equal(a.observe(i('WF_SYSTEM_CHECK'),g,[header,[id,'WF_SYSTEM_CHECK',...direct]]).status,'VERIFIED');
+ context.responses=[read('fund'),read('rift')];
+ vm.runInContext("globalThis.j=newJob_(id,'JOB_GH_CI_REVIEW','',t);jobTick_(j,t,(c)=>['DONE',JSON.stringify(responses.shift()),t],state=>{globalThis.saved=sealCheckpoint_(state)});j=restoreJob_(saved,id,'JOB_GH_CI_REVIEW','');jobTick_(j,t,(c)=>['DONE',JSON.stringify(responses.shift()),t],()=>{});globalThis.output=jobOutput_(j,t)",context);
+ assert.equal(a.observe(i('JOB_GH_CI_REVIEW'),g,[header,[id,'JOB_GH_CI_REVIEW',...context.output]]).status,'VERIFIED');
+});
 console.log(JSON.stringify({classification:'dual-version compatibility fixtures; not deployed',total:tests.length,passed:tests.filter(x=>x.passed).length,failed:tests.filter(x=>!x.passed)}));if(tests.some(x=>!x.passed))process.exitCode=1;

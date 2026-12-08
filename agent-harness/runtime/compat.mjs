@@ -69,4 +69,14 @@ export function compatibleAdapter(release){
  }
  return {route,validate:translate,preflight,observe};
 }
+// Submission evidence is persisted before observation by the trusted host. No Sheets cell grants authority.
+export function reconcileCompatibleReceipt(release,intent,grant,submission,rows,ops,proof){
+ const adapter=compatibleAdapter(release);
+ need(submission&&submission.releaseBlob===intent.releaseBlob&&submission.goal===intent.goal&&utc(submission.submittedUtc)&&Array.isArray(submission.rows)&&submission.rows.length===intent.commands.length&&submission.rows.every((r,i)=>r.id===intent.commands[i].id&&r.command===intent.commands[i].command&&Number.isInteger(r.row)&&r.row>=2&&r.status==='PENDING'),'submission evidence mismatch');
+ const out=adapter.observe(intent,grant,rows,proof);
+ if(out.status==='RECONCILE')return out;
+ for(let i=0;i<out.receipts.length;i++){const r=out.receipts[i];need(r.row===submission.rows[i].row,'row moved');if(r.processedUtc)need(Date.parse(r.processedUtc)>=Date.parse(submission.submittedUtc),'receipt predates submission');}
+ if(out.status==='VERIFIED')need(ops?.[3]?.[0]==='Last worker UTC'&&utc(ops[3][1])&&ops?.[4]?.[0]==='Last worker status'&&ops[4][1]==='OK'&&ops?.[6]?.[0]==='Deferred row errors'&&String(ops[6][1])==='0'&&out.receipts.every(r=>Date.parse(ops[3][1])>=Date.parse(r.processedUtc)),'worker telemetry mismatch');
+ return out;
+}
 export function createCompatibleRuntimeOS(release){const os=createRuntimeOS(),acc=compatibleAdapter(release);return {...os,route:text=>acc.route(text)??os.route(text),runtime:acc};}

@@ -21,3 +21,7 @@ References: https://developers.google.com/apps-script/reference/url-fetch/url-fe
 ## Candidate acceptance
 
 24/24 bridge cases passed, including retained legacy selfTest, and six deployment guard checks passed. [CI](https://github.com/khoa412729/Fundamentals/actions/runs/48146479099) · [Acceptance](acceptance.json). HTTP and Script Properties were mocked; two historical real connector observations were projected. The active deployment and main remain v0.6.0. Activation is blocked on compatibility and owner authorization; do not promote from this record alone.
+
+## Compatibility integration
+
+Use [ACTIVATION.md](ACTIVATION.md) as the current runbook; it supersedes older arm schema and activation instructions above. Initial read-only phase requires no write token. The candidate source now independently verifies the upstream run and requires a protected receipt; arm adds fundReceipt:null. Version-aware host facade and compatibility tests preserve the original v0.6 adapter and historical receipts.
