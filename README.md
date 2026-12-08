@@ -66,3 +66,5 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 v1.3 Experience Reuse: [acceptance](agent-harness/experience/acceptance-v1.3.0.json). Opt-in, three pinned patterns; trusted adapter required.
 
 - [Adaptive Personal AI System v2.0](agent-harness/adaptive/README.md) — opt-in bounded three-domain read-only POC; [acceptance](agent-harness/adaptive/acceptance-v2.0.0.json).
+
+- [Operational Integration v2.1](agent-harness/operational/README.md) — opt-in common operational ledger and three bounded read-only workflows; [acceptance](agent-harness/operational/acceptance-v2.1.0.json).

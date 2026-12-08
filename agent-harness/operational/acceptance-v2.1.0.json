@@ -1,0 +1,136 @@
+{
+  "version": "2.1.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "baseline": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+  "testedCandidate": "b5976770196dd17a4f04ce7b9761541063e809b7",
+  "scope": "Opt-in single operational ledger and dispatch facade for three explicitly authorized read-only intents; prior historical registries retained without migration of authority",
+  "registry": {
+    "blob": "978bf21e17b39b05fd54f5a432972fed782e37f9",
+    "digest": "0568a91d69a809d08b07042f8e6e1e42fdf8721fb7aef845e4c44bd6a4fa448a",
+    "revision": 12,
+    "history": 9,
+    "sourceLedgers": 5,
+    "snapshots": 13,
+    "links": 12,
+    "jobs": [
+      {
+        "id": "v21-release-audit",
+        "kind": "engineering",
+        "status": "COMPLETED",
+        "receipt": {
+          "digest": "7906a692e9949e03f3982da79b00826775cf92fe64518c4e94bb9a99cabdf856",
+          "blob": "2890ff44138b1fb561bf562cd6e9050df82fee57",
+          "status": "PASS"
+        },
+        "feedback": "KEEP"
+      },
+      {
+        "id": "v21-lesson-review",
+        "kind": "education",
+        "status": "COMPLETED",
+        "receipt": {
+          "digest": "4b2dc4468591a79c9b93a11232a653d8cc70e22e51e25cafd4e9440adc370c94",
+          "blob": "d97a872eb5a504764e4afdb8b61adeb8e3d831a6",
+          "status": "PASS"
+        },
+        "feedback": "KEEP"
+      },
+      {
+        "id": "v21-acc-health",
+        "kind": "acc",
+        "status": "COMPLETED",
+        "receipt": {
+          "digest": "e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176",
+          "blob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+          "status": "PASS"
+        },
+        "feedback": "KEEP"
+      }
+    ]
+  },
+  "actual": {
+    "tests": {
+      "v07": 31,
+      "v08": 45,
+      "v09": 45,
+      "v10": 40,
+      "v11": 34,
+      "v12": 29,
+      "v13": 22,
+      "v20": 36,
+      "v21": 22
+    },
+    "total": 304,
+    "failed": 0,
+    "initialUserTurns": 1,
+    "additionalUserTurns": 0,
+    "completed": 3,
+    "registered": 3,
+    "businessAdapterReads": 4,
+    "businessSetupReads": 38,
+    "matchedControlReads": 3,
+    "matchedControlSetupReads": 5,
+    "publicationAndDevelopmentCalls": "not aggregated",
+    "lastAccWorkerUtc": "2026-12-08T16:53:07.017Z",
+    "matched": {
+      "logicalOutputs": 3,
+      "outputDigest": "53d28ea580fd34871ca8070c445451a75a92263c4f97cda1204cf1a7d3e46dc6",
+      "calls": {
+        "before": 3,
+        "after": 2,
+        "delta": 1,
+        "basisPoints": 3333,
+        "unit": "calls",
+        "kind": "observed",
+        "source": "adapter invocations; support excluded"
+      },
+      "bytes": {
+        "before": 11017,
+        "after": 7283,
+        "delta": 3734,
+        "basisPoints": 3389,
+        "unit": "bytes",
+        "kind": "observed",
+        "source": "verified response content UTF-8; support excluded"
+      }
+    },
+    "providerTokens": null
+  },
+  "repairs": [
+    "Reject self-sealed receipt missing domain-specific evidence shape",
+    "Permit exhausted failed job to become terminal BLOCKED and select next job",
+    "Reject unsupported or mismatched job kind even with resealed registry"
+  ],
+  "evidence": [
+    {
+      "path": "agent-harness/operational/registry.json",
+      "blob": "978bf21e17b39b05fd54f5a432972fed782e37f9"
+    },
+    {
+      "path": "agent-harness/operational/regression-v2.1.json",
+      "blob": "74fd20d12c45ed1b227c88246dc64ca94b9f4fbc"
+    },
+    {
+      "path": "agent-harness/operational/evidence/matched-release-audit.json",
+      "blob": "07029f231a49b8fca79b3a3e8e872332bffcf7fe"
+    },
+    {
+      "path": "agent-harness/operational/evidence/acc-health.json",
+      "blob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684"
+    },
+    {
+      "path": "agent-harness/operational/bootstrap.json",
+      "blob": "32855971cac007c84377299a64109b96608b837e"
+    }
+  ],
+  "limitations": [
+    "Structured intent classifier for three read-only workflows, not natural-language general routing, administrative or write workflows. Chat host maps user request into structured intent and invokes reviewed modules.",
+    "Registry consolidates historical terminal references and new jobs; old source registries remain unchanged. No active-goal migration or account-wide activation. Nested engines retained; outer snapshots are replayed against actual outer blob ancestry.",
+    "Fresh grant and independently verified evidence provenance are trusted host responsibilities; stored grants, checksums and shape checks alone do not authenticate a caller or receipt. No automatic policy adoption; v1.1 bounded planner reused, evaluator and generalized learning remain separate.",
+    "Education structural gate plus advisory human-language correction, no pilot, no modification of original lesson. Engineering actual consistency audit is not evidence that the earlier test report was independently executed at the time; separate fresh regression was run now. ACC read-only telemetry snapshot is not availability or SLA monitoring.",
+    "No matched user-intervention baseline or automatic cross-chat wake-up. Zero additional user turns applies to this execution only. Same-turn snapshot reload verified, not fresh-chat v2.1 activation.",
+    "Engineering matched workload uses pinned immutable sources, control in a later batch. Savings are payload read calls/bytes only; setup and publication overhead excluded. Entire connector call count and provider tokens/cost unavailable.",
+    "Pure JavaScript assembled in Code Mode; native Node ESM CLI and Apps Script regression not run. 3 hardening fixes proven by fixture red-green, hardened engine used to replay all actual operational transitions; live business calls occurred before final hardening."
+  ],
+  "publication": "Compare scope, CAS fast-forward main, read back release and registry"
+}

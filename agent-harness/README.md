@@ -43,3 +43,7 @@ v1.3 Experience Reuse: [acceptance](experience/acceptance-v1.3.0.json). Opt-in, 
 ## v2.0 — Adaptive Personal AI System
 
 [Operating guide](adaptive/README.md) · [Capability registry](adaptive/capabilities.json) · [Acceptance](adaptive/acceptance-v2.0.0.json). Opt-in bounded read-only POC, three completed goals, no automatic policy adoption. Legacy modules retained.
+
+## v2.1 — Operational Integration
+
+[Bootstrap and operating guide](operational/README.md) · [Operational registry](operational/registry.json) · [Acceptance](operational/acceptance-v2.1.0.json). New supported v2.1 work uses this single ledger. Prior PGE/MWO/UPAH/adaptive histories are preserved; no active-goal migration or automatic policy change.

@@ -1,5 +1,12 @@
 {
-  "status": "IN_PROGRESS",
+  "status": "ACCEPTED_LIMITED_SCOPE",
   "baseline": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
-  "next": "bootstrap from pinned legacy registries, execute live workflows, verify and release"
+  "testedCandidate": "b5976770196dd17a4f04ce7b9761541063e809b7",
+  "registryBlob": "978bf21e17b39b05fd54f5a432972fed782e37f9",
+  "registryDigest": "0568a91d69a809d08b07042f8e6e1e42fdf8721fb7aef845e4c44bd6a4fa448a",
+  "revision": 12,
+  "activeJobs": 0,
+  "completedJobs": 3,
+  "next": "NONE within accepted scope; fresh authorized goal required",
+  "publication": "main readback required"
 }

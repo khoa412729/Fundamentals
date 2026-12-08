@@ -20,6 +20,7 @@ Updated: 2026-12-08. This is a planning document, not a release announcement or 
 | v1.2 | Resource & Token Optimization | Accepted — limited-scope matched read and context POC | Measure resource use and reduce redundant context, work and tool calls |
 | v1.3 | Experience Reuse | Accepted — limited-scope POC | Reuse validated patterns and lessons from prior projects |
 | v2.0 | Adaptive Personal AI System | Accepted — limited-scope POC | Adapt workflows to varied domains and goals under user-controlled governance |
+| v2.1 | Operational Integration | Accepted — limited-scope POC | Common ledger, structured intent dispatch and actual workflow metrics |
 
 ## Proposed acceptance gates (to refine before implementation)
 
@@ -57,3 +58,6 @@ v1.3 Experience Reuse: [acceptance](experience/acceptance-v1.3.0.json). Opt-in, 
 
 
 v2.0 accepted within the [bounded read-only POC scope](adaptive/acceptance-v2.0.0.json). Broader autonomous adaptation, cross-domain matched evaluation and end-to-end resource benefit remain unverified.
+
+
+v2.1 accepted within the [three-intent operational POC](operational/acceptance-v2.1.0.json); zero additional user turns observed in this execution, not a generalized autonomy claim. Broader workflow adoption, continuous learning and automatic activation remain unverified.
