@@ -694,8 +694,8 @@ function uninstall() {
 
 // v0.7 candidate: exact repository/workflow allowlist. No arbitrary URL, command or ref.
 const GH_TARGETS=Object.freeze({
-  fund:Object.freeze({repo:'khoa412729/Fundamentals',workflow:445008838,branch:'main'}),
-  rift:Object.freeze({repo:'khoa412729/Rift-suite',workflow:444998482,branch:'main'})
+  fund:Object.freeze({repo:'khoa412729/Fundamentals',workflow:445008838,branch:'main',path:'.github/workflows/apps-script-ci.yml'}),
+  rift:Object.freeze({repo:'khoa412729/Rift-suite',workflow:444998482,branch:'main',path:'.github/workflows/suite-yi-lab.yml'})
 });
 const GH_API='https://api.github.com/repos/';
 const GH_API_VERSION='2026-03-10';
@@ -747,23 +747,39 @@ function ghArm_(j,key,now){
   const p=ghProperties_(),raw=p.getProperty('ACC_GITHUB_DISPATCH_ARM');
   ghNeed_(typeof raw==='string'&&raw.length<=1500,'Dispatch not armed');
   let a;try{a=JSON.parse(raw);}catch(e){throw new Error('Dispatch arm invalid');}
-  ghNeed_(a&&Object.keys(a).sort().join(',')==='expiresUtc,heads,jobId,used'&&a.jobId===j.id&&j.command==='JOB_GH_CROSS_CI'&&utc_(a.expiresUtc)&&Date.parse(a.expiresUtc)>Date.parse(now)&&Date.parse(a.expiresUtc)-Date.parse(now)<=3600000&&a.heads&&Object.keys(a.heads).sort().join(',')==='fund,rift'&&ghSha_(a.heads.fund)&&ghSha_(a.heads.rift)&&Array.isArray(a.used)&&a.used.every(x=>x==='fund'||x==='rift')&&new Set(a.used).size===a.used.length&&!a.used.includes(key)&&(key!=='rift'||a.used.includes('fund')),'Dispatch authority absent, expired or consumed');
+  ghNeed_(a&&Object.keys(a).sort().join(',')==='expiresUtc,fundReceipt,heads,jobId,used'&&a.jobId===j.id&&j.command==='JOB_GH_CROSS_CI'&&utc_(a.expiresUtc)&&Date.parse(a.expiresUtc)>Date.parse(now)&&Date.parse(a.expiresUtc)-Date.parse(now)<=3600000&&a.heads&&Object.keys(a.heads).sort().join(',')==='fund,rift'&&ghSha_(a.heads.fund)&&ghSha_(a.heads.rift)&&Array.isArray(a.used)&&a.used.every(x=>x==='fund'||x==='rift')&&new Set(a.used).size===a.used.length&&!a.used.includes(key)&&(key!=='rift'||a.used.includes('fund'))&&(a.fundReceipt===null||ghReceiptValid_(a.fundReceipt,'fund',a.heads.fund))&&(key!=='fund'||a.fundReceipt===null),'Dispatch authority absent, expired or consumed');
   return {p,a,raw};
 }
+function ghReceiptValid_(r,key,head){const t=ghTarget_(key);return !!r&&r.repository===t.repo&&r.workflowId===t.workflow&&ghRunId_(r.runId)&&r.headSha===head&&ghSha_(head)&&utc_(r.submittedUtc);}
 function ghDispatch_(key,j,now){
   const t=ghTarget_(key),{p,a,raw}=ghArm_(j,key,now);
+  if(key==='rift'){
+    // Sheet checksums are not authentication. Require worker-owned receipt in Script Properties
+    // and independently re-read the exact successful Fundamentals run before any dependent POST.
+    const receipt=j.steps.find(x=>x.id==='dispatchfund'&&x.status==='DONE')?.result;
+    ghNeed_(a.fundReceipt&&JSON.stringify(receipt)===JSON.stringify(a.fundReceipt),'Fundamentals receipt not reserved by worker');
+    const checked=ghPoll_('fund',j);
+    ghNeed_(ghGate_(checked,'fund'),'Fundamentals CI not successful');
+  }
   // Contents read needed only for dispatch token to verify owner-approved branch SHA.
   const ref=ghRequest_(key,'/git/ref/heads/main','get',true);
   ghNeed_(ref?.ref==='refs/heads/main'&&ref.object?.type==='commit'&&ref.object.sha===a.heads[key],'Approved head changed');
   const wf=ghRequest_(key,'/actions/workflows/'+t.workflow,'get',true);
-  ghNeed_(wf?.id===t.workflow&&wf.state==='active','Workflow unavailable');
+  ghNeed_(wf?.id===t.workflow&&wf.state==='active'&&wf.path===t.path,'Workflow unavailable');
   ghNeed_(p.getProperty('ACC_GITHUB_DISPATCH_ARM')===raw,'Dispatch arm changed');
   a.used.push(key);
   const consumed=JSON.stringify(a);p.setProperty('ACC_GITHUB_DISPATCH_ARM',consumed);
   ghNeed_(p.getProperty('ACC_GITHUB_DISPATCH_ARM')===consumed,'Dispatch reservation not persisted');
   const r=ghRequest_(key,'/actions/workflows/'+t.workflow+'/dispatches','post',true,{ref:'main'});
   ghNeed_(r&&ghRunId_(r.workflow_run_id),'Dispatch receipt missing; reconcile');
-  return {repository:t.repo,workflowId:t.workflow,runId:r.workflow_run_id,headSha:a.heads[key],submittedUtc:now};
+  const receipt={repository:t.repo,workflowId:t.workflow,runId:r.workflow_run_id,headSha:a.heads[key],submittedUtc:now};
+  if(key==='fund'){
+    ghNeed_(p.getProperty('ACC_GITHUB_DISPATCH_ARM')===consumed,'Dispatch arm changed after POST');
+    a.fundReceipt=receipt;
+    const updated=JSON.stringify(a);p.setProperty('ACC_GITHUB_DISPATCH_ARM',updated);
+    ghNeed_(p.getProperty('ACC_GITHUB_DISPATCH_ARM')===updated,'Fundamentals receipt not persisted');
+  }
+  return receipt;
 }
 function ghPoll_(key,j){
   const t=ghTarget_(key),step=key==='fund'?'dispatchfund':'dispatchrift',receipt=j.steps.find(x=>x.id===step&&x.status==='DONE')?.result;
@@ -775,6 +791,17 @@ function ghPoll_(key,j){
   return r;
 }
 function ghGate_(v,key){const t=ghTarget_(key);return !!v&&v.repository===t.repo&&v.workflowId===t.workflow&&ghRunId_(v.runId)&&ghSha_(v.headSha)&&v.status==='completed'&&v.conclusion==='success'&&v.runAttempt===1;}
+// Owner runs this function once in editor after source promotion; does not install or process jobs.
+// Returns only safe booleans to execution log, not token values or external response bodies.
+function authorizeGithubBridge(){
+  queueSheet_();
+  const ready={runtimeVersion:BRIDGE_VERSION,readConfigured:!!ghProperties_().getProperty('ACC_GITHUB_READ_TOKEN'),writeConfigured:!!ghProperties_().getProperty('ACC_GITHUB_WRITE_TOKEN')};
+  // Explicitly exercise UrlFetch authorization using a fixed GET only, with read token.
+  // No dispatch; any error is sanitized.
+  if(!ready.readConfigured)throw new Error('Configure read token in Script Properties first');
+  try{ghRead_('fund');ghRead_('rift');}catch(e){throw new Error('GitHub read authorization or connectivity failed');}
+  console.log(JSON.stringify({...ready,readProbe:'PASS'}));
+}
 function ghJobStep_(c,j,now){
   switch(c){
     case 'GH_READ_FUND': return ghRead_('fund');

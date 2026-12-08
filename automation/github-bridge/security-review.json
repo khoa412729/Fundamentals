@@ -1,0 +1,27 @@
+{
+  "baseline": "04ed56cd312dcb98e357087a60e76ebd28a31c0b",
+  "scope": "source review + candidate tests, not independent security audit",
+  "findings": [
+    {
+      "id": "SEC-01",
+      "issue": "unkeyed Sheets checkpoint could spoof upstream success after arm consumption",
+      "repair": "bind Fundamentals receipt in owner-only Script Properties; re-read exact upstream successful run before Rift POST"
+    },
+    {
+      "id": "SEC-02",
+      "issue": "workflow ID alone insufficient for path drift",
+      "repair": "check exact workflow path and active state"
+    },
+    {
+      "id": "SEC-03",
+      "issue": "owner authorization after scope expansion needs explicit safe entry point",
+      "repair": "authorizeGithubBridge makes two fixed read-only calls; no job processing or trigger changes"
+    }
+  ],
+  "residual": [
+    "Script Properties accessible to project editors; bound spreadsheet/project must remain owner-only.",
+    "Actions write credential permits other Actions operations at GitHub permission level; code restricts calls but cannot enforce fine-grained workflow-only token scope.",
+    "Head precheck and dispatch non-atomic; wrong SHA stops downstream but may launch unintended CI.",
+    "No live network, OAuth, secrets or billing verified."
+  ]
+}
