@@ -1,0 +1,7 @@
+{
+  "recoveredReceipt": "a3a3f7b5e119cfe8557b04f885fe082c29b4cb3a",
+  "decision": "TRANSITION",
+  "adapterReadsDuringRecovery": 0,
+  "selectedNext": "v23-retry-acc",
+  "trial": "deliberate boundary; actual connector read and persisted recovery"
+}
