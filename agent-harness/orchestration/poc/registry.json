@@ -3,16 +3,21 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 6,
-  "revision": 10,
-  "parentBlob": "82fb51a4c8164259f9940309d5f941b44d76bfe3",
-  "parentDigest": "2dfc4fb20cc7a6da9c0c2fe72c91b0366d6253c1a521f5f2486d1ab8573cbcd7",
+  "revision": 11,
+  "parentBlob": "903fb402f73594f3e26ea8faec9713902945e8cb",
+  "parentDigest": "d0d43b2774c1cd201cdf2008794e4414bf0e0f446a2edb0aa96ce6f62c92205a",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "goal-b",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "write"
+        "id": "write",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt",
+          "summary": "Shared fixture appended after A and C completed, A's content preserved; exact readback."
+        }
       }
     }
   },
@@ -20,16 +25,21 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 10,
-    "parentDigest": "7f683995f3784373aef820990b7ba4d01831f0c1535cfaaf617886547fe4e52e",
-    "parentBlob": "82fb51a4c8164259f9940309d5f941b44d76bfe3",
+    "revision": 11,
+    "parentDigest": "c95cd35bb92dfac7bed15a1567ae37363b6de4c942c3008f9e3bb9531b051c4d",
+    "parentBlob": "903fb402f73594f3e26ea8faec9713902945e8cb",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "goal-b",
-        "op": "start",
+        "op": "finish",
         "args": {
-          "id": "write"
+          "id": "write",
+          "result": {
+            "passed": true,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt",
+            "summary": "Shared fixture appended after A and C completed, A's content preserved; exact readback."
+          }
         }
       }
     },
@@ -150,9 +160,13 @@
               "depends": [],
               "purpose": "Write agent-harness/orchestration/poc/shared.txt",
               "gate": "Exact readback at pinned commit",
-              "status": "RUNNING",
+              "status": "DONE",
               "attempts": 1,
-              "evidence": null
+              "evidence": {
+                "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt",
+                "summary": "Shared fixture appended after A and C completed, A's content preserved; exact readback.",
+                "gatePassed": true
+              }
             }
           ],
           "events": [
@@ -165,6 +179,13 @@
               "type": "ATTEMPT_STARTED",
               "id": "write",
               "attempt": 1
+            },
+            {
+              "seq": 3,
+              "type": "TASK_DONE",
+              "id": "write",
+              "attempt": 1,
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/7009df9a48e97079656ffe7126b90ed00ea3647f/agent-harness/orchestration/poc/shared.txt"
             }
           ],
           "finalQA": null,
@@ -253,7 +274,7 @@
         }
       }
     ],
-    "digest": "c95cd35bb92dfac7bed15a1567ae37363b6de4c942c3008f9e3bb9531b051c4d"
+    "digest": "fdd56be6d0ab031919379d05cb902195dd8fef91d2163af98a9a8fe4c90e1be6"
   },
   "meta": [
     {
@@ -292,5 +313,5 @@
       ]
     }
   ],
-  "digest": "d0d43b2774c1cd201cdf2008794e4414bf0e0f446a2edb0aa96ce6f62c92205a"
+  "digest": "5a59826794807ba9fd395cd7e4d0581e4ea2b6b0d1ed1c51a0c64aaec7d83cf1"
 }
