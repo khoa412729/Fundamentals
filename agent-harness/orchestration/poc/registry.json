@@ -3,21 +3,23 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 6,
-  "revision": 8,
-  "parentBlob": "f4db5c4aaba563e2390fdf91ae5cc24dee75619a",
-  "parentDigest": "c739f4134d7c27da4c0c4724d18c2965677b64d6da5c9958f27293897d94afe6",
+  "revision": 9,
+  "parentBlob": "7178f89aee6e5cf63e924d0e17f3bb1c2d47965e",
+  "parentDigest": "cf453509e4f18eb88926e09d591ff9ba0e47c1a076f051f618df3a3d9ef6f91f",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "goal-c",
-      "op": "finish",
+      "op": "complete",
       "args": {
-        "id": "write",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt",
-          "summary": "Exact fixture readback; dependency A completed before C start."
-        }
+        "passed": true,
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt",
+        "criteria": [
+          {
+            "criterion": "Fixture exact readback",
+            "passed": true
+          }
+        ]
       }
     }
   },
@@ -25,21 +27,23 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 8,
-    "parentDigest": "a6a184f7b4533961987fca7fbd60a190b1233b9f1eaf12393806d85708247e97",
-    "parentBlob": "f4db5c4aaba563e2390fdf91ae5cc24dee75619a",
+    "revision": 9,
+    "parentDigest": "b6069cc3afaa502842a7e5624a9f971c58952676a87af8d0cdba37f4eba57b97",
+    "parentBlob": "7178f89aee6e5cf63e924d0e17f3bb1c2d47965e",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "goal-c",
-        "op": "finish",
+        "op": "complete",
         "args": {
-          "id": "write",
-          "result": {
-            "passed": true,
-            "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt",
-            "summary": "Exact fixture readback; dependency A completed before C start."
-          }
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt",
+          "criteria": [
+            {
+              "criterion": "Fixture exact readback",
+              "passed": true
+            }
+          ]
         }
       }
     },
@@ -200,7 +204,7 @@
             "attempts": 2,
             "perTask": 2
           },
-          "status": "ACTIVE",
+          "status": "COMPLETED",
           "attempts": 1,
           "tasks": [
             {
@@ -236,14 +240,28 @@
               "id": "write",
               "attempt": 1,
               "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt"
+            },
+            {
+              "seq": 4,
+              "type": "GOAL_COMPLETED",
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt"
             }
           ],
-          "finalQA": null,
-          "stopReason": null
+          "finalQA": {
+            "passed": true,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/df7dd760a83d888ecdd7f63ffad880ddab7f569c/agent-harness/orchestration/poc/dependent.txt",
+            "criteria": [
+              {
+                "criterion": "Fixture exact readback",
+                "passed": true
+              }
+            ]
+          },
+          "stopReason": "all tasks and final criteria verified"
         }
       }
     ],
-    "digest": "b6069cc3afaa502842a7e5624a9f971c58952676a87af8d0cdba37f4eba57b97"
+    "digest": "7f683995f3784373aef820990b7ba4d01831f0c1535cfaaf617886547fe4e52e"
   },
   "meta": [
     {
@@ -282,5 +300,5 @@
       ]
     }
   ],
-  "digest": "cf453509e4f18eb88926e09d591ff9ba0e47c1a076f051f618df3a3d9ef6f91f"
+  "digest": "2dfc4fb20cc7a6da9c0c2fe72c91b0366d6253c1a521f5f2486d1ab8573cbcd7"
 }
