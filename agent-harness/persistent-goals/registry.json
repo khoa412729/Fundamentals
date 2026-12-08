@@ -2,21 +2,16 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 2,
-  "parentDigest": "5ae58336df0e5b593a502aa1bff5de037880101809f50c8160e759f6118bb1a5",
-  "parentBlob": "73330710d92b8f8eaac83f7e73c65616d8f4f8a4",
+  "revision": 3,
+  "parentDigest": "31e3e4705dce5c5255882120a66f68a504dca89767e956854361436cf2854618",
+  "parentBlob": "76d3ff18449ea9b2285a6708c5ace370530f9c40",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "pge-v080",
-      "op": "recover",
+      "op": "start",
       "args": {
-        "id": "publish",
-        "result": {
-          "disposition": "VERIFIED_DONE",
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/6749a6ad37aafa69cd1037488bda4520e5554bf9/agent-harness/persistent-goals/acceptance-v0.8.0.json",
-          "summary": "Verified publication, GitHub genesis and migration readback, predecessor replay, actual stale write 409, governance docs and unchanged v0.6/v0.7 baseline. Acceptance record is explicitly pending fresh chat."
-        }
+        "id": "cross-chat"
       }
     }
   },
@@ -60,7 +55,7 @@
           "perTask": 2
         },
         "status": "ACTIVE",
-        "attempts": 5,
+        "attempts": 6,
         "tasks": [
           {
             "id": "baseline",
@@ -154,8 +149,8 @@
             "priority": 95,
             "purpose": "cross-chat",
             "gate": "Fresh chat discovers and advances durable goal",
-            "status": "PENDING",
-            "attempts": 0,
+            "status": "RUNNING",
+            "attempts": 1,
             "evidence": null
           },
           {
@@ -248,6 +243,12 @@
             "id": "publish",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/6749a6ad37aafa69cd1037488bda4520e5554bf9/agent-harness/persistent-goals/acceptance-v0.8.0.json"
+          },
+          {
+            "seq": 13,
+            "type": "ATTEMPT_STARTED",
+            "id": "cross-chat",
+            "attempt": 1
           }
         ],
         "finalQA": null,
@@ -255,5 +256,5 @@
       }
     }
   ],
-  "digest": "31e3e4705dce5c5255882120a66f68a504dca89767e956854361436cf2854618"
+  "digest": "56bf314c890d1c4648d89f244fcb960bef5f9dfc3a6184ea1eba6270bce1aba0"
 }
