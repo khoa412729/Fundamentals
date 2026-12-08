@@ -17,7 +17,7 @@ function orchestrator(p=persistentGoalEngine()){
   const {digest,...b}=s;need(hex(digest,64)&&seal(b).digest===digest,'digest mismatch');return true;
  }
  function init(owner,budget=32){const s=seal({schema:1,version:'0.9.0',owner,budget,revision:0,parentBlob:null,parentDigest:null,operation:null,pge:p.init(owner),meta:[]});validate(s);return s;}
- function permits(s,actor,goalId,claim){validate(s);need(actor===s.owner,'owner mismatch');need(claim&&pathOK(claim.path)&&['read','write'].includes(claim.mode),'invalid claim');const m=s.meta.find(x=>x.id===goalId);return !!m&&m.resources.some(x=>within(claim.path,x.path)&&(x.mode==='write'||claim.mode==='read'));}
+ function permits(s,actor,goalId,claim){validate(s);need(actor===s.owner,'owner mismatch');need(claim&&pathOK(claim.path)&&['read','write'].includes(claim.mode),'invalid claim');const m=s.meta.find(x=>x.id===goalId);const g=s.pge.goals.find(x=>x.id===goalId);return !!m&&g.state.status==='ACTIVE'&&g.state.tasks.some(t=>t.status==='RUNNING')&&m.resources.some(x=>(claim.path===x.path||claim.path.startsWith(x.path+'/'))&&(x.mode==='write'||claim.mode==='read'));}
  function select(s,actor){
   validate(s);need(actor===s.owner,'owner mismatch');const gs=s.pge.goals,active=gs.filter(g=>g.state.status==='ACTIVE');const lookup=id=>gs.find(g=>g.id===id);const meta=id=>s.meta.find(m=>m.id===id);
   const held=gs.find(g=>g.state.tasks.some(t=>t.status==='RUNNING'));
