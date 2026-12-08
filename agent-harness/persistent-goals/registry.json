@@ -2,21 +2,35 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 18,
-  "parentDigest": "626b002eaadafd71427681e3ae6959fc78484a34ecb793c53fd4e24a609be8cc",
-  "parentBlob": "63586061c34c0bfbe8f12c1e58b892d970a67324",
+  "revision": 19,
+  "parentDigest": "5c0a378bcbc2f676aa847c18c98c809d8a7f579b6cc65b951347df3d89bdacb9",
+  "parentBlob": "e369225a98ed278dee5deb40289a260439bdf0c8",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "mwo-v090",
-      "op": "finish",
+      "op": "complete",
       "args": {
-        "id": "finalize",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/f126a3d11836b7b3cdcc170eefd874864d09db3c/agent-harness/orchestration/acceptance-v0.9.0.json",
-          "summary": "Four acceptance gates verified, scope and documentation readback, operational registry genesis verified."
-        }
+        "passed": true,
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/f126a3d11836b7b3cdcc170eefd874864d09db3c/agent-harness/orchestration/acceptance-v0.9.0.json",
+        "criteria": [
+          {
+            "criterion": "Deterministic multi-goal selection, priority and dependency validation",
+            "passed": true
+          },
+          {
+            "criterion": "Shared-resource contention, bounded execution and fail-closed recovery",
+            "passed": true
+          },
+          {
+            "criterion": "Actual technical tests and live cooperative multi-goal POC",
+            "passed": true
+          },
+          {
+            "criterion": "Versioned documentation, scope comparison and preserved v0.6–v0.8 code",
+            "passed": true
+          }
+        ]
       }
     }
   },
@@ -359,7 +373,7 @@
           "attempts": 12,
           "perTask": 2
         },
-        "status": "ACTIVE",
+        "status": "COMPLETED",
         "attempts": 5,
         "tasks": [
           {
@@ -515,12 +529,38 @@
             "id": "finalize",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/f126a3d11836b7b3cdcc170eefd874864d09db3c/agent-harness/orchestration/acceptance-v0.9.0.json"
+          },
+          {
+            "seq": 12,
+            "type": "GOAL_COMPLETED",
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/f126a3d11836b7b3cdcc170eefd874864d09db3c/agent-harness/orchestration/acceptance-v0.9.0.json"
           }
         ],
-        "finalQA": null,
-        "stopReason": null
+        "finalQA": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/f126a3d11836b7b3cdcc170eefd874864d09db3c/agent-harness/orchestration/acceptance-v0.9.0.json",
+          "criteria": [
+            {
+              "criterion": "Deterministic multi-goal selection, priority and dependency validation",
+              "passed": true
+            },
+            {
+              "criterion": "Shared-resource contention, bounded execution and fail-closed recovery",
+              "passed": true
+            },
+            {
+              "criterion": "Actual technical tests and live cooperative multi-goal POC",
+              "passed": true
+            },
+            {
+              "criterion": "Versioned documentation, scope comparison and preserved v0.6–v0.8 code",
+              "passed": true
+            }
+          ]
+        },
+        "stopReason": "all tasks and final criteria verified"
       }
     }
   ],
-  "digest": "5c0a378bcbc2f676aa847c18c98c809d8a7f579b6cc65b951347df3d89bdacb9"
+  "digest": "c60ac5d317467a26d0d9021bc2bc553d158bb1d2df71e1ce8ed2ebe3189b304b"
 }
