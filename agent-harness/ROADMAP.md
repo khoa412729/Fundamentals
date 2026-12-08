@@ -13,7 +13,7 @@ Updated: 2026-12-08. This is a planning document, not a release announcement or 
 |---|---|---|---|
 | v0.6 | Operational Hardening | Accepted | Reliable bounded workflow execution, checkpoint, retry, recovery and CI/CD |
 | v0.7 | Autonomous Execution Batching | POC accepted | Continue selecting, executing and validating tasks within a single Chat turn |
-| v0.8 | Persistent Goal Engine | Candidate deployed — fresh-chat gate pending | Resume a known goal across sessions using an external durable state |
+| v0.8 | Persistent Goal Engine | Accepted — limited-scope fresh-chat POC | Resume a known goal across sessions using an external durable state |
 | v0.9 | Multi-Workflow Orchestration | Proposed | Coordinate several goals, dependencies, priorities and conflicting writes |
 | v1.0 | Unified Personal Agent Harness | Target | Integrate execution, goals, governance, recovery and reusable capabilities |
 | v1.1 | Workflow Self-evaluation & Improvement | Proposed | Identify recurring failures and propose evidence-based process improvements |
@@ -50,4 +50,4 @@ Chat remains the primary cognitive and coordination environment. Work, Codex, pa
 
 ## Development policy
 
-Advance versions after evidence-based acceptance, not simply because the version is on the roadmap. Record limitations, actual failures, corrections and measured metrics separately from estimates. Future milestones have no committed dates; proposed gates and sequencing may change after real use. v0.8 candidate is deployed in [persistent-goals](persistent-goals/README.md); final acceptance requires a real user-activated new-conversation POC. v0.9 remains proposed.
+Advance versions after evidence-based acceptance, not simply because the version is on the roadmap. Record limitations, actual failures, corrections and measured metrics separately from estimates. Future milestones have no committed dates; proposed gates and sequencing may change after real use. v0.8 is accepted within its [documented POC scope](persistent-goals/acceptance-v0.8.0.json), including a real user-activated new-conversation continuation with explicit user attestation. v0.9 remains proposed.
