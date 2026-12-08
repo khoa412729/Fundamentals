@@ -52,4 +52,4 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 ## Chat-first agent harness
 
 - [Agent Harness v0.7](agent-harness/README.md) — accepted single-turn POC.
-- [Persistent Goal Engine v0.8](agent-harness/persistent-goals/README.md) — candidate deployed; actual cross-conversation POC pending. [Roadmap](agent-harness/ROADMAP.md). Resume: `PGE resume khoa412729/Fundamentals`.
+- [Persistent Goal Engine v0.8](agent-harness/persistent-goals/README.md) — accepted within the user-initiated cross-conversation POC scope. [Roadmap](agent-harness/ROADMAP.md). Resume: `PGE resume khoa412729/Fundamentals`.
