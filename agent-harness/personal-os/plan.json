@@ -1,0 +1,199 @@
+{
+  "plan": {
+    "version": "3.0.0",
+    "mode": "read",
+    "items": [
+      {
+        "id": "review-lesson",
+        "domain": "education",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "agent-harness/unified/workspaces/education/causal-reasoning.md",
+          "e1669927627ac52e111212088e917c0553461688",
+          "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+        ],
+        "skill": "source-review",
+        "adapter": "github"
+      },
+      {
+        "id": "review-execution-qa",
+        "domain": "administration",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "portable-ai-context/04_methodologies/06_EXECUTION_QA.md",
+          "e1669927627ac52e111212088e917c0553461688",
+          "d8d9e17828975e3346de64be70dea4d992170f51"
+        ],
+        "skill": "source-review",
+        "adapter": "github"
+      },
+      {
+        "id": "review-methodologies",
+        "domain": "knowledge",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "portable-ai-context/04_methodologies/README.md",
+          "e1669927627ac52e111212088e917c0553461688",
+          "0688b1ac27a43ae280c0cab9df3efc37816e5f31"
+        ],
+        "skill": "source-review",
+        "adapter": "github"
+      },
+      {
+        "id": "audit-release",
+        "domain": "engineering",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "agent-harness/autonomous/acceptance-v2.3.0.json",
+          "e1669927627ac52e111212088e917c0553461688",
+          "00395033ca68262c55d5fc4543bcb73afc59cd4d"
+        ],
+        "skill": "source-review",
+        "adapter": "github"
+      },
+      {
+        "id": "review-acc-guide",
+        "domain": "operations",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "automation/README.md",
+          "e1669927627ac52e111212088e917c0553461688",
+          "65b097ad7fb13d7901783a9ffe78f8e776040ff1"
+        ],
+        "skill": "source-review",
+        "adapter": "github"
+      },
+      {
+        "id": "review-lesson",
+        "domain": "education",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "agent-harness/unified/workspaces/education/causal-reasoning.md",
+          "e1669927627ac52e111212088e917c0553461688",
+          "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+        ],
+        "skill": "source-review",
+        "adapter": "github"
+      }
+    ],
+    "uniquePins": [
+      [
+        "khoa412729/Fundamentals",
+        "agent-harness/unified/workspaces/education/causal-reasoning.md",
+        "e1669927627ac52e111212088e917c0553461688",
+        "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+      ],
+      [
+        "khoa412729/Fundamentals",
+        "portable-ai-context/04_methodologies/06_EXECUTION_QA.md",
+        "e1669927627ac52e111212088e917c0553461688",
+        "d8d9e17828975e3346de64be70dea4d992170f51"
+      ],
+      [
+        "khoa412729/Fundamentals",
+        "portable-ai-context/04_methodologies/README.md",
+        "e1669927627ac52e111212088e917c0553461688",
+        "0688b1ac27a43ae280c0cab9df3efc37816e5f31"
+      ],
+      [
+        "khoa412729/Fundamentals",
+        "agent-harness/autonomous/acceptance-v2.3.0.json",
+        "e1669927627ac52e111212088e917c0553461688",
+        "00395033ca68262c55d5fc4543bcb73afc59cd4d"
+      ],
+      [
+        "khoa412729/Fundamentals",
+        "automation/README.md",
+        "e1669927627ac52e111212088e917c0553461688",
+        "65b097ad7fb13d7901783a9ffe78f8e776040ff1"
+      ]
+    ],
+    "grantDigest": "1e46e4fc55c2abdf61b0af7fa07ff1ab938716e22075d48d893a1ed958aceb9f",
+    "digest": "cf96e8601808d57eb7d023e24162930ade3ae0bff4cb8be36841f9c6feb42ca8"
+  },
+  "texts": [
+    "review lesson",
+    "review administrative qa",
+    "review knowledge index",
+    "audit release",
+    "review operations guide",
+    "review lesson"
+  ],
+  "grant": {
+    "authorized": true,
+    "origin": "user-turn",
+    "mode": "read",
+    "repo": "khoa412729/Fundamentals",
+    "pins": [
+      [
+        "khoa412729/Fundamentals",
+        "agent-harness/unified/workspaces/education/causal-reasoning.md",
+        "e1669927627ac52e111212088e917c0553461688",
+        "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+      ],
+      [
+        "khoa412729/Fundamentals",
+        "portable-ai-context/04_methodologies/06_EXECUTION_QA.md",
+        "e1669927627ac52e111212088e917c0553461688",
+        "d8d9e17828975e3346de64be70dea4d992170f51"
+      ],
+      [
+        "khoa412729/Fundamentals",
+        "portable-ai-context/04_methodologies/README.md",
+        "e1669927627ac52e111212088e917c0553461688",
+        "0688b1ac27a43ae280c0cab9df3efc37816e5f31"
+      ],
+      [
+        "khoa412729/Fundamentals",
+        "agent-harness/autonomous/acceptance-v2.3.0.json",
+        "e1669927627ac52e111212088e917c0553461688",
+        "00395033ca68262c55d5fc4543bcb73afc59cd4d"
+      ],
+      [
+        "khoa412729/Fundamentals",
+        "automation/README.md",
+        "e1669927627ac52e111212088e917c0553461688",
+        "65b097ad7fb13d7901783a9ffe78f8e776040ff1"
+      ]
+    ]
+  },
+  "redGreen": {
+    "red": {
+      "passed": false,
+      "error": "ReferenceError: TextEncoder is not defined"
+    },
+    "green": {
+      "passed": true,
+      "receipt": {
+        "planDigest": "2b9e30850b02d5bd69918c541968f8793436fbe802dc941f3cb9caceacd7141d",
+        "outputs": [
+          {
+            "id": "review-lesson",
+            "domain": "education",
+            "pin": [
+              "khoa412729/Fundamentals",
+              "agent-harness/unified/workspaces/education/causal-reasoning.md",
+              "e1669927627ac52e111212088e917c0553461688",
+              "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+            ],
+            "contentDigest": "d06c290227954a80055d0d9f934f1d2a8d1ee226aac964db212b3333d9306956",
+            "result": {
+              "headings": [
+                "# Heading"
+              ],
+              "headingCount": 1,
+              "lineCount": 2
+            }
+          }
+        ],
+        "calls": 1,
+        "sourceBytes": 25,
+        "providerTokens": null,
+        "policyChanged": false,
+        "digest": "4182871a5b5ca32e198775f92faff64ec9d2fc911d2312a2aed82a53f76e6b4b"
+      }
+    },
+    "classification": "fixture; actual Code Mode execution; TextEncoder missing in this host"
+  },
+  "status": "PLANNED; live execution pending"
+}
