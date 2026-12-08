@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 27,
-  "parentDigest": "36243325477b10d74c89ea3f2f53f355bd30fc0e0bb295f0af6e025f0d27cfea",
-  "parentBlob": "4343ea5ed6894be24ec5be3dcff193039e196434",
+  "revision": 28,
+  "parentDigest": "ada898fe0f2a6225257d2fe0910fdf6253c1e33734abc001696d42731c89b276",
+  "parentBlob": "34f830ea51d0bfefe590d3c2f02c3c6c40547e25",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-v100",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "poc"
+        "id": "poc",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/2fef6de3306024b7ab7fadf64c7c8b2a1792016b/agent-harness/unified/poc-receipt.json",
+          "summary": "Two actual domains completed; seeded education QA failure repaired, ACC live read-only evidence checked, 15 snapshots and 14 transitions verified."
+        }
       }
     }
   },
@@ -637,9 +642,13 @@
             ],
             "purpose": "Two distinct real domain workflows and recovery",
             "gate": "Two distinct real domain workflows and recovery",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/2fef6de3306024b7ab7fadf64c7c8b2a1792016b/agent-harness/unified/poc-receipt.json",
+              "summary": "Two actual domains completed; seeded education QA failure repaired, ACC live read-only evidence checked, 15 snapshots and 14 transitions verified.",
+              "gatePassed": true
+            }
           },
           {
             "id": "finalize",
@@ -704,6 +713,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "poc",
             "attempt": 1
+          },
+          {
+            "seq": 9,
+            "type": "TASK_DONE",
+            "id": "poc",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/2fef6de3306024b7ab7fadf64c7c8b2a1792016b/agent-harness/unified/poc-receipt.json"
           }
         ],
         "finalQA": null,
@@ -711,5 +727,5 @@
       }
     }
   ],
-  "digest": "ada898fe0f2a6225257d2fe0910fdf6253c1e33734abc001696d42731c89b276"
+  "digest": "ec3429cd0352d4a0a5169c5b72798bd6dc17cb845b985e5ebcfe2d409d8d141e"
 }
