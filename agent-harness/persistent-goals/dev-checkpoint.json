@@ -36,7 +36,7 @@
       "perTask": 2
     },
     "status": "ACTIVE",
-    "attempts": 3,
+    "attempts": 4,
     "tasks": [
       {
         "id": "baseline",
@@ -79,9 +79,13 @@
         "priority": 98,
         "purpose": "implementation",
         "gate": "Source and test fixtures",
-        "status": "RUNNING",
+        "status": "DONE",
         "attempts": 1,
-        "evidence": null
+        "evidence": {
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/engine.mjs",
+          "summary": "Source committed and exact readback; SHA256 known vector passed; full tests next.",
+          "gatePassed": true
+        }
       },
       {
         "id": "tests",
@@ -92,8 +96,8 @@
         "priority": 97,
         "purpose": "tests",
         "gate": "Actual executed tests and baseline regression",
-        "status": "PENDING",
-        "attempts": 0,
+        "status": "RUNNING",
+        "attempts": 1,
         "evidence": null
       },
       {
@@ -172,6 +176,19 @@
         "type": "ATTEMPT_STARTED",
         "id": "implementation",
         "attempt": 1
+      },
+      {
+        "seq": 7,
+        "type": "TASK_DONE",
+        "id": "implementation",
+        "attempt": 1,
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/persistent-goals/engine.mjs"
+      },
+      {
+        "seq": 8,
+        "type": "ATTEMPT_STARTED",
+        "id": "tests",
+        "attempt": 1
       }
     ],
     "finalQA": null,
@@ -179,6 +196,6 @@
   },
   "next": {
     "kind": "RECOVER",
-    "id": "implementation"
+    "id": "tests"
   }
 }
