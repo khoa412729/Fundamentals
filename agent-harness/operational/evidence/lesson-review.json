@@ -1,0 +1,36 @@
+{
+  "receipt": {
+    "goal": "v21-lesson-review",
+    "state": "5e236f80cb985ffbf4e80a2fac71d74ccb9bd25e2768297aee0409daf0e54ed0",
+    "decision": "cfa116695c5c20cd0fc2f4e84b663b3353b67673d13a065941c4967722db1d6e",
+    "contentDigest": "0cd53d4635aee5989abf6cd5539f914e99d1e1a1c8db31e9dc318258bf3fd948",
+    "prompts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "answers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "status": "PASS",
+    "scope": "structural gate only; semantic review separate",
+    "digest": "4b2dc4468591a79c9b93a11232a653d8cc70e22e51e25cafd4e9440adc370c94"
+  },
+  "review": {
+    "scope": "structural gate only; semantic analysis and proposed repair are separate",
+    "finding": "A5 requires a more explicit limitation to align with teacher instructions on qualification",
+    "suggestedRevision": "Libraries provide books and quiet spaces, enabling learners to practise independently without paying for every resource, provided that they can access them and use the resources effectively.",
+    "appliedToSource": false
+  },
+  "sourceRegistryBlob": "292b41e48fc46483b96ff9866f31ba8b959dcb62",
+  "adapterCalls": 1,
+  "setupReads": 11
+}
