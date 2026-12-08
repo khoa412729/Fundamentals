@@ -28,3 +28,7 @@ The POC completed 8 tasks (6 initial + 2 added dynamically), 9 task attempts, 1 
 ## v1.0 — Unified Personal Agent Harness
 
 [Operating guide](unified/README.md) · [Two-domain POC](unified/poc-receipt.json) · [Acceptance](unified/acceptance-v1.0.0.json). Unified task bindings and governance over v0.7–v0.9; optional read-only ACC v0.6 observer. Use UPAH for the operational registry; do not bypass its binding checks through direct MWO mutations.
+
+## v1.1 — Workflow Self-evaluation & Improvement
+
+[Operating guide](improvement/README.md) · [Evaluation](improvement/evaluation.json) · [Live bounded replay](improvement/live-replay-receipt.json) · [Acceptance](improvement/acceptance-v1.1.0.json). On-demand evaluator; candidate remains staged pending explicit adoption approval.
