@@ -2,6 +2,7 @@
 
 Accepted within the single-turn POC scope. Independent from ACC Apps Script v0.6.0; no release.json, worker, trigger, scope or deployment change. This is a reusable Chat execution protocol and pure JavaScript decision controller, not a persistent model runtime. Chat supplies cognitive planning, authorized tool adapters, semantic QA and commits. The controller can run in a compatible JavaScript tool environment or Node for pure tests; Chat cannot import arbitrary remote code directly. Read the protocol at the beginning of each relevant goal. A normal chat will not automatically load this folder; explicitly reference it or add the bootstrap instruction to project instructions if desired.
 
+- [ROADMAP.md](ROADMAP.md): version roadmap, proposed acceptance gates and architecture constraints
 - [PROTOCOL.md](PROTOCOL.md): execution and safety contract
 - [controller.mjs](controller.mjs): deterministic state, dependency selection, QA retries, budget, recovery and termination
 - [self-test.mjs](self-test.mjs): run with Node (no dependencies)

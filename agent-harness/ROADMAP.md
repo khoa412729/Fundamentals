@@ -1,0 +1,53 @@
+# Chat-first Personal Agent Harness — Roadmap
+
+Updated: 2026-12-08. This is a planning document, not a release announcement or authorization to implement every future milestone.
+
+## Baseline
+
+- ACC v0.6.0: operational hardening; Apps Script runtime revision 8 remains the accepted deployment. [Acceptance](../automation/acceptance-v0.6.0.json).
+- Agent Harness v0.7.0: autonomous execution batching in Chat, independent from the Apps Script release. [POC acceptance](acceptance-v0.7.0.json): PASS_LIMITED_SCOPE; 8/8 tasks, 6/6 final gates, 0 additional user continuation turns, 3 checkpoint restores. A real per-batch tool-call limit was recovered within the same turn. No matched empirical baseline for intervention reduction.
+
+## Version roadmap
+
+| Version | Focus | Status | Intended outcome |
+|---|---|---|---|
+| v0.6 | Operational Hardening | Accepted | Reliable bounded workflow execution, checkpoint, retry, recovery and CI/CD |
+| v0.7 | Autonomous Execution Batching | POC accepted | Continue selecting, executing and validating tasks within a single Chat turn |
+| v0.8 | Persistent Goal Engine | Proposed — next | Resume a known goal across sessions using an external durable state |
+| v0.9 | Multi-Workflow Orchestration | Proposed | Coordinate several goals, dependencies, priorities and conflicting writes |
+| v1.0 | Unified Personal Agent Harness | Target | Integrate execution, goals, governance, recovery and reusable capabilities |
+| v1.1 | Workflow Self-evaluation & Improvement | Proposed | Identify recurring failures and propose evidence-based process improvements |
+| v1.2 | Resource & Token Optimization | Proposed | Measure resource use and reduce redundant context, work and tool calls |
+| v1.3 | Experience Reuse | Proposed | Reuse validated patterns and lessons from prior projects |
+| v2.0 | Adaptive Personal AI System | Long-term direction | Adapt workflows to varied domains and goals under user-controlled governance |
+
+## Proposed acceptance gates (to refine before implementation)
+
+### v0.8 — Persistent Goal Engine
+- Goal registry with stable IDs, scope, acceptance criteria, budgets, decisions, evidence and next action.
+- Versioned checkpoint and resume protocol; explicit ownership and permission checks; avoid duplicate or ambiguous effects.
+- Verify a real cross-conversation continuation using saved state, without requiring the original transcript. Distinguish manual activation of a new chat from automatic activation.
+- Reject invalid or conflicting checkpoints and preserve completed evidence. A failed or blocked goal must remain distinguishable from a completed goal.
+
+### v0.9 — Multi-Workflow Orchestration
+- Goal selection, dependency graph, priority, shared-resource conflict detection and bounded execution.
+- Demonstrate at least two independent goals and one dependency or contention case; prevent duplicate writes and unsafe scope escalation.
+
+### v1.0 — Unified Personal Agent Harness
+- Integrate accepted v0.7–v0.9 capabilities with ACC v0.6 as an optional execution adapter.
+- Validate end-to-end workflows in at least two distinct domains with recorded outcomes, human-intervention counts and failure recovery.
+- Publish a reproducible operating guide and acceptance record; retain versioned rollback and clear human approval gates.
+
+### v1.1–v2.0
+- v1.1: measure and compare recurring QA failures; propose bounded revisions; regressions must be checked before adopting changes.
+- v1.2: establish measurement coverage before asserting savings; distinguish serialized context length from model tokens and subscription usage.
+- v1.3: version and retrieve proven patterns with source provenance, validity conditions and privacy safeguards.
+- v2.0: demonstrate controlled adaptation across domains; keep human authority, auditable state and explicit resource limits.
+
+## Architecture constraints
+
+Chat remains the primary cognitive and coordination environment. Work, Codex, paid AI API and Scheduled Tasks are not dependencies of the main execution path. External tools may be used only within authorized scope. The existing Apps Script release is separate and must not be changed implicitly. Prefer single-turn batching, then durable continuation in a later authorized turn. Persistent goals do not automatically wake Chat; native automatic cross-turn activation remains unresolved. No claim of account-wide instruction installation, continuous model runtime, unlimited usage, guaranteed latency or provider/model independence without validation.
+
+## Development policy
+
+Advance versions after evidence-based acceptance, not simply because the version is on the roadmap. Record limitations, actual failures, corrections and measured metrics separately from estimates. Future milestones have no committed dates; proposed gates and sequencing may change after real use. The next planned milestone is v0.8, not yet implemented.
