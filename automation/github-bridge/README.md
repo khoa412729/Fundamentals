@@ -25,3 +25,5 @@ References: https://developers.google.com/apps-script/reference/url-fetch/url-fe
 ## Compatibility integration
 
 Use [ACTIVATION.md](ACTIVATION.md) as the current runbook; it supersedes older arm schema and activation instructions above. Initial read-only phase requires no write token. The candidate source now independently verifies the upstream run and requires a protected receipt; arm adds fundReceipt:null. Version-aware host facade and compatibility tests preserve the original v0.6 adapter and historical receipts.
+
+Compatibility candidate accepted: [compatibility-acceptance.json](compatibility-acceptance.json). Native CI: 174/174 Personal OS checks (142 inherited + 32 compatibility), 27/27 bridge cases including legacy selfTest, six deployment guard checks. Owner authentication remains required. Active runtime remains v0.6.0. Follow ACTIVATION.md; historical acceptance.json describes the earlier candidate, not the current source pin.

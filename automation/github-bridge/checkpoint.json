@@ -1,15 +1,13 @@
 {
   "goal": "acc-github-cross-repo-bridge",
-  "baseline": "a4ba4ab4d3b32758562ff751838a49f132e0be32",
-  "status": "PASS_CANDIDATE_SCOPE_ACTIVATION_BLOCKED",
-  "phase": "OWNER_AUTH_AND_COMPATIBILITY",
-  "testedCommit": "2fa118faf90b3b2ed0112168db07ba087892a15d",
+  "status": "PASS_TECHNICAL_CANDIDATE_OWNER_AUTH_REQUIRED",
+  "phase": "WAITING_OWNER_AUTH",
+  "testedCommit": "46dd3ee537ad56474304cd40d7beeabc661c812d",
   "activeRuntime": "0.6.0",
-  "ciRun": 48146479099,
-  "remaining": [
-    "Owner approval and configuration of GitHub fine-grained token(s) directly in Script Properties; actual Google UrlFetch scope authorization and manifest review.",
-    "Version-aware migration of v3.1/v3.2 adapter pinned to active ACC 0.6.0; compatibility tests before promotion.",
-    "Actual read-only runtime smoke and then separate bounded dispatch smoke on approved heads; no unattended dispatch until those pass."
-  ],
-  "next": "Preserve candidate branch and live v0.6; implement/test adapter migration before guarded activation; owner-only credential configuration and authorization required. No blind resubmission or release pointer change."
+  "ci": {
+    "worker": 48148275673,
+    "compatibility": 48149022236
+  },
+  "next": "Owner creates read-only PAT and stores in existing bound project; confirms monitored promotion. Host revalidates branch, pins, remote manifest and drained queue; no deployment until fresh authorization.",
+  "resume": "Read compatibility-acceptance.json and ACTIVATION.md. Do not use previous arm schema. Do not request write credential until monitoring passes."
 }

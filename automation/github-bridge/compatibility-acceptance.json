@@ -1,0 +1,86 @@
+{
+  "goal": "ACC v0.7 compatibility integration",
+  "status": "PASS_TECHNICAL_CANDIDATE_OWNER_AUTH_REQUIRED",
+  "base": "04ed56cd312dcb98e357087a60e76ebd28a31c0b",
+  "testedCommit": "46dd3ee537ad56474304cd40d7beeabc661c812d",
+  "workerTestedCommit": "469545d3caba80fb5895d7da1746d39dad4d445d",
+  "activeDeployment": "0.6.0",
+  "releaseChanged": false,
+  "checks": {
+    "personalOS": {
+      "run": 48149022236,
+      "job": 147770755167,
+      "conclusion": "success",
+      "regression": 142,
+      "compatibility": 32,
+      "total": 174,
+      "facadeSmoke": "PASS"
+    },
+    "worker": {
+      "run": 48148275673,
+      "job": 147768109192,
+      "conclusion": "success",
+      "legacySelfTestAssertions": 77,
+      "releaseGuardChecks": 6,
+      "bridgeCases": 27,
+      "includesLegacySelfTest": true
+    },
+    "classification": "native CI on candidate; worker HTTP, properties and trigger services mocked; legacy and persistent worker outputs exercised in host verifier; no live v0.7 deployment"
+  },
+  "pins": {
+    "automation/apps-script/Code-v0.7.gs": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
+    "automation/github-bridge/self-test.mjs": "7926573b1d59b24d36fd0e876f5e2d76cbc334c9",
+    "automation/github-bridge/security-review.json": "e6a0b884b37fd77620bcce191c4a357d8d7c0a77",
+    "automation/github-bridge/ACTIVATION.md": "cdc6678be33bd5439e50c089acac725ec0313324",
+    "agent-harness/runtime/compat.mjs": "c7bfeedd653a783f55e53c52752f1f23b3c6032a",
+    "agent-harness/runtime/compat-test.mjs": "f7aff54b3fb22228018b2abe78d848fdb636a3cf",
+    "agent-harness/runtime/regression.mjs": "d5e56e724fbb89b1297b1412c17c5d4140d8a072",
+    ".github/workflows/personal-os-runtime-ci.yml": "5626f8a7d423a329855cd2c76b277a278407152b",
+    ".github/workflows/apps-script-ci.yml": "67861d313735bf89ad74cca6776f68b473bdf0af"
+  },
+  "protectedPins": {
+    "automation/release.json": "db32ee474d5c532a4abffba3cb7fbbab44d60b66",
+    "automation/apps-script/Code-v0.6.gs": "fb97878fe4f2b636df6ac7d908ef2bbd128d36ca",
+    "agent-harness/runtime/adapter.mjs": "cda1900db4c25f5917cb170e08f99c8a0ccbe7a2",
+    "agent-harness/operational/registry.json": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+    "agent-harness/production/verify.mjs": "fd25899bf7336897e8e7cf856df59f5f599e2868"
+  },
+  "main": "a4ba4ab4d3b32758562ff751838a49f132e0be32",
+  "riftMain": "61f4dca16caa202c73925f9608a6fe8a0a3ca0e1",
+  "decisions": [
+    "Preserve original adapter and historical evidence; additive compatibility facade accepts only exact version/blob pairs.",
+    "Use read-only PAT first; dispatch credential and expiring job arm optional after real monitoring acceptance.",
+    "Require protected receipt and independent upstream run recheck for dependent dispatch; exact workflow path; no blind POST retry.",
+    "Preserve existing deployment and trigger; staged source promotion only after authorization."
+  ],
+  "limitations": [
+    "Remote Apps Script manifest not inspected in this task; explicit scope changes may require owner edit/approval. Current source synchronization preserves manifest.",
+    "Token is repo-level, not workflow-level; project editors can access Script Properties. No independent penetration test.",
+    "Live v0.7 source, HTTP, OAuth and cross-repo dispatch not tested. Runner billing not measured.",
+    "No atomic branch pin-to-dispatch guarantee; wrong run SHA blocks downstream; no automatic Chat activation.",
+    "Compatibility preflight relies on host obtaining real source and live version proof; stored grant/boolean is not actual owner consent."
+  ],
+  "ownerNext": {
+    "phase": "A",
+    "token": "ACC-GitHub-Monitor",
+    "repositorySelection": [
+      "Fundamentals",
+      "Rift-suite"
+    ],
+    "permissions": {
+      "Actions": "Read-only",
+      "Metadata": "Read-only (automatic)"
+    },
+    "property": "ACC_GITHUB_READ_TOKEN",
+    "neverShareValue": true,
+    "writeTokenRequiredNow": false,
+    "runbook": "automation/github-bridge/ACTIVATION.md"
+  },
+  "metrics": {
+    "additionalUserContinuationTurns": 0,
+    "credentialActions": 0,
+    "deploymentActions": 0,
+    "liveNetworkCallsFromAppsScript": 0,
+    "paidAIAPI": false
+  }
+}
