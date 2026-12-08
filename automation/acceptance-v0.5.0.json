@@ -1,0 +1,189 @@
+{
+  "release": "0.5.0",
+  "date": "2026-12-08",
+  "releaseCommit": "b9606f12e46ddba05e7794a0da60f4e6afa60b8a",
+  "sourceBlob": "fa4b6fca0bd0765950e09c01eefa54ea410881c7",
+  "baseline": "0.4.0",
+  "ci": {
+    "runId": 48030146676,
+    "result": "PASS",
+    "assertionsPassed": 61
+  },
+  "cd": {
+    "runId": 48030146857,
+    "result": "PASS",
+    "mode": "promote",
+    "sourceReadback": "0.5.0",
+    "deployedAtUtc": "2026-12-08T09:31:22.009Z"
+  },
+  "runtime": {
+    "source": "AI Command Center / Commands!A35:G47",
+    "fixture": "Unchanged synthetic Data!A1:D5",
+    "tests": [
+      {
+        "id": "V050-SMOKE-VERSION-001",
+        "command": "VERSION",
+        "expected": "0.5.0",
+        "observedRow": [
+          "V050-SMOKE-VERSION-001",
+          "VERSION",
+          "PENDING"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-HEALTH-001",
+        "command": "SYSTEM_HEALTH",
+        "expected": "runtimeVersion 0.5.0; workerTriggers 1; maxBatch 20",
+        "observedRow": [
+          "V050-SMOKE-HEALTH-001",
+          "SYSTEM_HEALTH",
+          "PENDING"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-PING-001",
+        "command": "PING",
+        "expected": "PONG",
+        "observedRow": [
+          "V050-SMOKE-PING-001",
+          "PING",
+          "PENDING"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-SCHEDULER-001",
+        "command": "SCHEDULER_STATUS",
+        "expected": "Scheduler counts and retry policy",
+        "observedRow": [
+          "V050-SMOKE-SCHEDULER-001",
+          "SCHEDULER_STATUS",
+          "PENDING"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-SYSTEM-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "expected": "COMPLETED; distinct invocation timestamps; no repeated completed step",
+        "observedRow": [
+          "V050-SMOKE-SYSTEM-001",
+          "JOB_SYSTEM_CHECK",
+          "PENDING"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-AUDIT-001",
+        "command": "JOB_DATA_AUDIT",
+        "expected": "BLOCKED; missingCells 1; dependent summary SKIPPED",
+        "observedRow": [
+          "V050-SMOKE-AUDIT-001",
+          "JOB_DATA_AUDIT",
+          "PENDING"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-REVIEW-001",
+        "command": "JOB_DATA_REVIEW",
+        "expected": "COMPLETED; mean 25; retained missingCells finding",
+        "observedRow": [
+          "V050-SMOKE-REVIEW-001",
+          "JOB_DATA_REVIEW",
+          "PENDING"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-RETRY-001",
+        "command": "JOB_DEMO_RETRY",
+        "expected": "COMPLETED; PING attempts 2; retryCount 1",
+        "observedRow": [
+          "V050-SMOKE-RETRY-001",
+          "JOB_DEMO_RETRY",
+          "PENDING"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-EXHAUST-001",
+        "command": "JOB_DEMO_EXHAUST",
+        "expected": "FAILED; PING attempts 3; retryCount 2; health SKIPPED",
+        "observedRow": [
+          "V050-SMOKE-EXHAUST-001",
+          "JOB_DEMO_EXHAUST",
+          "PENDING"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-SCHEDULED-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "expected": "COMPLETED; first attempt at or after 2026-12-08T09:41:22.000Z",
+        "observedRow": [
+          "V050-SMOKE-SCHEDULED-001",
+          "JOB_SYSTEM_CHECK",
+          "PENDING",
+          "",
+          "",
+          "2026-12-08T09:41:22.000Z"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-BAD-SCHEDULE-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "expected": "ERROR / Invalid schedule or checkpoint; manual review required",
+        "observedRow": [
+          "V050-SMOKE-BAD-SCHEDULE-001",
+          "JOB_SYSTEM_CHECK",
+          "PENDING",
+          "",
+          "",
+          "not-a-timestamp"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-BAD-CHECKPOINT-001",
+        "command": "JOB_SYSTEM_CHECK",
+        "expected": "ERROR / Invalid schedule or checkpoint; manual review required",
+        "observedRow": [
+          "V050-SMOKE-BAD-CHECKPOINT-001",
+          "JOB_SYSTEM_CHECK",
+          "PENDING",
+          "",
+          "",
+          "",
+          "not-json"
+        ],
+        "verdict": "PENDING_REVIEW"
+      },
+      {
+        "id": "V050-SMOKE-UNKNOWN-001",
+        "command": "JOB_UNKNOWN",
+        "expected": "ERROR / Unknown command",
+        "observedRow": [
+          "V050-SMOKE-UNKNOWN-001",
+          "JOB_UNKNOWN",
+          "PENDING"
+        ],
+        "verdict": "PENDING_REVIEW"
+      }
+    ],
+    "total": 13,
+    "finalVerdict": "PENDING"
+  },
+  "acceptance": "DEPLOYED_RUNTIME_ACCEPTANCE_PENDING",
+  "limitations": [
+    "Retry demos inject controlled synthetic errors, not real Google outages.",
+    "Actual worker termination not performed; interrupted-intent recovery is self-tested only.",
+    "No exactly-once guarantee; incomplete read-only attempts may repeat.",
+    "One-time not-before scheduling, not recurring scheduling; existing five-minute trigger.",
+    "No concurrent-edit stress, rollback, quota or long-term reliability qualification.",
+    "Drain active jobs before future deployment; checkpoint version pinned."
+  ]
+}
