@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 9,
-  "parentDigest": "d3acc0b419901d15c20066fc1f9194b82fcbd1cc084c9082ee6c70f73b45b437",
-  "parentBlob": "09dea3930d04ba731a18a473f3867fef0a3951ff",
+  "revision": 10,
+  "parentDigest": "293498092b0421b64008c44e3e5f5078d12683827729e833bdc14a303279d913",
+  "parentBlob": "c0341eeb4b1b4962a31c6d89686fa68508b097f4",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "mwo-v090",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "design"
+        "id": "design",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/f3e22e876ea64b82961d5239cec7d18a099eb0a2/agent-harness/orchestration/DESIGN.md",
+          "summary": "Serial cooperative scheduling, immutable metadata, dependency completion, resource claims, global lock and CAS threat model documented."
+        }
       }
     }
   },
@@ -364,9 +369,13 @@
             "depends": [],
             "purpose": "Architecture and threat model",
             "gate": "Architecture and threat model",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/f3e22e876ea64b82961d5239cec7d18a099eb0a2/agent-harness/orchestration/DESIGN.md",
+              "summary": "Serial cooperative scheduling, immutable metadata, dependency completion, resource claims, global lock and CAS threat model documented.",
+              "gatePassed": true
+            }
           },
           {
             "id": "implementation",
@@ -431,6 +440,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "design",
             "attempt": 1
+          },
+          {
+            "seq": 3,
+            "type": "TASK_DONE",
+            "id": "design",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/f3e22e876ea64b82961d5239cec7d18a099eb0a2/agent-harness/orchestration/DESIGN.md"
           }
         ],
         "finalQA": null,
@@ -438,5 +454,5 @@
       }
     }
   ],
-  "digest": "293498092b0421b64008c44e3e5f5078d12683827729e833bdc14a303279d913"
+  "digest": "3178b17a43f918cd5ffbe572c049619093e74ed0c0a228e2cbd34cca1b351190"
 }
