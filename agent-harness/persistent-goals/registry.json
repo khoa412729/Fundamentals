@@ -2,21 +2,35 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 42,
-  "parentDigest": "1e6ac0607e3b76106b4909f6021d6e0fe5c7d6d4ce3c8a31d11c87b38f11d1d9",
-  "parentBlob": "ab340a3eb0bab856d759bc5cff6d52ee40ad74b5",
+  "revision": 43,
+  "parentDigest": "7f63ff5e25f8c6d4ffc3e7e29a3bf40183489803cd229fadc7fe4cdc985f7fbe",
+  "parentBlob": "97787b594af4a8ae5c132c84deba567ed11dac79",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "wsei-v110",
-      "op": "finish",
+      "op": "complete",
       "args": {
-        "id": "finalize",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/8b8553906a1b8eea04299df67162fbe0f3bc4497/agent-harness/improvement/acceptance-v1.1.0.json",
-          "summary": "Four scoped gates verified; governance readback, prior releases preserved; candidate adoption remains unapproved."
-        }
+        "passed": true,
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/8b8553906a1b8eea04299df67162fbe0f3bc4497/agent-harness/improvement/acceptance-v1.1.0.json",
+        "criteria": [
+          {
+            "criterion": "Pinned actual execution evidence, deduplication and separation of seeded faults",
+            "passed": true
+          },
+          {
+            "criterion": "Deterministic evaluation, bounded proposals and fail-closed adoption controls",
+            "passed": true
+          },
+          {
+            "criterion": "Actual matched fixture comparison, regression execution and traceable improvement artifact",
+            "passed": true
+          },
+          {
+            "criterion": "Versioned guide, scope audit and preservation of v0.6–v1.0",
+            "passed": true
+          }
+        ]
       }
     }
   },
@@ -803,7 +817,7 @@
           "attempts": 12,
           "perTask": 2
         },
-        "status": "ACTIVE",
+        "status": "COMPLETED",
         "attempts": 5,
         "tasks": [
           {
@@ -959,12 +973,38 @@
             "id": "finalize",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/8b8553906a1b8eea04299df67162fbe0f3bc4497/agent-harness/improvement/acceptance-v1.1.0.json"
+          },
+          {
+            "seq": 12,
+            "type": "GOAL_COMPLETED",
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/8b8553906a1b8eea04299df67162fbe0f3bc4497/agent-harness/improvement/acceptance-v1.1.0.json"
           }
         ],
-        "finalQA": null,
-        "stopReason": null
+        "finalQA": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/8b8553906a1b8eea04299df67162fbe0f3bc4497/agent-harness/improvement/acceptance-v1.1.0.json",
+          "criteria": [
+            {
+              "criterion": "Pinned actual execution evidence, deduplication and separation of seeded faults",
+              "passed": true
+            },
+            {
+              "criterion": "Deterministic evaluation, bounded proposals and fail-closed adoption controls",
+              "passed": true
+            },
+            {
+              "criterion": "Actual matched fixture comparison, regression execution and traceable improvement artifact",
+              "passed": true
+            },
+            {
+              "criterion": "Versioned guide, scope audit and preservation of v0.6–v1.0",
+              "passed": true
+            }
+          ]
+        },
+        "stopReason": "all tasks and final criteria verified"
       }
     }
   ],
-  "digest": "7f63ff5e25f8c6d4ffc3e7e29a3bf40183489803cd229fadc7fe4cdc985f7fbe"
+  "digest": "618792e873e19381bb6bea97217ce4b3c9e2f0ccf4a95d797f129f0f127d2170"
 }
