@@ -2,21 +2,16 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 10,
-  "parentDigest": "293498092b0421b64008c44e3e5f5078d12683827729e833bdc14a303279d913",
-  "parentBlob": "c0341eeb4b1b4962a31c6d89686fa68508b097f4",
+  "revision": 11,
+  "parentDigest": "3178b17a43f918cd5ffbe572c049619093e74ed0c0a228e2cbd34cca1b351190",
+  "parentBlob": "91d258bfeb57ff0312f8065b510c047d9ea12409",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "mwo-v090",
-      "op": "finish",
+      "op": "start",
       "args": {
-        "id": "design",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/f3e22e876ea64b82961d5239cec7d18a099eb0a2/agent-harness/orchestration/DESIGN.md",
-          "summary": "Serial cooperative scheduling, immutable metadata, dependency completion, resource claims, global lock and CAS threat model documented."
-        }
+        "id": "implementation"
       }
     }
   },
@@ -360,7 +355,7 @@
           "perTask": 2
         },
         "status": "ACTIVE",
-        "attempts": 1,
+        "attempts": 2,
         "tasks": [
           {
             "id": "design",
@@ -386,8 +381,8 @@
             ],
             "purpose": "Reviewed source and fixtures",
             "gate": "Reviewed source and fixtures",
-            "status": "PENDING",
-            "attempts": 0,
+            "status": "RUNNING",
+            "attempts": 1,
             "evidence": null
           },
           {
@@ -447,6 +442,12 @@
             "id": "design",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/f3e22e876ea64b82961d5239cec7d18a099eb0a2/agent-harness/orchestration/DESIGN.md"
+          },
+          {
+            "seq": 4,
+            "type": "ATTEMPT_STARTED",
+            "id": "implementation",
+            "attempt": 1
           }
         ],
         "finalQA": null,
@@ -454,5 +455,5 @@
       }
     }
   ],
-  "digest": "3178b17a43f918cd5ffbe572c049619093e74ed0c0a228e2cbd34cca1b351190"
+  "digest": "71909b6431bc72a8ddf61d6b9c6f49ba2f7dfec31ee2866ac9ce36c7bf58dd43"
 }
