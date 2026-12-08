@@ -55,3 +55,5 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 - [Persistent Goal Engine v0.8](agent-harness/persistent-goals/README.md) — accepted within the user-initiated cross-conversation POC scope. [Roadmap](agent-harness/ROADMAP.md). Resume: `PGE resume khoa412729/Fundamentals`.
 
 - [Multi-Workflow Orchestration v0.9](agent-harness/orchestration/README.md) — cooperative serial multi-goal POC; resume: `MWO resume khoa412729/Fundamentals`.
+
+- [Unified Personal Agent Harness v1.0](agent-harness/unified/README.md) — unified Chat-first protocol and bounded optional ACC read-only adapter; resume: `UPAH resume khoa412729/Fundamentals`.
