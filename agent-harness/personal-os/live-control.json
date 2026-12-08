@@ -1,0 +1,204 @@
+{
+  "classification": "actual GitHub source reads",
+  "candidate": "5be5caa2d567fd7cecc9a159cbf81ac016475c97",
+  "optimizedBlob": "012f90c27e681ba6d3eb138b7a624d23a59cac68",
+  "planBlob": "2bd2655da7786e4eff34c6be534d96c56c796926",
+  "observed": [
+    {
+      "path": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+      "blob": "cc27bdb468f1feec0c68c278c5957dab18dc8f49",
+      "ref": "e1669927627ac52e111212088e917c0553461688",
+      "contentDigest": "0cd53d4635aee5989abf6cd5539f914e99d1e1a1c8db31e9dc318258bf3fd948"
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/06_EXECUTION_QA.md",
+      "blob": "d8d9e17828975e3346de64be70dea4d992170f51",
+      "ref": "e1669927627ac52e111212088e917c0553461688",
+      "contentDigest": "1b62f376b9e808662bef82dda53f65cdc9c214fd6f91529ffacec164fb399cd4"
+    },
+    {
+      "path": "portable-ai-context/04_methodologies/README.md",
+      "blob": "0688b1ac27a43ae280c0cab9df3efc37816e5f31",
+      "ref": "e1669927627ac52e111212088e917c0553461688",
+      "contentDigest": "8ddd2f6910495250eb890c66c0084cff48f1836260588666f94eb4811991fbef"
+    },
+    {
+      "path": "agent-harness/autonomous/acceptance-v2.3.0.json",
+      "blob": "00395033ca68262c55d5fc4543bcb73afc59cd4d",
+      "ref": "e1669927627ac52e111212088e917c0553461688",
+      "contentDigest": "eb344a6b475cfec1bfe555bd331271aa3b6c520a7661f3fde26062173863c903"
+    },
+    {
+      "path": "automation/README.md",
+      "blob": "65b097ad7fb13d7901783a9ffe78f8e776040ff1",
+      "ref": "e1669927627ac52e111212088e917c0553461688",
+      "contentDigest": "1284edae59c4b3bf3baafda2e1e55736250525e46f13896c20ab65b2970b7abd"
+    },
+    {
+      "path": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+      "blob": "cc27bdb468f1feec0c68c278c5957dab18dc8f49",
+      "ref": "e1669927627ac52e111212088e917c0553461688",
+      "contentDigest": "0cd53d4635aee5989abf6cd5539f914e99d1e1a1c8db31e9dc318258bf3fd948"
+    }
+  ],
+  "result": {
+    "planDigest": "cf96e8601808d57eb7d023e24162930ade3ae0bff4cb8be36841f9c6feb42ca8",
+    "outputs": [
+      {
+        "id": "review-lesson",
+        "domain": "education",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "agent-harness/unified/workspaces/education/causal-reasoning.md",
+          "e1669927627ac52e111212088e917c0553461688",
+          "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+        ],
+        "contentDigest": "0cd53d4635aee5989abf6cd5539f914e99d1e1a1c8db31e9dc318258bf3fd948",
+        "result": {
+          "headings": [
+            "# Causal reasoning — speaking practice",
+            "## Technique",
+            "## Practice prompts",
+            "## Model answers",
+            "## Teacher instructions"
+          ],
+          "headingCount": 5,
+          "lineCount": 27
+        }
+      },
+      {
+        "id": "review-execution-qa",
+        "domain": "administration",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "portable-ai-context/04_methodologies/06_EXECUTION_QA.md",
+          "e1669927627ac52e111212088e917c0553461688",
+          "d8d9e17828975e3346de64be70dea4d992170f51"
+        ],
+        "contentDigest": "1b62f376b9e808662bef82dda53f65cdc9c214fd6f91529ffacec164fb399cd4",
+        "result": {
+          "headings": [
+            "# High-Agency Execution & Risk-Based QA",
+            "## M11 — Execute, Continue & Repair",
+            "## M12 — Efficient Assurance",
+            "## M13 — Source-to-Obligation / Professional Document"
+          ],
+          "headingCount": 4,
+          "lineCount": 33
+        }
+      },
+      {
+        "id": "review-methodologies",
+        "domain": "knowledge",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "portable-ai-context/04_methodologies/README.md",
+          "e1669927627ac52e111212088e917c0553461688",
+          "0688b1ac27a43ae280c0cab9df3efc37816e5f31"
+        ],
+        "contentDigest": "8ddd2f6910495250eb890c66c0084cff48f1836260588666f94eb4811991fbef",
+        "result": {
+          "headings": [
+            "# Methodology Library — v0.6",
+            "## Use",
+            "## Common run record",
+            "## Routing examples"
+          ],
+          "headingCount": 4,
+          "lineCount": 21
+        }
+      },
+      {
+        "id": "audit-release",
+        "domain": "engineering",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "agent-harness/autonomous/acceptance-v2.3.0.json",
+          "e1669927627ac52e111212088e917c0553461688",
+          "00395033ca68262c55d5fc4543bcb73afc59cd4d"
+        ],
+        "contentDigest": "eb344a6b475cfec1bfe555bd331271aa3b6c520a7661f3fde26062173863c903",
+        "result": {
+          "headings": [],
+          "headingCount": 0,
+          "lineCount": 113,
+          "release": {
+            "version": "2.3.0",
+            "status": "PASS_LIMITED_SCOPE",
+            "tests": {
+              "legacy": 332,
+              "new": 22,
+              "total": 354,
+              "failed": 0
+            },
+            "registry": 22
+          }
+        }
+      },
+      {
+        "id": "review-acc-guide",
+        "domain": "operations",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "automation/README.md",
+          "e1669927627ac52e111212088e917c0553461688",
+          "65b097ad7fb13d7901783a9ffe78f8e776040ff1"
+        ],
+        "contentDigest": "1284edae59c4b3bf3baafda2e1e55736250525e46f13896c20ab65b2970b7abd",
+        "result": {
+          "headings": [
+            "# AI Command Center",
+            "## Install",
+            "## Queue protocol",
+            "## v0.2 — installed and functionally accepted",
+            "### Upgrade and acceptance",
+            "### Live acceptance evidence",
+            "## CI/CD",
+            "## v0.3.0 — bounded Data Processing Engine (accepted)",
+            "## v0.4.0 — Multi-step Workflow Engine (accepted)",
+            "## v0.5.0 — Scheduling & Error Recovery (accepted)",
+            "## v0.6.0 — Operational Hardening (accepted)"
+          ],
+          "headingCount": 11,
+          "lineCount": 106
+        }
+      },
+      {
+        "id": "review-lesson",
+        "domain": "education",
+        "pin": [
+          "khoa412729/Fundamentals",
+          "agent-harness/unified/workspaces/education/causal-reasoning.md",
+          "e1669927627ac52e111212088e917c0553461688",
+          "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+        ],
+        "contentDigest": "0cd53d4635aee5989abf6cd5539f914e99d1e1a1c8db31e9dc318258bf3fd948",
+        "result": {
+          "headings": [
+            "# Causal reasoning — speaking practice",
+            "## Technique",
+            "## Practice prompts",
+            "## Model answers",
+            "## Teacher instructions"
+          ],
+          "headingCount": 5,
+          "lineCount": 27
+        }
+      }
+    ],
+    "calls": 6,
+    "sourceBytes": 30342,
+    "providerTokens": null,
+    "policyChanged": false,
+    "digest": "82beed41d38f2f7a6be4c264981a21aa2fcdd87cffcfeb30dbb939ff247e75a3"
+  },
+  "compare": {
+    "outputsIdentical": true,
+    "controlCalls": 6,
+    "optimizedCalls": 5,
+    "controlBytes": 30342,
+    "optimizedBytes": 28807,
+    "providerTokens": null,
+    "scope": "business source calls/UTF-8 bytes only; setup/readback/publication excluded; deliberately duplicated source"
+  }
+}
