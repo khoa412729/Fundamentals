@@ -2,124 +2,16 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 32,
-  "parentDigest": "48afcb0d389069afcf9de5971968044469a30d4141a2b80817538f2a56aa586a",
-  "parentBlob": "b538fbca58e72f3bf676aa780212facf7f5d4794",
+  "revision": 33,
+  "parentDigest": "e57afbece63a381ff2114e04c39c47cbfe1ca3cde72a60802d3e3af775bcb7f0",
+  "parentBlob": "300e9301c26d405d52526a876c0df74e47a3a4d0",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "wsei-v110",
-      "op": "register",
-      "record": {
-        "id": "wsei-v110",
-        "owner": "khoa412729",
-        "authority": "Explicit user request to develop v1.1; repo-only bounded changes and read-only historical evidence",
-        "scope": "khoa412729/Fundamentals agent-harness/improvement, governance README/ROADMAP and PGE development ledger; no runtime or operational registry changes",
-        "provenance": "https://github.com/khoa412729/Fundamentals/commit/c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5",
-        "decisions": [
-          "Use actual pinned incident receipts and ledgers, distinguish seeded and spontaneous incidents.",
-          "Compare bounded batch planning on identical historical replay workloads; no token or actual latency savings claim.",
-          "Candidate improvements only, no automatic modification of accepted runtime or policy; distinct explicit approval required for adoption."
-        ],
-        "state": {
-          "schema": 1,
-          "version": "0.7.0",
-          "goalId": "wsei-v110",
-          "objective": "Develop and verify controlled workflow self-evaluation v1.1",
-          "criteria": [
-            "Pinned actual execution evidence, deduplication and separation of seeded faults",
-            "Deterministic evaluation, bounded proposals and fail-closed adoption controls",
-            "Actual matched fixture comparison, regression execution and traceable improvement artifact",
-            "Versioned guide, scope audit and preservation of v0.6–v1.0"
-          ],
-          "allowedKinds": [
-            "design",
-            "code",
-            "qa",
-            "poc",
-            "publish"
-          ],
-          "budget": {
-            "tasks": 8,
-            "attempts": 12,
-            "perTask": 2
-          },
-          "status": "ACTIVE",
-          "attempts": 0,
-          "tasks": [
-            {
-              "id": "design",
-              "kind": "design",
-              "priority": 100,
-              "depends": [],
-              "purpose": "design",
-              "gate": "Pinned actual execution evidence, deduplication and separation of seeded faults",
-              "status": "PENDING",
-              "attempts": 0,
-              "evidence": null
-            },
-            {
-              "id": "implementation",
-              "kind": "code",
-              "priority": 99,
-              "depends": [
-                "design"
-              ],
-              "purpose": "implementation",
-              "gate": "Deterministic evaluation, bounded proposals and fail-closed adoption controls",
-              "status": "PENDING",
-              "attempts": 0,
-              "evidence": null
-            },
-            {
-              "id": "tests",
-              "kind": "qa",
-              "priority": 98,
-              "depends": [
-                "implementation"
-              ],
-              "purpose": "tests",
-              "gate": "Actual matched fixture comparison, regression execution and traceable improvement artifact",
-              "status": "PENDING",
-              "attempts": 0,
-              "evidence": null
-            },
-            {
-              "id": "poc",
-              "kind": "poc",
-              "priority": 97,
-              "depends": [
-                "tests"
-              ],
-              "purpose": "poc",
-              "gate": "Versioned guide, scope audit and preservation of v0.6–v1.0",
-              "status": "PENDING",
-              "attempts": 0,
-              "evidence": null
-            },
-            {
-              "id": "finalize",
-              "kind": "publish",
-              "priority": 96,
-              "depends": [
-                "poc"
-              ],
-              "purpose": "finalize",
-              "gate": "Versioned guide, scope audit and preservation of v0.6–v1.0",
-              "status": "PENDING",
-              "attempts": 0,
-              "evidence": null
-            }
-          ],
-          "events": [
-            {
-              "seq": 1,
-              "type": "GOAL_CREATED"
-            }
-          ],
-          "finalQA": null,
-          "stopReason": null
-        }
+      "op": "start",
+      "args": {
+        "id": "design"
       }
     }
   },
@@ -907,7 +799,7 @@
           "perTask": 2
         },
         "status": "ACTIVE",
-        "attempts": 0,
+        "attempts": 1,
         "tasks": [
           {
             "id": "design",
@@ -916,8 +808,8 @@
             "depends": [],
             "purpose": "design",
             "gate": "Pinned actual execution evidence, deduplication and separation of seeded faults",
-            "status": "PENDING",
-            "attempts": 0,
+            "status": "RUNNING",
+            "attempts": 1,
             "evidence": null
           },
           {
@@ -977,6 +869,12 @@
           {
             "seq": 1,
             "type": "GOAL_CREATED"
+          },
+          {
+            "seq": 2,
+            "type": "ATTEMPT_STARTED",
+            "id": "design",
+            "attempt": 1
           }
         ],
         "finalQA": null,
@@ -984,5 +882,5 @@
       }
     }
   ],
-  "digest": "e57afbece63a381ff2114e04c39c47cbfe1ca3cde72a60802d3e3af775bcb7f0"
+  "digest": "9bb438870d8af7aa15389ae9a2c3079c84e5392a4f23bf869b8ac41487184a69"
 }
