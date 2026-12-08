@@ -44,3 +44,7 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 - Mỗi tài sản có một vị trí nguồn chính; liên kết thay vì sao chép.
 - Không commit credential, API key hoặc hồ sơ học sinh. Giữ repo private.
 - Dự án thử nghiệm và mô phỏng mới thuộc Sandbox; tài sản tri thức và skill tái sử dụng thuộc repo này.
+
+## Automation
+
+- [AI Command Center](automation/README.md) — Google Sheets command queue and restricted Apps Script worker; runtime activation and live acceptance pending.
