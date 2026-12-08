@@ -1,0 +1,5 @@
+{
+  "status": "IN_PROGRESS",
+  "baseline": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+  "next": "bootstrap from pinned legacy registries, execute live workflows, verify and release"
+}
