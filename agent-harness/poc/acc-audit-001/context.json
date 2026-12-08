@@ -2,7 +2,7 @@
   "goalId": "acc-audit-001",
   "version": "0.7.0",
   "objective": "Publish a reproducible read-only operational audit of accepted ACC v0.6 using live queue, registry, Ops, pinned acceptance files and checksum evidence; do not change ACC runtime.",
-  "status": "ACTIVE",
+  "status": "COMPLETED",
   "criteria": [
     "Release identity and source blob match accepted v0.6 revision 8",
     "Live queue reconciles to accepted cases; registry and Ops observed",
@@ -74,11 +74,13 @@
     {
       "id": "publish",
       "kind": "publish",
-      "status": "RUNNING",
+      "status": "DONE",
       "attempts": 1,
       "depends": [
         "qa"
-      ]
+      ],
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/81ab712615c3a844aa9cdffda3969127fefd609c/agent-harness/poc/acc-audit-001/audit-report.md",
+      "summary": "Verified persisted publication intent against exact candidate and committed report; no duplicate write."
     },
     {
       "id": "checkpoint-audit",
@@ -105,9 +107,40 @@
     }
   ],
   "next": {
-    "kind": "RECOVER",
-    "id": "publish"
+    "kind": "STOP",
+    "status": "COMPLETED",
+    "reason": "all tasks and final criteria verified"
   },
-  "lastEventSeq": 20,
-  "stopReason": null
+  "lastEventSeq": 23,
+  "stopReason": "all tasks and final criteria verified",
+  "finalQA": {
+    "passed": true,
+    "ref": "https://github.com/khoa412729/Fundamentals/blob/81ab712615c3a844aa9cdffda3969127fefd609c/agent-harness/poc/acc-audit-001/audit-report.md",
+    "criteria": [
+      {
+        "criterion": "Release identity and source blob match accepted v0.6 revision 8",
+        "passed": true
+      },
+      {
+        "criterion": "Live queue reconciles to accepted cases; registry and Ops observed",
+        "passed": true
+      },
+      {
+        "criterion": "All ERROR rows reconciled to expected test evidence; historical VERSION remediation disclosed",
+        "passed": true
+      },
+      {
+        "criterion": "All six terminal checkpoint digests independently recomputed and matched",
+        "passed": true
+      },
+      {
+        "criterion": "Seeded QA defect detected, corrected; final report verified on GitHub",
+        "passed": true
+      },
+      {
+        "criterion": "Original release manifest and Apps Script source unchanged; no ACC writes",
+        "passed": true
+      }
+    ]
+  }
 }

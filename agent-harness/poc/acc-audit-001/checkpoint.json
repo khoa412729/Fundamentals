@@ -22,7 +22,7 @@
     "attempts": 18,
     "perTask": 2
   },
-  "status": "ACTIVE",
+  "status": "COMPLETED",
   "attempts": 9,
   "tasks": [
     {
@@ -117,9 +117,13 @@
       ],
       "purpose": "Publish verified audit report in dedicated POC directory",
       "gate": "GitHub commit and report readback match",
-      "status": "RUNNING",
+      "status": "DONE",
       "attempts": 1,
-      "evidence": null
+      "evidence": {
+        "ref": "https://github.com/khoa412729/Fundamentals/blob/81ab712615c3a844aa9cdffda3969127fefd609c/agent-harness/poc/acc-audit-001/audit-report.md",
+        "summary": "Verified persisted publication intent against exact candidate and committed report; no duplicate write.",
+        "gatePassed": true
+      }
     },
     {
       "id": "checkpoint-audit",
@@ -290,8 +294,56 @@
       "type": "ATTEMPT_STARTED",
       "id": "publish",
       "attempt": 1
+    },
+    {
+      "seq": 21,
+      "type": "RECOVERY_CHECK",
+      "id": "publish",
+      "disposition": "VERIFIED_DONE",
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/81ab712615c3a844aa9cdffda3969127fefd609c/agent-harness/poc/acc-audit-001/audit-report.md"
+    },
+    {
+      "seq": 22,
+      "type": "TASK_DONE",
+      "id": "publish",
+      "attempt": 1,
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/81ab712615c3a844aa9cdffda3969127fefd609c/agent-harness/poc/acc-audit-001/audit-report.md"
+    },
+    {
+      "seq": 23,
+      "type": "GOAL_COMPLETED",
+      "ref": "https://github.com/khoa412729/Fundamentals/blob/81ab712615c3a844aa9cdffda3969127fefd609c/agent-harness/poc/acc-audit-001/audit-report.md"
     }
   ],
-  "finalQA": null,
-  "stopReason": null
+  "finalQA": {
+    "passed": true,
+    "ref": "https://github.com/khoa412729/Fundamentals/blob/81ab712615c3a844aa9cdffda3969127fefd609c/agent-harness/poc/acc-audit-001/audit-report.md",
+    "criteria": [
+      {
+        "criterion": "Release identity and source blob match accepted v0.6 revision 8",
+        "passed": true
+      },
+      {
+        "criterion": "Live queue reconciles to accepted cases; registry and Ops observed",
+        "passed": true
+      },
+      {
+        "criterion": "All ERROR rows reconciled to expected test evidence; historical VERSION remediation disclosed",
+        "passed": true
+      },
+      {
+        "criterion": "All six terminal checkpoint digests independently recomputed and matched",
+        "passed": true
+      },
+      {
+        "criterion": "Seeded QA defect detected, corrected; final report verified on GitHub",
+        "passed": true
+      },
+      {
+        "criterion": "Original release manifest and Apps Script source unchanged; no ACC writes",
+        "passed": true
+      }
+    ]
+  },
+  "stopReason": "all tasks and final criteria verified"
 }

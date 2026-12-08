@@ -20,6 +20,17 @@
         "id": "error-audit"
       },
       "verified": true
+    },
+    {
+      "stage": "publication intent and postcondition",
+      "commit": "81ab712615c3a844aa9cdffda3969127fefd609c",
+      "blob": "827673d3ec857980a63753d998091c64892089b1",
+      "next": {
+        "kind": "RECOVER",
+        "id": "publish"
+      },
+      "verified": true,
+      "publicationBlob": "dfff11f676144ba150c59380ec71be3453905054"
     }
   ],
   "platformLimit": "Code Mode maximum number of tool calls reached in preceding batch; resumed from actual Git checkpoint in same user turn.",
@@ -490,5 +501,31 @@
   "publication": {
     "candidateSha256": "9fbb0e7da3348316e160c9cf7a4339e65a10c9f02342af96d9dcbb0a16e90f12",
     "expectedPath": "agent-harness/poc/acc-audit-001/audit-report.md"
-  }
+  },
+  "finalChecks": [
+    {
+      "criterion": "Release identity and source blob match accepted v0.6 revision 8",
+      "passed": true
+    },
+    {
+      "criterion": "Live queue reconciles to accepted cases; registry and Ops observed",
+      "passed": true
+    },
+    {
+      "criterion": "All ERROR rows reconciled to expected test evidence; historical VERSION remediation disclosed",
+      "passed": true
+    },
+    {
+      "criterion": "All six terminal checkpoint digests independently recomputed and matched",
+      "passed": true
+    },
+    {
+      "criterion": "Seeded QA defect detected, corrected; final report verified on GitHub",
+      "passed": true
+    },
+    {
+      "criterion": "Original release manifest and Apps Script source unchanged; no ACC writes",
+      "passed": true
+    }
+  ]
 }

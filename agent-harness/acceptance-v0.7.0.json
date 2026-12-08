@@ -1,0 +1,135 @@
+{
+  "version": "0.7.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "goalId": "acc-audit-001",
+  "terminal": "COMPLETED",
+  "controllerBlob": "b4d3a6306899bf462a544d438988a1d666726ee6",
+  "controllerSourceEquality": true,
+  "selfTest": {
+    "checks": 31,
+    "execution": "Same authored controller and selfTest executed in Code Mode before initial commit; external CI not run."
+  },
+  "metrics": {
+    "initialUserGoalTurns": 1,
+    "additionalUserContinuationTurns": 0,
+    "completedTasks": 8,
+    "initialTasks": 6,
+    "dynamicTasks": 2,
+    "attempts": 9,
+    "qaFailures": 1,
+    "qaRepairs": 1,
+    "verifiedCheckpointRestores": 3,
+    "fullStateCharacters": 8008,
+    "compactContextCharacters": 4033,
+    "characterReductionPercent": 49.63786213786214,
+    "hypotheticalOneTaskPerTurn": {
+      "additionalContinuations": 7,
+      "observedAdditionalContinuations": 0,
+      "interpretation": "Illustrative comparison, not measured matched baseline or causal effect."
+    },
+    "actualMatchedBaseline": "NOT_MEASURED",
+    "toolCallsAndTokens": "not measured",
+    "externalWaits": "none required in POC",
+    "scope": "one user turn; multiple tool batches; actual tool-call cap recovered; no automatic new chat turn"
+  },
+  "criteria": [
+    {
+      "criterion": "Release identity and source blob match accepted v0.6 revision 8",
+      "passed": true
+    },
+    {
+      "criterion": "Live queue reconciles to accepted cases; registry and Ops observed",
+      "passed": true
+    },
+    {
+      "criterion": "All ERROR rows reconciled to expected test evidence; historical VERSION remediation disclosed",
+      "passed": true
+    },
+    {
+      "criterion": "All six terminal checkpoint digests independently recomputed and matched",
+      "passed": true
+    },
+    {
+      "criterion": "Seeded QA defect detected, corrected; final report verified on GitHub",
+      "passed": true
+    },
+    {
+      "criterion": "Original release manifest and Apps Script source unchanged; no ACC writes",
+      "passed": true
+    }
+  ],
+  "recovery": [
+    {
+      "stage": "initial persisted checkpoint after tool-call cap",
+      "commit": "6bd558bdd3dca5611ea9be7f9805549f51b6aa69",
+      "blob": "a2923b2e71833b484d422ed27f1371b501abb59a",
+      "next": {
+        "kind": "EXECUTE",
+        "id": "release"
+      },
+      "verified": true,
+      "priorUncommittedReadsDiscarded": true
+    },
+    {
+      "stage": "observations batch",
+      "commit": "c073800911b267e2b1e864c7ed86b50a3e2e6304",
+      "blob": "6060b2fae8a7ef9eec647d7560302c16c2e405f2",
+      "next": {
+        "kind": "EXECUTE",
+        "id": "error-audit"
+      },
+      "verified": true
+    },
+    {
+      "stage": "publication intent and postcondition",
+      "commit": "81ab712615c3a844aa9cdffda3969127fefd609c",
+      "blob": "827673d3ec857980a63753d998091c64892089b1",
+      "next": {
+        "kind": "RECOVER",
+        "id": "publish"
+      },
+      "verified": true,
+      "publicationBlob": "dfff11f676144ba150c59380ec71be3453905054"
+    }
+  ],
+  "publishedReport": {
+    "commit": "81ab712615c3a844aa9cdffda3969127fefd609c",
+    "blob": "dfff11f676144ba150c59380ec71be3453905054",
+    "url": "https://github.com/khoa412729/Fundamentals/blob/81ab712615c3a844aa9cdffda3969127fefd609c/agent-harness/poc/acc-audit-001/audit-report.md"
+  },
+  "commits": [
+    {
+      "sha": "894b517ba769b0180ccafba2396c15851793fca9",
+      "stage": "harness source and self-test"
+    },
+    {
+      "sha": "6bd558bdd3dca5611ea9be7f9805549f51b6aa69",
+      "stage": "initial goal/checkpoint"
+    },
+    {
+      "sha": "c073800911b267e2b1e864c7ed86b50a3e2e6304",
+      "stage": "live observations and dynamic tasks"
+    },
+    {
+      "sha": "6ca45430a5cb305f25b4188ebe6f3cc8a890c044",
+      "stage": "error reconciliation, digest verification, QA and publication intent"
+    },
+    {
+      "sha": "81ab712615c3a844aa9cdffda3969127fefd609c",
+      "stage": "report published and readback verified"
+    }
+  ],
+  "blockersResolved": [
+    "Code Mode per-batch tool-call cap: resumed from saved initial checkpoint, split work into smaller batches.",
+    "Directory listing with trailing slash returned empty response: read-only lookup corrected; verified file absence before publication."
+  ],
+  "limitations": [
+    "Chat-authored adapters performed semantic planning, tool dispatch and QA; pure controller cannot autonomously invoke connectors.",
+    "Seeded metric-label error deliberately introduced in POC; not a production defect.",
+    "Checkpoint recovery verified across actual tool batches in the same chat turn, not across an independently triggered session; no live chat interruption tested.",
+    "No matched baseline or measured model token savings; character reduction is serialized context only.",
+    "No automatic chat activation; a new turn still needs platform support or user activation if the current turn ends.",
+    "No cryptographic checkpoint authentication or independent semantic QA reviewer.",
+    "ACC release manifest and source unchanged; no worker, trigger, Sheets or OAuth changes. No Work, Codex, AI API, Scheduled Tasks or external runtime in main loop."
+  ]
+}
