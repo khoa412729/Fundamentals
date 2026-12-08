@@ -19,7 +19,7 @@ Updated: 2026-12-08. This is a planning document, not a release announcement or 
 | v1.1 | Workflow Self-evaluation & Improvement | Accepted — limited-scope evaluation and staged improvement POC | Identify recurring failures and propose evidence-based process improvements |
 | v1.2 | Resource & Token Optimization | Accepted — limited-scope matched read and context POC | Measure resource use and reduce redundant context, work and tool calls |
 | v1.3 | Experience Reuse | Accepted — limited-scope POC | Reuse validated patterns and lessons from prior projects |
-| v2.0 | Adaptive Personal AI System | Long-term direction | Adapt workflows to varied domains and goals under user-controlled governance |
+| v2.0 | Adaptive Personal AI System | Accepted — limited-scope POC | Adapt workflows to varied domains and goals under user-controlled governance |
 
 ## Proposed acceptance gates (to refine before implementation)
 
@@ -54,3 +54,6 @@ Advance versions after evidence-based acceptance, not simply because the version
 
 
 v1.3 Experience Reuse: [acceptance](experience/acceptance-v1.3.0.json). Opt-in, three pinned patterns; trusted adapter required.
+
+
+v2.0 accepted within the [bounded read-only POC scope](adaptive/acceptance-v2.0.0.json). Broader autonomous adaptation, cross-domain matched evaluation and end-to-end resource benefit remain unverified.

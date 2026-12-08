@@ -39,3 +39,7 @@ The POC completed 8 tasks (6 initial + 2 added dynamically), 9 task attempts, 1 
 
 
 v1.3 Experience Reuse: [acceptance](experience/acceptance-v1.3.0.json). Opt-in, three pinned patterns; trusted adapter required.
+
+## v2.0 — Adaptive Personal AI System
+
+[Operating guide](adaptive/README.md) · [Capability registry](adaptive/capabilities.json) · [Acceptance](adaptive/acceptance-v2.0.0.json). Opt-in bounded read-only POC, three completed goals, no automatic policy adoption. Legacy modules retained.

@@ -1,9 +1,11 @@
 {
-  "status": "THREE_BOUNDED_GOALS_COMPLETED",
+  "status": "ACCEPTED_LIMITED_SCOPE",
   "baseline": "244a60373a175476b411fb8180ef2b4309820997",
   "engineering": "2d73a0a6e6d09947bec00a9f43f2e8084644c1fa5ca02e57865881df4eeed7aa",
   "education": "39026cb6e509ba61356b3760afbf1871d759bf56b4ce7c2e29d0caa2cd6b3fc4",
   "operations": "d8f3931b252c83291a6a2f1697830d69871d0cc09cdcda709edba599bceab227",
   "engineeringEvidenceBlob": "d3f6890dfad1fcaded50eee25a0d977d541d2667",
-  "next": "release-scope integrity gate and documentation"
+  "next": "No pending work within accepted POC. Broader capabilities require separately scoped evidence.",
+  "testedCandidate": "3251519e5ca0124fc6a4a82f449371c6320c97ec",
+  "publication": "main readback required"
 }

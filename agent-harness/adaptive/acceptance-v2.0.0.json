@@ -1,0 +1,88 @@
+{
+  "version": "2.0.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "baseline": "244a60373a175476b411fb8180ef2b4309820997",
+  "testedCandidate": "3251519e5ca0124fc6a4a82f449371c6320c97ec",
+  "scope": "Opt-in bounded read-only adaptive system POC; no claim of production-wide autonomous agent",
+  "checks": {
+    "legacy": {
+      "v07": 31,
+      "v08": 45,
+      "v09": 45,
+      "v10": 40,
+      "v11": 34,
+      "v12": 29,
+      "v13": 22,
+      "total": 246,
+      "failed": 0
+    },
+    "v2": {
+      "adaptive": 14,
+      "governance": 19,
+      "hardening": 3,
+      "total": 36,
+      "failed": 0
+    },
+    "total": 282,
+    "failed": 0
+  },
+  "domains": {
+    "engineering": {
+      "status": "COMPLETED",
+      "actualAdaptiveReads": 2,
+      "controlReads": 3,
+      "returnedBytesBefore": 9698,
+      "returnedBytesAfter": 6131,
+      "matchedOutputs": 3,
+      "outputDigest": "1d4ca14953c9c6b12fb637cf5f817df9d3929f2a473cb026ffe51eb0fedc0195",
+      "terminalBlob": "ab2416396efc479a00a6ed3c61c3336ac57a8ba0"
+    },
+    "education": {
+      "status": "COMPLETED",
+      "actual": "Pinned Markdown structural verifier; separate semantic review noted weaker qualification A5",
+      "terminalBlob": "392f681fa65ad0187fad46616c22dd36740143f7"
+    },
+    "operations": {
+      "status": "COMPLETED",
+      "actual": "Live ACC Ops!A1:B7 through legacy Unified held intent; no write",
+      "lastWorkerUtc": "2026-12-08T15:48:06.752Z",
+      "terminalBlob": "f938ba4e6a2f6bb23413635a24dfdec5fed6a923"
+    }
+  },
+  "integrity": {
+    "snapshotsReadBack": 15,
+    "linksVerified": 12,
+    "allThreeTerminal": true
+  },
+  "evidence": [
+    {
+      "path": "agent-harness/adaptive/regression-v2.json",
+      "blob": "ebab772c168f1b50d44a7afef70f3679d35991fb"
+    },
+    {
+      "path": "agent-harness/adaptive/engineering-governed.json",
+      "blob": "d3f6890dfad1fcaded50eee25a0d977d541d2667"
+    },
+    {
+      "path": "agent-harness/adaptive/governed-live.json",
+      "blob": "0a67bc2cbb801f7f1561c2f6c971abc00386ad65"
+    },
+    {
+      "path": "agent-harness/adaptive/capabilities.json",
+      "blob": "515537741d7750638632fa26a3ddf57edc5eca30"
+    }
+  ],
+  "repairs": [
+    "Extra source-field override rejected; PAUSE worker no longer healthy; unapproved regenerated registry rejected"
+  ],
+  "limitations": [
+    "Actual provider tokens/cost unavailable; comparison excludes setup, publication and recovery calls; no demonstrated end-to-end savings or incremental savings over v1.3.",
+    "Only engineering has live matched baseline; education and operations have live bounded POCs, not matched comparisons. Education structural gate is not full pedagogy QA or student pilot.",
+    "PGE checkpoints are separate bounded goal envelopes, not integrated into existing operational registry; legacy Unified used directly for ACC, PGE plus exact grant for GitHub reads.",
+    "Education and ACC live receipts precede later hardening; final hardening tested with fixtures. Engineering executed after registry anchor fix. No continuous monitoring or worker SLA.",
+    "Feedback KEEP/REVIEW is advisory; no automatic policy adoption, generalized learning or direct v1.1 evaluator integration. Trusted host supplies current authority and independent receipt/source pins; checksums are not authentication.",
+    "Code Mode pure JS tests, not native Node CLI test run. ACC v0.6 worker not redeployed. v2 does not wake Chat or install account-wide behavior.",
+    "Multiple manual continuation turns occurred before this run; zero-intervention workflow not verified. One observed batch tool-call cap was recovered in later batches within this turn."
+  ],
+  "publication": "Fast-forward main with expected baseline; verify final readback"
+}
