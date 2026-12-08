@@ -1,7 +1,5 @@
 # Causal reasoning — speaking practice
 
-**QA CANDIDATE: deliberately missing one answer; not for classroom use.**
-
 Level: B2 / IELTS Speaking Part 3 practice. Time: 20 minutes.
 
 ## Technique
@@ -21,6 +19,8 @@ A2. Regular sleep supports sustained attention, making it easier to follow lesso
 A3. Smaller classes may give each learner more chances to speak and receive feedback, especially if activities are well structured.
 A4. Higher rents raise the cost of living near jobs, so some households seek cheaper accommodation farther away.
 A5. Libraries provide books and quiet spaces, enabling learners to practise without paying for every resource.
+
+A6. Flexible hours allow workers to travel outside peak periods, which can reduce time spent in traffic and the pressure of arriving late.
 
 ## Teacher instructions
 Give pairs two minutes to identify a mechanism, then ask each student to explain one cause and one limitation. Use a checklist: cause, mechanism, result, qualification.
