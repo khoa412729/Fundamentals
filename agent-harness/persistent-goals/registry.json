@@ -2,21 +2,16 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 14,
-  "parentDigest": "2ffbc40ae18bf968e05649d8f4cb1babe11138df25488e7693f486d2a022e217",
-  "parentBlob": "79c24bdd880b8cd9aacda755b7be7180c4195911",
+  "revision": 15,
+  "parentDigest": "c06ef1894b63e5a96fd97946d980c1c62c43c9179129e0bb18ca741084c81a42",
+  "parentBlob": "546bb92d3a90d1523b1a4759e509cc6d8e49bbb4",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "mwo-v090",
-      "op": "finish",
+      "op": "start",
       "args": {
-        "id": "tests",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/a3e14ec75d8fa93e8c6e86abbbf131bc3fe11740/agent-harness/orchestration/test-evidence.json",
-          "summary": "45 new checks and 76 actually rerun regression checks passed; live GitHub POC separate."
-        }
+        "id": "poc"
       }
     }
   },
@@ -360,7 +355,7 @@
           "perTask": 2
         },
         "status": "ACTIVE",
-        "attempts": 3,
+        "attempts": 4,
         "tasks": [
           {
             "id": "design",
@@ -420,8 +415,8 @@
             ],
             "purpose": "Live GitHub multi-goal contention and dependency evidence",
             "gate": "Live GitHub multi-goal contention and dependency evidence",
-            "status": "PENDING",
-            "attempts": 0,
+            "status": "RUNNING",
+            "attempts": 1,
             "evidence": null
           },
           {
@@ -481,6 +476,12 @@
             "id": "tests",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/a3e14ec75d8fa93e8c6e86abbbf131bc3fe11740/agent-harness/orchestration/test-evidence.json"
+          },
+          {
+            "seq": 8,
+            "type": "ATTEMPT_STARTED",
+            "id": "poc",
+            "attempt": 1
           }
         ],
         "finalQA": null,
@@ -488,5 +489,5 @@
       }
     }
   ],
-  "digest": "c06ef1894b63e5a96fd97946d980c1c62c43c9179129e0bb18ca741084c81a42"
+  "digest": "97f34304c13bc4b470137c8642808a210e85d091368fa871196905fb88a2f91a"
 }
