@@ -62,7 +62,7 @@ Source: [Code-v0.3.gs](apps-script/Code-v0.3.gs). Existing queue format and perm
  
 Self-test: 23 assertions. Runtime accepted 7/7; see [v0.3 evidence](acceptance-v0.3.0.json). Synthetic fixture: four records, numeric column 3 values 10/20/30/40; one missing Note. Expected validation valid=false with missingCells=1; summary mean 25. Previous release retained. Rollback and load testing not claimed.
 
-## v0.4.0 — Multi-step Workflow Engine (candidate)
+## v0.4.0 — Multi-step Workflow Engine (accepted)
 
 [Source](apps-script/Code-v0.4.gs). Uses existing Commands A:E and bound workbook only. No OAuth expansion, new trigger, arbitrary script execution, external access or new file creation. All plans are fixed in versioned source, not editable from queue cells. Max five steps; dependencies must refer to earlier unique step IDs; no recursive workflows or dynamic expressions. One worker invocation executes the workflow; step results and terminal outcome are recorded in the queue Result JSON. No durable per-step checkpoints, resumption, retry, parallelism or compensation yet. Do not edit the input tab during a run.
 
@@ -76,3 +76,21 @@ Self-test: 23 assertions. Runtime accepted 7/7; see [v0.3 evidence](acceptance-v
 Data workflows reuse a single bounded analysis of the Data tab; no raw values returned. Reads of values/formulas are separate API calls, not a transactional snapshot. Queue DONE means the workflow ran and reached COMPLETED or BLOCKED; ERROR means FAILED (step execution error). Inspect outcome and per-step DONE/BLOCKED/ERROR/SKIPPED. A blocked gate preserves findings, dependent steps are not invoked. New IDs required for reruns. Existing commands unchanged.
 
 Acceptance plan: CI 41 assertions; CD source readback; live version, health, ping, catalog, system check, strict audit blocked on existing synthetic missing cell, review completes with numeric mean 25, unknown command rejection. Pure test also covers clean audit and execution failure, invalid plan, gate and bounded shared read. Live clean branch and failure scenarios require separate controlled tests; no load or rollback claims.
+
+
+## v0.5.0 — Scheduling & Error Recovery (candidate)
+
+[Source](apps-script/Code-v0.5.gs). Commands A:E unchanged; F = Not Before UTC (optional canonical UTC ISO timestamp with milliseconds), G = Checkpoint JSON (worker-owned; never edit). Keep owner-only edit access. All old commands remain synchronous; new JOB commands are persistent. One step or recovery transition per job per worker invocation. Existing five-minute trigger; no precise-time guarantee. Queue status stays PENDING until completion, BLOCKED or FAILED; inspect G during progress and D on terminal status. Only literal IDs/commands and timestamps; no formulas. Never edit, sort or delete active rows or checkpoints. Drain active jobs before release/rollback; checkpoint schema and runtime version pinned.
+
+| Command | Purpose |
+|---|---|
+| SCHEDULER_STATUS | Counts active, scheduled, waiting retry, interrupted and invalid pending jobs |
+| JOB_SYSTEM_CHECK | Persistent version, ping, health |
+| JOB_DATA_AUDIT | Persistent strict audit |
+| JOB_DATA_REVIEW | Persistent permissive review |
+| JOB_DEMO_RETRY | Explicit test only: first PING attempt fails synthetically, then succeeds |
+| JOB_DEMO_EXHAUST | Explicit test only: all three PING attempts fail synthetically; dependent health skipped |
+
+Retry: max 3 attempts total per step; minimum backoffs 60s, 120s, rounded up to trigger availability. Retry only conservatively recognized transient exceptions or interrupted in-flight attempts; ordinary ERROR output, nontransient exceptions and quality gate findings are not retried. No raw exception text stored. Persist attempt intent, then completed step; read-only operations may be repeated if interrupted between execution and checkpoint. Completed steps are not replayed with intact checkpoint. No exactly-once guarantee or transactional protection against concurrent manual edits. Snapshot is aggregate-only, frozen after the first successful data step; underlying Sheets values/formulas read separately. Per-checkpoint size max 40k chars; max 20 transitions/commands per invocation, 240s soft budget between rows. Checkpoint stored in G even at terminal state. No recurring job schedules, parallelism, arbitrary plans, cancellation, or compensation yet. Existing trigger is reused. Demo failures do not alter real Google services.
+
+Self-test: 61 assertions. Live acceptance requires source readback, normal job progress across distinct worker invocations, not-before time, retry success and exhaustion, strict audit blocked with dependent skip and permissive review completes. Synthetic faults only; crash interruption tested in self-test, not by terminating live worker. No load, rollback or quota guarantees.
