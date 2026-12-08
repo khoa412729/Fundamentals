@@ -1,0 +1,76 @@
+{
+  "version": "1.1.0",
+  "status": "STAGED_NOT_ADOPTED",
+  "proposal": {
+    "version": "1.1.0",
+    "id": "bounded-read-batch-v1",
+    "baseline": "c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5",
+    "evaluationDigest": "7974bff3b42e1edc2c93ec76eedea832549fb270f7855b56650eb7d0beffe6d8",
+    "incidentIds": [
+      "v07-cap",
+      "v09-cap"
+    ],
+    "scope": "independent read-only verification",
+    "policy": {
+      "maxPlannedCalls": 8,
+      "includeSupportReads": true,
+      "requireAnchor": true,
+      "stopOnError": true,
+      "writes": false
+    },
+    "status": "STAGED",
+    "approvalRequired": true,
+    "digest": "1a0ea2d3213bd850be17ed854d74c879d46ad0b96eb591d95a8b35d820ffd3cc"
+  },
+  "evidence": {
+    "version": "1.1.0",
+    "baseline": "c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5",
+    "proposalDigest": "1a0ea2d3213bd850be17ed854d74c879d46ad0b96eb591d95a8b35d820ffd3cc",
+    "checks": {
+      "newTests": true,
+      "legacyRegression": true,
+      "matchedModel": true,
+      "liveReplay": true,
+      "scopePreserved": true
+    },
+    "pins": [
+      {
+        "path": "agent-harness/improvement/evaluation.json",
+        "blob": "41a7fefbe47f3eeadfe038757f8740ac0af12b50"
+      },
+      {
+        "path": "agent-harness/improvement/regression-evidence.json",
+        "blob": "3ce878381c041eff33074bd2ca0a09730b455f9b"
+      },
+      {
+        "path": "agent-harness/improvement/live-replay-receipt.json",
+        "blob": "5d383adb6efe3993d0ec68770b9dfe5332dda549"
+      }
+    ],
+    "scopeComparison": {
+      "base": "c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5",
+      "changed": [
+        "README.md",
+        "agent-harness/README.md",
+        "agent-harness/ROADMAP.md",
+        "agent-harness/improvement/DESIGN.md",
+        "agent-harness/improvement/README.md",
+        "agent-harness/improvement/engine.mjs",
+        "agent-harness/improvement/evaluation.json",
+        "agent-harness/improvement/live-replay-receipt.json",
+        "agent-harness/improvement/regression-evidence.json",
+        "agent-harness/improvement/self-test.mjs",
+        "agent-harness/persistent-goals/registry.json"
+      ],
+      "allowed": true
+    },
+    "digest": "418c8d089fa1ac7912e411305ed6e8a4dec98c6ad63e9b91369388b85d026fc0"
+  },
+  "approval": null,
+  "decision": {
+    "eligible": false,
+    "reason": "EXPLICIT_APPROVAL_REQUIRED"
+  },
+  "productionPolicyChanged": false,
+  "note": "No separate explicit approval to adopt exact candidate. Evaluator deployment and acceptance are not candidate adoption. No simulated approval used for promotion."
+}
