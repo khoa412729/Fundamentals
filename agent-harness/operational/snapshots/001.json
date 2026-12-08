@@ -1,0 +1,324 @@
+{
+  "version": "2.1.0",
+  "owner": "khoa412729",
+  "revision": 1,
+  "parentBlob": "f474de61a06d74167e1bf5c1e06b0c35b7463773",
+  "parentDigest": "2fc83908f3bdbf74a8846c334836bbfc44b4542a02a10364779776381f9575c0",
+  "history": [
+    {
+      "id": "pge-v080",
+      "origin": "development",
+      "blob": "b366e32f30f5e3b02ab496d235ba0a4854332b41",
+      "digest": "618792e873e19381bb6bea97217ce4b3c9e2f0ccf4a95d797f129f0f127d2170",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "mwo-v090",
+      "origin": "development",
+      "blob": "b366e32f30f5e3b02ab496d235ba0a4854332b41",
+      "digest": "618792e873e19381bb6bea97217ce4b3c9e2f0ccf4a95d797f129f0f127d2170",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "upah-v100",
+      "origin": "development",
+      "blob": "b366e32f30f5e3b02ab496d235ba0a4854332b41",
+      "digest": "618792e873e19381bb6bea97217ce4b3c9e2f0ccf4a95d797f129f0f127d2170",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "wsei-v110",
+      "origin": "development",
+      "blob": "b366e32f30f5e3b02ab496d235ba0a4854332b41",
+      "digest": "618792e873e19381bb6bea97217ce4b3c9e2f0ccf4a95d797f129f0f127d2170",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "upah-edu-poc",
+      "origin": "unified",
+      "blob": "0f63ac8aa04f5d9481dcfc68fae802d3a9ede502",
+      "digest": "4b502a7602f24f7f0ec4aec1eb4494b2f302f8425247174e09f6ec933be53dfb",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "upah-acc-poc",
+      "origin": "unified",
+      "blob": "0f63ac8aa04f5d9481dcfc68fae802d3a9ede502",
+      "digest": "4b502a7602f24f7f0ec4aec1eb4494b2f302f8425247174e09f6ec933be53dfb",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "adaptive-eng",
+      "origin": "engineering",
+      "blob": "ab2416396efc479a00a6ed3c61c3336ac57a8ba0",
+      "digest": "2d73a0a6e6d09947bec00a9f43f2e8084644c1fa5ca02e57865881df4eeed7aa",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "adaptive-edu",
+      "origin": "education",
+      "blob": "392f681fa65ad0187fad46616c22dd36740143f7",
+      "digest": "39026cb6e509ba61356b3760afbf1871d759bf56b4ce7c2e29d0caa2cd6b3fc4",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "adaptive-ops",
+      "origin": "operations",
+      "blob": "f938ba4e6a2f6bb23413635a24dfdec5fed6a923",
+      "digest": "d8f3931b252c83291a6a2f1697830d69871d0cc09cdcda709edba599bceab227",
+      "status": "COMPLETED"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "v21-release-audit",
+      "kind": "engineering",
+      "priority": 30,
+      "request": {
+        "id": "v21-release-audit",
+        "intent": "audit-pinned-files",
+        "domain": "engineering",
+        "kind": "immutable-read",
+        "mode": "read",
+        "independent": true,
+        "maxCalls": 3,
+        "requests": [
+          {
+            "id": "release",
+            "repo": "khoa412729/Fundamentals",
+            "mode": "read",
+            "ref": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "path": "agent-harness/adaptive/acceptance-v2.0.0.json",
+            "blob": "18b360d9529248b59bcc8c64eb415c76976165a9"
+          },
+          {
+            "id": "regression",
+            "repo": "khoa412729/Fundamentals",
+            "mode": "read",
+            "ref": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "path": "agent-harness/adaptive/regression-v2.json",
+            "blob": "ebab772c168f1b50d44a7afef70f3679d35991fb"
+          },
+          {
+            "id": "release-check",
+            "repo": "khoa412729/Fundamentals",
+            "mode": "read",
+            "ref": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "path": "agent-harness/adaptive/acceptance-v2.0.0.json",
+            "blob": "18b360d9529248b59bcc8c64eb415c76976165a9"
+          }
+        ]
+      },
+      "grant": {
+        "authorized": true,
+        "taskId": "v21-release-audit",
+        "domain": "engineering",
+        "mode": "read",
+        "pins": [
+          [
+            "khoa412729/Fundamentals",
+            "agent-harness/adaptive/acceptance-v2.0.0.json",
+            "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "18b360d9529248b59bcc8c64eb415c76976165a9"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "agent-harness/adaptive/regression-v2.json",
+            "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "ebab772c168f1b50d44a7afef70f3679d35991fb"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "agent-harness/adaptive/acceptance-v2.0.0.json",
+            "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "18b360d9529248b59bcc8c64eb415c76976165a9"
+          ]
+        ]
+      },
+      "state": {
+        "schema": 1,
+        "version": "0.8.0",
+        "owner": "khoa412729",
+        "revision": 1,
+        "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
+        "parentBlob": "f474de61a06d74167e1bf5c1e06b0c35b7463773",
+        "operation": {
+          "actor": "khoa412729",
+          "command": {
+            "id": "v21-release-audit",
+            "op": "register",
+            "record": {
+              "id": "v21-release-audit",
+              "owner": "khoa412729",
+              "authority": "user-authorized read-only POC",
+              "scope": "c5bbf01172350ca3fd405b580645d67fb63e2b2326577be9a63a496b33cd02f3",
+              "provenance": "v2.0 governed adapter",
+              "decisions": [],
+              "state": {
+                "schema": 1,
+                "version": "0.7.0",
+                "goalId": "v21-release-audit",
+                "objective": "Verify bounded read-only evidence",
+                "criteria": [
+                  "verified"
+                ],
+                "allowedKinds": [
+                  "read"
+                ],
+                "budget": {
+                  "tasks": 1,
+                  "attempts": 2,
+                  "perTask": 2
+                },
+                "status": "ACTIVE",
+                "attempts": 0,
+                "tasks": [
+                  {
+                    "id": "observe",
+                    "kind": "read",
+                    "priority": 1,
+                    "depends": [],
+                    "purpose": "Read scoped evidence",
+                    "gate": "Verified source and result",
+                    "status": "PENDING",
+                    "attempts": 0,
+                    "evidence": null
+                  }
+                ],
+                "events": [
+                  {
+                    "seq": 1,
+                    "type": "GOAL_CREATED"
+                  }
+                ],
+                "finalQA": null,
+                "stopReason": null
+              }
+            }
+          }
+        },
+        "goals": [
+          {
+            "id": "v21-release-audit",
+            "owner": "khoa412729",
+            "authority": "user-authorized read-only POC",
+            "scope": "c5bbf01172350ca3fd405b580645d67fb63e2b2326577be9a63a496b33cd02f3",
+            "provenance": "v2.0 governed adapter",
+            "decisions": [],
+            "state": {
+              "schema": 1,
+              "version": "0.7.0",
+              "goalId": "v21-release-audit",
+              "objective": "Verify bounded read-only evidence",
+              "criteria": [
+                "verified"
+              ],
+              "allowedKinds": [
+                "read"
+              ],
+              "budget": {
+                "tasks": 1,
+                "attempts": 2,
+                "perTask": 2
+              },
+              "status": "ACTIVE",
+              "attempts": 0,
+              "tasks": [
+                {
+                  "id": "observe",
+                  "kind": "read",
+                  "priority": 1,
+                  "depends": [],
+                  "purpose": "Read scoped evidence",
+                  "gate": "Verified source and result",
+                  "status": "PENDING",
+                  "attempts": 0,
+                  "evidence": null
+                }
+              ],
+              "events": [
+                {
+                  "seq": 1,
+                  "type": "GOAL_CREATED"
+                }
+              ],
+              "finalQA": null,
+              "stopReason": null
+            }
+          }
+        ],
+        "digest": "a5ffd3ddd25ba6f46bca4fe173630fa438b62450e9602b7d9e9b3b4dbed49033"
+      },
+      "status": "ACTIVE",
+      "receipt": null,
+      "feedback": null
+    }
+  ],
+  "event": {
+    "op": "register",
+    "id": "v21-release-audit",
+    "priority": 30,
+    "request": {
+      "id": "v21-release-audit",
+      "intent": "audit-pinned-files",
+      "domain": "engineering",
+      "kind": "immutable-read",
+      "mode": "read",
+      "independent": true,
+      "maxCalls": 3,
+      "requests": [
+        {
+          "id": "release",
+          "repo": "khoa412729/Fundamentals",
+          "mode": "read",
+          "ref": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+          "path": "agent-harness/adaptive/acceptance-v2.0.0.json",
+          "blob": "18b360d9529248b59bcc8c64eb415c76976165a9"
+        },
+        {
+          "id": "regression",
+          "repo": "khoa412729/Fundamentals",
+          "mode": "read",
+          "ref": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+          "path": "agent-harness/adaptive/regression-v2.json",
+          "blob": "ebab772c168f1b50d44a7afef70f3679d35991fb"
+        },
+        {
+          "id": "release-check",
+          "repo": "khoa412729/Fundamentals",
+          "mode": "read",
+          "ref": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+          "path": "agent-harness/adaptive/acceptance-v2.0.0.json",
+          "blob": "18b360d9529248b59bcc8c64eb415c76976165a9"
+        }
+      ]
+    },
+    "grant": {
+      "authorized": true,
+      "taskId": "v21-release-audit",
+      "domain": "engineering",
+      "mode": "read",
+      "pins": [
+        [
+          "khoa412729/Fundamentals",
+          "agent-harness/adaptive/acceptance-v2.0.0.json",
+          "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+          "18b360d9529248b59bcc8c64eb415c76976165a9"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "agent-harness/adaptive/regression-v2.json",
+          "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+          "ebab772c168f1b50d44a7afef70f3679d35991fb"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "agent-harness/adaptive/acceptance-v2.0.0.json",
+          "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+          "18b360d9529248b59bcc8c64eb415c76976165a9"
+        ]
+      ]
+    }
+  },
+  "digest": "e044c627ba2e81d24886bde77ab1a3b9f1aab24f6fbeb531aba95117ee5be356"
+}
