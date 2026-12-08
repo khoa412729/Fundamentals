@@ -1,0 +1,21 @@
+{
+  "version": "3.1.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "phase": "RELEASE_READY",
+  "baseline": "d6df5a72e18e0ea9f28df0a8d2f57c956424880a",
+  "verifiedCandidate": "8d18ae39652bc5212f8bc2438ebb3c6d9310d2c2",
+  "activeGoal": null,
+  "completedGoal": "runtime-v31-poc",
+  "queue": {
+    "total": 78,
+    "pending": 0,
+    "done": 65,
+    "error": 13
+  },
+  "registry": {
+    "revision": 30,
+    "blob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+    "unchanged": true
+  },
+  "next": "Resume from current main; verify v3.1 acceptance/code pins and current ACC metadata; require fresh explicit scope for new submissions. Do not reopen POC IDs."
+}

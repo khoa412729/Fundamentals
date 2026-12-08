@@ -75,3 +75,7 @@ v2.3 accepted within [bounded recovery POC](autonomous/acceptance-v2.3.0.json). 
 ## v3.0 release boundary
 
 [Acceptance](personal-os/acceptance-v3.0.0.json): 400 checks, two completed actual jobs, five source-review domains, two connectors. General workflow/skill orchestration, broader administrative outcomes, fresh-chat v3 test, native activation and end-to-end resource measurements remain open. No automatic authorization or policy change.
+
+## v3.1 — Runtime Integration
+
+PASS_LIMITED_SCOPE: bounded ACC queue submission/reconciliation through existing v0.6 worker; two actual workflows, six verified steps, 119 native CI checks including 46 v3.0 regressions. Existing v3.0 registry unchanged. [Acceptance](runtime/acceptance-v3.1.0.json). No general runtime, automatic Chat activation or new permissions. Next: real-world adoption and evidence-based workflow expansion, not version growth for its own sake.

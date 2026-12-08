@@ -1,0 +1,88 @@
+{
+  "version": "3.1.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "baseline": "d6df5a72e18e0ea9f28df0a8d2f57c956424880a",
+  "verifiedCandidate": "8d18ae39652bc5212f8bc2438ebb3c6d9310d2c2",
+  "scope": "Two explicitly authorized ACC workflows through existing bound Sheets and Apps Script v0.6; preserved v3.0 facade and ledger; read-only GitHub Actions CI",
+  "checks": {
+    "nativeExecuted": 119,
+    "additionalFacadeSmoke": "PASS",
+    "liveWorkflows": "2/2",
+    "liveSteps": "6/6",
+    "historicalV30Acceptance": 400,
+    "historicalNotRerunExcept46": true
+  },
+  "live": {
+    "commands": [
+      {
+        "id": "V31-POC-SYSTEM-001",
+        "command": "WF_SYSTEM_CHECK"
+      },
+      {
+        "id": "V31-POC-DATA-001",
+        "command": "WF_DATA_REVIEW"
+      }
+    ],
+    "queueCounts": {
+      "DONE": 65,
+      "ERROR": 13
+    },
+    "elapsedSeconds": [
+      298.858,
+      299.62
+    ],
+    "workerUtc": "2026-12-08T18:48:09.979Z",
+    "independentSampleStats": {
+      "count": 4,
+      "min": 10,
+      "max": 40,
+      "mean": 25,
+      "missingCells": 1
+    }
+  },
+  "ci": {
+    "runId": 48134385686,
+    "head": "8d18ae39652bc5212f8bc2438ebb3c6d9310d2c2",
+    "jobId": 147718808473,
+    "conclusion": "success",
+    "fixtureChecks": {
+      "adapter": 30,
+      "inheritedV30": 46,
+      "registryBaselineReconciliation": 43,
+      "total": 119
+    },
+    "facadeSmoke": "PASS",
+    "syntax": "PASS",
+    "classification": "actual GitHub Actions native Node execution and log readback",
+    "url": "https://github.com/khoa412729/Fundamentals/actions/runs/48134385686"
+  },
+  "metrics": {
+    "initialUserGoalTurns": 1,
+    "additionalUserContinuationTurns": 0,
+    "manualRuntimeActions": 0,
+    "manualPermissionGrants": 0
+  },
+  "permissions": {
+    "appsScriptDeploymentChanged": false,
+    "releaseManifestChanged": false,
+    "oauthOrSecretChanged": false,
+    "paidAIAPIUsed": false,
+    "githubRunnerBillingNotMeasured": true
+  },
+  "limitations": [
+    "Only two fixed routes; data route requires the existing 4x4 synthetic fixture.",
+    "Runtime-specific immutable evidence sidecar; v3.0 operational registry unchanged, not a cross-system transactional ledger.",
+    "User-activated Chat host still needed for submission and final reconciliation; Apps Script executes queued work independently, does not wake Chat.",
+    "One exclusive submitting host assumed; no distributed lock or cross-system exactly-once guarantee; never repeat uncertain writes.",
+    "Observed one batch of two live workflows; no generalized latency, token or cost savings claims.",
+    "GitHub Actions runner minutes may consume existing plan quota; actual billing not inspected.",
+    "No runtime redeployment or new permission; historical 400 checks are not counted as executed in this release."
+  ],
+  "evidence": [
+    "evidence/intent.json",
+    "evidence/submission.json",
+    "evidence/terminal.json",
+    "evidence/ci-final.json"
+  ],
+  "rollback": "Stop new runtime submission; use v3.0 read-only facade; preserve queue and immutable evidence. No Apps Script rollback needed."
+}

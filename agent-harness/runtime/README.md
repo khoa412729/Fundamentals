@@ -1,7 +1,10 @@
-# Personal AI OS v3.1 — Runtime Integration candidate
+# Personal AI OS v3.1 — Runtime Integration
 
 Baseline d6df5a72e18e0ea9f28df0a8d2f57c956424880a. Preserves v3.0 release, operational registry and ACC 0.6.0 deployment. `createRuntimeOS` composes the v3.0 read-only facade with a narrow ACC execution adapter. The new routes are `chạy kiểm tra ACC` and `chạy rà soát dữ liệu mẫu ACC`. Both submit existing fixed synchronous workflows, not arbitrary code. Data route is specifically the accepted synthetic fixture (4×4, missing note, column 3 mean 25). No personal or student data.
 
 Host responsibilities: obtain fresh scoped user grant; verify main, accepted release source pin, workbook metadata; persist exact immutable intent in Git before submission; read Commands A1:G1000 as FORMULA and Ops A1:B7; inspect blank target cells A:G with userEnteredValue/dataValidation/chipRuns; invoke preflight. Apply only the returned bounded Sheets request. Read back exact IDs and use observe. Never repeat uncertain writes; reconcile absence/partial results, no CAS across Sheets and Git. Exclusive submitter assumption; worker only writes C:G after observing PENDING. Terminal history is preserved. No auto-resubmission. WAITING_EXTERNAL is not completion and cannot wake Chat. New runtime receipts live in a separate append-only Git evidence directory; v3.0 registry is unchanged, not a unified transactional ledger. Rollback by stopping new submissions and using v3.0 entrypoint; retain queue history and evidence.
 
-GitHub CI is read-only and does not deploy Apps Script or use new secrets; standard runner minutes may consume existing plan quota. Candidate publication is gated on actual ACC outputs and CI evidence. No paid AI API or background inference.
+GitHub CI is read-only and does not deploy Apps Script or use new secrets; standard runner minutes may consume existing plan quota. Accepted within bounded scope: two actual ACC workflows, six worker steps and 119 executed CI checks; see [acceptance](acceptance-v3.1.0.json). No paid AI API or background inference.
+
+## Resume
+Use the existing `Personal AI OS resume` convention. Read current main README, this guide, acceptance and checkpoint, then v3.0 guide and protocol; verify source pins, registry lineage, and fresh current user scope. Runtime routes use the dedicated `runtime.preflight` / `runtime.observe` path, not the inherited read-only register API. POC IDs are terminal; do not resubmit them. The host must reconcile saved submissions by exact IDs before any further write.
