@@ -24,3 +24,7 @@ The POC completed 8 tasks (6 initial + 2 added dynamically), 9 task attempts, 1 
 ## v0.9 — Multi-Workflow Orchestration
 
 [Operating protocol](orchestration/README.md) · [Live POC](orchestration/poc/receipt.json) · [Acceptance](orchestration/acceptance-v0.9.0.json). Multi-goal priority/dependency scheduling and cooperative serial resource arbitration; no parallel agents or automatic activation.
+
+## v1.0 — Unified Personal Agent Harness
+
+[Operating guide](unified/README.md) · [Two-domain POC](unified/poc-receipt.json) · [Acceptance](unified/acceptance-v1.0.0.json). Unified task bindings and governance over v0.7–v0.9; optional read-only ACC v0.6 observer. Use UPAH for the operational registry; do not bypass its binding checks through direct MWO mutations.
