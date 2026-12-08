@@ -1,0 +1,50 @@
+name: Apps Script CD
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'automation/release.json'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'verify is read-only; promote writes only on baseline match'
+        type: choice
+        options: [verify, promote]
+        default: verify
+permissions:
+  contents: read
+concurrency:
+  group: ai-command-center-cd
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node automation/validate-release.mjs
+      - run: node --check automation/sync-apps-script.mjs
+  sync:
+    needs: validate
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.APPS_SCRIPT_CD_ENABLED == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install pinned clasp
+        run: npm install --global --ignore-scripts @google/clasp@3.5.0
+      - name: Synchronize or verify
+        env:
+          APPS_SCRIPT_CLASPRC: ${{ secrets.APPS_SCRIPT_CLASPRC }}
+          MODE: ${{ github.event_name == 'push' && 'promote' || inputs.mode }}
+        run: node automation/sync-apps-script.mjs "$MODE"

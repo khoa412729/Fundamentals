@@ -46,3 +46,7 @@ Pure selfTest was executed against the candidate source in a JavaScript environm
 - [Machine-readable acceptance record](acceptance-v0.2.json), 9/9 PASS, 2026-12-08 03:43:06–03:43:09 UTC.
 - Commands!A5:E13: six DONE, three expected ERROR, zero PENDING. Including the three v0.1 tests, the queue contains 12 rows: nine DONE and three expected ERROR.
 - Do not interpret the dashboard's 75% raw DONE rate as an acceptance failure; negative cases are intentionally retained.
+
+## CI/CD
+
+[Bootstrap and release protocol](CI-CD.md): GitHub Actions and clasp, gated by explicit release pointer. Current v0.2 runtime remains accepted; CI/CD authentication and remote verification pending.

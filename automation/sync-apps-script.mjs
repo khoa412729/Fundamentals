@@ -1,0 +1,62 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {validateRelease,scriptId,canonical} from './validate-release.mjs';
+
+const mode=process.argv[2];
+assert.ok(['verify','promote'].includes(mode),'invalid mode');
+const {r,target,previous}=validateRelease();
+const work=fs.mkdtempSync(path.join(os.tmpdir(),'acc-clasp-'));
+const auth=path.join(work,'auth.json');
+const secret=process.env.APPS_SCRIPT_CLASPRC;
+assert.ok(secret,'Missing APPS_SCRIPT_CLASPRC secret');
+JSON.parse(secret);
+fs.writeFileSync(auth,secret,{mode:0o600});
+const env={...process.env};
+delete env.APPS_SCRIPT_CLASPRC;
+function clasp(cwd,...args) {
+  const p=spawnSync('clasp',['--auth',auth,...args],{cwd,env,encoding:'utf8',timeout:120000});
+  // Do not print raw command output: it could include credential-related data.
+  if(p.error||p.status!==0) throw new Error('clasp '+args[0]+' failed; inspect auth/API/project access locally');
+}
+function snapshot(label) {
+  const dir=path.join(work,label);
+  fs.mkdirSync(dir);
+  clasp(dir,'clone-script',scriptId);
+  const config=JSON.parse(fs.readFileSync(path.join(dir,'.clasp.json'),'utf8'));
+  assert.equal(config.scriptId,scriptId);
+  const contentDir=path.resolve(dir,config.rootDir||'.');
+  assert.equal(contentDir,dir,'unexpected clone root');
+  const files=fs.readdirSync(dir).filter(n=>!n.startsWith('.'));
+  const scripts=files.filter(n=>/\.(js|gs)$/.test(n));
+  assert.equal(scripts.length,1,'unexpected script files; refusing full project overwrite');
+  assert.deepEqual(files.sort(),['appsscript.json',scripts[0]].sort(),'unexpected extra files');
+  const sourcePath=path.join(dir,scripts[0]);
+  const manifest=JSON.parse(fs.readFileSync(path.join(dir,'appsscript.json'),'utf8'));
+  return {dir,sourcePath,name:scripts[0],source:fs.readFileSync(sourcePath,'utf8'),manifest};
+}
+try {
+  const remote=snapshot('remote');
+  if(canonical(remote.source)===canonical(target)) {
+    console.log('Verified target '+r.version+'; no write needed.');
+  } else {
+    assert.equal(canonical(remote.source),canonical(previous),'Remote drift: no deployment performed');
+    assert.equal(mode,'promote','Verification found previous version, not target; no write');
+    const recheck=snapshot('recheck');
+    assert.equal(canonical(recheck.source),canonical(remote.source),'Remote changed during preflight');
+    assert.deepEqual(recheck.manifest,remote.manifest,'Manifest changed during preflight');
+    assert.equal(recheck.name,remote.name);
+    fs.writeFileSync(remote.sourcePath,target);
+    clasp(remote.dir,'push','--force');
+    const post=snapshot('post');
+    assert.equal(canonical(post.source),canonical(target),'Post-push source mismatch');
+    assert.deepEqual(post.manifest,remote.manifest,'Post-push manifest mismatch');
+    assert.equal(post.name,remote.name);
+    console.log('HEAD source synchronized and read back: '+r.version);
+  }
+  console.log('Source verification only; run queue smoke tests separately.');
+} finally {
+  fs.rmSync(work,{recursive:true,force:true});
+}
