@@ -1,0 +1,106 @@
+{
+  "version": "1.0.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "goalId": "upah-v100",
+  "date": "2026-12-08",
+  "baselineCommit": "0579992cad3e983756c930ca88afbbe280f40fb5",
+  "scope": "Unified Chat-first routing, governance and recovery over v0.7–v0.9; optional bounded ACC read-only observer; two actual domain workflows in GitHub and Sheets. No new ACC command execution or deployment.",
+  "gates": [
+    {
+      "criterion": "Unified activation, routing, authorization and recovery over accepted v0.7–v0.9; optional ACC v0.6 adapter",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Single existing MWO registry, immutable exact task bindings, fresh grant assertion, held intent, scope and dependency enforcement; optional ACC read-only observer"
+    },
+    {
+      "criterion": "Actual end-to-end workflows in two distinct domains with evidence and failure recovery",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Education and operations goals completed, four tasks and five attempts, seeded QA failure repaired; exact artifact readbacks and 14 operational transitions replayed"
+    },
+    {
+      "criterion": "Executed technical and legacy regression checks; live ACC interface evidence explicitly scoped",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "40 new plus 121 re-executed v0.7–v0.9 pure tests, two live bounded ACC reads; historical terminal job checksum independently recomputed and matched; v0.6 prior runtime evidence preserved"
+    },
+    {
+      "criterion": "Versioned operating guide, rollback, final scope audit and preservation of prior releases",
+      "status": "PASS_LIMITED_SCOPE",
+      "evidence": "Versioned operating/rollback guide; final scope comparison and unchanged legacy source and completed records"
+    }
+  ],
+  "actual": {
+    "newChecks": 40,
+    "legacyV07": 31,
+    "legacyV08": 45,
+    "legacyV09": 45,
+    "totalChecks": 161,
+    "testEvidenceBlob": "33eaaa5dbe3ecd19d89a68f4a27dfe03ca230cd0",
+    "pocReceiptCommit": "2fef6de3306024b7ab7fadf64c7c8b2a1792016b",
+    "pocReceiptBlob": "0f8d7a61ecb84ac68fb498c3770ae7b1d4bb969d",
+    "operationalRegistry": {
+      "revision": 14,
+      "commit": "4f89c09705c3688b1d00b387c8035f850c19edd2",
+      "blob": "0f63ac8aa04f5d9481dcfc68fae802d3a9ede502",
+      "digest": "4b502a7602f24f7f0ec4aec1eb4494b2f302f8425247174e09f6ec933be53dfb",
+      "snapshots": 15,
+      "replayedTransitions": 14
+    },
+    "metrics": {
+      "userGoalTurns": 1,
+      "additionalUserContinuationTurns": 0,
+      "domainGoalsCompleted": 2,
+      "domainTasksCompleted": 4,
+      "domainAttempts": 5,
+      "seededQualityFailures": 1,
+      "repairs": 1,
+      "additionalQueueCommandsSubmitted": 0
+    },
+    "acc": {
+      "checksumRecomputed": true,
+      "matchesHistoricalAcceptance": true,
+      "terminalIdentityStepsResultTraceChecked": true,
+      "releaseVersion": "0.6.0",
+      "releaseRevision": 8,
+      "priorRuntimeSmokePassed": 30,
+      "queueWrites": 0,
+      "runtimeChanges": 0
+    },
+    "baselineComparison": {
+      "head": "531c6e72dd5159d9de914e17a6d6bf0931706d98",
+      "changedFiles": [
+        "README.md",
+        "agent-harness/README.md",
+        "agent-harness/ROADMAP.md",
+        "agent-harness/orchestration/registry.json",
+        "agent-harness/persistent-goals/registry.json",
+        "agent-harness/unified/DESIGN.md",
+        "agent-harness/unified/README.md",
+        "agent-harness/unified/engine.mjs",
+        "agent-harness/unified/poc-receipt.json",
+        "agent-harness/unified/self-test.mjs",
+        "agent-harness/unified/test-evidence.json",
+        "agent-harness/unified/workspaces/education/causal-reasoning.md",
+        "agent-harness/unified/workspaces/operations/acc-audit.json"
+      ],
+      "scopePassed": true,
+      "priorGoalsUnchanged": true
+    },
+    "developmentFinalizeIntent": {
+      "revision": 29,
+      "blob": "4d38f8a6a73c5f2db589ef617fd1f151e0b5184c"
+    }
+  },
+  "openRoadmapGap": "A writable ACC execution adapter (fresh command submission and result reconciliation) is not implemented or accepted; this version demonstrates the optional read-only interface only. Do not treat limited-scope v1.0 acceptance as full runtime integration.",
+  "corrections": [
+    "Source review bound ACC result to checkpoint and rejected missing Ops counters.",
+    "Seeded education candidate had five answers for six prompts; recorded QA_FAILED, repaired through retry, exact final readback.",
+    "Source-pin preflight failed once before audit write; re-read pins and completed without effect from failed preflight."
+  ],
+  "limitations": [
+    "No parallel agents, native automatic activation, fresh-chat v1.0 POC, crash interruption, long-term workload or independent semantic QA.",
+    "ACC current telemetry is a point-in-time observation; the stored job was executed earlier; zero new ACC commands or runtime changes.",
+    "No new permissions, costs, API usage or deployments; Chat adapter enforces actual scope and permissions; no security sandbox, exactly-once guarantee or measured token savings.",
+    "Node CLI not run; actual compatible JS Code Mode evaluation used. No legacy-record migration, automatic registry reset or downgrade."
+  ],
+  "closure": "Four scoped gates verified. Development registry finish and complete follow this publication; terminal registry is authoritative.",
+  "resume": "UPAH resume khoa412729/Fundamentals"
+}
