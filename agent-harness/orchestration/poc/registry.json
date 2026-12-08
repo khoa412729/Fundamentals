@@ -3,21 +3,207 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 6,
-  "revision": 0,
-  "parentBlob": null,
-  "parentDigest": null,
-  "operation": null,
+  "revision": 1,
+  "parentBlob": "ea1d88501bd80b352a2d94ebcde125bc956b034a",
+  "parentDigest": "3cc371aa9d3f22ca6198ff260bef5dd4ed71922f4444c03afb4ab9a77327bd1c",
+  "operation": {
+    "actor": "khoa412729",
+    "command": {
+      "id": "goal-a",
+      "op": "register",
+      "record": {
+        "id": "goal-a",
+        "owner": "khoa412729",
+        "authority": "User-authorized v0.9 development POC only",
+        "scope": "isolated fixture agent-harness/orchestration/poc/shared.txt",
+        "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/orchestration/DESIGN.md",
+        "decisions": [
+          "One fixture write; no external side effect"
+        ],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "goal-a",
+          "objective": "Write and verify fixture for goal-a",
+          "criteria": [
+            "Fixture exact readback"
+          ],
+          "allowedKinds": [
+            "poc"
+          ],
+          "budget": {
+            "tasks": 1,
+            "attempts": 2,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 0,
+          "tasks": [
+            {
+              "id": "write",
+              "kind": "poc",
+              "priority": 1,
+              "depends": [],
+              "purpose": "Write agent-harness/orchestration/poc/shared.txt",
+              "gate": "Exact readback at pinned commit",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        }
+      },
+      "schedule": {
+        "id": "goal-a",
+        "priority": 90,
+        "depends": [],
+        "resources": [
+          {
+            "path": "agent-harness/orchestration/poc/shared.txt",
+            "mode": "write"
+          }
+        ]
+      }
+    }
+  },
   "pge": {
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 0,
-    "parentDigest": null,
-    "parentBlob": null,
-    "operation": null,
-    "goals": [],
-    "digest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9"
+    "revision": 1,
+    "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
+    "parentBlob": "ea1d88501bd80b352a2d94ebcde125bc956b034a",
+    "operation": {
+      "actor": "khoa412729",
+      "command": {
+        "id": "goal-a",
+        "op": "register",
+        "record": {
+          "id": "goal-a",
+          "owner": "khoa412729",
+          "authority": "User-authorized v0.9 development POC only",
+          "scope": "isolated fixture agent-harness/orchestration/poc/shared.txt",
+          "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/orchestration/DESIGN.md",
+          "decisions": [
+            "One fixture write; no external side effect"
+          ],
+          "state": {
+            "schema": 1,
+            "version": "0.7.0",
+            "goalId": "goal-a",
+            "objective": "Write and verify fixture for goal-a",
+            "criteria": [
+              "Fixture exact readback"
+            ],
+            "allowedKinds": [
+              "poc"
+            ],
+            "budget": {
+              "tasks": 1,
+              "attempts": 2,
+              "perTask": 2
+            },
+            "status": "ACTIVE",
+            "attempts": 0,
+            "tasks": [
+              {
+                "id": "write",
+                "kind": "poc",
+                "priority": 1,
+                "depends": [],
+                "purpose": "Write agent-harness/orchestration/poc/shared.txt",
+                "gate": "Exact readback at pinned commit",
+                "status": "PENDING",
+                "attempts": 0,
+                "evidence": null
+              }
+            ],
+            "events": [
+              {
+                "seq": 1,
+                "type": "GOAL_CREATED"
+              }
+            ],
+            "finalQA": null,
+            "stopReason": null
+          }
+        }
+      }
+    },
+    "goals": [
+      {
+        "id": "goal-a",
+        "owner": "khoa412729",
+        "authority": "User-authorized v0.9 development POC only",
+        "scope": "isolated fixture agent-harness/orchestration/poc/shared.txt",
+        "provenance": "https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/orchestration/DESIGN.md",
+        "decisions": [
+          "One fixture write; no external side effect"
+        ],
+        "state": {
+          "schema": 1,
+          "version": "0.7.0",
+          "goalId": "goal-a",
+          "objective": "Write and verify fixture for goal-a",
+          "criteria": [
+            "Fixture exact readback"
+          ],
+          "allowedKinds": [
+            "poc"
+          ],
+          "budget": {
+            "tasks": 1,
+            "attempts": 2,
+            "perTask": 2
+          },
+          "status": "ACTIVE",
+          "attempts": 0,
+          "tasks": [
+            {
+              "id": "write",
+              "kind": "poc",
+              "priority": 1,
+              "depends": [],
+              "purpose": "Write agent-harness/orchestration/poc/shared.txt",
+              "gate": "Exact readback at pinned commit",
+              "status": "PENDING",
+              "attempts": 0,
+              "evidence": null
+            }
+          ],
+          "events": [
+            {
+              "seq": 1,
+              "type": "GOAL_CREATED"
+            }
+          ],
+          "finalQA": null,
+          "stopReason": null
+        }
+      }
+    ],
+    "digest": "ee582a893acc79921c58bf9ae4dcbe7f37bcecdbb1226ca4573cb04c4542297b"
   },
-  "meta": [],
-  "digest": "3cc371aa9d3f22ca6198ff260bef5dd4ed71922f4444c03afb4ab9a77327bd1c"
+  "meta": [
+    {
+      "id": "goal-a",
+      "priority": 90,
+      "depends": [],
+      "resources": [
+        {
+          "path": "agent-harness/orchestration/poc/shared.txt",
+          "mode": "write"
+        }
+      ]
+    }
+  ],
+  "digest": "d7112e724094d790fc6b5e74d89a276aed1c06fadd9e9cd0a9a8d4a3fc8b42a0"
 }
