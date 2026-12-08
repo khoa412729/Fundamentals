@@ -1,8 +1,8 @@
 {
-  "version": "0.2.1",
-  "source": "Code-v0.2.1.gs",
-  "sourceBlob": "33570f6b2dc697c4630ee835a02005094552a4f1",
-  "previousSource": "Code-v0.2.gs",
-  "previousBlob": "a1e50cd020e174cb2fe7e21c2079b605f6205dc2",
-  "revision": 2
+  "version": "0.3.0",
+  "source": "Code-v0.3.gs",
+  "sourceBlob": "e6d20beca78270dd5a39a14fe25f3caef11f3bb3",
+  "previousSource": "Code-v0.2.1.gs",
+  "previousBlob": "33570f6b2dc697c4630ee835a02005094552a4f1",
+  "revision": 3
 }

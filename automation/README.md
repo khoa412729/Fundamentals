@@ -1,4 +1,4 @@
-# AI Command Center — v0.2
+# AI Command Center
 
 Status: v0.1 runtime verified on 2026-12-08 (PING-001 manual; PING-002 and TIME-001 scheduled, worker start 03:33:04 UTC, successful execution 1.761 s). v0.2 installed and live functional acceptance passed 9/9 on 2026-12-08 (six valid commands, three expected rejections). Runtime reports one worker trigger.
 
@@ -49,4 +49,15 @@ Pure selfTest was executed against the candidate source in a JavaScript environm
 
 ## CI/CD
 
-[Bootstrap and release protocol](CI-CD.md): GitHub Actions and clasp, gated by explicit release pointer. Current v0.2 runtime remains accepted; CI/CD authentication and remote verification pending.
+[Bootstrap and release protocol](CI-CD.md): GitHub Actions and clasp, gated by explicit release pointer. CI/CD v0.2.1 deployment and runtime accepted; see [acceptance evidence](acceptance-v0.2.1.json). For current release use release.json; historical manual instructions above are not the active deployment method.
+
+## v0.3.0 — bounded Data Processing Engine (candidate)
+ 
+Source: [Code-v0.3.gs](apps-script/Code-v0.3.gs). Existing queue format and permissions unchanged. Only the Data tab in the bound workbook is read by these new commands. Row 1 is the header; maximum 500 data rows and 20 columns. No personal records or credentials; the initial example is synthetic. Do not edit Data during the worker's run. No arbitrary target, external data or file access.
+ 
+- DATA_PROFILE: active row and column counts, per-column counts of blank, number, text, boolean, date, formula and other values. Positions are one-based; no raw cell values or headers returned.
+- DATA_VALIDATE: strict completeness gate. Empty dataset, invalid or case-insensitive duplicate headers, missing cells within active rows, interior entirely blank rows, formulas or other cell types make valid=false. A validation finding is a successful command execution (DONE), not a transport error. Formulas are detected, not evaluated by the script; Sheets may already have calculated them.
+- DATA_SUMMARY: numeric count/min/max/mean per column; numbers only, excludes formula results, blank and nonnumeric values. No numeric values returns count=0 and null min/max/mean. Nonfinite mean returns null.
+- Missing or oversized Data sheet: ERROR. Command exceptions isolated to the affected row with a generic error. Result and Processed UTC format enforced as literal text per processed row.
+ 
+Self-test: 23 assertions. Runtime acceptance pending actual CD and queue readback. Synthetic fixture: four records, numeric column 3 values 10/20/30/40; one missing Note. Expected validation valid=false with missingCells=1; summary mean 25. Previous release retained. Rollback and load testing not claimed.
