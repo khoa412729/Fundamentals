@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'agent-harness/runtime/**'
+      - 'agent-harness/production/**'
       - '.github/workflows/personal-os-runtime-ci.yml'
 permissions:
   contents: read
@@ -18,3 +19,4 @@ jobs:
       - run: node --input-type=module -e "import {createRuntimeOS} from './agent-harness/runtime/engine.mjs'; const os=createRuntimeOS(); if(os.route('chạy kiểm tra ACC').executor!=='apps-script'||os.route('review lesson').connector!=='github'||os.route('kiểm tra trạng thái acc').connector!=='google-drive') process.exit(1); console.log('facade smoke PASS')"
       - run: node --check agent-harness/runtime/engine.mjs
       - run: node agent-harness/runtime/regression.mjs
+      - run: node agent-harness/production/verify.mjs

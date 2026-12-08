@@ -2,7 +2,7 @@
 
 **Teacher-ready speaking mini-lesson | B2 / IELTS Part 3-style | 20 minutes**
 
-Original teaching material, adapted from the repository's [causal reasoning lesson](../../../unified/workspaces/education/causal-reasoning.md). Not an official IELTS question set or band assessment.
+Original teaching material, adapted from the repository's [causal reasoning lesson](../../unified/workspaces/education/causal-reasoning.md). Not an official IELTS question set or band assessment.
 
 ## Learning objective
 

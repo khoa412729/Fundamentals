@@ -25,7 +25,8 @@
     ],
     "findings": [
       "Avoid claiming actual learning improvement from unlike prompts. Labelled transfer opportunity only.",
-      "Teacher key kept separate from student activities; transfer answers not supplied during test."
+      "Teacher key kept separate from student activities; transfer answers not supplied during test.",
+      "Actual QA found incorrect relative link to original lesson (../../../unified); corrected to ../../unified before CI."
     ]
   },
   "administration": {
