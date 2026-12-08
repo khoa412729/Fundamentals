@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 39,
-  "parentDigest": "c69dd439d477d769a01b3d720f00a3c889807c5f85e05002fa6e20626d70b290",
-  "parentBlob": "280cab13613b714f5839f5bc4b8f100fc3945364",
+  "revision": 40,
+  "parentDigest": "98c3dc07ce384fb776d68004a1fe3e77fa659f0fd96f527560c38803edae8183",
+  "parentBlob": "dfe138617d248d5f549a3e453b074fbd15d4300f",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "wsei-v110",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "poc"
+        "id": "poc",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/4100c46167194a20a9cb3c7094568fdf886df91f/agent-harness/improvement/live-replay-receipt.json",
+          "summary": "Actual four bounded read-only replay batches, 13 unique snapshots and 12 links; 32 connector reads, 8 per batch, zero cap errors, three anchors matched."
+        }
       }
     }
   },
@@ -859,9 +864,13 @@
             ],
             "purpose": "poc",
             "gate": "Versioned guide, scope audit and preservation of v0.6–v1.0",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/4100c46167194a20a9cb3c7094568fdf886df91f/agent-harness/improvement/live-replay-receipt.json",
+              "summary": "Actual four bounded read-only replay batches, 13 unique snapshots and 12 links; 32 connector reads, 8 per batch, zero cap errors, three anchors matched.",
+              "gatePassed": true
+            }
           },
           {
             "id": "finalize",
@@ -926,6 +935,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "poc",
             "attempt": 1
+          },
+          {
+            "seq": 9,
+            "type": "TASK_DONE",
+            "id": "poc",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/4100c46167194a20a9cb3c7094568fdf886df91f/agent-harness/improvement/live-replay-receipt.json"
           }
         ],
         "finalQA": null,
@@ -933,5 +949,5 @@
       }
     }
   ],
-  "digest": "98c3dc07ce384fb776d68004a1fe3e77fa659f0fd96f527560c38803edae8183"
+  "digest": "22d4bb57defc1dd01afc8c82083553a9bb7a8fb7815a5d2498cdcfefa620cbd8"
 }
