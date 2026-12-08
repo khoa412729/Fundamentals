@@ -1,0 +1,28 @@
+{
+  "execution": "actual Code Mode JS; reconstructed four historical verifier assertions using pinned fixtures; original assertions not available as separate executable test file",
+  "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "results": {
+    "v13-extra": {
+      "total": 4,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "exact-context-projection",
+          "passed": true
+        },
+        {
+          "name": "exact-context-projection tamper",
+          "passed": true
+        },
+        {
+          "name": "source-identity-guard",
+          "passed": true
+        },
+        {
+          "name": "source-identity-guard tamper",
+          "passed": true
+        }
+      ]
+    }
+  }
+}
