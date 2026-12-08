@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "domain": "operations",
+  "status": "PASS_LIMITED_SCOPE",
+  "observedDate": "2026-12-08",
+  "sources": {
+    "ops": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=105&range=A1:B7",
+    "system": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0&range=A69:G69",
+    "releaseBlob": "db32ee474d5c532a4abffba3cb7fbbab44d60b66",
+    "acceptanceBlob": "6e0d1a767571d11d83d120443c6d000fdaa52131"
+  },
+  "liveRead": {
+    "ops": {
+      "mode": "RUN",
+      "lastWorkerUtc": "2026-12-08T13:43:05.805Z",
+      "status": "OK",
+      "processed": 0,
+      "deferred": 0
+    },
+    "historicalTerminalJob": {
+      "id": "V060-SMOKE-SYSTEM-001",
+      "outcome": "COMPLETED",
+      "processedUtc": "2026-12-08T10:23:06.798Z",
+      "digest": "1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a",
+      "steps": [
+        {
+          "id": "version",
+          "status": "DONE",
+          "attempts": 1
+        },
+        {
+          "id": "ping",
+          "status": "DONE",
+          "attempts": 1
+        },
+        {
+          "id": "health",
+          "status": "DONE",
+          "attempts": 1
+        }
+      ]
+    }
+  },
+  "verification": {
+    "checksumRecomputed": true,
+    "matchesHistoricalAcceptance": true,
+    "terminalIdentityStepsResultTraceChecked": true,
+    "releaseVersion": "0.6.0",
+    "releaseRevision": 8,
+    "priorRuntimeSmokePassed": 30,
+    "queueWrites": 0,
+    "runtimeChanges": 0
+  },
+  "limitations": [
+    "Ops is a point-in-time read, not continuous monitoring.",
+    "System job was previously executed; this is a new verification of its live stored result, not a new worker invocation.",
+    "No claim of current runtime source readback or new command execution. No student data."
+  ]
+}
