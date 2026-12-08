@@ -2,21 +2,16 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 38,
-  "parentDigest": "b9be6bc920a802d6cf85579344fc47a9c6e5c617811941fe36d6eaf97dfa7728",
-  "parentBlob": "78a20f2da526eee3a5862cdde207245213f6c145",
+  "revision": 39,
+  "parentDigest": "c69dd439d477d769a01b3d720f00a3c889807c5f85e05002fa6e20626d70b290",
+  "parentBlob": "280cab13613b714f5839f5bc4b8f100fc3945364",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "wsei-v110",
-      "op": "finish",
+      "op": "start",
       "args": {
-        "id": "tests",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/77c64cebd33981cdd2a89ef79a165879b2ed1fc2/agent-harness/improvement/evaluation.json",
-          "summary": "34 actual new checks, 161 actually rerun legacy checks in regression-evidence.json; matched modeled comparison complete; live replay remains."
-        }
+        "id": "poc"
       }
     }
   },
@@ -804,7 +799,7 @@
           "perTask": 2
         },
         "status": "ACTIVE",
-        "attempts": 3,
+        "attempts": 4,
         "tasks": [
           {
             "id": "design",
@@ -864,8 +859,8 @@
             ],
             "purpose": "poc",
             "gate": "Versioned guide, scope audit and preservation of v0.6–v1.0",
-            "status": "PENDING",
-            "attempts": 0,
+            "status": "RUNNING",
+            "attempts": 1,
             "evidence": null
           },
           {
@@ -925,6 +920,12 @@
             "id": "tests",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/77c64cebd33981cdd2a89ef79a165879b2ed1fc2/agent-harness/improvement/evaluation.json"
+          },
+          {
+            "seq": 8,
+            "type": "ATTEMPT_STARTED",
+            "id": "poc",
+            "attempt": 1
           }
         ],
         "finalQA": null,
@@ -932,5 +933,5 @@
       }
     }
   ],
-  "digest": "c69dd439d477d769a01b3d720f00a3c889807c5f85e05002fa6e20626d70b290"
+  "digest": "98c3dc07ce384fb776d68004a1fe3e77fa659f0fd96f527560c38803edae8183"
 }
