@@ -1,0 +1,194 @@
+{
+  "execution": "actual Code Mode JS; pinned historical fixtures; earlier batch capped, reran in bounded batch",
+  "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "results": {
+    "v21": {
+      "total": 22,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "genesis has nine imported terminal references",
+          "passed": true
+        },
+        {
+          "name": "deterministic priority dispatch",
+          "passed": true
+        },
+        {
+          "name": "held intent takes precedence",
+          "passed": true
+        },
+        {
+          "name": "exact transition replay",
+          "passed": true
+        },
+        {
+          "name": "wrong predecessor blob rejected",
+          "passed": true
+        },
+        {
+          "name": "wrong selected job denied",
+          "passed": true
+        },
+        {
+          "name": "duplicate registration denied",
+          "passed": true
+        },
+        {
+          "name": "historical id reuse denied",
+          "passed": true
+        },
+        {
+          "name": "write rejected",
+          "passed": true
+        },
+        {
+          "name": "unknown workflow rejected",
+          "passed": true
+        },
+        {
+          "name": "no fresh grant prevents effects",
+          "passed": true
+        },
+        {
+          "name": "unstarted execution rejected",
+          "passed": true
+        },
+        {
+          "name": "successful receipt",
+          "passed": true
+        },
+        {
+          "name": "self-sealed shapeless receipt denied",
+          "passed": true
+        },
+        {
+          "name": "finish persists advisory feedback",
+          "passed": true
+        },
+        {
+          "name": "wrong final evidence rejected",
+          "passed": true
+        },
+        {
+          "name": "complete selects next workflow",
+          "passed": true
+        },
+        {
+          "name": "exhausted failure can reach terminal blocked",
+          "passed": true
+        },
+        {
+          "name": "tampered ledger rejected",
+          "passed": true
+        },
+        {
+          "name": "forged kind rejected despite reseal",
+          "passed": true
+        },
+        {
+          "name": "bounded planner counts support",
+          "passed": true
+        },
+        {
+          "name": "metrics distinguish provider token unknown",
+          "passed": true
+        }
+      ]
+    },
+    "v23": {
+      "total": 22,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "fresh user trigger ready",
+          "passed": true
+        },
+        {
+          "name": "external signal does not authorize read",
+          "passed": true
+        },
+        {
+          "name": "stale digest rejected",
+          "passed": true
+        },
+        {
+          "name": "revoked grant blocked",
+          "passed": true
+        },
+        {
+          "name": "missing lookup reconciles",
+          "passed": true
+        },
+        {
+          "name": "verified receipt selects finish",
+          "passed": true
+        },
+        {
+          "name": "wrong receipt goal reconciles",
+          "passed": true
+        },
+        {
+          "name": "wrong receipt digest reconciles",
+          "passed": true
+        },
+        {
+          "name": "self-sealed invalid domain receipt reconciles",
+          "passed": true
+        },
+        {
+          "name": "final evidence readback required",
+          "passed": true
+        },
+        {
+          "name": "verified final receipt completes",
+          "passed": true
+        },
+        {
+          "name": "recovery does not call read adapter",
+          "passed": true
+        },
+        {
+          "name": "persisted absence selects recovery",
+          "passed": true
+        },
+        {
+          "name": "mismatched attempt cannot recover",
+          "passed": true
+        },
+        {
+          "name": "retry consumes second attempt",
+          "passed": true
+        },
+        {
+          "name": "retry exhausted terminal block",
+          "passed": true
+        },
+        {
+          "name": "old receipt cannot finish second attempt",
+          "passed": true
+        },
+        {
+          "name": "actual second attempt receipt accepted",
+          "passed": true
+        },
+        {
+          "name": "wrong held checkpoint cannot execute",
+          "passed": true
+        },
+        {
+          "name": "authority blocker classified",
+          "passed": true
+        },
+        {
+          "name": "evidence reconciliation not immediate handoff",
+          "passed": true
+        },
+        {
+          "name": "metrics do not claim automatic activation",
+          "passed": true
+        }
+      ]
+    }
+  }
+}
