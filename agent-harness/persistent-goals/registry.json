@@ -2,21 +2,16 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 24,
-  "parentDigest": "a9d407d4555c5857b1b80f498b01b563f2b7a340c59e81ec9ab291a25d5572de",
-  "parentBlob": "edd92dc596c4a50f9184a74ffd8b9e6449931258",
+  "revision": 25,
+  "parentDigest": "55b5387350c4eb066d3f74e9828ec4fca7ad7e5bc989b6df751e92b4d5da8969",
+  "parentBlob": "e79b2d1e034142b19e3d3b7b0ba5180da1b74a22",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-v100",
-      "op": "finish",
+      "op": "start",
       "args": {
-        "id": "implementation",
-        "result": {
-          "passed": true,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/71fe1ada1cb39dc7114550b09a6c8ad76c79e680/agent-harness/unified/engine.mjs",
-          "summary": "Unified source and fixtures committed, reviewed and corrected; actual tests now available."
-        }
+        "id": "tests"
       }
     }
   },
@@ -582,7 +577,7 @@
           "perTask": 2
         },
         "status": "ACTIVE",
-        "attempts": 2,
+        "attempts": 3,
         "tasks": [
           {
             "id": "design",
@@ -625,8 +620,8 @@
             ],
             "purpose": "Executed new and regression checks",
             "gate": "Executed new and regression checks",
-            "status": "PENDING",
-            "attempts": 0,
+            "status": "RUNNING",
+            "attempts": 1,
             "evidence": null
           },
           {
@@ -686,6 +681,12 @@
             "id": "implementation",
             "attempt": 1,
             "ref": "https://github.com/khoa412729/Fundamentals/blob/71fe1ada1cb39dc7114550b09a6c8ad76c79e680/agent-harness/unified/engine.mjs"
+          },
+          {
+            "seq": 6,
+            "type": "ATTEMPT_STARTED",
+            "id": "tests",
+            "attempt": 1
           }
         ],
         "finalQA": null,
@@ -693,5 +694,5 @@
       }
     }
   ],
-  "digest": "55b5387350c4eb066d3f74e9828ec4fca7ad7e5bc989b6df751e92b4d5da8969"
+  "digest": "552f1356ae0b45a9184bf7fb1a56554812881caba1f4708469701fbcd50fb755"
 }
