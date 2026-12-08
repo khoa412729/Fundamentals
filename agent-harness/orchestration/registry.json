@@ -3,22 +3,16 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 4,
-  "parentBlob": "060741814229eb30b7325556561226167cb88906",
-  "parentDigest": "f4deb64d2c275878c8781c672d9a7de015ba18572732b1acc1c0dcb753662a19",
+  "revision": 5,
+  "parentBlob": "4976826b8194d52f90af84d361fd5531050c3836",
+  "parentDigest": "599893faaa6a262ce9b58e6ea42653af902edd9f05c1e19caa571431bc9f81d1",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-edu-poc",
-      "op": "finish",
+      "op": "start",
       "args": {
-        "id": "handout",
-        "result": {
-          "passed": false,
-          "ref": "https://github.com/khoa412729/Fundamentals/blob/83df2bf9dc04f000c47e1441cfc7ca1b421f4ccc/agent-harness/unified/workspaces/education/causal-reasoning.md",
-          "summary": "Seeded QA candidate actually committed and read back: 6 prompts but only 5 answers; explicitly not for classroom use.",
-          "reason": "Missing A6 and candidate label; bounded repair required."
-        }
+        "id": "handout"
       }
     }
   },
@@ -26,22 +20,16 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 4,
-    "parentDigest": "9848ec98b81ffe2ddeed6334a067781cb8cc3418859897b65fe42d8e79d6d905",
-    "parentBlob": "060741814229eb30b7325556561226167cb88906",
+    "revision": 5,
+    "parentDigest": "1f515a77da5c66337698648d826cc8b18ff8029e4dc566bafae42c5411ce87b0",
+    "parentBlob": "4976826b8194d52f90af84d361fd5531050c3836",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "upah-edu-poc",
-        "op": "finish",
+        "op": "start",
         "args": {
-          "id": "handout",
-          "result": {
-            "passed": false,
-            "ref": "https://github.com/khoa412729/Fundamentals/blob/83df2bf9dc04f000c47e1441cfc7ca1b421f4ccc/agent-harness/unified/workspaces/education/causal-reasoning.md",
-            "summary": "Seeded QA candidate actually committed and read back: 6 prompts but only 5 answers; explicitly not for classroom use.",
-            "reason": "Missing A6 and candidate label; bounded repair required."
-          }
+          "id": "handout"
         }
       }
     },
@@ -85,7 +73,7 @@
             "perTask": 2
           },
           "status": "ACTIVE",
-          "attempts": 1,
+          "attempts": 2,
           "tasks": [
             {
               "id": "handout",
@@ -94,8 +82,8 @@
               "priority": 1,
               "purpose": "Create usable speaking causal reasoning handout",
               "gate": "6 prompts, 6 keyed answers, teacher instructions and no candidate warning",
-              "status": "PENDING",
-              "attempts": 1,
+              "status": "RUNNING",
+              "attempts": 2,
               "evidence": null
             }
           ],
@@ -117,6 +105,12 @@
               "attempt": 1,
               "ref": "https://github.com/khoa412729/Fundamentals/blob/83df2bf9dc04f000c47e1441cfc7ca1b421f4ccc/agent-harness/unified/workspaces/education/causal-reasoning.md",
               "reason": "Missing A6 and candidate label; bounded repair required."
+            },
+            {
+              "seq": 4,
+              "type": "ATTEMPT_STARTED",
+              "id": "handout",
+              "attempt": 2
             }
           ],
           "finalQA": null,
@@ -226,7 +220,7 @@
         }
       }
     ],
-    "digest": "1f515a77da5c66337698648d826cc8b18ff8029e4dc566bafae42c5411ce87b0"
+    "digest": "99f472578da0d59f8f97a2f804239757be430da25cdc46764e0e431b21b846ab"
   },
   "meta": [
     {
@@ -260,5 +254,5 @@
       ]
     }
   ],
-  "digest": "599893faaa6a262ce9b58e6ea42653af902edd9f05c1e19caa571431bc9f81d1"
+  "digest": "76fd7da3e8c16e6bb5e134d2bdb01d772db5ede4fd0d6b44ea62a73f259d305b"
 }
