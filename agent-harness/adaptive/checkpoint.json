@@ -1,10 +1,9 @@
 {
-  "status": "BOUNDED_GOALS_COMPLETED",
-  "sourceCommit": "4f216daab09bd6234b58d4ad80cbb49c7473ef4d",
-  "evidenceBlob": "0a67bc2cbb801f7f1561c2f6c971abc00386ad65",
-  "completed": {
-    "edu": "39026cb6e509ba61356b3760afbf1871d759bf56b4ce7c2e29d0caa2cd6b3fc4",
-    "ops": "d8f3931b252c83291a6a2f1697830d69871d0cc09cdcda709edba599bceab227"
-  },
-  "next": "security hardening, regression, candidate ref and final scope decision"
+  "status": "THREE_BOUNDED_GOALS_COMPLETED",
+  "baseline": "244a60373a175476b411fb8180ef2b4309820997",
+  "engineering": "2d73a0a6e6d09947bec00a9f43f2e8084644c1fa5ca02e57865881df4eeed7aa",
+  "education": "39026cb6e509ba61356b3760afbf1871d759bf56b4ce7c2e29d0caa2cd6b3fc4",
+  "operations": "d8f3931b252c83291a6a2f1697830d69871d0cc09cdcda709edba599bceab227",
+  "engineeringEvidenceBlob": "d3f6890dfad1fcaded50eee25a0d977d541d2667",
+  "next": "release-scope integrity gate and documentation"
 }
