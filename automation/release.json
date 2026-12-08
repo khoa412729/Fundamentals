@@ -1,18 +1,18 @@
 {
-  "version": "0.5.0",
-  "source": "Code-v0.5.gs",
-  "sourceBlob": "fa4b6fca0bd0765950e09c01eefa54ea410881c7",
-  "previousSource": "Code-v0.6.gs",
-  "previousBlob": "fb97878fe4f2b636df6ac7d908ef2bbd128d36ca",
-  "revision": 7,
-  "previousVersion": "0.6.0",
-  "intent": "rollback",
+  "version": "0.6.0",
+  "source": "Code-v0.6.gs",
+  "sourceBlob": "fb97878fe4f2b636df6ac7d908ef2bbd128d36ca",
+  "previousSource": "Code-v0.5.gs",
+  "previousBlob": "fa4b6fca0bd0765950e09c01eefa54ea410881c7",
+  "revision": 8,
+  "previousVersion": "0.5.0",
+  "intent": "promote",
   "preflight": {
     "workbookId": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
     "pending": 0,
     "other": 0,
     "queueRows": 46,
     "maintenanceMode": "PAUSE",
-    "observedAtUtc": "2026-12-08T10:03:15.000Z"
+    "observedAtUtc": "2026-12-08T10:05:05.000Z"
   }
 }
