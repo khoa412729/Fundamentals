@@ -14,7 +14,7 @@ Updated: 2026-12-08. This is a planning document, not a release announcement or 
 | v0.6 | Operational Hardening | Accepted | Reliable bounded workflow execution, checkpoint, retry, recovery and CI/CD |
 | v0.7 | Autonomous Execution Batching | POC accepted | Continue selecting, executing and validating tasks within a single Chat turn |
 | v0.8 | Persistent Goal Engine | Accepted — limited-scope fresh-chat POC | Resume a known goal across sessions using an external durable state |
-| v0.9 | Multi-Workflow Orchestration | Proposed | Coordinate several goals, dependencies, priorities and conflicting writes |
+| v0.9 | Multi-Workflow Orchestration | Accepted — limited-scope cooperative POC | Coordinate several goals, dependencies, priorities and conflicting writes |
 | v1.0 | Unified Personal Agent Harness | Target | Integrate execution, goals, governance, recovery and reusable capabilities |
 | v1.1 | Workflow Self-evaluation & Improvement | Proposed | Identify recurring failures and propose evidence-based process improvements |
 | v1.2 | Resource & Token Optimization | Proposed | Measure resource use and reduce redundant context, work and tool calls |
@@ -50,4 +50,4 @@ Chat remains the primary cognitive and coordination environment. Work, Codex, pa
 
 ## Development policy
 
-Advance versions after evidence-based acceptance, not simply because the version is on the roadmap. Record limitations, actual failures, corrections and measured metrics separately from estimates. Future milestones have no committed dates; proposed gates and sequencing may change after real use. v0.8 is accepted within its [documented POC scope](persistent-goals/acceptance-v0.8.0.json), including a real user-activated new-conversation continuation with explicit user attestation. v0.9 remains proposed.
+Advance versions after evidence-based acceptance, not simply because the version is on the roadmap. Record limitations, actual failures, corrections and measured metrics separately from estimates. Future milestones have no committed dates; proposed gates and sequencing may change after real use. v0.8 is accepted within its [documented POC scope](persistent-goals/acceptance-v0.8.0.json), including a real user-activated new-conversation continuation with explicit user attestation. v0.9 is accepted within the [cooperative serial POC scope](orchestration/acceptance-v0.9.0.json); independent and dependent goals, shared path arbitration, stale CAS and predecessor replay verified. v1.0 remains a target.
