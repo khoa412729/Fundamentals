@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "owner": "khoa412729",
-  "revision": 10,
-  "parentBlob": "42606f3187dee7ee33a807f0b7a1e7d45b1acb94",
-  "parentDigest": "040db4c18d01e05351c7e1dadd17c9474da4716badfaae1fac994e4a2bd4ba33",
+  "revision": 12,
+  "parentBlob": "9d9b8a538b5866d2c2d649e05be941c8d3fc88cc",
+  "parentDigest": "8b6d81129669e48e8db0bd72568504d65c0d42636f3778d658ad8067e99ec360",
   "history": [
     {
       "id": "pge-v080",
@@ -431,16 +431,23 @@
         "version": "0.9.0",
         "owner": "khoa412729",
         "budget": 32,
-        "revision": 2,
-        "parentBlob": "42606f3187dee7ee33a807f0b7a1e7d45b1acb94",
-        "parentDigest": "ab9987fbec70043946ad3dbefc23e8d1babcf16b5e407891e061359223dbdb2d",
+        "revision": 4,
+        "parentBlob": "9d9b8a538b5866d2c2d649e05be941c8d3fc88cc",
+        "parentDigest": "b04f9ab539a28b477888858b7fef3a81186fedfda719a91c049240f01a029ddd",
         "operation": {
           "actor": "khoa412729",
           "command": {
             "id": "v21-acc-health",
-            "op": "start",
+            "op": "complete",
             "args": {
-              "id": "observe"
+              "passed": true,
+              "ref": "git-blob:bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+              "criteria": [
+                {
+                  "criterion": "verified",
+                  "passed": true
+                }
+              ]
             }
           }
         },
@@ -448,16 +455,23 @@
           "schema": 1,
           "version": "0.8.0",
           "owner": "khoa412729",
-          "revision": 2,
-          "parentDigest": "dab7f9430935265b629e448b514b5a66558a08d8e9c5f34a39364b0d51521a00",
-          "parentBlob": "42606f3187dee7ee33a807f0b7a1e7d45b1acb94",
+          "revision": 4,
+          "parentDigest": "6b8afe655299efc515f9447dd194088df4dad06622a85d3e46f1758393af4a70",
+          "parentBlob": "9d9b8a538b5866d2c2d649e05be941c8d3fc88cc",
           "operation": {
             "actor": "khoa412729",
             "command": {
               "id": "v21-acc-health",
-              "op": "start",
+              "op": "complete",
               "args": {
-                "id": "observe"
+                "passed": true,
+                "ref": "git-blob:bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+                "criteria": [
+                  {
+                    "criterion": "verified",
+                    "passed": true
+                  }
+                ]
               }
             }
           },
@@ -485,7 +499,7 @@
                   "attempts": 2,
                   "perTask": 2
                 },
-                "status": "ACTIVE",
+                "status": "COMPLETED",
                 "attempts": 1,
                 "tasks": [
                   {
@@ -495,9 +509,13 @@
                     "depends": [],
                     "purpose": "Read scoped evidence",
                     "gate": "Verified source and result",
-                    "status": "RUNNING",
+                    "status": "DONE",
                     "attempts": 1,
-                    "evidence": null
+                    "evidence": {
+                      "ref": "git-blob:bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+                      "summary": "Verified receipt e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176",
+                      "gatePassed": true
+                    }
                   }
                 ],
                 "events": [
@@ -510,10 +528,31 @@
                     "type": "ATTEMPT_STARTED",
                     "id": "observe",
                     "attempt": 1
+                  },
+                  {
+                    "seq": 3,
+                    "type": "TASK_DONE",
+                    "id": "observe",
+                    "attempt": 1,
+                    "ref": "git-blob:bf69775d0fe1ef15f3b350bc81a130c29acaa684"
+                  },
+                  {
+                    "seq": 4,
+                    "type": "GOAL_COMPLETED",
+                    "ref": "git-blob:bf69775d0fe1ef15f3b350bc81a130c29acaa684"
                   }
                 ],
-                "finalQA": null,
-                "stopReason": null
+                "finalQA": {
+                  "passed": true,
+                  "ref": "git-blob:bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+                  "criteria": [
+                    {
+                      "criterion": "verified",
+                      "passed": true
+                    }
+                  ]
+                },
+                "stopReason": "all tasks and final criteria verified"
               },
               "unified": {
                 "version": "1.0.0",
@@ -529,7 +568,7 @@
               }
             }
           ],
-          "digest": "cf872bcfb1c18ecb8b939da9eb00fab5530432b3a264943fa8b51a6ecf25cff3"
+          "digest": "6a8e563d230338eff4f167b2e8ba9969deddad92e823ec573753b4baeea83995"
         },
         "meta": [
           {
@@ -544,16 +583,29 @@
             ]
           }
         ],
-        "digest": "45d855320fe14907289b9baddc60da2a64606354f13fd57de50b012744984a0e"
+        "digest": "c6d8a33dc9c96cc0ef82574985fb32e02daeaad4e498299cb04ee58ddf2c477c"
       },
-      "status": "ACTIVE",
-      "receipt": null,
-      "feedback": null
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176",
+        "blob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+        "status": "PASS"
+      },
+      "feedback": {
+        "goal": "v21-acc-health",
+        "state": "45d855320fe14907289b9baddc60da2a64606354f13fd57de50b012744984a0e",
+        "receipt": "e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176",
+        "action": "KEEP",
+        "policyChanged": false,
+        "retryAuthorized": false,
+        "digest": "dd4ec33b3a61de1c396452a9dd2b8e17d7bcf61b7d4bb9b276e4bf4e3d4337c3"
+      }
     }
   ],
   "event": {
-    "op": "start",
-    "id": "v21-acc-health"
+    "op": "complete",
+    "id": "v21-acc-health",
+    "evidenceBlob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684"
   },
-  "digest": "c458f1e3cbf0d65a72eabe68717ff4f85f62dffd103ead6f13b64d1260afa2f4"
+  "digest": "0568a91d69a809d08b07042f8e6e1e42fdf8721fb7aef845e4c44bd6a4fa448a"
 }

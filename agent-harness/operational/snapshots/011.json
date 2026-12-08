@@ -1,0 +1,615 @@
+{
+  "version": "2.1.0",
+  "owner": "khoa412729",
+  "revision": 11,
+  "parentBlob": "5ae38981ff36cb3c8bfd4567b5908f37ef81d5eb",
+  "parentDigest": "c458f1e3cbf0d65a72eabe68717ff4f85f62dffd103ead6f13b64d1260afa2f4",
+  "history": [
+    {
+      "id": "pge-v080",
+      "origin": "development",
+      "blob": "b366e32f30f5e3b02ab496d235ba0a4854332b41",
+      "digest": "618792e873e19381bb6bea97217ce4b3c9e2f0ccf4a95d797f129f0f127d2170",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "mwo-v090",
+      "origin": "development",
+      "blob": "b366e32f30f5e3b02ab496d235ba0a4854332b41",
+      "digest": "618792e873e19381bb6bea97217ce4b3c9e2f0ccf4a95d797f129f0f127d2170",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "upah-v100",
+      "origin": "development",
+      "blob": "b366e32f30f5e3b02ab496d235ba0a4854332b41",
+      "digest": "618792e873e19381bb6bea97217ce4b3c9e2f0ccf4a95d797f129f0f127d2170",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "wsei-v110",
+      "origin": "development",
+      "blob": "b366e32f30f5e3b02ab496d235ba0a4854332b41",
+      "digest": "618792e873e19381bb6bea97217ce4b3c9e2f0ccf4a95d797f129f0f127d2170",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "upah-edu-poc",
+      "origin": "unified",
+      "blob": "0f63ac8aa04f5d9481dcfc68fae802d3a9ede502",
+      "digest": "4b502a7602f24f7f0ec4aec1eb4494b2f302f8425247174e09f6ec933be53dfb",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "upah-acc-poc",
+      "origin": "unified",
+      "blob": "0f63ac8aa04f5d9481dcfc68fae802d3a9ede502",
+      "digest": "4b502a7602f24f7f0ec4aec1eb4494b2f302f8425247174e09f6ec933be53dfb",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "adaptive-eng",
+      "origin": "engineering",
+      "blob": "ab2416396efc479a00a6ed3c61c3336ac57a8ba0",
+      "digest": "2d73a0a6e6d09947bec00a9f43f2e8084644c1fa5ca02e57865881df4eeed7aa",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "adaptive-edu",
+      "origin": "education",
+      "blob": "392f681fa65ad0187fad46616c22dd36740143f7",
+      "digest": "39026cb6e509ba61356b3760afbf1871d759bf56b4ce7c2e29d0caa2cd6b3fc4",
+      "status": "COMPLETED"
+    },
+    {
+      "id": "adaptive-ops",
+      "origin": "operations",
+      "blob": "f938ba4e6a2f6bb23413635a24dfdec5fed6a923",
+      "digest": "d8f3931b252c83291a6a2f1697830d69871d0cc09cdcda709edba599bceab227",
+      "status": "COMPLETED"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "v21-release-audit",
+      "kind": "engineering",
+      "priority": 30,
+      "request": {
+        "id": "v21-release-audit",
+        "intent": "audit-pinned-files",
+        "domain": "engineering",
+        "kind": "immutable-read",
+        "mode": "read",
+        "independent": true,
+        "maxCalls": 3,
+        "requests": [
+          {
+            "id": "release",
+            "repo": "khoa412729/Fundamentals",
+            "mode": "read",
+            "ref": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "path": "agent-harness/adaptive/acceptance-v2.0.0.json",
+            "blob": "18b360d9529248b59bcc8c64eb415c76976165a9"
+          },
+          {
+            "id": "regression",
+            "repo": "khoa412729/Fundamentals",
+            "mode": "read",
+            "ref": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "path": "agent-harness/adaptive/regression-v2.json",
+            "blob": "ebab772c168f1b50d44a7afef70f3679d35991fb"
+          },
+          {
+            "id": "release-check",
+            "repo": "khoa412729/Fundamentals",
+            "mode": "read",
+            "ref": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "path": "agent-harness/adaptive/acceptance-v2.0.0.json",
+            "blob": "18b360d9529248b59bcc8c64eb415c76976165a9"
+          }
+        ]
+      },
+      "grant": {
+        "authorized": true,
+        "taskId": "v21-release-audit",
+        "domain": "engineering",
+        "mode": "read",
+        "pins": [
+          [
+            "khoa412729/Fundamentals",
+            "agent-harness/adaptive/acceptance-v2.0.0.json",
+            "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "18b360d9529248b59bcc8c64eb415c76976165a9"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "agent-harness/adaptive/regression-v2.json",
+            "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "ebab772c168f1b50d44a7afef70f3679d35991fb"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "agent-harness/adaptive/acceptance-v2.0.0.json",
+            "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "18b360d9529248b59bcc8c64eb415c76976165a9"
+          ]
+        ]
+      },
+      "state": {
+        "schema": 1,
+        "version": "0.8.0",
+        "owner": "khoa412729",
+        "revision": 4,
+        "parentDigest": "837a5c47c571c173dace2f949014b8f800c4ee572a0c4e57210bcbf1f716b1fd",
+        "parentBlob": "61f0af6b566fd50ae2182cbb867294333a76f046",
+        "operation": {
+          "actor": "khoa412729",
+          "command": {
+            "id": "v21-release-audit",
+            "op": "complete",
+            "args": {
+              "passed": true,
+              "ref": "git-blob:2890ff44138b1fb561bf562cd6e9050df82fee57",
+              "criteria": [
+                {
+                  "criterion": "verified",
+                  "passed": true
+                }
+              ]
+            }
+          }
+        },
+        "goals": [
+          {
+            "id": "v21-release-audit",
+            "owner": "khoa412729",
+            "authority": "user-authorized read-only POC",
+            "scope": "c5bbf01172350ca3fd405b580645d67fb63e2b2326577be9a63a496b33cd02f3",
+            "provenance": "v2.0 governed adapter",
+            "decisions": [],
+            "state": {
+              "schema": 1,
+              "version": "0.7.0",
+              "goalId": "v21-release-audit",
+              "objective": "Verify bounded read-only evidence",
+              "criteria": [
+                "verified"
+              ],
+              "allowedKinds": [
+                "read"
+              ],
+              "budget": {
+                "tasks": 1,
+                "attempts": 2,
+                "perTask": 2
+              },
+              "status": "COMPLETED",
+              "attempts": 1,
+              "tasks": [
+                {
+                  "id": "observe",
+                  "kind": "read",
+                  "priority": 1,
+                  "depends": [],
+                  "purpose": "Read scoped evidence",
+                  "gate": "Verified source and result",
+                  "status": "DONE",
+                  "attempts": 1,
+                  "evidence": {
+                    "ref": "git-blob:2890ff44138b1fb561bf562cd6e9050df82fee57",
+                    "summary": "Verified receipt 7906a692e9949e03f3982da79b00826775cf92fe64518c4e94bb9a99cabdf856",
+                    "gatePassed": true
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "seq": 1,
+                  "type": "GOAL_CREATED"
+                },
+                {
+                  "seq": 2,
+                  "type": "ATTEMPT_STARTED",
+                  "id": "observe",
+                  "attempt": 1
+                },
+                {
+                  "seq": 3,
+                  "type": "TASK_DONE",
+                  "id": "observe",
+                  "attempt": 1,
+                  "ref": "git-blob:2890ff44138b1fb561bf562cd6e9050df82fee57"
+                },
+                {
+                  "seq": 4,
+                  "type": "GOAL_COMPLETED",
+                  "ref": "git-blob:2890ff44138b1fb561bf562cd6e9050df82fee57"
+                }
+              ],
+              "finalQA": {
+                "passed": true,
+                "ref": "git-blob:2890ff44138b1fb561bf562cd6e9050df82fee57",
+                "criteria": [
+                  {
+                    "criterion": "verified",
+                    "passed": true
+                  }
+                ]
+              },
+              "stopReason": "all tasks and final criteria verified"
+            }
+          }
+        ],
+        "digest": "c30676d3058f33bf4c1c4a1694e2b43be994cf12522529992d7733af33a632de"
+      },
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "7906a692e9949e03f3982da79b00826775cf92fe64518c4e94bb9a99cabdf856",
+        "blob": "2890ff44138b1fb561bf562cd6e9050df82fee57",
+        "status": "PASS"
+      },
+      "feedback": {
+        "goal": "v21-release-audit",
+        "state": "ea116882a4f58e0aaee90444b22071bd6a14fccf970b51a2ecdfb96da1f8338e",
+        "receipt": "7906a692e9949e03f3982da79b00826775cf92fe64518c4e94bb9a99cabdf856",
+        "action": "KEEP",
+        "policyChanged": false,
+        "retryAuthorized": false,
+        "digest": "2acd6ee00cc88da30c94dab71e6f630f0f7934f42901ba1bba80653bbdc00840"
+      }
+    },
+    {
+      "id": "v21-lesson-review",
+      "kind": "education",
+      "priority": 20,
+      "request": {
+        "id": "v21-lesson-review",
+        "intent": "review-lesson",
+        "domain": "education",
+        "mode": "read",
+        "source": {
+          "path": "agent-harness/unified/workspaces/education/causal-reasoning.md",
+          "ref": "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+          "blob": "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+        }
+      },
+      "grant": {
+        "authorized": true,
+        "taskId": "v21-lesson-review",
+        "domain": "education",
+        "mode": "read",
+        "pins": [
+          [
+            "khoa412729/Fundamentals",
+            "agent-harness/unified/workspaces/education/causal-reasoning.md",
+            "402b74647d7830cfb8999695dd5c45d8c92b06a8",
+            "cc27bdb468f1feec0c68c278c5957dab18dc8f49"
+          ]
+        ]
+      },
+      "state": {
+        "schema": 1,
+        "version": "0.8.0",
+        "owner": "khoa412729",
+        "revision": 4,
+        "parentDigest": "0207e5421c2972bab30268ec57bf5da043a6cf333d852799b76c4950e33dea3a",
+        "parentBlob": "c6592749011905597fe7bae192805f54361de910",
+        "operation": {
+          "actor": "khoa412729",
+          "command": {
+            "id": "v21-lesson-review",
+            "op": "complete",
+            "args": {
+              "passed": true,
+              "ref": "git-blob:d97a872eb5a504764e4afdb8b61adeb8e3d831a6",
+              "criteria": [
+                {
+                  "criterion": "verified",
+                  "passed": true
+                }
+              ]
+            }
+          }
+        },
+        "goals": [
+          {
+            "id": "v21-lesson-review",
+            "owner": "khoa412729",
+            "authority": "user-authorized read-only POC",
+            "scope": "750f9968e122d5d385821fc6fb4124b4325fbd76c4168a5ce46b48a6e39ad03d",
+            "provenance": "v2.0 governed adapter",
+            "decisions": [],
+            "state": {
+              "schema": 1,
+              "version": "0.7.0",
+              "goalId": "v21-lesson-review",
+              "objective": "Verify bounded read-only evidence",
+              "criteria": [
+                "verified"
+              ],
+              "allowedKinds": [
+                "read"
+              ],
+              "budget": {
+                "tasks": 1,
+                "attempts": 2,
+                "perTask": 2
+              },
+              "status": "COMPLETED",
+              "attempts": 1,
+              "tasks": [
+                {
+                  "id": "observe",
+                  "kind": "read",
+                  "priority": 1,
+                  "depends": [],
+                  "purpose": "Read scoped evidence",
+                  "gate": "Verified source and result",
+                  "status": "DONE",
+                  "attempts": 1,
+                  "evidence": {
+                    "ref": "git-blob:d97a872eb5a504764e4afdb8b61adeb8e3d831a6",
+                    "summary": "Verified receipt 4b2dc4468591a79c9b93a11232a653d8cc70e22e51e25cafd4e9440adc370c94",
+                    "gatePassed": true
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "seq": 1,
+                  "type": "GOAL_CREATED"
+                },
+                {
+                  "seq": 2,
+                  "type": "ATTEMPT_STARTED",
+                  "id": "observe",
+                  "attempt": 1
+                },
+                {
+                  "seq": 3,
+                  "type": "TASK_DONE",
+                  "id": "observe",
+                  "attempt": 1,
+                  "ref": "git-blob:d97a872eb5a504764e4afdb8b61adeb8e3d831a6"
+                },
+                {
+                  "seq": 4,
+                  "type": "GOAL_COMPLETED",
+                  "ref": "git-blob:d97a872eb5a504764e4afdb8b61adeb8e3d831a6"
+                }
+              ],
+              "finalQA": {
+                "passed": true,
+                "ref": "git-blob:d97a872eb5a504764e4afdb8b61adeb8e3d831a6",
+                "criteria": [
+                  {
+                    "criterion": "verified",
+                    "passed": true
+                  }
+                ]
+              },
+              "stopReason": "all tasks and final criteria verified"
+            }
+          }
+        ],
+        "digest": "e9fca194820dde06e9133ecdd468826fe62070b52fa00c065e48b4bd7c9116ea"
+      },
+      "status": "COMPLETED",
+      "receipt": {
+        "digest": "4b2dc4468591a79c9b93a11232a653d8cc70e22e51e25cafd4e9440adc370c94",
+        "blob": "d97a872eb5a504764e4afdb8b61adeb8e3d831a6",
+        "status": "PASS"
+      },
+      "feedback": {
+        "goal": "v21-lesson-review",
+        "state": "5e236f80cb985ffbf4e80a2fac71d74ccb9bd25e2768297aee0409daf0e54ed0",
+        "receipt": "4b2dc4468591a79c9b93a11232a653d8cc70e22e51e25cafd4e9440adc370c94",
+        "action": "KEEP",
+        "policyChanged": false,
+        "retryAuthorized": false,
+        "digest": "746587f2c87ab75285642455e6f1752f9c0ffdb1895aa401c7c59b95c0a39b18"
+      }
+    },
+    {
+      "id": "v21-acc-health",
+      "kind": "acc",
+      "priority": 10,
+      "request": {
+        "intent": "observe-acc",
+        "goalId": "v21-acc-health",
+        "mode": "read"
+      },
+      "grant": {
+        "repo": "khoa412729/Fundamentals",
+        "goalId": "v21-acc-health",
+        "taskId": "observe",
+        "authorized": true,
+        "accRead": true
+      },
+      "state": {
+        "schema": 1,
+        "version": "0.9.0",
+        "owner": "khoa412729",
+        "budget": 32,
+        "revision": 3,
+        "parentBlob": "5ae38981ff36cb3c8bfd4567b5908f37ef81d5eb",
+        "parentDigest": "45d855320fe14907289b9baddc60da2a64606354f13fd57de50b012744984a0e",
+        "operation": {
+          "actor": "khoa412729",
+          "command": {
+            "id": "v21-acc-health",
+            "op": "finish",
+            "args": {
+              "id": "observe",
+              "result": {
+                "passed": true,
+                "ref": "git-blob:bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+                "summary": "Verified receipt e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176"
+              }
+            }
+          }
+        },
+        "pge": {
+          "schema": 1,
+          "version": "0.8.0",
+          "owner": "khoa412729",
+          "revision": 3,
+          "parentDigest": "cf872bcfb1c18ecb8b939da9eb00fab5530432b3a264943fa8b51a6ecf25cff3",
+          "parentBlob": "5ae38981ff36cb3c8bfd4567b5908f37ef81d5eb",
+          "operation": {
+            "actor": "khoa412729",
+            "command": {
+              "id": "v21-acc-health",
+              "op": "finish",
+              "args": {
+                "id": "observe",
+                "result": {
+                  "passed": true,
+                  "ref": "git-blob:bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+                  "summary": "Verified receipt e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176"
+                }
+              }
+            }
+          },
+          "goals": [
+            {
+              "id": "v21-acc-health",
+              "owner": "khoa412729",
+              "authority": "user-authorized read-only POC",
+              "scope": "ACC Ops A1:B7",
+              "provenance": "v2.0 governed adapter",
+              "decisions": [],
+              "state": {
+                "schema": 1,
+                "version": "0.7.0",
+                "goalId": "v21-acc-health",
+                "objective": "Verify bounded read-only evidence",
+                "criteria": [
+                  "verified"
+                ],
+                "allowedKinds": [
+                  "read"
+                ],
+                "budget": {
+                  "tasks": 1,
+                  "attempts": 2,
+                  "perTask": 2
+                },
+                "status": "ACTIVE",
+                "attempts": 1,
+                "tasks": [
+                  {
+                    "id": "observe",
+                    "kind": "read",
+                    "priority": 1,
+                    "depends": [],
+                    "purpose": "Read scoped evidence",
+                    "gate": "Verified source and result",
+                    "status": "DONE",
+                    "attempts": 1,
+                    "evidence": {
+                      "ref": "git-blob:bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+                      "summary": "Verified receipt e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176",
+                      "gatePassed": true
+                    }
+                  }
+                ],
+                "events": [
+                  {
+                    "seq": 1,
+                    "type": "GOAL_CREATED"
+                  },
+                  {
+                    "seq": 2,
+                    "type": "ATTEMPT_STARTED",
+                    "id": "observe",
+                    "attempt": 1
+                  },
+                  {
+                    "seq": 3,
+                    "type": "TASK_DONE",
+                    "id": "observe",
+                    "attempt": 1,
+                    "ref": "git-blob:bf69775d0fe1ef15f3b350bc81a130c29acaa684"
+                  }
+                ],
+                "finalQA": null,
+                "stopReason": null
+              },
+              "unified": {
+                "version": "1.0.0",
+                "domain": "operations",
+                "bindings": [
+                  {
+                    "taskId": "observe",
+                    "adapter": "acc",
+                    "target": "ops",
+                    "mode": "read"
+                  }
+                ]
+              }
+            }
+          ],
+          "digest": "6b8afe655299efc515f9447dd194088df4dad06622a85d3e46f1758393af4a70"
+        },
+        "meta": [
+          {
+            "id": "v21-acc-health",
+            "priority": 1,
+            "depends": [],
+            "resources": [
+              {
+                "path": "acc-readonly/ops",
+                "mode": "read"
+              }
+            ]
+          }
+        ],
+        "digest": "b04f9ab539a28b477888858b7fef3a81186fedfda719a91c049240f01a029ddd"
+      },
+      "status": "ACTIVE",
+      "receipt": {
+        "digest": "e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176",
+        "blob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+        "status": "PASS"
+      },
+      "feedback": {
+        "goal": "v21-acc-health",
+        "state": "45d855320fe14907289b9baddc60da2a64606354f13fd57de50b012744984a0e",
+        "receipt": "e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176",
+        "action": "KEEP",
+        "policyChanged": false,
+        "retryAuthorized": false,
+        "digest": "dd4ec33b3a61de1c396452a9dd2b8e17d7bcf61b7d4bb9b276e4bf4e3d4337c3"
+      }
+    }
+  ],
+  "event": {
+    "op": "finish",
+    "id": "v21-acc-health",
+    "receipt": {
+      "goal": "v21-acc-health",
+      "state": "45d855320fe14907289b9baddc60da2a64606354f13fd57de50b012744984a0e",
+      "route": {
+        "adapter": "acc",
+        "workbook": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+        "sheet": "Ops",
+        "range": "A1:B7",
+        "mode": "read"
+      },
+      "telemetry": {
+        "mode": "RUN",
+        "lastWorkerUtc": "2026-12-08T16:53:07.017Z",
+        "status": "OK",
+        "processed": 0,
+        "deferred": 0
+      },
+      "rawDigest": "db796afd81d6d1217bd3f2b2dab891f56998d9caebb5d0f9183f0979df6e7794",
+      "status": "PASS",
+      "digest": "e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176"
+    },
+    "evidenceBlob": "bf69775d0fe1ef15f3b350bc81a130c29acaa684",
+    "trustedDigest": "e2964df90cc3c1075f5328d9b89a5b54a595ffc144fae3c98c2cbd9304e0e176"
+  },
+  "digest": "8b6d81129669e48e8db0bd72568504d65c0d42636f3778d658ad8067e99ec360"
+}
