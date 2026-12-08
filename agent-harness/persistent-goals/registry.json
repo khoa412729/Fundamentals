@@ -2,16 +2,21 @@
   "schema": 1,
   "version": "0.8.0",
   "owner": "khoa412729",
-  "revision": 5,
-  "parentDigest": "379b671b8bcded46e68f715edfb0f9f658c1974d9c5506231ac3fd54209d967f",
-  "parentBlob": "efe0ead3e567bfb9a60ac7cd9a1cf30923c9049b",
+  "revision": 6,
+  "parentDigest": "372cfc6300c6195f37e7e7ebff1bb4028921bcee554b88fc067fd5a67d48cbdb",
+  "parentBlob": "4bca389d757d742e2279d5a62c3531cd621958b9",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "pge-v080",
-      "op": "start",
+      "op": "finish",
       "args": {
-        "id": "finalize"
+        "id": "finalize",
+        "result": {
+          "passed": true,
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/1e35ea035a89f12b6b11ccc6c3f56c9b755b2ee5/agent-harness/persistent-goals/acceptance-v0.8.0.json",
+          "summary": "All five limited-scope gates verified; updated README/ROADMAP readback, scope comparison, ACC/v0.7 unchanged and acceptance evidence committed."
+        }
       }
     }
   },
@@ -166,9 +171,13 @@
             "priority": 94,
             "purpose": "finalize",
             "gate": "Final evidence and roadmap with gates",
-            "status": "RUNNING",
+            "status": "DONE",
             "attempts": 1,
-            "evidence": null
+            "evidence": {
+              "ref": "https://github.com/khoa412729/Fundamentals/blob/1e35ea035a89f12b6b11ccc6c3f56c9b755b2ee5/agent-harness/persistent-goals/acceptance-v0.8.0.json",
+              "summary": "All five limited-scope gates verified; updated README/ROADMAP readback, scope comparison, ACC/v0.7 unchanged and acceptance evidence committed.",
+              "gatePassed": true
+            }
           }
         ],
         "events": [
@@ -273,6 +282,13 @@
             "type": "ATTEMPT_STARTED",
             "id": "finalize",
             "attempt": 1
+          },
+          {
+            "seq": 17,
+            "type": "TASK_DONE",
+            "id": "finalize",
+            "attempt": 1,
+            "ref": "https://github.com/khoa412729/Fundamentals/blob/1e35ea035a89f12b6b11ccc6c3f56c9b755b2ee5/agent-harness/persistent-goals/acceptance-v0.8.0.json"
           }
         ],
         "finalQA": null,
@@ -280,5 +296,5 @@
       }
     }
   ],
-  "digest": "372cfc6300c6195f37e7e7ebff1bb4028921bcee554b88fc067fd5a67d48cbdb"
+  "digest": "328e5c29f1122fea238785f446e824027928b2f6edee61cd0eee10a3ed89dafe"
 }
