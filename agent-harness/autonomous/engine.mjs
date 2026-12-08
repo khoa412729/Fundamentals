@@ -1,0 +1,20 @@
+import {operational} from '../operational/engine.mjs';
+import {persistentGoalEngine} from '../persistent-goals/engine.mjs';
+import {controller} from '../controller.mjs';
+function autonomous(o=operational(),p=persistentGoalEngine(),h=controller()){
+ const need=(x,m)=>{if(!x)throw Error(m)},hash=x=>p.sha256(p.canonical(x)),seal=x=>({...x,digest:hash(x)}),same=(a,b)=>p.canonical(a)===p.canonical(b),hex=(x,n)=>typeof x==='string'&&x.length===n&&/^[0-9a-f]+$/.test(x);
+ const state=j=>(j.kind==='acc'?j.state.pge:j.state).goals[0].state;
+ function trigger(s,blob,request){o.validate(s);need(hex(blob,40)&&request&&request.registryBlob===blob&&request.registryDigest===s.digest&&['user-turn','external-signal'].includes(request.origin),'trigger identity');const j=o.select(s);if(!j)return {kind:'NONE'};if(request.origin!=='user-turn'||request.freshGrant?.authorized!==true||!same(request.freshGrant,j.grant))return {kind:'NEEDS_AUTHORITY',id:j.id};return {kind:'READY',id:j.id,registryBlob:blob,registryDigest:s.digest};}
+ function observation(s,id){const j=o.select(s);need(j?.id===id&&h.next(state(j)).kind==='RECOVER','held read required');return seal({kind:'READ_INTERRUPTED',goal:id,state:j.state.digest,attempt:state(j).tasks[0].attempts,mode:'read',receiptAbsent:true});}
+ function next(s,blob,request,lookup){const t=trigger(s,blob,request);if(t.kind!=='READY')return t;const j=o.select(s),n=h.next(state(j));if(n.kind==='EXECUTE')return {kind:'TRANSITION',command:{op:'start',id:j.id}};if(n.kind==='STOP')return {kind:'TRANSITION',command:{op:'stop',id:j.id}};if(n.kind==='FINAL_QA'){need(j.receipt?.status==='PASS','missing pass receipt');if(!lookup||lookup.kind!=='RECEIPT'||lookup.blob!==j.receipt.blob||lookup.receipt?.digest!==j.receipt.digest||!hex(lookup.blob,40))return {kind:'RECONCILE',id:j.id,reason:'final evidence readback required'};const {digest,...body}=lookup.receipt;if(hash(body)!==digest||lookup.receipt.goal!==j.id||lookup.receipt.status!=='PASS')return {kind:'RECONCILE',id:j.id,reason:'final evidence mismatch'};return {kind:'TRANSITION',command:{op:'complete',id:j.id,evidenceBlob:j.receipt.blob}};}
+ if(n.kind==='RECOVER'){
+  if(lookup?.kind==='RECEIPT'){const x=lookup.receipt;if(!hex(lookup.blob,40)||!x||x.goal!==j.id||x.state!==j.state.digest)return {kind:'RECONCILE',id:j.id,reason:'receipt identity mismatch'};const {digest,...body}=x;if(hash(body)!==digest)return {kind:'RECONCILE',id:j.id,reason:'receipt digest mismatch'};return {kind:'TRANSITION',command:{op:'finish',id:j.id,receipt:x,evidenceBlob:lookup.blob,trustedDigest:digest}};}
+  if(lookup?.kind==='ABSENT_VERIFIED'&&lookup.observation&&hex(lookup.blob,40)&&same(lookup.observation,observation(s,j.id)))return {kind:'TRANSITION',command:{op:'recover-read',id:j.id,observation:lookup.observation,evidenceBlob:lookup.blob,trustedDigest:lookup.observation.digest}};
+  if(lookup?.kind==='NEW_HELD_INTENT'&&lookup.registryBlob===blob&&lookup.registryDigest===s.digest&&s.event?.op==='start'&&s.event.id===j.id)return {kind:'EXECUTE_READ',id:j.id};
+  return {kind:'RECONCILE',id:j.id,reason:'held intent requires receipt lookup or verified absence'};
+ }throw Error('unsupported controller decision');}
+ async function runRead(s,blob,request,lookup,exp,inputs,adapters){const n=next(s,blob,request,lookup);need(n.kind==='EXECUTE_READ','read not selected');return o.execute(s,n.id,request.freshGrant,exp,inputs,adapters);}
+ function metrics({recoveredReceipts,retriedInterruptedReads,additionalUserTurns,adapterReads}){const x={recoveredReceipts,retriedInterruptedReads,additionalUserTurns,adapterReads};need(Object.values(x).every(n=>Number.isInteger(n)&&n>=0),'metrics');return seal({...x,autoActivation:false,source:'host observed counters'});}
+ return {trigger,next,observation,runRead,metrics};
+}
+export {autonomous};
