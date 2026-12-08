@@ -1,0 +1,19 @@
+name: Personal AI OS Runtime CI
+on:
+  push:
+    paths:
+      - 'agent-harness/runtime/**'
+      - '.github/workflows/personal-os-runtime-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node agent-harness/runtime/self-test.mjs
+      - run: node --input-type=module -e "import {createRuntimeOS} from './agent-harness/runtime/engine.mjs'; const os=createRuntimeOS(); if(os.route('chạy kiểm tra ACC').executor!=='apps-script'||os.route('review lesson').connector!=='github'||os.route('kiểm tra trạng thái acc').connector!=='google-drive') process.exit(1); console.log('facade smoke PASS')"
+      - run: node --check agent-harness/runtime/engine.mjs

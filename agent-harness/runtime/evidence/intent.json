@@ -1,0 +1,29 @@
+{
+  "status": "PREPARED_NOT_SUBMITTED",
+  "intent": {
+    "repo": "khoa412729/Fundamentals",
+    "workbook": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+    "releaseBlob": "fb97878fe4f2b636df6ac7d908ef2bbd128d36ca",
+    "baseline": "d6df5a72e18e0ea9f28df0a8d2f57c956424880a",
+    "goal": "runtime-v31-poc",
+    "commands": [
+      {
+        "id": "V31-POC-SYSTEM-001",
+        "command": "WF_SYSTEM_CHECK"
+      },
+      {
+        "id": "V31-POC-DATA-001",
+        "command": "WF_DATA_REVIEW"
+      }
+    ]
+  },
+  "scope": "Current user goal explicitly authorizes bounded ACC POC and GitHub CI. Stored intent is not reusable authority.",
+  "singleWriterAssumption": true,
+  "expectedRows": [
+    78,
+    79
+  ],
+  "baselineQueueRows": 76,
+  "allowedWrites": "Commands A:C in two existing blank rows only; no runtime redeploy",
+  "recovery": "Never blindly repeat a write. Read exact IDs and reconcile; partial/missing after uncertain write requires review."
+}

@@ -1,0 +1,127 @@
+{
+  "classification": "executed pure JS tests in Chat tool host; synthetic fixtures, not live",
+  "total": 30,
+  "passed": 30,
+  "results": [
+    {
+      "name": "route system",
+      "passed": true
+    },
+    {
+      "name": "route unknown",
+      "passed": true
+    },
+    {
+      "name": "write bounded A:C",
+      "passed": true
+    },
+    {
+      "name": "write literal no formula",
+      "passed": true
+    },
+    {
+      "name": "wrong workbook",
+      "passed": true
+    },
+    {
+      "name": "wrong release",
+      "passed": true
+    },
+    {
+      "name": "missing authorization",
+      "passed": true
+    },
+    {
+      "name": "external signal not authority",
+      "passed": true
+    },
+    {
+      "name": "unknown command",
+      "passed": true
+    },
+    {
+      "name": "duplicate id in intent",
+      "passed": true
+    },
+    {
+      "name": "formula row denied",
+      "passed": true
+    },
+    {
+      "name": "pending other job blocks new write",
+      "passed": true
+    },
+    {
+      "name": "pause denied",
+      "passed": true
+    },
+    {
+      "name": "occupied target denied",
+      "passed": true
+    },
+    {
+      "name": "validation target denied",
+      "passed": true
+    },
+    {
+      "name": "existing id observe not submit",
+      "passed": true
+    },
+    {
+      "name": "duplicate existing ID denied",
+      "passed": true
+    },
+    {
+      "name": "command mismatch denied",
+      "passed": true
+    },
+    {
+      "name": "missing receipt reconcile",
+      "passed": true
+    },
+    {
+      "name": "pending is waiting",
+      "passed": true
+    },
+    {
+      "name": "pending output rejected",
+      "passed": true
+    },
+    {
+      "name": "worker error blocked",
+      "passed": true
+    },
+    {
+      "name": "valid system output",
+      "passed": true
+    },
+    {
+      "name": "done but blocked workflow rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong runtime rejected",
+      "passed": true
+    },
+    {
+      "name": "fake PONG rejected",
+      "passed": true
+    },
+    {
+      "name": "invalid timestamp rejected",
+      "passed": true
+    },
+    {
+      "name": "sample validation finding not transport failure",
+      "passed": true
+    },
+    {
+      "name": "incorrect data summary fails",
+      "passed": true
+    },
+    {
+      "name": "partial batch does not append",
+      "passed": true
+    }
+  ]
+}
