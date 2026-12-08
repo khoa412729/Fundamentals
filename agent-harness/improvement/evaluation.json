@@ -1,0 +1,389 @@
+{
+  "version": "1.1.0",
+  "execution": "Actual Code Mode pure JS; historical source extraction, 34 tests and modeled matched workload comparison; no production promotion",
+  "sourcePins": [
+    {
+      "path": "agent-harness/controller.mjs",
+      "blob": "b4d3a6306899bf462a544d438988a1d666726ee6"
+    },
+    {
+      "path": "agent-harness/persistent-goals/engine.mjs",
+      "blob": "3ea47a8edb4b59c4bc172472e81c595708a2f2dd"
+    },
+    {
+      "path": "agent-harness/improvement/engine.mjs",
+      "blob": "5fe985f59dc0acd2bd0451c0f8ca33be7b68ef29"
+    },
+    {
+      "path": "agent-harness/improvement/self-test.mjs",
+      "blob": "0e51d38d475d9c18a7bbc19b6eda0ba763adc086"
+    },
+    {
+      "path": "agent-harness/acceptance-v0.7.0.json",
+      "blob": "ea0e589a9d7308fa4e202cf288caff393bbcf2cc"
+    },
+    {
+      "path": "agent-harness/orchestration/poc/receipt.json",
+      "blob": "423097eccbc0ccfda53981adaee7ab70c182195b"
+    },
+    {
+      "path": "agent-harness/unified/poc-receipt.json",
+      "blob": "0f8d7a61ecb84ac68fb498c3770ae7b1d4bb969d"
+    },
+    {
+      "path": "agent-harness/unified/acceptance-v1.0.0.json",
+      "blob": "fc00b044b213ef1adfcf5353cc5765b4121d701d"
+    }
+  ],
+  "corpus": {
+    "version": "1.1.0",
+    "baseline": "c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5",
+    "coverage": "selected pinned development/POC records; not exhaustive",
+    "sources": {
+      "v07": {
+        "path": "agent-harness/acceptance-v0.7.0.json",
+        "blob": "ea0e589a9d7308fa4e202cf288caff393bbcf2cc"
+      },
+      "v09": {
+        "path": "agent-harness/orchestration/poc/receipt.json",
+        "blob": "423097eccbc0ccfda53981adaee7ab70c182195b"
+      },
+      "v10": {
+        "path": "agent-harness/unified/poc-receipt.json",
+        "blob": "0f8d7a61ecb84ac68fb498c3770ae7b1d4bb969d"
+      },
+      "a10": {
+        "path": "agent-harness/unified/acceptance-v1.0.0.json",
+        "blob": "fc00b044b213ef1adfcf5353cc5765b4121d701d"
+      }
+    },
+    "incidents": [
+      {
+        "id": "v07-cap",
+        "version": "0.7",
+        "category": "tool-batch-cap",
+        "origin": "organic",
+        "source": {
+          "path": "agent-harness/acceptance-v0.7.0.json",
+          "blob": "ea0e589a9d7308fa4e202cf288caff393bbcf2cc",
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5/agent-harness/acceptance-v0.7.0.json",
+          "locator": "blockersResolved"
+        },
+        "observation": "Code Mode per-batch tool-call cap: resumed from saved initial checkpoint, split work into smaller batches."
+      },
+      {
+        "id": "v07-lookup",
+        "version": "0.7",
+        "category": "lookup-error",
+        "origin": "organic",
+        "source": {
+          "path": "agent-harness/acceptance-v0.7.0.json",
+          "blob": "ea0e589a9d7308fa4e202cf288caff393bbcf2cc",
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5/agent-harness/acceptance-v0.7.0.json",
+          "locator": "blockersResolved"
+        },
+        "observation": "Directory listing with trailing slash returned empty response: read-only lookup corrected; verified file absence before publication."
+      },
+      {
+        "id": "v07-seed",
+        "version": "0.7",
+        "category": "quality-gate",
+        "origin": "seeded",
+        "source": {
+          "path": "agent-harness/acceptance-v0.7.0.json",
+          "blob": "ea0e589a9d7308fa4e202cf288caff393bbcf2cc",
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5/agent-harness/acceptance-v0.7.0.json",
+          "locator": "limitations"
+        },
+        "observation": "Seeded metric-label error deliberately introduced in POC; not a production defect."
+      },
+      {
+        "id": "v09-cap",
+        "version": "0.9",
+        "category": "tool-batch-cap",
+        "origin": "organic",
+        "source": {
+          "path": "agent-harness/orchestration/poc/receipt.json",
+          "blob": "423097eccbc0ccfda53981adaee7ab70c182195b",
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5/agent-harness/orchestration/poc/receipt.json",
+          "locator": "recoveryNotes"
+        },
+        "observation": "A single verification/publish batch hit the Code Mode tool-call cap after the receipt was written; the result was initially uncertain.",
+        "linkedSymptoms": [
+          "A create attempt returned HTTP 422 because receipt already existed; reconciled pinned and latest receipt with expected checks before updating. No duplicate effect or registry overwrite."
+        ],
+        "recovery": "Replay re-executed in two batches (0–6 and 6–12), with matching revision 6 pin."
+      },
+      {
+        "id": "v10-seed",
+        "version": "1.0",
+        "category": "quality-gate",
+        "origin": "seeded",
+        "source": {
+          "path": "agent-harness/unified/acceptance-v1.0.0.json",
+          "blob": "fc00b044b213ef1adfcf5353cc5765b4121d701d",
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5/agent-harness/unified/acceptance-v1.0.0.json",
+          "locator": "corrections"
+        },
+        "observation": "Seeded education candidate had five answers for six prompts; recorded QA_FAILED, repaired through retry, exact final readback."
+      },
+      {
+        "id": "v10-pin",
+        "version": "1.0",
+        "category": "source-pin",
+        "origin": "organic",
+        "source": {
+          "path": "agent-harness/unified/poc-receipt.json",
+          "blob": "0f8d7a61ecb84ac68fb498c3770ae7b1d4bb969d",
+          "ref": "https://github.com/khoa412729/Fundamentals/blob/c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5/agent-harness/unified/poc-receipt.json",
+          "locator": "limitations"
+        },
+        "observation": "A source-pin preflight failed once before writing the audit; pins were reread and verified, and the selected task then completed. No side effect from that failed preflight.",
+        "corroboration": {
+          "path": "agent-harness/unified/acceptance-v1.0.0.json",
+          "blob": "fc00b044b213ef1adfcf5353cc5765b4121d701d",
+          "locator": "corrections",
+          "observation": "Source-pin preflight failed once before audit write; re-read pins and completed without effect from failed preflight."
+        }
+      }
+    ],
+    "workloads": [
+      {
+        "id": "mwo-replay",
+        "items": 13,
+        "source": "v09.actual.validatedSnapshots"
+      },
+      {
+        "id": "upah-replay",
+        "items": 15,
+        "source": "v10.operationalRegistry.validatedSnapshots"
+      }
+    ],
+    "digest": "56638f5f7312640416a3a751e1c359542392b89d93f58e6ee5397f4909c26e11"
+  },
+  "evaluation": {
+    "version": "1.1.0",
+    "baseline": "c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5",
+    "corpusDigest": "56638f5f7312640416a3a751e1c359542392b89d93f58e6ee5397f4909c26e11",
+    "uniqueIncidents": 6,
+    "organic": 4,
+    "seeded": 2,
+    "duplicatesIgnored": 0,
+    "organicCounts": {
+      "tool-batch-cap": 2,
+      "lookup-error": 1,
+      "source-pin": 1
+    },
+    "recurring": [
+      {
+        "category": "tool-batch-cap",
+        "count": 2,
+        "incidentIds": [
+          "v07-cap",
+          "v09-cap"
+        ]
+      }
+    ],
+    "coverage": "selected incident episodes only; no failure rate or causal inference",
+    "digest": "7974bff3b42e1edc2c93ec76eedea832549fb270f7855b56650eb7d0beffe6d8"
+  },
+  "proposal": {
+    "version": "1.1.0",
+    "id": "bounded-read-batch-v1",
+    "baseline": "c70d3525b2fb9e8d8a25bb6a59c49c508e69b0b5",
+    "evaluationDigest": "7974bff3b42e1edc2c93ec76eedea832549fb270f7855b56650eb7d0beffe6d8",
+    "incidentIds": [
+      "v07-cap",
+      "v09-cap"
+    ],
+    "scope": "independent read-only verification",
+    "policy": {
+      "maxPlannedCalls": 8,
+      "includeSupportReads": true,
+      "requireAnchor": true,
+      "stopOnError": true,
+      "writes": false
+    },
+    "status": "STAGED",
+    "approvalRequired": true,
+    "digest": "1a0ea2d3213bd850be17ed854d74c879d46ad0b96eb591d95a8b35d820ffd3cc"
+  },
+  "checks": [
+    {
+      "name": "pinned corpus six distinct episodes",
+      "passed": true
+    },
+    {
+      "name": "source subset rejected",
+      "passed": true
+    },
+    {
+      "name": "source pin mismatch rejected",
+      "passed": true
+    },
+    {
+      "name": "missing actual evidence rejected",
+      "passed": true
+    },
+    {
+      "name": "ambiguous incident source rejected",
+      "passed": true
+    },
+    {
+      "name": "seeded classification corroboration required",
+      "passed": true
+    },
+    {
+      "name": "organic separated from seeded",
+      "passed": true
+    },
+    {
+      "name": "linked HTTP422 not double counted",
+      "passed": true
+    },
+    {
+      "name": "only batch cap recurring",
+      "passed": true
+    },
+    {
+      "name": "exact duplicates deduplicated",
+      "passed": true
+    },
+    {
+      "name": "conflicting duplicate rejected",
+      "passed": true
+    },
+    {
+      "name": "unsealed tamper rejected",
+      "passed": true
+    },
+    {
+      "name": "unrecognized provenance rejected",
+      "passed": true
+    },
+    {
+      "name": "seeded QA does not trigger improvement",
+      "passed": true
+    },
+    {
+      "name": "one organic incident insufficient",
+      "passed": true
+    },
+    {
+      "name": "proposal immutable digest",
+      "passed": true
+    },
+    {
+      "name": "proposal excludes writes",
+      "passed": true
+    },
+    {
+      "name": "support calls counted",
+      "passed": true
+    },
+    {
+      "name": "anchor continuity",
+      "passed": true
+    },
+    {
+      "name": "all tasks retained in order",
+      "passed": true
+    },
+    {
+      "name": "empty and duplicate items rejected",
+      "passed": true
+    },
+    {
+      "name": "max budget bounds enforced",
+      "passed": true
+    },
+    {
+      "name": "modeled comparison identical workload",
+      "passed": true
+    },
+    {
+      "name": "comparison reports extra support overhead",
+      "passed": true
+    },
+    {
+      "name": "invalid modeled cap rejected",
+      "passed": true
+    },
+    {
+      "name": "no approval no promotion",
+      "passed": true
+    },
+    {
+      "name": "stale baseline blocks",
+      "passed": true
+    },
+    {
+      "name": "failed regression blocks",
+      "passed": true
+    },
+    {
+      "name": "wrong proposal evidence blocks",
+      "passed": true
+    },
+    {
+      "name": "wrong actor blocks",
+      "passed": true
+    },
+    {
+      "name": "approval digest must match",
+      "passed": true
+    },
+    {
+      "name": "explicit affirmative required",
+      "passed": true
+    },
+    {
+      "name": "policy escalation rejected even resealed",
+      "passed": true
+    },
+    {
+      "name": "fixture approval only eligible, not applied",
+      "passed": true
+    }
+  ],
+  "comparison": [
+    {
+      "id": "mwo-replay",
+      "items": 13,
+      "modeledCap": 12,
+      "supportReads": 4,
+      "baseline": {
+        "batches": 1,
+        "plannedCalls": 17,
+        "modeledCapViolations": 1,
+        "modeledCoverage": 8
+      },
+      "candidate": {
+        "batches": 4,
+        "plannedCalls": 29,
+        "modeledCapViolations": 0,
+        "modeledCoverage": 13
+      },
+      "interpretation": "executed deterministic model fixture; not measured tool calls, tokens or latency"
+    },
+    {
+      "id": "upah-replay",
+      "items": 15,
+      "modeledCap": 12,
+      "supportReads": 4,
+      "baseline": {
+        "batches": 1,
+        "plannedCalls": 19,
+        "modeledCapViolations": 1,
+        "modeledCoverage": 8
+      },
+      "candidate": {
+        "batches": 4,
+        "plannedCalls": 31,
+        "modeledCapViolations": 0,
+        "modeledCoverage": 15
+      },
+      "interpretation": "executed deterministic model fixture; not measured tool calls, tokens or latency"
+    }
+  ]
+}
