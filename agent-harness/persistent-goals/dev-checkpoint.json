@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "owner": "khoa412729",
+  "baseline": "8ffc55e58b12353099d8242ee94d4781d65ae815",
+  "authority": "User explicitly requested v0.8 in Chat; repo-only writes; no ACC release changes or new permissions/cost",
+  "decisions": [
+    "Use private GitHub main as durable store; no scheduler or background model",
+    "Single active goal initially; exact expected branch head and blob readback; no force"
+  ],
+  "state": {
+    "schema": 1,
+    "version": "0.7.0",
+    "goalId": "pge-v080",
+    "objective": "Implement and deploy persistent goal engine v0.8; preserve ACC and v0.7; verify cross-conversation POC before final acceptance.",
+    "criteria": [
+      "Durable validated goal registry and deterministic retrieval",
+      "Checkpoint integrity, conflict and permission checks",
+      "Logic integration regression and recovery tests with actual evidence",
+      "Real new-conversation POC without transcript",
+      "Documentation and roadmap updated; ACC/v0.7 code unchanged"
+    ],
+    "allowedKinds": [
+      "read",
+      "design",
+      "code",
+      "qa",
+      "publish",
+      "poc"
+    ],
+    "budget": {
+      "tasks": 10,
+      "attempts": 16,
+      "perTask": 2
+    },
+    "status": "ACTIVE",
+    "attempts": 2,
+    "tasks": [
+      {
+        "id": "baseline",
+        "kind": "read",
+        "depends": [],
+        "priority": 100,
+        "purpose": "baseline",
+        "gate": "Pinned baseline read",
+        "status": "DONE",
+        "attempts": 1,
+        "evidence": {
+          "ref": "https://github.com/khoa412729/Fundamentals/tree/8ffc55e58b12353099d8242ee94d4781d65ae815/agent-harness",
+          "summary": "Protocol, roadmap, controller, v0.7 acceptance and ACC v0.6 documentation reviewed; root roadmap/protocol absent; actual paths under agent-harness.",
+          "gatePassed": true
+        }
+      },
+      {
+        "id": "design",
+        "kind": "design",
+        "depends": [
+          "baseline"
+        ],
+        "priority": 99,
+        "purpose": "design",
+        "gate": "Threat model and design contract",
+        "status": "RUNNING",
+        "attempts": 1,
+        "evidence": null
+      },
+      {
+        "id": "implementation",
+        "kind": "code",
+        "depends": [
+          "design"
+        ],
+        "priority": 98,
+        "purpose": "implementation",
+        "gate": "Source and test fixtures",
+        "status": "PENDING",
+        "attempts": 0,
+        "evidence": null
+      },
+      {
+        "id": "tests",
+        "kind": "qa",
+        "depends": [
+          "implementation"
+        ],
+        "priority": 97,
+        "purpose": "tests",
+        "gate": "Actual executed tests and baseline regression",
+        "status": "PENDING",
+        "attempts": 0,
+        "evidence": null
+      },
+      {
+        "id": "publish",
+        "kind": "publish",
+        "depends": [
+          "tests"
+        ],
+        "priority": 96,
+        "purpose": "publish",
+        "gate": "Readback and scope comparison",
+        "status": "PENDING",
+        "attempts": 0,
+        "evidence": null
+      },
+      {
+        "id": "cross-chat",
+        "kind": "poc",
+        "depends": [
+          "publish"
+        ],
+        "priority": 95,
+        "purpose": "cross-chat",
+        "gate": "Fresh chat discovers and advances durable goal",
+        "status": "PENDING",
+        "attempts": 0,
+        "evidence": null
+      },
+      {
+        "id": "finalize",
+        "kind": "publish",
+        "depends": [
+          "cross-chat"
+        ],
+        "priority": 94,
+        "purpose": "finalize",
+        "gate": "Final evidence and roadmap with gates",
+        "status": "PENDING",
+        "attempts": 0,
+        "evidence": null
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "type": "GOAL_CREATED"
+      },
+      {
+        "seq": 2,
+        "type": "ATTEMPT_STARTED",
+        "id": "baseline",
+        "attempt": 1
+      },
+      {
+        "seq": 3,
+        "type": "TASK_DONE",
+        "id": "baseline",
+        "attempt": 1,
+        "ref": "https://github.com/khoa412729/Fundamentals/tree/8ffc55e58b12353099d8242ee94d4781d65ae815/agent-harness"
+      },
+      {
+        "seq": 4,
+        "type": "ATTEMPT_STARTED",
+        "id": "design",
+        "attempt": 1
+      }
+    ],
+    "finalQA": null,
+    "stopReason": null
+  },
+  "next": {
+    "kind": "RECOVER",
+    "id": "design"
+  }
+}
