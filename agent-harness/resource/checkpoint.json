@@ -1,0 +1,31 @@
+{
+  "version": "1.2.0",
+  "goal": "rto-v120",
+  "base": "610feef114a0c89940b6b9af10e481d8b4edd221",
+  "status": "IN_PROGRESS",
+  "scope": "new resource module and navigation only; no ACC/runtime/registry or v1.1 adoption changes",
+  "authority": "user requested v1.2 implementation and GitHub sync",
+  "tasks": [
+    {
+      "id": "design",
+      "status": "DONE"
+    },
+    {
+      "id": "implementation",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "tests",
+      "status": "PENDING"
+    },
+    {
+      "id": "matched-replay",
+      "status": "PENDING"
+    },
+    {
+      "id": "acceptance",
+      "status": "PENDING"
+    }
+  ],
+  "next": "Read back candidate and execute unit/regression tests; compare live pinned reads."
+}
