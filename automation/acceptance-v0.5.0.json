@@ -31,7 +31,15 @@
           "0.5.0",
           "2026-12-08T09:33:06.485Z"
         ],
-        "verdict": "PASS"
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-VERSION-001",
+          "VERSION",
+          "DONE",
+          "0.5.0",
+          "2026-12-08T09:33:06.485Z"
+        ],
+        "checks": {}
       },
       {
         "id": "V050-SMOKE-HEALTH-001",
@@ -44,7 +52,15 @@
           "{\"runtimeVersion\":\"0.5.0\",\"checkedAtUtc\":\"2026-12-08T09:33:06.525Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":46,\"pending\":12,\"done\":29,\"error\":5,\"other\":0}}",
           "2026-12-08T09:33:06.525Z"
         ],
-        "verdict": "PASS"
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-HEALTH-001",
+          "SYSTEM_HEALTH",
+          "DONE",
+          "{\"runtimeVersion\":\"0.5.0\",\"checkedAtUtc\":\"2026-12-08T09:33:06.525Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":46,\"pending\":12,\"done\":29,\"error\":5,\"other\":0}}",
+          "2026-12-08T09:33:06.525Z"
+        ],
+        "checks": {}
       },
       {
         "id": "V050-SMOKE-PING-001",
@@ -57,7 +73,15 @@
           "PONG",
           "2026-12-08T09:33:06.803Z"
         ],
-        "verdict": "PASS"
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-PING-001",
+          "PING",
+          "DONE",
+          "PONG",
+          "2026-12-08T09:33:06.803Z"
+        ],
+        "checks": {}
       },
       {
         "id": "V050-SMOKE-SCHEDULER-001",
@@ -70,7 +94,15 @@
           "{\"runtimeVersion\":\"0.5.0\",\"maxAttempts\":3,\"retryDelaysMs\":[60000,120000],\"stepsPerInvocation\":1,\"counts\":{\"pending\":8,\"scheduled\":1,\"active\":5,\"waitingRetry\":0,\"interrupted\":0,\"invalid\":2}}",
           "2026-12-08T09:33:07.367Z"
         ],
-        "verdict": "PASS"
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-SCHEDULER-001",
+          "SCHEDULER_STATUS",
+          "DONE",
+          "{\"runtimeVersion\":\"0.5.0\",\"maxAttempts\":3,\"retryDelaysMs\":[60000,120000],\"stepsPerInvocation\":1,\"counts\":{\"pending\":8,\"scheduled\":1,\"active\":5,\"waitingRetry\":0,\"interrupted\":0,\"invalid\":2}}",
+          "2026-12-08T09:33:07.367Z"
+        ],
+        "checks": {}
       },
       {
         "id": "V050-SMOKE-SYSTEM-001",
@@ -79,13 +111,32 @@
         "observedRow": [
           "V050-SMOKE-SYSTEM-001",
           "JOB_SYSTEM_CHECK",
+          "DONE",
+          "{\"jobId\":\"V050-SMOKE-SYSTEM-001\",\"workflow\":\"WF_SYSTEM_CHECK\",\"command\":\"JOB_SYSTEM_CHECK\",\"runtimeVersion\":\"0.5.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"PONG\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.5.0\",\"checkedAtUtc\":\"2026-12-08T09:43:05.843Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":46,\"pending\":6,\"done\":32,\"error\":8,\"other\":0}}}],\"createdAt\":\"2026-12-08T09:33:07.580Z\",\"finishedAt\":\"2026-12-08T09:43:05.843Z\",\"retryCount\":0,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:07.580Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:07.580Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:06.110Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:06.110Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:43:05.843Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:43:05.843Z\"}]}",
+          "2026-12-08T09:43:05.843Z",
+          "",
+          "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-SYSTEM-001\",\"command\":\"JOB_SYSTEM_CHECK\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T09:33:07.580Z\",\"nextAt\":\"2026-12-08T09:43:05.843Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"PONG\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.5.0\",\"checkedAtUtc\":\"2026-12-08T09:43:05.843Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":46,\"pending\":6,\"done\":32,\"error\":8,\"other\":0}}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:07.580Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:07.580Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:06.110Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:06.110Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:43:05.843Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:43:05.843Z\"}],\"snapshot\":null}"
+        ],
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-SYSTEM-001",
+          "JOB_SYSTEM_CHECK",
           "PENDING",
           "",
           "",
           "",
           "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-SYSTEM-001\",\"command\":\"JOB_SYSTEM_CHECK\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T09:33:07.580Z\",\"nextAt\":\"2026-12-08T09:33:07.580Z\",\"cursor\":1,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:07.580Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:07.580Z\"}],\"snapshot\":null}"
         ],
-        "verdict": "PENDING_REVIEW"
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "system": true,
+          "retryCount": true,
+          "steps": true,
+          "terminal": true
+        }
       },
       {
         "id": "V050-SMOKE-AUDIT-001",
@@ -94,13 +145,31 @@
         "observedRow": [
           "V050-SMOKE-AUDIT-001",
           "JOB_DATA_AUDIT",
+          "DONE",
+          "{\"jobId\":\"V050-SMOKE-AUDIT-001\",\"workflow\":\"WF_DATA_AUDIT\",\"command\":\"JOB_DATA_AUDIT\",\"runtimeVersion\":\"0.5.0\",\"outcome\":\"BLOCKED\",\"counts\":{\"done\":1,\"blocked\":1,\"error\":0,\"skipped\":1},\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"gate\":\"validData\",\"attempts\":1,\"status\":\"BLOCKED\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}},\"reason\":\"Quality gate not satisfied\"},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"],\"attempts\":0,\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}],\"createdAt\":\"2026-12-08T09:33:08.461Z\",\"finishedAt\":\"2026-12-08T09:43:07.149Z\",\"retryCount\":0,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:08.461Z\"},{\"kind\":\"DONE\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:08.461Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:07.536Z\"},{\"kind\":\"BLOCKED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:07.536Z\",\"reason\":\"Quality gate not satisfied\"},{\"kind\":\"SKIPPED\",\"step\":\"summary\",\"attempt\":0,\"atUtc\":\"2026-12-08T09:43:07.149Z\",\"reason\":\"Dependency not satisfied\"}]}",
+          "2026-12-08T09:43:07.149Z",
+          "",
+          "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-AUDIT-001\",\"command\":\"JOB_DATA_AUDIT\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T09:33:08.461Z\",\"nextAt\":\"2026-12-08T09:43:07.149Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"gate\":\"validData\",\"attempts\":1,\"status\":\"BLOCKED\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}},\"reason\":\"Quality gate not satisfied\"},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"],\"attempts\":0,\"status\":\"SKIPPED\",\"reason\":\"Dependency not satisfied\"}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:08.461Z\"},{\"kind\":\"DONE\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:08.461Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:07.536Z\"},{\"kind\":\"BLOCKED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:07.536Z\",\"reason\":\"Quality gate not satisfied\"},{\"kind\":\"SKIPPED\",\"step\":\"summary\",\"attempt\":0,\"atUtc\":\"2026-12-08T09:43:07.149Z\",\"reason\":\"Dependency not satisfied\"}],\"snapshot\":{\"activeRows\":4,\"columns\":4,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0},\"valid\":false,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":4,\"min\":10,\"max\":40,\"mean\":25}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}}]}}"
+        ],
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-AUDIT-001",
+          "JOB_DATA_AUDIT",
           "PENDING",
           "",
           "",
           "",
           "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-AUDIT-001\",\"command\":\"JOB_DATA_AUDIT\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T09:33:08.461Z\",\"nextAt\":\"2026-12-08T09:33:08.461Z\",\"cursor\":1,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:08.461Z\"},{\"kind\":\"DONE\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:08.461Z\"}],\"snapshot\":{\"activeRows\":4,\"columns\":4,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0},\"valid\":false,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":4,\"min\":10,\"max\":40,\"mean\":25}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}}]}}"
         ],
-        "verdict": "PENDING_REVIEW"
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "snapshot": true,
+          "steps": true,
+          "terminal": true
+        }
       },
       {
         "id": "V050-SMOKE-REVIEW-001",
@@ -109,13 +178,31 @@
         "observedRow": [
           "V050-SMOKE-REVIEW-001",
           "JOB_DATA_REVIEW",
+          "DONE",
+          "{\"jobId\":\"V050-SMOKE-REVIEW-001\",\"workflow\":\"WF_DATA_REVIEW\",\"command\":\"JOB_DATA_REVIEW\",\"runtimeVersion\":\"0.5.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}}},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"numeric\":[{\"column\":1,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":2,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":3,\"count\":4,\"min\":10,\"max\":40,\"mean\":25},{\"column\":4,\"count\":0,\"min\":null,\"max\":null,\"mean\":null}]}}],\"createdAt\":\"2026-12-08T09:33:09.566Z\",\"finishedAt\":\"2026-12-08T09:43:07.529Z\",\"retryCount\":0,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:09.566Z\"},{\"kind\":\"DONE\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:09.566Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:08.659Z\"},{\"kind\":\"DONE\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:08.659Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"summary\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:43:07.529Z\"},{\"kind\":\"DONE\",\"step\":\"summary\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:43:07.529Z\"}]}",
+          "2026-12-08T09:43:07.529Z",
+          "",
+          "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-REVIEW-001\",\"command\":\"JOB_DATA_REVIEW\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T09:33:09.566Z\",\"nextAt\":\"2026-12-08T09:43:07.529Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}},{\"id\":\"validate\",\"command\":\"DATA_VALIDATE\",\"depends\":[\"profile\"],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"valid\":false,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0}}},{\"id\":\"summary\",\"command\":\"DATA_SUMMARY\",\"depends\":[\"validate\"],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"numeric\":[{\"column\":1,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":2,\"count\":0,\"min\":null,\"max\":null,\"mean\":null},{\"column\":3,\"count\":4,\"min\":10,\"max\":40,\"mean\":25},{\"column\":4,\"count\":0,\"min\":null,\"max\":null,\"mean\":null}]}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:09.566Z\"},{\"kind\":\"DONE\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:09.566Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:08.659Z\"},{\"kind\":\"DONE\",\"step\":\"validate\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:08.659Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"summary\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:43:07.529Z\"},{\"kind\":\"DONE\",\"step\":\"summary\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:43:07.529Z\"}],\"snapshot\":{\"activeRows\":4,\"columns\":4,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0},\"valid\":false,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":4,\"min\":10,\"max\":40,\"mean\":25}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}}]}}"
+        ],
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-REVIEW-001",
+          "JOB_DATA_REVIEW",
           "PENDING",
           "",
           "",
           "",
           "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-REVIEW-001\",\"command\":\"JOB_DATA_REVIEW\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T09:33:09.566Z\",\"nextAt\":\"2026-12-08T09:33:09.566Z\",\"cursor\":1,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"profile\",\"command\":\"DATA_PROFILE\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"sheet\":\"Data\",\"activeRows\":4,\"columns\":4,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0}}]}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:09.566Z\"},{\"kind\":\"DONE\",\"step\":\"profile\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:09.566Z\"}],\"snapshot\":{\"activeRows\":4,\"columns\":4,\"issues\":{\"invalidHeaders\":0,\"duplicateHeaders\":0,\"missingCells\":1,\"formulaCells\":0,\"emptyRows\":0,\"otherCells\":0},\"valid\":false,\"profiles\":[{\"column\":1,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":2,\"types\":{\"blank\":0,\"number\":0,\"text\":4,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}},{\"column\":3,\"types\":{\"blank\":0,\"number\":4,\"text\":0,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":4,\"min\":10,\"max\":40,\"mean\":25}},{\"column\":4,\"types\":{\"blank\":1,\"number\":0,\"text\":3,\"boolean\":0,\"date\":0,\"formula\":0,\"other\":0},\"numeric\":{\"count\":0,\"min\":null,\"max\":null,\"mean\":null}}]}}"
         ],
-        "verdict": "PENDING_REVIEW"
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "snapshot": true,
+          "steps": true,
+          "terminal": true
+        }
       },
       {
         "id": "V050-SMOKE-RETRY-001",
@@ -124,13 +211,33 @@
         "observedRow": [
           "V050-SMOKE-RETRY-001",
           "JOB_DEMO_RETRY",
+          "DONE",
+          "{\"jobId\":\"V050-SMOKE-RETRY-001\",\"workflow\":\"WF_SYSTEM_CHECK\",\"command\":\"JOB_DEMO_RETRY\",\"runtimeVersion\":\"0.5.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":2,\"status\":\"DONE\",\"result\":\"PONG\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.5.0\",\"checkedAtUtc\":\"2026-12-08T09:48:09.103Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":46,\"pending\":3,\"done\":35,\"error\":8,\"other\":0}}}],\"createdAt\":\"2026-12-08T09:33:11.117Z\",\"finishedAt\":\"2026-12-08T09:48:09.103Z\",\"retryCount\":1,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.117Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.117Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:09.746Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:09.746Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T09:43:08.725Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T09:43:08.725Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:48:09.103Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:48:09.103Z\"}]}",
+          "2026-12-08T09:48:09.103Z",
+          "",
+          "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-RETRY-001\",\"command\":\"JOB_DEMO_RETRY\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T09:33:11.117Z\",\"nextAt\":\"2026-12-08T09:48:09.103Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":2,\"status\":\"DONE\",\"result\":\"PONG\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.5.0\",\"checkedAtUtc\":\"2026-12-08T09:48:09.103Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":46,\"pending\":3,\"done\":35,\"error\":8,\"other\":0}}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.117Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.117Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:09.746Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:09.746Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T09:43:08.725Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T09:43:08.725Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:48:09.103Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:48:09.103Z\"}],\"snapshot\":null}"
+        ],
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-RETRY-001",
+          "JOB_DEMO_RETRY",
           "PENDING",
           "",
           "",
           "",
           "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-RETRY-001\",\"command\":\"JOB_DEMO_RETRY\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T09:33:11.117Z\",\"nextAt\":\"2026-12-08T09:33:11.117Z\",\"cursor\":1,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.117Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.117Z\"}],\"snapshot\":null}"
         ],
-        "verdict": "PENDING_REVIEW"
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "system": true,
+          "retryCount": true,
+          "syntheticFault": true,
+          "steps": true,
+          "terminal": true
+        }
       },
       {
         "id": "V050-SMOKE-EXHAUST-001",
@@ -143,9 +250,25 @@
           "",
           "",
           "",
+          "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-EXHAUST-001\",\"command\":\"JOB_DEMO_EXHAUST\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T09:33:11.984Z\",\"nextAt\":\"2026-12-08T09:48:10.302Z\",\"cursor\":2,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":3,\"status\":\"ERROR\",\"reason\":\"Retry limit reached: Simulated transient error\"}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.984Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.984Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:10.843Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:38:10.843Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T09:43:10.351Z\"},{\"kind\":\"RETRY_WAIT\",\"step\":\"ping\",\"attempt\":2,\"atUtc\":\"2026-12-08T09:43:10.351Z\",\"reason\":\"Simulated transient error\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T09:48:10.302Z\"},{\"kind\":\"ERROR\",\"step\":\"ping\",\"attempt\":3,\"atUtc\":\"2026-12-08T09:48:10.302Z\",\"reason\":\"Retry limit reached: Simulated transient error\"}],\"snapshot\":null}"
+        ],
+        "verdict": "PENDING_TERMINAL",
+        "initialObservedRow": [
+          "V050-SMOKE-EXHAUST-001",
+          "JOB_DEMO_EXHAUST",
+          "PENDING",
+          "",
+          "",
+          "",
           "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-EXHAUST-001\",\"command\":\"JOB_DEMO_EXHAUST\",\"schedule\":\"\",\"createdAt\":\"2026-12-08T09:33:11.984Z\",\"nextAt\":\"2026-12-08T09:33:11.984Z\",\"cursor\":1,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.984Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:33:11.984Z\"}],\"snapshot\":null}"
         ],
-        "verdict": "PENDING_REVIEW"
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "exhausted": true
+        }
       },
       {
         "id": "V050-SMOKE-SCHEDULED-001",
@@ -157,9 +280,27 @@
           "PENDING",
           "",
           "",
+          "2026-12-08T09:41:22.000Z",
+          "{\"schema\":1,\"version\":\"0.5.0\",\"id\":\"V050-SMOKE-SCHEDULED-001\",\"command\":\"JOB_SYSTEM_CHECK\",\"schedule\":\"2026-12-08T09:41:22.000Z\",\"createdAt\":\"2026-12-08T09:43:11.627Z\",\"nextAt\":\"2026-12-08T09:48:11.220Z\",\"cursor\":2,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"0.5.0\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"attempts\":1,\"status\":\"DONE\",\"result\":\"PONG\"}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:43:11.627Z\"},{\"kind\":\"DONE\",\"step\":\"version\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:43:11.627Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:48:11.220Z\"},{\"kind\":\"DONE\",\"step\":\"ping\",\"attempt\":1,\"atUtc\":\"2026-12-08T09:48:11.220Z\"}],\"snapshot\":null}"
+        ],
+        "verdict": "PENDING_TERMINAL",
+        "initialObservedRow": [
+          "V050-SMOKE-SCHEDULED-001",
+          "JOB_SYSTEM_CHECK",
+          "PENDING",
+          "",
+          "",
           "2026-12-08T09:41:22.000Z"
         ],
-        "verdict": "PENDING_REVIEW"
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "system": true,
+          "retryCount": true,
+          "notBefore": true
+        }
       },
       {
         "id": "V050-SMOKE-BAD-SCHEDULE-001",
@@ -173,7 +314,16 @@
           "2026-12-08T09:33:13.213Z",
           "not-a-timestamp"
         ],
-        "verdict": "PASS"
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-BAD-SCHEDULE-001",
+          "JOB_SYSTEM_CHECK",
+          "ERROR",
+          "Invalid schedule or checkpoint; manual review required",
+          "2026-12-08T09:33:13.213Z",
+          "not-a-timestamp"
+        ],
+        "checks": {}
       },
       {
         "id": "V050-SMOKE-BAD-CHECKPOINT-001",
@@ -188,7 +338,17 @@
           "",
           "not-json"
         ],
-        "verdict": "PASS"
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-BAD-CHECKPOINT-001",
+          "JOB_SYSTEM_CHECK",
+          "ERROR",
+          "Invalid schedule or checkpoint; manual review required",
+          "2026-12-08T09:33:13.344Z",
+          "",
+          "not-json"
+        ],
+        "checks": {}
       },
       {
         "id": "V050-SMOKE-UNKNOWN-001",
@@ -201,13 +361,245 @@
           "Unknown command",
           "2026-12-08T09:33:13.648Z"
         ],
-        "verdict": "PASS"
+        "verdict": "PASS",
+        "initialObservedRow": [
+          "V050-SMOKE-UNKNOWN-001",
+          "JOB_UNKNOWN",
+          "ERROR",
+          "Unknown command",
+          "2026-12-08T09:33:13.648Z"
+        ],
+        "checks": {}
       }
     ],
     "total": 13,
     "finalVerdict": "PENDING",
-    "passed": 7,
-    "failed": 0
+    "passed": 11,
+    "failed": 0,
+    "pending": 2,
+    "checkpointEvidence": [
+      {
+        "id": "V050-SMOKE-SYSTEM-001",
+        "cursor": 3,
+        "attempts": [
+          1,
+          1,
+          1
+        ],
+        "startTimes": [
+          {
+            "step": "version",
+            "attempt": 1,
+            "utc": "2026-12-08T09:33:07.580Z"
+          },
+          {
+            "step": "ping",
+            "attempt": 1,
+            "utc": "2026-12-08T09:38:06.110Z"
+          },
+          {
+            "step": "health",
+            "attempt": 1,
+            "utc": "2026-12-08T09:43:05.843Z"
+          }
+        ],
+        "retryBackoffsMs": [],
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "system": true,
+          "retryCount": true,
+          "steps": true,
+          "terminal": true
+        }
+      },
+      {
+        "id": "V050-SMOKE-AUDIT-001",
+        "cursor": 3,
+        "attempts": [
+          1,
+          1,
+          0
+        ],
+        "startTimes": [
+          {
+            "step": "profile",
+            "attempt": 1,
+            "utc": "2026-12-08T09:33:08.461Z"
+          },
+          {
+            "step": "validate",
+            "attempt": 1,
+            "utc": "2026-12-08T09:38:07.536Z"
+          }
+        ],
+        "retryBackoffsMs": [],
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "snapshot": true,
+          "steps": true,
+          "terminal": true
+        }
+      },
+      {
+        "id": "V050-SMOKE-REVIEW-001",
+        "cursor": 3,
+        "attempts": [
+          1,
+          1,
+          1
+        ],
+        "startTimes": [
+          {
+            "step": "profile",
+            "attempt": 1,
+            "utc": "2026-12-08T09:33:09.566Z"
+          },
+          {
+            "step": "validate",
+            "attempt": 1,
+            "utc": "2026-12-08T09:38:08.659Z"
+          },
+          {
+            "step": "summary",
+            "attempt": 1,
+            "utc": "2026-12-08T09:43:07.529Z"
+          }
+        ],
+        "retryBackoffsMs": [],
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "snapshot": true,
+          "steps": true,
+          "terminal": true
+        }
+      },
+      {
+        "id": "V050-SMOKE-RETRY-001",
+        "cursor": 3,
+        "attempts": [
+          1,
+          2,
+          1
+        ],
+        "startTimes": [
+          {
+            "step": "version",
+            "attempt": 1,
+            "utc": "2026-12-08T09:33:11.117Z"
+          },
+          {
+            "step": "ping",
+            "attempt": 1,
+            "utc": "2026-12-08T09:38:09.746Z"
+          },
+          {
+            "step": "ping",
+            "attempt": 2,
+            "utc": "2026-12-08T09:43:08.725Z"
+          },
+          {
+            "step": "health",
+            "attempt": 1,
+            "utc": "2026-12-08T09:48:09.103Z"
+          }
+        ],
+        "retryBackoffsMs": [
+          298979
+        ],
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "system": true,
+          "retryCount": true,
+          "syntheticFault": true,
+          "steps": true,
+          "terminal": true
+        }
+      },
+      {
+        "id": "V050-SMOKE-EXHAUST-001",
+        "cursor": 2,
+        "attempts": [
+          1,
+          3
+        ],
+        "startTimes": [
+          {
+            "step": "version",
+            "attempt": 1,
+            "utc": "2026-12-08T09:33:11.984Z"
+          },
+          {
+            "step": "ping",
+            "attempt": 1,
+            "utc": "2026-12-08T09:38:10.843Z"
+          },
+          {
+            "step": "ping",
+            "attempt": 2,
+            "utc": "2026-12-08T09:43:10.351Z"
+          },
+          {
+            "step": "ping",
+            "attempt": 3,
+            "utc": "2026-12-08T09:48:10.302Z"
+          }
+        ],
+        "retryBackoffsMs": [
+          299508,
+          299951
+        ],
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "exhausted": true
+        }
+      },
+      {
+        "id": "V050-SMOKE-SCHEDULED-001",
+        "cursor": 2,
+        "attempts": [
+          1,
+          1
+        ],
+        "startTimes": [
+          {
+            "step": "version",
+            "attempt": 1,
+            "utc": "2026-12-08T09:43:11.627Z"
+          },
+          {
+            "step": "ping",
+            "attempt": 1,
+            "utc": "2026-12-08T09:48:11.220Z"
+          }
+        ],
+        "retryBackoffsMs": [],
+        "checks": {
+          "identity": true,
+          "checkpointPrefix": true,
+          "distinctAttemptTimes": true,
+          "events": true,
+          "system": true,
+          "retryCount": true,
+          "notBefore": true
+        }
+      }
+    ],
+    "remediation": "None required for observed results"
   },
   "acceptance": "DEPLOYED_RUNTIME_ACCEPTANCE_PENDING",
   "limitations": [
