@@ -1307,7 +1307,7 @@
     ],
     "checkpointVerifier": "Independent JavaScript SHA-256; empty and abc known-answer vectors passed",
     "remediation": "None required for observed results",
-    "remainingGate": "Confirm remaining terminal outcomes and preserve independent checksum / trace / prefix evidence",
+    "remainingGate": "Confirm terminal outcomes for RETRY, EXHAUST and SCHEDULED with saved checkpoint prefixes, checksum and trace verification. Do not release while jobs pending.",
     "checkpointEvidenceHistory": [
       [
         {
@@ -1498,12 +1498,12 @@
       "mode": "RUN",
       "verified": true
     },
-    "status": "DEPLOYED; 24/30 LIVE PASS; FINAL ACCEPTANCE PENDING",
+    "status": "DEPLOYED; 27/30 LIVE PASS; FINAL ACCEPTANCE PENDING",
     "queueSnapshot": {
       "total": 76,
-      "done": 58,
+      "done": 61,
       "error": 12,
-      "pending": 6
+      "pending": 3
     }
   }
 }
