@@ -142,5 +142,10 @@
     "Competing start executed as pure rejection against actual persisted state; stale CAS is actual GitHub rejection, not two simultaneous clients.",
     "No live crash or platform restart; pure recovery tests separate.",
     "No distributed lock against non-cooperating writers or cross-registry coordination."
+  ],
+  "recoveryNotes": [
+    "A single verification/publish batch hit the Code Mode tool-call cap after the receipt was written; the result was initially uncertain.",
+    "Replay re-executed in two batches (0–6 and 6–12), with matching revision 6 pin.",
+    "A create attempt returned HTTP 422 because receipt already existed; reconciled pinned and latest receipt with expected checks before updating. No duplicate effect or registry overwrite."
   ]
 }
