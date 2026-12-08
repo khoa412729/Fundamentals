@@ -1,0 +1,184 @@
+{
+  "red": [
+    {
+      "name": "genesis has nine imported terminal references",
+      "passed": true
+    },
+    {
+      "name": "deterministic priority dispatch",
+      "passed": true
+    },
+    {
+      "name": "held intent takes precedence",
+      "passed": true
+    },
+    {
+      "name": "exact transition replay",
+      "passed": true
+    },
+    {
+      "name": "wrong predecessor blob rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong selected job denied",
+      "passed": true
+    },
+    {
+      "name": "duplicate registration denied",
+      "passed": true
+    },
+    {
+      "name": "historical id reuse denied",
+      "passed": true
+    },
+    {
+      "name": "write rejected",
+      "passed": true
+    },
+    {
+      "name": "unknown workflow rejected",
+      "passed": true
+    },
+    {
+      "name": "no fresh grant prevents effects",
+      "passed": true
+    },
+    {
+      "name": "unstarted execution rejected",
+      "passed": true
+    },
+    {
+      "name": "successful receipt",
+      "passed": true
+    },
+    {
+      "name": "self-sealed shapeless receipt denied",
+      "passed": false
+    },
+    {
+      "name": "finish persists advisory feedback",
+      "passed": true
+    },
+    {
+      "name": "wrong final evidence rejected",
+      "passed": true
+    },
+    {
+      "name": "complete selects next workflow",
+      "passed": true
+    },
+    {
+      "name": "exhausted failure can reach terminal blocked",
+      "passed": false,
+      "error": "Error: unsupported transition"
+    },
+    {
+      "name": "tampered ledger rejected",
+      "passed": true
+    },
+    {
+      "name": "forged kind rejected despite reseal",
+      "passed": false
+    },
+    {
+      "name": "bounded planner counts support",
+      "passed": true
+    },
+    {
+      "name": "metrics distinguish provider token unknown",
+      "passed": true
+    }
+  ],
+  "green": [
+    {
+      "name": "genesis has nine imported terminal references",
+      "passed": true
+    },
+    {
+      "name": "deterministic priority dispatch",
+      "passed": true
+    },
+    {
+      "name": "held intent takes precedence",
+      "passed": true
+    },
+    {
+      "name": "exact transition replay",
+      "passed": true
+    },
+    {
+      "name": "wrong predecessor blob rejected",
+      "passed": true
+    },
+    {
+      "name": "wrong selected job denied",
+      "passed": true
+    },
+    {
+      "name": "duplicate registration denied",
+      "passed": true
+    },
+    {
+      "name": "historical id reuse denied",
+      "passed": true
+    },
+    {
+      "name": "write rejected",
+      "passed": true
+    },
+    {
+      "name": "unknown workflow rejected",
+      "passed": true
+    },
+    {
+      "name": "no fresh grant prevents effects",
+      "passed": true
+    },
+    {
+      "name": "unstarted execution rejected",
+      "passed": true
+    },
+    {
+      "name": "successful receipt",
+      "passed": true
+    },
+    {
+      "name": "self-sealed shapeless receipt denied",
+      "passed": true
+    },
+    {
+      "name": "finish persists advisory feedback",
+      "passed": true
+    },
+    {
+      "name": "wrong final evidence rejected",
+      "passed": true
+    },
+    {
+      "name": "complete selects next workflow",
+      "passed": true
+    },
+    {
+      "name": "exhausted failure can reach terminal blocked",
+      "passed": true
+    },
+    {
+      "name": "tampered ledger rejected",
+      "passed": true
+    },
+    {
+      "name": "forged kind rejected despite reseal",
+      "passed": true
+    },
+    {
+      "name": "bounded planner counts support",
+      "passed": true
+    },
+    {
+      "name": "metrics distinguish provider token unknown",
+      "passed": true
+    }
+  ],
+  "scope": "fixture red-green; external trusted adapter still required"
+}
