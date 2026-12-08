@@ -1,0 +1,388 @@
+{
+  "execution": "actual Code Mode JS; pinned historical input evidence",
+  "baseline": "e1669927627ac52e111212088e917c0553461688",
+  "results": {
+    "v11": {
+      "total": 34,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "pinned corpus six distinct episodes",
+          "passed": true
+        },
+        {
+          "name": "source subset rejected",
+          "passed": true
+        },
+        {
+          "name": "source pin mismatch rejected",
+          "passed": true
+        },
+        {
+          "name": "missing actual evidence rejected",
+          "passed": true
+        },
+        {
+          "name": "ambiguous incident source rejected",
+          "passed": true
+        },
+        {
+          "name": "seeded classification corroboration required",
+          "passed": true
+        },
+        {
+          "name": "organic separated from seeded",
+          "passed": true
+        },
+        {
+          "name": "linked HTTP422 not double counted",
+          "passed": true
+        },
+        {
+          "name": "only batch cap recurring",
+          "passed": true
+        },
+        {
+          "name": "exact duplicates deduplicated",
+          "passed": true
+        },
+        {
+          "name": "conflicting duplicate rejected",
+          "passed": true
+        },
+        {
+          "name": "unsealed tamper rejected",
+          "passed": true
+        },
+        {
+          "name": "unrecognized provenance rejected",
+          "passed": true
+        },
+        {
+          "name": "seeded QA does not trigger improvement",
+          "passed": true
+        },
+        {
+          "name": "one organic incident insufficient",
+          "passed": true
+        },
+        {
+          "name": "proposal immutable digest",
+          "passed": true
+        },
+        {
+          "name": "proposal excludes writes",
+          "passed": true
+        },
+        {
+          "name": "support calls counted",
+          "passed": true
+        },
+        {
+          "name": "anchor continuity",
+          "passed": true
+        },
+        {
+          "name": "all tasks retained in order",
+          "passed": true
+        },
+        {
+          "name": "empty and duplicate items rejected",
+          "passed": true
+        },
+        {
+          "name": "max budget bounds enforced",
+          "passed": true
+        },
+        {
+          "name": "modeled comparison identical workload",
+          "passed": true
+        },
+        {
+          "name": "comparison reports extra support overhead",
+          "passed": true
+        },
+        {
+          "name": "invalid modeled cap rejected",
+          "passed": true
+        },
+        {
+          "name": "no approval no promotion",
+          "passed": true
+        },
+        {
+          "name": "stale baseline blocks",
+          "passed": true
+        },
+        {
+          "name": "failed regression blocks",
+          "passed": true
+        },
+        {
+          "name": "wrong proposal evidence blocks",
+          "passed": true
+        },
+        {
+          "name": "wrong actor blocks",
+          "passed": true
+        },
+        {
+          "name": "approval digest must match",
+          "passed": true
+        },
+        {
+          "name": "explicit affirmative required",
+          "passed": true
+        },
+        {
+          "name": "policy escalation rejected even resealed",
+          "passed": true
+        },
+        {
+          "name": "fixture approval only eligible, not applied",
+          "passed": true
+        }
+      ]
+    },
+    "v13": {
+      "total": 18,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "three evidence-derived records",
+          "passed": true
+        },
+        {
+          "name": "exact match",
+          "passed": true
+        },
+        {
+          "name": "unknown task misses",
+          "passed": true
+        },
+        {
+          "name": "version mismatch misses",
+          "passed": true
+        },
+        {
+          "name": "authority required",
+          "passed": true
+        },
+        {
+          "name": "missing condition misses",
+          "passed": true
+        },
+        {
+          "name": "wrong source pin rejected",
+          "passed": true
+        },
+        {
+          "name": "unmatched evidence rejected",
+          "passed": true
+        },
+        {
+          "name": "failed regression rejected",
+          "passed": true
+        },
+        {
+          "name": "registry tampering rejected",
+          "passed": true
+        },
+        {
+          "name": "no historical pass substitution",
+          "passed": true
+        },
+        {
+          "name": "wrong record rejected",
+          "passed": true
+        },
+        {
+          "name": "fresh receipt accepted",
+          "passed": true
+        },
+        {
+          "name": "missing receipt digest rejected",
+          "passed": true
+        },
+        {
+          "name": "revoked authority cannot verify reuse",
+          "passed": true
+        },
+        {
+          "name": "forged digest rejected",
+          "passed": true
+        },
+        {
+          "name": "tampered receipt rejected",
+          "passed": true
+        },
+        {
+          "name": "wrong trusted digest rejected",
+          "passed": true
+        }
+      ]
+    },
+    "v20-adaptive": {
+      "total": 14,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "dedup selected",
+          "passed": true
+        },
+        {
+          "name": "dependent fallback",
+          "passed": true
+        },
+        {
+          "name": "authority denied",
+          "passed": true
+        },
+        {
+          "name": "domain denied",
+          "passed": true
+        },
+        {
+          "name": "write denied",
+          "passed": true
+        },
+        {
+          "name": "pin denied",
+          "passed": true
+        },
+        {
+          "name": "budget denied",
+          "passed": true
+        },
+        {
+          "name": "decision tamper denied",
+          "passed": true
+        },
+        {
+          "name": "fixture execution",
+          "passed": true
+        },
+        {
+          "name": "feedback keeps policy",
+          "passed": true
+        },
+        {
+          "name": "fake receipt denied",
+          "passed": true
+        },
+        {
+          "name": "failure stops",
+          "passed": true
+        },
+        {
+          "name": "failure review no retry",
+          "passed": true
+        },
+        {
+          "name": "unapproved registry rejected",
+          "passed": true
+        }
+      ]
+    },
+    "v20-governance": {
+      "total": 19,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "unified PGE link",
+          "passed": true
+        },
+        {
+          "name": "held ACC route",
+          "passed": true
+        },
+        {
+          "name": "unstarted denied",
+          "passed": true
+        },
+        {
+          "name": "ACC grant revoked",
+          "passed": true
+        },
+        {
+          "name": "wrong goal denied",
+          "passed": true
+        },
+        {
+          "name": "fixture ops verification",
+          "passed": true
+        },
+        {
+          "name": "feedback verified",
+          "passed": true
+        },
+        {
+          "name": "tampered receipt rejected",
+          "passed": true
+        },
+        {
+          "name": "wrong state rejected",
+          "passed": true
+        },
+        {
+          "name": "finish transition replay",
+          "passed": true
+        },
+        {
+          "name": "PGE link replay",
+          "passed": true
+        },
+        {
+          "name": "education source scoped",
+          "passed": true
+        },
+        {
+          "name": "changed task denied",
+          "passed": true
+        },
+        {
+          "name": "revoked read denied",
+          "passed": true
+        },
+        {
+          "name": "unheld education denied",
+          "passed": true
+        },
+        {
+          "name": "regenerated unapproved registry denied",
+          "passed": true
+        },
+        {
+          "name": "projection extra source keys denied",
+          "passed": true
+        },
+        {
+          "name": "projection permitted exact source",
+          "passed": true
+        },
+        {
+          "name": "capability registry includes actual governed routes",
+          "passed": true
+        }
+      ]
+    },
+    "v20-hardening": {
+      "total": 3,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "education extra source fields rejected before adapter",
+          "passed": true
+        },
+        {
+          "name": "paused ACC not healthy",
+          "passed": true
+        },
+        {
+          "name": "revoked ACC grant prevents adapter",
+          "passed": true
+        }
+      ]
+    }
+  }
+}
