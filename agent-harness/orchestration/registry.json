@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "version": "0.9.0",
+  "owner": "khoa412729",
+  "budget": 32,
+  "revision": 0,
+  "parentBlob": null,
+  "parentDigest": null,
+  "operation": null,
+  "pge": {
+    "schema": 1,
+    "version": "0.8.0",
+    "owner": "khoa412729",
+    "revision": 0,
+    "parentDigest": null,
+    "parentBlob": null,
+    "operation": null,
+    "goals": [],
+    "digest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9"
+  },
+  "meta": [],
+  "digest": "b04a9444b58e2b3ff559f8d8810a942a61dd760ad24bf93675b9d81ce5b86142"
+}
