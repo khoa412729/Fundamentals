@@ -1,0 +1,112 @@
+{
+  "decision": {
+    "taskId": "engineering-governed",
+    "domain": "engineering",
+    "taskDigest": "54d332dce1cbada320eb06d8d0aca3f80729483edd30f3f384eb794fcdc7ff10",
+    "strategy": "dedup",
+    "query": {
+      "task": "immutable-read",
+      "engineVersion": "1.2.0",
+      "authorized": true,
+      "conditions": [
+        "authorized",
+        "exact-pins",
+        "fresh-checks",
+        "independent",
+        "read-only"
+      ]
+    },
+    "experience": "immutable-read-dedup",
+    "plannedCalls": 2,
+    "digest": "88e4e6108ebb0eb56e2e4c37f5a561672040594073e7af44efb5080f63e04675"
+  },
+  "receipt": {
+    "goal": "adaptive-eng",
+    "state": "6657bbc9b0f5f472554b0a01a2e06b86903c132ca37e3e3aed7fd7f4b6dda528",
+    "decision": "88e4e6108ebb0eb56e2e4c37f5a561672040594073e7af44efb5080f63e04675",
+    "receipt": {
+      "decision": "88e4e6108ebb0eb56e2e4c37f5a561672040594073e7af44efb5080f63e04675",
+      "status": "PASS",
+      "result": {
+        "complete": true,
+        "events": [
+          {
+            "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+            "ids": [
+              "replay-a",
+              "replay-b"
+            ],
+            "attempted": true,
+            "status": "OK",
+            "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72",
+            "bytes": 3567
+          },
+          {
+            "key": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/adoption-gate.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"8fd12917f90bf91f9e6afcc1a6fd1646b7aead37\"]",
+            "ids": [
+              "adoption"
+            ],
+            "attempted": true,
+            "status": "OK",
+            "contentDigest": "650aaa2fbeee0099f5790afc2f736c01c09431e1897e2b55144e1c981624bfaf",
+            "bytes": 2564
+          }
+        ],
+        "results": [
+          {
+            "id": "replay-a",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+            "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72"
+          },
+          {
+            "id": "adoption",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/adoption-gate.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"8fd12917f90bf91f9e6afcc1a6fd1646b7aead37\"]",
+            "contentDigest": "650aaa2fbeee0099f5790afc2f736c01c09431e1897e2b55144e1c981624bfaf"
+          },
+          {
+            "id": "replay-b",
+            "sourceKey": "[\"khoa412729/Fundamentals\",\"agent-harness/improvement/live-replay-receipt.json\",\"610feef114a0c89940b6b9af10e481d8b4edd221\",\"5d383adb6efe3993d0ec68770b9dfe5332dda549\"]",
+            "contentDigest": "bf7faffc5322a371ec8479682af5161d9e9fa8db89d2a0920f1426c28b4bfb72"
+          }
+        ],
+        "metrics": {
+          "readCalls": {
+            "value": 2,
+            "unit": "calls",
+            "kind": "observed",
+            "source": "adapter invocations; support excluded"
+          },
+          "returnedBytes": {
+            "value": 6131,
+            "unit": "bytes",
+            "kind": "observed",
+            "source": "verified response content UTF-8; support excluded"
+          },
+          "providerTokens": {
+            "value": null,
+            "unit": "tokens",
+            "kind": "unavailable",
+            "source": "provider telemetry not supplied"
+          },
+          "supportCallsPlanned": 0
+        }
+      },
+      "actualCalls": 2,
+      "digest": "fc881478043ae06c764c524c0c46c8f340691cac4d7f192dffd68e8fdf4d0ecf"
+    },
+    "status": "PASS",
+    "digest": "11bd3b2ba3f294935998605d644248b7eb59fa012a58c8ea4520389bc9aa0741"
+  },
+  "outputDigest": "1d4ca14953c9c6b12fb637cf5f817df9d3929f2a473cb026ffe51eb0fedc0195",
+  "feedback": {
+    "goal": "adaptive-eng",
+    "state": "6657bbc9b0f5f472554b0a01a2e06b86903c132ca37e3e3aed7fd7f4b6dda528",
+    "receipt": "11bd3b2ba3f294935998605d644248b7eb59fa012a58c8ea4520389bc9aa0741",
+    "action": "KEEP",
+    "policyChanged": false,
+    "retryAuthorized": false,
+    "digest": "43c8272d853738668578e72299d3b501c021e63fa247a10499a6402508e5db29"
+  },
+  "sourceCommit": "d4533f3f09dbc76c4d701ecbf45b8fe19ecbdaa2",
+  "setupReads": 13
+}
