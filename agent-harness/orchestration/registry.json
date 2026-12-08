@@ -3,21 +3,16 @@
   "version": "0.9.0",
   "owner": "khoa412729",
   "budget": 32,
-  "revision": 11,
-  "parentBlob": "8528ab1abb179b242a6e87214306be855d18aaa6",
-  "parentDigest": "02245b378ecb8eb326adb94cdca9d099d4e9a6c2fd9fb4b4cbcd13e2fbb06eed",
+  "revision": 12,
+  "parentBlob": "9bea66d7d7305e41f8e7c5012b4d83d26c4da5cb",
+  "parentDigest": "6cdb1cbb18027f0fe7512d56ca782d5a37f3aca499251777ea5d2f8f7f4298e0",
   "operation": {
     "actor": "khoa412729",
     "command": {
       "id": "upah-acc-poc",
-      "op": "finish",
+      "op": "start",
       "args": {
-        "id": "system",
-        "result": {
-          "passed": true,
-          "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0&range=A69:G69",
-          "summary": "{\"id\":\"V060-SMOKE-SYSTEM-001\",\"outcome\":\"COMPLETED\",\"processedUtc\":\"2026-12-08T10:23:06.798Z\",\"digest\":\"1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a\",\"steps\":[{\"id\":\"version\",\"status\":\"DONE\",\"attempts\":1},{\"id\":\"ping\",\"status\":\"DONE\",\"attempts\":1},{\"id\":\"health\",\"status\":\"DONE\",\"attempts\":1}]}"
-        }
+        "id": "report"
       }
     }
   },
@@ -25,21 +20,16 @@
     "schema": 1,
     "version": "0.8.0",
     "owner": "khoa412729",
-    "revision": 11,
-    "parentDigest": "7cc2e1e0cb1f91c20eb5c871d646f4332453988ed03ccb93880bdc0f7aa18c99",
-    "parentBlob": "8528ab1abb179b242a6e87214306be855d18aaa6",
+    "revision": 12,
+    "parentDigest": "90edcee907fd177a0e05be02354816665d1203dc50750ba5f6925310be85e090",
+    "parentBlob": "9bea66d7d7305e41f8e7c5012b4d83d26c4da5cb",
     "operation": {
       "actor": "khoa412729",
       "command": {
         "id": "upah-acc-poc",
-        "op": "finish",
+        "op": "start",
         "args": {
-          "id": "system",
-          "result": {
-            "passed": true,
-            "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0&range=A69:G69",
-            "summary": "{\"id\":\"V060-SMOKE-SYSTEM-001\",\"outcome\":\"COMPLETED\",\"processedUtc\":\"2026-12-08T10:23:06.798Z\",\"digest\":\"1bddbccdc172f35bd1c7270150801f492214dbedebf44febd618eb53d9741a1a\",\"steps\":[{\"id\":\"version\",\"status\":\"DONE\",\"attempts\":1},{\"id\":\"ping\",\"status\":\"DONE\",\"attempts\":1},{\"id\":\"health\",\"status\":\"DONE\",\"attempts\":1}]}"
-          }
+          "id": "report"
         }
       }
     },
@@ -208,7 +198,7 @@
             "perTask": 2
           },
           "status": "ACTIVE",
-          "attempts": 2,
+          "attempts": 3,
           "tasks": [
             {
               "id": "ops",
@@ -251,8 +241,8 @@
               "priority": 1,
               "purpose": "Publish bounded operations audit",
               "gate": "Report reproduces verified observations and limitations",
-              "status": "PENDING",
-              "attempts": 0,
+              "status": "RUNNING",
+              "attempts": 1,
               "evidence": null
             }
           ],
@@ -286,6 +276,12 @@
               "id": "system",
               "attempt": 1,
               "ref": "https://docs.google.com/spreadsheets/d/1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ/edit#gid=0&range=A69:G69"
+            },
+            {
+              "seq": 6,
+              "type": "ATTEMPT_STARTED",
+              "id": "report",
+              "attempt": 1
             }
           ],
           "finalQA": null,
@@ -293,7 +289,7 @@
         }
       }
     ],
-    "digest": "90edcee907fd177a0e05be02354816665d1203dc50750ba5f6925310be85e090"
+    "digest": "8d4a44455901ee6f0b4877d29559462c4614d1922eea9765e412aea4733bcb1a"
   },
   "meta": [
     {
@@ -327,5 +323,5 @@
       ]
     }
   ],
-  "digest": "6cdb1cbb18027f0fe7512d56ca782d5a37f3aca499251777ea5d2f8f7f4298e0"
+  "digest": "06a7be429e0dc267d71829e8bdb1333194314d99bfeac52327d70a022a648b4b"
 }
