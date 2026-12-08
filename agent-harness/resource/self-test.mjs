@@ -24,6 +24,7 @@ async function runRTOTests(o=resourceOptimizer()){
  await check('failed call counted',async()=>{const a=await o.execute([q],async()=>{throw Error('failed')});return a.metrics.readCalls.value===1&&a.metrics.providerTokens.value===null});
  await check('incomplete comparison rejected',async()=>{const a=await o.execute([q],reader),b=await o.execute([q],async()=>{throw Error('failed')});return reject(()=>o.matched(a,b))});
  await check('unequal outputs rejected',async()=>{const a=await o.execute([q],reader),b=await o.execute([q],async x=>({sha:x.blob,content:'different'}));return reject(()=>o.matched(a,b))});
+ await check('same bytes at different source not matched',async()=>{const read=async x=>({sha:x.blob,content:'same'});const a=await o.execute([q],read),b=await o.execute([{...s,id:q.id}],read);return reject(()=>o.matched(a,b))});
  await check('required fields exact and omissions disclosed',()=>{const x=o.context(data,{required,optional:['history'],maxBytes:500,source:src});return o.verifyContext(data,x,required,src)&&x.packet.omitted.join()==='history'});
  await check('missing required field fails closed',()=>reject(()=>o.context(data,{required:['missing'],maxBytes:500,source:src})));
  await check('mandatory overflow blocks rather than truncates',()=>o.context(data,{required,maxBytes:10,source:src}).status==='BUDGET_EXHAUSTED');

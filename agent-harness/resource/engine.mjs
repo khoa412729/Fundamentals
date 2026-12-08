@@ -34,7 +34,7 @@ function resourceOptimizer(p=persistentGoalEngine()){
   for(const g of b.groups){
    const e={key:key(g.request),ids:g.ids,attempted:true,status:'FAILED'};events.push(e);
    try{const x=await read(copy(g.request));need(x&&x.sha===g.request.blob&&typeof x.content==='string','blob or response mismatch');e.status='OK';e.contentDigest=p.sha256(x.content);e.bytes=bytes(x.content);
-    for(const id of g.ids)results.push({id,contentDigest:e.contentDigest});
+    for(const id of g.ids)results.push({id,sourceKey:e.key,contentDigest:e.contentDigest});
    }catch(err){e.status='FAILED';e.errorClass='READ_OR_PIN_FAILURE';break;}
   }
   const byId=new Map(results.map(x=>[x.id,x]));
