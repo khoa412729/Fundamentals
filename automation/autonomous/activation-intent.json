@@ -1,0 +1,32 @@
+{
+  "goal": "acc-v08-autonomous-monitoring",
+  "status": "CANDIDATE_PASS_WAITING_PAUSE_ACK",
+  "baseline": "cea5437e2f7e7a88e7fc73c0b6935848b4a86220",
+  "candidate": "3ed01f9c8512cefa38d1653ed339f0f4ff490e82",
+  "sourceBlob": "1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633",
+  "ci": {
+    "worker": 48205291524,
+    "host": 48205291503,
+    "mainWorker": 48205401427,
+    "mainHost": 48205401520
+  },
+  "scope": "owner-authorized read-only monitoring; no dispatch; no new scope, token or trigger",
+  "queueBefore": 85,
+  "pauseRequestedUtc": "2026-12-09T01:28:08.940Z",
+  "previousWorkerUtc": "2026-12-09T01:28:08.715Z",
+  "monitorSheetId": 106,
+  "control": "Ops A9:B10 OFF/PREPARED",
+  "bootstrap": [
+    {
+      "row": 87,
+      "id": "V31-V080-VERSION",
+      "command": "VERSION"
+    },
+    {
+      "row": 88,
+      "id": "V31-V080-PING",
+      "command": "PING"
+    }
+  ],
+  "next": "Require fresh PAUSED acknowledgment; guarded revision 10; confirm source and manifest readback; RUN+ON; verify autonomous monitor receipts."
+}
