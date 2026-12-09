@@ -1,6 +1,6 @@
 {
   "version": "1.1.0",
-  "status": "SOURCE_DEPLOYED_RUN_RESTORED_SMOKE_PENDING",
+  "status": "LIVE_BOOTSTRAP_PASS_MONITOR_RECOVERY_OPEN",
   "candidateSourceBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
   "verifiedCommit": "886fdefae1bdda2acd7b80c6b9d1753f769de26f",
   "production": {
@@ -26,8 +26,8 @@
       "compatibilityFixtures": 45
     }
   },
-  "scope": "Guarded source deployment verified; runtime activation readback recorded. Full v1.1 feature acceptance requires actual new four-step daily receipt.",
-  "next": "Verify three actual smoke receipts and current Health v1.1.0, then first genuine daily review after next UTC-day admission. Preserve cumulative counters; establish separate long-window anchor.",
+  "scope": "Source and live bootstrap verified; monitor recovery and genuine daily feature receipt remain open. Cumulative gaps include planned maintenance, not a new clean soak.",
+  "next": "Verify monitor recovery without changing credentials or forcing attempts; establish clean version-specific long observation anchor after recovery. Verify first genuine four-step daily review on 2026-12-10 UTC-day admission (07:00 ICT).",
   "limitations": [
     "No added public command, no extra scheduler, no new GitHub GETs by review step",
     "Capacity review advisory; admission soft cap can prevent daily job",
@@ -71,15 +71,15 @@
       ],
       [
         "Last worker UTC",
-        "2026-12-09T07:38:06.191Z"
+        "2026-12-09T07:44:58.378Z"
       ],
       [
         "Last worker status",
-        "PAUSED"
+        "OK"
       ],
       [
         "Processed transitions",
-        "0"
+        "3"
       ],
       [
         "Deferred row errors",
@@ -92,7 +92,7 @@
       ],
       [
         "Monitor status",
-        "NO_NEW_ATTEMPT fund:SUCCESS rift:SUCCESS"
+        "CHECKED fund:RETRY rift:RETRY"
       ],
       [
         "Task mode",
@@ -114,15 +114,15 @@
     "health": [
       [
         "Runtime version",
-        "1.0.0"
+        "1.1.0"
       ],
       [
         "Worker observed UTC",
-        "2026-12-09T07:28:46.388Z"
+        "2026-12-09T07:44:56.082Z"
       ],
       [
         "Active monitor rows",
-        "18"
+        "20"
       ],
       [
         "Archived chunks",
@@ -134,15 +134,15 @@
       ],
       [
         "Reserved GETs UTC day",
-        "48"
+        "52"
       ],
       [
         "Fundamentals latest",
-        "SUCCESS"
+        "RETRY:TRANSIENT_HTTP"
       ],
       [
         "Rift-suite latest",
-        "SUCCESS"
+        "RETRY:TRANSIENT_HTTP"
       ],
       [
         "Daily task status",
@@ -154,7 +154,7 @@
       ],
       [
         "Exception inbox",
-        "NONE"
+        "fund:RETRY:TRANSIENT_HTTP | rift:RETRY:TRANSIENT_HTTP"
       ],
       [
         "Soak first UTC",
@@ -162,15 +162,15 @@
       ],
       [
         "Soak last UTC",
-        "2026-12-09T07:28:46.388Z"
+        "2026-12-09T07:44:56.082Z"
       ],
       [
         "Soak observed cycles",
-        "31"
+        "32"
       ],
       [
         "Soak gap count",
-        "0"
+        "2"
       ],
       [
         "Soak status",
@@ -178,15 +178,15 @@
       ],
       [
         "Queue rows",
-        "98"
+        "101"
       ],
       [
         "Archive audit",
-        "FULL_CHAIN_VERIFIED 2026-12-09T07:28:10.923Z"
+        "FULL_CHAIN_VERIFIED 2026-12-09T07:43:07.902Z"
       ],
       [
         "Soak exception cycles",
-        "1"
+        "2"
       ]
     ],
     "queueCounts": {
@@ -215,19 +215,33 @@
       [
         "V110-VERSION",
         "VERSION",
-        "PENDING"
+        "DONE",
+        "1.1.0",
+        "2026-12-09T07:43:06.297Z"
       ],
       [
         "V110-PING",
         "PING",
-        "PENDING"
+        "DONE",
+        "PONG",
+        "2026-12-09T07:43:06.567Z"
       ],
       [
         "V110-LEGACY",
         "WF_SYSTEM_CHECK",
-        "PENDING"
+        "DONE",
+        "{\"workflow\":\"WF_SYSTEM_CHECK\",\"runtimeVersion\":\"1.1.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"result\":\"1.1.0\",\"status\":\"DONE\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"result\":\"PONG\",\"status\":\"DONE\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"result\":{\"runtimeVersion\":\"1.1.0\",\"checkedAtUtc\":\"2026-12-09T07:43:06.888Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":101,\"pending\":1,\"done\":87,\"error\":13,\"other\":0}},\"status\":\"DONE\"}]}",
+        "2026-12-09T07:43:06.888Z"
       ]
     ],
-    "smokePassed": false
+    "smokePassed": true
+  },
+  "liveObservation": {
+    "workerUtc": "2026-12-09T07:44:58.378Z",
+    "monitorStatus": "CHECKED fund:RETRY rift:RETRY",
+    "exceptionInbox": "fund:RETRY:TRANSIENT_HTTP | rift:RETRY:TRANSIENT_HTTP",
+    "observedGaps": "2",
+    "originalExceptionCycles": "2",
+    "evidence": "bootstrap-live.json"
   }
 }
