@@ -1,0 +1,16 @@
+{
+  "status": "CANDIDATE_CI_PENDING",
+  "version": "1.1.1",
+  "sourceBlob": "2ea4af7af21802bd538a029eac9ebfda1f9f9121",
+  "sourceCommit": "a845e51f3a98ece0454a752e6f5c94f403256772",
+  "baselineVersion": "1.1.0",
+  "baselineRevision": 14,
+  "baselineSourceBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
+  "request": {
+    "id": "NOW-OPS-20261209",
+    "command": "JOB_OPS_REVIEW_NOW",
+    "schedule": "",
+    "authorization": "owner explicit request"
+  },
+  "next": "Verify Apps Script and Personal AI OS CI, fresh drained queue and acknowledged PAUSE, guarded CD revision 15, source readback, then RUN with one manual request. No duplicate daily job; preserve errors and ledger."
+}
