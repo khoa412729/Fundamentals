@@ -1,5 +1,5 @@
 {
-  "status": "PROMOTION_PREPARED",
+  "status": "ACTIVATED_PENDING_RUNTIME",
   "baseline": "34d85622ae2dd82f3834b9d845cb29c5588cdaae",
   "candidate": "85b96010d1bdb037f624605790ea0e3e71ff26fa",
   "release": {
@@ -199,5 +199,33 @@
       "WF_SYSTEM_CHECK"
     ]
   ],
-  "next": "Verify CD exact source readback, resume RUN and Reliability ON, verify archive exact prefix+suffix, health and historical task receipt; no dispatch; soak remains open until elapsed 24h."
+  "next": "Read current Ops/Health/Commands A97:G99/Monitor/MonitorArchive; after existing trigger executes, capture coherent live snapshot, replay complete archive+active rows and legacy receipt; confirm all smoke results; close functional acceptance only after verified evidence; retain 24h soak separately.",
+  "activation": {
+    "releaseCommit": "a1de19e240e79115b905d82fa0f33f3e56a4a18a",
+    "cdRun": 48230444870,
+    "sourceReadback": true,
+    "worker": "RUN",
+    "reliability": "ON",
+    "smokeRows": [
+      [
+        "V100-VERSION",
+        "VERSION",
+        "PENDING"
+      ],
+      [
+        "V100-PING",
+        "PING",
+        "PENDING"
+      ],
+      [
+        "V100-LEGACY",
+        "WF_SYSTEM_CHECK",
+        "PENDING"
+      ]
+    ],
+    "evidence": "activation-readback.json",
+    "offlineVerifier": "verify-live.mjs",
+    "runtimeAcceptance": "OPEN",
+    "soak": "NOT_ACCEPTED"
+  }
 }

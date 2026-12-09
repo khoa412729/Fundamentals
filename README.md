@@ -85,3 +85,8 @@ v1.3 Experience Reuse: [acceptance](agent-harness/experience/acceptance-v1.3.0.j
 ## v0.9.0 — registered orchestration accepted
 
 Revision 12; first daily review COMPLETED 3/3, bootstrap 3/3, 9/9 offline evidence checks. [Acceptance](automation/orchestration/acceptance.json). Existing monitor and trigger retained; no dispatch. Pending admission not directly captured; circuit and recovery fault cases fixture-tested.
+
+
+## ACC v1.0.0 — reliability release (runtime acceptance open)
+
+Revision 13; guarded CD source readback PASS, worker RUN and Reliability ON read back from existing workbook. Three runtime smoke commands submitted; archive/health and 24-hour soak acceptance require observed worker receipts. [Reliability runbook](automation/reliability/README.md) · [Checkpoint](automation/reliability/checkpoint.json) · [Acceptance](automation/reliability/acceptance.json).

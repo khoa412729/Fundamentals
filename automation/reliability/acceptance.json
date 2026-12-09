@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "revision": 13,
+  "releaseCommit": "a1de19e240e79115b905d82fa0f33f3e56a4a18a",
+  "status": "OPEN",
+  "sourceDeployment": "PASS",
+  "activationReadback": "PASS",
+  "reliabilityCI": "35/35 PASS per candidate/main CI; fixtures",
+  "compatibilityCI": "42/42 PASS per candidate/main CI; fixtures",
+  "functionalRuntime": "PENDING_TRIGGER",
+  "soak": {
+    "status": "OPEN",
+    "firstObservedUtc": null
+  },
+  "limits": [
+    "No fault injection against live credentials or archive",
+    "No long-term stability claim",
+    "No dispatch, OAuth expansion or new trigger"
+  ],
+  "evidence": "activation-readback.json",
+  "verifier": "verify-live.mjs"
+}

@@ -118,3 +118,8 @@ Revision 11; [runbook](autonomous/README.md), [acceptance](autonomous/acceptance
 ## v0.9.0 — registered orchestration accepted
 
 Revision 12; first daily review COMPLETED 3/3, bootstrap 3/3, 9/9 offline evidence checks. [Acceptance](orchestration/acceptance.json). Existing monitor and trigger retained; no dispatch. Pending admission not directly captured; circuit and recovery fault cases fixture-tested.
+
+
+## v1.0.0 — production reliability (runtime acceptance open)
+
+Revision 13, CD source readback PASS; existing worker RUN and Reliability ON confirmed. [Runbook](reliability/README.md), [checkpoint](reliability/checkpoint.json), [acceptance](reliability/acceptance.json). Archive and live health verification depend on worker receipts; 24h soak separate. Preserve all historical receipts.

@@ -5,3 +5,6 @@ Archive under existing worker lock. Whole expired slots older than 2 hours, firs
 Archive head pinned in existing Script Properties before any pruning; missing or changed head blocks monitoring. One-next-chunk crash recovery only if exact source prefix still present. Incremental full-chain audit verifies up to four chunks per cycle, latches integrity failure for owner review. Soak tracks exception cycles and missed 5-minute slots; no 24-hour acceptance before observed elapsed time.
 
 If archive/health read fails, dashboard explicitly marks review required, retains last successful timestamp and does not report current healthy metrics. Batch sizing adapts to payload limits while retaining whole-slot boundaries. Queue history is not pruned; it remains a separately bounded manual lifecycle dependency.
+
+
+Release revision 13 deployed with exact source readback. RUN and Reliability ON activation confirmed; see [activation evidence](activation-readback.json) and [acceptance](acceptance.json). Re-run `node automation/reliability/verify-live.mjs` to replay captured evidence. An empty archive check is not live archival acceptance. Do not count the soak before the first real Health observation.
