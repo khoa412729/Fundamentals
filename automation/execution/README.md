@@ -59,3 +59,7 @@ Validate the actual short-soak endpoint via existing CI, preserve v1.0 release r
 Release revision 14 source synchronized and read back at 2026-12-09T07:36:22.558976Z ([CD](https://github.com/khoa412729/Fundamentals/actions/runs/48253297315)); regression CI success. RUN restored with three bootstrap commands. Live smoke receipts pending. First genuine four-step registered daily receipt remains open. No new triggers, credentials or runtime write scope. [Checkpoint](checkpoint.json) and [activation readback](activation-readback.json).
 
 Live bootstrap: 3/3 PASS at 07:43:06 UTC; Health and Ops readback confirms v1.1.0, RUN, worker OK. Monitor recorded transient HTTP retry on both targets; recovery not yet verified. Preserve planned maintenance gaps and historical exceptions. [Live evidence](bootstrap-live.json).
+
+## Limited acceptance
+
+[Acceptance](acceptance.json): PASS_LIMITED_SCOPE for deployed source and live bootstrap. Actual v1.1 daily execution and monitor recovery remain OPEN. Long-term observation is separate. No duplicate daily admission or artificial historical evidence.

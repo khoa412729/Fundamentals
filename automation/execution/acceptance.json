@@ -1,0 +1,54 @@
+{
+  "version": "1.1.0",
+  "revision": 14,
+  "status": "PASS_LIMITED_SCOPE",
+  "scope": "Guarded production source deployment and live bootstrap accepted. New autonomous review passes offline CI only. Full live feature acceptance remains OPEN.",
+  "sourceBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
+  "releaseCommit": "0ee1f46bea900559e86537e720da9b5a267e5ea2",
+  "cd": {
+    "run": 48253297315,
+    "job": 148128873024,
+    "conclusion": "success",
+    "readbackUtc": "2026-12-09T07:36:22.558976Z"
+  },
+  "ci": {
+    "appsScript": {
+      "run": 48235852707,
+      "job": 148070640422,
+      "conclusion": "success",
+      "candidateChecks": 14,
+      "candidateReliabilityFixtures": 37,
+      "productionReliabilityFixtures": 35
+    },
+    "personalOS": {
+      "run": 48235852763,
+      "job": 148070640625,
+      "conclusion": "success",
+      "compatibilityFixtures": 45
+    }
+  },
+  "liveBootstrap": "3/3 PASS",
+  "worker": {
+    "status": "OK",
+    "observedAtUtc": "2026-12-09T07:48:13.452Z",
+    "mode": "RUN",
+    "workerTriggers": 1,
+    "queueCounts": {
+      "DONE": 88,
+      "ERROR": 13
+    }
+  },
+  "archiveAudit": "FULL_CHAIN_VERIFIED 2026-12-09T07:48:06.691Z",
+  "monitorRecovery": "OPEN",
+  "exceptionInbox": "fund:RETRY:TRANSIENT_HTTP | rift:RETRY:TRANSIENT_HTTP",
+  "longTerm": "OPEN; maintenance gaps and all exceptions preserved",
+  "dailyReview": "OPEN; actual four-step v1.1 receipt not yet due; v0.9 task completed",
+  "nextEligibleUtc": "2026-12-10T00:00:00.000Z",
+  "evidence": "acceptance-live.json",
+  "evidenceCommit": "c509b112134e80ca2b77489ebd6cbe9a607b353c",
+  "limitations": [
+    "No actual v1.1 four-step daily receipt or measured intervention savings",
+    "No 24h or continuous uptime claim",
+    "No new trigger, permission, runtime GitHub write, dispatch or paid AI API"
+  ]
+}
