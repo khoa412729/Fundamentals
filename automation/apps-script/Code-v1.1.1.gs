@@ -466,8 +466,8 @@ function selfTest() {
   assert(executeCommand_('TIME_UTC',t,rows,null)[1]===t,'time');
   assert(executeCommand_('INVALID',t,rows,null)[0]==='ERROR','reject');
   assert(JSON.parse(executeCommand_('QUEUE_SUMMARY',t,rows,null)[1]).total===3,'summary');
-  assert(JSON.parse(executeCommand_('GENERATE_REPORT',t,rows,null)[1]).runtimeVersion==='1.1.0','version');
-  assert(executeCommand_('VERSION',t,rows,null)[1]==='1.1.0','version command');
+  assert(JSON.parse(executeCommand_('GENERATE_REPORT',t,rows,null)[1]).runtimeVersion===BRIDGE_VERSION,'version');
+  assert(executeCommand_('VERSION',t,rows,null)[1]===BRIDGE_VERSION,'version command');
   assert(COMMANDS.includes('VERSION') && summarizeQueue_([['D','VERSION','DONE','1.0.0',t]]).byCommand.VERSION.done===1,'version registry');
   const fakeSheet={getParent:()=>({getSheets:()=>[{getName:()=> 'Commands'}]})};
   assert(JSON.parse(executeCommand_('LIST_SHEETS',t,rows,fakeSheet)[1]).names[0]==='Commands','list sheets');
@@ -588,7 +588,7 @@ function selfTest() {
   assert(digest_('abc')==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad','known SHA-256 vector');
   const sealed=sealCheckpoint_(j);
   assert(openCheckpoint_(sealed).schema===2&&openCheckpoint_(sealed).id==='J','sealed roundtrip');
-  assert(badRestore(sealed.replace('1.1.0','0.6.9')),'reject altered payload');
+  assert(badRestore(sealed.replace(BRIDGE_VERSION,'0.6.9')),'reject altered payload');
   assert(badRestore(JSON.stringify(j)),'reject unsigned legacy checkpoint');
   const forged=JSON.parse(JSON.stringify(j));forged.events[0].attempt=2;
   assert(badRestore(sealCheckpoint_(forged)),'reject resealed invalid attempt trace');
@@ -694,7 +694,7 @@ function install() {
     t => t.getHandlerFunction() === 'processCommands');
   if (!existing.length) ScriptApp.newTrigger('processCommands').timeBased().everyMinutes(5).create();
   sheet.getParent().getSheetByName('Guide').getRange('B2')
-    .setValue('Installed v1.1.0; verify SYSTEM_HEALTH via scheduled execution');
+    .setValue('Installed v1.1.1; verify SYSTEM_HEALTH via scheduled execution');
 }
 
 function uninstall() {
