@@ -1,0 +1,229 @@
+{
+  "release": {
+    "version": "0.9.0",
+    "source": "Code-v0.9.gs",
+    "sourceBlob": "1f21e76e8b9fbd5505fd4f11379c0fc97113a9f6",
+    "previousSource": "Code-v0.8.1.gs",
+    "previousBlob": "6e2099c5fa92fb017684a576e6f601ea787cc510",
+    "revision": 12,
+    "previousVersion": "0.8.1",
+    "intent": "promote",
+    "preflight": {
+      "workbookId": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+      "pending": 0,
+      "other": 0,
+      "queueRows": 91,
+      "maintenanceMode": "PAUSE",
+      "observedAtUtc": "2026-12-09T02:08:08.302Z"
+    }
+  },
+  "bootstrapRows": [
+    [
+      "V31-V090-VERSION",
+      "VERSION",
+      "DONE",
+      "0.9.0",
+      "2026-12-09T02:18:06.076Z"
+    ],
+    [
+      "V31-V090-PING",
+      "PING",
+      "DONE",
+      "PONG",
+      "2026-12-09T02:18:06.371Z"
+    ],
+    [
+      "V31-V090-LEGACY",
+      "WF_SYSTEM_CHECK",
+      "DONE",
+      "{\"workflow\":\"WF_SYSTEM_CHECK\",\"runtimeVersion\":\"0.9.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"result\":\"0.9.0\",\"status\":\"DONE\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"result\":\"PONG\",\"status\":\"DONE\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"result\":{\"runtimeVersion\":\"0.9.0\",\"checkedAtUtc\":\"2026-12-09T02:18:06.866Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":94,\"pending\":1,\"done\":80,\"error\":13,\"other\":0}},\"status\":\"DONE\"}]}",
+      "2026-12-09T02:18:06.866Z"
+    ]
+  ],
+  "taskRow": [
+    "AUTO-V09-20261209",
+    "JOB_OPS_REVIEW",
+    "DONE",
+    "{\"jobId\":\"AUTO-V09-20261209\",\"workflow\":\"WF_OPS_REVIEW\",\"command\":\"JOB_OPS_REVIEW\",\"runtimeVersion\":\"0.9.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.9.0\",\"checkedAtUtc\":\"2026-12-09T02:23:06.971Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":95,\"pending\":1,\"done\":81,\"error\":13,\"other\":0}}},{\"id\":\"monitor\",\"command\":\"OPS_MON_SNAPSHOT\",\"depends\":[\"health\"],\"gate\":\"monReady\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"asOfUtc\":\"2026-12-09T02:28:05.731Z\",\"targets\":[{\"target\":\"fund\",\"state\":\"VERIFIED\",\"attemptId\":\"fund-20261209020000000-1\",\"slotUtc\":\"2026-12-09T02:00:00.000Z\",\"finishedUtc\":\"2026-12-09T02:03:08.766Z\",\"hash\":\"a9d6bae866d663191be0d594553503b2383c5e053a96725f54cce3c435c56a07\",\"outcome\":\"SUCCESS\",\"observation\":{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48208252740,\"branch\":\"main\",\"headSha\":\"d077018dd9df811a3a6e841b5591b2cdc8f47863\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T01:50:57Z\",\"updatedUtc\":\"2026-12-09T01:51:13Z\"}},{\"target\":\"rift\",\"state\":\"VERIFIED\",\"attemptId\":\"rift-20261209020000000-1\",\"slotUtc\":\"2026-12-09T02:00:00.000Z\",\"finishedUtc\":\"2026-12-09T02:03:10.854Z\",\"hash\":\"d8426427067c8281460763bfe1a220cbd24a292f4b60d5bab885f685fe6dcd6b\",\"outcome\":\"SUCCESS\",\"observation\":{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"}}]}},{\"id\":\"capacity\",\"command\":\"OPS_CAPACITY\",\"depends\":[\"monitor\"],\"gate\":\"capacityReady\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"asOfUtc\":\"2026-12-09T02:33:07.515Z\",\"queueRows\":95,\"monitorRows\":4,\"queueSoft\":900,\"monitorSoft\":4500}}],\"createdAt\":\"2026-12-09T02:23:06.971Z\",\"finishedAt\":\"2026-12-09T02:33:07.515Z\",\"retryCount\":0,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:23:06.971Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:23:06.971Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"monitor\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:28:05.731Z\"},{\"kind\":\"DONE\",\"step\":\"monitor\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:28:05.731Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"capacity\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:33:07.515Z\"},{\"kind\":\"DONE\",\"step\":\"capacity\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:33:07.515Z\"}]}",
+    "2026-12-09T02:33:07.515Z",
+    "2026-12-09T00:00:00.000Z",
+    "{\"algorithm\":\"SHA-256\",\"state\":{\"schema\":2,\"version\":\"0.9.0\",\"id\":\"AUTO-V09-20261209\",\"command\":\"JOB_OPS_REVIEW\",\"schedule\":\"2026-12-09T00:00:00.000Z\",\"createdAt\":\"2026-12-09T02:23:06.971Z\",\"nextAt\":\"2026-12-09T02:33:07.515Z\",\"cursor\":3,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[],\"gate\":\"healthy\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"runtimeVersion\":\"0.9.0\",\"checkedAtUtc\":\"2026-12-09T02:23:06.971Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":95,\"pending\":1,\"done\":81,\"error\":13,\"other\":0}}},{\"id\":\"monitor\",\"command\":\"OPS_MON_SNAPSHOT\",\"depends\":[\"health\"],\"gate\":\"monReady\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"asOfUtc\":\"2026-12-09T02:28:05.731Z\",\"targets\":[{\"target\":\"fund\",\"state\":\"VERIFIED\",\"attemptId\":\"fund-20261209020000000-1\",\"slotUtc\":\"2026-12-09T02:00:00.000Z\",\"finishedUtc\":\"2026-12-09T02:03:08.766Z\",\"hash\":\"a9d6bae866d663191be0d594553503b2383c5e053a96725f54cce3c435c56a07\",\"outcome\":\"SUCCESS\",\"observation\":{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48208252740,\"branch\":\"main\",\"headSha\":\"d077018dd9df811a3a6e841b5591b2cdc8f47863\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T01:50:57Z\",\"updatedUtc\":\"2026-12-09T01:51:13Z\"}},{\"target\":\"rift\",\"state\":\"VERIFIED\",\"attemptId\":\"rift-20261209020000000-1\",\"slotUtc\":\"2026-12-09T02:00:00.000Z\",\"finishedUtc\":\"2026-12-09T02:03:10.854Z\",\"hash\":\"d8426427067c8281460763bfe1a220cbd24a292f4b60d5bab885f685fe6dcd6b\",\"outcome\":\"SUCCESS\",\"observation\":{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"}}]}},{\"id\":\"capacity\",\"command\":\"OPS_CAPACITY\",\"depends\":[\"monitor\"],\"gate\":\"capacityReady\",\"attempts\":1,\"status\":\"DONE\",\"result\":{\"asOfUtc\":\"2026-12-09T02:33:07.515Z\",\"queueRows\":95,\"monitorRows\":4,\"queueSoft\":900,\"monitorSoft\":4500}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:23:06.971Z\"},{\"kind\":\"DONE\",\"step\":\"health\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:23:06.971Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"monitor\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:28:05.731Z\"},{\"kind\":\"DONE\",\"step\":\"monitor\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:28:05.731Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"capacity\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:33:07.515Z\"},{\"kind\":\"DONE\",\"step\":\"capacity\",\"attempt\":1,\"atUtc\":\"2026-12-09T02:33:07.515Z\"}],\"snapshot\":null},\"digest\":\"7636bc6523c47621ea15b4e640ac9f731b4ee0f85808a72a8f1c3b850df37a34\"}"
+  ],
+  "hostSubmittedIds": [
+    "V31-V090-VERSION",
+    "V31-V090-PING",
+    "V31-V090-LEGACY"
+  ],
+  "admissionObservation": "NOT_CAPTURED_PENDING; terminal row and separate host submission receipt observed; worker admission inferred from fixed source, not independently captured at admission",
+  "duplicateCount": 1,
+  "dispatchSubmitted": false,
+  "monitorRows": [
+    [
+      "fund-20261209013000000-1",
+      "fund",
+      "2026-12-09T01:30:00.000Z",
+      "2026-12-09T01:48:09.695Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T01:48:10.835Z\",\"observation\":{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48207491400,\"branch\":\"main\",\"headSha\":\"69d6177911a7b128d6eafd4ddfeab364c72baeec\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T01:45:20Z\",\"updatedUtc\":\"2026-12-09T01:45:31Z\"},\"fingerprint\":\"2a277edc4137159aedadfa2974362887c34f9cc6e312b78b5f0461f9c00b65a5\",\"change\":\"INITIAL\",\"outcome\":\"SUCCESS\"}",
+      "bbf70a506d7ab3d3efc8b94f303ea7dd97fbef855831bf1973b400df813ce92d"
+    ],
+    [
+      "rift-20261209013000000-1",
+      "rift",
+      "2026-12-09T01:30:00.000Z",
+      "2026-12-09T01:48:11.680Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T01:48:13.482Z\",\"observation\":{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"},\"fingerprint\":\"2da3e61a0e8dc7d84ddb0a878cca62b1633401ec43d17b8b713dcf351591d1b5\",\"change\":\"INITIAL\",\"outcome\":\"SUCCESS\"}",
+      "c47d09e3f7b35e9c52bfa117f15a2ec2e1f3a7e3a9759dcb56a4f91c22ebc7c4"
+    ],
+    [
+      "fund-20261209020000000-1",
+      "fund",
+      "2026-12-09T02:00:00.000Z",
+      "2026-12-09T02:03:07.367Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T02:03:08.766Z\",\"observation\":{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48208252740,\"branch\":\"main\",\"headSha\":\"d077018dd9df811a3a6e841b5591b2cdc8f47863\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T01:50:57Z\",\"updatedUtc\":\"2026-12-09T01:51:13Z\"},\"fingerprint\":\"7218bb46a46ec5ab3662ea5f83e240cdf8b2a7ab5667116e28b4451448ce8cea\",\"change\":\"CHANGED\",\"outcome\":\"SUCCESS\"}",
+      "a9d6bae866d663191be0d594553503b2383c5e053a96725f54cce3c435c56a07"
+    ],
+    [
+      "rift-20261209020000000-1",
+      "rift",
+      "2026-12-09T02:00:00.000Z",
+      "2026-12-09T02:03:09.629Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T02:03:10.854Z\",\"observation\":{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"},\"fingerprint\":\"2da3e61a0e8dc7d84ddb0a878cca62b1633401ec43d17b8b713dcf351591d1b5\",\"change\":\"UNCHANGED\",\"outcome\":\"SUCCESS\"}",
+      "d8426427067c8281460763bfe1a220cbd24a292f4b60d5bab885f685fe6dcd6b"
+    ],
+    [
+      "fund-20261209023000000-1",
+      "fund",
+      "2026-12-09T02:30:00.000Z",
+      "2026-12-09T02:33:10.906Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T02:33:12.382Z\",\"observation\":{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48211424818,\"branch\":\"main\",\"headSha\":\"580a10c6f1b6162387ef985ec81a6ae68c4a2ca5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T02:14:18Z\",\"updatedUtc\":\"2026-12-09T02:14:28Z\"},\"fingerprint\":\"7f204164689e4e5073bf3f53d1db662d5bcdd738f67cbc0692543ca298799414\",\"change\":\"CHANGED\",\"outcome\":\"SUCCESS\"}",
+      "8e19aa6bb1c6eeb64e5c80c9a2a64cf39b92593c88beb16f999220917fc1f941"
+    ],
+    [
+      "rift-20261209023000000-1",
+      "rift",
+      "2026-12-09T02:30:00.000Z",
+      "2026-12-09T02:33:13.587Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T02:33:15.423Z\",\"observation\":{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"},\"fingerprint\":\"2da3e61a0e8dc7d84ddb0a878cca62b1633401ec43d17b8b713dcf351591d1b5\",\"change\":\"UNCHANGED\",\"outcome\":\"SUCCESS\"}",
+      "4dcf48a155318b9cc0b812c3a326e81d9160fc2b8fbbe1e712fafaa19ff7d94f"
+    ],
+    [
+      "fund-20261209030000000-1",
+      "fund",
+      "2026-12-09T03:00:00.000Z",
+      "2026-12-09T03:03:07.162Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T03:03:08.450Z\",\"observation\":{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48211424818,\"branch\":\"main\",\"headSha\":\"580a10c6f1b6162387ef985ec81a6ae68c4a2ca5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T02:14:18Z\",\"updatedUtc\":\"2026-12-09T02:14:28Z\"},\"fingerprint\":\"7f204164689e4e5073bf3f53d1db662d5bcdd738f67cbc0692543ca298799414\",\"change\":\"UNCHANGED\",\"outcome\":\"SUCCESS\"}",
+      "91f5c79f1cf06470ca2006763b1c45f6ab2a9f83d825054ef3980c32f594d65b"
+    ],
+    [
+      "rift-20261209030000000-1",
+      "rift",
+      "2026-12-09T03:00:00.000Z",
+      "2026-12-09T03:03:08.847Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T03:03:09.757Z\",\"observation\":{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"},\"fingerprint\":\"2da3e61a0e8dc7d84ddb0a878cca62b1633401ec43d17b8b713dcf351591d1b5\",\"change\":\"UNCHANGED\",\"outcome\":\"SUCCESS\"}",
+      "8e38739a5f79c5849461c38eaa8e9d1f5d404c5a24838c872b482d18f0344139"
+    ],
+    [
+      "fund-20261209033000000-1",
+      "fund",
+      "2026-12-09T03:30:00.000Z",
+      "2026-12-09T03:33:07.103Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T03:33:08.334Z\",\"observation\":{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48211424818,\"branch\":\"main\",\"headSha\":\"580a10c6f1b6162387ef985ec81a6ae68c4a2ca5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T02:14:18Z\",\"updatedUtc\":\"2026-12-09T02:14:28Z\"},\"fingerprint\":\"7f204164689e4e5073bf3f53d1db662d5bcdd738f67cbc0692543ca298799414\",\"change\":\"UNCHANGED\",\"outcome\":\"SUCCESS\"}",
+      "6fc4ebf63830e187f53e69970241dc7dac9403ab7b1ae280e832ca333a080e58"
+    ],
+    [
+      "rift-20261209033000000-1",
+      "rift",
+      "2026-12-09T03:30:00.000Z",
+      "2026-12-09T03:33:08.969Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T03:33:10.032Z\",\"observation\":{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"},\"fingerprint\":\"2da3e61a0e8dc7d84ddb0a878cca62b1633401ec43d17b8b713dcf351591d1b5\",\"change\":\"UNCHANGED\",\"outcome\":\"SUCCESS\"}",
+      "7f923377dd5b2bc305b17ba7ecf1150c02f0afefb142fb17cc600bd475ef3b9e"
+    ]
+  ],
+  "ops": [
+    [
+      "Setting",
+      "Value"
+    ],
+    [
+      "Worker mode",
+      "RUN"
+    ],
+    [
+      "Instruction",
+      "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+    ],
+    [
+      "Last worker UTC",
+      "2026-12-09T03:38:32.563Z"
+    ],
+    [
+      "Last worker status",
+      "OK"
+    ],
+    [
+      "Processed transitions",
+      "0"
+    ],
+    [
+      "Deferred row errors",
+      "0"
+    ],
+    [],
+    [
+      "Monitor mode",
+      "ON"
+    ],
+    [
+      "Monitor status",
+      "NO_NEW_ATTEMPT fund:SUCCESS rift:SUCCESS"
+    ],
+    [
+      "Task mode",
+      "ON"
+    ],
+    [
+      "Task status",
+      "AUTO-V09-20261209 COMPLETED"
+    ]
+  ],
+  "queueCounts": {
+    "DONE": 82,
+    "ERROR": 13
+  },
+  "independent": [
+    {
+      "repository": "khoa412729/Fundamentals",
+      "workflowId": 445008838,
+      "runId": 48208252740,
+      "branch": "main",
+      "headSha": "d077018dd9df811a3a6e841b5591b2cdc8f47863",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "createdUtc": "2026-12-09T01:50:57Z",
+      "updatedUtc": "2026-12-09T01:51:13Z"
+    },
+    {
+      "repository": "khoa412729/Rift-suite",
+      "workflowId": 444998482,
+      "runId": 47981330534,
+      "branch": "main",
+      "headSha": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "createdUtc": "2026-12-08T03:45:43Z",
+      "updatedUtc": "2026-12-08T03:45:55Z"
+    }
+  ]
+}
