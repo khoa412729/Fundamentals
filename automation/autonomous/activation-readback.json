@@ -1,0 +1,38 @@
+{
+  "status": "SOURCE_READBACK_PASS_RUNTIME_ENABLED_WAITING_SMOKE",
+  "releaseCommit": "469fb6b8dbffe5e74d402898bd3321dc1406ae76",
+  "revision": 10,
+  "sourceBlob": "1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633",
+  "cdRun": 48205889710,
+  "cdSyncJob": 147969640523,
+  "sourceReadback": "HEAD source synchronized and read back: 0.8.0",
+  "sourceReadbackUtc": "2026-12-09T01:34:34.5560378Z",
+  "manifestPreserved": true,
+  "bootstrap": [
+    {
+      "row": 87,
+      "id": "V31-V080-VERSION",
+      "command": "VERSION",
+      "status": "PENDING"
+    },
+    {
+      "row": 88,
+      "id": "V31-V080-PING",
+      "command": "PING",
+      "status": "PENDING"
+    },
+    {
+      "row": 89,
+      "id": "V31-V080-LEGACY",
+      "command": "WF_SYSTEM_CHECK",
+      "status": "PENDING"
+    }
+  ],
+  "opsMode": "RUN",
+  "monitorMode": "ON",
+  "submissionTimeProxy": "2026-12-09T01:33:05.866Z",
+  "timestampLimit": "Sheets modified_time inconsistent with CD timestamp; do not infer precise elapsed wall-time.",
+  "noDispatch": true,
+  "noNewScopes": true,
+  "next": "Read Commands A87:G89, Monitor A1:G10 and Ops A1:B10; never resubmit existing bootstrap IDs. Verify independent GitHub run metadata and SHA-256; run offline replay and close."
+}

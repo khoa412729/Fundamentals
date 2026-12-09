@@ -1,0 +1,30 @@
+{
+  "goal": "acc-v08-autonomous-monitoring",
+  "phase": "WAITING_LIVE_SMOKE",
+  "status": "SOURCE_READBACK_PASS_RUNTIME_ENABLED_WAITING_SMOKE",
+  "activeGoal": "acc-v08-autonomous-monitoring",
+  "releaseCommit": "469fb6b8dbffe5e74d402898bd3321dc1406ae76",
+  "sourceBlob": "1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633",
+  "revision": 10,
+  "bootstrap": [
+    {
+      "row": 87,
+      "id": "V31-V080-VERSION",
+      "command": "VERSION",
+      "status": "PENDING"
+    },
+    {
+      "row": 88,
+      "id": "V31-V080-PING",
+      "command": "PING",
+      "status": "PENDING"
+    },
+    {
+      "row": 89,
+      "id": "V31-V080-LEGACY",
+      "command": "WF_SYSTEM_CHECK",
+      "status": "PENDING"
+    }
+  ],
+  "next": "Read Commands A87:G89, Monitor A1:G10 and Ops A1:B10; never resubmit existing bootstrap IDs. Verify independent GitHub run metadata and SHA-256; run offline replay and close."
+}
