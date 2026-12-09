@@ -1,0 +1,37 @@
+{
+  "status": "V081_SOURCE_READBACK_PASS_WAITING_LIVE_SMOKE",
+  "releaseCommit": "a0f710aab195b19633025622ba29756b60ece150",
+  "revision": 11,
+  "sourceBlob": "6e2099c5fa92fb017684a576e6f601ea787cc510",
+  "cdRun": 48207256769,
+  "cdSyncJob": 147974268588,
+  "sourceReadbackUtc": "2026-12-09T01:44:21.5897708Z",
+  "manifestPreserved": true,
+  "bootstrap": [
+    {
+      "row": 90,
+      "id": "V31-V081-VERSION",
+      "command": "VERSION",
+      "status": "PENDING"
+    },
+    {
+      "row": 91,
+      "id": "V31-V081-PING",
+      "command": "PING",
+      "status": "PENDING"
+    },
+    {
+      "row": 92,
+      "id": "V31-V081-LEGACY",
+      "command": "WF_SYSTEM_CHECK",
+      "status": "PENDING"
+    }
+  ],
+  "opsMode": "RUN",
+  "monitorMode": "ON",
+  "submissionTimeProxy": "2026-12-09T01:44:19.350Z",
+  "timestampLimit": "Sheets modified_time proxy, not precision timestamp",
+  "noDispatch": true,
+  "noNewScopes": true,
+  "next": "Read Commands A90:G92, Monitor A1:G10, Ops A1:B10. Require actual VERIFIED rows for both targets, verify exact independent runs, hash and native CI before acceptance. No repeat submission."
+}

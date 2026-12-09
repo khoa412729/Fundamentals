@@ -1,33 +1,30 @@
 {
   "goal": "acc-v08-autonomous-monitoring",
-  "phase": "HOTFIX_WAITING_PAUSE_ACK",
-  "status": "LEGACY_PASS_MONITOR_INITIAL_FAILURE_HOTFIX_CI_PASS",
+  "phase": "WAITING_HOTFIX_LIVE_SMOKE",
+  "status": "V081_SOURCE_READBACK_PASS_WAITING_LIVE_SMOKE",
   "activeGoal": "acc-v08-autonomous-monitoring",
-  "currentVersion": "0.8.0",
-  "candidateVersion": "0.8.1",
-  "candidateBlob": "6e2099c5fa92fb017684a576e6f601ea787cc510",
-  "ci": {
-    "host": 48206957060,
-    "worker": 48206956992,
-    "hotfixCases": 17,
-    "hostChecks": 190
-  },
+  "revision": 11,
+  "releaseCommit": "a0f710aab195b19633025622ba29756b60ece150",
+  "sourceBlob": "6e2099c5fa92fb017684a576e6f601ea787cc510",
   "bootstrap": [
     {
       "row": 90,
       "id": "V31-V081-VERSION",
-      "command": "VERSION"
+      "command": "VERSION",
+      "status": "PENDING"
     },
     {
       "row": 91,
       "id": "V31-V081-PING",
-      "command": "PING"
+      "command": "PING",
+      "status": "PENDING"
     },
     {
       "row": 92,
       "id": "V31-V081-LEGACY",
-      "command": "WF_SYSTEM_CHECK"
+      "command": "WF_SYSTEM_CHECK",
+      "status": "PENDING"
     }
   ],
-  "next": "Disable monitor, drain, PAUSE acknowledgment, revision 11 guarded CD, RUN+ON and new bootstrap IDs; preserve original three terminal rows."
+  "next": "Read Commands A90:G92, Monitor A1:G10, Ops A1:B10. Require actual VERIFIED rows for both targets, verify exact independent runs, hash and native CI before acceptance. No repeat submission."
 }
