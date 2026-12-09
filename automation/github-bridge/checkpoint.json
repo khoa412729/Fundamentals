@@ -1,13 +1,11 @@
 {
-  "goal": "acc-github-cross-repo-bridge",
-  "status": "PASS_TECHNICAL_CANDIDATE_OWNER_AUTH_REQUIRED",
-  "phase": "WAITING_OWNER_AUTH",
-  "testedCommit": "46dd3ee537ad56474304cd40d7beeabc661c812d",
-  "activeRuntime": "0.6.0",
-  "ci": {
-    "worker": 48148275673,
-    "compatibility": 48149022236
-  },
-  "next": "Owner creates read-only PAT and stores in existing bound project; confirms monitored promotion. Host revalidates branch, pins, remote manifest and drained queue; no deployment until fresh authorization.",
-  "resume": "Read compatibility-acceptance.json and ACTIVATION.md. Do not use previous arm schema. Do not request write credential until monitoring passes."
+  "goal": "ACC v0.7 monitoring activation",
+  "phase": "WAITING_OWNER_GOOGLE_CONSENT",
+  "status": "SOURCE_DEPLOYED_WAITING_GOOGLE_OWNER_CONSENT",
+  "releaseCommit": "75a6014bdb4d5c20dc40dabdc87db0c1f3454c15",
+  "sourceBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
+  "revision": 9,
+  "queueMode": "PAUSE",
+  "activeGoal": "monitoring-acceptance",
+  "next": "Run authorizeGithubBridge as owner, report PASS or sanitized error; do not reinstall trigger or resume RUN before successful consent. Read monitoring-intent.json and monitoring-source-readback.json for remaining smoke plan."
 }

@@ -1,0 +1,66 @@
+{
+  "status": "SOURCE_DEPLOYED_WAITING_GOOGLE_OWNER_CONSENT",
+  "scope": "monitoring only; no dispatch authorized or submitted",
+  "releaseCommit": "75a6014bdb4d5c20dc40dabdc87db0c1f3454c15",
+  "revision": 9,
+  "sourceBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
+  "cd": {
+    "run": 48197841950,
+    "syncJob": 147942346755,
+    "conclusion": "success",
+    "readback": "HEAD source synchronized and read back: 0.7.0",
+    "readbackUtc": "2026-12-09T00:39:26.2460305Z",
+    "manifestPreserved": true
+  },
+  "queue": {
+    "total": 79,
+    "done": 66,
+    "error": 13,
+    "pending": 0,
+    "mode": "PAUSE",
+    "ops": [
+      [
+        "Setting",
+        "Value"
+      ],
+      [
+        "Worker mode",
+        "PAUSE"
+      ],
+      [
+        "Instruction",
+        "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+      ],
+      [
+        "Last worker UTC",
+        "2026-12-09T00:38:07.800Z"
+      ],
+      [
+        "Last worker status",
+        "PAUSED"
+      ],
+      [
+        "Processed transitions",
+        "0"
+      ],
+      [
+        "Deferred row errors",
+        "0"
+      ]
+    ]
+  },
+  "riftMain": "61f4dca16caa202c73925f9608a6fe8a0a3ca0e1",
+  "ownerStep": {
+    "function": "authorizeGithubBridge",
+    "project": "1AIV9mrDS4aVcRz1PmyAqjVz6S-WI6pqSmwii9X_8v9zmMwDjAoIE5Hfs",
+    "expectedProbe": "readProbe: PASS",
+    "expectedScope": "script.external_request",
+    "noTokenSharing": true
+  },
+  "remaining": [
+    "Owner runs read-only authorization probe in existing Apps Script project; consent as prompted. If failure leave PAUSE and inspect sanitized error.",
+    "Verify probe, source and queue; restore RUN; submit unique VERSION/PING; verify old workflow and both read commands and persistent review; independent GitHub readback; update Registry and Guide after acceptance."
+  ],
+  "liveMonitoringAccepted": false,
+  "manualDispatches": 0
+}
