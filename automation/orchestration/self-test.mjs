@@ -49,4 +49,19 @@ test('registered daily task auto admission, resume and completion',()=>{
 test('monitor circuit cools down without network',()=>{responses.push({code:403});pair('rift',202);tick();now+=1800000;pair('rift',202);tick();assert.equal(calls.length,5);assert.match(status,/CIRCUIT_OPEN:fund/);now+=1800000;both();tick();assert.equal(calls.length,9)});
 test('capacity gate strict bounds',()=>{ctx.v={asOfUtc:new Date(now).toISOString(),queueRows:899,monitorRows:4499,queueSoft:900,monitorSoft:4500};assert.equal(run('opsCapacityGate_(v)'),true);ctx.v.queueRows=900;assert.equal(run('opsCapacityGate_(v)'),false);ctx.v.queueRows=899;ctx.v.monitorRows=4500;assert.equal(run('opsCapacityGate_(v)'),false)});
 test('missing or stale monitor cannot pass gate',()=>{ctx.v={asOfUtc:new Date(now).toISOString(),targets:[]};assert.equal(run('opsMonGate_(v)'),false);assert.equal(run("autoIdentity_('AUTO-V09-20261209','2026-12-09T00:00:00.000Z')"),true);assert.equal(run("autoIdentity_('arbitrary','2026-12-09T00:00:00.000Z')"),false)});
+test('three failed registered days open admission breaker',()=>{
+ const grid=[['ID','Command','Status','Result','Processed UTC','Not Before UTC','Checkpoint JSON'],...['06','07','08'].map(d=>['AUTO-V09-202612'+d,'JOB_OPS_REVIEW','ERROR','Recorded failure','2026-12-'+d+'T00:15:00.000Z','2026-12-'+d+'T00:00:00.000Z',''])];
+ const q={getLastRow:()=>grid.length,getRange:(r,c,n,w)=>range(()=>grid.slice(r-1,r-1+n),()=>{throw Error('unexpected admission')})};
+ const control={getRange:(r,c,n,w)=>r===11?range(()=>[['Task mode','ON']],()=>{}):r===12?range(()=>[[status]],v=>status=v[0][0]):range(()=>[['Setting','Value'],['Worker mode','RUN']],()=>{})};
+ ctx.q=q;ctx.control=control;run('autoTick_(q,control,Date.now()+240000)');assert.equal(status,'TASK_CIRCUIT_OPEN_REVIEW_REQUIRED');assert.equal(grid.length,4);assert.equal(calls.length,0);
+});
+test('task circuit does not admit after duplicate ID',()=>{
+ const r=['AUTO-V09-20261209','JOB_OPS_REVIEW','PENDING','','','2026-12-09T00:00:00.000Z',''];
+ const grid=[[],r,r.slice()],q={getLastRow:()=>grid.length,getRange:(a,b,n,w)=>range(()=>grid.slice(a-1,a-1+n),()=>{throw Error('unexpected write')})};
+ const control={getRange:(a,b,n,w)=>a===11?range(()=>[['Task mode','ON']],()=>{}):a===12?range(()=>[[status]],v=>status=v[0][0]):range(()=>[['Setting','Value'],['Worker mode','RUN']],()=>{})};
+ ctx.q=q;ctx.control=control;run('autoTick_(q,control,Date.now()+240000)');assert.equal(status,'TASK_ERROR:QUEUE');assert.equal(calls.length,0);
+});
+test('health gate blocks dependent monitor and storage steps',()=>{ctx.t=new Date(now).toISOString();const out=run("(()=>{const j=newJob_('AUTO-V09-20261209',AUTO_COMMAND,'2026-12-09T00:00:00.000Z',t);for(let i=0;i<3;i++)jobTick_(j,t,()=>['DONE',JSON.stringify({runtimeVersion:BRIDGE_VERSION,workerTriggers:2,maxBatch:20}),t],()=>{});return JSON.parse(jobOutput_(j,t)[1]);})()");assert.equal(out.outcome,'BLOCKED');assert.equal(out.counts.blocked,1);assert.equal(out.counts.skipped,2)});
+test('task admission soft queue cap stops before ledger reads',()=>{const q={getLastRow:()=>901,getRange:()=>{throw Error('must not read')}};const control={getRange:(a,b,n,w)=>a===11?range(()=>[['Task mode','ON']],()=>{}):a===12?range(()=>[[status]],v=>status=v[0][0]):range(()=>[['Setting','Value'],['Worker mode','RUN']],()=>{})};ctx.q=q;ctx.control=control;run('autoTick_(q,control,Date.now()+240000)');assert.equal(status,'CAPACITY_QUEUE')});
+
 console.log(JSON.stringify({classification:'autonomous monitor VM fixtures; HTTP and Sheets mocked',total:tests.length,passed:tests.filter(x=>x.passed).length,failed:tests.filter(x=>!x.passed)}));if(tests.some(x=>!x.passed))process.exitCode=1;
