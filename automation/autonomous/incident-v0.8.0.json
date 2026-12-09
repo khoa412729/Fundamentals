@@ -1,0 +1,83 @@
+{
+  "status": "LIVE_MONITOR_FAILED_LEGACY_PASS",
+  "classification": "actual first v0.8.0 trigger result; error source not directly available",
+  "commands": [
+    [
+      "V31-V080-VERSION",
+      "VERSION",
+      "DONE",
+      "0.8.0",
+      "2026-12-09T01:38:06.629Z"
+    ],
+    [
+      "V31-V080-PING",
+      "PING",
+      "DONE",
+      "PONG",
+      "2026-12-09T01:38:07.032Z"
+    ],
+    [
+      "V31-V080-LEGACY",
+      "WF_SYSTEM_CHECK",
+      "DONE",
+      "{\"workflow\":\"WF_SYSTEM_CHECK\",\"runtimeVersion\":\"0.8.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"result\":\"0.8.0\",\"status\":\"DONE\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"result\":\"PONG\",\"status\":\"DONE\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"result\":{\"runtimeVersion\":\"0.8.0\",\"checkedAtUtc\":\"2026-12-09T01:38:07.494Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":88,\"pending\":1,\"done\":74,\"error\":13,\"other\":0}},\"status\":\"DONE\"}]}",
+      "2026-12-09T01:38:07.494Z"
+    ]
+  ],
+  "monitor": [
+    [
+      "Attempt ID",
+      "Target",
+      "Slot UTC",
+      "Started UTC",
+      "State",
+      "Receipt JSON",
+      "SHA-256"
+    ]
+  ],
+  "ops": [
+    [
+      "Setting",
+      "Value"
+    ],
+    [
+      "Worker mode",
+      "RUN"
+    ],
+    [
+      "Instruction",
+      "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+    ],
+    [
+      "Last worker UTC",
+      "2026-12-09T01:38:08.251Z"
+    ],
+    [
+      "Last worker status",
+      "WORKER_ERROR"
+    ],
+    [
+      "Processed transitions",
+      "3"
+    ],
+    [
+      "Deferred row errors",
+      "0"
+    ],
+    [],
+    [
+      "Monitor mode",
+      "ON"
+    ],
+    [
+      "Monitor status",
+      "PREPARED"
+    ]
+  ],
+  "mitigation": "Monitor mode switched OFF; worker RUN retained. No monitor receipt or GitHub call count inferred. Direct execution log unavailable in current connector/browser context.",
+  "suspected": [
+    "New Array.prototype.at calls and two-argument Range.setValue path not covered by service-compatibility fixtures",
+    "monMode read outside try; monitor exception propagation to legacy worker"
+  ],
+  "next": "Use explicit indexed last element, four-argument range and setValues pattern; isolate entire monitor branch; stage-specific sanitized diagnostics; full worker integration tests. Guarded patch release only after CI."
+}
