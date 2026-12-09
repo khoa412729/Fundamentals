@@ -43,3 +43,7 @@ The candidate is derived from v1.0.0, extends the registered daily job with one 
 ## Candidate regression and adapter boundary
 
 The same reliability fixtures now run against both deployed-source v1.0 and candidate v1.1. The candidate adapter pins its exact source blob and preserves the existing scoped preflight; v1.0 live evidence cannot authorize v1.1 submission. The new step stays worker-owned, not a host command. No permission is added. Existing admission soft caps still block a new daily task before the review step if exceeded; in that case Ops/Health remain the owner-facing capacity signal. The review is a bounded snapshot, not trend prediction; archive history may contain older faults not in its last-five active fault list. No production promotion.
+
+## Candidate CI acceptance
+
+CANDIDATE_CI_PASS_PRODUCTION_BLOCKED. [Checkpoint](checkpoint.json). Verified source 4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00; [Apps Script CI](https://github.com/khoa412729/Fundamentals/actions/runs/48235852707) 14 candidate checks, 37 candidate reliability fixtures, 35 deployed-version fixtures; [Personal AI OS Runtime CI](https://github.com/khoa412729/Fundamentals/actions/runs/48235852763) 45 compatibility fixtures. Production remains v1.0.0 revision 13. Await real soak endpoint and guarded readiness review; no candidate production acceptance.

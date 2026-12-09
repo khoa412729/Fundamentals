@@ -5,7 +5,7 @@ Updated: 2026-12-09. Milestone direction supplied by the owner. Proposed gates b
 | Version | Focus | Intended outcome | Status |
 |---|---|---|---|
 | v1.0 | Production Reliability | Sufficient stability for sustained operation | Functional PASS_LIMITED_SCOPE; 24h soak open |
-| v1.1 | Autonomous Execution | Expand real operational tasks within granted permissions | Planned; implementation not started |
+| v1.1 | Autonomous Execution | Expand real operational tasks within granted permissions | Candidate CI PASS; production promotion blocked pending soak review |
 | v2.0 | Unified Runtime | Deep integration of ACC, Personal AI OS and specialized systems such as Rift Suite, without duplicate engines | Planned; implementation not started |
 
 ## v1.0 — Production Reliability

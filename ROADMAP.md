@@ -17,3 +17,5 @@ Personal AI OS is the Chat-first cognitive and coordination layer. ACC is the bo
 Complete the ACC v1.0 soak review with preserved evidence. In parallel, evaluate real use of existing Personal AI OS artifacts. Then scope ACC v1.1 against useful authorized tasks. ACC v2.0 is the planned convergence milestone; its detailed design depends on v1.1 evidence. No speculative Personal AI OS version increment.
 
 The owner's milestone direction is recorded in the [ACC roadmap](automation/ROADMAP.md); detailed acceptance gates are proposed and subject to review. No production or permission changes are authorized by this document.
+
+ACC v1.1 candidate CI passed (offline only); see [execution checkpoint](automation/execution/checkpoint.json). Production remains v1.0 pending soak review.
