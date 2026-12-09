@@ -7,7 +7,8 @@ const ops={getRange:(r,c,n,w)=>r===9?range(()=>[['Monitor mode',mode]],()=>{}):r
 const book={getSheetByName:n=>n==='Monitor'?sheet:null};
 const ctx=vm.createContext({Date:Clock,console,book,ops,Utilities:{DigestAlgorithm:{SHA_256:'SHA_256'},Charset:{UTF_8:'UTF_8'},computeDigest:(_,s)=>Array.from(crypto.createHash('sha256').update(s).digest(),b=>b>127?b-256:b)},SpreadsheetApp:{flush(){}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>k==='ACC_GITHUB_READ_TOKEN'?'mock-read-token-not-real':null})},UrlFetchApp:{fetch:(url,opt)=>{calls.push([url,opt.method]);if(!responses.length)throw Error('transport');const r=responses.shift();return {getResponseCode:()=>r.code??200,getContentText:()=>JSON.stringify(r.body)}}}});
 vm.runInContext('Array.prototype.at=undefined',ctx);
-vm.runInContext(readFileSync(new URL('../apps-script/Code-v1.0.gs',import.meta.url),'utf8'),ctx);
+const candidate=process.argv.includes('--candidate'),targetVersion=candidate?'1.1.0':'1.0.0',dailySteps=candidate?4:3;
+vm.runInContext(readFileSync(new URL(candidate?'../apps-script/Code-v1.1.gs':'../apps-script/Code-v1.0.gs',import.meta.url),'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx),tick=()=>run('monTick_(book,ops,Date.now()+240000)'),reset=()=>{now=Date.parse('2026-12-09T02:00:00.000Z');calls=[];responses=[];ledger=[Array.from(run('MON_HEADERS'))];mode='ON';worker='RUN';status='';failWrite=false};
 const obj=(key,id=101,conclusion='success')=>({id,workflow_id:key==='fund'?445008838:444998482,repository:{full_name:key==='fund'?'khoa412729/Fundamentals':'khoa412729/Rift-suite'},head_branch:'main',head_sha:'a'.repeat(40),run_attempt:1,status:'completed',conclusion,created_at:'2026-12-09T01:00:00Z',updated_at:'2026-12-09T01:01:00Z'});
 const pair=(k,id,c)=>{const x=obj(k,id,c);responses.push({body:{workflow_runs:[x]}},{body:x})},both=()=>{pair('fund');pair('rift',202)},rec=i=>JSON.parse(ledger[i][5]);let tests=[];
@@ -32,7 +33,7 @@ test('full worker invocation with real-shaped range and legacy queue',()=>{
  const grid={Commands:[['ID','Command','Status','Result','Processed UTC','Not Before UTC','Checkpoint JSON'],['SMOKE','VERSION','PENDING','','','','']],Ops:[['Setting','Value'],['Worker mode','RUN'],['Instruction',''],['Last worker UTC',''],['Last worker status',''],['Processed transitions',''],['Deferred row errors',''],['',''],['Monitor mode','ON'],['Monitor status','PREPARED']],Monitor:ledger};
  const realBook={getId:()=> '1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ',getSheetByName:name=>!grid[name]?null:({getParent:()=>realBook,getLastRow:()=>grid[name].length,getRange:(r,c,n,w)=>{assert.ok(Number.isInteger(n)&&Number.isInteger(w));return range(()=>Array.from({length:n},(_,i)=>Array.from({length:w},(_,j)=>grid[name][r-1+i]?.[c-1+j]??'')),v=>v.forEach((x,i)=>{const row=grid[name][r-1+i]??(grid[name][r-1+i]=[]);x.forEach((y,j)=>row[c-1+j]=y)}))}})};
  ctx.SpreadsheetApp={flush(){},getActiveSpreadsheet:()=>realBook};ctx.LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})};
- both();run('processCommands()');assert.equal(grid.Commands[1][2],'DONE');assert.equal(grid.Commands[1][3],'1.0.0');assert.equal(grid.Ops[4][1],'OK');assert.equal(grid.Monitor.length,3);assert.match(grid.Ops[9][1],/^CHECKED/);
+ both();run('processCommands()');assert.equal(grid.Commands[1][2],'DONE');assert.equal(grid.Commands[1][3],targetVersion);assert.equal(grid.Ops[4][1],'OK');assert.equal(grid.Monitor.length,3);assert.match(grid.Ops[9][1],/^CHECKED/);
  now+=300000;run('processCommands()');assert.equal(calls.length,4);assert.match(grid.Ops[9][1],/^NO_NEW_ATTEMPT/);
  // Fault in monitor schema must not turn otherwise healthy worker into WORKER_ERROR.
  grid.Monitor[0][0]='bad';run('processCommands()');assert.equal(grid.Ops[4][1],'OK');assert.equal(grid.Ops[9][1],'MONITOR_ERROR:LEDGER_SCHEMA');
@@ -42,8 +43,8 @@ test('registered daily task auto admission, resume and completion',()=>{
  const realBook={getId:()=> '1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ',getSheetByName:name=>!grid[name]?null:({getParent:()=>realBook,getLastRow:()=>grid[name].length,getRange:(r,c,n,w)=>range(()=>Array.from({length:n},(_,i)=>Array.from({length:w},(_,j)=>grid[name][r-1+i]?.[c-1+j]??'')),v=>v.forEach((x,i)=>{const row=grid[name][r-1+i]??(grid[name][r-1+i]=[]);x.forEach((y,j)=>row[c-1+j]=y)}))})};
  ctx.SpreadsheetApp={flush(){},getActiveSpreadsheet:()=>realBook};ctx.LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})};ctx.ScriptApp={getProjectTriggers:()=>[{getHandlerFunction:()=> 'processCommands'}]};
  both();run('processCommands()');assert.equal(grid.Commands.length,2);assert.equal(grid.Commands[1][0],'AUTO-V09-20261209');assert.equal(grid.Commands[1][2],'PENDING');assert.equal(calls.length,4);
- for(let i=0;i<3;i++){now+=300000;run('processCommands()');}
- assert.equal(grid.Commands.length,2);assert.equal(grid.Commands[1][2],'DONE');const out=JSON.parse(grid.Commands[1][3]);assert.equal(out.outcome,'COMPLETED');assert.equal(out.counts.done,3);assert.match(grid.Ops[11][1],/COMPLETED/);assert.equal(calls.length,4);
+ for(let i=0;i<dailySteps;i++){now+=300000;run('processCommands()');}
+ assert.equal(grid.Commands.length,2);assert.equal(grid.Commands[1][2],'DONE');const out=JSON.parse(grid.Commands[1][3]);assert.equal(out.outcome,'COMPLETED');assert.equal(out.counts.done,dailySteps);if(candidate)assert.equal(out.steps[3].result.execution,'READ_ONLY_REVIEW');assert.match(grid.Ops[11][1],/COMPLETED/);assert.equal(calls.length,4);
  now+=300000;run('processCommands()');assert.equal(grid.Commands.length,2);
 });
 test('monitor circuit cools down without network',()=>{responses.push({code:403});pair('rift',202);tick();now+=1800000;pair('rift',202);tick();assert.equal(calls.length,5);assert.match(status,/CIRCUIT_OPEN:fund/);now+=1800000;both();tick();assert.equal(calls.length,9)});
@@ -61,7 +62,7 @@ test('task circuit does not admit after duplicate ID',()=>{
  const control={getRange:(a,b,n,w)=>a===11?range(()=>[['Task mode','ON']],()=>{}):a===12?range(()=>[[status]],v=>status=v[0][0]):range(()=>[['Setting','Value'],['Worker mode','RUN']],()=>{})};
  ctx.q=q;ctx.control=control;run('autoTick_(q,control,Date.now()+240000)');assert.equal(status,'TASK_ERROR:QUEUE');assert.equal(calls.length,0);
 });
-test('health gate blocks dependent monitor and storage steps',()=>{ctx.t=new Date(now).toISOString();const out=run("(()=>{const j=newJob_('AUTO-V09-20261209',AUTO_COMMAND,'2026-12-09T00:00:00.000Z',t);for(let i=0;i<3;i++)jobTick_(j,t,()=>['DONE',JSON.stringify({runtimeVersion:BRIDGE_VERSION,workerTriggers:2,maxBatch:20}),t],()=>{});return JSON.parse(jobOutput_(j,t)[1]);})()");assert.equal(out.outcome,'BLOCKED');assert.equal(out.counts.blocked,1);assert.equal(out.counts.skipped,2)});
+test('health gate blocks dependent monitor and storage steps',()=>{ctx.t=new Date(now).toISOString();const out=run("(()=>{const j=newJob_('AUTO-V09-20261209',AUTO_COMMAND,'2026-12-09T00:00:00.000Z',t);for(let i=0;i<jobPlan_(AUTO_COMMAND).length;i++)jobTick_(j,t,()=>['DONE',JSON.stringify({runtimeVersion:BRIDGE_VERSION,workerTriggers:2,maxBatch:20}),t],()=>{});return JSON.parse(jobOutput_(j,t)[1]);})()");assert.equal(out.outcome,'BLOCKED');assert.equal(out.counts.blocked,1);assert.equal(out.counts.skipped,2)});
 test('task admission soft queue cap stops before ledger reads',()=>{const q={getLastRow:()=>901,getRange:()=>{throw Error('must not read')}};const control={getRange:(a,b,n,w)=>a===11?range(()=>[['Task mode','ON']],()=>{}):a===12?range(()=>[[status]],v=>status=v[0][0]):range(()=>[['Setting','Value'],['Worker mode','RUN']],()=>{})};ctx.q=q;ctx.control=control;run('autoTick_(q,control,Date.now()+240000)');assert.equal(status,'CAPACITY_QUEUE')});
 
 
@@ -95,7 +96,7 @@ test('archive corrupt or missing fails closed',()=>{const f=relFixture();f.archi
 test('archive head deletion fails closed',()=>{const f=relFixture();f.archive();f.grid.MonitorArchive.splice(1);const n=calls.length;run('monTick_(b,o,Date.now()+240000)');assert.equal(calls.length,n);assert.match(f.grid.Ops[9][1],/^MONITOR_ERROR/)});
 test('token diagnostics are sanitized and do not infer expiration',()=>{assert.equal(run("relDiagnostic_(new Error('GitHub authentication rejected'))"),'AUTH_REJECTED');assert.equal(run("relDiagnostic_(new Error('GitHub permission or rate limit rejected'))"),'ACCESS_OR_RATE_LIMIT');assert.equal(run("relDiagnostic_(new Error('secret raw value'))"),'READ_REJECTED')});
 test('historical v0.9 actual terminal receipt still accepted, no repeat admission',()=>{const f=relFixture(),ev=JSON.parse(readFileSync(new URL('../orchestration/live-evidence.json',import.meta.url),'utf8'));ctx.r=ev.taskRow;assert.equal(run('autoTerminal_(r)'),'COMPLETED');f.grid.Commands.push(ev.taskRow);f.grid.Ops[10][1]='ON';run('autoTick_(q,o,Date.now()+240000)');assert.equal(f.grid.Commands.length,2);assert.equal(f.grid.Ops[11][1],ev.taskRow[0]+' COMPLETED')});
-test('full worker invokes archive, monitor, task and dashboard without new trigger',()=>{const f=relFixture();f.grid.Commands.push(['TEST','VERSION','PENDING','','','','']);both();run('processCommands()');assert.equal(f.grid.Commands[1][3],'1.0.0');assert.equal(f.grid.Ops[4][1],'OK');assert.equal(f.grid.MonitorArchive.length,2);assert.equal(f.grid.Health[0][1],'1.0.0');assert.equal(f.grid.Health[13][1],'1');assert.equal(f.grid.Health[15][1],'COLLECTING_OR_REVIEW');now+=300000;run('processCommands()');assert.equal(f.grid.Health[13][1],'2')});
+test('full worker invokes archive, monitor, task and dashboard without new trigger',()=>{const f=relFixture();f.grid.Commands.push(['TEST','VERSION','PENDING','','','','']);both();run('processCommands()');assert.equal(f.grid.Commands[1][3],targetVersion);assert.equal(f.grid.Ops[4][1],'OK');assert.equal(f.grid.MonitorArchive.length,2);assert.equal(f.grid.Health[0][1],targetVersion);assert.equal(f.grid.Health[13][1],'1');assert.equal(f.grid.Health[15][1],'COLLECTING_OR_REVIEW');now+=300000;run('processCommands()');assert.equal(f.grid.Health[13][1],'2')});
 
 
 test('incremental chain audit detects old corruption within bounded sweep',()=>{
@@ -111,5 +112,10 @@ test('health fallback marks stale metrics, does not falsely pass soak',()=>{
  const f=relFixture();f.archive();f.health();const at=f.grid.Health[1][1];f.grid.MonitorArchive[1][2]='{}';
  both();run('processCommands()');assert.equal(f.grid.Health[1][1],at);assert.match(f.grid.Health[10][1],/HEALTH_REVIEW_REQUIRED/);assert.equal(f.grid.Health[15][1],'COLLECTING_OR_REVIEW');assert.equal(f.grid.Ops[4][1],'OK')
 });
+
+if(candidate){
+test('candidate actual wrapper uses pinned archive and no extra GET or storage writes',()=>{const f=relFixture();f.archive();const before=JSON.stringify(f.grid),p=JSON.stringify([...f.props]),n=calls.length;const v=run('executionReview_(q,new Date().toISOString())');assert.equal(v.capacities[3].used,16);assert.equal(v.capacities[2].used,1);assert.equal(JSON.stringify(f.grid),before);assert.equal(JSON.stringify([...f.props]),p);assert.equal(calls.length,n)});
+test('candidate review rejects corrupted archive rather than false success',()=>{const f=relFixture();f.archive();f.grid.MonitorArchive[1][2]='{}';const n=calls.length;assert.throws(()=>run('executionReview_(q,new Date().toISOString())'));assert.equal(calls.length,n)});
+}
 
 console.log(JSON.stringify({classification:'autonomous monitor VM fixtures; HTTP and Sheets mocked',total:tests.length,passed:tests.filter(x=>x.passed).length,failed:tests.filter(x=>!x.passed)}));if(tests.some(x=>!x.passed))process.exitCode=1;
