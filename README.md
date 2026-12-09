@@ -80,3 +80,8 @@ v1.3 Experience Reuse: [acceptance](agent-harness/experience/acceptance-v1.3.0.j
 - [Personal AI OS v3.1 Runtime Integration](agent-harness/runtime/README.md) — two verified live ACC workflows, 119 native CI checks; existing Apps Script release and registry preserved. No automatic Chat activation.
 
 - [Personal AI OS v3.2 — Production Adoption](agent-harness/production/README.md): four delivered artifacts, one live health workflow, 142 native CI checks; existing runtime and registry preserved.
+
+
+## v0.9.0 — registered orchestration accepted
+
+Revision 12; first daily review COMPLETED 3/3, bootstrap 3/3, 9/9 offline evidence checks. [Acceptance](automation/orchestration/acceptance.json). Existing monitor and trigger retained; no dispatch. Pending admission not directly captured; circuit and recovery fault cases fixture-tested.

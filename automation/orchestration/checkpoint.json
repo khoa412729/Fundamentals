@@ -3,7 +3,7 @@
   "baseline": "d077018dd9df811a3a6e841b5591b2cdc8f47863",
   "candidate": "eddadfab39d2ad534bbf47230b4bb892b66b31d5",
   "sourceBlob": "1f21e76e8b9fbd5505fd4f11379c0fc97113a9f6",
-  "status": "SOURCE_READBACK_PASS_RUN_TASK_ON",
+  "status": "PASS_LIMITED_SCOPE_REGISTERED_ORCHESTRATION",
   "ci": [
     48210212574,
     48210212584
@@ -11,7 +11,7 @@
   "priorWorkerUtc": "2026-12-09T02:03:12.317Z",
   "pauseModifiedTimeProxy": "2026-12-09T02:03:07.577Z",
   "queueRows": 91,
-  "controls": "PAUSE; Monitor ON; Task OFF",
+  "controls": "RUN; Monitor ON; Task ON",
   "bootstrap": [
     {
       "row": 93,
@@ -30,9 +30,13 @@
     }
   ],
   "autoJob": "AUTO-V09-YYYYMMDD (UTC), worker creates only; no host submission",
-  "next": "Read Commands A93:G100 and Ops A1:B12, capture AUTO-V09 daily admission row, then wait for terminal via existing trigger. Reconcile exact checkpoint and referenced Monitor rows; independently read GitHub run metadata; execute verify-live.mjs in CI; sync docs after acceptance. Never resubmit IDs.",
-  "phase": "WAITING_DAILY_ADMISSION_AND_TERMINAL",
+  "next": "Operate within registered plan; no pending acceptance. Observe subsequent daily tasks and capacity; no dispatch.",
+  "phase": "CLOSED",
   "revision": 12,
   "releaseCommit": "39cb25c82328b746d62e2f6ccc555e5d56d145fb",
-  "activation": "activation-readback.json"
+  "activation": "activation-readback.json",
+  "activeGoal": null,
+  "verifiedCandidate": "cf7a148c73eaa3ee339d1364468b6936920fc19f",
+  "terminalTask": "AUTO-V09-20261209",
+  "acceptance": "acceptance.json"
 }

@@ -1,0 +1,121 @@
+{
+  "version": "0.9.0",
+  "status": "PASS_LIMITED_SCOPE_REGISTERED_ORCHESTRATION",
+  "releaseRevision": 12,
+  "baseline": "d077018dd9df811a3a6e841b5591b2cdc8f47863",
+  "releaseCommit": "39cb25c82328b746d62e2f6ccc555e5d56d145fb",
+  "verifiedCandidate": "cf7a148c73eaa3ee339d1364468b6936920fc19f",
+  "sourceBlob": "1f21e76e8b9fbd5505fd4f11379c0fc97113a9f6",
+  "scope": "One registered daily operations review, existing monitor and legacy runtime smoke; not general-purpose orchestration",
+  "ci": {
+    "orchestrationCases": 25,
+    "compatibilityCases": 40,
+    "liveReplayChecks": 9,
+    "workerRun": 48222985113,
+    "hostRun": 48222985149,
+    "cdRun": 48211161033
+  },
+  "live": {
+    "taskId": "AUTO-V09-20261209",
+    "outcome": "COMPLETED",
+    "steps": {
+      "done": 3,
+      "blocked": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "bootstrapPassed": 3,
+    "retries": 0,
+    "startedUtc": "2026-12-09T02:23:06.971Z",
+    "finishedUtc": "2026-12-09T02:33:07.515Z",
+    "independentRunMatches": 2,
+    "checkpointSha256": "PASS",
+    "duplicateCount": 1,
+    "monitorRows": 10,
+    "queueCounts": {
+      "DONE": 82,
+      "ERROR": 13
+    },
+    "hostSubmittedIds": [
+      "V31-V090-VERSION",
+      "V31-V090-PING",
+      "V31-V090-LEGACY"
+    ],
+    "admissionObservation": "NOT_CAPTURED_PENDING; terminal row and separate host submission receipt observed; worker admission inferred from fixed source, not independently captured at admission",
+    "ops": [
+      [
+        "Setting",
+        "Value"
+      ],
+      [
+        "Worker mode",
+        "RUN"
+      ],
+      [
+        "Instruction",
+        "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+      ],
+      [
+        "Last worker UTC",
+        "2026-12-09T03:38:32.563Z"
+      ],
+      [
+        "Last worker status",
+        "OK"
+      ],
+      [
+        "Processed transitions",
+        "0"
+      ],
+      [
+        "Deferred row errors",
+        "0"
+      ],
+      [],
+      [
+        "Monitor mode",
+        "ON"
+      ],
+      [
+        "Monitor status",
+        "NO_NEW_ATTEMPT fund:SUCCESS rift:SUCCESS"
+      ],
+      [
+        "Task mode",
+        "ON"
+      ],
+      [
+        "Task status",
+        "AUTO-V09-20261209 COMPLETED"
+      ]
+    ]
+  },
+  "permissions": {
+    "githubWriteGranted": false,
+    "dispatchSubmitted": false,
+    "oauthExpanded": false,
+    "newTrigger": false,
+    "paidAIAPI": false
+  },
+  "limits": [
+    "Pending admission not independently captured; automatic admission inferred from fixed source, separate host submission receipt and observed terminal row.",
+    "Only first daily task live verified; dependency failure, circuit breaker, recovery and capacity guards fixture-tested.",
+    "PGE and registry concepts/pins reused; host Node engines not running inside Apps Script.",
+    "Soft capacity admission limits, no automatic archival or deletion; monitor hard cap remains.",
+    "Selected CI runs do not certify latest HEAD; no push notification or automatic Chat wake-up.",
+    "User continuation turns were required to close host-side acceptance; no zero-intervention claim."
+  ],
+  "sheetSync": {
+    "status": "VERIFIED",
+    "ranges": [
+      "Guide!A1:B59",
+      "Registry!A1:D28",
+      "Overview!A1:B43"
+    ],
+    "batchRequests": 19,
+    "readbackMismatches": 0,
+    "overviewFormulasPreserved": true,
+    "visualVerification": "API metadata only; native render not inspected"
+  },
+  "evidence": "live-evidence.json"
+}

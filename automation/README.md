@@ -113,3 +113,8 @@ Revision 9, existing trigger, read-only GitHub bridge; [acceptance](github-bridg
 ## v0.8.1 — autonomous monitoring (accepted within scope)
 
 Revision 11; [runbook](autonomous/README.md), [acceptance](autonomous/acceptance.json). Monitor ON with fixed 30-minute slots through existing trigger. Worker reserves budget, reads and corroborates run, closes attempt, logs change/exception in Monitor. Dispatch is hard disabled. Initial v0.8.0 integration defect repaired. First real slot and legacy bootstrap accepted; later slots and fault recovery verified in fixtures only.
+
+
+## v0.9.0 — registered orchestration accepted
+
+Revision 12; first daily review COMPLETED 3/3, bootstrap 3/3, 9/9 offline evidence checks. [Acceptance](orchestration/acceptance.json). Existing monitor and trigger retained; no dispatch. Pending admission not directly captured; circuit and recovery fault cases fixture-tested.

@@ -18,3 +18,8 @@ ACC v0.7 monitoring is accepted. Use `createCompatibleRuntimeOS(release)` from `
 ## Current autonomous runtime
 
 ACC v0.8.1 revision 11 uses compatible facade with exact release pair; dispatch denied by runtime and facade. Monitor runs independently from Commands, with first real slot accepted. [Acceptance](../../automation/autonomous/acceptance.json). Read Monitor and Ops for status rather than submitting redundant reads; no automatic Chat activation.
+
+
+## v0.9.0 — registered orchestration accepted
+
+Revision 12; first daily review COMPLETED 3/3, bootstrap 3/3, 9/9 offline evidence checks. [Acceptance](../../automation/orchestration/acceptance.json). Existing monitor and trigger retained; no dispatch. Pending admission not directly captured; circuit and recovery fault cases fixture-tested.

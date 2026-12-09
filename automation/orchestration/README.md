@@ -1,3 +1,8 @@
 # ACC v0.9 registered daily operations review
 
 Uses existing five-minute trigger, lock and Job Engine. Ops B11 ON admits exactly one AUTO-V09-YYYYMMDD JOB_OPS_REVIEW per UTC day, no backfill. B12 reports scheduled/active/terminal/circuit/capacity. OFF stops new admission; already admitted read-only jobs finish unless global PAUSE. Three ordered dependent steps: health, verified fresh (<=40 minutes) successful monitor evidence, capacity. A failure blocks dependent steps; DONE queue status is not necessarily COMPLETED (inspect outcome). No additional GitHub network calls for review; reuses Monitor receipts. Monitor exceptions open per-target circuit for 60 minutes; next slot after cooldown probes. Three consecutive non-completed daily reviews stop new admissions until reviewed (no automatic reset). Queue 900 and Monitor 4500 soft admission limits; hard limits remain 1000/5000. Monitor warns at 4500; no automatic deletion/archive. Owner must review storage and plan export/migration before hard limit. Existing historical sources and registry remain immutable; PGE and Operational Registry concepts and pins reused, Node engines are not running inside Apps Script. Worker writes only bound workbook. No dispatch, additional scopes, AI or trigger. No arbitrary task plan or general AI reasoning.
+
+
+## v0.9.0 — registered orchestration accepted
+
+Revision 12; first daily review COMPLETED 3/3, bootstrap 3/3, 9/9 offline evidence checks. [Acceptance](acceptance.json). Existing monitor and trigger retained; no dispatch. Pending admission not directly captured; circuit and recovery fault cases fixture-tested.
