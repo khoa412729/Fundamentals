@@ -18,3 +18,7 @@ The existing Personal AI OS compatible facade remains the host coordinator; the 
 Run node automation/unified-runtime/self-test.mjs in the existing Apps Script CI. Actual readback replay and synthetic negative cases; not production execution. No new trigger, GitHub dispatch, runtime permission or AI API. Do not promote v2.0.
 
 Next: v1.0 soak endpoint review, guarded v1.1 production acceptance, then choose a real authorized integration use case under measured scope.
+
+## CI verification
+
+READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED. [CI](https://github.com/khoa412729/Fundamentals/actions/runs/48238386710) completed successfully; 11/11 checks. [Checkpoint](checkpoint.json). No operational registry transition or domain execution was tested. No production change.

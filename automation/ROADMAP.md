@@ -6,7 +6,7 @@ Updated: 2026-12-09. Milestone direction supplied by the owner. Proposed gates b
 |---|---|---|---|
 | v1.0 | Production Reliability | Sufficient stability for sustained operation | Functional PASS_LIMITED_SCOPE; 24h soak open |
 | v1.1 | Autonomous Execution | Expand real operational tasks within granted permissions | Candidate CI PASS; production promotion blocked pending soak review |
-| v2.0 | Unified Runtime | Deep integration of ACC, Personal AI OS and specialized systems such as Rift Suite, without duplicate engines | Read-only integration candidate; production blocked |
+| v2.0 | Unified Runtime | Deep integration of ACC, Personal AI OS and specialized systems such as Rift Suite, without duplicate engines | Read-only rehearsal CI PASS; production blocked |
 
 ## v1.0 — Production Reliability
 
@@ -34,4 +34,4 @@ Close or explicitly review v1.0 reliability gates before production promotion of
 
 Related: [Personal AI OS roadmap](../agent-harness/ROADMAP.md) (independent version numbering), [repository roadmap](../ROADMAP.md).
 
-[v2.0 read-only integration rehearsal](unified-runtime/README.md) — pending CI; no production release.
+[v2.0 read-only integration rehearsal](unified-runtime/README.md) — CI PASS (11/11); no production release.
