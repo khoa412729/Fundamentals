@@ -1,0 +1,48 @@
+{
+  "kind": "MONITORING_ACTIVATION_PREPARED",
+  "scope": "owner authorized monitoring only; never dispatch; no credential values",
+  "candidate": "228d75e448b3ec1aefe09d4d40343e6c4d23f485",
+  "sourceBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
+  "compatBlob": "c7bfeedd653a783f55e53c52752f1f23b3c6032a",
+  "remotePreflight": {
+    "run": 48197116053,
+    "version": "0.6.0",
+    "scopeMode": "inferred",
+    "sourceMatches": true
+  },
+  "plan": [
+    {
+      "id": "V31-V070-MON-VERSION",
+      "command": "VERSION"
+    },
+    {
+      "id": "V31-V070-MON-PING",
+      "command": "PING"
+    },
+    {
+      "id": "V31-V070-MON-LEGACY",
+      "command": "WF_SYSTEM_CHECK"
+    },
+    {
+      "id": "V31-V070-MON-FUND",
+      "command": "GH_READ_FUND"
+    },
+    {
+      "id": "V31-V070-MON-RIFT",
+      "command": "GH_READ_RIFT"
+    },
+    {
+      "id": "V31-V070-MON-REVIEW",
+      "command": "JOB_GH_CI_REVIEW"
+    }
+  ],
+  "stages": [
+    "wait worker PAUSED ack; re-read drained queue; promote guarded revision 9",
+    "verify CD source and unchanged manifest",
+    "owner runs authorizeGithubBridge and grants expected scope",
+    "resume worker; unique smoke ids after fresh live consent, no resubmission",
+    "verify exact terminal outputs and read-only GitHub connector metadata; update registry and guide only after acceptance"
+  ],
+  "status": "WAITING_PAUSE_ACK",
+  "noDispatch": true
+}
