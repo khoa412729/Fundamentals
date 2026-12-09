@@ -1,0 +1,6 @@
+{
+  "run": 48209922769,
+  "failed": "20/21",
+  "reason": "quota fixture reached circuit cooldown before budget gate",
+  "repair": "advance fixture from 10:00 to 11:00 UTC; circuit and quota independently tested; no production guard change"
+}
