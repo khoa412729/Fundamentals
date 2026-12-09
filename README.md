@@ -49,7 +49,7 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 
 ## Automation
 
-- [AI Command Center](automation/README.md) — Google Sheets command queue and restricted Apps Script worker; v0.2 installed; live functional acceptance 9/9 PASS ([evidence](automation/acceptance-v0.2.json)); long-term reliability not yet verified.
+- [AI Command Center](automation/README.md) — Google Sheets command queue and restricted Apps Script worker; v0.7 monitoring accepted, revision 9 RUN; 6/6 live smoke ([evidence](automation/github-bridge/monitoring-acceptance.json)); dispatch not authorized; long-term reliability not yet verified.
 
 ## Chat-first agent harness
 

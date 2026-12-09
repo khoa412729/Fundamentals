@@ -1,46 +1,19 @@
 {
   "goal": "ACC v0.7 monitoring activation",
-  "phase": "WAITING_MONITORING_RECEIPTS",
-  "status": "LIVE_VERSION_PING_PASS_MONITORING_PENDING",
-  "releaseCommit": "75a6014bdb4d5c20dc40dabdc87db0c1f3454c15",
-  "sourceBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
+  "phase": "RUNTIME_ACCEPTED_DOCUMENTATION_SYNC",
+  "status": "PASS_LIMITED_SCOPE_MONITORING",
+  "activeGoal": "monitoring-doc-sync",
   "revision": 9,
+  "sourceBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
   "queueMode": "RUN",
-  "activeGoal": "monitoring-acceptance",
-  "next": "Read Commands A81:G86 and Ops A1:B7; do not resubmit. Verify all terminal receipts and independent GitHub run metadata; execute verifier on captured evidence, then sync Guide Registry Overview; no dispatch.",
-  "bootstrap": {
-    "version": "0.7.0",
-    "ping": "PONG",
-    "rows": [
-      81,
-      82
-    ],
-    "workerUtc": "2026-12-09T01:03:07.523Z"
-  },
-  "submittedRows": [
-    {
-      "row": 83,
-      "id": "V31-V070-MON-LEGACY",
-      "command": "WF_SYSTEM_CHECK",
-      "status": "PENDING"
-    },
-    {
-      "row": 84,
-      "id": "V31-V070-MON-FUND",
-      "command": "GH_READ_FUND",
-      "status": "PENDING"
-    },
-    {
-      "row": 85,
-      "id": "V31-V070-MON-RIFT",
-      "command": "GH_READ_RIFT",
-      "status": "PENDING"
-    },
-    {
-      "row": 86,
-      "id": "V31-V070-MON-REVIEW",
-      "command": "JOB_GH_CI_REVIEW",
-      "status": "PENDING"
-    }
-  ]
+  "verifiedCandidate": "f726634181b89916e1cf99952e1b57595702cc00",
+  "terminalIds": [
+    "V31-V070-MON-VERSION",
+    "V31-V070-MON-PING",
+    "V31-V070-MON-LEGACY",
+    "V31-V070-MON-FUND",
+    "V31-V070-MON-RIFT",
+    "V31-V070-MON-REVIEW"
+  ],
+  "next": "Synchronize Registry, Guide and Overview with monitoring-only acceptance; verify readback; no dispatch or resubmission."
 }

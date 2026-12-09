@@ -1,0 +1,87 @@
+{
+  "version": "0.7.0",
+  "status": "PASS_LIMITED_SCOPE_MONITORING",
+  "releaseRevision": 9,
+  "sourceBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
+  "releaseCommit": "75a6014bdb4d5c20dc40dabdc87db0c1f3454c15",
+  "verifiedCandidate": "f726634181b89916e1cf99952e1b57595702cc00",
+  "scope": "Live read-only monitoring of two fixed workflows, not all GitHub CI or latest-HEAD certification; no dispatch",
+  "checks": {
+    "liveCommands": 6,
+    "livePassed": 6,
+    "systemSteps": 3,
+    "reviewSteps": 2,
+    "independentReadsMatched": 4,
+    "checkpointSha256": "PASS",
+    "nativePersonalOSFixtureChecks": 175,
+    "liveEvidenceOfflineChecks": 9,
+    "bridgeCases": 27,
+    "workerSelfTestAssertions": 77,
+    "ciRuns": [
+      48204031731,
+      48204031753
+    ],
+    "cdRun": 48197841950
+  },
+  "runtime": {
+    "mode": "RUN",
+    "queue": {
+      "total": 85,
+      "done": 72,
+      "error": 13,
+      "pending": 0,
+      "newErrors": 0
+    },
+    "workerUtc": "2026-12-09T01:18:14.431Z",
+    "reviewFinishedUtc": "2026-12-09T01:13:07.232Z",
+    "reviewDurationSeconds": 299.53
+  },
+  "observations": [
+    {
+      "repository": "khoa412729/Fundamentals",
+      "workflowId": 445008838,
+      "runId": 48201933112,
+      "branch": "main",
+      "headSha": "348c65e3faf250ed2c54123020211638a236dd12",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "createdUtc": "2026-12-09T01:06:26Z",
+      "updatedUtc": "2026-12-09T01:06:37Z"
+    },
+    {
+      "repository": "khoa412729/Rift-suite",
+      "workflowId": 444998482,
+      "runId": 47981330534,
+      "branch": "main",
+      "headSha": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "createdUtc": "2026-12-08T03:45:43Z",
+      "updatedUtc": "2026-12-08T03:45:55Z"
+    }
+  ],
+  "riftHeadAtObservation": "61f4dca16caa202c73925f9608a6fe8a0a3ca0e1",
+  "ownerConsent": "owner reported readProbe PASS; actual worker GETs independently corroborate read access",
+  "permissions": {
+    "newWriteGrant": false,
+    "dispatchSubmitted": false,
+    "newTrigger": false,
+    "paidAIAPI": false,
+    "tokenValueInspected": false
+  },
+  "regressionRepair": {
+    "failedRun": 48203893570,
+    "repairedRun": 48204031731,
+    "detail": "Pinned historical manifest compared with current release; preserved original bytes and checked supported current release separately."
+  },
+  "limits": [
+    "No live dispatch, no recurring monitoring submission, no automatic Chat wake-up.",
+    "One workflow per repository, selected run may precede current main head.",
+    "Actual read token expiry, long-term reliability, full v0.7 live regression, write authorization and runner billing not independently verified.",
+    "Owner needed to prompt this follow-up after asynchronous worker completion; no claim of zero continuation turns."
+  ],
+  "evidence": "monitoring-live-evidence.json",
+  "sheetSync": "Pending final verified metadata readback; runtime acceptance is independent of documentation synchronization"
+}

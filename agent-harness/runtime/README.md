@@ -8,3 +8,8 @@ GitHub CI is read-only and does not deploy Apps Script or use new secrets; stand
 
 ## Resume
 Use the existing `Personal AI OS resume` convention. Read current main README, this guide, acceptance and checkpoint, then v3.0 guide and protocol; verify source pins, registry lineage, and fresh current user scope. Runtime routes use the dedicated `runtime.preflight` / `runtime.observe` path, not the inherited read-only register API. POC IDs are terminal; do not resubmit them. The host must reconcile saved submissions by exact IDs before any further write.
+
+
+## Current ACC compatibility
+
+ACC v0.7 monitoring is accepted. Use `createCompatibleRuntimeOS(release)` from `compat.mjs` for current release pair and `reconcileCompatibleReceipt` for captured receipts. Existing v0.6 adapter remains immutable for historical replay. Read [monitoring acceptance](../../automation/github-bridge/monitoring-acceptance.json). Dispatch remains outside granted scope.

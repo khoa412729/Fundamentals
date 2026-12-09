@@ -1,6 +1,6 @@
-# ACC GitHub bridge v0.7 — candidate only
+# ACC GitHub bridge v0.7 — monitoring accepted
 
-Baseline a4ba4ab4d3b32758562ff751838a49f132e0be32; active ACC v0.6.0 remains unchanged. Extend existing worker, queue, lock, persistent jobs, retry and checkpoint; no new scheduler or repository. Allowlist: Fundamentals `apps-script-ci.yml` (445008838) and Rift-suite `suite-yi-lab.yml` (444998482), main only. Both existing workflows accept workflow_dispatch and use contents read; do not trigger CD, release, modify code, or change Rift gates. Existing runner quota may be consumed.
+Historical candidate baseline a4ba4ab4d3b32758562ff751838a49f132e0be32; current ACC v0.7.0 monitoring is accepted; older sections below describe development history. Extend existing worker, queue, lock, persistent jobs, retry and checkpoint; no new scheduler or repository. Allowlist: Fundamentals `apps-script-ci.yml` (445008838) and Rift-suite `suite-yi-lab.yml` (444998482), main only. Both existing workflows accept workflow_dispatch and use contents read; do not trigger CD, release, modify code, or change Rift gates. Existing runner quota may be consumed.
 
 ## Candidate commands
 
@@ -27,3 +27,7 @@ References: https://developers.google.com/apps-script/reference/url-fetch/url-fe
 Use [ACTIVATION.md](ACTIVATION.md) as the current runbook; it supersedes older arm schema and activation instructions above. Initial read-only phase requires no write token. The candidate source now independently verifies the upstream run and requires a protected receipt; arm adds fundReceipt:null. Version-aware host facade and compatibility tests preserve the original v0.6 adapter and historical receipts.
 
 Compatibility candidate accepted: [compatibility-acceptance.json](compatibility-acceptance.json). Native CI: 174/174 Personal OS checks (142 inherited + 32 compatibility), 27/27 bridge cases including legacy selfTest, six deployment guard checks. Owner authentication remains required. Active runtime remains v0.6.0. Follow ACTIVATION.md; historical acceptance.json describes the earlier candidate, not the current source pin.
+
+## Current state — 2026-12-09
+
+[Live monitoring acceptance](monitoring-acceptance.json): 6/6 commands, 4/4 independently matched GitHub observations, persistent checkpoint verified; revision 9 RUN. Use GH_READ_FUND, GH_READ_RIFT or JOB_GH_CI_REVIEW only with fresh scope. JOB_GH_CROSS_CI is not authorized or live tested. Historical activation prerequisites above are not current instructions. A PASS observation is tied to a specific workflow run and SHA, not necessarily current main. No recurring job submission or AI wake-up.
