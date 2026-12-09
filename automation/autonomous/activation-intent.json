@@ -26,7 +26,12 @@
       "row": 88,
       "id": "V31-V080-PING",
       "command": "PING"
+    },
+    {
+      "row": 89,
+      "id": "V31-V080-LEGACY",
+      "command": "WF_SYSTEM_CHECK"
     }
   ],
-  "next": "Require fresh PAUSED acknowledgment; guarded revision 10; confirm source and manifest readback; RUN+ON; verify autonomous monitor receipts."
+  "next": "Require fresh PAUSED acknowledgment; guarded revision 10; confirm source and manifest readback; RUN+ON and three bootstrap commands; verify autonomous monitor receipts."
 }

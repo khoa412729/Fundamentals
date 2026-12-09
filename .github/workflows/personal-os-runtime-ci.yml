@@ -6,6 +6,8 @@ on:
       - 'agent-harness/production/**'
       - 'automation/github-bridge/monitoring-live-evidence.json'
       - 'automation/github-bridge/verify-monitoring-live.mjs'
+      - 'automation/autonomous/live-evidence.json'
+      - 'automation/autonomous/verify-live.mjs'
       - '.github/workflows/personal-os-runtime-ci.yml'
 permissions:
   contents: read
@@ -24,3 +26,5 @@ jobs:
       - run: node agent-harness/production/verify.mjs
       - run: node agent-harness/runtime/compat-test.mjs
       - run: node automation/github-bridge/verify-monitoring-live.mjs
+
+      - run: if [ -f automation/autonomous/live-evidence.json ]; then node automation/autonomous/verify-live.mjs; fi
