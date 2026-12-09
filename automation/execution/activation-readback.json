@@ -1,0 +1,180 @@
+{
+  "classification": "LIVE_ACTIVATION_READBACK",
+  "release": {
+    "version": "1.1.0",
+    "source": "Code-v1.1.gs",
+    "sourceBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
+    "previousSource": "Code-v1.0.gs",
+    "previousBlob": "c0372a754e2db3c7c34a6c14bb36a0b74271493e",
+    "revision": 14,
+    "previousVersion": "1.0.0",
+    "intent": "promote",
+    "preflight": {
+      "workbookId": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+      "pending": 0,
+      "other": 0,
+      "queueRows": 98,
+      "maintenanceMode": "PAUSE",
+      "observedAtUtc": "2026-12-09T07:33:06.051Z"
+    }
+  },
+  "releaseCommit": "0ee1f46bea900559e86537e720da9b5a267e5ea2",
+  "cd": {
+    "run": 48253297315,
+    "job": 148128873024,
+    "conclusion": "success",
+    "readbackUtc": "2026-12-09T07:36:22.558976Z"
+  },
+  "ops": [
+    [
+      "Setting",
+      "Value"
+    ],
+    [
+      "Worker mode",
+      "RUN"
+    ],
+    [
+      "Instruction",
+      "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+    ],
+    [
+      "Last worker UTC",
+      "2026-12-09T07:38:06.191Z"
+    ],
+    [
+      "Last worker status",
+      "PAUSED"
+    ],
+    [
+      "Processed transitions",
+      "0"
+    ],
+    [
+      "Deferred row errors",
+      "0"
+    ],
+    [],
+    [
+      "Monitor mode",
+      "ON"
+    ],
+    [
+      "Monitor status",
+      "NO_NEW_ATTEMPT fund:SUCCESS rift:SUCCESS"
+    ],
+    [
+      "Task mode",
+      "ON"
+    ],
+    [
+      "Task status",
+      "AUTO-V09-20261209 COMPLETED"
+    ],
+    [
+      "Reliability mode",
+      "ON"
+    ],
+    [
+      "Reliability status",
+      "ARCHIVE_READY"
+    ]
+  ],
+  "health": [
+    [
+      "Runtime version",
+      "1.0.0"
+    ],
+    [
+      "Worker observed UTC",
+      "2026-12-09T07:28:46.388Z"
+    ],
+    [
+      "Active monitor rows",
+      "18"
+    ],
+    [
+      "Archived chunks",
+      "1"
+    ],
+    [
+      "Archived attempts",
+      "6"
+    ],
+    [
+      "Reserved GETs UTC day",
+      "48"
+    ],
+    [
+      "Fundamentals latest",
+      "SUCCESS"
+    ],
+    [
+      "Rift-suite latest",
+      "SUCCESS"
+    ],
+    [
+      "Daily task status",
+      "AUTO-V09-20261209 COMPLETED"
+    ],
+    [
+      "Archive status",
+      "ARCHIVE_READY"
+    ],
+    [
+      "Exception inbox",
+      "NONE"
+    ],
+    [
+      "Soak first UTC",
+      "2026-12-09T04:59:42.877Z"
+    ],
+    [
+      "Soak last UTC",
+      "2026-12-09T07:28:46.388Z"
+    ],
+    [
+      "Soak observed cycles",
+      "31"
+    ],
+    [
+      "Soak gap count",
+      "0"
+    ],
+    [
+      "Soak status",
+      "COLLECTING_OR_REVIEW"
+    ],
+    [
+      "Queue rows",
+      "98"
+    ],
+    [
+      "Archive audit",
+      "FULL_CHAIN_VERIFIED 2026-12-09T07:28:10.923Z"
+    ],
+    [
+      "Soak exception cycles",
+      "1"
+    ]
+  ],
+  "commands": [
+    [
+      "V110-VERSION",
+      "VERSION",
+      "PENDING"
+    ],
+    [
+      "V110-PING",
+      "PING",
+      "PENDING"
+    ],
+    [
+      "V110-LEGACY",
+      "WF_SYSTEM_CHECK",
+      "PENDING"
+    ]
+  ],
+  "smokePassed": false,
+  "legacyReceiptUnchanged": true
+}

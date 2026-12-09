@@ -1,13 +1,14 @@
 {
   "version": "1.1.0",
-  "status": "GUARDED_PROMOTION_REQUESTED",
+  "status": "SOURCE_DEPLOYED_RUN_RESTORED_SMOKE_PENDING",
   "candidateSourceBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
   "verifiedCommit": "886fdefae1bdda2acd7b80c6b9d1753f769de26f",
   "production": {
-    "version": "1.0.0",
-    "revision": 13,
-    "releaseBlob": "68bacb44072265371f3d68fa53e01eb734f6ef6a",
-    "unchanged": true
+    "version": "1.1.0",
+    "revision": 14,
+    "releaseBlob": "f8be8753fb8d60645c842d4fb19d761a372ef3c6",
+    "sourceBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
+    "releaseCommit": "0ee1f46bea900559e86537e720da9b5a267e5ea2"
   },
   "ci": {
     "appsScript": {
@@ -25,13 +26,13 @@
       "compatibilityFixtures": 45
     }
   },
-  "scope": "Offline actual receipt replay plus VM and host fixtures; no candidate live execution or production acceptance",
-  "next": "Verify CD source readback, then restore RUN with VERSION/PING/WF_SYSTEM_CHECK. Do not resume on ambiguous CD.",
+  "scope": "Guarded source deployment verified; runtime activation readback recorded. Full v1.1 feature acceptance requires actual new four-step daily receipt.",
+  "next": "Verify three actual smoke receipts and current Health v1.1.0, then first genuine daily review after next UTC-day admission. Preserve cumulative counters; establish separate long-window anchor.",
   "limitations": [
     "No added public command, no extra scheduler, no new GitHub GETs by review step",
     "Capacity review advisory; admission soft cap can prevent daily job",
-    "No real v1.1 worker receipt or demonstrated manual intervention savings",
-    "No new OAuth, dispatch, runtime GitHub write or AI API"
+    "No new OAuth, dispatch, runtime GitHub write or AI API",
+    "No v1.1 daily four-step receipt or measured intervention savings yet; do not duplicate daily job or downgrade after v1.1 checkpoint."
   ],
   "shortSoak": {
     "status": "PASS_OBSERVED_SHORT_WINDOW",
@@ -62,7 +63,7 @@
       ],
       [
         "Worker mode",
-        "PAUSE"
+        "RUN"
       ],
       [
         "Instruction",
@@ -70,7 +71,7 @@
       ],
       [
         "Last worker UTC",
-        "2026-12-09T07:33:06.051Z"
+        "2026-12-09T07:38:06.191Z"
       ],
       [
         "Last worker status",
@@ -196,6 +197,37 @@
     "pauseControlReadback": true,
     "pauseWorkerAcknowledged": true,
     "previousWorkerUtc": "2026-12-09T07:28:57.101Z",
-    "sourceReadback": false
+    "sourceReadback": true,
+    "cd": {
+      "run": 48253297315,
+      "job": 148128873024,
+      "conclusion": "success",
+      "readbackUtc": "2026-12-09T07:36:22.558976Z"
+    },
+    "ci": {
+      "run": 48253297359,
+      "job": 148128739853,
+      "conclusion": "success"
+    },
+    "runRestored": true,
+    "legacyReceiptUnchanged": true,
+    "smokeRows": [
+      [
+        "V110-VERSION",
+        "VERSION",
+        "PENDING"
+      ],
+      [
+        "V110-PING",
+        "PING",
+        "PENDING"
+      ],
+      [
+        "V110-LEGACY",
+        "WF_SYSTEM_CHECK",
+        "PENDING"
+      ]
+    ],
+    "smokePassed": false
   }
 }
