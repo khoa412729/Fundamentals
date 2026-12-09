@@ -50,7 +50,7 @@ try {
   } else {
     assert.equal(canonical(remote.source),canonical(previous),'Remote drift: no deployment performed');
     assert.equal(mode,'promote','Verification found previous version, not target; no write');
-    if(r.version==='0.7.0')assert.ok(scopeReady,'Explicit manifest lacks external request scope; owner authorization required; no write');
+    if(['0.7.0','0.8.0'].includes(r.version))assert.ok(scopeReady,'Explicit manifest lacks external request scope; owner authorization required; no write');
     assertGuardFresh(r);
     const recheck=snapshot('recheck');
     assert.equal(canonical(recheck.source),canonical(remote.source),'Remote changed during preflight');
