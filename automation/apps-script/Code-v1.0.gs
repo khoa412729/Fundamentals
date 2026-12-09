@@ -675,7 +675,7 @@ function processCommands() {
     else if(workerStatus==='OK'&&processed>=MAX_BATCH)workerStatus='BATCH_LIMIT';
     else if(workerStatus==='OK'&&Date.now()>=deadline)workerStatus='TIME_BUDGET';
     SpreadsheetApp.flush();
-    if(workerStatus==='OK'&&deadline-Date.now()>=60000&&opsMode_(ops)==='RUN'){try{relArchiveTick_(sheet.getParent(),ops,deadline);}catch(e){console.log('Archive isolated');}try{monTick_(sheet.getParent(),ops,deadline);}catch(e){console.log('Monitor isolated; inspect Ops monitor status');}try{autoTick_(sheet,ops,deadline);}catch(e){console.log('Orchestrator isolated; inspect Ops task status');}try{relHealth_(sheet,ops,deadline);}catch(e){console.log('Health dashboard deferred');}}
+    if(workerStatus==='OK'&&deadline-Date.now()>=60000&&opsMode_(ops)==='RUN'){try{relArchiveTick_(sheet.getParent(),ops,deadline);}catch(e){console.log('Archive isolated');}try{monTick_(sheet.getParent(),ops,deadline);}catch(e){console.log('Monitor isolated; inspect Ops monitor status');}try{autoTick_(sheet,ops,deadline);}catch(e){console.log('Orchestrator isolated; inspect Ops task status');}try{relHealth_(sheet,ops,deadline);}catch(e){try{relHealthFallback_(sheet,ops);}catch(ignored){console.log('Health dashboard deferred');}}}
   }catch(e){workerStatus='WORKER_ERROR';throw e;}
   finally{opsTelemetry_(ops,workerStatus,processed,deferred);lock.releaseLock();}
 }
@@ -1053,14 +1053,14 @@ function relAudit_(t,now){
  }catch(e){props.setProperty(REL_AUDIT_BLOCK,'REVIEW_REQUIRED');throw Error('Archive audit blocked');}
 }
 function relPrefix_(rows,now,first){
- let n=0;
+ let n=0,eligible=0;
  for(let i=0;i<Math.min(rows.length,REL_BATCH);i++){
   const r=rows[i];if(r[4]==='RESERVED'||Date.parse(now)-Date.parse(r[3])<REL_AGE)break;
   // A slot must be moved as a unit; leave a more recent receipt for each target.
   const rest=rows.slice(i+1);
-  if(rest.length&&rest[0][2]>r[2]&&MON_TARGETS.every(k=>rest.some(x=>x[1]===k))&&JSON.stringify(rows.slice(0,i+1)).length<REL_MAX_PAYLOAD-2000)n=i+1;
+  if(rest.length&&rest[0][2]>r[2]&&MON_TARGETS.every(k=>rest.some(x=>x[1]===k))){eligible=i+1;if(JSON.stringify(rows.slice(0,i+1)).length<REL_MAX_PAYLOAD-2000)n=i+1;}
  }
- return n>=(first?2:REL_MIN_BATCH)?n:0;
+ return n>0&&(first||eligible>=REL_MIN_BATCH)?n:0;
 }
 function relActive_(book){const sh=book.getSheetByName('Monitor'),n=sh&&sh.getLastRow();monAssert_(n>=1&&n<=MON_MAX_ROWS+1);const all=relRead_(sh,1,1,n,7);monAssert_(JSON.stringify(all[0])===JSON.stringify(MON_HEADERS));return {sh,rows:all.slice(1)};}
 function relPrune_(book,ops,active,t,now){
@@ -1121,4 +1121,16 @@ function relHealth_(sheet,ops,deadline){
  const auditRaw=ghProperties_().getProperty(REL_AUDIT),audit=auditRaw?JSON.parse(auditRaw):null;const auditStatus=ghProperties_().getProperty(REL_AUDIT_BLOCK)?'REVIEW_REQUIRED':audit?(audit.cursor===t.count?'FULL_CHAIN_VERIFIED '+audit.verifiedUtc:'AUDIT '+audit.cursor+'/'+t.count):'NOT_YET_OBSERVED';
  const values=[BRIDGE_VERSION,now,String(active.rows.length),String(t.count),String(t.seed.total),String(reserve),...snap,ctl[3][1],ctl[5][1],issues.join(' | ')||'NONE',first,now,String(count),String(gap),soak,String(sheet.getLastRow()-1),auditStatus,String(exceptionCycles)];
  health.getRange(1,2,values.length,1).setNumberFormat('@').setValues(values.map(v=>[v]));SpreadsheetApp.flush();
+}
+
+function relHealthFallback_(sheet,ops){
+ if(!relMode_(ops)||opsMode_(ops)!=='RUN')return;
+ const h=sheet.getParent().getSheetByName('Health');if(!h)return;
+ const labels=relRead_(h,1,1,REL_HEALTH.length,2);
+ monAssert_(JSON.stringify(labels.map(r=>r[0]))===JSON.stringify(REL_HEALTH));
+ // Never make stale healthy metrics appear current after an integrity or storage failure.
+ h.getRange(11,2,1,1).setNumberFormat('@').setValues([['HEALTH_REVIEW_REQUIRED; inspect Ops B10/B12/B14']]);
+ h.getRange(16,2,1,1).setNumberFormat('@').setValues([['COLLECTING_OR_REVIEW']]);
+ const count=Number(labels[18][1]||0);if(Number.isSafeInteger(count)&&count>=0)h.getRange(19,2,1,1).setNumberFormat('@').setValues([[String(count+1)]]);
+ SpreadsheetApp.flush();
 }

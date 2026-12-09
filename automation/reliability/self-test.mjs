@@ -97,4 +97,19 @@ test('token diagnostics are sanitized and do not infer expiration',()=>{assert.e
 test('historical v0.9 actual terminal receipt still accepted, no repeat admission',()=>{const f=relFixture(),ev=JSON.parse(readFileSync(new URL('../orchestration/live-evidence.json',import.meta.url),'utf8'));ctx.r=ev.taskRow;assert.equal(run('autoTerminal_(r)'),'COMPLETED');f.grid.Commands.push(ev.taskRow);f.grid.Ops[10][1]='ON';run('autoTick_(q,o,Date.now()+240000)');assert.equal(f.grid.Commands.length,2);assert.equal(f.grid.Ops[11][1],ev.taskRow[0]+' COMPLETED')});
 test('full worker invokes archive, monitor, task and dashboard without new trigger',()=>{const f=relFixture();f.grid.Commands.push(['TEST','VERSION','PENDING','','','','']);both();run('processCommands()');assert.equal(f.grid.Commands[1][3],'1.0.0');assert.equal(f.grid.Ops[4][1],'OK');assert.equal(f.grid.MonitorArchive.length,2);assert.equal(f.grid.Health[0][1],'1.0.0');assert.equal(f.grid.Health[13][1],'1');assert.equal(f.grid.Health[15][1],'COLLECTING_OR_REVIEW');now+=300000;run('processCommands()');assert.equal(f.grid.Health[13][1],'2')});
 
+
+test('incremental chain audit latches old corruption before new deletion',()=>{
+ const f=relFixture();f.archive();
+ for(let i=0;i<24;i++){now+=1800000;both();run('monTick_(b,o,Date.now()+240000)');if(i%8===7)f.archive();}
+ assert.ok(f.grid.MonitorArchive.length>=3);
+ const old=f.grid.MonitorArchive[1][2];f.grid.MonitorArchive[1][2]=old+' ';
+ // If old chunk is immediately previous, tail verification itself blocks before the audit.
+ const before=JSON.stringify(f.grid.Monitor);f.archive();assert.equal(JSON.stringify(f.grid.Monitor),before);assert.match(f.grid.Ops[13][1],/^ARCHIVE_ERROR/);
+ const c=calls.length;run('monTick_(b,o,Date.now()+240000)');assert.equal(calls.length,c);
+});
+test('health fallback marks stale metrics, does not falsely pass soak',()=>{
+ const f=relFixture();f.archive();f.health();const at=f.grid.Health[1][1];f.grid.MonitorArchive[1][2]='{}';
+ both();run('processCommands()');assert.equal(f.grid.Health[1][1],at);assert.match(f.grid.Health[10][1],/HEALTH_REVIEW_REQUIRED/);assert.equal(f.grid.Health[15][1],'COLLECTING_OR_REVIEW');assert.equal(f.grid.Ops[4][1],'OK')
+});
+
 console.log(JSON.stringify({classification:'autonomous monitor VM fixtures; HTTP and Sheets mocked',total:tests.length,passed:tests.filter(x=>x.passed).length,failed:tests.filter(x=>!x.passed)}));if(tests.some(x=>!x.passed))process.exitCode=1;
