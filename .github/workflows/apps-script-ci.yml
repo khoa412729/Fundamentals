@@ -37,3 +37,4 @@ jobs:
       - run: node automation/reliability/self-test.mjs --candidate
       - run: node automation/unified-runtime/self-test.mjs
       - run: node automation/reliability/short-soak-test.mjs
+      - run: node automation/reliability/short-soak-endpoint-test.mjs

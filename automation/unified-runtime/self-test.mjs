@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {reviewUnified} from './observe.mjs';
-const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8')),s=read('./acc-snapshot.json'),ev=read('./github-snapshot.json'),baseline=read('../reliability/soak-baseline.json'),release=read('../release.json');
+const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8')),s=read('./acc-snapshot.json'),ev=read('./github-snapshot.json'),baseline=read('../reliability/soak-baseline.json'),release=read('../reliability/release-v1.0-revision13.json');
 // Test grant is a fixture, not user authorization. No function in this test performs writes.
 const grant={authorized:true,origin:'user-turn',mode:'read-only-unified-review',repository:'khoa412729/Fundamentals',workbookId:s.workbookId,riftRepository:'khoa412729/Rift-suite'};
 let n=0;const test=(name,f)=>{f();n++;console.log('PASS '+name)},run=(x=s,e=ev,g=grant,r=release)=>reviewUnified(x,e,r,g,baseline);
