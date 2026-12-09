@@ -8,3 +8,6 @@ If archive/health read fails, dashboard explicitly marks review required, retain
 
 
 Release revision 13 deployed with exact source readback. RUN and Reliability ON activation confirmed; see [activation evidence](activation-readback.json) and [acceptance](acceptance.json). Re-run `node automation/reliability/verify-live.mjs` to replay captured evidence. An empty archive check is not live archival acceptance. Do not count the soak before the first real Health observation.
+
+
+Live evidence: [snapshot](live-evidence.json), [CI replay](https://github.com/khoa412729/Fundamentals/actions/runs/48232698959). Run `node automation/reliability/verify-live.mjs ./live-evidence.json` to independently replay the captured archive, active receipts, legacy task and health state. The first soak cycle recorded TRANSIENT_HTTP; never erase the original observation or count it as a clean window. Archive restoration replay is offline, not a destructive live restoration test. Current functional acceptance is limited to verified paths; retry recovery and runtime incremental audit remain open.

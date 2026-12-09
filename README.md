@@ -90,3 +90,6 @@ Revision 12; first daily review COMPLETED 3/3, bootstrap 3/3, 9/9 offline eviden
 ## ACC v1.0.0 — reliability release (runtime acceptance open)
 
 Revision 13; guarded CD source readback PASS, worker RUN and Reliability ON read back from existing workbook. Three runtime smoke commands submitted; archive/health and 24-hour soak acceptance require observed worker receipts. [Reliability runbook](automation/reliability/README.md) · [Checkpoint](automation/reliability/checkpoint.json) · [Acceptance](automation/reliability/acceptance.json).
+
+
+Revision 13. Guarded CD exact source readback PASS; live VERSION/PING/WF_SYSTEM_CHECK 3/3, archive movement (6 rows), all 14 captured receipts verified, historical 12/12 preserved, independent replay 8/8. Functional PASS_LIMITED_SCOPE; first live transient diagnosis recorded, recovery and runtime incremental audit open. Soak started with an exception; 24h acceptance not granted. [Acceptance](automation/reliability/acceptance.json).

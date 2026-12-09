@@ -1,5 +1,5 @@
 {
-  "status": "LIVE_SMOKE_PASS_ARCHIVE_REPLAY_PENDING_RECOVERY",
+  "status": "FUNCTIONAL_PASS_LIMITED_SCOPE_RECOVERY_AUDIT_OPEN",
   "baseline": "34d85622ae2dd82f3834b9d845cb29c5588cdaae",
   "candidate": "85b96010d1bdb037f624605790ea0e3e71ff26fa",
   "release": {
@@ -199,7 +199,7 @@
       "WF_SYSTEM_CHECK"
     ]
   ],
-  "next": "Verify existing CI replay of live evidence; observe next real worker cycles for retry recovery and full archive audit. Preserve transient error and first soak window; do not reset or mark 24h PASS. Update acceptance and workbook summary with measured status.",
+  "next": "Verify later existing worker cycles: monitor recovery (new-slot success is distinct from same-slot retry), runtime incremental archive audit, and soak. Preserve first window and all exceptions; no clean 24h PASS with exceptionCycles>0. If service recovers, document original window separately and evaluate a guarded fresh observation window only after preserving evidence.",
   "activation": {
     "releaseCommit": "a1de19e240e79115b905d82fa0f33f3e56a4a18a",
     "cdRun": 48230444870,
@@ -240,5 +240,101 @@
     "archiveAudit": "NOT_YET_OBSERVED",
     "soakFirstUtc": "2026-12-09T04:59:42.877Z",
     "soakExceptionCycles": 1
+  },
+  "offlineReplay": {
+    "commit": "1db01ed21e75d530801c1e06ccc66c4ef6113af8",
+    "runId": 48232698959,
+    "jobId": 148060211473,
+    "conclusion": "success",
+    "activationChecks": 6,
+    "liveEvidenceChecks": 8,
+    "reconstructedRows": 14,
+    "preservedHistoricalRows": 12,
+    "archiveChunks": 1,
+    "archivedAttempts": 6,
+    "quotaReserved": 28
+  },
+  "workbookReadback": {
+    "registry": true,
+    "guide": true,
+    "overview": true
+  },
+  "lastObservation": {
+    "ops": [
+      [
+        "Setting",
+        "Value"
+      ],
+      [
+        "Worker mode",
+        "RUN"
+      ],
+      [
+        "Instruction",
+        "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+      ],
+      [
+        "Last worker UTC",
+        "2026-12-09T04:59:44.355Z"
+      ],
+      [
+        "Last worker status",
+        "OK"
+      ],
+      [
+        "Processed transitions",
+        "3"
+      ],
+      [
+        "Deferred row errors",
+        "0"
+      ],
+      [],
+      [
+        "Monitor mode",
+        "ON"
+      ],
+      [
+        "Monitor status",
+        "CHECKED fund:RETRY rift:SUCCESS"
+      ],
+      [
+        "Task mode",
+        "ON"
+      ],
+      [
+        "Task status",
+        "AUTO-V09-20261209 COMPLETED"
+      ],
+      [
+        "Reliability mode",
+        "ON"
+      ],
+      [
+        "Reliability status",
+        "ARCHIVE_VERIFIED_6"
+      ]
+    ],
+    "health": {
+      "Runtime version": "1.0.0",
+      "Worker observed UTC": "2026-12-09T04:59:42.877Z",
+      "Active monitor rows": "8",
+      "Archived chunks": "1",
+      "Archived attempts": "6",
+      "Reserved GETs UTC day": "28",
+      "Fundamentals latest": "RETRY:TRANSIENT_HTTP",
+      "Rift-suite latest": "SUCCESS",
+      "Daily task status": "AUTO-V09-20261209 COMPLETED",
+      "Archive status": "ARCHIVE_VERIFIED_6",
+      "Exception inbox": "fund:RETRY:TRANSIENT_HTTP",
+      "Soak first UTC": "2026-12-09T04:59:42.877Z",
+      "Soak last UTC": "2026-12-09T04:59:42.877Z",
+      "Soak observed cycles": "1",
+      "Soak gap count": "0",
+      "Soak status": "COLLECTING_OR_REVIEW",
+      "Queue rows": "98",
+      "Archive audit": "NOT_YET_OBSERVED",
+      "Soak exception cycles": "1"
+    }
   }
 }

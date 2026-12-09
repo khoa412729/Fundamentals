@@ -123,3 +123,6 @@ Revision 12; first daily review COMPLETED 3/3, bootstrap 3/3, 9/9 offline eviden
 ## v1.0.0 — production reliability (runtime acceptance open)
 
 Revision 13, CD source readback PASS; existing worker RUN and Reliability ON confirmed. [Runbook](reliability/README.md), [checkpoint](reliability/checkpoint.json), [acceptance](reliability/acceptance.json). Archive and live health verification depend on worker receipts; 24h soak separate. Preserve all historical receipts.
+
+
+Revision 13 live smoke 3/3; actual archive movement and independent replay 8/8. All 12 pre-archive rows preserved; 14/14 receipts validated. PASS_LIMITED_SCOPE; recovery and runtime incremental audit remain open. 24h soak began with a transient exception; no 24h acceptance. [Acceptance](reliability/acceptance.json).

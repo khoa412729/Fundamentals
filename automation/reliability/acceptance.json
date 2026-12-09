@@ -2,12 +2,12 @@
   "version": "1.0.0",
   "revision": 13,
   "releaseCommit": "a1de19e240e79115b905d82fa0f33f3e56a4a18a",
-  "status": "OPEN",
+  "status": "PASS_LIMITED_SCOPE",
   "sourceDeployment": "PASS",
   "activationReadback": "PASS",
   "reliabilityCI": "35/35 PASS per candidate/main CI; fixtures",
   "compatibilityCI": "42/42 PASS per candidate/main CI; fixtures",
-  "functionalRuntime": "SMOKE_3_OF_3_PASS; ARCHIVE_AND_HEALTH_OBSERVED; REPLAY_AND_RECOVERY_PENDING",
+  "functionalRuntime": "PASS for live version/PING/WF_SYSTEM_CHECK, actual archive movement, offline full-chain recovery, quota continuity, unchanged v0.9 receipt replay, Health and actual transient diagnosis. Full operational recovery and next incremental audit remain open.",
   "soak": {
     "status": "COLLECTING_OR_REVIEW",
     "firstObservedUtc": "2026-12-09T04:59:42.877Z",
@@ -24,5 +24,106 @@
   "verifier": "verify-live.mjs",
   "liveEvidence": "live-evidence.json",
   "exception": "fund:RETRY:TRANSIENT_HTTP",
-  "archiveAudit": "NOT_YET_OBSERVED"
+  "archiveAudit": "NOT_YET_OBSERVED",
+  "offlineReplay": {
+    "commit": "1db01ed21e75d530801c1e06ccc66c4ef6113af8",
+    "runId": 48232698959,
+    "jobId": 148060211473,
+    "conclusion": "success",
+    "activationChecks": 6,
+    "liveEvidenceChecks": 8,
+    "reconstructedRows": 14,
+    "preservedHistoricalRows": 12,
+    "archiveChunks": 1,
+    "archivedAttempts": 6,
+    "quotaReserved": 28
+  },
+  "openGates": [
+    "Monitor transient recovery not yet observed",
+    "Runtime incremental full archive audit not yet observed",
+    "24h soak open; initial exception cycle means original zero-exception gate cannot PASS"
+  ],
+  "workbookSummaryReadback": {
+    "guide": true,
+    "registry": true,
+    "overview": true
+  },
+  "lastObservation": {
+    "ops": [
+      [
+        "Setting",
+        "Value"
+      ],
+      [
+        "Worker mode",
+        "RUN"
+      ],
+      [
+        "Instruction",
+        "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+      ],
+      [
+        "Last worker UTC",
+        "2026-12-09T04:59:44.355Z"
+      ],
+      [
+        "Last worker status",
+        "OK"
+      ],
+      [
+        "Processed transitions",
+        "3"
+      ],
+      [
+        "Deferred row errors",
+        "0"
+      ],
+      [],
+      [
+        "Monitor mode",
+        "ON"
+      ],
+      [
+        "Monitor status",
+        "CHECKED fund:RETRY rift:SUCCESS"
+      ],
+      [
+        "Task mode",
+        "ON"
+      ],
+      [
+        "Task status",
+        "AUTO-V09-20261209 COMPLETED"
+      ],
+      [
+        "Reliability mode",
+        "ON"
+      ],
+      [
+        "Reliability status",
+        "ARCHIVE_VERIFIED_6"
+      ]
+    ],
+    "health": {
+      "Runtime version": "1.0.0",
+      "Worker observed UTC": "2026-12-09T04:59:42.877Z",
+      "Active monitor rows": "8",
+      "Archived chunks": "1",
+      "Archived attempts": "6",
+      "Reserved GETs UTC day": "28",
+      "Fundamentals latest": "RETRY:TRANSIENT_HTTP",
+      "Rift-suite latest": "SUCCESS",
+      "Daily task status": "AUTO-V09-20261209 COMPLETED",
+      "Archive status": "ARCHIVE_VERIFIED_6",
+      "Exception inbox": "fund:RETRY:TRANSIENT_HTTP",
+      "Soak first UTC": "2026-12-09T04:59:42.877Z",
+      "Soak last UTC": "2026-12-09T04:59:42.877Z",
+      "Soak observed cycles": "1",
+      "Soak gap count": "0",
+      "Soak status": "COLLECTING_OR_REVIEW",
+      "Queue rows": "98",
+      "Archive audit": "NOT_YET_OBSERVED",
+      "Soak exception cycles": "1"
+    }
+  }
 }
