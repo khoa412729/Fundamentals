@@ -1,0 +1,14 @@
+{
+  "baseline": "cea5437e2f7e7a88e7fc73c0b6935848b4a86220",
+  "sourceBlob": "1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633",
+  "initialCI": 48205164982,
+  "tests": 16,
+  "scope": "monitor-only, no dispatch, new scopes or trigger",
+  "activation": "create Monitor header and Ops OFF; PAUSE and drain; guarded release; resume RUN+ON after CD verified; verify worker ledger and legacy version; compare independent API receipts",
+  "limits": {
+    "slotMinutes": 30,
+    "attempts": 3,
+    "reservedGetsPerDay": 240,
+    "ledgerRows": 5000
+  }
+}

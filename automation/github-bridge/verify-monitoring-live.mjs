@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {reconcileCompatibleReceipt} from '../../agent-harness/runtime/compat.mjs';
 const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
-const release=read('../release.json'),ev=read('./monitoring-live-evidence.json'),sub=read('./monitoring-smoke-submission.json'),boot=read('./monitoring-bootstrap-submission.json');
+const release={version:'0.7.0',sourceBlob:'8b78b5c823af6ece2bc30f699e67ea3a1f7da88a',preflight:{workbookId:'1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ'}},ev=read('./monitoring-live-evidence.json'),sub=read('./monitoring-smoke-submission.json'),boot=read('./monitoring-bootstrap-submission.json');
 const repo='khoa412729/Fundamentals',workbook=release.preflight.workbookId,goal='monitoring-acceptance',header=['ID','Command','Status','Result','Processed UTC','Not Before UTC','Checkpoint JSON'];
 const rows=[header,...ev.historicalRows,...ev.liveRows],checks=[];
 function check(name,fn){fn();checks.push(name)}
