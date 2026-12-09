@@ -1,0 +1,8 @@
+{
+  "failedRun": 48203893570,
+  "failedCheck": "catalog source pins verified",
+  "observed": "22/23 production checks",
+  "cause": "historical catalog pin was compared with mutable current manifest after legitimate v0.7 promotion",
+  "repair": "preserve exact historical v0.6 manifest bytes by blob pin; separately check current supported release profile and source blob; leave catalog and historical acceptance unchanged",
+  "noRuntimeChanges": true
+}
