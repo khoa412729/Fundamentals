@@ -14,3 +14,7 @@ Live evidence: [snapshot](live-evidence.json), [CI replay](https://github.com/kh
 
 
 Next slot at 2026-12-09T05:03:13.357Z: both monitors SUCCESS, exception inbox NONE, runtime full-chain archive audit VERIFIED; 16 combined receipts and 32 reserved GETs. Original RETRY evidence retained. This is next-slot recovery, not same-slot retry. Functional PASS_LIMITED_SCOPE; separate soak gate remains open and the initial window cannot meet zero exceptions. [Recovery evidence](recovery-evidence.json).
+
+## Independent observation window
+
+[Counter baseline](soak-baseline.json) captures original cumulative counters without editing the workbook. To assess a later coherent readback in the same JSON schema, run `node automation/reliability/soak-window.mjs automation/reliability/soak-baseline.json <endpoint.json>`. The anchor is excluded from deltas; original native soak remains non-passing. Verify live release/endpoint provenance and freshness separately; sampled counters can miss same-slot transient issues. The evaluator is read-only and does not wake Chat. [v1.1 discovery](../execution/README.md).

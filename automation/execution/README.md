@@ -1,0 +1,37 @@
+# ACC v1.1 — Autonomous Execution: discovery and staging
+
+Status: DISCOVERY_COMPLETE / implementation not started / production promotion blocked by v1.0 soak review.
+Baseline: 4b9f1cd75fa3c5c2c9715024c1c3311188ad77c7. Owner roadmap: [ACC milestones](../ROADMAP.md). No runtime mutation in discovery.
+
+## Verified inventory
+
+- Existing [v1.0 Apps Script source](../apps-script/Code-v1.0.gs) and live Registry list 27 commands (including disabled JOB_GH_CROSS_CI). Existing queue limit 1000, soft threshold 900. Monitor GET reservation cap 240 per UTC day. Daily JOB_OPS_REVIEW already runs, with health, monitor freshness and capacity checks. Do not create a parallel scheduler or duplicate this job.
+- [v0.9 registry](../orchestration/registry.json) has one daily UTC task, stable ID, no backfill. [v3.1 compatible adapter](../../agent-harness/runtime/compat.mjs) explicitly pins the v1.0 release; existing host routes require scoped grants. It does not automatically wake Chat.
+- [v3.2 catalog](../../agent-harness/production/catalog.json) contains education, administration, knowledge and operations routes. The first three require host reasoning or external connectors; ACC does not inherit those connector permissions.
+- Live snapshot: 98 queue rows, 32 reserved GETs, both monitor targets SUCCESS, daily job COMPLETED. See [soak baseline](../reliability/soak-baseline.json). No student data inspected.
+
+## Candidate tasks, prioritized for review
+
+| ID | Task | Existing reuse | Decision |
+|---|---|---|---|
+| A11-01 | Daily operations review | JOB_OPS_REVIEW, Ops, Health | Already automated; retain, do not duplicate |
+| A11-02 | Capacity and lifecycle review | OPS_CAPACITY, archive integrity, queue counters | First candidate: add actionable capacity trend/maintenance finding to existing review if evidence shows a gap; no automatic deletion |
+| A11-03 | Exception triage and recovery review | Health exception inbox, monitor diagnostics, retry and checkpoint policy | First candidate: classify existing receipts and produce owner-action findings; no additional GET, no credential changes |
+| A11-04 | Authorized data quality review | JOB_DATA_AUDIT / JOB_DATA_REVIEW, bound Data tab | Opt-in only with real approved non-sensitive dataset; currently historical synthetic fixture, no recurring job until use case verified |
+| A11-05 | Cross-repository status review | Existing monitor and JOB_GH_CI_REVIEW | Reuse current monitor receipts; avoid redundant GETs |
+| A11-06 | Education, administration, knowledge | v3.2 catalog and host connectors | Host-activated; not autonomous ACC jobs; no Drive/Gmail permissions inherited |
+| A11-07 | GitHub dispatch, arbitrary code, messaging, external resource creation | None authorized | Excluded |
+
+## Proposed implementation boundary
+
+Reuse autoTick_, jobPlan_, durable queue and receipt schema, monitor snapshot, reliability dashboard, compatibility facade. First inspect whether A11-02/03 need any additional code at all. Prefer one enhanced registered review over additional periodic jobs. Retain historical IDs and receipts; any versioned plan must preserve v0.9 terminal validation. No new triggers, runtime GitHub writes, OAuth scopes, paid AI API, or arbitrary execution. Do not delete evidence. No release pointer changes before guarded promotion.
+
+## Proposed acceptance
+
+1. Close or explicitly review v1.0 observed counter window. No claim of full production reliability solely from 24h.
+2. Prove task gap with real receipts and specify fixed schemas, budgets, stable identities, gate and ownership.
+3. Run existing regression CI and new negative/compatibility fixtures, including old checkpoint replay, duplicate admission, interrupted attempts, capacity and authorization.
+4. Before promotion: fresh queue drain, PAUSE, guarded release, exact source readback; then actual task receipts, outcome and no new scope. Measure queue growth, GET delta and manual interventions. Never equate simulated faults with real production outcomes.
+5. Persist actual acceptance and checkpoint; v2.0 convergence design follows measured results.
+
+No new task registered or authorized by this discovery document.
