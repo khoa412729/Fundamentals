@@ -1,8 +1,8 @@
 {
   "goal": "acc-v08-autonomous-monitoring",
-  "phase": "RUNTIME_ACCEPTED_DOCUMENTATION_SYNC",
+  "phase": "CLOSED",
   "status": "PASS_LIMITED_SCOPE_AUTONOMOUS_MONITORING",
-  "activeGoal": "monitoring-doc-sync",
+  "activeGoal": null,
   "releaseRevision": 11,
   "releaseCommit": "a0f710aab195b19633025622ba29756b60ece150",
   "sourceBlob": "6e2099c5fa92fb017684a576e6f601ea787cc510",
@@ -18,5 +18,5 @@
     "fund-20261209013000000-1",
     "rift-20261209013000000-1"
   ],
-  "next": "Synchronize Guide, Registry, Overview and verify exact readback; leave monitor ON. No dispatch."
+  "next": "Monitor ON under existing trigger. Read Monitor and Ops for exceptions; do not submit dispatch. No pending acceptance. Verify later slots and storage growth in actual usage."
 }

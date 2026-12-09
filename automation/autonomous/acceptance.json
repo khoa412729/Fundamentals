@@ -95,5 +95,16 @@
     "additionalOwnerAuthorizationSteps": 0,
     "manualTriggerRuns": 0
   },
-  "sheetSync": "PENDING"
+  "sheetSync": {
+    "status": "VERIFIED",
+    "ranges": [
+      "Guide!A1:B54",
+      "Registry!A1:D27",
+      "Overview!A1:B38"
+    ],
+    "batchRequests": 16,
+    "readbackMismatches": 0,
+    "overviewFormulasPreserved": true,
+    "visualVerification": "API metadata; native rendering not inspected"
+  }
 }
