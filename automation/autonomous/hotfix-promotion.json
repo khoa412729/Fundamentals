@@ -1,0 +1,69 @@
+{
+  "status": "HOTFIX_PROMOTION_AUTHORIZED",
+  "scope": "autonomous monitoring only; no dispatch",
+  "candidate": "d574539e26feb9f4f09fae3a60e909b3e71623cf",
+  "ops": [
+    [
+      "Setting",
+      "Value"
+    ],
+    [
+      "Worker mode",
+      "PAUSE"
+    ],
+    [
+      "Instruction",
+      "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+    ],
+    [
+      "Last worker UTC",
+      "2026-12-09T01:43:06.078Z"
+    ],
+    [
+      "Last worker status",
+      "PAUSED"
+    ],
+    [
+      "Processed transitions",
+      "0"
+    ],
+    [
+      "Deferred row errors",
+      "0"
+    ],
+    [],
+    [
+      "Monitor mode",
+      "OFF"
+    ],
+    [
+      "Monitor status",
+      "PREPARED"
+    ]
+  ],
+  "release": {
+    "version": "0.8.1",
+    "source": "Code-v0.8.1.gs",
+    "sourceBlob": "6e2099c5fa92fb017684a576e6f601ea787cc510",
+    "previousSource": "Code-v0.8.gs",
+    "previousBlob": "1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633",
+    "revision": 11,
+    "previousVersion": "0.8.0",
+    "intent": "promote",
+    "preflight": {
+      "workbookId": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+      "pending": 0,
+      "other": 0,
+      "queueRows": 88,
+      "maintenanceMode": "PAUSE",
+      "observedAtUtc": "2026-12-09T01:43:06.078Z"
+    }
+  },
+  "monitorEmpty": true,
+  "queueRows": 88,
+  "ci": [
+    48206957060,
+    48206956992
+  ],
+  "next": "Verify guarded CD and manifest readback before RUN+ON and live smoke."
+}
