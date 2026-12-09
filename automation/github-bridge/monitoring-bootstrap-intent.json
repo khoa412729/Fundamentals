@@ -1,0 +1,20 @@
+{
+  "status": "AUTHORIZED_BOOTSTRAP_PREPARED",
+  "sourceBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
+  "ownerConsent": "User reports authorizeGithubBridge readProbe PASS; not direct execution log access",
+  "commands": [
+    {
+      "row": 81,
+      "id": "V31-V070-MON-VERSION",
+      "command": "VERSION"
+    },
+    {
+      "row": 82,
+      "id": "V31-V070-MON-PING",
+      "command": "PING"
+    }
+  ],
+  "scope": "bootstrap version and ping only; no dispatch",
+  "initialRows": 79,
+  "baseline": "6dcb11360a8724e171b68254c747f105ff826c3f"
+}
