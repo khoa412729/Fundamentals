@@ -2,7 +2,7 @@ import {runtimeAdapter} from './adapter.mjs';
 import {createRuntimeOS} from './engine.mjs';
 import {createHash} from 'node:crypto';
 const repo='khoa412729/Fundamentals',workbook='1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ';
-const profiles=Object.freeze({'0.6.0':'fb97878fe4f2b636df6ac7d908ef2bbd128d36ca','0.7.0':'8b78b5c823af6ece2bc30f699e67ea3a1f7da88a','0.8.0':'1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633','0.8.1':'6e2099c5fa92fb017684a576e6f601ea787cc510','0.9.0':'1f21e76e8b9fbd5505fd4f11379c0fc97113a9f6'});
+const profiles=Object.freeze({'0.6.0':'fb97878fe4f2b636df6ac7d908ef2bbd128d36ca','0.7.0':'8b78b5c823af6ece2bc30f699e67ea3a1f7da88a','0.8.0':'1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633','0.8.1':'6e2099c5fa92fb017684a576e6f601ea787cc510','0.9.0':'1f21e76e8b9fbd5505fd4f11379c0fc97113a9f6','1.0.0':'c0372a754e2db3c7c34a6c14bb36a0b74271493e'});
 const targets={fund:{repository:repo,workflowId:445008838},rift:{repository:'khoa412729/Rift-suite',workflowId:444998482}};
 const old=runtimeAdapter(),need=(ok,msg)=>{if(!ok)throw Error(msg)},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),sha=x=>typeof x==='string'&&/^[0-9a-f]{40}$/.test(x),utc=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x,blank=x=>x==null||x==='',runId=x=>Number.isSafeInteger(x)&&x>0;
 const legacy=['WF_SYSTEM_CHECK','WF_DATA_REVIEW'],github=['GH_READ_FUND','GH_READ_RIFT','JOB_GH_CI_REVIEW','JOB_GH_CROSS_CI'];
@@ -14,11 +14,11 @@ function checkpoint(raw,id,command,version){need(typeof raw==='string'&&raw.leng
 export function compatibleAdapter(release){
  const p=runtimeProfile(release);
  if(p.version==='0.6.0')return old;
- function route(text){const k=String(text).normalize('NFC').trim().toLowerCase();const map={'đọc ci fundamentals':'GH_READ_FUND','đọc ci rift suite':'GH_READ_RIFT','kiểm tra ci hai repository':'JOB_GH_CI_REVIEW','chạy ci xuyên repository':'JOB_GH_CROSS_CI'};if((p.version.startsWith('0.8.')||p.version==='0.9.0')&&map[k]==='JOB_GH_CROSS_CI')return {kind:'DENIED',reason:'v0.8 monitoring-only'};return Object.hasOwn(map,k)?{kind:'RUNTIME',executor:'apps-script',workbook,command:map[k],requiresOwnerArm:map[k]==='JOB_GH_CROSS_CI'}:old.route(text);}
+ function route(text){const k=String(text).normalize('NFC').trim().toLowerCase();const map={'đọc ci fundamentals':'GH_READ_FUND','đọc ci rift suite':'GH_READ_RIFT','kiểm tra ci hai repository':'JOB_GH_CI_REVIEW','chạy ci xuyên repository':'JOB_GH_CROSS_CI'};if((p.version.startsWith('0.8.')||['0.9.0','1.0.0'].includes(p.version))&&map[k]==='JOB_GH_CROSS_CI')return {kind:'DENIED',reason:'v0.8 monitoring-only'};return Object.hasOwn(map,k)?{kind:'RUNTIME',executor:'apps-script',workbook,command:map[k],requiresOwnerArm:map[k]==='JOB_GH_CROSS_CI'}:old.route(text);}
  function translate(intent,grant){
   need(intent&&intent.releaseBlob===p.sourceBlob&&Array.isArray(intent.commands)&&intent.commands.length>=1&&intent.commands.length<=2&&intent.commands.every(x=>legacy.includes(x.command)||github.includes(x.command)),'v0.7 intent');
   const cross=intent.commands.some(x=>x.command==='JOB_GH_CROSS_CI');
-  need(!(p.version.startsWith('0.8.')||p.version==='0.9.0')||!cross,'v0.8 dispatch disabled');
+  need(!(p.version.startsWith('0.8.')||['0.9.0','1.0.0'].includes(p.version))||!cross,'v0.8 dispatch disabled');
   need(Object.keys(intent).sort().join(',')===(cross?'approvedHeads,baseline,commands,goal,releaseBlob,repo,workbook':'baseline,commands,goal,releaseBlob,repo,workbook'),'intent shape');
   if(cross)need(intent.commands.length===1&&intent.approvedHeads&&Object.keys(intent.approvedHeads).sort().join(',')==='fund,rift'&&sha(intent.approvedHeads.fund)&&sha(intent.approvedHeads.rift)&&grant?.mode==='acc-submit-cross-ci'&&grant.ownerArmConfirmed===true&&same(grant.approvedHeads,intent.approvedHeads)&&Object.keys(grant).sort().join(',')==='approvedHeads,authorized,goal,mode,origin,ownerArmConfirmed,repo,workbook','explicit cross-CI scope');
   const {approvedHeads,...i}=intent;const {approvedHeads:ignored,ownerArmConfirmed,...g}=grant??{};

@@ -1,0 +1,7 @@
+{
+  "failedRun": 48228578692,
+  "failedCase": "old archive corruption detected immediately",
+  "result": "34/35",
+  "reason": "incremental audit may encounter corruption on next bounded sweep, not necessarily first tick",
+  "repair": "test within ceil(chunks/4)+2 ticks, assert no pruning and no monitor network after corruption detected; no guard relaxation"
+}
