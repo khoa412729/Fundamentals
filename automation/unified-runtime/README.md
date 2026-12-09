@@ -1,0 +1,20 @@
+# ACC v2.0 — Unified Runtime integration rehearsal
+
+Status: READ_ONLY_CANDIDATE / NOT_DEPLOYED. Baseline 110cca1d32e833f05e0ecd0ce149f71b8611641b; Rift Suite main observed at 61f4dca16caa202c73925f9608a6fe8a0a3ca0e1.
+
+The existing Personal AI OS compatible facade remains the host coordinator; the bound ACC v1.0 worker remains the durable executor; Rift Suite retains independent domain logic and release gates. No second scheduler, new registry or model runtime. The current monitored Rift target is Suite Yi Lab QA (workflow 444998482), not the entire suite. Workflow allows blocked game-evidence gate; CI success is not release approval. Rift active plan remains prematch-first Strategist; no change to its priorities.
+
+## Inventory and integration boundary
+
+- OS: agent-harness/runtime/compat.mjs, operational registry, existing intent/preflight/reconciliation and permissions. Current source pair and explicit fresh grant required; do not reopen historical goals.
+- ACC: v1.0 exact source; v1.1 CI candidate not promoted. Reuse monValidate_, relDecode_ and existing soak evaluator. No new queue or external effects.
+- Rift: Core knowledge/provenance; Strategy standalone prematch product; Laboratory simulation/QA; Yi Lab specialized research. Read selected CI metadata and source pins; no execution or change to module gates. No direct domain integration beyond observation yet.
+- Future v2.0 requires actual v1.1 runtime receipts and separately authorized cross-system tasks; keep existing registries and reconcile uncertain effects via existing interfaces. This candidate is not a release or complete Unified Runtime.
+
+## Evidence and replay
+
+[ACC readback](acc-snapshot.json) records Health/Ops, Monitor and archive reads at 2026-12-09T05:43:10.543Z, with repeated identical Health and matching ledger lengths. [GitHub readback](github-snapshot.json) contains exact independent run metadata, workflow scopes, matching scoped tree pins at observed run and previously observed Rift head, and the pinned debt source. Capture is point-in-time, not a cross-system transaction. observe.mjs uses the existing compatible facade and exact deployed validation code in Node VM; it is a host-side offline verifier, not a new engine. The grant argument is a trusted-host assertion, not authentication. It checks ledger integrity, exact selected run, scope pins and separately blocked domain gate, evaluates existing soak counters. It never produces write requests or invokes any network API. Tree projections rely on trusted connector capture, not cryptographic proof of GitHub identity.
+
+Run node automation/unified-runtime/self-test.mjs in the existing Apps Script CI. Actual readback replay and synthetic negative cases; not production execution. No new trigger, GitHub dispatch, runtime permission or AI API. Do not promote v2.0.
+
+Next: v1.0 soak endpoint review, guarded v1.1 production acceptance, then choose a real authorized integration use case under measured scope.

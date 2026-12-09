@@ -19,3 +19,5 @@ Complete the ACC v1.0 soak review with preserved evidence. In parallel, evaluate
 The owner's milestone direction is recorded in the [ACC roadmap](automation/ROADMAP.md); detailed acceptance gates are proposed and subject to review. No production or permission changes are authorized by this document.
 
 ACC v1.1 candidate CI passed (offline only); see [execution checkpoint](automation/execution/checkpoint.json). Production remains v1.0 pending soak review.
+
+ACC v2.0 read-only integration rehearsal: [scope and evidence](automation/unified-runtime/README.md). No runtime promotion.
