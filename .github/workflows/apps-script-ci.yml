@@ -28,3 +28,4 @@ jobs:
       - run: node automation/autonomous/self-test.mjs
       - run: node automation/autonomous/hotfix-test.mjs
       - run: node automation/orchestration/self-test.mjs
+      - run: node automation/reliability/self-test.mjs
