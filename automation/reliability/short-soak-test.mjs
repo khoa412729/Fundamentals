@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {shortSoak} from './short-soak.mjs';
+const s=JSON.parse(readFileSync(new URL('./short-soak-progress.json',import.meta.url),'utf8')),h=(x,k)=>x.health.find(r=>r[0]===k),o=(x,k)=>x.ops.find(r=>r[0]===k),set=(x,k,v)=>h(x,k)[1]=String(v);
+const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const fixture=()=>{const b=structuredClone(s),time='2026-12-09T07:18:09.270Z';for(const slot of ['06:00','06:30','07:00'])for(const key of ['fund','rift']){const start='2026-12-09T'+slot+':00.000Z',r=b.monitor.filter(r=>r[1]===key).at(-1),p=JSON.parse(r[5]);p.finishedUtc=start;p.change='UNCHANGED';const row=[key+'-'+start.replace(/[^0-9]/g,'')+'-1',key,start,start,'VERIFIED',JSON.stringify(p)];b.monitor.push([...row,hash(row)])}set(b,'Worker observed UTC',time);set(b,'Soak last UTC',time);o(b,'Last worker UTC')[1]=time;set(b,'Archive audit','FULL_CHAIN_VERIFIED '+time);set(b,'Soak observed cycles',29);set(b,'Active monitor rows',b.monitor.length-1);set(b,'Reserved GETs UTC day',48);return b};
+let n=0;const test=(f)=>{f();n++};
+test(()=>{const r=shortSoak(s);assert.equal(r.status,'COLLECTING');console.log(JSON.stringify(r))});
+test(()=>{const r=shortSoak(fixture());assert.equal(r.status,'SHORT_SOAK_PASS_PENDING_HOST_REVIEW');assert.equal(r.longSoak,'COLLECTING');assert.equal(r.monitorPairs,4)});
+test(()=>{const b=fixture();set(b,'Soak exception cycles',2);assert.equal(shortSoak(b).status,'REVIEW_REQUIRED')});
+test(()=>{const b=fixture();set(b,'Soak observed cycles',28);set(b,'Soak gap count',1);assert.equal(shortSoak(b).status,'REVIEW_REQUIRED')});
+test(()=>{const b=fixture();b.monitor.pop();set(b,'Active monitor rows',b.monitor.length-1);set(b,'Reserved GETs UTC day',46);assert.equal(shortSoak(b).status,'REVIEW_REQUIRED')});
+test(()=>{const b=fixture();set(b,'Queue rows',99);assert.equal(shortSoak(b).status,'REVIEW_REQUIRED')});
+test(()=>{const b=fixture();b.monitor.at(-1)[5]+=' ';assert.throws(()=>shortSoak(b))});
+console.log('Short soak: '+n+'/'+n+' checks passed; actual progress replay and synthetic endpoints only');

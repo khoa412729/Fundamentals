@@ -47,3 +47,5 @@ The same reliability fixtures now run against both deployed-source v1.0 and cand
 ## Candidate CI acceptance
 
 CANDIDATE_CI_PASS_PRODUCTION_BLOCKED. [Checkpoint](checkpoint.json). Verified source 4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00; [Apps Script CI](https://github.com/khoa412729/Fundamentals/actions/runs/48235852707) 14 candidate checks, 37 candidate reliability fixtures, 35 deployed-version fixtures; [Personal AI OS Runtime CI](https://github.com/khoa412729/Fundamentals/actions/runs/48235852763) 45 compatibility fixtures. Production remains v1.0.0 revision 13. Await real soak endpoint and guarded readiness review; no candidate production acceptance.
+
+Owner-approved 2h short-soak promotion gate supersedes the prior 24h prerequisite for guarded v1.1 promotion only; see [reliability runbook](../reliability/README.md). Long-term reliability remains separately open.

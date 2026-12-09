@@ -35,3 +35,7 @@ Close or explicitly review v1.0 reliability gates before production promotion of
 Related: [Personal AI OS roadmap](../agent-harness/ROADMAP.md) (independent version numbering), [repository roadmap](../ROADMAP.md).
 
 [v2.0 read-only integration rehearsal](unified-runtime/README.md) — CI PASS (11/11); no production release.
+
+## Owner decision — short soak promotion gate (2026-12-09)
+
+Owner approved a separate two-hour short observation gate for guarded v1.1 promotion. Keep the original first exception and the immutable 05:18:09.270Z counter anchor. Earliest endpoint 2026-12-09T07:18:09.270Z (14:18:09 ICT). Require >=24 new worker slots, zero gaps/exceptions, >=4 complete successful paired 30-minute monitor slots, preserved original ledger prefix, valid full archive/checksums, budget <=240 reserved GETs, unchanged queue, healthy controls. Use `node automation/reliability/short-soak.mjs <endpoint.json>`. PASS_PENDING_HOST_REVIEW is not deployment approval or proof of continuous uptime. Verify fresh release/source, queue/checkpoint integrity, control continuity and absence of intervention via host evidence; then drain/PAUSE and guarded promotion. Counters cannot independently prove absence of all same-slot faults or manual edits. Preserve 24h criterion separately; if v1.1 is promoted, record v1.0 long window as incomplete and observe a new version-specific long window rather than combining versions. No new trigger, scope or auto promotion.

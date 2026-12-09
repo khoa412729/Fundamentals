@@ -50,5 +50,5 @@
     "No writes to Sheets, runtime or Rift Suite; no new trigger, dispatch or OAuth",
     "Evidence is point-in-time; no cross-system transaction or new product approval"
   ],
-  "next": "Evaluate v1.0 soak at or after 2026-12-10T05:18:09.270Z; then guarded v1.1 production acceptance and separately scoped actual v2.0 integration tasks."
+  "next": "Evaluate owner-approved v1.0 short soak at or after 2026-12-09T07:18:09.270Z; then guarded v1.1 production acceptance and separately scoped actual v2.0 integration tasks. Long-term soak remains distinct."
 }
