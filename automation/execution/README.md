@@ -35,3 +35,7 @@ Reuse autoTick_, jobPlan_, durable queue and receipt schema, monitor snapshot, r
 5. Persist actual acceptance and checkpoint; v2.0 convergence design follows measured results.
 
 No new task registered or authorized by this discovery document.
+
+## Candidate v1.1.0 (not deployed)
+
+The candidate is derived from v1.0.0, extends the registered daily job with one independent read-only step `OPS_EXECUTION_REVIEW`, and preserves legacy three-step receipt validation by checkpoint version. It adds capacity headroom and actionable sanitized exception categories without changing admission, schedule, token, archive or monitor network policy. Findings are review advice, not automatic repair. Existing daily quality gates still determine COMPLETED/BLOCKED/FAILED; the independent review runs even after a blocked monitor gate. Existing task ID prefix is intentionally retained for UTC-day deduplication. New candidate does not add a public queue command. Historical v0.9 and v1.0 terminal receipts are replayed with their original plan. No active checkpoint migration; drain required before any release. CI test includes actual historical monitor snapshot replay and synthetic faults. Production release remains 1.0.0 revision 13; candidate must not be promoted during soak. Host adapter compatibility with 1.1.0 and full candidate worker regression must be separately verified before promotion.
