@@ -1,5 +1,5 @@
 {
-  "status": "CANDIDATE_CI_PASS_PAUSE_ACK_PENDING",
+  "status": "GUARDED_PROMOTION_REQUESTED",
   "version": "1.1.1",
   "sourceBlob": "2ea4af7af21802bd538a029eac9ebfda1f9f9121",
   "sourceCommit": "4fb75cd66b801d9a7fc151cf9c18663845f92674",
@@ -473,7 +473,62 @@
       ]
     ],
     "previousWorkerUtc": "2026-12-09T08:03:54.917Z",
-    "workerAcknowledged": false
+    "workerAcknowledged": true,
+    "ackOps": [
+      [
+        "Setting",
+        "Value"
+      ],
+      [
+        "Worker mode",
+        "PAUSE"
+      ],
+      [
+        "Instruction",
+        "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+      ],
+      [
+        "Last worker UTC",
+        "2026-12-09T08:08:06.766Z"
+      ],
+      [
+        "Last worker status",
+        "PAUSED"
+      ],
+      [
+        "Processed transitions",
+        "0"
+      ],
+      [
+        "Deferred row errors",
+        "0"
+      ],
+      [],
+      [
+        "Monitor mode",
+        "ON"
+      ],
+      [
+        "Monitor status",
+        "CHECKED fund:SUCCESS rift:SUCCESS"
+      ],
+      [
+        "Task mode",
+        "ON"
+      ],
+      [
+        "Task status",
+        "AUTO-V09-20261209 COMPLETED"
+      ],
+      [
+        "Reliability mode",
+        "ON"
+      ],
+      [
+        "Reliability status",
+        "ARCHIVE_READY"
+      ]
+    ]
   },
   "request": {
     "id": "NOW-OPS-20261209",
@@ -481,5 +536,23 @@
     "schedule": "",
     "authorization": "owner explicit request"
   },
-  "next": "Verify newer worker PAUSED, zero pending/other, then guarded revision 15; verify CD exact source readback, restore RUN with one bounded manual job and version smoke. Preserve all previous receipts; scheduled daily acceptance remains independent."
+  "next": "Verify CD success and exact source readback, then atomically resume RUN with Run Now and version smoke. Do not resume on ambiguous deployment.",
+  "release": {
+    "version": "1.1.1",
+    "source": "Code-v1.1.1.gs",
+    "sourceBlob": "2ea4af7af21802bd538a029eac9ebfda1f9f9121",
+    "previousSource": "Code-v1.1.gs",
+    "previousBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
+    "revision": 15,
+    "previousVersion": "1.1.0",
+    "intent": "promote",
+    "preflight": {
+      "workbookId": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+      "pending": 0,
+      "other": 0,
+      "queueRows": 101,
+      "maintenanceMode": "PAUSE",
+      "observedAtUtc": "2026-12-09T08:08:06.766Z"
+    }
+  }
 }
