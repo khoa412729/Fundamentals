@@ -1,0 +1,12 @@
+{
+  "incident": "incident-v0.8.0.json",
+  "classification": "candidate repair; exact live root cause unavailable",
+  "repairs": [
+    "Avoid Array.at; use indexed last element",
+    "Use four-argument Range and setValues pattern",
+    "Move monitor control inside try; isolate monitor errors from Commands worker",
+    "Report sanitized stage diagnostics",
+    "Full processCommands integration fixture with legacy VERSION, monitor closure, dedup and schema fault"
+  ],
+  "status": "CI_PENDING"
+}
