@@ -1,5 +1,5 @@
 {
-  "status": "GUARDED_PROMOTION_REQUESTED",
+  "status": "SOURCE_DEPLOYED_RUN_RESTORED_REQUEST_SUBMITTED",
   "version": "1.1.1",
   "sourceBlob": "2ea4af7af21802bd538a029eac9ebfda1f9f9121",
   "sourceCommit": "4fb75cd66b801d9a7fc151cf9c18663845f92674",
@@ -528,6 +528,169 @@
         "Reliability status",
         "ARCHIVE_READY"
       ]
+    ],
+    "cd": {
+      "run": 48258185305,
+      "job": 148145115884,
+      "conclusion": "success",
+      "readbackUtc": "2026-12-09T08:09:48.545394Z"
+    },
+    "runRestored": true,
+    "legacyReceiptUnchanged": true,
+    "ops": [
+      [
+        "Setting",
+        "Value"
+      ],
+      [
+        "Worker mode",
+        "RUN"
+      ],
+      [
+        "Instruction",
+        "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+      ],
+      [
+        "Last worker UTC",
+        "2026-12-09T08:08:06.766Z"
+      ],
+      [
+        "Last worker status",
+        "PAUSED"
+      ],
+      [
+        "Processed transitions",
+        "0"
+      ],
+      [
+        "Deferred row errors",
+        "0"
+      ],
+      [],
+      [
+        "Monitor mode",
+        "ON"
+      ],
+      [
+        "Monitor status",
+        "CHECKED fund:SUCCESS rift:SUCCESS"
+      ],
+      [
+        "Task mode",
+        "ON"
+      ],
+      [
+        "Task status",
+        "AUTO-V09-20261209 COMPLETED"
+      ],
+      [
+        "Reliability mode",
+        "ON"
+      ],
+      [
+        "Reliability status",
+        "ARCHIVE_READY"
+      ]
+    ],
+    "health": [
+      [
+        "Runtime version",
+        "1.1.0"
+      ],
+      [
+        "Worker observed UTC",
+        "2026-12-09T08:03:50.211Z"
+      ],
+      [
+        "Active monitor rows",
+        "24"
+      ],
+      [
+        "Archived chunks",
+        "1"
+      ],
+      [
+        "Archived attempts",
+        "6"
+      ],
+      [
+        "Reserved GETs UTC day",
+        "60"
+      ],
+      [
+        "Fundamentals latest",
+        "SUCCESS"
+      ],
+      [
+        "Rift-suite latest",
+        "SUCCESS"
+      ],
+      [
+        "Daily task status",
+        "AUTO-V09-20261209 COMPLETED"
+      ],
+      [
+        "Archive status",
+        "ARCHIVE_READY"
+      ],
+      [
+        "Exception inbox",
+        "NONE"
+      ],
+      [
+        "Soak first UTC",
+        "2026-12-09T04:59:42.877Z"
+      ],
+      [
+        "Soak last UTC",
+        "2026-12-09T08:03:50.211Z"
+      ],
+      [
+        "Soak observed cycles",
+        "36"
+      ],
+      [
+        "Soak gap count",
+        "2"
+      ],
+      [
+        "Soak status",
+        "COLLECTING_OR_REVIEW"
+      ],
+      [
+        "Queue rows",
+        "101"
+      ],
+      [
+        "Archive audit",
+        "FULL_CHAIN_VERIFIED 2026-12-09T08:03:10.731Z"
+      ],
+      [
+        "Soak exception cycles",
+        "3"
+      ]
+    ],
+    "submittedRows": [
+      [
+        "V111-VERSION",
+        "VERSION",
+        "PENDING"
+      ],
+      [
+        "V111-PING",
+        "PING",
+        "PENDING"
+      ],
+      [
+        "V111-LEGACY",
+        "WF_SYSTEM_CHECK",
+        "PENDING"
+      ],
+      [
+        "NOW-OPS-20261209",
+        "JOB_OPS_REVIEW_NOW",
+        "PENDING"
+      ]
     ]
   },
   "request": {
@@ -536,7 +699,7 @@
     "schedule": "",
     "authorization": "owner explicit request"
   },
-  "next": "Verify CD success and exact source readback, then atomically resume RUN with Run Now and version smoke. Do not resume on ambiguous deployment.",
+  "next": "Verify live 1.1.1 smoke and the single NOW-OPS-20261209 sealed four-step receipt; preserve monitor evidence and observe scheduled daily admission separately. Do not duplicate the request.",
   "release": {
     "version": "1.1.1",
     "source": "Code-v1.1.1.gs",

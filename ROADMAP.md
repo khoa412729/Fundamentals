@@ -22,3 +22,4 @@ ACC v1.1 candidate CI passed (offline only); see [execution checkpoint](automati
 
 ACC v2.0 read-only integration rehearsal: [scope and evidence](automation/unified-runtime/README.md). No runtime promotion.
 
+ACC v1.1.1 Run Now deployed with a single manual request; live terminal receipt pending. Scheduled admission is independently gated.
