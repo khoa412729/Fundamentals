@@ -1,0 +1,34 @@
+{
+  "goal": "acc-v09-registered-daily-operations",
+  "baseline": "d077018dd9df811a3a6e841b5591b2cdc8f47863",
+  "candidate": "eddadfab39d2ad534bbf47230b4bb892b66b31d5",
+  "sourceBlob": "1f21e76e8b9fbd5505fd4f11379c0fc97113a9f6",
+  "status": "CI_PASS_WAITING_PAUSE_ACK",
+  "ci": [
+    48210212574,
+    48210212584
+  ],
+  "priorWorkerUtc": "2026-12-09T02:03:12.317Z",
+  "pauseModifiedTimeProxy": "2026-12-09T02:03:07.577Z",
+  "queueRows": 91,
+  "controls": "PAUSE; Monitor ON; Task OFF",
+  "bootstrap": [
+    {
+      "row": 93,
+      "id": "V31-V090-VERSION",
+      "command": "VERSION"
+    },
+    {
+      "row": 94,
+      "id": "V31-V090-PING",
+      "command": "PING"
+    },
+    {
+      "row": 95,
+      "id": "V31-V090-LEGACY",
+      "command": "WF_SYSTEM_CHECK"
+    }
+  ],
+  "autoJob": "AUTO-V09-YYYYMMDD (UTC), worker creates only; no host submission",
+  "next": "Fresh PAUSED acknowledgment then release revision 12; source readback; resume RUN+ON; verify three bootstrap commands and automatically admitted daily job through terminal state. No dispatch."
+}
