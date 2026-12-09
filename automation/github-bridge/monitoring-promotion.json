@@ -1,0 +1,57 @@
+{
+  "status": "PROMOTION_AUTHORIZED",
+  "scope": "monitoring only, no dispatch",
+  "remotePreflightRun": 48197116053,
+  "queueRows": 79,
+  "workerAcknowledgedPause": "2026-12-09T00:38:07.800Z",
+  "ops": [
+    [
+      "Setting",
+      "Value"
+    ],
+    [
+      "Worker mode",
+      "PAUSE"
+    ],
+    [
+      "Instruction",
+      "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+    ],
+    [
+      "Last worker UTC",
+      "2026-12-09T00:38:07.800Z"
+    ],
+    [
+      "Last worker status",
+      "PAUSED"
+    ],
+    [
+      "Processed transitions",
+      "0"
+    ],
+    [
+      "Deferred row errors",
+      "0"
+    ]
+  ],
+  "release": {
+    "version": "0.7.0",
+    "source": "Code-v0.7.gs",
+    "sourceBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
+    "previousSource": "Code-v0.6.gs",
+    "previousBlob": "fb97878fe4f2b636df6ac7d908ef2bbd128d36ca",
+    "revision": 9,
+    "previousVersion": "0.6.0",
+    "intent": "promote",
+    "preflight": {
+      "workbookId": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+      "pending": 0,
+      "other": 0,
+      "queueRows": 79,
+      "maintenanceMode": "PAUSE",
+      "observedAtUtc": "2026-12-09T00:38:07.800Z"
+    }
+  },
+  "ownerAuthorization": "read-token configured and monitoring-only deployment explicitly authorized in current user message",
+  "next": "Verify CD exact source readback; keep PAUSE until owner consent/read-only probe succeeds."
+}
