@@ -1,6 +1,6 @@
 {
   "version": "1.1.0",
-  "status": "CANDIDATE_CI_PASS_PRODUCTION_BLOCKED",
+  "status": "SHORT_SOAK_PASS_PAUSE_ACK_PENDING",
   "candidateSourceBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
   "verifiedCommit": "886fdefae1bdda2acd7b80c6b9d1753f769de26f",
   "production": {
@@ -26,11 +26,176 @@
     }
   },
   "scope": "Offline actual receipt replay plus VM and host fixtures; no candidate live execution or production acceptance",
-  "next": "Owner-approved short-soak gate: evaluate at or after 2026-12-09T07:18:09.270Z using reliability/short-soak.mjs, then host readiness review, queue drain, guarded release, source readback and actual v1.1 daily receipt. Separate long soak remains open; do not combine versions.",
+  "next": "Observe subsequent worker PAUSED and zero pending/other before release revision 14. Do not bypass lock/drain acknowledgment.",
   "limitations": [
     "No added public command, no extra scheduler, no new GitHub GETs by review step",
     "Capacity review advisory; admission soft cap can prevent daily job",
     "No real v1.1 worker receipt or demonstrated manual intervention savings",
     "No new OAuth, dispatch, runtime GitHub write or AI API"
-  ]
+  ],
+  "shortSoak": {
+    "status": "PASS_OBSERVED_SHORT_WINDOW",
+    "anchorUtc": "2026-12-09T05:18:09.270Z",
+    "endUtc": "2026-12-09T07:23:10.245Z",
+    "elapsedMs": 7500975,
+    "cycles": 25,
+    "gaps": 0,
+    "exceptions": 0,
+    "monitorPairs": 4,
+    "originalExceptionCycles": 1,
+    "verifiedReceipts": 24,
+    "reservedGets": 48,
+    "ci": {
+      "run": 48252446690,
+      "job": 148125927519,
+      "conclusion": "success",
+      "commit": "27701b21b30154458b612379045b5644f1e2fef7"
+    },
+    "evidence": "short-soak-endpoint.json",
+    "scope": "Observed counter/receipt window, not continuous uptime; historical fault preserved; long soak incomplete."
+  },
+  "cutover": {
+    "ops": [
+      [
+        "Setting",
+        "Value"
+      ],
+      [
+        "Worker mode",
+        "PAUSE"
+      ],
+      [
+        "Instruction",
+        "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+      ],
+      [
+        "Last worker UTC",
+        "2026-12-09T07:28:57.101Z"
+      ],
+      [
+        "Last worker status",
+        "OK"
+      ],
+      [
+        "Processed transitions",
+        "0"
+      ],
+      [
+        "Deferred row errors",
+        "0"
+      ],
+      [],
+      [
+        "Monitor mode",
+        "ON"
+      ],
+      [
+        "Monitor status",
+        "NO_NEW_ATTEMPT fund:SUCCESS rift:SUCCESS"
+      ],
+      [
+        "Task mode",
+        "ON"
+      ],
+      [
+        "Task status",
+        "AUTO-V09-20261209 COMPLETED"
+      ],
+      [
+        "Reliability mode",
+        "ON"
+      ],
+      [
+        "Reliability status",
+        "ARCHIVE_READY"
+      ]
+    ],
+    "health": [
+      [
+        "Runtime version",
+        "1.0.0"
+      ],
+      [
+        "Worker observed UTC",
+        "2026-12-09T07:28:46.388Z"
+      ],
+      [
+        "Active monitor rows",
+        "18"
+      ],
+      [
+        "Archived chunks",
+        "1"
+      ],
+      [
+        "Archived attempts",
+        "6"
+      ],
+      [
+        "Reserved GETs UTC day",
+        "48"
+      ],
+      [
+        "Fundamentals latest",
+        "SUCCESS"
+      ],
+      [
+        "Rift-suite latest",
+        "SUCCESS"
+      ],
+      [
+        "Daily task status",
+        "AUTO-V09-20261209 COMPLETED"
+      ],
+      [
+        "Archive status",
+        "ARCHIVE_READY"
+      ],
+      [
+        "Exception inbox",
+        "NONE"
+      ],
+      [
+        "Soak first UTC",
+        "2026-12-09T04:59:42.877Z"
+      ],
+      [
+        "Soak last UTC",
+        "2026-12-09T07:28:46.388Z"
+      ],
+      [
+        "Soak observed cycles",
+        "31"
+      ],
+      [
+        "Soak gap count",
+        "0"
+      ],
+      [
+        "Soak status",
+        "COLLECTING_OR_REVIEW"
+      ],
+      [
+        "Queue rows",
+        "98"
+      ],
+      [
+        "Archive audit",
+        "FULL_CHAIN_VERIFIED 2026-12-09T07:28:10.923Z"
+      ],
+      [
+        "Soak exception cycles",
+        "1"
+      ]
+    ],
+    "queueCounts": {
+      "DONE": 85,
+      "ERROR": 13
+    },
+    "sourceBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
+    "pauseControlReadback": true,
+    "pauseWorkerAcknowledged": false,
+    "previousWorkerUtc": "2026-12-09T07:28:57.101Z",
+    "sourceReadback": false
+  }
 }

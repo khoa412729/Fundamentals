@@ -42,7 +42,7 @@
     "quotaReserved": 28
   },
   "openGates": [
-    "24h soak remains open; original zero-exception gate cannot PASS",
+    "24h long observation incomplete; original zero-exception gate cannot PASS; do not combine versions",
     "Same-slot retry, real crash injection and destructive restoration not live verified"
   ],
   "workbookSummaryReadback": {
@@ -162,5 +162,26 @@
       "conclusion": "success"
     }
   },
-  "recoveryEvidence": "recovery-evidence.json"
+  "recoveryEvidence": "recovery-evidence.json",
+  "shortSoak": {
+    "status": "PASS_OBSERVED_SHORT_WINDOW",
+    "anchorUtc": "2026-12-09T05:18:09.270Z",
+    "endUtc": "2026-12-09T07:23:10.245Z",
+    "elapsedMs": 7500975,
+    "cycles": 25,
+    "gaps": 0,
+    "exceptions": 0,
+    "monitorPairs": 4,
+    "originalExceptionCycles": 1,
+    "verifiedReceipts": 24,
+    "reservedGets": 48,
+    "ci": {
+      "run": 48252446690,
+      "job": 148125927519,
+      "conclusion": "success",
+      "commit": "27701b21b30154458b612379045b5644f1e2fef7"
+    },
+    "evidence": "short-soak-endpoint.json",
+    "scope": "Observed counter/receipt window, not continuous uptime; historical fault preserved; long soak incomplete."
+  }
 }
