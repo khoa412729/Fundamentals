@@ -3,7 +3,7 @@
   "baseline": "d077018dd9df811a3a6e841b5591b2cdc8f47863",
   "candidate": "eddadfab39d2ad534bbf47230b4bb892b66b31d5",
   "sourceBlob": "1f21e76e8b9fbd5505fd4f11379c0fc97113a9f6",
-  "status": "CI_PASS_WAITING_PAUSE_ACK",
+  "status": "SOURCE_READBACK_PASS_RUN_TASK_ON",
   "ci": [
     48210212574,
     48210212584
@@ -30,5 +30,9 @@
     }
   ],
   "autoJob": "AUTO-V09-YYYYMMDD (UTC), worker creates only; no host submission",
-  "next": "Fresh PAUSED acknowledgment then release revision 12; source readback; resume RUN+ON; verify three bootstrap commands and automatically admitted daily job through terminal state. No dispatch."
+  "next": "Read Commands A93:G100 and Ops A1:B12, capture AUTO-V09 daily admission row, then wait for terminal via existing trigger. Reconcile exact checkpoint and referenced Monitor rows; independently read GitHub run metadata; execute verify-live.mjs in CI; sync docs after acceptance. Never resubmit IDs.",
+  "phase": "WAITING_DAILY_ADMISSION_AND_TERMINAL",
+  "revision": 12,
+  "releaseCommit": "39cb25c82328b746d62e2f6ccc555e5d56d145fb",
+  "activation": "activation-readback.json"
 }

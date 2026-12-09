@@ -1,0 +1,42 @@
+{
+  "status": "SOURCE_READBACK_PASS_RUN_TASK_ON",
+  "revision": 12,
+  "releaseCommit": "39cb25c82328b746d62e2f6ccc555e5d56d145fb",
+  "sourceBlob": "1f21e76e8b9fbd5505fd4f11379c0fc97113a9f6",
+  "cdRun": 48211161033,
+  "cdSyncJob": 147987491427,
+  "sourceReadbackUtc": "2026-12-09T02:13:14.5025279Z",
+  "hostSubmittedIds": [
+    "V31-V090-VERSION",
+    "V31-V090-PING",
+    "V31-V090-LEGACY"
+  ],
+  "hostSubmittedRows": [
+    {
+      "row": 93,
+      "id": "V31-V090-VERSION",
+      "command": "VERSION",
+      "status": "PENDING"
+    },
+    {
+      "row": 94,
+      "id": "V31-V090-PING",
+      "command": "PING",
+      "status": "PENDING"
+    },
+    {
+      "row": 95,
+      "id": "V31-V090-LEGACY",
+      "command": "WF_SYSTEM_CHECK",
+      "status": "PENDING"
+    }
+  ],
+  "submissionTimeProxy": "2026-12-09T02:13:12.701Z",
+  "timestampLimit": "Sheets modified_time is inconsistent with CI timestamp, not a precision timestamp.",
+  "workerMode": "RUN",
+  "monitorMode": "ON",
+  "taskMode": "ON",
+  "automaticTaskHostSubmissions": 0,
+  "noDispatch": true,
+  "next": "Read Commands A93:G100 and Ops A1:B12, capture AUTO-V09 daily admission row, then wait for terminal via existing trigger. Reconcile exact checkpoint and referenced Monitor rows; independently read GitHub run metadata; execute verify-live.mjs in CI; sync docs after acceptance. Never resubmit IDs."
+}
