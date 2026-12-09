@@ -1,0 +1,99 @@
+{
+  "version": "0.8.1",
+  "status": "PASS_LIMITED_SCOPE_AUTONOMOUS_MONITORING",
+  "releaseRevision": 11,
+  "baseline": "cea5437e2f7e7a88e7fc73c0b6935848b4a86220",
+  "releaseCommit": "a0f710aab195b19633025622ba29756b60ece150",
+  "verifiedCandidate": "ebef06365c4bfecb5b1fa3d725f2f76b0ed61221",
+  "sourceBlob": "6e2099c5fa92fb017684a576e6f601ea787cc510",
+  "scope": "Autonomous deterministic monitoring and closure of two fixed selected GitHub workflows, first live slot verified; no general-purpose autonomous task execution",
+  "ci": {
+    "hotfixRun": 48206956992,
+    "releaseRun": 48207256729,
+    "liveEvidenceRun": 48207964229,
+    "cdRun": 48207256769,
+    "hotfixCases": 17,
+    "originalMonitorCases": 16,
+    "bridgeRegressionCases": 27,
+    "workerSelfTestAssertions": 77,
+    "hostChecks": 190,
+    "liveReplayChecks": 7,
+    "totalHostWithReplay": 197
+  },
+  "live": {
+    "bootstrapCommands": 3,
+    "bootstrapPassed": 3,
+    "legacySystemSteps": 3,
+    "autonomousTargets": 2,
+    "verifiedReceipts": 2,
+    "independentRunMatches": 2,
+    "sha256Matches": 2,
+    "reservedGets": 4,
+    "monitorQueueInsertions": 0,
+    "workerUtc": "2026-12-09T01:48:14.695Z",
+    "monitorStatus": "CHECKED fund:SUCCESS rift:SUCCESS",
+    "queue": {
+      "total": 91,
+      "done": 78,
+      "error": 13,
+      "pending": 0,
+      "newQueueErrors": 0
+    },
+    "observations": [
+      {
+        "repository": "khoa412729/Fundamentals",
+        "workflowId": 445008838,
+        "runId": 48207491400,
+        "branch": "main",
+        "headSha": "69d6177911a7b128d6eafd4ddfeab364c72baeec",
+        "status": "completed",
+        "conclusion": "success",
+        "runAttempt": 1,
+        "createdUtc": "2026-12-09T01:45:20Z",
+        "updatedUtc": "2026-12-09T01:45:31Z"
+      },
+      {
+        "repository": "khoa412729/Rift-suite",
+        "workflowId": 444998482,
+        "runId": 47981330534,
+        "branch": "main",
+        "headSha": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+        "status": "completed",
+        "conclusion": "success",
+        "runAttempt": 1,
+        "createdUtc": "2026-12-08T03:45:43Z",
+        "updatedUtc": "2026-12-08T03:45:55Z"
+      }
+    ],
+    "firstSlot": "2026-12-09T01:30:00.000Z"
+  },
+  "incident": {
+    "initialVersion": "0.8.0",
+    "initialWorkerError": true,
+    "confirmedDefect": "undefined monitorTick_ call; intended monTick_",
+    "repair": "v0.8.1 full worker integration, safe range methods and error isolation",
+    "evidence": "incident-v0.8.0.json",
+    "resolvedByActualSmoke": true
+  },
+  "permissions": {
+    "githubWriteGranted": false,
+    "dispatchSubmitted": false,
+    "oauthExpanded": false,
+    "newTrigger": false,
+    "paidAIAPI": false,
+    "tokenValueInspected": false
+  },
+  "limits": [
+    "First autonomous slot live; repeated same-slot dedup, later-slot change detection, failure injection, retry and quota exhaustion are fixture tested, not yet live observed.",
+    "240 reserved automatic GETs per UTC day, not global manual command quota. 5000 attempt rows stop on full; no automatic history deletion, long-duration load not benchmarked.",
+    "Only one selected main workflow per repository; a successful observed run does not certify current main HEAD.",
+    "Sheet-local exception reporting only; no push notifications or automatic ChatGPT wake-up. No automatic code repair/general-purpose task closure outside monitored attempts.",
+    "SHA-256 unkeyed; workbook must remain owner controlled. No direct Apps Script execution-log access. Existing CI runner quota may be consumed."
+  ],
+  "manualInterventions": {
+    "additionalUserContinuationTurns": 0,
+    "additionalOwnerAuthorizationSteps": 0,
+    "manualTriggerRuns": 0
+  },
+  "sheetSync": "PENDING"
+}

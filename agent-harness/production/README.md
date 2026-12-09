@@ -21,3 +21,8 @@ Resume using Personal AI OS resume; verify current main, acceptance and checkpoi
 ## Current runtime update
 
 ACC v0.7 monitoring is accepted; use the version-aware facade in `../runtime/compat.mjs` for new runtime submissions. Historical catalog pins are preserved; current release validated separately. [Monitoring acceptance](../../automation/github-bridge/monitoring-acceptance.json). No dispatch authority.
+
+
+## ACC v0.8 update
+
+Current runtime v0.8.1 supports autonomous monitoring of two selected workflows. Use [acceptance](../../automation/autonomous/acceptance.json) and compatible adapter. No GitHub dispatch or general-purpose autonomous closure. Historical v3.2 artifacts unchanged.

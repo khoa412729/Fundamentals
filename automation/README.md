@@ -108,3 +108,8 @@ Release manifest revision>=6 requires intent (promote/rollback), previousVersion
 ## v0.7.0 — GitHub monitoring (accepted within scope)
 
 Revision 9, existing trigger, read-only GitHub bridge; [acceptance](github-bridge/monitoring-acceptance.json). 26 registered commands include three newly verified monitoring commands and one unauthorized dispatch command. 6/6 live smoke, checkpoint integrity and exact GitHub run readback verified. Historical v0.6 acceptance preserved. No new write grant, dispatch or recurring schedule.
+
+
+## v0.8.1 — autonomous monitoring (accepted within scope)
+
+Revision 11; [runbook](autonomous/README.md), [acceptance](autonomous/acceptance.json). Monitor ON with fixed 30-minute slots through existing trigger. Worker reserves budget, reads and corroborates run, closes attempt, logs change/exception in Monitor. Dispatch is hard disabled. Initial v0.8.0 integration defect repaired. First real slot and legacy bootstrap accepted; later slots and fault recovery verified in fixtures only.

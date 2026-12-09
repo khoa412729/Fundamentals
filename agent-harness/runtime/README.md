@@ -13,3 +13,8 @@ Use the existing `Personal AI OS resume` convention. Read current main README, t
 ## Current ACC compatibility
 
 ACC v0.7 monitoring is accepted. Use `createCompatibleRuntimeOS(release)` from `compat.mjs` for current release pair and `reconcileCompatibleReceipt` for captured receipts. Existing v0.6 adapter remains immutable for historical replay. Read [monitoring acceptance](../../automation/github-bridge/monitoring-acceptance.json). Dispatch remains outside granted scope.
+
+
+## Current autonomous runtime
+
+ACC v0.8.1 revision 11 uses compatible facade with exact release pair; dispatch denied by runtime and facade. Monitor runs independently from Commands, with first real slot accepted. [Acceptance](../../automation/autonomous/acceptance.json). Read Monitor and Ops for status rather than submitting redundant reads; no automatic Chat activation.
