@@ -9,6 +9,10 @@ Kho riêng tư dành cho ngữ cảnh AI có thể chuyển giao, tri thức ngh
 | Context Engineering | [Portable AI Context](portable-ai-context/README.md) | Hồ sơ ngữ cảnh, cognitive model, phương pháp nghiệp vụ, tri thức dự án | v0.6; chưa xác nhận hiệu quả chuyển giao đa model |
 | Skill Engineering | [AI Skills](ai-skills/README.md) | Anthropic Skills, OpenAI Skills (legacy), OpenAI Plugins | Upstream được ghim bằng submodule; chưa cài đặt/chạy thử |
 
+## Roadmap
+
+[Integrated roadmap](ROADMAP.md) · [ACC](automation/ROADMAP.md) · [Personal AI OS](agent-harness/ROADMAP.md). Independent version tracks; future milestones are planning only.
+
 ## Cấu trúc
 
 ```text
@@ -49,7 +53,7 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 
 ## Automation
 
-- [AI Command Center](automation/README.md) — Google Sheets command queue and restricted Apps Script worker; v0.8.1 autonomous monitoring accepted, revision 11 RUN/ON; first live slot two verified receipts ([evidence](automation/autonomous/acceptance.json)); dispatch hard-disabled; long-term reliability not yet verified.
+- [AI Command Center](automation/README.md) — v1.0.0 revision 13, functional PASS_LIMITED_SCOPE; soak open. [ACC roadmap](automation/ROADMAP.md) · [Acceptance](automation/reliability/acceptance.json). Dispatch remains disabled.
 
 ## Chat-first agent harness
 

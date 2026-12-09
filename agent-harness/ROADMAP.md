@@ -4,7 +4,7 @@ Updated: 2026-12-09. This is a planning document, not a release announcement or 
 
 ## Baseline
 
-- ACC v0.6.0: operational hardening; Apps Script runtime revision 8 remains the accepted deployment. [Acceptance](../automation/acceptance-v0.6.0.json).
+- Historical ACC v0.6.0 baseline: operational hardening, revision 8. [Acceptance](../automation/acceptance-v0.6.0.json). Current ACC deployment: v1.0.0 revision 13, functional PASS_LIMITED_SCOPE; soak open. [ACC roadmap](../automation/ROADMAP.md) · [Acceptance](../automation/reliability/acceptance.json). Independent version numbering.
 - Agent Harness v0.7.0: autonomous execution batching in Chat, independent from the Apps Script release. [POC acceptance](acceptance-v0.7.0.json): PASS_LIMITED_SCOPE; 8/8 tasks, 6/6 final gates, 0 additional user continuation turns, 3 checkpoint restores. A real per-batch tool-call limit was recovered within the same turn. No matched empirical baseline for intervention reduction.
 
 ## Version roadmap
@@ -83,3 +83,7 @@ PASS_LIMITED_SCOPE: bounded ACC queue submission/reconciliation through existing
 ## v3.2 — Production Adoption
 
 PASS_LIMITED_SCOPE: four scoped production artifacts, 265 pinned baseline blobs and 13 local methods, 34 historical plan rows, one real ACC health workflow and 142 native CI checks. [Acceptance](production/acceptance-v3.2.0.json). No classroom pilot, external administrative signoff, upstream skill installation, new engine or automatic activation. Next: use artifacts and measure actual outcomes; no speculative version growth.
+
+## Cross-track direction
+
+ACC v1.1 Autonomous Execution and v2.0 Unified Runtime are planned on the [ACC roadmap](../automation/ROADMAP.md). Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md).
