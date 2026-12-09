@@ -1,0 +1,74 @@
+{
+  "status": "BOOTSTRAP_VERIFIED_MONITORING_SMOKE_PREPARED",
+  "bootstrapRows": [
+    [
+      "V31-V070-MON-VERSION",
+      "VERSION",
+      "DONE",
+      "0.7.0",
+      "2026-12-09T01:03:06.694Z"
+    ],
+    [
+      "V31-V070-MON-PING",
+      "PING",
+      "DONE",
+      "PONG",
+      "2026-12-09T01:03:07.019Z"
+    ]
+  ],
+  "ops": [
+    [
+      "Setting",
+      "Value"
+    ],
+    [
+      "Worker mode",
+      "RUN"
+    ],
+    [
+      "Instruction",
+      "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+    ],
+    [
+      "Last worker UTC",
+      "2026-12-09T01:03:07.523Z"
+    ],
+    [
+      "Last worker status",
+      "OK"
+    ],
+    [
+      "Processed transitions",
+      "2"
+    ],
+    [
+      "Deferred row errors",
+      "0"
+    ]
+  ],
+  "scope": "explicit six-command activation plan; fixed four-command acceptance batch after VERSION and PING; no dispatch; not generic production adapter submission",
+  "sourceBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
+  "commands": [
+    {
+      "row": 83,
+      "id": "V31-V070-MON-LEGACY",
+      "command": "WF_SYSTEM_CHECK"
+    },
+    {
+      "row": 84,
+      "id": "V31-V070-MON-FUND",
+      "command": "GH_READ_FUND"
+    },
+    {
+      "row": 85,
+      "id": "V31-V070-MON-RIFT",
+      "command": "GH_READ_RIFT"
+    },
+    {
+      "row": 86,
+      "id": "V31-V070-MON-REVIEW",
+      "command": "JOB_GH_CI_REVIEW"
+    }
+  ],
+  "baseline": "847ca1a04eafd847eee4db99df657825ee82c5b6"
+}
