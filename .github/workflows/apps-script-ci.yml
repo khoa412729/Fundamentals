@@ -27,3 +27,4 @@ jobs:
       - run: node automation/github-bridge/self-test.mjs
       - run: node automation/autonomous/self-test.mjs
       - run: node automation/autonomous/hotfix-test.mjs
+      - run: node automation/orchestration/self-test.mjs

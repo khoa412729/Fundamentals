@@ -1,0 +1,32 @@
+{
+  "version": "0.9.0",
+  "goal": "Daily bounded operational review",
+  "command": "JOB_OPS_REVIEW",
+  "schedule": "One per UTC day when Task mode ON; no backfill",
+  "authority": "owner authorizes this fixed read-only plan; no arbitrary plan or GitHub writes",
+  "pge": {
+    "path": "agent-harness/persistent-goals/engine.mjs",
+    "blob": "3ea47a8edb4b59c4bc172472e81c595708a2f2dd",
+    "reuse": "stable ID, terminal non-reopen, durable intent/evidence and budget concepts; Node engine stays host-side"
+  },
+  "operational": {
+    "path": "agent-harness/operational/registry.json",
+    "blob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+    "reuse": "immutable historical registry anchor; no worker GitHub writes; runtime queue is operational sub-ledger"
+  },
+  "steps": [
+    "SYSTEM_HEALTH",
+    "OPS_MON_SNAPSHOT",
+    "OPS_CAPACITY"
+  ],
+  "gate": "healthy → fresh successful monitor pair → below storage thresholds; actual outcomes recorded in checkpoint",
+  "limits": {
+    "queueSoft": 900,
+    "monitorSoft": 4500,
+    "monitorHard": 5000,
+    "monitorCircuitCooldownMinutes": 60,
+    "taskCircuitFailures": 3,
+    "monitorBudgetPerDay": 240
+  },
+  "noDispatch": true
+}
