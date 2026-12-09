@@ -27,7 +27,7 @@
     }
   },
   "scope": "Source and live bootstrap verified; monitor recovery and genuine daily feature receipt remain open. Cumulative gaps include planned maintenance, not a new clean soak.",
-  "next": "Verify successful bounded Monitor recovery; verify next-day genuine four-step JOB_OPS_REVIEW receipt, seal, no duplicate admission and measured effects; retain separate long-soak gate. No artificial daily job or backdating.",
+  "next": "Guarded v1.1.1 Run Now deployment (run-now-checkpoint.json). Verify actual manual receipt and independent scheduled admission; long-term observation remains separate.",
   "limitations": [
     "No added public command, no extra scheduler, no new GitHub GETs by review step",
     "Capacity review advisory; admission soft cap can prevent daily job",
@@ -285,10 +285,10 @@
       }
     },
     "archiveAudit": "FULL_CHAIN_VERIFIED 2026-12-09T07:48:06.691Z",
-    "monitorRecovery": "OPEN",
-    "exceptionInbox": "fund:RETRY:TRANSIENT_HTTP | rift:RETRY:TRANSIENT_HTTP",
+    "monitorRecovery": "PASS_OBSERVED_SAME_SLOT_RETRY",
+    "exceptionInbox": "NONE at recovered observation; earlier two transient faults retained",
     "longTerm": "OPEN; maintenance gaps and all exceptions preserved",
-    "dailyReview": "OPEN; actual four-step v1.1 receipt not yet due; v0.9 task completed",
+    "dailyReview": "OPEN; no actual v1.1 four-step receipt yet. Run Now v1.1.1 candidate pending guarded deployment.",
     "nextEligibleUtc": "2026-12-10T00:00:00.000Z",
     "evidence": "acceptance-live.json",
     "evidenceCommit": "c509b112134e80ca2b77489ebd6cbe9a607b353c",
@@ -296,6 +296,30 @@
       "No actual v1.1 four-step daily receipt or measured intervention savings",
       "No 24h or continuous uptime claim",
       "No new trigger, permission, runtime GitHub write, dispatch or paid AI API"
-    ]
+    ],
+    "recoveryEvidence": {
+      "path": "recovery-v1.1.json",
+      "pairs": [
+        {
+          "target": "fund",
+          "first": "fund-20261209073000000-1",
+          "second": "fund-20261209073000000-2",
+          "slotUtc": "2026-12-09T07:30:00.000Z",
+          "finishedUtc": "2026-12-09T07:53:17.882Z"
+        },
+        {
+          "target": "rift",
+          "first": "rift-20261209073000000-1",
+          "second": "rift-20261209073000000-2",
+          "slotUtc": "2026-12-09T07:30:00.000Z",
+          "finishedUtc": "2026-12-09T07:53:21.124Z"
+        }
+      ],
+      "archiveAudit": "FULL_CHAIN_VERIFIED 2026-12-09T08:03:10.731Z",
+      "reservedGets": 60,
+      "exceptionCycles": 3,
+      "plannedMaintenanceGaps": 2,
+      "replayCI": "PENDING"
+    }
   }
 }
