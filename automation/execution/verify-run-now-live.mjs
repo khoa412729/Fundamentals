@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import vm from 'node:vm';
+const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
+const e=read('./run-now-live.json'),prior=read('./recovery-v1.1.json'),old=read('../reliability/live-evidence.json').legacyTaskRow;
+const source=readFileSync(new URL('../apps-script/Code-v1.1.1.gs',import.meta.url),'utf8');
+assert.equal(createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex'),e.release.sourceBlob);
+assert.equal(e.release.revision,15);assert.deepEqual(e.dailyRows,[old]);assert.deepEqual(e.queueCounts,{DONE:92,ERROR:13});
+const h=Object.fromEntries(e.health),o=Object.fromEntries(e.ops.filter(r=>r.length));
+assert.equal(h['Runtime version'],'1.1.1');assert.equal(o['Worker mode'],'RUN');assert.equal(o['Last worker status'],'OK');assert.equal(h['Exception inbox'],'NONE');
+assert.equal(e.smoke[0][3],'1.1.1');assert.equal(e.smoke[1][3],'PONG');assert.equal(JSON.parse(e.smoke[2][3]).outcome,'COMPLETED');
+const r=e.manualRow,x=JSON.parse(r[3]),seal=JSON.parse(r[6]);assert.equal(r[0],'NOW-OPS-20261209');assert.equal(r[1],'JOB_OPS_REVIEW_NOW');assert.equal(r[2],'DONE');assert.equal(x.runtimeVersion,'1.1.1');
+assert.equal(createHash('sha256').update(JSON.stringify(seal.state)).digest('hex'),seal.digest);
+assert.equal(x.outcome,'COMPLETED');assert.deepEqual(x.counts,{done:4,blocked:0,error:0,skipped:0});assert.equal(x.retryCount,0);assert.equal(x.steps[0].result.workerTriggers,1);assert.equal(new Set(x.steps.map(s=>s.command)).size,4);
+assert.equal(x.steps[3].result.execution,'READ_ONLY_REVIEW');assert.equal(x.steps[3].result.additionalGithubGets,0);assert.equal(x.steps[3].result.automaticRepair,false);assert.equal(x.steps[3].result.classification,'NO_CURRENT_FINDINGS');
+assert.ok(Date.parse(o['Last worker UTC'])>=Date.parse(r[4]));
+const ctx=vm.createContext({s:e,now:o['Last worker UTC'],console,Utilities:{DigestAlgorithm:{SHA_256:'SHA_256'},Charset:{UTF_8:'UTF_8'},computeDigest:(_,x)=>Array.from(createHash('sha256').update(x).digest(),b=>b>127?b-256:b)}});
+vm.runInContext(source,ctx);
+assert.equal(vm.runInContext('(()=>{const r=s.manualRow,j=openCheckpoint_(r[6]);return j.version===BRIDGE_VERSION&&j.cursor===4&&!j.inFlight&&nowIdentity_(r[0],r[5],r[6],now)&&checkpointTraceValid_(j,jobPlan_(j.command,j.version))&&JSON.stringify(jobOutput_(j,r[4]))===JSON.stringify(r.slice(2))})()',ctx),true);
+assert.equal(vm.runInContext('autoTerminal_(s.dailyRows[0])',ctx),'COMPLETED');
+const full=JSON.parse(vm.runInContext('(()=>{monAssert_(JSON.stringify(s.monitor[0])===JSON.stringify(MON_HEADERS)&&JSON.stringify(s.archive[0])===JSON.stringify(REL_HEADER));let seed=relEmpty_(),previous="",all=[];for(const row of s.archive.slice(1)){monAssert_(row[1]===previous);const c=relDecode_(row,now);monAssert_(JSON.stringify(c.before)===JSON.stringify(seed));seed=c.after;previous=row[3];all.push(...c.rows)}const active=s.monitor.slice(1),whole=monValidate_([...all,...active],now),tail=monValidate_(active,now,seed.total?seed:null);monAssert_(whole.reserved===tail.reserved);return JSON.stringify({rows:[...all,...active],reserved:whole.reserved})})()',ctx));
+const prefix=[...prior.archive.slice(1).flatMap(r=>JSON.parse(r[2]).rows),...prior.monitor.slice(1)];
+assert.deepEqual(full.rows.slice(0,prefix.length),prefix);assert.equal(full.reserved,Number(h['Reserved GETs UTC day']));
+for(const t of x.steps[1].result.targets){const row=full.rows.find(r=>r[0]===t.attemptId);assert.ok(row);assert.equal(row[6],t.hash);assert.deepEqual(JSON.parse(row[5]).observation,t.observation);}
+assert.equal(x.steps[3].result.capacities.find(c=>c.resource==='MONITOR_GET_RESERVATIONS_UTC_DAY').used,60);assert.equal(full.reserved,60);
+console.log('Run Now live receipt replay PASS: four steps, exact checkpoint SHA-256, unchanged daily receipt, retained ledger, zero additional GET reservations. Scheduled admission and long-term stability remain open.');

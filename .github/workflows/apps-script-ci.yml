@@ -40,3 +40,4 @@ jobs:
       - run: node automation/reliability/short-soak-endpoint-test.mjs
       - run: node automation/execution/verify-live-acceptance.mjs
       - run: node automation/reliability/self-test.mjs --run-now
+      - run: node automation/execution/verify-run-now-live.mjs

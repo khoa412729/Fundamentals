@@ -1,0 +1,48 @@
+{
+  "version": "1.1.1",
+  "revision": 15,
+  "status": "PASS_LIMITED_SCOPE",
+  "scope": "Production deployment, live bootstrap and owner-requested four-step execution verified. Scheduled autonomous admission and long-term reliability remain open.",
+  "ci": {
+    "appsScript": {
+      "run": 48257150248,
+      "job": 148141575289,
+      "checks": 44,
+      "conclusion": "success"
+    },
+    "compat": {
+      "run": 48257150240,
+      "job": 148141575851,
+      "checks": 47,
+      "conclusion": "success"
+    }
+  },
+  "cd": {
+    "run": 48258185305,
+    "job": 148145115884,
+    "conclusion": "success",
+    "readbackUtc": "2026-12-09T08:09:48.545394Z"
+  },
+  "manual": {
+    "id": "NOW-OPS-20261209",
+    "outcome": "COMPLETED",
+    "done": 4,
+    "retries": 0,
+    "elapsedMs": 893342,
+    "startedUtc": "2026-12-09T08:13:12.899Z",
+    "finishedUtc": "2026-12-09T08:28:06.241Z",
+    "classification": "NO_CURRENT_FINDINGS",
+    "additionalGithubGets": 0,
+    "workerTriggers": 1
+  },
+  "queueCounts": {
+    "DONE": 92,
+    "ERROR": 13
+  },
+  "monitorRecovery": "PASS_OBSERVED_SAME_SLOT_RETRY",
+  "exceptionInbox": "NONE",
+  "evidence": "run-now-live.json",
+  "scheduledAdmission": "OPEN: independent next UTC day; do not claim manual request is scheduled initiation",
+  "longTerm": "OPEN: cumulative gaps and exceptions preserved; no 24-hour pass",
+  "replayCI": "PENDING"
+}
