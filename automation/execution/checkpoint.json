@@ -1,6 +1,6 @@
 {
   "version": "1.1.0",
-  "status": "SHORT_SOAK_PASS_PAUSE_ACK_PENDING",
+  "status": "GUARDED_PROMOTION_REQUESTED",
   "candidateSourceBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
   "verifiedCommit": "886fdefae1bdda2acd7b80c6b9d1753f769de26f",
   "production": {
@@ -26,7 +26,7 @@
     }
   },
   "scope": "Offline actual receipt replay plus VM and host fixtures; no candidate live execution or production acceptance",
-  "next": "Observe subsequent worker PAUSED and zero pending/other before release revision 14. Do not bypass lock/drain acknowledgment.",
+  "next": "Verify CD source readback, then restore RUN with VERSION/PING/WF_SYSTEM_CHECK. Do not resume on ambiguous CD.",
   "limitations": [
     "No added public command, no extra scheduler, no new GitHub GETs by review step",
     "Capacity review advisory; admission soft cap can prevent daily job",
@@ -70,11 +70,11 @@
       ],
       [
         "Last worker UTC",
-        "2026-12-09T07:28:57.101Z"
+        "2026-12-09T07:33:06.051Z"
       ],
       [
         "Last worker status",
-        "OK"
+        "PAUSED"
       ],
       [
         "Processed transitions",
@@ -194,7 +194,7 @@
     },
     "sourceBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
     "pauseControlReadback": true,
-    "pauseWorkerAcknowledged": false,
+    "pauseWorkerAcknowledged": true,
     "previousWorkerUtc": "2026-12-09T07:28:57.101Z",
     "sourceReadback": false
   }
