@@ -1,0 +1,28 @@
+name: ACC Monitoring Preflight
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'automation/github-bridge/monitor-preflight.json'
+permissions:
+  contents: read
+concurrency:
+  group: ai-command-center-cd
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: node --check automation/sync-apps-script.mjs
+      - run: npm install --global --ignore-scripts @google/clasp@3.4.1
+      - name: Read-only existing project preflight
+        env:
+          APPS_SCRIPT_CLASPRC: ${{ secrets.APPS_SCRIPT_CLASPRC }}
+        run: node automation/sync-apps-script.mjs inspect

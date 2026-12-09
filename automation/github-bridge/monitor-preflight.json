@@ -1,0 +1,7 @@
+{
+  "purpose": "Read-only source and scope inspection before guarded v0.7 monitoring promotion",
+  "candidate": "23f0d4d93f4783d05eab8bd9eeeb7cefb2f7e18a",
+  "authorization": "owner confirmed read token configured and authorized monitoring deployment only; no GitHub dispatch",
+  "activeRelease": "0.6.0",
+  "noWrite": true
+}

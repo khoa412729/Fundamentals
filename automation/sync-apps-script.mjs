@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {validateRelease,scriptId,canonical,assertGuardFresh} from './validate-release.mjs';
 
 const mode=process.argv[2];
-assert.ok(['verify','promote'].includes(mode),'invalid mode');
+assert.ok(['verify','promote','inspect'].includes(mode),'invalid mode');
 const {r,target,previous}=validateRelease();
 const work=fs.mkdtempSync(path.join(os.tmpdir(),'acc-clasp-'));
 const auth=path.join(work,'auth.json');
@@ -39,11 +39,18 @@ function snapshot(label) {
 }
 try {
   const remote=snapshot('remote');
-  if(canonical(remote.source)===canonical(target)) {
+  const scopeMode=Array.isArray(remote.manifest.oauthScopes)?'explicit':Object.hasOwn(remote.manifest,'oauthScopes')?'invalid':'inferred';
+  const externalScope=scopeMode==='explicit'&&remote.manifest.oauthScopes.includes('https://www.googleapis.com/auth/script.external_request');
+  const scopeReady=scopeMode==='inferred'||externalScope;
+  if(mode==='inspect'){
+    assert.equal(canonical(remote.source),canonical(target),'Remote drift: inspection found unexpected source');
+    console.log(JSON.stringify({inspection:'READ_ONLY',version:r.version,sourceMatches:true,scopeMode,externalScope,scopeReady}));
+  } else if(canonical(remote.source)===canonical(target)) {
     console.log('Verified target '+r.version+'; no write needed.');
   } else {
     assert.equal(canonical(remote.source),canonical(previous),'Remote drift: no deployment performed');
     assert.equal(mode,'promote','Verification found previous version, not target; no write');
+    if(r.version==='0.7.0')assert.ok(scopeReady,'Explicit manifest lacks external request scope; owner authorization required; no write');
     assertGuardFresh(r);
     const recheck=snapshot('recheck');
     assert.equal(canonical(recheck.source),canonical(remote.source),'Remote changed during preflight');
