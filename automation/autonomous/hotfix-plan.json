@@ -8,5 +8,29 @@
     "Report sanitized stage diagnostics",
     "Full processCommands integration fixture with legacy VERSION, monitor closure, dedup and schema fault"
   ],
-  "status": "CI_PENDING"
+  "status": "CI_PENDING",
+  "rootCause": {
+    "confirmedSourceDefect": "processCommands called undefined monitorTick_; actual definition monTick_; execution log not directly available",
+    "evidence": "Code-v0.8.gs source pin 1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633 and live WORKER_ERROR without ledger write",
+    "repair": "Call monTick_ and exercise full processCommands in CI"
+  },
+  "sourceBlob": "6e2099c5fa92fb017684a576e6f601ea787cc510",
+  "bootstrap": [
+    {
+      "row": 90,
+      "id": "V31-V081-VERSION",
+      "command": "VERSION"
+    },
+    {
+      "row": 91,
+      "id": "V31-V081-PING",
+      "command": "PING"
+    },
+    {
+      "row": 92,
+      "id": "V31-V081-LEGACY",
+      "command": "WF_SYSTEM_CHECK"
+    }
+  ],
+  "next": "Disable monitor, drain, PAUSE acknowledgment, revision 11 guarded CD, RUN+ON and new bootstrap IDs; preserve original three terminal rows."
 }
