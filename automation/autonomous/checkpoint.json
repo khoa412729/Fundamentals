@@ -1,30 +1,33 @@
 {
   "goal": "acc-v08-autonomous-monitoring",
-  "phase": "WAITING_LIVE_SMOKE",
-  "status": "SOURCE_READBACK_PASS_RUNTIME_ENABLED_WAITING_SMOKE",
+  "phase": "HOTFIX_WAITING_PAUSE_ACK",
+  "status": "LEGACY_PASS_MONITOR_INITIAL_FAILURE_HOTFIX_CI_PASS",
   "activeGoal": "acc-v08-autonomous-monitoring",
-  "releaseCommit": "469fb6b8dbffe5e74d402898bd3321dc1406ae76",
-  "sourceBlob": "1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633",
-  "revision": 10,
+  "currentVersion": "0.8.0",
+  "candidateVersion": "0.8.1",
+  "candidateBlob": "6e2099c5fa92fb017684a576e6f601ea787cc510",
+  "ci": {
+    "host": 48206957060,
+    "worker": 48206956992,
+    "hotfixCases": 17,
+    "hostChecks": 190
+  },
   "bootstrap": [
     {
-      "row": 87,
-      "id": "V31-V080-VERSION",
-      "command": "VERSION",
-      "status": "PENDING"
+      "row": 90,
+      "id": "V31-V081-VERSION",
+      "command": "VERSION"
     },
     {
-      "row": 88,
-      "id": "V31-V080-PING",
-      "command": "PING",
-      "status": "PENDING"
+      "row": 91,
+      "id": "V31-V081-PING",
+      "command": "PING"
     },
     {
-      "row": 89,
-      "id": "V31-V080-LEGACY",
-      "command": "WF_SYSTEM_CHECK",
-      "status": "PENDING"
+      "row": 92,
+      "id": "V31-V081-LEGACY",
+      "command": "WF_SYSTEM_CHECK"
     }
   ],
-  "next": "Read Commands A87:G89, Monitor A1:G10 and Ops A1:B10; never resubmit existing bootstrap IDs. Verify independent GitHub run metadata and SHA-256; run offline replay and close."
+  "next": "Disable monitor, drain, PAUSE acknowledgment, revision 11 guarded CD, RUN+ON and new bootstrap IDs; preserve original three terminal rows."
 }

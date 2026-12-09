@@ -8,7 +8,7 @@
     "Report sanitized stage diagnostics",
     "Full processCommands integration fixture with legacy VERSION, monitor closure, dedup and schema fault"
   ],
-  "status": "CI_PENDING",
+  "status": "PASS_CI_WAITING_PAUSE_ACK",
   "rootCause": {
     "confirmedSourceDefect": "processCommands called undefined monitorTick_; actual definition monTick_; execution log not directly available",
     "evidence": "Code-v0.8.gs source pin 1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633 and live WORKER_ERROR without ledger write",
@@ -32,5 +32,14 @@
       "command": "WF_SYSTEM_CHECK"
     }
   ],
-  "next": "Disable monitor, drain, PAUSE acknowledgment, revision 11 guarded CD, RUN+ON and new bootstrap IDs; preserve original three terminal rows."
+  "next": "Disable monitor, drain, PAUSE acknowledgment, revision 11 guarded CD, RUN+ON and new bootstrap IDs; preserve original three terminal rows.",
+  "ci": {
+    "host": 48206957060,
+    "worker": 48206956992,
+    "hotfixCases": 17,
+    "hostChecks": 190
+  },
+  "pauseRequestedProxyUtc": "2026-12-09T01:38:08.740Z",
+  "previousWorkerUtc": "2026-12-09T01:38:08.251Z",
+  "timestampLimit": "Sheets service modified time proxy; fresh PAUSED worker acknowledgment must be later than both"
 }
