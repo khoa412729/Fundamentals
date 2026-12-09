@@ -1,0 +1,532 @@
+{
+  "baseline": "348c65e3faf250ed2c54123020211638a236dd12",
+  "classification": "actual Sheets readback and separate GitHub connector GET; historical rows included only for exact ID and schema verification",
+  "historicalRows": [
+    [
+      "PING-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "PING-002",
+      "PING",
+      "DONE"
+    ],
+    [
+      "TIME-001",
+      "TIME_UTC",
+      "DONE"
+    ],
+    [
+      "V02-HEALTH-001",
+      "SYSTEM_HEALTH",
+      "DONE"
+    ],
+    [
+      "V02-SUMMARY-001",
+      "QUEUE_SUMMARY",
+      "DONE"
+    ],
+    [
+      "V02-SHEETS-001",
+      "LIST_SHEETS",
+      "DONE"
+    ],
+    [
+      "V02-REPORT-001",
+      "GENERATE_REPORT",
+      "DONE"
+    ],
+    [
+      "V02-PING-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V02-TIME-001",
+      "TIME_UTC",
+      "DONE"
+    ],
+    [
+      "V02-INVALID-001",
+      "TEST_UNREGISTERED_COMMAND",
+      "ERROR"
+    ],
+    [
+      "V02-DUP-001",
+      "PING",
+      "ERROR"
+    ],
+    [
+      "V02-DUP-001",
+      "PING",
+      "ERROR"
+    ],
+    [
+      "POST-CLOUD-HEALTH-001",
+      "SYSTEM_HEALTH",
+      "DONE"
+    ],
+    [
+      "POST-CLOUD-PING-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V021-SMOKE-VERSION-001",
+      "VERSION",
+      "DONE"
+    ],
+    [
+      "V021-SMOKE-HEALTH-001",
+      "SYSTEM_HEALTH",
+      "DONE"
+    ],
+    [
+      "V021-SMOKE-PING-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V021-SMOKE-VERSION-002",
+      "VERSION",
+      "DONE"
+    ],
+    [
+      "V030-SMOKE-VERSION-001",
+      "VERSION",
+      "DONE"
+    ],
+    [
+      "V030-SMOKE-HEALTH-001",
+      "SYSTEM_HEALTH",
+      "DONE"
+    ],
+    [
+      "V030-SMOKE-PING-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V030-SMOKE-PROFILE-001",
+      "DATA_PROFILE",
+      "DONE"
+    ],
+    [
+      "V030-SMOKE-VALIDATE-001",
+      "DATA_VALIDATE",
+      "DONE"
+    ],
+    [
+      "V030-SMOKE-SUMMARY-001",
+      "DATA_SUMMARY",
+      "DONE"
+    ],
+    [
+      "V030-SMOKE-INVALID-001",
+      "DATA_UNKNOWN",
+      "ERROR"
+    ],
+    [
+      "V040-SMOKE-VERSION-001",
+      "VERSION",
+      "DONE"
+    ],
+    [
+      "V040-SMOKE-HEALTH-001",
+      "SYSTEM_HEALTH",
+      "DONE"
+    ],
+    [
+      "V040-SMOKE-PING-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V040-SMOKE-LIST-001",
+      "WORKFLOW_LIST",
+      "DONE"
+    ],
+    [
+      "V040-SMOKE-SYSTEM-001",
+      "WF_SYSTEM_CHECK",
+      "DONE"
+    ],
+    [
+      "V040-SMOKE-AUDIT-001",
+      "WF_DATA_AUDIT",
+      "DONE"
+    ],
+    [
+      "V040-SMOKE-REVIEW-001",
+      "WF_DATA_REVIEW",
+      "DONE"
+    ],
+    [
+      "V040-SMOKE-INVALID-001",
+      "WF_UNKNOWN",
+      "ERROR"
+    ],
+    [
+      "V050-SMOKE-VERSION-001",
+      "VERSION",
+      "DONE"
+    ],
+    [
+      "V050-SMOKE-HEALTH-001",
+      "SYSTEM_HEALTH",
+      "DONE"
+    ],
+    [
+      "V050-SMOKE-PING-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V050-SMOKE-SCHEDULER-001",
+      "SCHEDULER_STATUS",
+      "DONE"
+    ],
+    [
+      "V050-SMOKE-SYSTEM-001",
+      "JOB_SYSTEM_CHECK",
+      "DONE"
+    ],
+    [
+      "V050-SMOKE-AUDIT-001",
+      "JOB_DATA_AUDIT",
+      "DONE"
+    ],
+    [
+      "V050-SMOKE-REVIEW-001",
+      "JOB_DATA_REVIEW",
+      "DONE"
+    ],
+    [
+      "V050-SMOKE-RETRY-001",
+      "JOB_DEMO_RETRY",
+      "DONE"
+    ],
+    [
+      "V050-SMOKE-EXHAUST-001",
+      "JOB_DEMO_EXHAUST",
+      "ERROR"
+    ],
+    [
+      "V050-SMOKE-SCHEDULED-001",
+      "JOB_SYSTEM_CHECK",
+      "DONE"
+    ],
+    [
+      "V050-SMOKE-BAD-SCHEDULE-001",
+      "JOB_SYSTEM_CHECK",
+      "ERROR"
+    ],
+    [
+      "V050-SMOKE-BAD-CHECKPOINT-001",
+      "JOB_SYSTEM_CHECK",
+      "ERROR"
+    ],
+    [
+      "V050-SMOKE-UNKNOWN-001",
+      "JOB_UNKNOWN",
+      "ERROR"
+    ],
+    [
+      "V060-SMOKE-VERSION-001",
+      "VERSION",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-HEALTH-001",
+      "SYSTEM_HEALTH",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-PING-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-TIME-001",
+      "TIME_UTC",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-QUEUE-001",
+      "QUEUE_SUMMARY",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-SHEETS-001",
+      "LIST_SHEETS",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-REPORT-001",
+      "GENERATE_REPORT",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-PROFILE-001",
+      "DATA_PROFILE",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-VALIDATE-001",
+      "DATA_VALIDATE",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-SUMMARY-001",
+      "DATA_SUMMARY",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-LIST-001",
+      "WORKFLOW_LIST",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-WF-SYSTEM-001",
+      "WF_SYSTEM_CHECK",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-WF-AUDIT-001",
+      "WF_DATA_AUDIT",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-WF-REVIEW-001",
+      "WF_DATA_REVIEW",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-SCHEDULER-001",
+      "SCHEDULER_STATUS",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-OPS-001",
+      "OPS_STATUS",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-CHECKPOINT-001",
+      "CHECKPOINT_CHECK",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-BATCH-1-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-BATCH-2-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-BATCH-3-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-BATCH-4-001",
+      "PING",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-SYSTEM-001",
+      "JOB_SYSTEM_CHECK",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-AUDIT-001",
+      "JOB_DATA_AUDIT",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-REVIEW-001",
+      "JOB_DATA_REVIEW",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-RETRY-001",
+      "JOB_DEMO_RETRY",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-EXHAUST-001",
+      "JOB_DEMO_EXHAUST",
+      "ERROR"
+    ],
+    [
+      "V060-SMOKE-SCHEDULED-001",
+      "JOB_SYSTEM_CHECK",
+      "DONE"
+    ],
+    [
+      "V060-SMOKE-BAD-DIGEST-001",
+      "JOB_SYSTEM_CHECK",
+      "ERROR"
+    ],
+    [
+      "V060-SMOKE-BAD-SCHEDULE-001",
+      "JOB_SYSTEM_CHECK",
+      "ERROR"
+    ],
+    [
+      "V060-SMOKE-UNKNOWN-001",
+      "JOB_UNKNOWN",
+      "ERROR"
+    ],
+    [
+      "V31-POC-SYSTEM-001",
+      "WF_SYSTEM_CHECK",
+      "DONE"
+    ],
+    [
+      "V31-POC-DATA-001",
+      "WF_DATA_REVIEW",
+      "DONE"
+    ],
+    [
+      "V31-V32-PROD-HEALTH-001",
+      "WF_SYSTEM_CHECK",
+      "DONE"
+    ]
+  ],
+  "liveRows": [
+    [
+      "V31-V070-MON-VERSION",
+      "VERSION",
+      "DONE",
+      "0.7.0",
+      "2026-12-09T01:03:06.694Z"
+    ],
+    [
+      "V31-V070-MON-PING",
+      "PING",
+      "DONE",
+      "PONG",
+      "2026-12-09T01:03:07.019Z"
+    ],
+    [
+      "V31-V070-MON-LEGACY",
+      "WF_SYSTEM_CHECK",
+      "DONE",
+      "{\"workflow\":\"WF_SYSTEM_CHECK\",\"runtimeVersion\":\"0.7.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"result\":\"0.7.0\",\"status\":\"DONE\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"result\":\"PONG\",\"status\":\"DONE\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"result\":{\"runtimeVersion\":\"0.7.0\",\"checkedAtUtc\":\"2026-12-09T01:08:05.689Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":85,\"pending\":4,\"done\":68,\"error\":13,\"other\":0}},\"status\":\"DONE\"}]}",
+      "2026-12-09T01:08:05.689Z"
+    ],
+    [
+      "V31-V070-MON-FUND",
+      "GH_READ_FUND",
+      "DONE",
+      "{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48201933112,\"branch\":\"main\",\"headSha\":\"348c65e3faf250ed2c54123020211638a236dd12\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T01:06:26Z\",\"updatedUtc\":\"2026-12-09T01:06:37Z\"}",
+      "2026-12-09T01:08:06.231Z"
+    ],
+    [
+      "V31-V070-MON-RIFT",
+      "GH_READ_RIFT",
+      "DONE",
+      "{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"}",
+      "2026-12-09T01:08:06.989Z"
+    ],
+    [
+      "V31-V070-MON-REVIEW",
+      "JOB_GH_CI_REVIEW",
+      "DONE",
+      "{\"jobId\":\"V31-V070-MON-REVIEW\",\"workflow\":\"WF_GH_CI_REVIEW\",\"command\":\"JOB_GH_CI_REVIEW\",\"runtimeVersion\":\"0.7.0\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":2,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"fund\",\"command\":\"GH_READ_FUND\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48201933112,\"branch\":\"main\",\"headSha\":\"348c65e3faf250ed2c54123020211638a236dd12\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T01:06:26Z\",\"updatedUtc\":\"2026-12-09T01:06:37Z\"}},{\"id\":\"rift\",\"command\":\"GH_READ_RIFT\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"}}],\"createdAt\":\"2026-12-09T01:08:07.702Z\",\"finishedAt\":\"2026-12-09T01:13:07.232Z\",\"retryCount\":0,\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"fund\",\"attempt\":1,\"atUtc\":\"2026-12-09T01:08:07.702Z\"},{\"kind\":\"DONE\",\"step\":\"fund\",\"attempt\":1,\"atUtc\":\"2026-12-09T01:08:07.702Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"rift\",\"attempt\":1,\"atUtc\":\"2026-12-09T01:13:07.232Z\"},{\"kind\":\"DONE\",\"step\":\"rift\",\"attempt\":1,\"atUtc\":\"2026-12-09T01:13:07.232Z\"}]}",
+      "2026-12-09T01:13:07.232Z",
+      "",
+      "{\"algorithm\":\"SHA-256\",\"state\":{\"schema\":2,\"version\":\"0.7.0\",\"id\":\"V31-V070-MON-REVIEW\",\"command\":\"JOB_GH_CI_REVIEW\",\"schedule\":\"\",\"createdAt\":\"2026-12-09T01:08:07.702Z\",\"nextAt\":\"2026-12-09T01:13:07.232Z\",\"cursor\":2,\"attempt\":0,\"inFlight\":false,\"steps\":[{\"id\":\"fund\",\"command\":\"GH_READ_FUND\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48201933112,\"branch\":\"main\",\"headSha\":\"348c65e3faf250ed2c54123020211638a236dd12\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T01:06:26Z\",\"updatedUtc\":\"2026-12-09T01:06:37Z\"}},{\"id\":\"rift\",\"command\":\"GH_READ_RIFT\",\"depends\":[],\"attempts\":1,\"status\":\"DONE\",\"result\":{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"}}],\"events\":[{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"fund\",\"attempt\":1,\"atUtc\":\"2026-12-09T01:08:07.702Z\"},{\"kind\":\"DONE\",\"step\":\"fund\",\"attempt\":1,\"atUtc\":\"2026-12-09T01:08:07.702Z\"},{\"kind\":\"ATTEMPT_STARTED\",\"step\":\"rift\",\"attempt\":1,\"atUtc\":\"2026-12-09T01:13:07.232Z\"},{\"kind\":\"DONE\",\"step\":\"rift\",\"attempt\":1,\"atUtc\":\"2026-12-09T01:13:07.232Z\"}],\"snapshot\":null},\"digest\":\"ebe1f5864323af0f1a71138ef057f8889c2179eaa7c10b265317aa3c1abc41f2\"}"
+    ]
+  ],
+  "ops": [
+    [
+      "Setting",
+      "Value"
+    ],
+    [
+      "Worker mode",
+      "RUN"
+    ],
+    [
+      "Instruction",
+      "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+    ],
+    [
+      "Last worker UTC",
+      "2026-12-09T01:18:14.431Z"
+    ],
+    [
+      "Last worker status",
+      "OK"
+    ],
+    [
+      "Processed transitions",
+      "0"
+    ],
+    [
+      "Deferred row errors",
+      "0"
+    ]
+  ],
+  "independent": [
+    {
+      "repository": "khoa412729/Fundamentals",
+      "workflowId": 445008838,
+      "runId": 48201933112,
+      "branch": "main",
+      "headSha": "348c65e3faf250ed2c54123020211638a236dd12",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "createdUtc": "2026-12-09T01:06:26Z",
+      "updatedUtc": "2026-12-09T01:06:37Z"
+    },
+    {
+      "repository": "khoa412729/Rift-suite",
+      "workflowId": 444998482,
+      "runId": 47981330534,
+      "branch": "main",
+      "headSha": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "createdUtc": "2026-12-08T03:45:43Z",
+      "updatedUtc": "2026-12-08T03:45:55Z"
+    },
+    {
+      "repository": "khoa412729/Fundamentals",
+      "workflowId": 445008838,
+      "runId": 48201933112,
+      "branch": "main",
+      "headSha": "348c65e3faf250ed2c54123020211638a236dd12",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "createdUtc": "2026-12-09T01:06:26Z",
+      "updatedUtc": "2026-12-09T01:06:37Z"
+    },
+    {
+      "repository": "khoa412729/Rift-suite",
+      "workflowId": 444998482,
+      "runId": 47981330534,
+      "branch": "main",
+      "headSha": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "createdUtc": "2026-12-08T03:45:43Z",
+      "updatedUtc": "2026-12-08T03:45:55Z"
+    }
+  ],
+  "dispatchSubmitted": false,
+  "riftCurrentHead": "61f4dca16caa202c73925f9608a6fe8a0a3ca0e1",
+  "ownerProbe": "user-reported PASS",
+  "source": "Commands A1:G86; Ops A1:B7",
+  "note": "CI observations are selected workflow runs, not proof of latest main HEAD. No PAT value inspected."
+}

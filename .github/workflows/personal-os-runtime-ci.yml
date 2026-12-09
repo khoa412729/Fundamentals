@@ -4,6 +4,8 @@ on:
     paths:
       - 'agent-harness/runtime/**'
       - 'agent-harness/production/**'
+      - 'automation/github-bridge/monitoring-live-evidence.json'
+      - 'automation/github-bridge/verify-monitoring-live.mjs'
       - '.github/workflows/personal-os-runtime-ci.yml'
 permissions:
   contents: read
@@ -21,3 +23,4 @@ jobs:
       - run: node agent-harness/runtime/regression.mjs
       - run: node agent-harness/production/verify.mjs
       - run: node agent-harness/runtime/compat-test.mjs
+      - run: node automation/github-bridge/verify-monitoring-live.mjs
