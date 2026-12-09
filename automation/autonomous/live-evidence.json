@@ -1,0 +1,139 @@
+{
+  "classification": "actual autonomous monitor receipts from existing trigger; independent GitHub API readback",
+  "baseline": "69d6177911a7b128d6eafd4ddfeab364c72baeec",
+  "release": {
+    "version": "0.8.1",
+    "source": "Code-v0.8.1.gs",
+    "sourceBlob": "6e2099c5fa92fb017684a576e6f601ea787cc510",
+    "previousSource": "Code-v0.8.gs",
+    "previousBlob": "1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633",
+    "revision": 11,
+    "previousVersion": "0.8.0",
+    "intent": "promote",
+    "preflight": {
+      "workbookId": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+      "pending": 0,
+      "other": 0,
+      "queueRows": 88,
+      "maintenanceMode": "PAUSE",
+      "observedAtUtc": "2026-12-09T01:43:06.078Z"
+    }
+  },
+  "bootstrapRows": [
+    [
+      "V31-V081-VERSION",
+      "VERSION",
+      "DONE",
+      "0.8.1",
+      "2026-12-09T01:48:06.624Z"
+    ],
+    [
+      "V31-V081-PING",
+      "PING",
+      "DONE",
+      "PONG",
+      "2026-12-09T01:48:06.922Z"
+    ],
+    [
+      "V31-V081-LEGACY",
+      "WF_SYSTEM_CHECK",
+      "DONE",
+      "{\"workflow\":\"WF_SYSTEM_CHECK\",\"runtimeVersion\":\"0.8.1\",\"outcome\":\"COMPLETED\",\"counts\":{\"done\":3,\"blocked\":0,\"error\":0,\"skipped\":0},\"steps\":[{\"id\":\"version\",\"command\":\"VERSION\",\"depends\":[],\"gate\":\"version\",\"result\":\"0.8.1\",\"status\":\"DONE\"},{\"id\":\"ping\",\"command\":\"PING\",\"depends\":[\"version\"],\"gate\":\"pong\",\"result\":\"PONG\",\"status\":\"DONE\"},{\"id\":\"health\",\"command\":\"SYSTEM_HEALTH\",\"depends\":[\"ping\"],\"gate\":\"healthy\",\"result\":{\"runtimeVersion\":\"0.8.1\",\"checkedAtUtc\":\"2026-12-09T01:48:07.459Z\",\"workerTriggers\":1,\"maxBatch\":20,\"queue\":{\"total\":91,\"pending\":1,\"done\":77,\"error\":13,\"other\":0}},\"status\":\"DONE\"}]}",
+      "2026-12-09T01:48:07.459Z"
+    ]
+  ],
+  "monitorRows": [
+    [
+      "fund-20261209013000000-1",
+      "fund",
+      "2026-12-09T01:30:00.000Z",
+      "2026-12-09T01:48:09.695Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T01:48:10.835Z\",\"observation\":{\"repository\":\"khoa412729/Fundamentals\",\"workflowId\":445008838,\"runId\":48207491400,\"branch\":\"main\",\"headSha\":\"69d6177911a7b128d6eafd4ddfeab364c72baeec\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-09T01:45:20Z\",\"updatedUtc\":\"2026-12-09T01:45:31Z\"},\"fingerprint\":\"2a277edc4137159aedadfa2974362887c34f9cc6e312b78b5f0461f9c00b65a5\",\"change\":\"INITIAL\",\"outcome\":\"SUCCESS\"}",
+      "bbf70a506d7ab3d3efc8b94f303ea7dd97fbef855831bf1973b400df813ce92d"
+    ],
+    [
+      "rift-20261209013000000-1",
+      "rift",
+      "2026-12-09T01:30:00.000Z",
+      "2026-12-09T01:48:11.680Z",
+      "VERIFIED",
+      "{\"reservedGets\":2,\"finishedUtc\":\"2026-12-09T01:48:13.482Z\",\"observation\":{\"repository\":\"khoa412729/Rift-suite\",\"workflowId\":444998482,\"runId\":47981330534,\"branch\":\"main\",\"headSha\":\"1e70b8b3987ff75a93f56480d4f406a31b94c6e5\",\"status\":\"completed\",\"conclusion\":\"success\",\"runAttempt\":1,\"createdUtc\":\"2026-12-08T03:45:43Z\",\"updatedUtc\":\"2026-12-08T03:45:55Z\"},\"fingerprint\":\"2da3e61a0e8dc7d84ddb0a878cca62b1633401ec43d17b8b713dcf351591d1b5\",\"change\":\"INITIAL\",\"outcome\":\"SUCCESS\"}",
+      "c47d09e3f7b35e9c52bfa117f15a2ec2e1f3a7e3a9759dcb56a4f91c22ebc7c4"
+    ]
+  ],
+  "ops": [
+    [
+      "Setting",
+      "Value"
+    ],
+    [
+      "Worker mode",
+      "RUN"
+    ],
+    [
+      "Instruction",
+      "RUN resumes; PAUSE stops new transitions. Do not change active queue rows."
+    ],
+    [
+      "Last worker UTC",
+      "2026-12-09T01:48:14.695Z"
+    ],
+    [
+      "Last worker status",
+      "OK"
+    ],
+    [
+      "Processed transitions",
+      "3"
+    ],
+    [
+      "Deferred row errors",
+      "0"
+    ],
+    [],
+    [
+      "Monitor mode",
+      "ON"
+    ],
+    [
+      "Monitor status",
+      "CHECKED fund:SUCCESS rift:SUCCESS"
+    ]
+  ],
+  "queueCounts": {
+    "DONE": 78,
+    "ERROR": 13
+  },
+  "independent": [
+    {
+      "repository": "khoa412729/Fundamentals",
+      "workflowId": 445008838,
+      "runId": 48207491400,
+      "branch": "main",
+      "headSha": "69d6177911a7b128d6eafd4ddfeab364c72baeec",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "createdUtc": "2026-12-09T01:45:20Z",
+      "updatedUtc": "2026-12-09T01:45:31Z"
+    },
+    {
+      "repository": "khoa412729/Rift-suite",
+      "workflowId": 444998482,
+      "runId": 47981330534,
+      "branch": "main",
+      "headSha": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "createdUtc": "2026-12-08T03:45:43Z",
+      "updatedUtc": "2026-12-08T03:45:55Z"
+    }
+  ],
+  "riftMain": "61f4dca16caa202c73925f9608a6fe8a0a3ca0e1",
+  "dispatchSubmitted": false,
+  "monitorQueueInsertions": 0,
+  "scope": "first real autonomous slot, no synthetic error injection or live second-slot proof",
+  "source": "Monitor!A1:G3; Commands!A90:G92; Ops!A1:B10"
+}
