@@ -1,8 +1,8 @@
 {
   "goal": "ACC v0.7 monitoring activation",
-  "phase": "RUNTIME_ACCEPTED_DOCUMENTATION_SYNC",
+  "phase": "CLOSED",
   "status": "PASS_LIMITED_SCOPE_MONITORING",
-  "activeGoal": "monitoring-doc-sync",
+  "activeGoal": null,
   "revision": 9,
   "sourceBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
   "queueMode": "RUN",
@@ -15,5 +15,5 @@
     "V31-V070-MON-RIFT",
     "V31-V070-MON-REVIEW"
   ],
-  "next": "Synchronize Registry, Guide and Overview with monitoring-only acceptance; verify readback; no dispatch or resubmission."
+  "next": "Use monitoring within fresh read-only authorization; no pending acceptance or dispatch. Recurring submissions and AI wake-up not implemented."
 }

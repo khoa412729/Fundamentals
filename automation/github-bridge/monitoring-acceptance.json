@@ -83,5 +83,16 @@
     "Owner needed to prompt this follow-up after asynchronous worker completion; no claim of zero continuation turns."
   ],
   "evidence": "monitoring-live-evidence.json",
-  "sheetSync": "Pending final verified metadata readback; runtime acceptance is independent of documentation synchronization"
+  "sheetSync": {
+    "status": "VERIFIED",
+    "ranges": [
+      "Registry!A1:D27",
+      "Guide!A1:B49",
+      "Overview!A1:B33"
+    ],
+    "batchRequests": 18,
+    "readbackMismatches": 0,
+    "overviewFormulasPreserved": true,
+    "visualVerification": "API metadata only; native rendering not inspected"
+  }
 }
