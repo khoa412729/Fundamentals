@@ -93,3 +93,6 @@ Revision 13; guarded CD source readback PASS, worker RUN and Reliability ON read
 
 
 Revision 13. Guarded CD exact source readback PASS; live VERSION/PING/WF_SYSTEM_CHECK 3/3, archive movement (6 rows), all 14 captured receipts verified, historical 12/12 preserved, independent replay 8/8. Functional PASS_LIMITED_SCOPE; first live transient diagnosis recorded, recovery and runtime incremental audit open. Soak started with an exception; 24h acceptance not granted. [Acceptance](automation/reliability/acceptance.json).
+
+
+**v1.0 functional closure:** next-slot monitor recovery SUCCESS/SUCCESS and runtime full-chain audit verified; exception inbox NONE. Original soak window preserved with one exception. PASS_LIMITED_SCOPE (no same-slot retry, forced live crash or 24h reliability claim).

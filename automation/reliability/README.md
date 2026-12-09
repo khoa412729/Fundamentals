@@ -11,3 +11,6 @@ Release revision 13 deployed with exact source readback. RUN and Reliability ON 
 
 
 Live evidence: [snapshot](live-evidence.json), [CI replay](https://github.com/khoa412729/Fundamentals/actions/runs/48232698959). Run `node automation/reliability/verify-live.mjs ./live-evidence.json` to independently replay the captured archive, active receipts, legacy task and health state. The first soak cycle recorded TRANSIENT_HTTP; never erase the original observation or count it as a clean window. Archive restoration replay is offline, not a destructive live restoration test. Current functional acceptance is limited to verified paths; retry recovery and runtime incremental audit remain open.
+
+
+Next slot at 2026-12-09T05:03:13.357Z: both monitors SUCCESS, exception inbox NONE, runtime full-chain archive audit VERIFIED; 16 combined receipts and 32 reserved GETs. Original RETRY evidence retained. This is next-slot recovery, not same-slot retry. Functional PASS_LIMITED_SCOPE; separate soak gate remains open and the initial window cannot meet zero exceptions. [Recovery evidence](recovery-evidence.json).

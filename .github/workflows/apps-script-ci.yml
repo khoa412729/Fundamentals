@@ -31,3 +31,4 @@ jobs:
       - run: node automation/reliability/self-test.mjs
       - run: node automation/reliability/verify-live.mjs
       - run: node automation/reliability/verify-live.mjs ./live-evidence.json
+      - run: node automation/reliability/verify-live.mjs ./recovery-evidence.json

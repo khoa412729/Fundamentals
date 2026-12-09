@@ -126,3 +126,6 @@ Revision 13, CD source readback PASS; existing worker RUN and Reliability ON con
 
 
 Revision 13 live smoke 3/3; actual archive movement and independent replay 8/8. All 12 pre-archive rows preserved; 14/14 receipts validated. PASS_LIMITED_SCOPE; recovery and runtime incremental audit remain open. 24h soak began with a transient exception; no 24h acceptance. [Acceptance](reliability/acceptance.json).
+
+
+Functional scope closed after observed next-slot recovery and runtime archive full-chain audit. Original soak retains one exception; 24h acceptance remains separate. [Recovery evidence](reliability/recovery-evidence.json).

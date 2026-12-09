@@ -7,13 +7,16 @@
   "activationReadback": "PASS",
   "reliabilityCI": "35/35 PASS per candidate/main CI; fixtures",
   "compatibilityCI": "42/42 PASS per candidate/main CI; fixtures",
-  "functionalRuntime": "PASS for live version/PING/WF_SYSTEM_CHECK, actual archive movement, offline full-chain recovery, quota continuity, unchanged v0.9 receipt replay, Health and actual transient diagnosis. Full operational recovery and next incremental audit remain open.",
+  "functionalRuntime": "CLOSED_PASS_LIMITED_SCOPE: live deployment, 3/3 bootstrap, archive movement, original 12/12 preserved, quota continuity, v0.9 checkpoint compatibility, runtime full-chain audit, diagnostic and next-slot recovery; same-slot retry and forced live crash recovery not claimed.",
   "soak": {
     "status": "COLLECTING_OR_REVIEW",
     "firstObservedUtc": "2026-12-09T04:59:42.877Z",
-    "observedCycles": 1,
+    "lastObservedUtc": "2026-12-09T05:03:13.357Z",
+    "observedCycles": 2,
     "exceptionCycles": 1,
-    "gapCount": 0
+    "gapCount": 0,
+    "originalWindowZeroExceptionGate": "FAILED_ALREADY",
+    "elapsed24Hours": false
   },
   "limits": [
     "No fault injection against live credentials or archive",
@@ -39,9 +42,8 @@
     "quotaReserved": 28
   },
   "openGates": [
-    "Monitor transient recovery not yet observed",
-    "Runtime incremental full archive audit not yet observed",
-    "24h soak open; initial exception cycle means original zero-exception gate cannot PASS"
+    "24h soak remains open; original zero-exception gate cannot PASS",
+    "Same-slot retry, real crash injection and destructive restoration not live verified"
   ],
   "workbookSummaryReadback": {
     "guide": true,
@@ -64,7 +66,7 @@
       ],
       [
         "Last worker UTC",
-        "2026-12-09T04:59:44.355Z"
+        "2026-12-09T05:03:14.878Z"
       ],
       [
         "Last worker status",
@@ -72,7 +74,7 @@
       ],
       [
         "Processed transitions",
-        "3"
+        "0"
       ],
       [
         "Deferred row errors",
@@ -85,7 +87,7 @@
       ],
       [
         "Monitor status",
-        "CHECKED fund:RETRY rift:SUCCESS"
+        "CHECKED fund:SUCCESS rift:SUCCESS"
       ],
       [
         "Task mode",
@@ -101,29 +103,64 @@
       ],
       [
         "Reliability status",
-        "ARCHIVE_VERIFIED_6"
+        "ARCHIVE_READY"
       ]
     ],
     "health": {
       "Runtime version": "1.0.0",
-      "Worker observed UTC": "2026-12-09T04:59:42.877Z",
-      "Active monitor rows": "8",
+      "Worker observed UTC": "2026-12-09T05:03:13.357Z",
+      "Active monitor rows": "10",
       "Archived chunks": "1",
       "Archived attempts": "6",
-      "Reserved GETs UTC day": "28",
-      "Fundamentals latest": "RETRY:TRANSIENT_HTTP",
+      "Reserved GETs UTC day": "32",
+      "Fundamentals latest": "SUCCESS",
       "Rift-suite latest": "SUCCESS",
       "Daily task status": "AUTO-V09-20261209 COMPLETED",
-      "Archive status": "ARCHIVE_VERIFIED_6",
-      "Exception inbox": "fund:RETRY:TRANSIENT_HTTP",
+      "Archive status": "ARCHIVE_READY",
+      "Exception inbox": "NONE",
       "Soak first UTC": "2026-12-09T04:59:42.877Z",
-      "Soak last UTC": "2026-12-09T04:59:42.877Z",
-      "Soak observed cycles": "1",
+      "Soak last UTC": "2026-12-09T05:03:13.357Z",
+      "Soak observed cycles": "2",
       "Soak gap count": "0",
       "Soak status": "COLLECTING_OR_REVIEW",
       "Queue rows": "98",
-      "Archive audit": "NOT_YET_OBSERVED",
+      "Archive audit": "FULL_CHAIN_VERIFIED 2026-12-09T05:03:06.135Z",
       "Soak exception cycles": "1"
     }
-  }
+  },
+  "recovery": {
+    "workerUtc": "2026-12-09T05:03:14.878Z",
+    "health": {
+      "Runtime version": "1.0.0",
+      "Worker observed UTC": "2026-12-09T05:03:13.357Z",
+      "Active monitor rows": "10",
+      "Archived chunks": "1",
+      "Archived attempts": "6",
+      "Reserved GETs UTC day": "32",
+      "Fundamentals latest": "SUCCESS",
+      "Rift-suite latest": "SUCCESS",
+      "Daily task status": "AUTO-V09-20261209 COMPLETED",
+      "Archive status": "ARCHIVE_READY",
+      "Exception inbox": "NONE",
+      "Soak first UTC": "2026-12-09T04:59:42.877Z",
+      "Soak last UTC": "2026-12-09T05:03:13.357Z",
+      "Soak observed cycles": "2",
+      "Soak gap count": "0",
+      "Soak status": "COLLECTING_OR_REVIEW",
+      "Queue rows": "98",
+      "Archive audit": "FULL_CHAIN_VERIFIED 2026-12-09T05:03:06.135Z",
+      "Soak exception cycles": "1"
+    },
+    "recovery": "NEXT_SLOT_SUCCESS",
+    "sameSlotRetry": "NOT_LIVE_VERIFIED",
+    "archiveRuntimeAudit": "FULL_CHAIN_VERIFIED",
+    "preservedReceipts": 16,
+    "previousFaultPreserved": true,
+    "sourceCommit": "ffa50b46afaaccf73f0d1341fd53ea95ad40a908",
+    "priorCI": {
+      "runId": 48233000439,
+      "conclusion": "success"
+    }
+  },
+  "recoveryEvidence": "recovery-evidence.json"
 }

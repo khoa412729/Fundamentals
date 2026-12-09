@@ -1,5 +1,5 @@
 {
-  "status": "FUNCTIONAL_PASS_LIMITED_SCOPE_RECOVERY_AUDIT_OPEN",
+  "status": "FUNCTIONAL_PASS_LIMITED_SCOPE_SOAK_OPEN",
   "baseline": "34d85622ae2dd82f3834b9d845cb29c5588cdaae",
   "candidate": "85b96010d1bdb037f624605790ea0e3e71ff26fa",
   "release": {
@@ -199,7 +199,7 @@
       "WF_SYSTEM_CHECK"
     ]
   ],
-  "next": "Verify later existing worker cycles: monitor recovery (new-slot success is distinct from same-slot retry), runtime incremental archive audit, and soak. Preserve first window and all exceptions; no clean 24h PASS with exceptionCycles>0. If service recovers, document original window separately and evaluate a guarded fresh observation window only after preserving evidence.",
+  "next": "Verify recovery-evidence CI replay; preserve original soak window (1 exception, cannot meet zero-exception criterion). Observe 24 hours from first observation and assess a separately baselined clean window only with preserved evidence and guarded control. Same-slot retry and crash recovery remain fixture-tested only.",
   "activation": {
     "releaseCommit": "a1de19e240e79115b905d82fa0f33f3e56a4a18a",
     "cdRun": 48230444870,
@@ -275,7 +275,7 @@
       ],
       [
         "Last worker UTC",
-        "2026-12-09T04:59:44.355Z"
+        "2026-12-09T05:03:14.878Z"
       ],
       [
         "Last worker status",
@@ -283,7 +283,7 @@
       ],
       [
         "Processed transitions",
-        "3"
+        "0"
       ],
       [
         "Deferred row errors",
@@ -296,7 +296,7 @@
       ],
       [
         "Monitor status",
-        "CHECKED fund:RETRY rift:SUCCESS"
+        "CHECKED fund:SUCCESS rift:SUCCESS"
       ],
       [
         "Task mode",
@@ -312,29 +312,63 @@
       ],
       [
         "Reliability status",
-        "ARCHIVE_VERIFIED_6"
+        "ARCHIVE_READY"
       ]
     ],
     "health": {
       "Runtime version": "1.0.0",
-      "Worker observed UTC": "2026-12-09T04:59:42.877Z",
-      "Active monitor rows": "8",
+      "Worker observed UTC": "2026-12-09T05:03:13.357Z",
+      "Active monitor rows": "10",
       "Archived chunks": "1",
       "Archived attempts": "6",
-      "Reserved GETs UTC day": "28",
-      "Fundamentals latest": "RETRY:TRANSIENT_HTTP",
+      "Reserved GETs UTC day": "32",
+      "Fundamentals latest": "SUCCESS",
       "Rift-suite latest": "SUCCESS",
       "Daily task status": "AUTO-V09-20261209 COMPLETED",
-      "Archive status": "ARCHIVE_VERIFIED_6",
-      "Exception inbox": "fund:RETRY:TRANSIENT_HTTP",
+      "Archive status": "ARCHIVE_READY",
+      "Exception inbox": "NONE",
       "Soak first UTC": "2026-12-09T04:59:42.877Z",
-      "Soak last UTC": "2026-12-09T04:59:42.877Z",
-      "Soak observed cycles": "1",
+      "Soak last UTC": "2026-12-09T05:03:13.357Z",
+      "Soak observed cycles": "2",
       "Soak gap count": "0",
       "Soak status": "COLLECTING_OR_REVIEW",
       "Queue rows": "98",
-      "Archive audit": "NOT_YET_OBSERVED",
+      "Archive audit": "FULL_CHAIN_VERIFIED 2026-12-09T05:03:06.135Z",
       "Soak exception cycles": "1"
+    }
+  },
+  "recovery": {
+    "workerUtc": "2026-12-09T05:03:14.878Z",
+    "health": {
+      "Runtime version": "1.0.0",
+      "Worker observed UTC": "2026-12-09T05:03:13.357Z",
+      "Active monitor rows": "10",
+      "Archived chunks": "1",
+      "Archived attempts": "6",
+      "Reserved GETs UTC day": "32",
+      "Fundamentals latest": "SUCCESS",
+      "Rift-suite latest": "SUCCESS",
+      "Daily task status": "AUTO-V09-20261209 COMPLETED",
+      "Archive status": "ARCHIVE_READY",
+      "Exception inbox": "NONE",
+      "Soak first UTC": "2026-12-09T04:59:42.877Z",
+      "Soak last UTC": "2026-12-09T05:03:13.357Z",
+      "Soak observed cycles": "2",
+      "Soak gap count": "0",
+      "Soak status": "COLLECTING_OR_REVIEW",
+      "Queue rows": "98",
+      "Archive audit": "FULL_CHAIN_VERIFIED 2026-12-09T05:03:06.135Z",
+      "Soak exception cycles": "1"
+    },
+    "recovery": "NEXT_SLOT_SUCCESS",
+    "sameSlotRetry": "NOT_LIVE_VERIFIED",
+    "archiveRuntimeAudit": "FULL_CHAIN_VERIFIED",
+    "preservedReceipts": 16,
+    "previousFaultPreserved": true,
+    "sourceCommit": "ffa50b46afaaccf73f0d1341fd53ea95ad40a908",
+    "priorCI": {
+      "runId": 48233000439,
+      "conclusion": "success"
     }
   }
 }
