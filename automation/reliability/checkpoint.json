@@ -1,5 +1,5 @@
 {
-  "status": "ACTIVATED_PENDING_RUNTIME",
+  "status": "LIVE_SMOKE_PASS_ARCHIVE_REPLAY_PENDING_RECOVERY",
   "baseline": "34d85622ae2dd82f3834b9d845cb29c5588cdaae",
   "candidate": "85b96010d1bdb037f624605790ea0e3e71ff26fa",
   "release": {
@@ -199,7 +199,7 @@
       "WF_SYSTEM_CHECK"
     ]
   ],
-  "next": "Read current Ops/Health/Commands A97:G99/Monitor/MonitorArchive; after existing trigger executes, capture coherent live snapshot, replay complete archive+active rows and legacy receipt; confirm all smoke results; close functional acceptance only after verified evidence; retain 24h soak separately.",
+  "next": "Verify existing CI replay of live evidence; observe next real worker cycles for retry recovery and full archive audit. Preserve transient error and first soak window; do not reset or mark 24h PASS. Update acceptance and workbook summary with measured status.",
   "activation": {
     "releaseCommit": "a1de19e240e79115b905d82fa0f33f3e56a4a18a",
     "cdRun": 48230444870,
@@ -227,5 +227,18 @@
     "offlineVerifier": "verify-live.mjs",
     "runtimeAcceptance": "OPEN",
     "soak": "NOT_ACCEPTED"
+  },
+  "live": {
+    "evidence": "live-evidence.json",
+    "workerUtc": "2026-12-09T04:59:44.355Z",
+    "smoke": "3/3 PASS",
+    "archiveChunks": 1,
+    "archivedAttempts": 6,
+    "activeAttempts": 8,
+    "legacyReceiptUnchanged": true,
+    "exception": "fund:RETRY:TRANSIENT_HTTP",
+    "archiveAudit": "NOT_YET_OBSERVED",
+    "soakFirstUtc": "2026-12-09T04:59:42.877Z",
+    "soakExceptionCycles": 1
   }
 }

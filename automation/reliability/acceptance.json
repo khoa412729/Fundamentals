@@ -7,10 +7,13 @@
   "activationReadback": "PASS",
   "reliabilityCI": "35/35 PASS per candidate/main CI; fixtures",
   "compatibilityCI": "42/42 PASS per candidate/main CI; fixtures",
-  "functionalRuntime": "PENDING_TRIGGER",
+  "functionalRuntime": "SMOKE_3_OF_3_PASS; ARCHIVE_AND_HEALTH_OBSERVED; REPLAY_AND_RECOVERY_PENDING",
   "soak": {
-    "status": "OPEN",
-    "firstObservedUtc": null
+    "status": "COLLECTING_OR_REVIEW",
+    "firstObservedUtc": "2026-12-09T04:59:42.877Z",
+    "observedCycles": 1,
+    "exceptionCycles": 1,
+    "gapCount": 0
   },
   "limits": [
     "No fault injection against live credentials or archive",
@@ -18,5 +21,8 @@
     "No dispatch, OAuth expansion or new trigger"
   ],
   "evidence": "activation-readback.json",
-  "verifier": "verify-live.mjs"
+  "verifier": "verify-live.mjs",
+  "liveEvidence": "live-evidence.json",
+  "exception": "fund:RETRY:TRANSIENT_HTTP",
+  "archiveAudit": "NOT_YET_OBSERVED"
 }
