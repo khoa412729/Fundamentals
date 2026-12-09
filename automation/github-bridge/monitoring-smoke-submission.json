@@ -1,0 +1,33 @@
+{
+  "status": "SUBMITTED_READBACK",
+  "submittedUtc": "2026-12-09T01:02:58.386Z",
+  "timeSource": "Sheets modified_time at readback; service timestamp preceded worker bootstrap output, use as lower-bound proxy only",
+  "rows": [
+    {
+      "row": 83,
+      "id": "V31-V070-MON-LEGACY",
+      "command": "WF_SYSTEM_CHECK",
+      "status": "PENDING"
+    },
+    {
+      "row": 84,
+      "id": "V31-V070-MON-FUND",
+      "command": "GH_READ_FUND",
+      "status": "PENDING"
+    },
+    {
+      "row": 85,
+      "id": "V31-V070-MON-RIFT",
+      "command": "GH_READ_RIFT",
+      "status": "PENDING"
+    },
+    {
+      "row": 86,
+      "id": "V31-V070-MON-REVIEW",
+      "command": "JOB_GH_CI_REVIEW",
+      "status": "PENDING"
+    }
+  ],
+  "releaseBlob": "8b78b5c823af6ece2bc30f699e67ea3a1f7da88a",
+  "scope": "fixed smoke harness only; no dispatch"
+}
