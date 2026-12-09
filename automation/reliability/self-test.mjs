@@ -64,4 +64,37 @@ test('task circuit does not admit after duplicate ID',()=>{
 test('health gate blocks dependent monitor and storage steps',()=>{ctx.t=new Date(now).toISOString();const out=run("(()=>{const j=newJob_('AUTO-V09-20261209',AUTO_COMMAND,'2026-12-09T00:00:00.000Z',t);for(let i=0;i<3;i++)jobTick_(j,t,()=>['DONE',JSON.stringify({runtimeVersion:BRIDGE_VERSION,workerTriggers:2,maxBatch:20}),t],()=>{});return JSON.parse(jobOutput_(j,t)[1]);})()");assert.equal(out.outcome,'BLOCKED');assert.equal(out.counts.blocked,1);assert.equal(out.counts.skipped,2)});
 test('task admission soft queue cap stops before ledger reads',()=>{const q={getLastRow:()=>901,getRange:()=>{throw Error('must not read')}};const control={getRange:(a,b,n,w)=>a===11?range(()=>[['Task mode','ON']],()=>{}):a===12?range(()=>[[status]],v=>status=v[0][0]):range(()=>[['Setting','Value'],['Worker mode','RUN']],()=>{})};ctx.q=q;ctx.control=control;run('autoTick_(q,control,Date.now()+240000)');assert.equal(status,'CAPACITY_QUEUE')});
 
+
+function relFixture(){
+ const props=new Map([['ACC_GITHUB_READ_TOKEN','fixture-read-token-not-real']]);
+ ctx.PropertiesService={getScriptProperties:()=>({getProperty:k=>props.get(k)??null,setProperty:(k,v)=>props.set(k,v)})};
+ const header=Array.from(run('MON_HEADERS')),archiveHeader=Array.from(run('REL_HEADER')),healthHeader=Array.from(run('REL_HEALTH'));
+ const grid={Commands:[['ID','Command','Status','Result','Processed UTC','Not Before UTC','Checkpoint JSON']],Monitor:[header],MonitorArchive:[archiveHeader],Ops:[['Setting','Value'],['Worker mode','RUN'],['Instruction',''],['Last worker UTC',''],['Last worker status',''],['Processed transitions',''],['Deferred row errors',''],['',''],['Monitor mode','ON'],['Monitor status','PREPARED'],['Task mode','OFF'],['Task status','PREPARED'],['Reliability mode','ON'],['Reliability status','PREPARED']],Health:healthHeader.map(x=>[x,''])};
+ let failDelete=false,failCopy=false;
+ const max={Monitor:5001,MonitorArchive:2001};
+ const book={getId:()=> '1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ',getSheetByName:name=>!grid[name]?null:({getParent:()=>book,getLastRow:()=>grid[name].length,getMaxRows:()=>max[name]??100,deleteRows:(r,n)=>{if(failDelete)throw Error('delete interrupted');grid[name].splice(r-1,n);max[name]-=n;},insertRowsAfter:(r,n)=>max[name]+=n,getRange:(r,c,n,w)=>range(()=>Array.from({length:n},(_,i)=>Array.from({length:w},(_,j)=>grid[name][r-1+i]?.[c-1+j]??'')),v=>{if(failCopy&&name==='MonitorArchive')throw Error('copy failed');v.forEach((x,i)=>{const row=grid[name][r-1+i]??(grid[name][r-1+i]=[]);x.forEach((y,j)=>row[c-1+j]=y)})})})};
+ ctx.SpreadsheetApp={flush(){},getActiveSpreadsheet:()=>book};ctx.LockService={getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})};ctx.ScriptApp={getProjectTriggers:()=>[{getHandlerFunction:()=> 'processCommands'}]};
+ ctx.b=book;ctx.o=book.getSheetByName('Ops');ctx.q=book.getSheetByName('Commands');
+ // Four completed slots at 02:00, 02:30, 03:00, 03:30; preserve the latest two targets.
+ for(let i=0;i<4;i++){now=Date.parse('2026-12-09T02:00:00.000Z')+i*1800000;both();run('monTick_(b,o,Date.now()+240000)');}
+ now=Date.parse('2026-12-09T04:31:00.000Z');
+ return {grid,props,archive:()=>run('relArchiveTick_(b,o,Date.now()+240000)'),health:()=>run('relHealth_(q,o,Date.now()+240000)'),failDelete:v=>failDelete=v,failCopy:v=>failCopy=v};
+}
+test('archive exact oldest whole slots, preserve quota, fingerprint and active grid',()=>{
+ const f=relFixture(),before=JSON.stringify(f.grid.Monitor.slice(1));f.archive();
+ assert.equal(f.grid.MonitorArchive.length,2);const p=JSON.parse(f.grid.MonitorArchive[1][2]);
+ assert.equal(p.rows.length,4);assert.equal(JSON.stringify([...p.rows,...f.grid.Monitor.slice(1)]),before);
+ assert.equal(run('relSeed_(b,relActive_(b).rows,new Date().toISOString()).reserved'),8);
+ assert.equal(run('monValidate_(relActive_(b).rows,new Date().toISOString(),relSeed_(b,relActive_(b).rows,new Date().toISOString())).reserved'),16);
+ both();run('monTick_(b,o,Date.now()+240000)');assert.equal(JSON.parse(f.grid.Monitor.at(-1)[5]).change,'UNCHANGED');
+ f.archive();f.health();assert.equal(f.grid.Health[3][1],'1');assert.equal(f.grid.Health[4][1],'4');assert.equal(f.grid.Health[10][1],'NONE');assert.match(f.grid.Health[17][1],/FULL_CHAIN_VERIFIED/);
+});
+test('copy failure leaves source untouched',()=>{const f=relFixture(),before=JSON.stringify(f.grid.Monitor);f.failCopy(true);f.archive();assert.equal(JSON.stringify(f.grid.Monitor),before);assert.equal(f.grid.MonitorArchive.length,1);assert.equal(f.grid.Ops[13][1],'ARCHIVE_ERROR:COPY')});
+test('interrupted delete recovery, no duplicate archive or quota replay',()=>{const f=relFixture(),before=JSON.stringify(f.grid.Monitor);f.failDelete(true);f.archive();assert.equal(JSON.stringify(f.grid.Monitor),before);assert.equal(f.grid.MonitorArchive.length,2);assert.equal(f.grid.Ops[13][1],'ARCHIVE_ERROR:PRUNE');const n=calls.length;run('monTick_(b,o,Date.now()+240000)');assert.equal(calls.length,n);f.failDelete(false);f.archive();assert.equal(f.grid.MonitorArchive.length,2);assert.equal(f.grid.Ops[13][1],'ARCHIVE_RECOVERED');assert.equal(f.grid.Monitor.length,5)});
+test('archive corrupt or missing fails closed',()=>{const f=relFixture();f.archive();f.grid.MonitorArchive[1][2]='{}';const n=calls.length,before=JSON.stringify(f.grid.Monitor);f.archive();run('monTick_(b,o,Date.now()+240000)');assert.equal(calls.length,n);assert.equal(JSON.stringify(f.grid.Monitor),before);assert.match(f.grid.Ops[13][1],/^ARCHIVE_ERROR/);assert.match(f.grid.Ops[9][1],/^MONITOR_ERROR/)});
+test('archive head deletion fails closed',()=>{const f=relFixture();f.archive();f.grid.MonitorArchive.splice(1);const n=calls.length;run('monTick_(b,o,Date.now()+240000)');assert.equal(calls.length,n);assert.match(f.grid.Ops[9][1],/^MONITOR_ERROR/)});
+test('token diagnostics are sanitized and do not infer expiration',()=>{assert.equal(run("relDiagnostic_(new Error('GitHub authentication rejected'))"),'AUTH_REJECTED');assert.equal(run("relDiagnostic_(new Error('GitHub permission or rate limit rejected'))"),'ACCESS_OR_RATE_LIMIT');assert.equal(run("relDiagnostic_(new Error('secret raw value'))"),'READ_REJECTED')});
+test('historical v0.9 actual terminal receipt still accepted, no repeat admission',()=>{const f=relFixture(),ev=JSON.parse(readFileSync(new URL('../orchestration/live-evidence.json',import.meta.url),'utf8'));ctx.r=ev.taskRow;assert.equal(run('autoTerminal_(r)'),'COMPLETED');f.grid.Commands.push(ev.taskRow);f.grid.Ops[10][1]='ON';run('autoTick_(q,o,Date.now()+240000)');assert.equal(f.grid.Commands.length,2);assert.equal(f.grid.Ops[11][1],ev.taskRow[0]+' COMPLETED')});
+test('full worker invokes archive, monitor, task and dashboard without new trigger',()=>{const f=relFixture();f.grid.Commands.push(['TEST','VERSION','PENDING','','','','']);both();run('processCommands()');assert.equal(f.grid.Commands[1][3],'1.0.0');assert.equal(f.grid.Ops[4][1],'OK');assert.equal(f.grid.MonitorArchive.length,2);assert.equal(f.grid.Health[0][1],'1.0.0');assert.equal(f.grid.Health[13][1],'1');assert.equal(f.grid.Health[15][1],'COLLECTING_OR_REVIEW');now+=300000;run('processCommands()');assert.equal(f.grid.Health[13][1],'2')});
+
 console.log(JSON.stringify({classification:'autonomous monitor VM fixtures; HTTP and Sheets mocked',total:tests.length,passed:tests.filter(x=>x.passed).length,failed:tests.filter(x=>!x.passed)}));if(tests.some(x=>!x.passed))process.exitCode=1;

@@ -985,7 +985,7 @@ function autoTick_(sheet,ops,deadline){
 // Only whole expired slots are eligible; latest per-target receipts stay active. Daily quota and fingerprint seed retained.
 const REL_HEADER=['Chunk ID','Previous SHA-256','Payload JSON','SHA-256'];
 const REL_MAX_CHUNKS=2000,REL_BATCH=32,REL_MIN_BATCH=16,REL_AGE=7200000,REL_MAX_PAYLOAD=35000;
-const REL_HEALTH=['Runtime version','Worker observed UTC','Active monitor rows','Archived chunks','Archived attempts','Reserved GETs UTC day','Fundamentals latest','Rift-suite latest','Daily task status','Archive status','Exception inbox','Soak first UTC','Soak last UTC','Soak observed cycles','Soak gap count','Soak status','Queue rows'];
+const REL_HEALTH=['Runtime version','Worker observed UTC','Active monitor rows','Archived chunks','Archived attempts','Reserved GETs UTC day','Fundamentals latest','Rift-suite latest','Daily task status','Archive status','Exception inbox','Soak first UTC','Soak last UTC','Soak observed cycles','Soak gap count','Soak status','Queue rows','Archive audit','Soak exception cycles'];
 function relDiagnostic_(e){
  const m=e&&e.message;
  return m==='GitHub credential not configured'?'CREDENTIAL_MISSING':m==='GitHub authentication rejected'?'AUTH_REJECTED':m==='GitHub permission or rate limit rejected'?'ACCESS_OR_RATE_LIMIT':m==='GitHub target inaccessible'?'TARGET_INACCESSIBLE':m==='GitHub read temporarily unavailable'?'TRANSIENT_HTTP':m==='GitHub run temporarily unavailable'?'OBSERVATION_CHANGED':'READ_REJECTED';
@@ -1015,7 +1015,7 @@ function relTail_(book,now){
  const n=sh.getLastRow(),r=relRead_(sh,n,1,1,4)[0],p=relDecode_(r,now);
  if(n===2)monAssert_(r[1]===''&&JSON.stringify(p.before)===JSON.stringify(relEmpty_()));
  else {const prev=relRead_(sh,n-1,1,1,4)[0],q=relDecode_(prev,now);monAssert_(r[1]===prev[3]&&JSON.stringify(q.after)===JSON.stringify(p.before));}
- return {sh,count:n-1,seed:p.after,hash:r[3],rows:p.rows};
+ return {sh,count:n-1,seed:p.after,hash:r[3],rows:p.rows,previous:r[1]};
 }
 function relOverlap_(rows,t){
  if(!t.rows.length)return false;
@@ -1023,7 +1023,35 @@ function relOverlap_(rows,t){
  if(overlap)monAssert_(rows.length>=t.rows.length&&JSON.stringify(rows.slice(0,t.rows.length))===JSON.stringify(t.rows)&&rows.slice(t.rows.length).every(r=>r[2]>t.seed.cut));
  return overlap;
 }
-function relSeed_(book,rows,now){const t=relTail_(book,now);monAssert_(!relOverlap_(rows,t));return t.count?t.seed:null;}
+const REL_HEAD='ACC_REL_ARCHIVE_HEAD_V1',REL_AUDIT='ACC_REL_ARCHIVE_AUDIT_V1',REL_AUDIT_BLOCK='ACC_REL_ARCHIVE_AUDIT_BLOCK_V1';
+function relHead_(t){return JSON.stringify({count:t.count,hash:t.hash});}
+function relCheckHead_(t,rows,allowAdopt){
+ const p=ghProperties_(),raw=p.getProperty(REL_HEAD);
+ monAssert_(!p.getProperty(REL_AUDIT_BLOCK));
+ if(!t.count){monAssert_(!raw||raw===relHead_(t));return;}
+ if(raw===relHead_(t))return;
+ // Only adopt the one next chunk if the copied prefix still exists byte-for-byte.
+ const previous=raw?JSON.parse(raw):{count:0,hash:''};
+ monAssert_(allowAdopt&&previous.count===t.count-1&&previous.hash===t.previous&&relOverlap_(rows,t));
+ p.setProperty(REL_HEAD,relHead_(t));monAssert_(p.getProperty(REL_HEAD)===relHead_(t));
+}
+function relSeed_(book,rows,now){const t=relTail_(book,now);relCheckHead_(t,rows,false);monAssert_(!relOverlap_(rows,t));return t.count?t.seed:null;}
+function relAudit_(t,now){
+ const props=ghProperties_();
+ monAssert_(!props.getProperty(REL_AUDIT_BLOCK));
+ if(!t.count)return 'EMPTY';
+ const raw=props.getProperty(REL_AUDIT),old=raw?JSON.parse(raw):null;
+ let state=old||{cursor:0,hash:'',seed:relEmpty_(),verifiedUtc:''};
+ try{
+  monAssert_(Number.isInteger(state.cursor)&&state.cursor>=0&&state.cursor<=t.count&&relSeedValid_(state.seed));
+  if(state.cursor===t.count){monAssert_(state.hash===t.hash&&JSON.stringify(state.seed)===JSON.stringify(t.seed));state={cursor:0,hash:'',seed:relEmpty_(),verifiedUtc:state.verifiedUtc};}
+  const n=Math.min(4,t.count-state.cursor),rows=relRead_(t.sh,state.cursor+2,1,n,4);
+  for(const r of rows){const q=relDecode_(r,now);monAssert_(r[1]===state.hash&&JSON.stringify(q.before)===JSON.stringify(state.seed));state.cursor++;state.hash=r[3];state.seed=q.after;}
+  if(state.cursor===t.count){monAssert_(state.hash===t.hash&&JSON.stringify(state.seed)===JSON.stringify(t.seed));state.verifiedUtc=now;}
+  props.setProperty(REL_AUDIT,JSON.stringify(state));
+  return state.cursor===t.count?'FULL_CHAIN_VERIFIED '+state.verifiedUtc:'AUDIT '+state.cursor+'/'+t.count;
+ }catch(e){props.setProperty(REL_AUDIT_BLOCK,'REVIEW_REQUIRED');throw Error('Archive audit blocked');}
+}
 function relPrefix_(rows,now,first){
  let n=0;
  for(let i=0;i<Math.min(rows.length,REL_BATCH);i++){
@@ -1038,7 +1066,7 @@ function relActive_(book){const sh=book.getSheetByName('Monitor'),n=sh&&sh.getLa
 function relPrune_(book,ops,active,t,now){
  const n=t.rows.length;monAssert_(n>0&&relOverlap_(active.rows,t)&&JSON.stringify(relRead_(active.sh,2,1,n,7))===JSON.stringify(t.rows)&&opsMode_(ops)==='RUN'&&relMode_(ops));
  // Confirm copied bytes immediately before removing exact duplicate rows. No unverified deletion.
- const tail=relTail_(book,now);monAssert_(tail.hash===t.hash&&JSON.stringify(tail.rows)===JSON.stringify(t.rows));
+ const tail=relTail_(book,now);monAssert_(tail.hash===t.hash&&JSON.stringify(tail.rows)===JSON.stringify(t.rows));relCheckHead_(tail,active.rows,false);
  monValidate_(active.rows.slice(n),now,t.seed);
  active.sh.deleteRows(2,n);SpreadsheetApp.flush();
  const after=relActive_(book);monAssert_(JSON.stringify(after.rows)===JSON.stringify(active.rows.slice(n)));
@@ -1050,7 +1078,7 @@ function relArchiveTick_(book,ops,deadline){
  let stage='CONTROL';
  try{
   if(!relMode_(ops)||opsMode_(ops)!=='RUN'||deadline-Date.now()<90000)return;
-  const now=new Date().toISOString();stage='VERIFY';const active=relActive_(book),tail=relTail_(book,now);monAssert_(tail.sh);
+  const now=new Date().toISOString();stage='VERIFY';const active=relActive_(book),tail=relTail_(book,now);monAssert_(tail.sh);relCheckHead_(tail,active.rows,true);relAudit_(tail,now);
   if(relOverlap_(active.rows,tail)){stage='RECOVER_COPY';relPrune_(book,ops,active,tail,now);relStatus_(ops,'ARCHIVE_RECOVERED');return;}
   monValidate_(active.rows,now,tail.count?tail.seed:null);
   if(active.sh.getMaxRows()<MON_MAX_ROWS+1)active.sh.insertRowsAfter(active.sh.getMaxRows(),MON_MAX_ROWS+1-active.sh.getMaxRows());
@@ -1061,7 +1089,7 @@ function relArchiveTick_(book,ops,deadline){
   monAssert_(dest.getValues()[0].every(v=>v==='')&&!dest.getFormulas()[0].some(Boolean));
   dest.setNumberFormat('@').setValues([r]);SpreadsheetApp.flush();
   monAssert_(JSON.stringify(dest.getValues()[0])===JSON.stringify(r));
-  stage='PRUNE';relPrune_(book,ops,active,relTail_(book,now),now);relStatus_(ops,'ARCHIVE_VERIFIED_'+n);
+  stage='PRUNE';const next=relTail_(book,now);relCheckHead_(next,active.rows,true);relPrune_(book,ops,active,next,now);relStatus_(ops,'ARCHIVE_VERIFIED_'+n);
  }catch(e){try{relStatus_(ops,'ARCHIVE_ERROR:'+stage);}catch(ignored){console.log('Archive status unavailable');}}
 }
 function relHealth_(sheet,ops,deadline){
@@ -1088,7 +1116,9 @@ function relHealth_(sheet,ops,deadline){
  monAssert_(utc_(first)&&(!last||utc_(last))&&Number.isSafeInteger(cycles)&&cycles>=0&&Number.isSafeInteger(gaps)&&gaps>=0);
  const slot=x=>Math.floor(Date.parse(x)/300000),advance=!last||slot(now)>slot(last);
  const count=cycles+(advance?1:0),gap=gaps+(last&&advance?Math.max(0,slot(now)-slot(last)-1):0);
- const soak=Date.parse(now)-Date.parse(first)>=86400000&&count>=276&&gap<=12&&issues.length===0?'24H_OBSERVED_WITHIN_GAP_BUDGET':'COLLECTING_OR_REVIEW';
- const values=[BRIDGE_VERSION,now,String(active.rows.length),String(t.count),String(t.seed.total),String(reserve),...snap,ctl[3][1],ctl[5][1],issues.join(' | ')||'NONE',first,now,String(count),String(gap),soak,String(sheet.getLastRow()-1)];
+ const prevIssues=Number(m[18][1]||0);monAssert_(Number.isSafeInteger(prevIssues)&&prevIssues>=0);const exceptionCycles=prevIssues+(advance&&issues.length?1:0);
+ const soak=Date.parse(now)-Date.parse(first)>=86400000&&count>=276&&gap<=12&&exceptionCycles===0&&issues.length===0?'24H_OBSERVED_WITHIN_GAP_BUDGET':'COLLECTING_OR_REVIEW';
+ const auditRaw=ghProperties_().getProperty(REL_AUDIT),audit=auditRaw?JSON.parse(auditRaw):null;const auditStatus=ghProperties_().getProperty(REL_AUDIT_BLOCK)?'REVIEW_REQUIRED':audit?(audit.cursor===t.count?'FULL_CHAIN_VERIFIED '+audit.verifiedUtc:'AUDIT '+audit.cursor+'/'+t.count):'NOT_YET_OBSERVED';
+ const values=[BRIDGE_VERSION,now,String(active.rows.length),String(t.count),String(t.seed.total),String(reserve),...snap,ctl[3][1],ctl[5][1],issues.join(' | ')||'NONE',first,now,String(count),String(gap),soak,String(sheet.getLastRow()-1),auditStatus,String(exceptionCycles)];
  health.getRange(1,2,values.length,1).setNumberFormat('@').setValues(values.map(v=>[v]));SpreadsheetApp.flush();
 }
