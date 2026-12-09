@@ -1,0 +1,22 @@
+{
+  "status": "SUBMITTED_READBACK",
+  "submittedUtc": "2026-12-09T00:58:06.108Z",
+  "timeSource": "Sheets modified_time at immediate readback",
+  "rows": [
+    {
+      "row": 81,
+      "id": "V31-V070-MON-VERSION",
+      "command": "VERSION",
+      "status": "PENDING"
+    },
+    {
+      "row": 82,
+      "id": "V31-V070-MON-PING",
+      "command": "PING",
+      "status": "PENDING"
+    }
+  ],
+  "mode": "RUN",
+  "preSubmitWorkerUtc": "2026-12-09T00:58:05.959Z",
+  "scope": "no dispatch"
+}
