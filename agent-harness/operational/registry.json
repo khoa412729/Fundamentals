@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "owner": "khoa412729",
-  "revision": 30,
-  "parentBlob": "86449ca90e2a3a4cffe7f9d3b4757b73b48c5020",
-  "parentDigest": "d5333c66f28dd5ccb8d719c20658e29e6c90b7079080df9e50b9c1ea2ccefb69",
+  "revision": 31,
+  "parentBlob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+  "parentDigest": "7753100893518c32bb3ae01f0bfe8af88519c1f0adf7418b995d532abe4769a0",
   "history": [
     {
       "id": "pge-v080",
@@ -1330,12 +1330,314 @@
         "retryAuthorized": false,
         "digest": "5870b38b8be963a519de262ff77526f095034429ad7ef2d578af964166e65f1f"
       }
+    },
+    {
+      "id": "acc-v2-unified-operations-review",
+      "kind": "unified-operations",
+      "priority": 10,
+      "request": {
+        "id": "acc-v2-unified-operations-review",
+        "intent": "unified-operations-review",
+        "domain": "unified-operations",
+        "mode": "read",
+        "pins": [
+          [
+            "khoa412729/Fundamentals",
+            "automation/unified-runtime/v2-live-acc.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "b4112af7459a73b7fb12757cd35374d8b4fbf8a5"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "automation/unified-runtime/v2-live-github.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "0604051fdb8c15c9f941a0ac423b2265bcfa04cd"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "automation/unified-runtime/v2-accepted-release.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "ad817dcb21ca67518877ce3ccbe5951a1692966f"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "automation/unified-runtime/v2-accepted-acceptance.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "91343cd16e64cb1d3436bba26a632705b864f663"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "automation/execution/soak-v1.1.1-endpoint.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "fbf749a45ee88cb03548a98316e636ee4076f133"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "automation/unified-runtime/github-snapshot.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "125c08c6ffdf6ce554d145b3b51df5b1c096b828"
+          ]
+        ]
+      },
+      "grant": {
+        "authorized": true,
+        "origin": "user-turn",
+        "mode": "read",
+        "repo": "khoa412729/Fundamentals",
+        "domain": "unified-operations",
+        "taskId": "acc-v2-unified-operations-review",
+        "pins": [
+          [
+            "khoa412729/Fundamentals",
+            "automation/unified-runtime/v2-live-acc.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "b4112af7459a73b7fb12757cd35374d8b4fbf8a5"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "automation/unified-runtime/v2-live-github.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "0604051fdb8c15c9f941a0ac423b2265bcfa04cd"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "automation/unified-runtime/v2-accepted-release.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "ad817dcb21ca67518877ce3ccbe5951a1692966f"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "automation/unified-runtime/v2-accepted-acceptance.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "91343cd16e64cb1d3436bba26a632705b864f663"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "automation/execution/soak-v1.1.1-endpoint.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "fbf749a45ee88cb03548a98316e636ee4076f133"
+          ],
+          [
+            "khoa412729/Fundamentals",
+            "automation/unified-runtime/github-snapshot.json",
+            "761a27e732c57017050e823c3886ea7795a97d3d",
+            "125c08c6ffdf6ce554d145b3b51df5b1c096b828"
+          ]
+        ]
+      },
+      "state": {
+        "schema": 1,
+        "version": "0.8.0",
+        "owner": "khoa412729",
+        "revision": 1,
+        "parentDigest": "78e0447443b2522640a8ea690d327251bead4ca19cc39ae8a4b3ef743cacd9e9",
+        "parentBlob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+        "operation": {
+          "actor": "khoa412729",
+          "command": {
+            "id": "acc-v2-unified-operations-review",
+            "op": "register",
+            "record": {
+              "id": "acc-v2-unified-operations-review",
+              "owner": "khoa412729",
+              "authority": "user-authorized read-only POC",
+              "scope": "098a5b67c2b4ec22f077728adef195da9616d2474131a100f17838885a423938",
+              "provenance": "v2.0 governed adapter",
+              "decisions": [],
+              "state": {
+                "schema": 1,
+                "version": "0.7.0",
+                "goalId": "acc-v2-unified-operations-review",
+                "objective": "Verify bounded read-only evidence",
+                "criteria": [
+                  "verified"
+                ],
+                "allowedKinds": [
+                  "read"
+                ],
+                "budget": {
+                  "tasks": 1,
+                  "attempts": 2,
+                  "perTask": 2
+                },
+                "status": "ACTIVE",
+                "attempts": 0,
+                "tasks": [
+                  {
+                    "id": "observe",
+                    "kind": "read",
+                    "priority": 1,
+                    "depends": [],
+                    "purpose": "Read scoped evidence",
+                    "gate": "Verified source and result",
+                    "status": "PENDING",
+                    "attempts": 0,
+                    "evidence": null
+                  }
+                ],
+                "events": [
+                  {
+                    "seq": 1,
+                    "type": "GOAL_CREATED"
+                  }
+                ],
+                "finalQA": null,
+                "stopReason": null
+              }
+            }
+          }
+        },
+        "goals": [
+          {
+            "id": "acc-v2-unified-operations-review",
+            "owner": "khoa412729",
+            "authority": "user-authorized read-only POC",
+            "scope": "098a5b67c2b4ec22f077728adef195da9616d2474131a100f17838885a423938",
+            "provenance": "v2.0 governed adapter",
+            "decisions": [],
+            "state": {
+              "schema": 1,
+              "version": "0.7.0",
+              "goalId": "acc-v2-unified-operations-review",
+              "objective": "Verify bounded read-only evidence",
+              "criteria": [
+                "verified"
+              ],
+              "allowedKinds": [
+                "read"
+              ],
+              "budget": {
+                "tasks": 1,
+                "attempts": 2,
+                "perTask": 2
+              },
+              "status": "ACTIVE",
+              "attempts": 0,
+              "tasks": [
+                {
+                  "id": "observe",
+                  "kind": "read",
+                  "priority": 1,
+                  "depends": [],
+                  "purpose": "Read scoped evidence",
+                  "gate": "Verified source and result",
+                  "status": "PENDING",
+                  "attempts": 0,
+                  "evidence": null
+                }
+              ],
+              "events": [
+                {
+                  "seq": 1,
+                  "type": "GOAL_CREATED"
+                }
+              ],
+              "finalQA": null,
+              "stopReason": null
+            }
+          }
+        ],
+        "digest": "16f3b697704d622cf38b25b8e2211cad07843d956c46922e81db4cd47da8cb78"
+      },
+      "status": "ACTIVE",
+      "receipt": null,
+      "feedback": null
     }
   ],
   "event": {
-    "op": "complete",
-    "id": "v30-acc-observation",
-    "evidenceBlob": "0f29b83bc075380b104d451ea8873ad3b5496bf8"
+    "op": "register",
+    "id": "acc-v2-unified-operations-review",
+    "priority": 10,
+    "request": {
+      "id": "acc-v2-unified-operations-review",
+      "intent": "unified-operations-review",
+      "domain": "unified-operations",
+      "mode": "read",
+      "pins": [
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-live-acc.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "b4112af7459a73b7fb12757cd35374d8b4fbf8a5"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-live-github.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "0604051fdb8c15c9f941a0ac423b2265bcfa04cd"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-accepted-release.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "ad817dcb21ca67518877ce3ccbe5951a1692966f"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-accepted-acceptance.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "91343cd16e64cb1d3436bba26a632705b864f663"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/execution/soak-v1.1.1-endpoint.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "fbf749a45ee88cb03548a98316e636ee4076f133"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/github-snapshot.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "125c08c6ffdf6ce554d145b3b51df5b1c096b828"
+        ]
+      ]
+    },
+    "grant": {
+      "authorized": true,
+      "origin": "user-turn",
+      "mode": "read",
+      "repo": "khoa412729/Fundamentals",
+      "domain": "unified-operations",
+      "taskId": "acc-v2-unified-operations-review",
+      "pins": [
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-live-acc.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "b4112af7459a73b7fb12757cd35374d8b4fbf8a5"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-live-github.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "0604051fdb8c15c9f941a0ac423b2265bcfa04cd"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-accepted-release.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "ad817dcb21ca67518877ce3ccbe5951a1692966f"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-accepted-acceptance.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "91343cd16e64cb1d3436bba26a632705b864f663"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/execution/soak-v1.1.1-endpoint.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "fbf749a45ee88cb03548a98316e636ee4076f133"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/github-snapshot.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "125c08c6ffdf6ce554d145b3b51df5b1c096b828"
+        ]
+      ]
+    }
   },
-  "digest": "7753100893518c32bb3ae01f0bfe8af88519c1f0adf7418b995d532abe4769a0"
+  "digest": "6e891ca46dfd19955fc3292a9838c8f34214e57b529a5ea00affb1b9128f1784"
 }

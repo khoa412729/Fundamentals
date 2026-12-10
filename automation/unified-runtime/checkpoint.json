@@ -1,5 +1,5 @@
 {
-  "status": "V2_LIFECYCLE_IMPLEMENTED_CI_PENDING",
+  "status": "V2_LIFECYCLE_REGISTERED",
   "historicalRehearsal": {
     "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
     "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
@@ -102,7 +102,7 @@
     "dispatch": false,
     "productionPromotion": false
   },
-  "next": "Verify CI; apply exact proposed transitions using CAS and snapshot readback; independently verify actual held receipt before finish.",
+  "next": "Read back revision 31 and validate the proposed start transition in CI before holding the task.",
   "lifecycle": {
     "job": "acc-v2-unified-operations-review",
     "registry": "agent-harness/operational/registry.json",
@@ -115,6 +115,15 @@
       "complete"
     ],
     "scope": "first immutable evidence audit; not fresh telemetry or domain execution",
-    "newRegistry": false
+    "newRegistry": false,
+    "registration": {
+      "revision": 31,
+      "blob": "f3602d11308fbccec6cf6c31bf60e58e0f0ca44a",
+      "ci": {
+        "run": 48554089863,
+        "job": 149178509475,
+        "conclusion": "success"
+      }
+    }
   }
 }
