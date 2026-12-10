@@ -1,0 +1,18 @@
+{
+  "id": "ACC-V21-PILOT-01",
+  "status": "CANDIDATE_TESTED_CI_PENDING",
+  "baseline": "7fd28518f9c046647ed24ba91242527f8f172435",
+  "inputs": [
+    "a083d6b18fdba840baebb31311c8043063a6ca73",
+    "ad817dcb21ca67518877ce3ccbe5951a1692966f",
+    "e381acd7e24286771cb901118f5e04fcdd84d254"
+  ],
+  "evidence": {
+    "fullPinnedInputs": "Report core executed in isolated JS on full connector-returned JSON; baseline passed, five negative cases rejected.",
+    "node": "Node v22.16.0 node --test: 6 passed, 0 failed; CLI output verified. Local inputs were a projection of pinned source fields, not byte-identical full files.",
+    "testedReportBlob": "5020d6ce34cff7f0c50b95d20418d8100acf0f11",
+    "testedTestBlob": "cd5764d49c8ecaf05063fa75f66af0055245d100",
+    "ci": "PENDING; existing CI does not invoke new test."
+  },
+  "limits": "No live telemetry, no production changes, no Rift experiments, no recurring authorization."
+}
