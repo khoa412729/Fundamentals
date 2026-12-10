@@ -26,3 +26,7 @@ READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED. [CI](https://github.com/khoa4127
 ## v2.0 accepted-baseline read-only integration
 
 ACC v1.1.1 revision 15 remains production. Host adapter `createUnifiedRuntime` reuses the existing Personal AI OS facade and exact deployed validators. `rà soát vận hành hợp nhất` selects the bounded read-only workflow. Actual ACC and GitHub captures verified by CI: 19/19 new checks and historical 11/11. 144 ledger rows verified; exact current selected CI runs matched; no additional worker GET, new trigger or expanded scope. Native audit was in progress (8/9); offline full-chain validation succeeded. Rift Yi Lab QA CI success is not domain acceptance; B01–B04 remain blocked. No OS registry transition, domain execution or v2 production promotion claimed. [Checkpoint](checkpoint.json).
+
+## Actual operational lifecycle
+
+Job `acc-v2-unified-operations-review` completed in existing Operational Registry revision 34. CI verified all 34 links and exact six-source receipt; no duplicate registry. Review uses immutable captured evidence, not current provider telemetry. Final Personal AI OS regression pending; Rift domain gate remains BLOCKED.

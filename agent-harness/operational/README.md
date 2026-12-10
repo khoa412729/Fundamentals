@@ -36,3 +36,7 @@ Use the [recovery guide](../autonomous/README.md) for held intent reconciliation
 ## v3.0 extension
 
 Registry revision 30, seven completed jobs, nine imported historical references. Use [Personal AI OS](../personal-os/README.md) and final accepted engine pins. Document jobs use an exact scoped GitHub source batch on the same ledger; ACC remains a distinct read-only workflow. Older counts above are historical. Never downgrade to an engine that does not validate document jobs. No ACC runtime or learning policy changes.
+
+## ACC v2.0 bounded Unified Runtime lifecycle
+
+Existing operational registry advanced from revision 30 to 34 via actual persisted register/start/finish/complete transitions; historical 30 and all predecessor links preserved. One completed immutable evidence audit using six pinned Git source reads, independently checked through the connector. No claim of fresh telemetry, new domain execution, automatic activation, new worker trigger or expanded permissions. ACC v1.1.1 remains production. The added job kind requires the compatible lifecycle-aware operational engine; do not downgrade. See [checkpoint](../../automation/unified-runtime/checkpoint.json). Personal AI OS regression is required before final scoped acceptance.

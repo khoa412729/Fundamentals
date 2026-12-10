@@ -1,5 +1,5 @@
 {
-  "status": "V2_LIFECYCLE_COMPLETED_FINAL_REPLAY_PENDING",
+  "status": "V2_LIFECYCLE_PERSISTED_PASS_OS_REGRESSION_PENDING",
   "historicalRehearsal": {
     "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
     "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
@@ -102,7 +102,7 @@
     "dispatch": false,
     "productionPromotion": false
   },
-  "next": "Verify persisted revision 34 chain and receipt in CI, then run Personal AI OS regression and close scoped host integration.",
+  "next": "Verify Personal AI OS regression against expanded live registry; close scoped host integration. Domain execution and production promotion separately blocked.",
   "lifecycle": {
     "job": "acc-v2-unified-operations-review",
     "registry": "agent-harness/operational/registry.json",
@@ -202,6 +202,17 @@
         "job": 149181793496,
         "conclusion": "success"
       }
+    },
+    "finalReplay": {
+      "run": 48555168230,
+      "job": 149182324577,
+      "conclusion": "success",
+      "verifiedCommit": "bef207561884e903c9db710dcc15aa4260161307",
+      "registryRevision": 34,
+      "registryBlob": "e381acd7e24286771cb901118f5e04fcdd84d254",
+      "receiptBlob": "827e36fd60465268963a356a3f610b99281277b3",
+      "receiptDigest": "d43c23ec30e427b089a3780abafda221870a3517fd33d5531c6abc688fc91211",
+      "sourceReads": 6
     }
   }
 }

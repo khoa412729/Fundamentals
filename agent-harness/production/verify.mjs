@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {runtimeProfile} from '../runtime/compat.mjs';
 import {createRuntimeOS} from '../runtime/engine.mjs';
+import {operational} from '../operational/engine.mjs';
 const dir=dirname(fileURLToPath(import.meta.url)),root=resolve(dir,'../..');
 const read=p=>readFileSync(resolve(dir,p),'utf8'),json=p=>JSON.parse(read(p));
 const blob=p=>{const b=readFileSync(resolve(root,p));return createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')};
@@ -20,7 +21,8 @@ test('catalog historical source pins verified',()=>catalog.routes.every(r=>r.sou
 test('current ACC release independently validated',()=>{const r=json('../../automation/release.json');runtimeProfile(r);return blob('automation/apps-script/'+r.source)===r.sourceBlob&&r.revision>=8;});
 test('existing v3.1 adapter unchanged',()=>blob('agent-harness/runtime/adapter.mjs')===intent.adapterBlob);
 test('existing runtime route reused',()=>createRuntimeOS().route('chạy kiểm tra acc').command==='WF_SYSTEM_CHECK');
-test('v3.0 registry retained',()=>blob('agent-harness/operational/registry.json')==='2f5de3c35eed523cde7c95835a337d07569a1c5f');
+test('v3.0 registry historical snapshot retained',()=>blob('agent-harness/operational/snapshots/030.json')==='2f5de3c35eed523cde7c95835a337d07569a1c5f');
+test('current registry valid with preserved historical jobs',()=>{const p='agent-harness/operational/',s=json('../operational/registry.json'),old=json('../operational/snapshots/030.json'),o=operational();return s.revision>=30&&o.validate(s)&&blob(p+'registry.json')===blob(p+'snapshots/'+String(s.revision).padStart(3,'0')+'.json')&&JSON.stringify(s.history)===JSON.stringify(old.history)&&JSON.stringify(s.jobs.slice(0,old.jobs.length))===JSON.stringify(old.jobs);});
 test('ACC source retained',()=>blob('automation/apps-script/Code-v0.6.gs')==='fb97878fe4f2b636df6ac7d908ef2bbd128d36ca');
 const edu=read('outputs/education.md'),adm=read('outputs/administration.md');
 test('source link resolves',()=>existsSync(resolve(dir,'outputs/../../unified/workspaces/education/causal-reasoning.md'))&&edu.includes('(../../unified/workspaces/education/causal-reasoning.md)'));

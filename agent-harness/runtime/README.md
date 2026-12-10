@@ -23,3 +23,7 @@ ACC v0.8.1 revision 11 uses compatible facade with exact release pair; dispatch 
 ## v0.9.0 — registered orchestration accepted
 
 Revision 12; first daily review COMPLETED 3/3, bootstrap 3/3, 9/9 offline evidence checks. [Acceptance](../../automation/orchestration/acceptance.json). Existing monitor and trigger retained; no dispatch. Pending admission not directly captured; circuit and recovery fault cases fixture-tested.
+
+## ACC v2.0 bounded Unified Runtime lifecycle
+
+Existing operational registry advanced from revision 30 to 34 via actual persisted register/start/finish/complete transitions; historical 30 and all predecessor links preserved. One completed immutable evidence audit using six pinned Git source reads, independently checked through the connector. No claim of fresh telemetry, new domain execution, automatic activation, new worker trigger or expanded permissions. ACC v1.1.1 remains production. The added job kind requires the compatible lifecycle-aware operational engine; do not downgrade. See [checkpoint](../../automation/unified-runtime/checkpoint.json). Personal AI OS regression is required before final scoped acceptance.
