@@ -1,5 +1,5 @@
 {
-  "status": "V2_LIFECYCLE_REGISTERED",
+  "status": "V2_LIFECYCLE_HELD",
   "historicalRehearsal": {
     "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
     "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
@@ -102,7 +102,7 @@
     "dispatch": false,
     "productionPromotion": false
   },
-  "next": "Read back revision 31 and validate the proposed start transition in CI before holding the task.",
+  "next": "Verify actual held immutable evidence read in CI; independently read pinned input blobs and persist receipt before finish.",
   "lifecycle": {
     "job": "acc-v2-unified-operations-review",
     "registry": "agent-harness/operational/registry.json",
@@ -122,6 +122,15 @@
       "ci": {
         "run": 48554089863,
         "job": 149178509475,
+        "conclusion": "success"
+      }
+    },
+    "start": {
+      "revision": 32,
+      "blob": "6dde72ad9ff20558c2f32cb5e6f62ab0164f7bbe",
+      "ci": {
+        "run": 48554427455,
+        "job": 149179689453,
         "conclusion": "success"
       }
     }
