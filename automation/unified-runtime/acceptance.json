@@ -1,0 +1,70 @@
+{
+  "version": "2.0.0",
+  "status": "PASS_LIMITED_SCOPE",
+  "scope": "Host-activated immutable cross-system operations evidence review; existing operational lifecycle integration accepted. Not a production Apps Script v2 release or a Rift domain execution.",
+  "baseline": {
+    "commit": "f97375dbc9386ce8e9143dc88b4424dca5e429f7",
+    "version": "1.1.1",
+    "revision": 15,
+    "sourceBlob": "2ea4af7af21802bd538a029eac9ebfda1f9f9121",
+    "acceptanceBlob": "91343cd16e64cb1d3436bba26a632705b864f663"
+  },
+  "job": {
+    "id": "acc-v2-unified-operations-review",
+    "status": "COMPLETED",
+    "registryRevision": 34,
+    "registryBlob": "e381acd7e24286771cb901118f5e04fcdd84d254",
+    "transitions": [
+      "register",
+      "start",
+      "finish",
+      "complete"
+    ],
+    "sourceReads": 6,
+    "independentConnectorReadbacks": 6,
+    "receiptBlob": "827e36fd60465268963a356a3f610b99281277b3",
+    "receiptDigest": "d43c23ec30e427b089a3780abafda221870a3517fd33d5531c6abc688fc91211",
+    "receiptPath": "agent-harness/operational/evidence/v2-unified-operations-review.json",
+    "additionalWorkerGets": 0
+  },
+  "ci": {
+    "appsScript": {
+      "run": 48555470460,
+      "job": 149183397825,
+      "conclusion": "success",
+      "registryLinks": 34
+    },
+    "personalOS": {
+      "run": 48555470355,
+      "job": 149183397716,
+      "conclusion": "success",
+      "v30Regression": "46/46",
+      "registryReplayAndReconciliation": "48/48",
+      "productionIntegrity": "25/25"
+    },
+    "verifiedCommit": "016226dcfb52bd280a97d25644397582375e0ca8"
+  },
+  "production": {
+    "version": "1.1.1",
+    "revision": 15,
+    "changed": false
+  },
+  "domain": {
+    "scope": "Yi Lab QA only",
+    "status": "BLOCKED",
+    "blockers": [
+      "B01",
+      "B02",
+      "B03",
+      "B04"
+    ],
+    "releaseAuthorized": false
+  },
+  "limits": [
+    "Actual persisted read-only task over immutable captured data; no fresh telemetry from this lifecycle job.",
+    "No arbitrary execution, new trigger, new registry, automatic Chat activation, expanded permissions, GitHub dispatch or paid AI API.",
+    "No causal claim of resource or manual intervention savings.",
+    "Rift domain execution and v2 production promotion remain separately gated."
+  ],
+  "next": "Select an independently authorized and evidenced Rift domain workflow; do not bypass B01–B04 or promote the Apps Script worker solely because host review passed."
+}

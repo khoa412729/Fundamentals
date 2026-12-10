@@ -30,3 +30,5 @@ ACC v1.1.1 revision 15 remains production. Host adapter `createUnifiedRuntime` r
 ## Actual operational lifecycle
 
 Job `acc-v2-unified-operations-review` completed in existing Operational Registry revision 34. CI verified all 34 links and exact six-source receipt; no duplicate registry. Review uses immutable captured evidence, not current provider telemetry. Final Personal AI OS regression pending; Rift domain gate remains BLOCKED.
+
+2026-12-10: **Unified Runtime host lifecycle PASS_LIMITED_SCOPE.** Existing Operational Registry revision 34, job `acc-v2-unified-operations-review` COMPLETED, four real persisted transitions, six pinned evidence reads and six independent connector readbacks. All 34 registry links verified. Apps Script CI 48555470460 and Personal AI OS Runtime CI 48555470355 SUCCESS. v1.1.1 revision 15 remains deployed. Rift domain execution and production v2 promotion remain blocked; no new scheduler, registry, permissions or dispatch. Immutable evidence review is not fresh telemetry.
