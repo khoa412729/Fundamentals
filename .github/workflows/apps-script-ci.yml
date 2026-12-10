@@ -41,3 +41,4 @@ jobs:
       - run: node automation/execution/verify-live-acceptance.mjs
       - run: node automation/reliability/self-test.mjs --run-now
       - run: node automation/execution/verify-run-now-live.mjs
+      - run: node automation/execution/verify-scheduled-live.mjs
