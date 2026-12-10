@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Verify Windows and non-admin runtime
-        shell: powershell
+        shell: powershell -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}"
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:OS -ne 'Windows_NT') { throw 'Unexpected OS' }
@@ -24,7 +24,7 @@ jobs:
           if ($identity.User.Value -in @('S-1-5-18','S-1-5-19','S-1-5-20')) { throw 'Shared built-in service identity forbidden; use dedicated account' }
           Write-Output 'PASS: Windows, expected runner, non-admin identity'
       - name: Verify workspace write and cleanup
-        shell: powershell
+        shell: powershell -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}"
         run: |
           $ErrorActionPreference = 'Stop'
           $probe = Join-Path $env:RUNNER_TEMP ('zenny-ci-' + [guid]::NewGuid().ToString() + '.txt')
