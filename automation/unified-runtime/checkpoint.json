@@ -1,5 +1,5 @@
 {
-  "status": "V2_READ_ONLY_INTEGRATION_CI_PASS_LIFECYCLE_OPEN",
+  "status": "V2_LIFECYCLE_IMPLEMENTED_CI_PENDING",
   "historicalRehearsal": {
     "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
     "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
@@ -102,5 +102,19 @@
     "dispatch": false,
     "productionPromotion": false
   },
-  "next": "Bind the unified review to existing OS operational lifecycle and verify actual persisted goal/receipt without duplicate registry; separately address domain execution gate, using real independently verified Rift evidence only."
+  "next": "Verify CI; apply exact proposed transitions using CAS and snapshot readback; independently verify actual held receipt before finish.",
+  "lifecycle": {
+    "job": "acc-v2-unified-operations-review",
+    "registry": "agent-harness/operational/registry.json",
+    "baselineRevision": 30,
+    "baselineBlob": "2f5de3c35eed523cde7c95835a337d07569a1c5f",
+    "plannedTransitions": [
+      "register",
+      "start",
+      "finish",
+      "complete"
+    ],
+    "scope": "first immutable evidence audit; not fresh telemetry or domain execution",
+    "newRegistry": false
+  }
 }

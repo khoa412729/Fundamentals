@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {createCompatibleRuntimeOS,runtimeProfile} from '../../agent-harness/runtime/compat.mjs';
 import {assess} from '../reliability/soak-window.mjs';
+import {createUnifiedCapability} from './lifecycle.mjs';
 const root='khoa412729/Fundamentals',rift='khoa412729/Rift-suite',book='1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ';
 const need=(ok,msg)=>{if(!ok)throw Error(msg)},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),sha=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
 const blob=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
@@ -91,5 +92,5 @@ export function createUnifiedRuntime(release){
   const boundary=result.soak.status==='ACCEPTED_BASELINE_CONTINUITY'&&result.rift.scopePinMatch;
   return {...result,route:route('rà soát vận hành hợp nhất'),decision:boundary?'OPERATIONAL_REVIEW_VERIFIED_DOMAIN_RELEASE_BLOCKED':'REVIEW_REQUIRED',domainExecution:false,osRegistryTransition:false,additionalWorkerGets:0,productionPromotion:false};
  }
- return {...os,route,unifiedReview:review};
+ return {...os,route,unifiedReview:review,registerUnified:(id,grant,priority=10)=>createUnifiedCapability().registration(id,grant,priority)};
 }
