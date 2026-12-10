@@ -1,0 +1,18 @@
+{
+  "version": "1.1.1",
+  "source": "Code-v1.1.1.gs",
+  "sourceBlob": "2ea4af7af21802bd538a029eac9ebfda1f9f9121",
+  "previousSource": "Code-v1.1.gs",
+  "previousBlob": "4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00",
+  "revision": 15,
+  "previousVersion": "1.1.0",
+  "intent": "promote",
+  "preflight": {
+    "workbookId": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+    "pending": 0,
+    "other": 0,
+    "queueRows": 101,
+    "maintenanceMode": "PAUSE",
+    "observedAtUtc": "2026-12-09T08:08:06.766Z"
+  }
+}
