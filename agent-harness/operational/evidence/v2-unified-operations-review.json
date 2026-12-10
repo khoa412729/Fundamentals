@@ -1,0 +1,121 @@
+{
+  "goal": "acc-v2-unified-operations-review",
+  "state": "0345a69963ae531c75c3108bf81f89ca1c408f02682463d266d1970192001257",
+  "status": "PASS",
+  "pins": [
+    [
+      "khoa412729/Fundamentals",
+      "automation/unified-runtime/v2-live-acc.json",
+      "761a27e732c57017050e823c3886ea7795a97d3d",
+      "b4112af7459a73b7fb12757cd35374d8b4fbf8a5"
+    ],
+    [
+      "khoa412729/Fundamentals",
+      "automation/unified-runtime/v2-live-github.json",
+      "761a27e732c57017050e823c3886ea7795a97d3d",
+      "0604051fdb8c15c9f941a0ac423b2265bcfa04cd"
+    ],
+    [
+      "khoa412729/Fundamentals",
+      "automation/unified-runtime/v2-accepted-release.json",
+      "761a27e732c57017050e823c3886ea7795a97d3d",
+      "ad817dcb21ca67518877ce3ccbe5951a1692966f"
+    ],
+    [
+      "khoa412729/Fundamentals",
+      "automation/unified-runtime/v2-accepted-acceptance.json",
+      "761a27e732c57017050e823c3886ea7795a97d3d",
+      "91343cd16e64cb1d3436bba26a632705b864f663"
+    ],
+    [
+      "khoa412729/Fundamentals",
+      "automation/execution/soak-v1.1.1-endpoint.json",
+      "761a27e732c57017050e823c3886ea7795a97d3d",
+      "fbf749a45ee88cb03548a98316e636ee4076f133"
+    ],
+    [
+      "khoa412729/Fundamentals",
+      "automation/unified-runtime/github-snapshot.json",
+      "761a27e732c57017050e823c3886ea7795a97d3d",
+      "125c08c6ffdf6ce554d145b3b51df5b1c096b828"
+    ]
+  ],
+  "calls": 6,
+  "result": {
+    "observedUtc": "2026-12-10T12:58:11.223Z",
+    "runtime": "1.1.1",
+    "decision": "OPERATIONAL_REVIEW_VERIFIED_DOMAIN_RELEASE_BLOCKED",
+    "observations": [
+      {
+        "target": "fund",
+        "workflow": "Apps Script CI",
+        "runId": 48465096845,
+        "runHead": "c82990a5259ca96f0d31c9c5bd4da0536796238e",
+        "attemptId": "fund-20261210123000000-1",
+        "observedUtc": "2026-12-10T12:33:11.589Z",
+        "ci": "SUCCESS"
+      },
+      {
+        "target": "rift",
+        "workflow": "Suite Yi Lab QA",
+        "runId": 47981330534,
+        "runHead": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+        "attemptId": "rift-20261210123000000-1",
+        "observedUtc": "2026-12-10T12:33:13.211Z",
+        "ci": "SUCCESS"
+      }
+    ],
+    "ledger": {
+      "active": 10,
+      "archived": 134,
+      "reservedGets": 104
+    },
+    "rift": {
+      "head": "61f4dca16caa202c73925f9608a6fe8a0a3ca0e1",
+      "scope": "Yi Lab QA only",
+      "scopePinMatch": true,
+      "drift": [],
+      "domainGate": "BLOCKED",
+      "blockers": [
+        {
+          "id": "B01",
+          "status": "blocked"
+        },
+        {
+          "id": "B02",
+          "status": "blocked"
+        },
+        {
+          "id": "B03",
+          "status": "blocked"
+        },
+        {
+          "id": "B04",
+          "status": "blocked"
+        }
+      ],
+      "releaseAuthorized": false
+    },
+    "soak": {
+      "status": "ACCEPTED_BASELINE_CONTINUITY",
+      "acceptedWindow": "PASS_OBSERVED_COUNTER_WINDOW",
+      "acceptedElapsedMs": 101998665,
+      "acceptedCycles": 339,
+      "acceptedGaps": 1,
+      "acceptedExceptions": 0,
+      "newCycles": 2,
+      "newGaps": 0,
+      "newExceptionCycles": 0,
+      "nativeArchiveAudit": "AUDIT 8/9",
+      "scheduledReceipt": "AUTO-V09-20261210",
+      "manualReceipt": "NOW-OPS-20261209",
+      "scope": "point-in-time full ledger replay; native counters retained"
+    },
+    "domainExecution": false,
+    "productionPromotion": false,
+    "additionalWorkerGets": 0,
+    "scope": "immutable evidence review; not current telemetry"
+  },
+  "errorClass": null,
+  "digest": "d43c23ec30e427b089a3780abafda221870a3517fd33d5531c6abc688fc91211"
+}

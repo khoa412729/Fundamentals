@@ -1,5 +1,5 @@
 {
-  "status": "V2_LIFECYCLE_HELD",
+  "status": "V2_LIFECYCLE_RECEIPT_PERSISTED_FINISH_PENDING",
   "historicalRehearsal": {
     "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
     "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
@@ -102,7 +102,7 @@
     "dispatch": false,
     "productionPromotion": false
   },
-  "next": "Verify actual held immutable evidence read in CI; independently read pinned input blobs and persist receipt before finish.",
+  "next": "Verify persisted receipt readback and CI-proposed finish transition, then complete and replay all links.",
   "lifecycle": {
     "job": "acc-v2-unified-operations-review",
     "registry": "agent-harness/operational/registry.json",
@@ -133,6 +133,57 @@
         "job": 149179689453,
         "conclusion": "success"
       }
+    },
+    "receipt": {
+      "path": "agent-harness/operational/evidence/v2-unified-operations-review.json",
+      "blob": "827e36fd60465268963a356a3f610b99281277b3",
+      "digest": "d43c23ec30e427b089a3780abafda221870a3517fd33d5531c6abc688fc91211",
+      "heldRegistryBlob": "6dde72ad9ff20558c2f32cb5e6f62ab0164f7bbe",
+      "ci": {
+        "run": 48554569473,
+        "job": 149180194384,
+        "conclusion": "success"
+      },
+      "independentConnectorReadbacks": [
+        {
+          "path": "automation/unified-runtime/v2-live-acc.json",
+          "ref": "761a27e732c57017050e823c3886ea7795a97d3d",
+          "blob": "b4112af7459a73b7fb12757cd35374d8b4fbf8a5",
+          "verified": true
+        },
+        {
+          "path": "automation/unified-runtime/v2-live-github.json",
+          "ref": "761a27e732c57017050e823c3886ea7795a97d3d",
+          "blob": "0604051fdb8c15c9f941a0ac423b2265bcfa04cd",
+          "verified": true
+        },
+        {
+          "path": "automation/unified-runtime/v2-accepted-release.json",
+          "ref": "761a27e732c57017050e823c3886ea7795a97d3d",
+          "blob": "ad817dcb21ca67518877ce3ccbe5951a1692966f",
+          "verified": true
+        },
+        {
+          "path": "automation/unified-runtime/v2-accepted-acceptance.json",
+          "ref": "761a27e732c57017050e823c3886ea7795a97d3d",
+          "blob": "91343cd16e64cb1d3436bba26a632705b864f663",
+          "verified": true
+        },
+        {
+          "path": "automation/execution/soak-v1.1.1-endpoint.json",
+          "ref": "761a27e732c57017050e823c3886ea7795a97d3d",
+          "blob": "fbf749a45ee88cb03548a98316e636ee4076f133",
+          "verified": true
+        },
+        {
+          "path": "automation/unified-runtime/github-snapshot.json",
+          "ref": "761a27e732c57017050e823c3886ea7795a97d3d",
+          "blob": "125c08c6ffdf6ce554d145b3b51df5b1c096b828",
+          "verified": true
+        }
+      ],
+      "sourceReads": 6,
+      "decision": "OPERATIONAL_REVIEW_VERIFIED_DOMAIN_RELEASE_BLOCKED"
     }
   }
 }
