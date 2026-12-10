@@ -66,5 +66,13 @@
     "No causal claim of resource or manual intervention savings.",
     "Rift domain execution and v2 production promotion remain separately gated."
   ],
-  "next": "Select an independently authorized and evidenced Rift domain workflow; do not bypass B01–B04 or promote the Apps Script worker solely because host review passed."
+  "next": "Select an independently authorized and evidenced Rift domain workflow; do not bypass B01–B04 or promote the Apps Script worker solely because host review passed.",
+  "nativeGate": {
+    "status": "NATIVE_EXECUTION_VERIFIED_LOCAL_CI_PENDING",
+    "strictExit": 2,
+    "domainGate": "BLOCKED",
+    "clientVerified": 0,
+    "evidence": "native-rift-gate-evidence.json",
+    "scope": "Exact pinned native quality gate only; no scenario or prematch engine execution"
+  }
 }

@@ -81,6 +81,7 @@ export function createUnifiedRuntime(release){
  need(p.version==='1.1.1'&&release.revision===15,'accepted runtime required');
  const route=text=>{
   const key=String(text).normalize('NFC').trim().toLowerCase().replace(/[.!?]+$/u,'').replace(/\s+/gu,' ');
+  if(['kiểm tra cổng nghiệp vụ rift','check rift domain gate'].includes(key))return {kind:'HOST_NATIVE_READ',id:'rift-yi-strict-gate',domain:'engineering',mode:'read',adapter:'automation/unified-runtime/native_rift_gate.py',repository:'khoa412729/Rift-suite',ref:'61f4dca16caa202c73925f9608a6fe8a0a3ca0e1',requiresFreshGrant:true,requiresPinnedInputs:true,dispatch:false,releaseAuthorized:false};
   if(!['rà soát vận hành hợp nhất','unified operations review'].includes(key))return os.route(text);
   const health=os.route('kiểm tra trạng thái ACC'),riftRead=os.route('đọc ci rift suite');
   need(health?.id==='observe-acc'&&riftRead?.command==='GH_READ_RIFT'&&os.route('chạy ci xuyên repository')?.kind==='DENIED','OS route boundary');

@@ -44,3 +44,5 @@ jobs:
       - run: node automation/execution/verify-scheduled-live.mjs
       - run: node automation/execution/verify-soak-v1.1.1.mjs
       - run: node automation/unified-runtime/lifecycle-ci.mjs
+      - run: python -B automation/unified-runtime/native-rift-gate-test.py
+      - run: node automation/unified-runtime/native-rift-route-test.mjs

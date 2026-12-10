@@ -1,5 +1,5 @@
 {
-  "status": "V2_HOST_LIFECYCLE_PASS_LIMITED_SCOPE_DOMAIN_PRODUCTION_BLOCKED",
+  "status": "V2_NATIVE_GATE_EXECUTED_CI_PENDING_DOMAIN_BLOCKED",
   "historicalRehearsal": {
     "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
     "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
@@ -102,7 +102,7 @@
     "dispatch": false,
     "productionPromotion": false
   },
-  "next": "Select an independently authorized and evidenced Rift domain workflow; do not bypass B01–B04 or promote the Apps Script worker solely because host review passed.",
+  "next": "Verify actual native-gate receipt replay and host-route guards in CI; retain domain simulation and promotion gates. Strategist PM-00 is the current product priority and requires separate scope.",
   "lifecycle": {
     "job": "acc-v2-unified-operations-review",
     "registry": "agent-harness/operational/registry.json",
@@ -284,5 +284,19 @@
       ],
       "next": "Select an independently authorized and evidenced Rift domain workflow; do not bypass B01–B04 or promote the Apps Script worker solely because host review passed."
     }
+  },
+  "nativeGate": {
+    "evidence": "native-rift-gate-evidence.json",
+    "adapter": "native_rift_gate.py",
+    "strictExit": 2,
+    "domainGate": "BLOCKED",
+    "blockers": [
+      "B01",
+      "B02",
+      "B03",
+      "B04"
+    ],
+    "localControls": "5/5",
+    "ci": "PENDING"
   }
 }
