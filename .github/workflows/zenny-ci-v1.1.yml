@@ -1,10 +1,16 @@
 name: Zenny CI v1.1 Comparison
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Cloud is the safe default; Zenny is a guarded pilot'
+        type: choice
+        options: [cloud, zenny, comparison]
+        default: cloud
 permissions:
   contents: read
 concurrency:
-  group: zenny-ci-pilot
+  group: zenny-ci-${{ inputs.target }}
   cancel-in-progress: false
 env:
   GIT_CONFIG_COUNT: '1'
@@ -13,7 +19,7 @@ env:
   PYTHONUTF8: '1'
 jobs:
   zenny:
-    if: github.ref == 'refs/heads/main' && github.actor == 'khoa412729' && github.triggering_actor == 'khoa412729'
+    if: (inputs.target == 'zenny' || inputs.target == 'comparison') && github.ref == 'refs/heads/main' && github.actor == 'khoa412729' && github.triggering_actor == 'khoa412729'
     runs-on: zenny-ci-pilot
     timeout-minutes: 20
     steps:
@@ -254,7 +260,7 @@ jobs:
         run: |
           if (Test-Path -LiteralPath 'automation/orchestration/live-evidence.json') { node automation/orchestration/verify-live.mjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } else { Write-Output 'SKIP: optional evidence absent' }
   cloud:
-    if: github.ref == 'refs/heads/main' && github.actor == 'khoa412729' && github.triggering_actor == 'khoa412729'
+    if: (inputs.target == 'cloud' || inputs.target == 'comparison') && github.ref == 'refs/heads/main' && github.actor == 'khoa412729' && github.triggering_actor == 'khoa412729'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
