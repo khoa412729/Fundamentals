@@ -1,5 +1,5 @@
 {
-  "status": "V2_LIFECYCLE_RECEIPT_PERSISTED_FINISH_PENDING",
+  "status": "V2_LIFECYCLE_FINISHED_COMPLETE_PENDING",
   "historicalRehearsal": {
     "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
     "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
@@ -102,7 +102,7 @@
     "dispatch": false,
     "productionPromotion": false
   },
-  "next": "Verify persisted receipt readback and CI-proposed finish transition, then complete and replay all links.",
+  "next": "Verify complete transition proposal against persisted PASS receipt and exact revision 33.",
   "lifecycle": {
     "job": "acc-v2-unified-operations-review",
     "registry": "agent-harness/operational/registry.json",
@@ -184,6 +184,15 @@
       ],
       "sourceReads": 6,
       "decision": "OPERATIONAL_REVIEW_VERIFIED_DOMAIN_RELEASE_BLOCKED"
+    },
+    "finish": {
+      "revision": 33,
+      "blob": "72db6887f64bc3122fe60efd30dbb933fdb8e7ea",
+      "ci": {
+        "run": 48554856654,
+        "job": 149181225087,
+        "conclusion": "success"
+      }
     }
   }
 }

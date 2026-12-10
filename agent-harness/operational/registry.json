@@ -1,9 +1,9 @@
 {
   "version": "2.1.0",
   "owner": "khoa412729",
-  "revision": 32,
-  "parentBlob": "f3602d11308fbccec6cf6c31bf60e58e0f0ca44a",
-  "parentDigest": "6e891ca46dfd19955fc3292a9838c8f34214e57b529a5ea00affb1b9128f1784",
+  "revision": 33,
+  "parentBlob": "6dde72ad9ff20558c2f32cb5e6f62ab0164f7bbe",
+  "parentDigest": "402edada3ec37d68eb2e91eb93eb87d1049e693dd5b7f343639a8cbed71acbe1",
   "history": [
     {
       "id": "pge-v080",
@@ -1429,16 +1429,21 @@
         "schema": 1,
         "version": "0.8.0",
         "owner": "khoa412729",
-        "revision": 2,
-        "parentDigest": "16f3b697704d622cf38b25b8e2211cad07843d956c46922e81db4cd47da8cb78",
-        "parentBlob": "f3602d11308fbccec6cf6c31bf60e58e0f0ca44a",
+        "revision": 3,
+        "parentDigest": "0345a69963ae531c75c3108bf81f89ca1c408f02682463d266d1970192001257",
+        "parentBlob": "6dde72ad9ff20558c2f32cb5e6f62ab0164f7bbe",
         "operation": {
           "actor": "khoa412729",
           "command": {
             "id": "acc-v2-unified-operations-review",
-            "op": "start",
+            "op": "finish",
             "args": {
-              "id": "observe"
+              "id": "observe",
+              "result": {
+                "passed": true,
+                "ref": "git-blob:827e36fd60465268963a356a3f610b99281277b3",
+                "summary": "Verified receipt d43c23ec30e427b089a3780abafda221870a3517fd33d5531c6abc688fc91211"
+              }
             }
           }
         },
@@ -1476,9 +1481,13 @@
                   "depends": [],
                   "purpose": "Read scoped evidence",
                   "gate": "Verified source and result",
-                  "status": "RUNNING",
+                  "status": "DONE",
                   "attempts": 1,
-                  "evidence": null
+                  "evidence": {
+                    "ref": "git-blob:827e36fd60465268963a356a3f610b99281277b3",
+                    "summary": "Verified receipt d43c23ec30e427b089a3780abafda221870a3517fd33d5531c6abc688fc91211",
+                    "gatePassed": true
+                  }
                 }
               ],
               "events": [
@@ -1491,6 +1500,13 @@
                   "type": "ATTEMPT_STARTED",
                   "id": "observe",
                   "attempt": 1
+                },
+                {
+                  "seq": 3,
+                  "type": "TASK_DONE",
+                  "id": "observe",
+                  "attempt": 1,
+                  "ref": "git-blob:827e36fd60465268963a356a3f610b99281277b3"
                 }
               ],
               "finalQA": null,
@@ -1498,16 +1514,151 @@
             }
           }
         ],
-        "digest": "0345a69963ae531c75c3108bf81f89ca1c408f02682463d266d1970192001257"
+        "digest": "0be0f5540de3d5e6e4551fc6bd164478531a8ab00240c2277abefc5269db4492"
       },
       "status": "ACTIVE",
-      "receipt": null,
-      "feedback": null
+      "receipt": {
+        "digest": "d43c23ec30e427b089a3780abafda221870a3517fd33d5531c6abc688fc91211",
+        "blob": "827e36fd60465268963a356a3f610b99281277b3",
+        "status": "PASS"
+      },
+      "feedback": {
+        "goal": "acc-v2-unified-operations-review",
+        "state": "0345a69963ae531c75c3108bf81f89ca1c408f02682463d266d1970192001257",
+        "receipt": "d43c23ec30e427b089a3780abafda221870a3517fd33d5531c6abc688fc91211",
+        "action": "KEEP",
+        "policyChanged": false,
+        "retryAuthorized": false,
+        "digest": "71d717769cb10e8f22dcd150e3516013c0c1c78aa3e8e9d9e6af4ad126b7d20a"
+      }
     }
   ],
   "event": {
-    "op": "start",
-    "id": "acc-v2-unified-operations-review"
+    "op": "finish",
+    "id": "acc-v2-unified-operations-review",
+    "receipt": {
+      "goal": "acc-v2-unified-operations-review",
+      "state": "0345a69963ae531c75c3108bf81f89ca1c408f02682463d266d1970192001257",
+      "status": "PASS",
+      "pins": [
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-live-acc.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "b4112af7459a73b7fb12757cd35374d8b4fbf8a5"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-live-github.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "0604051fdb8c15c9f941a0ac423b2265bcfa04cd"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-accepted-release.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "ad817dcb21ca67518877ce3ccbe5951a1692966f"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/v2-accepted-acceptance.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "91343cd16e64cb1d3436bba26a632705b864f663"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/execution/soak-v1.1.1-endpoint.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "fbf749a45ee88cb03548a98316e636ee4076f133"
+        ],
+        [
+          "khoa412729/Fundamentals",
+          "automation/unified-runtime/github-snapshot.json",
+          "761a27e732c57017050e823c3886ea7795a97d3d",
+          "125c08c6ffdf6ce554d145b3b51df5b1c096b828"
+        ]
+      ],
+      "calls": 6,
+      "result": {
+        "observedUtc": "2026-12-10T12:58:11.223Z",
+        "runtime": "1.1.1",
+        "decision": "OPERATIONAL_REVIEW_VERIFIED_DOMAIN_RELEASE_BLOCKED",
+        "observations": [
+          {
+            "target": "fund",
+            "workflow": "Apps Script CI",
+            "runId": 48465096845,
+            "runHead": "c82990a5259ca96f0d31c9c5bd4da0536796238e",
+            "attemptId": "fund-20261210123000000-1",
+            "observedUtc": "2026-12-10T12:33:11.589Z",
+            "ci": "SUCCESS"
+          },
+          {
+            "target": "rift",
+            "workflow": "Suite Yi Lab QA",
+            "runId": 47981330534,
+            "runHead": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+            "attemptId": "rift-20261210123000000-1",
+            "observedUtc": "2026-12-10T12:33:13.211Z",
+            "ci": "SUCCESS"
+          }
+        ],
+        "ledger": {
+          "active": 10,
+          "archived": 134,
+          "reservedGets": 104
+        },
+        "rift": {
+          "head": "61f4dca16caa202c73925f9608a6fe8a0a3ca0e1",
+          "scope": "Yi Lab QA only",
+          "scopePinMatch": true,
+          "drift": [],
+          "domainGate": "BLOCKED",
+          "blockers": [
+            {
+              "id": "B01",
+              "status": "blocked"
+            },
+            {
+              "id": "B02",
+              "status": "blocked"
+            },
+            {
+              "id": "B03",
+              "status": "blocked"
+            },
+            {
+              "id": "B04",
+              "status": "blocked"
+            }
+          ],
+          "releaseAuthorized": false
+        },
+        "soak": {
+          "status": "ACCEPTED_BASELINE_CONTINUITY",
+          "acceptedWindow": "PASS_OBSERVED_COUNTER_WINDOW",
+          "acceptedElapsedMs": 101998665,
+          "acceptedCycles": 339,
+          "acceptedGaps": 1,
+          "acceptedExceptions": 0,
+          "newCycles": 2,
+          "newGaps": 0,
+          "newExceptionCycles": 0,
+          "nativeArchiveAudit": "AUDIT 8/9",
+          "scheduledReceipt": "AUTO-V09-20261210",
+          "manualReceipt": "NOW-OPS-20261209",
+          "scope": "point-in-time full ledger replay; native counters retained"
+        },
+        "domainExecution": false,
+        "productionPromotion": false,
+        "additionalWorkerGets": 0,
+        "scope": "immutable evidence review; not current telemetry"
+      },
+      "errorClass": null,
+      "digest": "d43c23ec30e427b089a3780abafda221870a3517fd33d5531c6abc688fc91211"
+    },
+    "evidenceBlob": "827e36fd60465268963a356a3f610b99281277b3",
+    "trustedDigest": "d43c23ec30e427b089a3780abafda221870a3517fd33d5531c6abc688fc91211"
   },
-  "digest": "402edada3ec37d68eb2e91eb93eb87d1049e693dd5b7f343639a8cbed71acbe1"
+  "digest": "b6c47643b6d2681b77f6f932b47cc06999040882bedd8db6c9dc0707fe684c62"
 }
