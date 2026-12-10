@@ -1,5 +1,5 @@
 {
-  "status": "V2_LIFECYCLE_FINISHED_COMPLETE_PENDING",
+  "status": "V2_LIFECYCLE_COMPLETED_FINAL_REPLAY_PENDING",
   "historicalRehearsal": {
     "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
     "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
@@ -102,7 +102,7 @@
     "dispatch": false,
     "productionPromotion": false
   },
-  "next": "Verify complete transition proposal against persisted PASS receipt and exact revision 33.",
+  "next": "Verify persisted revision 34 chain and receipt in CI, then run Personal AI OS regression and close scoped host integration.",
   "lifecycle": {
     "job": "acc-v2-unified-operations-review",
     "registry": "agent-harness/operational/registry.json",
@@ -191,6 +191,15 @@
       "ci": {
         "run": 48554856654,
         "job": 149181225087,
+        "conclusion": "success"
+      }
+    },
+    "complete": {
+      "revision": 34,
+      "blob": "e381acd7e24286771cb901118f5e04fcdd84d254",
+      "ci": {
+        "run": 48555013410,
+        "job": 149181793496,
         "conclusion": "success"
       }
     }
