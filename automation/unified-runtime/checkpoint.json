@@ -1,5 +1,5 @@
 {
-  "status": "V2_TECHNICAL_SCOPE_REPLAY_PENDING",
+  "status": "V2_TECHNICAL_SCOPE_ACCEPTED",
   "historicalRehearsal": {
     "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
     "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
@@ -103,7 +103,7 @@
     "productionPromotion": false,
     "blocksAcc": false
   },
-  "next": "Verify revised technical scope against persisted registry and existing CI. Assess production integration release separately from worker version; do not require empirical Rift evidence or a redundant engine version bump.",
+  "next": "Use the accepted host integration and existing durable ACC worker in actual routine work. Evaluate additional automation only against demonstrated needs and authorized capabilities. Any distinct worker source deployment requires its own guarded release; no Rift experiments required.",
   "lifecycle": {
     "job": "acc-v2-unified-operations-review",
     "registry": "agent-harness/operational/registry.json",
@@ -217,7 +217,7 @@
     },
     "acceptance": {
       "version": "2.0.0",
-      "status": "TECHNICAL_SCOPE_ACCEPTANCE_REPLAY_PENDING",
+      "status": "PASS_ACCEPTED_TECHNICAL_SCOPE",
       "scope": "Unified Runtime host coordination, bounded durable ACC execution, actual read-only Rift integration and persisted existing registry lifecycle; excludes empirical validation and product release of Rift. No Apps Script v2 source deployment claimed.",
       "baseline": {
         "commit": "f97375dbc9386ce8e9143dc88b4424dca5e429f7",
@@ -284,7 +284,7 @@
         "No causal claim of resource or manual intervention savings.",
         "Rift B01-B04 remain internal limitations; no Rift product certification. Apps Script worker remains accepted v1.1.1 revision 15; host version independent."
       ],
-      "next": "Verify revised technical scope against persisted registry and existing CI. Assess production integration release separately from worker version; do not require empirical Rift evidence or a redundant engine version bump.",
+      "next": "Use the accepted host integration and existing durable ACC worker in actual routine work. Evaluate additional automation only against demonstrated needs and authorized capabilities. Any distinct worker source deployment requires its own guarded release; no Rift experiments required.",
       "nativeGate": {
         "status": "OPTIONAL_ADAPTER_FIXTURE_AND_ROUTE_CI_PASS",
         "evidence": "native-rift-gate-evidence.json",
@@ -304,6 +304,13 @@
         "riftInternalBlockersBlockAcc": false,
         "riftProductReleaseAuthorized": false,
         "existingPermissionsUnchanged": true
+      },
+      "scopeReplay": {
+        "run": 48587442471,
+        "job": 149297745635,
+        "conclusion": "success",
+        "verifiedCommit": "8c1ea2151f737568ce235368fd1976d62267d9a4",
+        "registryRevision": 34
       }
     }
   },
