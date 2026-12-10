@@ -1,12 +1,13 @@
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
 
 const repo = 'khoa412729/Fundamentals';
 const runner = 'zenny-ci-pilot';
 const workflow = 'zenny-ci-v1.1.yml';
 const emit = x => console.log(JSON.stringify(x));
-const choose = (data, forceCloud = false) => {
+export const choose = (data, forceCloud = false) => {
   if (forceCloud) return {target:'cloud',reason:'explicit_cloud'};
   if (!Array.isArray(data?.runners)) return {target:'cloud',reason:'probe_unavailable'};
   const exact = data.runners.filter(r => r.name === runner);
@@ -110,4 +111,4 @@ async function main(){
   }
   throw Error('Runner state could not be verified within bounded observation; inspect run before retrying');
 }
-main().catch(e=>{console.error(e.message);process.exitCode=1;});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(e=>{console.error(e.message);process.exitCode=1;});
