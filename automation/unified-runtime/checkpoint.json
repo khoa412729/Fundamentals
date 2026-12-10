@@ -1,54 +1,106 @@
 {
-  "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
-  "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
-  "adapterBlob": "42ce49080c5103af9d8d5cdd1923ad5418d838f1",
-  "production": {
-    "version": "1.0.0",
-    "revision": 13,
-    "releaseBlob": "68bacb44072265371f3d68fa53e01eb734f6ef6a"
+  "status": "V2_READ_ONLY_INTEGRATION_CI_PASS_LIFECYCLE_OPEN",
+  "historicalRehearsal": {
+    "status": "READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED",
+    "candidateCommit": "f34d5074c10e1da2bbe104886b1a105e0df2326e",
+    "adapterBlob": "42ce49080c5103af9d8d5cdd1923ad5418d838f1",
+    "production": {
+      "version": "1.0.0",
+      "revision": 13,
+      "releaseBlob": "68bacb44072265371f3d68fa53e01eb734f6ef6a"
+    },
+    "ci": {
+      "run": 48238386710,
+      "job": 148079066043,
+      "conclusion": "success",
+      "checks": 11,
+      "classification": "One actual connector readback replay; remaining synthetic negative and guard fixtures"
+    },
+    "observedUtc": "2026-12-09T05:43:10.543Z",
+    "evidence": {
+      "acc": "acc-snapshot.json",
+      "github": "github-snapshot.json",
+      "monitorReceipts": 18,
+      "reservedGets": 36,
+      "exactSelectedRuns": [
+        48235990326,
+        47981330534
+      ],
+      "riftScope": "Suite Yi Lab QA only",
+      "scopePinMatch": true,
+      "domainGate": "BLOCKED",
+      "blockers": [
+        "B01",
+        "B02",
+        "B03",
+        "B04"
+      ]
+    },
+    "soak": {
+      "anchorUtc": "2026-12-09T05:18:09.270Z",
+      "elapsedMs": 1501273,
+      "cycles": 5,
+      "gaps": 0,
+      "exceptions": 0,
+      "originalExceptionCycles": 1,
+      "earliest24hUtc": "2026-12-10T05:18:09.270Z",
+      "status": "COLLECTING"
+    },
+    "limits": [
+      "Read-only host offline replay; not an installed v2.0 runtime",
+      "No OS ledger transition or cross-system domain execution was tested",
+      "No writes to Sheets, runtime or Rift Suite; no new trigger, dispatch or OAuth",
+      "Evidence is point-in-time; no cross-system transaction or new product approval"
+    ],
+    "next": "Evaluate owner-approved v1.0 short soak at or after 2026-12-09T07:18:09.270Z; then guarded v1.1 production acceptance and separately scoped actual v2.0 integration tasks. Long-term soak remains distinct."
+  },
+  "baseline": {
+    "commit": "f97375dbc9386ce8e9143dc88b4424dca5e429f7",
+    "version": "1.1.1",
+    "revision": 15,
+    "sourceBlob": "2ea4af7af21802bd538a029eac9ebfda1f9f9121",
+    "acceptanceBlob": "91343cd16e64cb1d3436bba26a632705b864f663"
+  },
+  "adapter": {
+    "commit": "478503acb80e572745499f1a7182b3fce1c3f530",
+    "blob": "9165c65685bb36fafb397c2de8f3800ce6f606ca"
+  },
+  "useCase": "unified-operations-review",
+  "evidence": {
+    "acc": {
+      "path": "v2-live-acc.json",
+      "blob": "b4112af7459a73b7fb12757cd35374d8b4fbf8a5"
+    },
+    "github": {
+      "path": "v2-live-github.json",
+      "blob": "0604051fdb8c15c9f941a0ac423b2265bcfa04cd"
+    },
+    "report": "v2-review-result.json"
   },
   "ci": {
-    "run": 48238386710,
-    "job": 148079066043,
+    "run": 48552602526,
+    "job": 149173275006,
     "conclusion": "success",
-    "checks": 11,
-    "classification": "One actual connector readback replay; remaining synthetic negative and guard fixtures"
+    "newChecks": 19,
+    "historicalChecks": 11,
+    "verifiedCommit": "478503acb80e572745499f1a7182b3fce1c3f530",
+    "classification": "One actual captured cross-system readback replay, remaining guard fixtures"
   },
-  "observedUtc": "2026-12-09T05:43:10.543Z",
-  "evidence": {
-    "acc": "acc-snapshot.json",
-    "github": "github-snapshot.json",
-    "monitorReceipts": 18,
-    "reservedGets": 36,
-    "exactSelectedRuns": [
-      48235990326,
-      47981330534
-    ],
-    "riftScope": "Suite Yi Lab QA only",
-    "scopePinMatch": true,
+  "decision": "OPERATIONAL_REVIEW_VERIFIED_DOMAIN_RELEASE_BLOCKED",
+  "scope": {
+    "mode": "read",
+    "rift": "Yi Lab QA only",
     "domainGate": "BLOCKED",
     "blockers": [
       "B01",
       "B02",
       "B03",
       "B04"
-    ]
+    ],
+    "newRegistry": false,
+    "newTrigger": false,
+    "dispatch": false,
+    "productionPromotion": false
   },
-  "soak": {
-    "anchorUtc": "2026-12-09T05:18:09.270Z",
-    "elapsedMs": 1501273,
-    "cycles": 5,
-    "gaps": 0,
-    "exceptions": 0,
-    "originalExceptionCycles": 1,
-    "earliest24hUtc": "2026-12-10T05:18:09.270Z",
-    "status": "COLLECTING"
-  },
-  "limits": [
-    "Read-only host offline replay; not an installed v2.0 runtime",
-    "No OS ledger transition or cross-system domain execution was tested",
-    "No writes to Sheets, runtime or Rift Suite; no new trigger, dispatch or OAuth",
-    "Evidence is point-in-time; no cross-system transaction or new product approval"
-  ],
-  "next": "Evaluate owner-approved v1.0 short soak at or after 2026-12-09T07:18:09.270Z; then guarded v1.1 production acceptance and separately scoped actual v2.0 integration tasks. Long-term soak remains distinct."
+  "next": "Bind the unified review to existing OS operational lifecycle and verify actual persisted goal/receipt without duplicate registry; separately address domain execution gate, using real independently verified Rift evidence only."
 }

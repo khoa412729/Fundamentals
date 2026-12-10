@@ -22,3 +22,7 @@ Next: v1.0 soak endpoint review, guarded v1.1 production acceptance, then choose
 ## CI verification
 
 READ_ONLY_REHEARSAL_CI_PASS_PRODUCTION_BLOCKED. [CI](https://github.com/khoa412729/Fundamentals/actions/runs/48238386710) completed successfully; 11/11 checks. [Checkpoint](checkpoint.json). No operational registry transition or domain execution was tested. No production change.
+
+## v2.0 accepted-baseline read-only integration
+
+ACC v1.1.1 revision 15 remains production. Host adapter `createUnifiedRuntime` reuses the existing Personal AI OS facade and exact deployed validators. `rà soát vận hành hợp nhất` selects the bounded read-only workflow. Actual ACC and GitHub captures verified by CI: 19/19 new checks and historical 11/11. 144 ledger rows verified; exact current selected CI runs matched; no additional worker GET, new trigger or expanded scope. Native audit was in progress (8/9); offline full-chain validation succeeded. Rift Yi Lab QA CI success is not domain acceptance; B01–B04 remain blocked. No OS registry transition, domain execution or v2 production promotion claimed. [Checkpoint](checkpoint.json).

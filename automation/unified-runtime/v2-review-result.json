@@ -1,0 +1,117 @@
+{
+  "classification": "ACTUAL_CONNECTOR_CAPTURE_OFFLINE_REPLAY",
+  "ci": {
+    "run": 48552602526,
+    "job": 149173275006,
+    "conclusion": "success",
+    "newChecks": 19,
+    "historicalChecks": 11,
+    "verifiedCommit": "478503acb80e572745499f1a7182b3fce1c3f530",
+    "classification": "One actual captured cross-system readback replay, remaining guard fixtures"
+  },
+  "report": {
+    "classification": "ACCEPTED_BASELINE_UNIFIED_REVIEW",
+    "observedUtc": "2026-12-10T12:58:11.223Z",
+    "runtime": "1.1.1",
+    "observations": [
+      {
+        "target": "fund",
+        "workflow": "Apps Script CI",
+        "runId": 48465096845,
+        "runHead": "c82990a5259ca96f0d31c9c5bd4da0536796238e",
+        "attemptId": "fund-20261210123000000-1",
+        "observedUtc": "2026-12-10T12:33:11.589Z",
+        "ci": "SUCCESS"
+      },
+      {
+        "target": "rift",
+        "workflow": "Suite Yi Lab QA",
+        "runId": 47981330534,
+        "runHead": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+        "attemptId": "rift-20261210123000000-1",
+        "observedUtc": "2026-12-10T12:33:13.211Z",
+        "ci": "SUCCESS"
+      }
+    ],
+    "ledger": {
+      "active": 10,
+      "archived": 134,
+      "reservedGets": 104
+    },
+    "rift": {
+      "head": "61f4dca16caa202c73925f9608a6fe8a0a3ca0e1",
+      "scope": "Yi Lab QA only",
+      "scopePinMatch": true,
+      "drift": [],
+      "domainGate": "BLOCKED",
+      "blockers": [
+        {
+          "id": "B01",
+          "status": "blocked"
+        },
+        {
+          "id": "B02",
+          "status": "blocked"
+        },
+        {
+          "id": "B03",
+          "status": "blocked"
+        },
+        {
+          "id": "B04",
+          "status": "blocked"
+        }
+      ],
+      "releaseAuthorized": false
+    },
+    "soak": {
+      "status": "ACCEPTED_BASELINE_CONTINUITY",
+      "acceptedWindow": "PASS_OBSERVED_COUNTER_WINDOW",
+      "acceptedElapsedMs": 101998665,
+      "acceptedCycles": 339,
+      "acceptedGaps": 1,
+      "acceptedExceptions": 0,
+      "newCycles": 2,
+      "newGaps": 0,
+      "newExceptionCycles": 0,
+      "nativeArchiveAudit": "AUDIT 8/9",
+      "scheduledReceipt": "AUTO-V09-20261210",
+      "manualReceipt": "NOW-OPS-20261209",
+      "scope": "point-in-time full ledger replay; native counters retained"
+    },
+    "decision": "OPERATIONAL_REVIEW_VERIFIED_DOMAIN_RELEASE_BLOCKED",
+    "newRuntimeEngine": false,
+    "productionPromotion": false,
+    "route": {
+      "kind": "ROUTE",
+      "id": "unified-operations-review",
+      "domain": "operations",
+      "engine": "existing-os+acc+rift-readback",
+      "mode": "read",
+      "delegates": [
+        {
+          "kind": "ROUTE",
+          "id": "observe-acc",
+          "domain": "operations",
+          "workflow": "observe-acc",
+          "engine": "operational+unified",
+          "skill": "acc-observation",
+          "connector": "google-drive",
+          "adapter": "acc"
+        },
+        {
+          "kind": "RUNTIME",
+          "executor": "apps-script",
+          "workbook": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
+          "command": "GH_READ_RIFT",
+          "requiresOwnerArm": false
+        }
+      ],
+      "newTrigger": false,
+      "dispatch": false
+    },
+    "domainExecution": false,
+    "osRegistryTransition": false,
+    "additionalWorkerGets": 0
+  }
+}
