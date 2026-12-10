@@ -46,3 +46,5 @@ jobs:
       - run: node automation/unified-runtime/lifecycle-ci.mjs
       - run: python -B automation/unified-runtime/native-rift-gate-test.py
       - run: node automation/unified-runtime/native-rift-route-test.mjs
+      - run: node automation/zenny-ci/route.mjs --self-test
+      - run: node automation/zenny-ci/acc-observe.mjs --self-test
