@@ -1,7 +1,7 @@
 {
   "version": "2.0.0",
-  "status": "PASS_LIMITED_SCOPE",
-  "scope": "Host-activated immutable cross-system operations evidence review; existing operational lifecycle integration accepted. Not a production Apps Script v2 release or a Rift domain execution.",
+  "status": "TECHNICAL_SCOPE_ACCEPTANCE_REPLAY_PENDING",
+  "scope": "Unified Runtime host coordination, bounded durable ACC execution, actual read-only Rift integration and persisted existing registry lifecycle; excludes empirical validation and product release of Rift. No Apps Script v2 source deployment claimed.",
   "baseline": {
     "commit": "f97375dbc9386ce8e9143dc88b4424dca5e429f7",
     "version": "1.1.1",
@@ -51,28 +51,41 @@
   },
   "domain": {
     "scope": "Yi Lab QA only",
-    "status": "BLOCKED",
+    "status": "INTERNAL_RIFT_LIMITATIONS_ONLY",
     "blockers": [
       "B01",
       "B02",
       "B03",
       "B04"
     ],
-    "releaseAuthorized": false
+    "releaseAuthorized": false,
+    "blocksAcc": false
   },
   "limits": [
     "Actual persisted read-only task over immutable captured data; no fresh telemetry from this lifecycle job.",
     "No arbitrary execution, new trigger, new registry, automatic Chat activation, expanded permissions, GitHub dispatch or paid AI API.",
     "No causal claim of resource or manual intervention savings.",
-    "Rift domain execution and v2 production promotion remain separately gated."
+    "Rift B01-B04 remain internal limitations; no Rift product certification. Apps Script worker remains accepted v1.1.1 revision 15; host version independent."
   ],
-  "next": "Select an independently authorized and evidenced Rift domain workflow; do not bypass B01–B04 or promote the Apps Script worker solely because host review passed.",
+  "next": "Verify revised technical scope against persisted registry and existing CI. Assess production integration release separately from worker version; do not require empirical Rift evidence or a redundant engine version bump.",
   "nativeGate": {
-    "status": "NATIVE_EXECUTION_VERIFIED_LOCAL_CI_PENDING",
-    "strictExit": 2,
-    "domainGate": "BLOCKED",
-    "clientVerified": 0,
+    "status": "OPTIONAL_ADAPTER_FIXTURE_AND_ROUTE_CI_PASS",
     "evidence": "native-rift-gate-evidence.json",
-    "scope": "Exact pinned native quality gate only; no scenario or prematch engine execution"
+    "ci": {
+      "run": 48566390844,
+      "job": 149222214196,
+      "conclusion": "success"
+    },
+    "nativeExecutionVerified": false,
+    "requiredForAcc": false
+  },
+  "ownerScope": {
+    "ownerDecisionDate": "2026-12-10",
+    "scope": "Technical integration and orchestration only; Rift game-client experiments, empirical calibration and product release validation excluded from ACC v2.0 acceptance.",
+    "riftClientExperimentsRequired": false,
+    "riftProductReleaseRequired": false,
+    "riftInternalBlockersBlockAcc": false,
+    "riftProductReleaseAuthorized": false,
+    "existingPermissionsUnchanged": true
   }
 }

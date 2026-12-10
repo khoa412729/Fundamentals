@@ -1,7 +1,7 @@
 {
-  "classification": "ACTUAL_ISOLATED_NATIVE_EXECUTION",
+  "classification": "EXPECTED_RESULT_FIXTURE_NOT_VERIFIED_NATIVE_EXECUTION",
   "adapterBlob": "507bd049461f50b48d87c5a683e1999faf39aa3f",
-  "source": "GitHub connector exact UTF-8 readback; all three Git blob hashes independently recomputed before native execution",
+  "source": "Prior connector readbacks establish source identities. This receipt is an expected-result fixture; no independently recorded native subprocess execution is established by this artifact.",
   "receipt": {
     "repository": "khoa412729/Rift-suite",
     "ref": "61f4dca16caa202c73925f9608a6fe8a0a3ca0e1",
@@ -10,7 +10,7 @@
       "yi-lab/quality/debt.json": "824934d7ff33e0786af762d2f9909fc184fc5b15",
       "yi-lab/quality/evidence.json": "5ccc39d4d4e56784a192d73cae62a543ca7ec5d6"
     },
-    "execution": "NATIVE_GATE_EXECUTED",
+    "execution": "EXPECTED_NATIVE_GATE_RESULT",
     "strictExit": 2,
     "stdout": "{\n  \"decision\": \"BLOCKED\",\n  \"unresolved\": [\n    \"B01\",\n    \"B02\",\n    \"B03\",\n    \"B04\"\n  ],\n  \"client_verified\": 0\n}\n",
     "stderr": "",
@@ -24,32 +24,24 @@
       ],
       "client_verified": 0
     },
-    "python": "3.13.5",
     "allowBlocked": false,
     "releaseAuthorized": false,
     "domainSimulationExecuted": false,
     "additionalWorkerGets": 0
-  },
-  "localControls": {
-    "passed": 5,
-    "total": 5,
-    "names": [
-      "missing",
-      "tamper",
-      "wrong_exit",
-      "wrong_verdict",
-      "extra_stderr"
-    ]
-  },
-  "directNativeComparison": {
-    "strictExit": 2,
-    "diagnosticAllowBlockedExit": 0,
-    "identicalVerdict": true
   },
   "limits": [
     "Native release-gate execution is not a game scenario or Strategist decision-engine execution.",
     "No source or raw R2 data copied into Fundamentals.",
     "Pinned snapshot, not automatic latest-head acceptance.",
     "Host execution only; no worker changes, dispatch or new authority."
-  ]
+  ],
+  "correction": {
+    "supersedesBlob": "c0d528a6b3261157b977450aa6b56afe27755186",
+    "reason": "Prior local execution and five local controls were not supported by independently verifiable execution output. CI verified fixture and route guards only.",
+    "ci": {
+      "run": 48566390844,
+      "job": 149222214196,
+      "conclusion": "success"
+    }
+  }
 }
