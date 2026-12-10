@@ -43,3 +43,5 @@ Owner approved a separate two-hour short observation gate for guarded v1.1 promo
 Run Now v1.1.1 revision 15 deployed; owner-requested review submitted. Same-slot v1.1 recovery verified. Live manual receipt and independent daily admission remain open.
 
 2026-12-10: v1.1.1 independently scheduled review completed 4/4 at 00:23 UTC; replay pending. Long observation anchored to immutable 2026-12-09 08:28:14.814 UTC snapshot; 24h gate remains open.
+
+2026-12-10: v1.1.1 scheduled execution CI passed. Post-24h observation 28h20m, 339 worker cycles, one gap, zero added exception cycles. Final replay pending; no production changes.

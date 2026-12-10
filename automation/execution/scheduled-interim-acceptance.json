@@ -1,0 +1,84 @@
+{
+  "version": "1.1.1",
+  "revision": 15,
+  "status": "PASS_LIMITED_SCOPE",
+  "scope": "Production, live bootstrap, owner-requested execution and independently scheduled four-step receipt observed; long-term reliability remains open.",
+  "ci": {
+    "appsScript": {
+      "run": 48257150248,
+      "job": 148141575289,
+      "checks": 44,
+      "conclusion": "success"
+    },
+    "compat": {
+      "run": 48257150240,
+      "job": 148141575851,
+      "checks": 47,
+      "conclusion": "success"
+    }
+  },
+  "cd": {
+    "run": 48258185305,
+    "job": 148145115884,
+    "conclusion": "success",
+    "readbackUtc": "2026-12-09T08:09:48.545394Z"
+  },
+  "manual": {
+    "id": "NOW-OPS-20261209",
+    "outcome": "COMPLETED",
+    "done": 4,
+    "retries": 0,
+    "elapsedMs": 893342,
+    "startedUtc": "2026-12-09T08:13:12.899Z",
+    "finishedUtc": "2026-12-09T08:28:06.241Z",
+    "classification": "NO_CURRENT_FINDINGS",
+    "additionalGithubGets": 0,
+    "workerTriggers": 1
+  },
+  "queueCounts": {
+    "DONE": 93,
+    "ERROR": 13
+  },
+  "monitorRecovery": "PASS_OBSERVED_SAME_SLOT_RETRY",
+  "exceptionInbox": "NONE",
+  "evidence": "run-now-live.json",
+  "scheduledAdmission": {
+    "status": "LIVE_COMPLETED_REPLAY_PENDING",
+    "id": "AUTO-V09-20261210",
+    "scheduledUtc": "2026-12-10T00:00:00.000Z",
+    "startedUtc": "2026-12-10T00:08:07.165Z",
+    "finishedUtc": "2026-12-10T00:23:06.421Z",
+    "done": 4,
+    "retries": 0,
+    "elapsedMs": 899256,
+    "classification": "NO_CURRENT_FINDINGS",
+    "additionalGithubGets": 0,
+    "evidence": "scheduled-live.json",
+    "evidenceCommit": "cd47b1e8f47b97bdefaf67fcf0e3b70c3a391769"
+  },
+  "longTerm": {
+    "status": "COLLECTING",
+    "anchorEvidence": "run-now-live.json",
+    "anchorBlob": "6200c06a78fb2d171b13cfa89d323e8dbb19ab96",
+    "anchorCommit": "1755347e639db23b6992c593aaf749a7343564b6",
+    "anchorUtc": "2026-12-09T08:28:14.814Z",
+    "endpointEvidence": "scheduled-live.json",
+    "endpointBlob": "3caf3878babff6c7ad8bd0f4acba4859816160cc",
+    "endpointUtc": "2026-12-10T03:28:41.839Z",
+    "elapsedMs": 68427025,
+    "cycles": 227,
+    "gaps": 1,
+    "exceptionCycles": 0,
+    "earliest24hUtc": "2026-12-10T08:28:14.814Z",
+    "minimumCycles": 276,
+    "maximumGaps": 12,
+    "maximumNewExceptions": 0,
+    "nativeArchiveAudit": "AUDIT 4/6",
+    "scope": "Observed aggregate counters, not continuous uptime. Preserve all native counters. Final gate requires fresh full native archive audit and coherent clean controls, verified full ledger, exact pinned v1.1.1 revision 15."
+  },
+  "replayCI": {
+    "run": 48261501422,
+    "job": 148156250289,
+    "conclusion": "success"
+  }
+}

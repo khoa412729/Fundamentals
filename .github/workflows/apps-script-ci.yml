@@ -42,3 +42,4 @@ jobs:
       - run: node automation/reliability/self-test.mjs --run-now
       - run: node automation/execution/verify-run-now-live.mjs
       - run: node automation/execution/verify-scheduled-live.mjs
+      - run: node automation/execution/verify-soak-v1.1.1.mjs

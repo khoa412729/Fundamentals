@@ -25,3 +25,5 @@ ACC v2.0 read-only integration rehearsal: [scope and evidence](automation/unifie
 ACC v1.1.1 Run Now deployed with a single manual request; live terminal receipt pending. Scheduled admission is independently gated.
 
 ACC v1.1.1 scheduled review live completion recorded; 24h observed counter gate remains open. See automation/execution/run-now-acceptance.json.
+
+ACC v1.1.1 all live gates observed passing; final post-24h replay pending. Unified Runtime has separate gates.

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
-const e=read('./scheduled-live.json'),b=read('./run-now-live.json'),acc=read('./run-now-acceptance.json'),old=read('../reliability/live-evidence.json').legacyTaskRow;
+const e=read('./scheduled-live.json'),b=read('./run-now-live.json'),acc=read('./scheduled-interim-acceptance.json'),old=read('../reliability/live-evidence.json').legacyTaskRow;
 const source=readFileSync(new URL('../apps-script/Code-v1.1.1.gs',import.meta.url),'utf8');
 assert.equal(createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex'),e.release.sourceBlob);
 assert.equal(e.release.sourceBlob,'2ea4af7af21802bd538a029eac9ebfda1f9f9121');assert.equal(e.release.revision,15);assert.deepEqual(e.release,b.release);

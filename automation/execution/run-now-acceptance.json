@@ -1,8 +1,8 @@
 {
   "version": "1.1.1",
   "revision": 15,
-  "status": "PASS_LIMITED_SCOPE",
-  "scope": "Production, live bootstrap, owner-requested execution and independently scheduled four-step receipt observed; long-term reliability remains open.",
+  "status": "FINAL_REPLAY_PENDING",
+  "scope": "Production, bootstrap, owner-requested and scheduled execution, bounded recovery and post-24h observed counter window; independent final replay pending.",
   "ci": {
     "appsScript": {
       "run": 48257150248,
@@ -43,7 +43,7 @@
   "exceptionInbox": "NONE",
   "evidence": "run-now-live.json",
   "scheduledAdmission": {
-    "status": "LIVE_COMPLETED_REPLAY_PENDING",
+    "status": "PASS_LIVE_AND_REPLAY",
     "id": "AUTO-V09-20261210",
     "scheduledUtc": "2026-12-10T00:00:00.000Z",
     "startedUtc": "2026-12-10T00:08:07.165Z",
@@ -54,31 +54,46 @@
     "classification": "NO_CURRENT_FINDINGS",
     "additionalGithubGets": 0,
     "evidence": "scheduled-live.json",
-    "evidenceCommit": "cd47b1e8f47b97bdefaf67fcf0e3b70c3a391769"
+    "evidenceCommit": "cd47b1e8f47b97bdefaf67fcf0e3b70c3a391769",
+    "ci": {
+      "run": 48465096845,
+      "job": 148874971672,
+      "conclusion": "success"
+    }
   },
   "longTerm": {
-    "status": "COLLECTING",
+    "status": "PASS_OBSERVED_COUNTER_WINDOW_REPLAY_PENDING",
     "anchorEvidence": "run-now-live.json",
     "anchorBlob": "6200c06a78fb2d171b13cfa89d323e8dbb19ab96",
     "anchorCommit": "1755347e639db23b6992c593aaf749a7343564b6",
     "anchorUtc": "2026-12-09T08:28:14.814Z",
-    "endpointEvidence": "scheduled-live.json",
-    "endpointBlob": "3caf3878babff6c7ad8bd0f4acba4859816160cc",
-    "endpointUtc": "2026-12-10T03:28:41.839Z",
-    "elapsedMs": 68427025,
-    "cycles": 227,
+    "endpointEvidence": "soak-v1.1.1-endpoint.json",
+    "endpointBlob": "fbf749a45ee88cb03548a98316e636ee4076f133",
+    "endpointUtc": "2026-12-10T12:48:13.479Z",
+    "elapsedMs": 101998665,
+    "cycles": 339,
     "gaps": 1,
     "exceptionCycles": 0,
     "earliest24hUtc": "2026-12-10T08:28:14.814Z",
     "minimumCycles": 276,
     "maximumGaps": 12,
     "maximumNewExceptions": 0,
-    "nativeArchiveAudit": "AUDIT 4/6",
-    "scope": "Observed aggregate counters, not continuous uptime. Preserve all native counters. Final gate requires fresh full native archive audit and coherent clean controls, verified full ledger, exact pinned v1.1.1 revision 15."
+    "nativeArchiveAudit": "FULL_CHAIN_VERIFIED 2026-12-10T12:48:07.057Z",
+    "scope": "Observed aggregate counters with one missing slot, not continuous uptime. No native counter reset, full-chain archive readback, no new exception cycle.",
+    "endpointCommit": "560bca580433ba3396ff6c6e5f7efe78e6300072",
+    "nativeSoakStatus": "COLLECTING_OR_REVIEW",
+    "cumulativeExceptionCycles": 3
   },
   "replayCI": {
     "run": 48261501422,
     "job": 148156250289,
     "conclusion": "success"
-  }
+  },
+  "finalReplay": "PENDING",
+  "limitations": [
+    "Read-only operational review, not arbitrary autonomous actions or automatic repair.",
+    "Observed aggregate counter window, not continuous availability guarantee; one missing slot retained.",
+    "Historical 13 terminal errors and three cumulative exception cycles retained.",
+    "v2.0 unified runtime/domain release separately gated."
+  ]
 }
