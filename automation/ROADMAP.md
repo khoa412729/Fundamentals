@@ -45,3 +45,5 @@ Run Now v1.1.1 revision 15 deployed; owner-requested review submitted. Same-slot
 2026-12-10: v1.1.1 independently scheduled review completed 4/4 at 00:23 UTC; replay pending. Long observation anchored to immutable 2026-12-09 08:28:14.814 UTC snapshot; 24h gate remains open.
 
 2026-12-10: v1.1.1 scheduled execution CI passed. Post-24h observation 28h20m, 339 worker cycles, one gap, zero added exception cycles. Final replay pending; no production changes.
+
+2026-12-10: **ACC v1.1.1 accepted (defined scope).** Scheduled review 4/4 verified; post-24h observed counter window 28h20m, 339 worker cycles, 1 missing slot, zero new exception cycles; 144 Monitor receipts (134 archived) replay verified. CI 48549987942 SUCCESS. Production remains RUN, revision 15. No continuous uptime claim; v2.0 release gates remain separate.

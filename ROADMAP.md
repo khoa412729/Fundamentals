@@ -27,3 +27,5 @@ ACC v1.1.1 Run Now deployed with a single manual request; live terminal receipt 
 ACC v1.1.1 scheduled review live completion recorded; 24h observed counter gate remains open. See automation/execution/run-now-acceptance.json.
 
 ACC v1.1.1 all live gates observed passing; final post-24h replay pending. Unified Runtime has separate gates.
+
+2026-12-10: **ACC v1.1.1 accepted (defined scope).** Scheduled review 4/4 verified; post-24h observed counter window 28h20m, 339 worker cycles, 1 missing slot, zero new exception cycles; 144 Monitor receipts (134 archived) replay verified. CI 48549987942 SUCCESS. Production remains RUN, revision 15. No continuous uptime claim; v2.0 release gates remain separate.

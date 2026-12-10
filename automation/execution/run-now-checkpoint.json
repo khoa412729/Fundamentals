@@ -1,5 +1,5 @@
 {
-  "status": "ALL_LIVE_GATES_PASS_FINAL_REPLAY_PENDING",
+  "status": "ACCEPTED_V1.1.1",
   "version": "1.1.1",
   "sourceBlob": "2ea4af7af21802bd538a029eac9ebfda1f9f9121",
   "sourceCommit": "4fb75cd66b801d9a7fc151cf9c18663845f92674",
@@ -699,7 +699,7 @@
     "schedule": "",
     "authorization": "owner explicit request"
   },
-  "next": "Verify immutable post-24h endpoint replay CI; close v1.1.1 scope if successful. Keep RUN; no production changes. v2.0 remains separately gated.",
+  "next": "Continue v2.0 development from accepted revision 15; independently satisfy unified-runtime/domain production gates. Keep v1.1.1 RUN.",
   "release": {
     "version": "1.1.1",
     "source": "Code-v1.1.1.gs",
@@ -721,8 +721,8 @@
   "acceptance": {
     "version": "1.1.1",
     "revision": 15,
-    "status": "FINAL_REPLAY_PENDING",
-    "scope": "Production, bootstrap, owner-requested and scheduled execution, bounded recovery and post-24h observed counter window; independent final replay pending.",
+    "status": "PASS_ACCEPTED_SCOPE",
+    "scope": "All defined v1.1.1 production, bootstrap, owner-requested execution, scheduled execution, bounded recovery and observed 24-hour counter-window gates satisfied; not unlimited autonomy or guaranteed continuous uptime.",
     "ci": {
       "appsScript": {
         "run": 48257150248,
@@ -782,7 +782,7 @@
       }
     },
     "longTerm": {
-      "status": "PASS_OBSERVED_COUNTER_WINDOW_REPLAY_PENDING",
+      "status": "PASS_OBSERVED_COUNTER_WINDOW",
       "anchorEvidence": "run-now-live.json",
       "anchorBlob": "6200c06a78fb2d171b13cfa89d323e8dbb19ab96",
       "anchorCommit": "1755347e639db23b6992c593aaf749a7343564b6",
@@ -802,19 +802,34 @@
       "scope": "Observed aggregate counters with one missing slot, not continuous uptime. No native counter reset, full-chain archive readback, no new exception cycle.",
       "endpointCommit": "560bca580433ba3396ff6c6e5f7efe78e6300072",
       "nativeSoakStatus": "COLLECTING_OR_REVIEW",
-      "cumulativeExceptionCycles": 3
+      "cumulativeExceptionCycles": 3,
+      "replayCI": {
+        "run": 48549987942,
+        "job": 149164100930,
+        "conclusion": "success",
+        "verifiedCommit": "e1f7e8c72f883d79f625d11781a7e9e1bf82f498",
+        "log": "2026-12-10T12:51:47.6352165Z FINAL V1.1.1 SOAK REPLAY PASS {\"elapsedMs\":101998665,\"cycles\":339,\"gaps\":1,\"exceptions\":0,\"ledgerRows\":144,\"archived\":134,\"reservedGets\":104,\"scheduled\":\"COMPLETED\",\"scope\":\"observed aggregate counters, not continuous uptime\"}"
+      }
     },
     "replayCI": {
       "run": 48261501422,
       "job": 148156250289,
       "conclusion": "success"
     },
-    "finalReplay": "PENDING",
+    "finalReplay": {
+      "run": 48549987942,
+      "job": 149164100930,
+      "conclusion": "success",
+      "verifiedCommit": "e1f7e8c72f883d79f625d11781a7e9e1bf82f498",
+      "log": "2026-12-10T12:51:47.6352165Z FINAL V1.1.1 SOAK REPLAY PASS {\"elapsedMs\":101998665,\"cycles\":339,\"gaps\":1,\"exceptions\":0,\"ledgerRows\":144,\"archived\":134,\"reservedGets\":104,\"scheduled\":\"COMPLETED\",\"scope\":\"observed aggregate counters, not continuous uptime\"}"
+    },
     "limitations": [
       "Read-only operational review, not arbitrary autonomous actions or automatic repair.",
       "Observed aggregate counter window, not continuous availability guarantee; one missing slot retained.",
       "Historical 13 terminal errors and three cumulative exception cycles retained.",
       "v2.0 unified runtime/domain release separately gated."
-    ]
+    ],
+    "closedAtEvidenceUtc": "2026-12-10T12:51:47.635Z",
+    "next": "Continue v2.0 development from accepted revision 15; independently satisfy unified-runtime/domain production gates. Keep v1.1.1 RUN."
   }
 }

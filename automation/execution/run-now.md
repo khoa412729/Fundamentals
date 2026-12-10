@@ -5,3 +5,5 @@ Owner requested implementation on 2026-12-09. Candidate only until CI and guarde
 ## Activation
 
 CI 44/44 runtime fixtures and 47/47 host compatibility; revision 15 deployed and source readback verified. RUN restored; one explicit owner-requested job NOW-OPS-20261209 submitted with three bootstrap smoke commands. See [checkpoint](run-now-checkpoint.json). Live terminal receipt remains open; scheduled admission remains independent.
+
+2026-12-10: **ACC v1.1.1 accepted (defined scope).** Scheduled review 4/4 verified; post-24h observed counter window 28h20m, 339 worker cycles, 1 missing slot, zero new exception cycles; 144 Monitor receipts (134 archived) replay verified. CI 48549987942 SUCCESS. Production remains RUN, revision 15. No continuous uptime claim; v2.0 release gates remain separate.

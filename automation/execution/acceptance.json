@@ -42,7 +42,7 @@
   "monitorRecovery": "PASS_OBSERVED_SAME_SLOT_RETRY",
   "exceptionInbox": "NONE at recovered observation; earlier two transient faults retained",
   "longTerm": "OPEN; maintenance gaps and all exceptions preserved",
-  "dailyReview": "OPEN; no actual v1.1 four-step receipt yet. Run Now v1.1.1 candidate pending guarded deployment.",
+  "dailyReview": "Verified on successor v1.1.1 revision 15; original v1.1.0 historical observation unchanged.",
   "nextEligibleUtc": "2026-12-10T00:00:00.000Z",
   "evidence": "acceptance-live.json",
   "evidenceCommit": "c509b112134e80ca2b77489ebd6cbe9a607b353c",
@@ -74,5 +74,11 @@
     "exceptionCycles": 3,
     "plannedMaintenanceGaps": 2,
     "replayCI": "PENDING"
+  },
+  "supersededBy": {
+    "version": "1.1.1",
+    "path": "run-now-acceptance.json",
+    "status": "PASS_ACCEPTED_SCOPE",
+    "verifiedCommit": "e1f7e8c72f883d79f625d11781a7e9e1bf82f498"
   }
 }
