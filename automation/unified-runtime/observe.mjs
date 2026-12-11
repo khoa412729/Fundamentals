@@ -14,14 +14,22 @@ const grantShape={authorized:true,origin:'user-turn',mode:'read-only-unified-rev
 const exact=(a,b)=>a&&Object.keys(a).length===Object.keys(b).length&&Object.entries(b).every(([k,v])=>a[k]===v);
 // Caller is a trusted host responsible for current authorization and connector provenance.
 // This verifier cannot grant authority or execute a job; it only projects bounded evidence.
-function reviewCore(s,ev,r,grant,baseline,accepted=null){
+const candidateProfile={version:'1.1.2',revision:16,source:'Code-v1.1.2.gs',sourceBlob:'de513b4301c2652f9eba53a80267b6e25dcc15e4',previousVersion:'1.1.1',previousSource:'Code-v1.1.1.gs',previousBlob:'2ea4af7af21802bd538a029eac9ebfda1f9f9121',intent:'promote'};
+const isCandidate=r=>r&&Object.entries(candidateProfile).every(([k,v])=>r[k]===v);
+function verifyCandidateDeployment(r,d){
+ need(isCandidate(r)&&same(d?.release,r)&&d?.classification==='VERIFIED_DEPLOYMENT_READBACK'&&d.sourceBlob===r.sourceBlob&&d.liveVersion===r.version&&Number.isSafeInteger(d.cdRunId)&&d.cdRunId>0&&d.cdConclusion==='success'&&typeof d.observedUtc==='string'&&Number.isFinite(Date.parse(d.observedUtc))&&new Date(d.observedUtc).toISOString()===d.observedUtc,'candidate deployment not independently verified');
+}
+function reviewCore(s,ev,r,grant,baseline,accepted=null,deployment=null){
  need(exact(grant,grantShape),'unsupported or missing scoped grant');
  need(s?.classification===(accepted?'LIVE_UNIFIED_RUNTIME_READBACK':'LIVE_READBACK_COUNTER_BASELINE')&&ev?.classification==='LIVE_GITHUB_CONNECTOR_READBACK','evidence class');
  const p=runtimeProfile(r),h=Object.fromEntries(s.health),o=Object.fromEntries(s.ops.filter(x=>x.length));
  need(s.repository===root&&s.workbookId===book,'production target');
- if(accepted)need(p.version==='1.1.1'&&r.revision===15&&same(s.release,r)&&s.releaseBlob===blob(accepted.releaseText),'accepted production profile');
+ if(accepted){
+   if(isCandidate(r)){verifyCandidateDeployment(r,deployment);need(same(s.release,r)&&s.releaseBlob===blob(deployment.releaseText)&&same(JSON.parse(deployment.releaseText),r)&&Date.parse(deployment.observedUtc)<=Date.parse(h['Worker observed UTC']),'candidate readback pin');}
+   else need(p.version==='1.1.1'&&r.revision===15&&same(s.release,r)&&s.releaseBlob===blob(accepted.releaseText),'accepted production profile');
+ }
  else need(p.version==='1.0.0'&&r.revision===13&&same(s.release,{version:p.version,revision:r.revision,sourceBlob:p.sourceBlob}),'historical production profile');
- const src=read(accepted?'../apps-script/Code-v1.1.1.gs':'../apps-script/Code-v1.0.gs');need(blob(src)===p.sourceBlob,'source pin');
+ const src=read(accepted?(isCandidate(r)?'../apps-script/Code-v1.1.2.gs':'../apps-script/Code-v1.1.1.gs'):'../apps-script/Code-v1.0.gs');need(blob(src)===p.sourceBlob,'source pin');
  const os=createCompatibleRuntimeOS(r);
  need(os.route('đọc ci rift suite')?.command==='GH_READ_RIFT'&&os.route('chạy ci xuyên repository')?.kind==='DENIED','OS route boundary');
  need(Array.isArray(s.monitor)&&s.monitor.length>=3&&s.monitor.length<=1001&&Array.isArray(s.archive)&&s.archive.length>=1&&s.archive.length<=101,'bounded snapshot');
@@ -53,12 +61,12 @@ function reviewCore(s,ev,r,grant,baseline,accepted=null){
 export function reviewUnified(s,ev,r,grant,baseline){return reviewCore(s,ev,r,grant,baseline);}
 function acceptedContinuity(s,ev,r,a,ledger,ctx){
  const manifest=JSON.parse(a.releaseText),acceptance=JSON.parse(a.acceptanceText),end=JSON.parse(a.endpointText),prior=JSON.parse(a.priorGithubText);
- need(same(manifest,r)&&blob(a.acceptanceText)===s.acceptanceBlob&&acceptance.version==='1.1.1'&&acceptance.revision===15&&acceptance.status==='PASS_ACCEPTED_SCOPE','accepted baseline evidence');
+ need((isCandidate(r)?manifest.version==='1.1.1'&&manifest.revision===15&&manifest.sourceBlob===candidateProfile.previousBlob:same(manifest,r))&&blob(a.acceptanceText)===s.acceptanceBlob&&acceptance.version==='1.1.1'&&acceptance.revision===15&&acceptance.status==='PASS_ACCEPTED_SCOPE','accepted baseline evidence');
  need(acceptance.scheduledAdmission.status==='PASS_LIVE_AND_REPLAY'&&acceptance.longTerm.status==='PASS_OBSERVED_COUNTER_WINDOW'&&acceptance.finalReplay.conclusion==='success'&&acceptance.finalReplay.run===48549987942&&acceptance.finalReplay.verifiedCommit==='e1f7e8c72f883d79f625d11781a7e9e1bf82f498','acceptance gates');
- need(blob(a.endpointText)===acceptance.longTerm.endpointBlob&&same(end.release,r)&&end.repository===root&&end.workbookId===book,'endpoint pin');
+ need(blob(a.endpointText)===acceptance.longTerm.endpointBlob&&same(end.release,manifest)&&end.repository===root&&end.workbookId===book,'endpoint pin');
  const h=Object.fromEntries(s.health),o=Object.fromEntries(s.ops.filter(x=>x.length)),b=Object.fromEntries(end.health),slot=t=>Math.floor(Date.parse(t)/300000),utc=t=>typeof t==='string'&&Number.isFinite(Date.parse(t))&&new Date(t).toISOString()===t,n=(h,k)=>{need(/^\d+$/.test(h[k])&&Number.isSafeInteger(Number(h[k])),'counter schema');return Number(h[k]);};
  const first=h['Soak first UTC'],last=h['Soak last UTC'],worker=o['Last worker UTC'];
- need(h['Runtime version']==='1.1.1'&&utc(first)&&utc(last)&&utc(worker)&&h['Worker observed UTC']===last&&Date.parse(worker)>=Date.parse(last)&&Date.parse(worker)-Date.parse(last)<300000,'observation timestamps');
+ need(h['Runtime version']===r.version&&utc(first)&&utc(last)&&utc(worker)&&h['Worker observed UTC']===last&&Date.parse(worker)>=Date.parse(last)&&Date.parse(worker)-Date.parse(last)<300000,'observation timestamps');
  need(o['Worker mode']==='RUN'&&o['Last worker status']==='OK'&&o['Deferred row errors']==='0'&&['Monitor mode','Task mode','Reliability mode'].every(k=>o[k]==='ON'),'runtime controls');
  need(h['Exception inbox']==='NONE'&&h['Fundamentals latest']==='SUCCESS'&&h['Rift-suite latest']==='SUCCESS'&&h['Archive status']===o['Reliability status']&&/^ARCHIVE_(READY|VERIFIED_([1-9]|[12]\d|3[0-2]))$/.test(h['Archive status']),'runtime health');
  need(s.queueRows===n(h,'Queue rows')&&s.queueRows<900&&ledger.active<4500&&ledger.chunks<1800&&ledger.reserved<=240,'capacity');
@@ -70,15 +78,15 @@ function acceptedContinuity(s,ev,r,a,ledger,ctx){
  need(Array.isArray(s.dailyRows)&&same(s.dailyRows.slice(0,end.dailyRows.length),end.dailyRows)&&same(s.manualRow,end.manualRow),'receipt history rewrite');
  need(new Set(s.dailyRows.map(x=>x[0])).size===s.dailyRows.length,'duplicate scheduled identity');
  need(vm.runInContext('s.dailyRows.every(r=>autoIdentity_(r[0],r[5])&&autoTerminal_(r)==="COMPLETED")',ctx),'scheduled receipt verification');
- need(vm.runInContext('(()=>{const r=s.manualRow,j=openCheckpoint_(r[6]);return r[2]==="DONE"&&j.version===BRIDGE_VERSION&&j.cursor===4&&!j.inFlight&&nowIdentity_(r[0],r[5],r[6],now)&&checkpointTraceValid_(j,jobPlan_(j.command,j.version))&&JSON.stringify(jobOutput_(j,r[4]))===JSON.stringify(r.slice(2))})()',ctx),'manual receipt verification');
+ need(vm.runInContext('(()=>{const r=s.manualRow,j=openCheckpoint_(r[6]);return r[2]==="DONE"&&j.version==="1.1.1"&&j.cursor===4&&!j.inFlight&&nowIdentity_(r[0],r[5],r[6],now)&&checkpointTraceValid_(j,jobPlan_(j.command,j.version))&&JSON.stringify(jobOutput_(j,r[4]))===JSON.stringify(r.slice(2))})()',ctx),'manual receipt verification');
  const lastDaily=s.dailyRows.at(-1);need(h['Daily task status']===o['Task status']&&o['Task status']===lastDaily[0]+' COMPLETED','daily status');
  const provenance=ev.scopeProvenance;
  need(provenance?.kind==='REUSE_IMMUTABLE_PRIOR_TREE_PINS_AFTER_EXACT_HEAD_RECHECK'&&provenance.priorBlob===blob(a.priorGithubText)&&provenance.currentHead===ev.riftScope.head&&provenance.debtReadbackBlob===ev.riftScope.debtSource.blob&&sha(provenance.currentTree)&&same(ev.riftScope,prior.riftScope),'Rift immutable scope provenance');
- return {status:exceptions===0&&gaps<=12?'ACCEPTED_BASELINE_CONTINUITY':'REVIEW_REQUIRED',acceptedWindow:acceptance.longTerm.status,acceptedElapsedMs:acceptance.longTerm.elapsedMs,acceptedCycles:acceptance.longTerm.cycles,acceptedGaps:acceptance.longTerm.gaps,acceptedExceptions:acceptance.longTerm.exceptionCycles,newCycles:cycles,newGaps:gaps,newExceptionCycles:exceptions,nativeArchiveAudit:h['Archive audit'],scheduledReceipt:lastDaily[0],manualReceipt:s.manualRow[0],scope:'point-in-time full ledger replay; native counters retained'};
+ return {status:isCandidate(r)?'NEW_RELEASE_OBSERVATION_REQUIRED':exceptions===0&&gaps<=12?'ACCEPTED_BASELINE_CONTINUITY':'REVIEW_REQUIRED',acceptedWindow:acceptance.longTerm.status,acceptedElapsedMs:acceptance.longTerm.elapsedMs,acceptedCycles:acceptance.longTerm.cycles,acceptedGaps:acceptance.longTerm.gaps,acceptedExceptions:acceptance.longTerm.exceptionCycles,newCycles:cycles,newGaps:gaps,newExceptionCycles:exceptions,nativeArchiveAudit:h['Archive audit'],scheduledReceipt:lastDaily[0],manualReceipt:s.manualRow[0],scope:'point-in-time full ledger replay; native counters retained'};
 }
-export function createUnifiedRuntime(release){
+export function createUnifiedRuntime(release,deployment=null){
  const os=createCompatibleRuntimeOS(release),p=runtimeProfile(release);
- need(p.version==='1.1.1'&&release.revision===15,'accepted runtime required');
+ if(isCandidate(release))verifyCandidateDeployment(release,deployment);else need(p.version==='1.1.1'&&release.revision===15,'accepted runtime required');
  const route=text=>{
   const key=String(text).normalize('NFC').trim().toLowerCase().replace(/[.!?]+$/u,'').replace(/\s+/gu,' ');
   if(['kiểm tra cổng nghiệp vụ rift','check rift domain gate'].includes(key))return {kind:'HOST_NATIVE_READ',id:'rift-yi-strict-gate',domain:'engineering',mode:'read',adapter:'automation/unified-runtime/native_rift_gate.py',repository:'khoa412729/Rift-suite',ref:'61f4dca16caa202c73925f9608a6fe8a0a3ca0e1',requiresFreshGrant:true,requiresPinnedInputs:true,dispatch:false,releaseAuthorized:false};
@@ -89,9 +97,9 @@ export function createUnifiedRuntime(release){
  };
  function review(s,ev,grant,accepted){
   need(exact(grant,grantShape),'current scoped grant');
-  const result=reviewCore(s,ev,release,grant,null,accepted);
+  const result=reviewCore(s,ev,release,grant,null,accepted,deployment);
   const boundary=result.soak.status==='ACCEPTED_BASELINE_CONTINUITY'&&result.rift.scopePinMatch;
   return {...result,route:route('rà soát vận hành hợp nhất'),decision:boundary?'OPERATIONAL_REVIEW_VERIFIED_DOMAIN_RELEASE_BLOCKED':'REVIEW_REQUIRED',domainExecution:false,osRegistryTransition:false,additionalWorkerGets:0,productionPromotion:false};
  }
- return {...os,route,unifiedReview:review,registerUnified:(id,grant,priority=10)=>createUnifiedCapability().registration(id,grant,priority)};
+ return {...os,route,unifiedReview:review,registerUnified:(id,grant,priority=10)=>{need(!isCandidate(release),'new release requires separate operational acceptance');return createUnifiedCapability().registration(id,grant,priority)}};
 }

@@ -46,3 +46,8 @@ jobs:
       - run: node automation/unified-runtime/lifecycle-ci.mjs
       - run: python -B automation/unified-runtime/native-rift-gate-test.py
       - run: node automation/unified-runtime/native-rift-route-test.mjs
+      - run: node automation/zenny-ci/route.mjs --self-test
+      - run: node automation/zenny-ci/acc-observe.mjs --self-test
+      - run: node test-cloud-v112.cjs && node test-worker-v112.cjs && node test-release-v112.cjs && python -B test_host_v112.py
+        working-directory: automation/zalo-bridge
+      - run: node agent-harness/runtime/compat-test.mjs

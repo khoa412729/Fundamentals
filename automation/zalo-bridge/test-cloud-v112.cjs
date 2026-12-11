@@ -1,0 +1,35 @@
+'use strict';
+const fs=require('node:fs'), vm=require('node:vm'), crypto=require('node:crypto'), assert=require('node:assert/strict');
+const base=fs.readFileSync('../apps-script/Code-v1.1.2.gs','utf8');
+const ctx=vm.createContext({console,Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(a,s)=>Array.from(crypto.createHash('sha256').update(s,'utf8').digest())}});
+vm.runInContext(base,ctx,{filename:'candidate.gs'});
+const run=expr=>vm.runInContext(expr,ctx);
+let n=0;
+function test(name,f){f();n++;console.log('PASS '+name)}
+const id='ZALO-REQ-pilot20261211', rid='ZALO-REC-pilot20261211';
+const t='2026-12-11T00:00:00.000Z', later='2026-12-11T00:03:00.000Z';
+const req=[id,'JOB_ZALO_READ_SUMMARY','PENDING','','','',''];
+function execute(row,rows,now=later){ctx.testRow=row;ctx.testRows=rows;ctx.testNow=now;return JSON.parse(run('JSON.stringify(zaloExecute_(testRow,testRows,testNow))'))}
+let issued, parent, payload;
+const aggregate={status:'READ_PASS',scope:'SELF_CHAT_VISIBLE_AGGREGATE',count:4,categories:{TEST:2,OTHER:2,REVIEW_CANDIDATE:0},review_required:0,raw_messages_exported:false,auto_create:false};
+test('actual baseline command routing preserved',()=>{assert.equal(run("executeCommand_('PING','2026-12-11T00:00:00.000Z',[],null)[1]"),'PONG');assert.equal(run("executeCommand_('VERSION','2026-12-11T00:00:00.000Z',[],null)[1]"),'1.1.2')});
+test('candidate commands are in existing registry',()=>assert.equal(run("COMMANDS.includes(ZALO_REQ)&&COMMANDS.includes(ZALO_REC)"),true));
+test('ticket issue',()=>{issued=execute(req,[req],t);assert.equal(issued[0],'DONE');const e=JSON.parse(issued[1]);assert.equal(e.state.requestId,id);assert.equal(e.state.hostRequired,true);parent=[id,req[1],...issued,'',''];payload={requestId:id,ticketDigest:e.digest,localJobId:'1'.repeat(32),localResultDigest:'2'.repeat(64),finishedAt:later,aggregate}});
+const receipt=(p=payload,identity=rid)=>[identity,'ZALO_READ_RECEIPT','PENDING','','','',JSON.stringify(p)];
+test('host receipt accepted',()=>{const r=receipt();const out=execute(r,[parent,r]);assert.equal(out[0],'DONE');assert.equal(JSON.parse(out[1]).status,'HOST_RECEIPT_ACCEPTED')});
+test('reject unknown request',()=>{const r=receipt();assert.equal(execute(r,[r])[0],'ERROR')});
+test('reject payload on dispatch',()=>{const r=[...req];r[6]='{}';assert.equal(execute(r,[r],t)[0],'ERROR')});
+test('reject nonempty scheduling fields',()=>{const r=[...req];r[5]=t;assert.equal(execute(r,[r],t)[0],'ERROR')});
+test('reject wrong receipt ID',()=>{const r=receipt(payload,'ZALO-REC-other123');assert.equal(execute(r,[parent,r])[0],'ERROR')});
+test('reject stale ticket',()=>{const r=receipt();assert.equal(execute(r,[parent,r],'2026-12-11T00:15:00.000Z')[0],'ERROR')});
+test('reject forged digest',()=>{const r=receipt({...payload,ticketDigest:'0'.repeat(64)});assert.equal(execute(r,[parent,r])[0],'ERROR')});
+test('reject tampered parent',()=>{const p=[...parent];let v=JSON.parse(p[3]);v.state.scope='all chats';p[3]=JSON.stringify(v);const r=receipt();assert.equal(execute(r,[p,r])[0],'ERROR')});
+test('reject future receipt',()=>{const r=receipt({...payload,finishedAt:'2026-12-11T00:04:00.000Z'});assert.equal(execute(r,[parent,r])[0],'ERROR')});
+test('reject raw message export',()=>{const r=receipt({...payload,aggregate:{...aggregate,text:'not permitted'}});assert.equal(execute(r,[parent,r])[0],'ERROR')});
+test('reject auto create',()=>{const r=receipt({...payload,aggregate:{...aggregate,auto_create:true}});assert.equal(execute(r,[parent,r])[0],'ERROR')});
+test('reject wrong count',()=>{const r=receipt({...payload,aggregate:{...aggregate,count:5}});assert.equal(execute(r,[parent,r])[0],'ERROR')});
+test('reject duplicate parent',()=>{const r=receipt();assert.equal(execute(r,[parent,parent,r])[0],'ERROR')});
+test('reject duplicate receipt',()=>{const r=receipt();const duplicate=[...r];duplicate[2]='DONE';assert.equal(execute(r,[parent,duplicate,r])[0],'ERROR')});
+test('reject malformed JSON',()=>{const r=receipt();r[6]='not json';assert.equal(execute(r,[parent,r])[0],'ERROR')});
+test('existing worker hook before generic raw rejection',()=>{const hook=base.indexOf('else if(command===ZALO_REQ||command===ZALO_REC)');const generic=base.indexOf("else if(!isJob_(command)&&(schedule!==''||raw!==''))");assert(hook>0&&generic>hook)});
+console.log(JSON.stringify({status:'PASS_OFFLINE_CONTRACT',passed:n,scope:'candidate source and synthetic queue rows, not deployed'}));

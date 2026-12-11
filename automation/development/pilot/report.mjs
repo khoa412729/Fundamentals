@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 export function buildReport(a,l,r){
@@ -13,9 +14,36 @@ export function buildReport(a,l,r){
  need(a.ownerScope?.riftClientExperimentsRequired===false&&a.ownerScope.riftProductReleaseRequired===false&&a.ownerScope.riftInternalBlockersBlockAcc===false&&a.ownerScope.riftProductReleaseAuthorized===false&&a.domain?.blocksAcc===false&&a.domain.releaseAuthorized===false,"Rift scope mismatch");
  return {host:{version:a.version,status:a.status},worker:{version:l.version,revision:l.revision,evidence:"accepted snapshot, not live telemetry"},registry:{revision:r.revision,reviewId:a.job.id,status:matches[0].status},rift:{empiricalValidationRequired:false,productReleaseAuthorized:false}};
 }
-export function loadInputs(root=fileURLToPath(new URL('../../../',import.meta.url))){
- return ['automation/unified-runtime/acceptance.json','automation/release.json','agent-harness/operational/registry.json'].map(p=>JSON.parse(readFileSync(resolve(root,p),'utf8')));
+// Narrow compatibility review for the existing rev15 -> rev16 release transition.
+// Historical technical acceptance never proves current worker telemetry.
+export function buildUnifiedReport(a, accepted, r, current, observedBlob){
+ const historical=buildReport(a,accepted,r);
+ const need=(ok,msg)=>{if(!ok)throw new Error(msg)};
+ need(current?.version==="1.1.2"&&current.revision===16&&
+      current.source==="Code-v1.1.2.gs"&&current.sourceBlob==="de513b4301c2652f9eba53a80267b6e25dcc15e4"&&
+      observedBlob===current.sourceBlob&&current.revision===accepted.revision+1&&
+      current.previousVersion===accepted.version&&current.previousBlob===accepted.sourceBlob&&
+      current.previousSource===accepted.source&&current.intent==="promote","manifest transition not verified");
+ return {host:historical.host,acceptedWorker:historical.worker,
+         currentRelease:{version:current.version,revision:current.revision,evidence:"repository manifest and source blob verified; not live telemetry"},
+         registry:historical.registry,rift:historical.rift,
+         integration:"LIVE_REV16_RECEIPT_NOT_VERIFIED",runtimePromotionAuthorized:false};
+}
+const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
+export function loadInputs(root=ROOT){
+ return ['automation/unified-runtime/acceptance.json','automation/unified-runtime/v2-accepted-release.json','agent-harness/operational/registry.json'].map(p=>JSON.parse(readFileSync(resolve(root,p),'utf8')));
+}
+export function gitBlobSha(bytes){
+ return createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+}
+export function loadUnifiedInputs(root=ROOT){
+ const historical=loadInputs(root);
+ const current=JSON.parse(readFileSync(resolve(root,'automation/release.json'),'utf8'));
+ // Never follow a caller-controlled path outside the reviewed source.
+ if(current?.source!=="Code-v1.1.2.gs")throw new Error("unreviewed release source");
+ const bytes=readFileSync(resolve(root,'automation/apps-script/Code-v1.1.2.gs'));
+ return [...historical,current,gitBlobSha(bytes)];
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- try{console.log(JSON.stringify(buildReport(...loadInputs()),null,2));}catch(e){console.error('Report rejected: '+e.message);process.exitCode=1;}
+ try{console.log(JSON.stringify(buildUnifiedReport(...loadUnifiedInputs()),null,2));}catch(e){console.error('Report rejected: '+e.message);process.exitCode=1;}
 }

@@ -1,0 +1,37 @@
+name: Zenny CI Smoke Pilot
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: zenny-ci-pilot
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/main'
+    runs-on: zenny-ci-pilot
+    timeout-minutes: 5
+    steps:
+      - name: Verify Windows and non-admin runtime
+        shell: powershell -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:OS -ne 'Windows_NT') { throw 'Unexpected OS' }
+          if ($env:RUNNER_NAME -ne 'zenny-ci-pilot') { throw 'Unexpected runner' }
+          $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+          if ($identity.Name -ne 'ZENNY\zenny-ci') { throw 'Unexpected service identity' }
+          $principal = [Security.Principal.WindowsPrincipal]::new($identity)
+          if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Privileged runner forbidden' }
+          if ($identity.User.Value -in @('S-1-5-18','S-1-5-19','S-1-5-20')) { throw 'Shared built-in service identity forbidden; use dedicated account' }
+          Write-Output 'PASS: Windows, expected runner, non-admin identity'
+      - name: Verify workspace write and cleanup
+        shell: powershell -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "{0}"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $probe = Join-Path $env:RUNNER_TEMP ('zenny-ci-' + [guid]::NewGuid().ToString() + '.txt')
+          try {
+            Set-Content -LiteralPath $probe -Value 'zenny-ci-smoke'
+            if ((Get-Content -LiteralPath $probe) -ne 'zenny-ci-smoke') { throw 'Workspace verification failed' }
+          } finally {
+            if (Test-Path -LiteralPath $probe) { Remove-Item -LiteralPath $probe }
+          }
+          Write-Output 'PASS: workspace read/write/cleanup'

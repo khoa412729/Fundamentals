@@ -1,0 +1,11 @@
+# Zalo Bridge cloud contract v1.1 — release candidate only
+
+Candidate ACC worker 1.1.2; source blob de513b4301c2652f9eba53a80267b6e25dcc15e4. Existing release pointer and live worker 1.1.1 revision 15 unchanged. No deployment or cloud dispatch claimed. Commands issue a scoped 15-minute self-chat aggregate ticket and accept a bound receipt through the existing queue. A DONE request is ticket issuance, not execution. The sheet ACL and explicitly authorized host are the trust boundary; checksums are not authentication. No raw messages, send, downloads, new OAuth, extra trigger or paid APIs.
+
+## Rehearsal
+From `automation/zalo-bridge` run `node test-cloud-v112.cjs`, `node test-worker-v112.cjs`, `node test-release-v112.cjs`, and `python -B test_host_v112.py`. Tests use synthetic rows and previously published historical ACC daily receipts, not fresh live cloud executions. Existing CI automatically scans versioned Apps Script sources and runs their self-tests. The local run prior to staging passed 19 contract, 6 worker, 77 original assertions, 2 historical receipt replays and 12 host tests. No deployment evidence.
+
+## Deployment gate
+1. Audit current accepted unified runtime, local ACC receipt validator, scheduled host poller and source pins. Add explicit candidate version compatibility while retaining historical revision 15 validation; keep previous source immutable. Verify actual existing task configuration; do not automatically reinterpret daily JOB_OPS_REVIEW as Zalo authorization.
+2. Implement trusted host admission and receipt readback with one-shot explicit grant, fresh sheet observations, deterministic ticket-derived idempotency key, local result verification and terminal receipt reconciliation. No recurring Zalo admission by default. Validate actual transport and timeout handling.
+3. Require candidate CI, compatible host validators and rollback rehearsal; ensure no overlapping production changes. Only then follow existing automation/CI-CD.md drain, PAUSE, fresh preflight, release pointer promotion and source verification. Register commands after successful deployment and execute one real bounded end-to-end test. Retain old receipts and audit history. Roll back via the existing release mechanism if checks fail. The candidate branch must not be merged as a production release before the gates pass.
