@@ -1,5 +1,7 @@
 # Fundamentals — Integrated Roadmap
 
+**Current portfolio direction (2026-12-11):** [Persistent Project Governance](agent-harness/operational/PORTFOLIO.md) is the canonical cross-track work index, priorities, decisions, evidence links and handover. Read it before using older next-step guidance. The milestone history below is preserved; production state and authority require live verification. No release or runtime change is implied.
+
 Updated: 2026-12-09. Roadmap, not release authorization.
 
 | Track | Current accepted scope | Next direction |
