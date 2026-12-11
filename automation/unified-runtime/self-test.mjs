@@ -46,3 +46,19 @@ v2test('domain source tamper denied',()=>assert.throws(()=>vr(v2s,change(v2ev,x=
 v2test('unauthorized effect denied',()=>assert.throws(()=>vr(v2s,change(v2ev,x=>x.hostEffects.dispatches=1))));
 v2test('stale observation denied',()=>assert.throws(()=>vr(change(v2s,x=>{const a=x.health.find(r=>r[0]==='Worker observed UTC');a[1]='2026-12-11T12:58:11.223Z'}))));
 console.log('Unified v2 accepted-baseline adapter: '+v2count+'/'+v2count+' checks passed; one actual connector readback replay, other cases fixtures.');
+
+ // Candidate migration rehearsal: altered historical fixture is never a live deployment claim.
+ const next={...v2release,version:'1.1.2',revision:16,source:'Code-v1.1.2.gs',sourceBlob:'de513b4301c2652f9eba53a80267b6e25dcc15e4',previousVersion:'1.1.1',previousSource:'Code-v1.1.1.gs',previousBlob:v2release.sourceBlob};
+ const nextText=JSON.stringify(next),nextBlob=(await import('node:crypto')).createHash('sha1').update('blob '+Buffer.byteLength(nextText)+'\0').update(nextText).digest('hex');
+ const dep={classification:'VERIFIED_DEPLOYMENT_READBACK',release:next,releaseText:nextText,sourceBlob:next.sourceBlob,liveVersion:next.version,cdRunId:1,cdConclusion:'success',observedUtc:Object.fromEntries(v2s.health)['Worker observed UTC']};
+ assert.throws(()=>createUnifiedRuntime(next));
+ assert.throws(()=>createUnifiedRuntime(next,{...dep,liveVersion:'1.1.1'}));
+ assert.throws(()=>createUnifiedRuntime(next,{...dep,sourceBlob:'0'.repeat(40)}));
+ const candidate=createUnifiedRuntime(next,dep);
+ assert.equal(candidate.route('chạy ci xuyên repository').kind,'DENIED');
+ assert.throws(()=>candidate.registerUnified('fixture',vg));
+ const xs=structuredClone(v2s);xs.release=next;xs.releaseBlob=nextBlob;xs.health.find(r=>r[0]==='Runtime version')[1]=next.version;
+ const out=candidate.unifiedReview(xs,v2ev,vg,accepted);
+ assert.equal(out.runtime,'1.1.2');assert.equal(out.soak.status,'NEW_RELEASE_OBSERVATION_REQUIRED');assert.equal(out.decision,'REVIEW_REQUIRED');assert.equal(out.productionPromotion,false);
+ assert.throws(()=>candidate.unifiedReview(v2s,v2ev,vg,accepted));
+ console.log('Candidate unified migration PASS (synthetic deployment/readback fixtures; old soak not inherited).');
