@@ -1,0 +1,34 @@
+{
+  "id": "ACC-V21-PILOT-01",
+  "status": "CANDIDATE_TESTED_CI_PENDING",
+  "baseline": "7fd28518f9c046647ed24ba91242527f8f172435",
+  "inputs": [
+    "a083d6b18fdba840baebb31311c8043063a6ca73",
+    "ad817dcb21ca67518877ce3ccbe5951a1692966f",
+    "e381acd7e24286771cb901118f5e04fcdd84d254"
+  ],
+  "evidence": {
+    "fullPinnedInputs": "Report core executed in isolated JS on full connector-returned JSON; baseline passed, five negative cases rejected.",
+    "node": "Node v22.16.0 node --test: 6 passed, 0 failed; CLI output verified. Local inputs were a projection of pinned source fields, not byte-identical full files.",
+    "testedReportBlob": "5020d6ce34cff7f0c50b95d20418d8100acf0f11",
+    "testedTestBlob": "cd5764d49c8ecaf05063fa75f66af0055245d100",
+    "ci": "PENDING; existing CI does not invoke new test."
+  },
+  "limits": "No live telemetry, no production changes, no Rift experiments, no recurring authorization.",
+  "followUp": {
+    "status": "BOUNDED_TEST_EXPANSION_NATIVE_FULL_INPUT_PENDING",
+    "parent": "3cc00d88f6a7a07ce659147dbe3916b9c83277b9",
+    "originalReportBlob": "5020d6ce34cff7f0c50b95d20418d8100acf0f11",
+    "expandedTestBlob": "9c274926feb774872a47dd5ed0c3ccca71211375",
+    "nativeNode": "Node v22.16.0: 13/13 PASS on projected fixture; file loader missing/malformed tests and CLI executed. Full original files not mounted; sandbox DNS/download failed.",
+    "fullInputCore": "Exact pinned report core evaluated against full connector-returned original acceptance, release and registry; 11 core cases (baseline plus ten negatives) PASS. Separate JSON.parse malformed input rejected. No native full-file claim.",
+    "priorCi": {
+      "pushRun": 48595230791,
+      "pullRequestRun": 48595266699,
+      "conclusion": "success",
+      "note": "Existing regression CI on prior candidate; does not run pilot tests. New commit CI not yet observed."
+    },
+    "budget": "One supplemental test commit; no report code repair needed; no workflow changes, production changes, or merge.",
+    "snapshot": "Worker 1.1.1 revision 15 remains historical accepted input, not live production telemetry."
+  }
+}
