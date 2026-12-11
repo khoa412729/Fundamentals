@@ -1,18 +1,54 @@
 # Persistent Project Governance — canonical handover
 
-**Status:** owner-approved portfolio organization, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
+**Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
 
-## 1. Master roadmap and allocation
+## 1. Unified operating model — practical adoption
 
-| Track | Planning share | Responsibility | Current focus |
-| --- | ---: | --- | --- |
-| Core | 50% | Personal AI OS coordination, ACC runtime, Zenny execution and CI | Complete guarded Core integration |
-| Infrastructure | 30% | OCI provisioning, capacity monitor and scheduler fallback | Install and validate bounded periodic scheduler |
-| Integration | 20% | Zalo Bridge via existing authorized host and ACC | Preserve two accepted scoped round-trips; demand-driven maintenance |
-| Maintenance | Ongoing | Reliability, archive, soak, security and regression | Preserve production and investigate actual anomalies |
-| Backlog | Paused | Rift Suite product work, plugin optimization, speculative versions | Resume only against a new owner-approved need |
+**Mission:** turn natural-language goals into verified, useful completed work with minimal owner intervention, minimal incremental cost, and durable handover. Technical development is a means, not the outcome. ChatGPT is the primary interaction surface; Fundamentals is the governance/source-of-truth hub, Personal AI OS is the cognitive/planning layer, and ACC is the bounded operational coordination layer. No claim of arbitrary unattended model execution.
 
-Shares are planning priorities, not measured capacity, quotas, expenditures or permission to increase them. Maximum three development tracks; at most one implementation focus per track. Use a single work index and review process, retain separate repositories, engines, existing schedulers and trust boundaries. No new version solely for bookkeeping.
+| Role | Existing component | Responsibility / boundary |
+| --- | --- | --- |
+| Interface | ChatGPT | Goal intake, clarification only when essential, planning and result delivery |
+| Coordination | Fundamentals / Personal AI OS | One portfolio, contextual planning, reusable workflows and evidence; no new engine |
+| Operations | ACC | Existing supported registry, worker, validation, receipts and scheduling |
+| Execution | Zenny / OCI (not provisioned) | Authorized local execution; future independent cloud capacity only after existing gates |
+| Services | Apps Script / GitHub Actions / connected plugins | Existing schedules, CI and domain-specific tool operations, subject to their own capabilities |
+| Integration | Zalo Bridge | Preserve accepted bounded self-chat scope; no new admissions implied |
+| Specialized application | Rift Suite | Separate product and domain engine; existing paused status retained |
+
+### Planning priorities
+
+| Priority | Planning share | Definition |
+| --- | --- | --- |
+| Practical adoption | 70% | Useful deliverables, real workflow use, and verified owner value |
+| Reliability and completion | 20% | Finish every already-approved active commitment, remove actual blockers, maintain runtime and evidence |
+| New development | 10% | Only demonstrated needs with separate appropriate authorization |
+
+These are directional planning shares, not measured allocation, new quotas, budget, scheduling instructions or permission changes. Existing in-flight work, finite schedules, dependencies, scope and acceptance criteria are grandfathered: no cancellation, suspension, reprioritization that strands active work, forced migration, reset, automatic rearm or reduced runtime resources. Use the former Core/Infrastructure/Integration 50/30/20 division only as historical planning context; retain track names and IDs for continuity. Maximum three existing technical development tracks; at most one implementation focus per track. No new technical version solely for governance.
+
+### One intake and delivery loop
+
+Goal -> identify the useful deliverable and success criteria -> check current scope and dependencies -> reuse the least-complex authorized execution path -> verify real evidence and reconcile effects -> deliver the result and record only necessary handover information. Use existing registry protocol for actual supported operational jobs; this portfolio is the sole cross-project planning index, not a second operational queue. New chat and status-only requests do not trigger execution. Never convert a technical prerequisite into an independent expansion project without a demonstrated need.
+
+### Adoption scorecard (definitions, not measured results)
+
+| Metric | Measurement |
+| --- | --- |
+| Completed useful work | Count accepted, usable deliverables against real requested outcomes; exclude fixtures and technical tests alone |
+| Net owner time saved | Comparable manual baseline minus actual owner interaction/review time; report unknown until measured |
+| Owner interventions | Count required approvals, corrections and manual continuation prompts per outcome; distinguish necessary approvals from avoidable friction |
+| Incremental operating cost | Actual additional charges when verified; unknown is not zero; no new paid service authorization |
+| Unattended completion | Count eligible scheduled jobs with matching terminal receipts without owner intervention; do not extrapolate pilots to continuous autonomy |
+
+No synthetic baseline, invented metrics or extra scheduler. Record measurements only when actual work provides evidence; use current tools, receipts and routine reviews rather than a new dashboard project.
+
+### Non-disruptive work routing
+
+- Continue C02/C05 scheduled bridge acceptance and M01 reliability observation under existing schedules and scope. C01/C03/C04 remain closed in accepted scope; no repeat dispatch or automatic rearm. Any recurring CI expansion is a separate gated decision.
+- Continue I01/I02 scheduler verification and I03 provisioning blocker resolution without resetting windows, bypassing guardrails or expanding permission. OCI remains unprovisioned until verified.
+- Preserve A01/A02 accepted integrations and demand-driven maintenance; maintain B01/B02 existing paused state. No Rift empirical test as an ACC gate.
+- Introduce practical work via existing authorized capabilities; prioritize a genuinely requested deliverable rather than a speculative infrastructure milestone. No new job or active work cancellation is authorized by this governance edit.
+- Cross-project reporting uses the following unchanged IDs and evidence, grouped as active / observing / blocked / accepted / paused. Do not delete historical records or duplicate jobs; reconcile conflicting or newer live receipts before any operational action.
 
 ## 2. Unified backlog and latest evidence
 
@@ -68,3 +104,6 @@ New chat prompt: **Khôi phục điều phối từ khoa412729/Fundamentals: đ�
 2026-12-11 follow-up: owner-approved single-dispatch Autonomous CI rev16 pilot completed and reconciled. Preserve the consumed reservation; no further dispatch, no reset or automatic rearm, no scheduling change. This documentation update records evidence for the exact tested SHA, not a new CI acceptance.
 
 Next focus: observe existing daily rev16 receipt and scheduled bridge. C01, C03 and C04 closed in bounded scope; further recurring execution requires a separate justified scope. I01/I02 and A01/A02 retain their independent gates and maintenance scope; M01 observe production. B01/B02 deferred. G01 fresh-chat recovery verified; re-read live sources each time.
+
+
+2026-12-11 — non-disruptive reorganization: owner directed implementation of unified governance, preserving work underway. This documentation-only change establishes the mission, component roles, practical-adoption planning priorities, intake and measurement definitions. All 14 existing backlog IDs, evidence, scopes and dispositions are retained verbatim. It does not grant any new execution, spending, deployment, scheduling or credential authority. No measured adoption baseline is asserted. Existing README and integrated roadmap already point here; historical roadmaps retain milestone evidence. Operational status must be reconciled independently; governance is not runtime acceptance.
