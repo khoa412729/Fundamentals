@@ -17,7 +17,7 @@ const exact=(a,b)=>a&&Object.keys(a).length===Object.keys(b).length&&Object.entr
 const candidateProfile={version:'1.1.2',revision:16,source:'Code-v1.1.2.gs',sourceBlob:'de513b4301c2652f9eba53a80267b6e25dcc15e4',previousVersion:'1.1.1',previousSource:'Code-v1.1.1.gs',previousBlob:'2ea4af7af21802bd538a029eac9ebfda1f9f9121',intent:'promote'};
 const isCandidate=r=>r&&Object.entries(candidateProfile).every(([k,v])=>r[k]===v);
 function verifyCandidateDeployment(r,d){
- need(isCandidate(r)&&exact(d?.release,r)&&d?.classification==='VERIFIED_DEPLOYMENT_READBACK'&&d.sourceBlob===r.sourceBlob&&d.liveVersion===r.version&&Number.isSafeInteger(d.cdRunId)&&d.cdRunId>0&&d.cdConclusion==='success'&&typeof d.observedUtc==='string'&&Number.isFinite(Date.parse(d.observedUtc))&&new Date(d.observedUtc).toISOString()===d.observedUtc,'candidate deployment not independently verified');
+ need(isCandidate(r)&&same(d?.release,r)&&d?.classification==='VERIFIED_DEPLOYMENT_READBACK'&&d.sourceBlob===r.sourceBlob&&d.liveVersion===r.version&&Number.isSafeInteger(d.cdRunId)&&d.cdRunId>0&&d.cdConclusion==='success'&&typeof d.observedUtc==='string'&&Number.isFinite(Date.parse(d.observedUtc))&&new Date(d.observedUtc).toISOString()===d.observedUtc,'candidate deployment not independently verified');
 }
 function reviewCore(s,ev,r,grant,baseline,accepted=null,deployment=null){
  need(exact(grant,grantShape),'unsupported or missing scoped grant');

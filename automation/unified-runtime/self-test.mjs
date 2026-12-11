@@ -54,7 +54,9 @@ console.log('Unified v2 accepted-baseline adapter: '+v2count+'/'+v2count+' check
  assert.throws(()=>createUnifiedRuntime(next));
  assert.throws(()=>createUnifiedRuntime(next,{...dep,liveVersion:'1.1.1'}));
  assert.throws(()=>createUnifiedRuntime(next,{...dep,sourceBlob:'0'.repeat(40)}));
- const candidate=createUnifiedRuntime(next,dep);
+ // Independent connector JSON reads must not depend on shared object identity.
+ const candidate=createUnifiedRuntime(JSON.parse(JSON.stringify(next)),JSON.parse(JSON.stringify(dep)));
+ assert.throws(()=>createUnifiedRuntime(next,{...dep,release:{...next,preflight:{...next.preflight,pending:1}}}));
  assert.equal(candidate.route('chạy ci xuyên repository').kind,'DENIED');
  assert.throws(()=>candidate.registerUnified('fixture',vg));
  const xs=structuredClone(v2s);xs.release=next;xs.releaseBlob=nextBlob;xs.health.find(r=>r[0]==='Runtime version')[1]=next.version;
