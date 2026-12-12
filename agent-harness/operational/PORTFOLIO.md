@@ -45,12 +45,22 @@ No synthetic baseline, invented metrics or extra scheduler. Record measurements 
 ### Non-disruptive work routing
 
 - C02/C05 bounded Core accepted; host-poller trial closed by owner. M01 routine reliability monitoring only; formal soak test retired and removed from the work program. C01/C03/C04 remain closed in accepted scope; no repeat dispatch or automatic rearm. Any recurring CI expansion is a separate gated decision.
-- Continue I01/I02 scheduler verification and I03 provisioning blocker resolution without resetting windows, bypassing guardrails or expanding permission. OCI remains unprovisioned until verified.
+- Manage OCI as one infrastructure project, OCI — Máy chủ tự động 24/7 (I01–I03 are internal technical milestones, not separate projects). Continue existing scheduler verification and provisioning blocker resolution without resetting windows, bypassing guardrails or expanding permission. OCI remains unprovisioned until verified.
 - Preserve A01/A02 accepted integrations and demand-driven maintenance; maintain B01/B02 existing paused state. No Rift empirical test as an ACC gate.
 - Introduce practical work via existing authorized capabilities; prioritize a genuinely requested deliverable rather than a speculative infrastructure milestone. No new job or active work cancellation is authorized by this governance edit.
-- Cross-project reporting uses the following unchanged IDs and evidence, grouped as active / observing / blocked / accepted / paused. Do not delete historical records or duplicate jobs; reconcile conflicting or newer live receipts before any operational action.
+- Cross-project reporting counts OCI once; I01–I03 appear only as internal milestones when technical detail is requested. Retain the following IDs and evidence, grouped as active / observing / blocked / accepted / paused. Do not delete historical records or duplicate jobs; reconcile conflicting or newer live receipts before any operational action.
 
 ## 2. Unified backlog and latest evidence
+
+### Project-level view — OCI consolidation
+
+| Project | Overall state | Target outcome | Internal milestones |
+| --- | --- | --- | --- |
+| **OCI — Máy chủ tự động 24/7** | BLOCKED (provisioning); read-only monitoring partially accepted | One Always Free Ampere A1.Flex VPS, 2 OCPU / 12 GB, Singapore, capable of independent operation after verified setup | I01 fallback scheduler; I02 direct capacity monitor (native monitor PASS, direct path partial); I03 guarded automatic provisioning |
+
+Count this as **one unresolved infrastructure project**, not three projects or three independent deliverables. Keep all three internal milestone IDs, distinct acceptance gates, source links and evidence intact. Existing native/fallback/direct monitoring paths may run independently; their relationship is not a mandatory serial execution chain. The existing bounded monitoring window ends 2026-12-23 09:00 ICT; this is not a VPS delivery deadline. No slot is guaranteed. Completion requires a real, authorized instance provisioned and verified under the existing Always Free, IAM, cost, idempotency and runtime gates. Until then, do not claim independent cloud execution. 
+
+### Technical milestone ledger (not a project count)
 
 As-of checkpoint, 2026-12-11. Re-read live sources before acting; historical PASS is not a statement about current HEAD or uptime.
 
@@ -103,7 +113,7 @@ New chat prompt: **Khôi phục điều phối từ khoa412729/Fundamentals: đ�
 
 2026-12-11 follow-up: owner-approved single-dispatch Autonomous CI rev16 pilot completed and reconciled. Preserve the consumed reservation; no further dispatch, no reset or automatic rearm, no scheduling change. This documentation update records evidence for the exact tested SHA, not a new CI acceptance.
 
-Next focus: practical adoption and existing infrastructure gates; Core trial closed. C01, C03 and C04 closed in bounded scope; further recurring execution requires a separate justified scope. I01/I02 and A01/A02 retain their independent gates and maintenance scope; M01 routine production monitoring only; formal soak test retired. B01/B02 deferred. G01 fresh-chat recovery verified; re-read live sources each time.
+Next focus: practical adoption and existing infrastructure gates; Core trial closed. C01, C03 and C04 closed in bounded scope; further recurring execution requires a separate justified scope. OCI is one project with I01–I03 internal gates; A01/A02 retain their maintenance scope; M01 routine production monitoring only; formal soak test retired. B01/B02 deferred. G01 fresh-chat recovery verified; re-read live sources each time.
 
 
 2026-12-11 — non-disruptive reorganization: owner directed implementation of unified governance, preserving work underway. This documentation-only change establishes the mission, component roles, practical-adoption planning priorities, intake and measurement definitions. All 14 existing backlog IDs, evidence, scopes and dispositions are retained verbatim. It does not grant any new execution, spending, deployment, scheduling or credential authority. No measured adoption baseline is asserted. Existing README and integrated roadmap already point here; historical roadmaps retain milestone evidence. Operational status must be reconciled independently; governance is not runtime acceptance.
@@ -150,3 +160,8 @@ Owner requested acceptance review of the three remaining OCI items. No execution
 - I01 fallback: current repository run/job/log readback confirms [48714582734](https://github.com/khoa412729/OCI-Provisioning/actions/runs/48714582734) and [48722406170](https://github.com/khoa412729/OCI-Provisioning/actions/runs/48722406170) on historical main `9a22a6f2b8cc520364e57122719d453f6dad9b1a` were successful workflow_dispatch runs, both HISTORY_PASS and actual OUT_OF_HOST_CAPACITY at 11:37:42 and 12:40:43 ICT on Dec 11. Prior session reported fallback reconciliation at 12:07:06 ICT, consistent with the first run, but the Apps Script-side exact receipt and current deployed pin were not independently reread today. Partial acceptance; no reinstall, forced dispatch, or cooldown bypass.
 - I02 direct capacity monitor: historical direct timer delivery and read-only probe observed; no new Apps Script execution/response or alert receipt available to this review. Do not equate GitHub-native monitor PASS with direct monitor end-to-end PASS. Email-on-availability delivery unverified; no synthetic alert or fabricated available slot.
 - I03 provisioning: remains BLOCKED; capacity unavailable at latest observed check. Prior real scoped PLAN returned HTTP 404 and reservation retained; WIF and other deployment gates unresolved. No fresh instance inventory/PLAN/Apply acceptance or permission expansion. No new Oracle submission. Preserve existing original monitoring window through 2026-12-23 09:00 ICT. Current acceptance evidence supersedes stale dated pending observations above only in the stated scopes. Core maintenance and all other tracks unchanged.
+
+
+## Owner decision — consolidate OCI as one project (2026-12-12)
+
+Owner approved one OCI project in conversation and the canonical GitHub portfolio. Use the project-level name OCI — Máy chủ tự động 24/7 for future status, waiting lists, priorities and handover. Report one blocked infrastructure project and show I01–I03 only as its internal technical milestones, preserving partial acceptance of monitoring and the provisioning blockers. This is governance-only consolidation, not merging repositories, code, monitoring implementations, credentials, schedules or execution permissions. Preserve all 14 technical ledger rows and historical records. No change to other tracks, existing automation, release, OCI resources, or the original bounded monitoring window. Reconcile live status before any operational action.
