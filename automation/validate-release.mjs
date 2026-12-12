@@ -1,3 +1,4 @@
+import {testZennyManifest} from './verify-zenny-manifest.mjs';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
@@ -67,7 +68,7 @@ export function validateRelease() {
   return {r,target,previous};
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
-  validateRelease();testGuard();
+  validateRelease();testGuard();testZennyManifest();
   for(const name of fs.readdirSync(path.join(root,'apps-script')).filter(n=>n.endsWith('.gs'))) {
     const s=fs.readFileSync(path.join(root,'apps-script',name),'utf8');
     new vm.Script(s,{filename:name});
