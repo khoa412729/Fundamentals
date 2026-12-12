@@ -28,3 +28,8 @@ This obtains the upstream files; it does not install or execute them. GitHub sou
 - Keep original licenses and notices intact. Store personal modifications separately; public access does not mean every file has identical reuse terms.
 
 Upstream standard: https://agentskills.io/
+
+## Local reusable skills
+
+- [Vietnamese professional editing](local/vietnamese-professional-editing/SKILL.md): scoped candidate; preserves existing IELTS and evidence rules. [Provenance](local/vietnamese-professional-editing/PROVENANCE.md).
+- [Ecosystem audit](ECOSYSTEM-AUDIT-20261212.md): dependency and fork retirement gates.
