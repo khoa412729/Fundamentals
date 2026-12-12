@@ -1,5 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {existsSync,writeFileSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
 
@@ -35,6 +37,12 @@ function selfTest(){
   check(next({status:'in_progress'},120_000),'started');
   check(next({status:'completed',conclusion:'failure'},120_000),'completed');
   check(next(null,120_000),'unknown');
+  const h='a'.repeat(40);
+  check(recurringDecision(h,[],false).state,'ADMIT_ONCE');
+  check(recurringDecision(h,[],true).state,'HOLD_UNCERTAIN_DISPATCH');
+  check(recurringDecision(h,[{id:42,head_sha:h}],true).state,'OBSERVE_EXISTING');
+  check(recurringDecision(h,[{id:42,head_sha:h},{id:43,head_sha:h}],false).state,'HOLD_MULTIPLE_RUNS');
+  assert.throws(()=>recurringDecision(h,[{id:42,head_sha:'b'.repeat(40)}],false));n++;
   emit({classification:'routing policy unit fixtures; not a physical outage',passed:n,total:n});
 }
 const gh = (...args) => execFileSync('gh',args,{encoding:'utf8',timeout:30_000,windowsHide:true,stdio:['ignore','pipe','pipe']}).trim();
@@ -45,18 +53,59 @@ const mainSha = () => {
   return s;
 };
 const runState = id => JSON.parse(gh('run','view',String(id),'--repo',repo,'--json','headSha,status,conclusion,jobs,url'));
-function dispatch(target, sha){
+function dispatch(target, sha, pinned=false){
   if (mainSha() !== sha) throw Error('main moved; no dispatch against a different revision');
-  const out=gh('workflow','run',workflow,'--repo',repo,'--ref','main','-f','target='+target);
+  const out=gh('workflow','run',workflow,'--repo',repo,'--ref','main','-f','target='+target,...(pinned?['-f','expected_head='+sha]:[]));
   const match=out.match(/https:\/\/github\.com\/khoa412729\/Fundamentals\/actions\/runs\/(\d+)/);
   if(!match) throw Error('Dispatch returned no identifiable run URL; inspect GitHub before retrying');
   const id=Number(match[1]);
   emit({event:'dispatched',target,id,sha,url:match[0]});
   return id;
 }
+// Existing GitHub workflow history is the run ledger; a host-local exclusive
+// reservation only prevents a second admission after a lost dispatch response.
+// No new timer, queue, credential, or automatic retry.
+export function recurringDecision(head,runs,reserved){
+  if(!/^[a-f0-9]{40}$/.test(head)||!Array.isArray(runs))throw Error('invalid CI evidence');
+  if(runs.some(r=>r.head_sha!==head||!Number.isSafeInteger(r.id)||r.id<1))throw Error('run evidence mismatch');
+  if(runs.length>1)return {state:'HOLD_MULTIPLE_RUNS'};
+  if(runs.length===1)return {state:'OBSERVE_EXISTING',id:runs[0].id};
+  if(reserved)return {state:'HOLD_UNCERTAIN_DISPATCH'};
+  return {state:'ADMIT_ONCE'};
+}
+function recurring(head,dir,force,dry){
+  if(mainSha()!==head)throw Error('approved main moved');
+  const path=resolve(dir,'ci-'+head+'.json');
+  const data=api('repos/'+repo+'/actions/workflows/'+workflow+'/runs?head_sha='+head+'&per_page=100');
+  if(!Number.isSafeInteger(data.total_count)||data.total_count!==data.workflow_runs?.length)throw Error('incomplete run lookup');
+  const decision=recurringDecision(head,data.workflow_runs,existsSync(path));
+  emit({event:'acc_ci_admission',head,...decision,dryRun:dry});
+  if(decision.state==='OBSERVE_EXISTING'){
+    const state=runState(decision.id);
+    if(state.headSha!==head)throw Error('run identity mismatch');
+    emit({event:'acc_ci_observation',id:decision.id,status:state.status,conclusion:state.conclusion,jobs:state.jobs?.map(j=>({name:j.name,status:j.status,conclusion:j.conclusion}))});
+    return;
+  }
+  if(decision.state!=='ADMIT_ONCE')throw Error(decision.state);
+  let runners=null;
+  if(!force){try{if(api('repos/'+repo+'/actions/permissions/fork-pr-contributor-approval').approval_policy==='all_external_contributors')runners=api('repos/'+repo+'/actions/runners');}catch{/* cloud safe default */}}
+  const route=choose(runners,force);
+  emit({event:'acc_ci_route',head,...route,dryRun:dry});
+  if(dry)return;
+  // Reservation persists even when dispatch fails or its response is lost.
+  writeFileSync(path,JSON.stringify({head,target:route.target,reservedUtc:new Date().toISOString()}),{flag:'wx',mode:0o600});
+  const id=dispatch(route.target,head,true);
+  const receipt=JSON.parse(readFileSync(path,'utf8'));
+  emit({event:'acc_ci_reserved',...receipt,id});
+}
 async function main(){
   const args=process.argv.slice(2);
   if(args.length===1&&args[0]==='--self-test'){selfTest();return;}
+  if(args[0]==='--acc-head'){
+    if(args.length<3||args.length>5||!args.slice(3).every(a=>['--dry-run','--force-cloud'].includes(a)))throw Error('Use --acc-head <approved main SHA> <existing private host state directory> [--dry-run] [--force-cloud]');
+    if(api('user').login!=='khoa412729')throw Error('Owner-authenticated gh required');
+    return recurring(args[1],args[2],args.includes('--force-cloud'),args.includes('--dry-run'));
+  }
   if(args.some(a=>!['--dry-run','--force-cloud'].includes(a)))throw Error('Unsupported option');
   const force=args.includes('--force-cloud'),dry=args.includes('--dry-run');
   if(api('user').login!=='khoa412729')throw Error('Owner-authenticated gh required; do not store a token in the runner');
@@ -93,9 +142,7 @@ async function main(){
         emit({event:'fallback_not_needed_or_uncertain',id});return;
       }
       if(mainSha()!==sha)throw Error('main moved; fallback not dispatched');
-      gh('run','cancel',String(id),'--repo',repo);
-      emit({event:'queue_cancel_requested',id});
-      dispatch('cloud',sha);
+      emit({event:'queue_timeout_hold',id,reason:'reconcile existing run before any fallback'});
       return;
     }
   }
