@@ -50,3 +50,13 @@ console.log(JSON.stringify({suite:'ACC hook with exact worker receipt validator;
 
 // Optional synthetic fixture for native Python admission checks, never production data.
 if(process.argv.length===3)writeFileSync(process.argv[2],JSON.stringify(row));
+
+// Forward recovery accepts the exact v116 sealed terminal receipt, never invokes the relay.
+const recoverySource=readFileSync(new URL('../../apps-script/Code-v1.1.7.gs',import.meta.url),'utf8');
+assert.equal(createHash('sha1').update('blob '+Buffer.byteLength(recoverySource)+'\0').update(recoverySource).digest('hex'),'7e7d9cf056d23dbb75cfe1712c3f2c1127249763');
+const recovery=vm.createContext({Date:Clock,Utilities:U,console});
+vm.runInContext(recoverySource,recovery);recovery.terminalFixture=row;
+assert.equal(vm.runInContext('autoTerminal_(terminalFixture)',recovery),'COMPLETED');
+assert.equal(vm.runInContext('typeof zennyExecutionRelayLocked_',recovery),'undefined');
+assert.ok(!recoverySource.includes('zennyExecutionRelayLocked_('));
+console.log('Forward recovery: 4 checks PASS (source pin, historical terminal, hook absent, no invocation)');
