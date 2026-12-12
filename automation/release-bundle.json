@@ -29,7 +29,8 @@
     "automation/unified-runtime/lifecycle.mjs": "76bca5b1ade0d0ca481b0992396cc39f19bde385",
     "automation/unified-runtime/observe.mjs": "fd74dae17ea98cdc45febd58a0a27055d5cedba0",
     "automation/zalo-bridge/host_contract_v112.py": "3d61cc6ed370f48c316f71806d59847aa1445da8",
-    "automation/apps-script/Code-v1.1.6.gs": "935105b2281f70a78f95c92e52a5a77f54e4fac8"
+    "automation/apps-script/Code-v1.1.6.gs": "935105b2281f70a78f95c92e52a5a77f54e4fac8",
+    "automation/apps-script/Code-v1.1.7.gs": "7e7d9cf056d23dbb75cfe1712c3f2c1127249763"
   },
   "openGates": [
     "all_live_zenny_consumers_compatible",
@@ -44,5 +45,10 @@
     "version": "1.1.6",
     "revision": 20,
     "sourceBlob": "935105b2281f70a78f95c92e52a5a77f54e4fac8"
+  },
+  "executionRecovery": {
+    "version": "1.1.7",
+    "revision": 21,
+    "sourceBlob": "7e7d9cf056d23dbb75cfe1712c3f2c1127249763"
   }
 }
