@@ -35,7 +35,7 @@ reject(()=>ctx.select([row,row],[Array(7).fill(''),Array(7).fill('')],id,now));
 reject(()=>ctx.select([row],[Array(7).fill('=1')],id,now));
 const bad=[...row];bad[6]=bad[6].replace(/"digest":"[a-f0-9]{64}"/,'"digest":"'+'0'.repeat(64)+'"');reject(()=>ctx.select([bad],[Array(7).fill('')],id,now));
 // Worker Ops mode implementation expects exact label and value; emulate that range.
-const runOps={getRange:(r,c,n,w)=>r===2?{getValues:()=>[['Worker mode',mode]],getFormulas:()=>[['','']]}:ops.getRange(r,c,n,w)};
+const runOps={getRange:(r,c,n,w)=>r===1?{getValues:()=>[['Setting','Value'],['Worker mode',mode]],getFormulas:()=>[['',''],['','']]}:ops.getRange(r,c,n,w)};
 const tick=()=>ctx.hook(sheet,runOps,now+120000);
 client.m.set('ZX_ACC_ENABLED','OFF');check(tick(),'DISABLED');client.m.set('ZX_ACC_ENABLED','ON');
 mode='PAUSE';reject(tick);mode='RUN';stale=true;reject(tick);stale=false;
