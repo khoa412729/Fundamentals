@@ -1,0 +1,43 @@
+// Staged ACC hook. Invoke only under the EXISTING processCommands lock after
+// successful opsTelemetry_, never as an independent trigger. No release mutation.
+// ZX_PIN binds the historical Release 18 daily receipt, not the hook's deployment.
+const ZX_SCOPE='workspace_verify+knowledge_stats';
+const ZX_PIN='7354e03fcdeb972693bef3f81389d3539b168ed6';
+function zxNeed_(x){if(!x)throw Error('Zenny relay rejected');}
+function zxHash_(v){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,v,Utilities.Charset.UTF_8).map(x=>('0'+(x&255).toString(16)).slice(-2)).join('');}
+function zxMac_(k,kind,p){return Utilities.computeHmacSha256Signature('acc-zenny-relay-v1:'+kind+':'+p,k,Utilities.Charset.UTF_8).map(x=>('0'+(x&255).toString(16)).slice(-2)).join('');}
+function zxEq_(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==64||b.length!==64)return false;let d=0;for(let i=0;i<64;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
+function zxCall_(c,action,fields){
+ const nonce=Utilities.getUuid().replace(/-/g,''),q={id:c.id,ts:Math.floor(Date.now()/1000),nonce,action,...fields},payload=JSON.stringify(q);
+ const raw=UrlFetchApp.fetch(c.url,{method:'post',contentType:'application/json',payload:JSON.stringify({role:'cloud',envelope:{payload,mac:zxMac_(c.key,'cloud-req',payload)}}),muteHttpExceptions:true,followRedirects:true});
+ zxNeed_(raw.getResponseCode()===200);const e=JSON.parse(raw.getContentText());zxNeed_(typeof e.payload==='string'&&e.payload.length<=16000&&zxEq_(e.mac,zxMac_(c.key,'cloud-res',e.payload)));
+ const r=JSON.parse(e.payload);zxNeed_(r.id===c.id&&r.nonce===nonce);return r;
+}
+function zxSelect_(rows,formulas,id,now){
+ const hits=rows.map((r,i)=>({r,i})).filter(x=>x.r[0]===id);zxNeed_(hits.length<=1);
+ if(!hits.length||hits[0].r[2]==='PENDING')return null;
+ const {r,i}=hits[0];zxNeed_(!formulas[i].some(Boolean)&&r[1]==='JOB_OPS_REVIEW'&&r[2]==='DONE'&&autoIdentity_(id,r[5])&&autoTerminal_(r)==='COMPLETED');
+ const o=JSON.parse(r[3]),env=JSON.parse(r[6]);zxNeed_(o.runtimeVersion==='1.1.4'&&env.state.version==='1.1.4'&&/^[a-f0-9]{64}$/.test(env.digest)&&utc_(r[4])&&Date.parse(r[4])<=now&&now-Date.parse(r[4])<=36*3600000);
+ return {row:r,digest:env.digest};
+}
+function zennyExecutionRelayLocked_(sheet,ops,deadline){
+ const p=PropertiesService.getScriptProperties();if(p.getProperty('ZX_ACC_ENABLED')!=='ON')return 'DISABLED';
+ const c={id:p.getProperty('ZX_ACC_ID'),key:p.getProperty('ZX_ACC_CLOUD_KEY'),url:p.getProperty('ZX_ACC_URL'),end:p.getProperty('ZX_ACC_EXPIRES')};
+ const now=Date.now();zxNeed_(/^AUTO-V09-\d{8}$/.test(c.id||'')&&/^[a-f0-9]{64}$/.test(c.key||'')&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(c.url||'')&&utc_(c.end)&&now<Date.parse(c.end));
+ zxNeed_(deadline-now>=60000&&sheet.getParent().getId()===EXPECTED_ID&&sheet.getName()==='Commands'&&opsMode_(ops)==='RUN');
+ const telemetry=ops.getRange(4,2,2,1),tv=telemetry.getValues();zxNeed_(!telemetry.getFormulas().some(r=>r.some(Boolean))&&utc_(tv[0][0])&&tv[1][0]==='OK'&&now-Date.parse(tv[0][0])>=0&&now-Date.parse(tv[0][0])<=15000);
+ const count=sheet.getLastRow()-1;zxNeed_(queueWithinLimit_(count));if(!count)return 'WAITING';
+ const range=sheet.getRange(2,1,count,7),sel=zxSelect_(range.getValues(),range.getFormulas(),c.id,now);if(!sel)return 'WAITING';
+ const old=p.getProperty('ZX_ACC_TICKET');let t;
+ if(old){t=JSON.parse(old);zxNeed_(t.id===c.id&&t.receiptDigest===sel.digest&&t.finishedUtc===sel.row[4]&&t.scope===ZX_SCOPE&&t.sourceBlob===ZX_PIN);}
+ else{const z=Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(sel.row),'application/json')).getBytes());zxNeed_(z.length<=5500);t={id:c.id,scope:ZX_SCOPE,sourceBlob:ZX_PIN,receiptDigest:sel.digest,finishedUtc:sel.row[4],compressedRow:z};p.setProperty('ZX_ACC_TICKET',JSON.stringify(t));zxNeed_(p.getProperty('ZX_ACC_TICKET')===JSON.stringify(t));}
+ const prior=p.getProperty('ZX_ACC_ACCEPTANCE');
+ if(prior){const a=JSON.parse(prior);zxNeed_(a.id===c.id&&a.ticketDigest===zxHash_(JSON.stringify(t))&&a.receiptDigest===sel.digest);if(a.confirmed===true)return 'VERIFIED';}
+ const reply=zxCall_(c,'publish',{ticket:t});zxNeed_(reply.status==='PUBLISHED'&&typeof reply.accepted==='boolean');if(!reply.receipt){zxNeed_(!prior&&!reply.accepted);return 'PUBLISHED';}
+ const r=reply.receipt;zxNeed_(r.id===c.id&&r.receiptDigest===sel.digest&&r.ticketDigest===zxHash_(JSON.stringify(t))&&utc_(r.finishedUtc)&&Date.parse(r.finishedUtc)>=Date.parse(t.finishedUtc)&&Date.parse(r.finishedUtc)<=Date.now()&&Array.isArray(r.jobs)&&r.jobs.length===2&&r.jobs.every((j,i)=>j.task===['workspace_verify','knowledge_stats'][i]&&/^[a-f0-9]{32}$/.test(j.jobId)&&/^[a-f0-9]{64}$/.test(j.sha256))&&r.jobs[0].jobId!==r.jobs[1].jobId);
+ const digest=zxHash_(JSON.stringify(r)),a={id:c.id,receiptDigest:sel.digest,ticketDigest:r.ticketDigest,localReceiptDigest:digest,confirmed:false};
+ if(prior){const v=JSON.parse(prior);zxNeed_(v.localReceiptDigest===digest&&v.ticketDigest===a.ticketDigest);}
+ p.setProperty('ZX_ACC_ACCEPTANCE',JSON.stringify(a));zxNeed_(p.getProperty('ZX_ACC_ACCEPTANCE')===JSON.stringify(a));
+ const ack=zxCall_(c,'accept',{receiptDigest:digest});zxNeed_(ack.status==='ACCEPTED'&&ack.receiptDigest===digest);
+ a.confirmed=true;p.setProperty('ZX_ACC_ACCEPTANCE',JSON.stringify(a));zxNeed_(p.getProperty('ZX_ACC_ACCEPTANCE')===JSON.stringify(a));return 'VERIFIED';
+}
