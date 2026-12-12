@@ -7,7 +7,7 @@ const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const manifestPath='automation/release-bundle.json';
 const need=(ok,message)=>{if(!ok)throw Error(message)};
 export function selectRelease(bundle,worker){
- const choices=[['BASELINE',bundle.baseline],['CANDIDATE',bundle.candidate],['FORWARD_RECOVERY',bundle.forwardRecovery]];
+ const choices=[['BASELINE',bundle.baseline],['CANDIDATE',bundle.candidate],['FORWARD_RECOVERY',bundle.forwardRecovery],... (bundle.executionCandidate?[['EXECUTION_CANDIDATE',bundle.executionCandidate]]:[])];
  const matched=choices.filter(([,p])=>p.version===worker.version&&p.revision===worker.revision&&p.sourceBlob===worker.sourceBlob);
  need(matched.length===1,'release outside reviewed bundle');
  return matched[0][0];
@@ -19,16 +19,16 @@ export function verifyBundle(root=ROOT){
  const activeProfile=selectRelease(b,w);
  need(b.candidate.revision===b.baseline.revision+1&&b.forwardRecovery.revision===b.candidate.revision+1,'revision sequence');
  need(b.hostAcceptance===status.hostAcceptance.version&&b.zaloWire==='1.1.2','component contract');
- need(Object.keys(b.pins).length===10,'pin count');
+ need(Object.keys(b.pins).length===11&&b.executionCandidate?.revision===b.forwardRecovery.revision+1,'pin count');
  for(const [p,h] of Object.entries(b.pins)){
    need(/^automation\/[a-zA-Z0-9_./-]+$/.test(p)&&!p.split('/').includes('..')&&/^[a-f0-9]{40}$/.test(h),'invalid pin');
    need(gitBlobSha(readFileSync(resolve(root,p)))===h,'pin mismatch: '+p);
  }
- for(const item of [b.baseline,b.candidate,b.forwardRecovery]){
+ for(const item of [b.baseline,b.candidate,b.forwardRecovery,b.executionCandidate]){
    const p='automation/apps-script/Code-v'+item.version+'.gs';
    need(b.pins[p]===item.sourceBlob,'worker pin');
  }
- return {system:'ACC',activeRelease:w.revision,activeProfile,candidateRelease:b.candidate.revision,forwardRecoveryRelease:b.forwardRecovery.revision,verifiedPins:Object.keys(b.pins).length,openGates:b.openGates,productionPromotionAuthorized:false,liveStatus:'NOT_CHECKED'};
+ return {system:'ACC',activeRelease:w.revision,activeProfile,candidateRelease:b.candidate.revision,forwardRecoveryRelease:b.forwardRecovery.revision,executionCandidateRelease:b.executionCandidate.revision,verifiedPins:Object.keys(b.pins).length,openGates:b.openGates,productionPromotionAuthorized:false,liveStatus:'NOT_CHECKED'};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{console.log(JSON.stringify(verifyBundle(),null,2));}catch(e){console.error(e.message);process.exitCode=1;}
