@@ -1,6 +1,6 @@
 """Finite Zenny relay client; reuse the already pinned local ACC bridge.
 Config is private, owner-enrolled, not committed. One tick or finite polling only."""
-import base64,datetime as dt,gzip,hashlib,hmac,io,json,msvcrt,re,secrets,subprocess,sys,time,urllib.request
+import base64,datetime as dt,gzip,hashlib,hmac,io,json,re,secrets,subprocess,sys,time,urllib.request
 from pathlib import Path
 ROOT=Path(r'D:\AI-Workspace')
 BASE=ROOT/'Sandbox'/'android-v02-recovery'
@@ -78,6 +78,7 @@ def tick(c):
  r=call(c,'ack',receipt=proof);need(r['status'] in ('RECORDED','ACCEPTED') and r['receiptDigest']==sha(enc(proof)),'ack proof')
  return r['status']
 def main():
+ import msvcrt
  need(len(sys.argv) in (2,3) and (len(sys.argv)==2 or sys.argv[2]=='--finite-poll'),'usage')
  c=config(Path(sys.argv[1]));lock=ROOT/'Runtime'/'zenny-relay-pilot.lock'
  with lock.open('a+b') as f:
