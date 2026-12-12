@@ -1,6 +1,6 @@
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-import {existsSync,writeFileSync,readFileSync} from 'node:fs';
+import {existsSync,writeFileSync,readFileSync,lstatSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
@@ -37,12 +37,13 @@ function selfTest(){
   check(next({status:'in_progress'},120_000),'started');
   check(next({status:'completed',conclusion:'failure'},120_000),'completed');
   check(next(null,120_000),'unknown');
-  const h='a'.repeat(40);
+  const h='a'.repeat(40),run={id:42,head_sha:h,head_branch:'main',event:'workflow_dispatch',run_attempt:1};
   check(recurringDecision(h,[],false).state,'ADMIT_ONCE');
   check(recurringDecision(h,[],true).state,'HOLD_UNCERTAIN_DISPATCH');
-  check(recurringDecision(h,[{id:42,head_sha:h}],true).state,'OBSERVE_EXISTING');
-  check(recurringDecision(h,[{id:42,head_sha:h},{id:43,head_sha:h}],false).state,'HOLD_MULTIPLE_RUNS');
-  assert.throws(()=>recurringDecision(h,[{id:42,head_sha:'b'.repeat(40)}],false));n++;
+  check(recurringDecision(h,[run],true).state,'OBSERVE_EXISTING');
+  check(recurringDecision(h,[run,{...run,id:43}],false).state,'HOLD_MULTIPLE_RUNS');
+  assert.throws(()=>recurringDecision(h,[{...run,head_sha:'b'.repeat(40)}],false));n++;
+  for(const invalid of [{head_branch:'other'},{event:'push'},{run_attempt:2}]){assert.throws(()=>recurringDecision(h,[{...run,...invalid}],false));n++;}
   emit({classification:'routing policy unit fixtures; not a physical outage',passed:n,total:n});
 }
 const gh = (...args) => execFileSync('gh',args,{encoding:'utf8',timeout:30_000,windowsHide:true,stdio:['ignore','pipe','pipe']}).trim();
@@ -67,7 +68,7 @@ function dispatch(target, sha, pinned=false){
 // No new timer, queue, credential, or automatic retry.
 export function recurringDecision(head,runs,reserved){
   if(!/^[a-f0-9]{40}$/.test(head)||!Array.isArray(runs))throw Error('invalid CI evidence');
-  if(runs.some(r=>r.head_sha!==head||!Number.isSafeInteger(r.id)||r.id<1))throw Error('run evidence mismatch');
+  if(runs.some(r=>r.head_sha!==head||r.head_branch!=='main'||r.event!=='workflow_dispatch'||r.run_attempt!==1||!Number.isSafeInteger(r.id)||r.id<1))throw Error('run evidence mismatch');
   if(runs.length>1)return {state:'HOLD_MULTIPLE_RUNS'};
   if(runs.length===1)return {state:'OBSERVE_EXISTING',id:runs[0].id};
   if(reserved)return {state:'HOLD_UNCERTAIN_DISPATCH'};
@@ -75,10 +76,14 @@ export function recurringDecision(head,runs,reserved){
 }
 function recurring(head,dir,force,dry){
   if(mainSha()!==head)throw Error('approved main moved');
-  const path=resolve(dir,'ci-'+head+'.json');
+  const root=resolve(dir);
+  const st=lstatSync(root);
+  if(!st.isDirectory()||st.isSymbolicLink()||realpathSync(root)!==root)throw Error('canonical host ledger directory required');
+  const path=resolve(root,'ci-'+head+'.json');
+  const historic=resolve(root,'pilot-'+head+'.reserved.json');
   const data=api('repos/'+repo+'/actions/workflows/'+workflow+'/runs?head_sha='+head+'&per_page=100');
   if(!Number.isSafeInteger(data.total_count)||data.total_count!==data.workflow_runs?.length)throw Error('incomplete run lookup');
-  const decision=recurringDecision(head,data.workflow_runs,existsSync(path));
+  const decision=recurringDecision(head,data.workflow_runs,existsSync(path)||existsSync(historic));
   emit({event:'acc_ci_admission',head,...decision,dryRun:dry});
   if(decision.state==='OBSERVE_EXISTING'){
     const state=runState(decision.id);
@@ -89,7 +94,9 @@ function recurring(head,dir,force,dry){
   if(decision.state!=='ADMIT_ONCE')throw Error(decision.state);
   let runners=null;
   if(!force){try{if(api('repos/'+repo+'/actions/permissions/fork-pr-contributor-approval').approval_policy==='all_external_contributors')runners=api('repos/'+repo+'/actions/runners');}catch{/* cloud safe default */}}
-  const route=choose(runners,force);
+  // Public-repository self-hosted runner remains a finite pilot, not a standing security boundary.
+  // Cloud is mandatory in recurring mode until a separately reviewed isolation gate exists.
+  const route=choose(runners,true);
   emit({event:'acc_ci_route',head,...route,dryRun:dry});
   if(dry)return;
   // Reservation persists even when dispatch fails or its response is lost.
