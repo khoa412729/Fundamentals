@@ -64,6 +64,12 @@ jobs:
         working-directory: automation/android-node/v02/relay
       - run: node test_recovery.cjs
         working-directory: automation/android-node/v02/recovery
+      - run: node agent-harness/runtime/self-test.mjs
+      - run: node --input-type=module -e "import {createRuntimeOS} from './agent-harness/runtime/engine.mjs'; const os=createRuntimeOS(); if(os.route('chạy kiểm tra ACC').executor!=='apps-script'||os.route('review lesson').connector!=='github'||os.route('kiểm tra trạng thái acc').connector!=='google-drive') process.exit(1); console.log('facade smoke PASS')"
+      - run: node --check agent-harness/runtime/engine.mjs
+      - run: node automation/github-bridge/verify-monitoring-live.mjs
+      - run: if [ -f automation/autonomous/live-evidence.json ]; then node automation/autonomous/verify-live.mjs; fi
+      - run: if [ -f automation/orchestration/live-evidence.json ]; then node automation/orchestration/verify-live.mjs; fi
       - run: node --test automation/zenny-ci/development-lifecycle.test.mjs
       - name: ACC development completion gate
         run: node automation/zenny-ci/development-lifecycle.mjs --workflow-gate
