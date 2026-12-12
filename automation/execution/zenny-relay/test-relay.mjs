@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createHash,createHmac} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
-const now=Date.parse('2026-12-13T00:30:00.000Z'),id='AUTO-V09-20261213',cloud='a'.repeat(64),host='b'.repeat(64),pin='7354e03fcdeb972693bef3f81389d3539b168ed6',digest='c'.repeat(64);
+const now=Date.parse('2026-12-13T00:30:00.000Z'),id='AUTO-V09-20261213',cloud='a'.repeat(64),host='b'.repeat(64),pin='935105b2281f70a78f95c92e52a5a77f54e4fac8',digest='c'.repeat(64);
 const hash=x=>createHash('sha256').update(x).digest('hex'),sign=(key,kind,x)=>{const payload=JSON.stringify(x);return {payload,mac:createHmac('sha256',key).update('acc-zenny-relay-v1:'+kind+':'+payload).digest('hex')}};
 const data=new Map(Object.entries({ZX_ENABLED:'ON',ZX_ID:id,ZX_CLOUD_KEY:cloud,ZX_HOST_KEY:host,ZX_EXPIRES:'2026-12-13T03:00:00.000Z'})),p={getProperty:k=>data.get(k)??null,setProperty:(k,v)=>data.set(k,v)};
 const U={DigestAlgorithm:{SHA_256:'SHA_256'},Charset:{UTF_8:'UTF_8'},computeDigest:(_,x)=>[...createHash('sha256').update(x).digest()],computeHmacSha256Signature:(x,k)=>[...createHmac('sha256',k).update(x).digest()],newBlob:x=>({getBytes:()=>[...Buffer.from(x)]})};
