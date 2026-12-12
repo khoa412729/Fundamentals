@@ -7,18 +7,8 @@ const repo = 'khoa412729/Fundamentals';
 const runner = 'zenny-ci-pilot';
 const workflow = 'zenny-ci-v1.1.yml';
 const emit = x => console.log(JSON.stringify(x));
-export const choose = (data, forceCloud = false) => {
-  if (forceCloud) return {target:'cloud',reason:'explicit_cloud'};
-  if (!Array.isArray(data?.runners)) return {target:'cloud',reason:'probe_unavailable'};
-  const exact = data.runners.filter(r => r.name === runner);
-  if (exact.length !== 1) return {target:'cloud',reason:'runner_missing_or_ambiguous'};
-  const r = exact[0];
-  if (r.status !== 'online') return {target:'cloud',reason:'runner_offline'};
-  if (r.busy !== false) return {target:'cloud',reason:'runner_busy_or_unknown'};
-  if (!Array.isArray(r.labels) || !r.labels.some(l => l.name === runner))
-    return {target:'cloud',reason:'label_mismatch'};
-  return {target:'zenny',reason:'runner_online_idle'};
-};
+export {selectCI as choose} from '../routing-policy.mjs';
+import {selectCI as choose} from '../routing-policy.mjs';
 const next = (job, elapsed) => {
   if (!job || typeof job.status !== 'string') return 'unknown';
   if (job.status === 'completed') return 'completed';

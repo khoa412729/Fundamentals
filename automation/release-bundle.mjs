@@ -1,0 +1,29 @@
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {gitBlobSha} from './development/pilot/report.mjs';
+import {readStatus} from './status.mjs';
+const ROOT=fileURLToPath(new URL('../',import.meta.url));
+const manifestPath='automation/release-bundle.json';
+const need=(ok,message)=>{if(!ok)throw Error(message)};
+export function verifyBundle(root=ROOT){
+ const b=JSON.parse(readFileSync(resolve(root,manifestPath),'utf8'));
+ need(b.system==='ACC'&&b.status==='CANDIDATE_ONLY','bundle scope');
+ const status=readStatus(root),w=status.worker;
+ need(w.version===b.baseline.version&&w.revision===b.baseline.revision&&w.sourceBlob===b.baseline.sourceBlob,'baseline moved; review bundle before reuse');
+ need(b.candidate.revision===w.revision+1&&b.forwardRecovery.revision===b.candidate.revision+1,'revision sequence');
+ need(b.hostAcceptance===status.hostAcceptance.version&&b.zaloWire==='1.1.2','component contract');
+ need(Object.keys(b.pins).length===10,'pin count');
+ for(const [p,h] of Object.entries(b.pins)){
+   need(/^automation\/[a-zA-Z0-9_./-]+$/.test(p)&&!p.split('/').includes('..')&&/^[a-f0-9]{40}$/.test(h),'invalid pin');
+   need(gitBlobSha(readFileSync(resolve(root,p)))===h,'pin mismatch: '+p);
+ }
+ for(const item of [b.baseline,b.candidate,b.forwardRecovery]){
+   const p='automation/apps-script/Code-v'+item.version+'.gs';
+   need(b.pins[p]===item.sourceBlob,'worker pin');
+ }
+ return {system:'ACC',activeRelease:w.revision,candidateRelease:b.candidate.revision,forwardRecoveryRelease:b.forwardRecovery.revision,verifiedPins:Object.keys(b.pins).length,openGates:b.openGates,productionPromotionAuthorized:false,liveStatus:'NOT_CHECKED'};
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ try{console.log(JSON.stringify(verifyBundle(),null,2));}catch(e){console.error(e.message);process.exitCode=1;}
+}

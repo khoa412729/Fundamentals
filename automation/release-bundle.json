@@ -1,0 +1,41 @@
+{
+  "system": "ACC",
+  "baseline": {
+    "version": "1.1.3",
+    "revision": 17,
+    "sourceBlob": "3eef0dee45dd4b98ec7a44157e8594730fb593f7"
+  },
+  "candidate": {
+    "version": "1.1.4",
+    "revision": 18,
+    "sourceBlob": "7354e03fcdeb972693bef3f81389d3539b168ed6"
+  },
+  "forwardRecovery": {
+    "version": "1.1.5",
+    "revision": 19,
+    "sourceBlob": "4a338c0597b73b28bc6b3d4a8ed9a84bdcb6094e"
+  },
+  "status": "CANDIDATE_ONLY",
+  "hostAcceptance": "2.0.0",
+  "zaloWire": "1.1.2",
+  "pins": {
+    "automation/apps-script/Code-v1.1.3.gs": "3eef0dee45dd4b98ec7a44157e8594730fb593f7",
+    "automation/apps-script/Code-v1.1.4.gs": "7354e03fcdeb972693bef3f81389d3539b168ed6",
+    "automation/apps-script/Code-v1.1.5.gs": "4a338c0597b73b28bc6b3d4a8ed9a84bdcb6094e",
+    "automation/android-node/v02/integration/admission.py": "d5eee660335684183ad41806d1a09a95ecb08c80",
+    "automation/android-node/v02/relay/Relay.gs": "2c197bc306734a8f7aef029352dcc35b3e8747a7",
+    "automation/android-node/v02/relay/relay_client.py": "73c81dc0b60aa928dc0bf17a0173fd541a6dc326",
+    "automation/zenny-ci/acc-observe.mjs": "4d94cc65694e23956298cfbf9ed037ba39df6130",
+    "automation/unified-runtime/lifecycle.mjs": "76bca5b1ade0d0ca481b0992396cc39f19bde385",
+    "automation/unified-runtime/observe.mjs": "fd74dae17ea98cdc45febd58a0a27055d5cedba0",
+    "automation/zalo-bridge/host_contract_v112.py": "3d61cc6ed370f48c316f71806d59847aa1445da8"
+  },
+  "openGates": [
+    "all_live_zenny_consumers_compatible",
+    "fresh_remote_source_and_drained_queue",
+    "exclusive_android_production_admission",
+    "live_signed_relay_roundtrip",
+    "forward_recovery_and_terminal_receipt_compatibility_review",
+    "explicit_scoped_production_release"
+  ]
+}
