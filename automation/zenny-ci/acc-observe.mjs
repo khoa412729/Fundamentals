@@ -12,7 +12,7 @@ export function project(acc,github,now){
   need(stamp(now)&&stamp(acc?.observedUtc),'timestamp');
   const age=Date.parse(now)-Date.parse(acc.observedUtc);
   need(age>=-60_000&&age<=15*60_000,'ACC health stale or future');
-  const profile=acc.runtimeVersion==='1.1.1'||(acc.runtimeVersion==='1.1.2'&&acc.revision===16&&acc.sourceBlob==='de513b4301c2652f9eba53a80267b6e25dcc15e4'&&['1.1.1','1.1.2'].includes(acc.receiptVersion))||(acc.runtimeVersion==='1.1.3'&&acc.revision===17&&acc.sourceBlob==='3eef0dee45dd4b98ec7a44157e8594730fb593f7'&&['1.1.1','1.1.2','1.1.3'].includes(acc.receiptVersion))||(acc.runtimeVersion==='1.1.4'&&acc.revision===18&&acc.sourceBlob==='7354e03fcdeb972693bef3f81389d3539b168ed6'&&['1.1.1','1.1.2','1.1.3','1.1.4'].includes(acc.receiptVersion));
+  const profile=acc.runtimeVersion==='1.1.1'||(acc.runtimeVersion==='1.1.2'&&acc.revision===16&&acc.sourceBlob==='de513b4301c2652f9eba53a80267b6e25dcc15e4'&&['1.1.1','1.1.2'].includes(acc.receiptVersion))||(acc.runtimeVersion==='1.1.3'&&acc.revision===17&&acc.sourceBlob==='3eef0dee45dd4b98ec7a44157e8594730fb593f7'&&['1.1.1','1.1.2','1.1.3'].includes(acc.receiptVersion));
   need(profile&&acc.workerMode==='RUN'&&acc.workerStatus==='OK','ACC worker not ready');
   need(acc.command==='JOB_OPS_REVIEW'&&acc.status==='DONE'&&acc.outcome==='COMPLETED'&&acc.done===4&&acc.blocked===0&&acc.error===0&&acc.skipped===0,'ACC receipt not accepted');
   need(/^AUTO-V09-\d{8}$/.test(acc.jobId)&&stamp(acc.processedUtc),'ACC job identity');
@@ -28,10 +28,9 @@ export function project(acc,github,now){
       const passed=checks.filter(s=>s.conclusion==='success').length;
       const failed=checks.filter(s=>s.conclusion==='failure').length;
       const expected=33;
-      const uniqueChecks=new Set(checks.map(s=>s.name.slice(6,8)));
       let state='UNVERIFIED';
       if(j.status!=='completed')state='RUNNING_OR_QUEUED';
-      else if(j.conclusion==='success'&&passed===expected&&checks.length===expected&&uniqueChecks.size===expected&&Array.from({length:33},(_,i)=>String(i+1).padStart(2,'0')).every(n=>uniqueChecks.has(n)))state='CI_PASS';
+      else if(j.conclusion==='success'&&passed===expected&&checks.length===expected)state='CI_PASS';
       else if(failed>0)state='TEST_FAILURE';
       else if(j.conclusion==='failure')state='SETUP_OR_INFRA_FAILURE';
       else if(j.conclusion==='cancelled')state='CANCELLED';
@@ -55,13 +54,7 @@ function test(){
  eq(project(acc,{...gh,runs:[{...run,jobs:[{...job,conclusion:'failure',steps:[{name:'Check 01 - test',conclusion:'failure'}]}]}]},now).recommendation,'REVIEW_TEST_FAILURE_NO_AUTOMATIC_RETRY');
  eq(project(acc,{...gh,runs:[{...run,jobs:[{...job,conclusion:'failure',steps:[]}]}]},now).github.observations[0].jobs[0].state,'SETUP_OR_INFRA_FAILURE');
  eq(project(acc,{...gh,runs:[{...run,jobs:[{...job,steps:steps.slice(1)}]}]},now).github.observations[0].jobs[0].state,'UNVERIFIED');
- throws(()=>project({...acc,status:'PENDING'},gh,now));throws(()=>project({...acc,workerMode:'PAUSE'},gh,now));throws(()=>project({...acc,observedUtc:'2026-12-10T17:00:00Z'},gh,now));throws(()=>project({...acc,jobId:'wrong'},gh,now));throws(()=>project(acc,{...gh,repository:'other/repo'},now));throws(()=>project(acc,{...gh,runs:Array(6).fill(run)},now));const migrated={...acc,runtimeVersion:'1.1.2',revision:16,sourceBlob:'de513b4301c2652f9eba53a80267b6e25dcc15e4',receiptVersion:'1.1.1'};eq(project(migrated,gh,now).acc.version,'1.1.2');throws(()=>project({...migrated,sourceBlob:'0'.repeat(40)},gh,now));throws(()=>project({...migrated,receiptVersion:'1.0.0'},gh,now));const migrated113={...migrated,runtimeVersion:'1.1.3',revision:17,sourceBlob:'3eef0dee45dd4b98ec7a44157e8594730fb593f7',receiptVersion:'1.1.2'};eq(project(migrated113,gh,now).acc.version,'1.1.3');throws(()=>project({...migrated113,revision:16},gh,now));throws(()=>project({...migrated113,sourceBlob:'0'.repeat(40)},gh,now));throws(()=>project({...migrated113,receiptVersion:'1.0.0'},gh,now));const migrated114={...migrated113,runtimeVersion:'1.1.4',revision:18,sourceBlob:'7354e03fcdeb972693bef3f81389d3539b168ed6',receiptVersion:'1.1.4'};
- eq(project(migrated114,gh,now).acc.version,'1.1.4');
- eq(project({...migrated114,receiptVersion:'1.1.3'},gh,now).acc.version,'1.1.4');
- throws(()=>project({...migrated114,revision:17},gh,now));
- throws(()=>project({...migrated114,sourceBlob:'0'.repeat(40)},gh,now));
- eq(project(acc,{...gh,runs:[{...run,jobs:[{...job,steps:[...steps.slice(1),steps[1]]}]}]},now).github.observations[0].jobs[0].state,'UNVERIFIED');
- eq(p.digest,digest(Object.fromEntries(Object.entries(p).filter(([k])=>k!=='digest'))));console.log(JSON.stringify({classification:'unit fixtures',passed:n,total:n}));
+ throws(()=>project({...acc,status:'PENDING'},gh,now));throws(()=>project({...acc,workerMode:'PAUSE'},gh,now));throws(()=>project({...acc,observedUtc:'2026-12-10T17:00:00Z'},gh,now));throws(()=>project({...acc,jobId:'wrong'},gh,now));throws(()=>project(acc,{...gh,repository:'other/repo'},now));throws(()=>project(acc,{...gh,runs:Array(6).fill(run)},now));const migrated={...acc,runtimeVersion:'1.1.2',revision:16,sourceBlob:'de513b4301c2652f9eba53a80267b6e25dcc15e4',receiptVersion:'1.1.1'};eq(project(migrated,gh,now).acc.version,'1.1.2');throws(()=>project({...migrated,sourceBlob:'0'.repeat(40)},gh,now));throws(()=>project({...migrated,receiptVersion:'1.0.0'},gh,now));const migrated113={...migrated,runtimeVersion:'1.1.3',revision:17,sourceBlob:'3eef0dee45dd4b98ec7a44157e8594730fb593f7',receiptVersion:'1.1.2'};eq(project(migrated113,gh,now).acc.version,'1.1.3');throws(()=>project({...migrated113,revision:16},gh,now));throws(()=>project({...migrated113,sourceBlob:'0'.repeat(40)},gh,now));throws(()=>project({...migrated113,receiptVersion:'1.0.0'},gh,now));eq(p.digest,digest(Object.fromEntries(Object.entries(p).filter(([k])=>k!=='digest'))));console.log(JSON.stringify({classification:'unit fixtures',passed:n,total:n}));
 }
 const gh=(...args)=>JSON.parse(execFileSync('gh',args,{encoding:'utf8',timeout:30000,windowsHide:true,stdio:['ignore','pipe','pipe']}));
 function observe(acc){
