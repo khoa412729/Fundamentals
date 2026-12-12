@@ -1,4 +1,4 @@
-import {verifyZennyManifest} from './verify-zenny-manifest.mjs';
+import {verifyZennyManifest,requiresZennyManifest} from './verify-zenny-manifest.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -40,7 +40,7 @@ function snapshot(label) {
 }
 try {
   const remote=snapshot('remote');
-  if(r.version==='1.1.3'){verifyZennyManifest(remote.manifest);console.log('Owner-enrolled library manifest pin verified; scopes unchanged by CD.');}
+  if(requiresZennyManifest(r)){verifyZennyManifest(remote.manifest);console.log('Owner-enrolled library manifest pin verified; scopes unchanged by CD.');}
   const scopeMode=Array.isArray(remote.manifest.oauthScopes)?'explicit':Object.hasOwn(remote.manifest,'oauthScopes')?'invalid':'inferred';
   const externalScope=scopeMode==='explicit'&&remote.manifest.oauthScopes.includes('https://www.googleapis.com/auth/script.external_request');
   const scopeReady=scopeMode==='inferred'||externalScope;
