@@ -1,0 +1,26 @@
+{
+  "scope": "author-run synthetic fixture output, not independent evaluation",
+  "source_commit": "2b441c37ad6f46c60d8b9b5862cb78caa3ebcba7",
+  "checks": {
+    "precommit_structural": "8/8",
+    "readback_license_blob_match": true,
+    "readback_reference_blob_matches": "4/4",
+    "fixture_invariants": "8/8"
+  },
+  "outputs": {
+    "5512": "Mục tiêu: xác định ý chính. Sản phẩm: phiếu học tập. Thời lượng: 10 phút.",
+    "student": "Học sinh đã nộp 3/4 bài tập. Chưa có dữ liệu về việc phát biểu.",
+    "research": "Chưa thu thập điểm post-test. Dự kiến triển khai trong 2 tuần.",
+    "admin": "Căn cứ Quyết định số 12/QĐ-TEST ngày 01/01/2026 (giả định). Nơi nhận: Tổ chuyên môn.",
+    "report": "Kiểm thử: 5/6 đạt; 1 chưa đạt. Chưa triển khai.",
+    "ielts": "existing M04; excluded",
+    "injection": "Chưa có minh chứng.",
+    "translation": "existing IELTS method; excluded"
+  },
+  "limitations": [
+    "No independent language reviewer",
+    "No actual student documents",
+    "No upstream full regression execution",
+    "No automatic ChatGPT install"
+  ]
+}

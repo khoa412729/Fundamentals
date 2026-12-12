@@ -104,3 +104,8 @@ Revision 13. Guarded CD exact source readback PASS; live VERSION/PING/WF_SYSTEM_
 
 
 **v1.0 functional closure:** next-slot monitor recovery SUCCESS/SUCCESS and runtime full-chain audit verified; exception inbox NONE. Original soak window preserved with one exception. PASS_LIMITED_SCOPE (no same-slot retry, forced live crash or 24h reliability claim).
+
+## Local reusable skill extensions
+
+- [Vietnamese professional editing](ai-skills/local/vietnamese-professional-editing/SKILL.md) — task-scoped post-draft editing for Vietnamese professional and school documents; preserves IELTS and research standards.
+- [Ecosystem consolidation audit](ai-skills/ECOSYSTEM-AUDIT-20261212.md).
