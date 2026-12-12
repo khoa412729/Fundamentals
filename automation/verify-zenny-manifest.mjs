@@ -20,16 +20,16 @@ function verify(m,expectedHash){
 export function verifyZennyManifest(m){return verify(m,pin);}
 // Preserve the same owner-enrolled manifest for all reviewed ACC profiles.
 export function requiresZennyManifest(r){
-  return ['1.1.3','1.1.4','1.1.5'].includes(r.version) ||
-    ['1.1.3','1.1.4','1.1.5'].includes(r.previousVersion);
+  return ['1.1.3','1.1.4','1.1.5','1.1.6'].includes(r.version) ||
+    ['1.1.3','1.1.4','1.1.5','1.1.6'].includes(r.previousVersion);
 }
 export function testZennyManifest(){
-  for(const version of ['1.1.3','1.1.4','1.1.5']) {
+  for(const version of ['1.1.3','1.1.4','1.1.5','1.1.6']) {
     assert.equal(requiresZennyManifest({version}),true);
     assert.equal(requiresZennyManifest({version:'1.1.2',previousVersion:version}),true);
   }
   assert.equal(requiresZennyManifest({version:'1.1.2',previousVersion:'1.1.1'}),false);
-  console.log('Zenny manifest profile gate: 7 fixture checks passed');
+  console.log('Zenny manifest profile gate: 9 fixture checks passed');
   const lib={userSymbol:'ZennyBridge',version:'2',libraryId:'synthetic-library-fixture',developmentMode:false};
   const m={timeZone:'Asia/Ho_Chi_Minh',dependencies:{libraries:[lib]},exceptionLogging:'STACKDRIVER',runtimeVersion:'V8',oauthScopes:[...scopes]};
   const check=x=>verify(x,hash(lib.libraryId));
