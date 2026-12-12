@@ -9,3 +9,6 @@ Optional external utility: https://github.com/sonbeat/kleaner/releases ; use off
 
 ## Optional native helper
 `storage-review.ps1` uses Windows CIM fixed local drives only, reports numeric free space and review level to stdout, and supports `-SelfTest` without reading live disks. It does not delete or write data. Run on demand with the normal host execution policy. No scheduled registration.
+
+## Acceptance status — 2026-12-12
+Native Get-PSDrive command completed on the authorized Windows host and returned two filesystem drives; raw private measurements are not stored in this public repository. The optional helper was written to the local Workflows directory. Both its direct invocation and -SelfTest were blocked by the existing PowerShell execution policy (PSSecurityException). No policy change or bypass attempted. Helper execution and its eight fixture checks are UNVERIFIED; use only the already verified native read-only command in the existing review path. No automatic invocation or production promotion.
