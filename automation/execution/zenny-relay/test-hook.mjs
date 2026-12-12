@@ -3,15 +3,15 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createHash,createHmac,randomUUID} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
-const root=new URL('../../apps-script/Code-v1.1.4.gs',import.meta.url);
+const root=new URL('../../apps-script/Code-v1.1.6.gs',import.meta.url);
 const source=readFileSync(root,'utf8'),hash=x=>createHash('sha256').update(x).digest('hex');
-assert.equal(createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex'),'7354e03fcdeb972693bef3f81389d3539b168ed6');
+assert.equal(createHash('sha1').update('blob '+Buffer.byteLength(source)+'\0').update(source).digest('hex'),'935105b2281f70a78f95c92e52a5a77f54e4fac8');
 let now=Date.parse('2026-12-13T00:30:00.000Z');
 class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
 const id='AUTO-V09-20261213',cloud='a'.repeat(64),host='b'.repeat(64),expires='2026-12-13T03:00:00.000Z',url='https://script.google.com/macros/s/fixture/exec';
 const props=entries=>{const m=new Map(Object.entries(entries));return {getProperty:k=>m.get(k)??null,setProperty:(k,v)=>m.set(k,v),m};};
 const server=props({ZX_ENABLED:'ON',ZX_ID:id,ZX_CLOUD_KEY:cloud,ZX_HOST_KEY:host,ZX_EXPIRES:expires});
-const client=props({ZX_ACC_ENABLED:'ON',ZX_ACC_ID:id,ZX_ACC_CLOUD_KEY:cloud,ZX_ACC_URL:url,ZX_ACC_EXPIRES:expires});
+const client=props({ZX_ACC_ENABLED:'ON',ZX_ACC_ID:id,ZX_ACC_CLOUD_KEY:cloud,ZX_ACC_URL:url,ZX_ACC_EXPIRES:expires,ZX_ACC_SOURCE_BLOB:'935105b2281f70a78f95c92e52a5a77f54e4fac8'});
 const U={DigestAlgorithm:{SHA_256:'SHA-256'},Charset:{UTF_8:'UTF-8'},computeDigest:(_,x)=>[...createHash('sha256').update(x).digest()],computeHmacSha256Signature:(x,k)=>[...createHmac('sha256',k).update(x).digest()],getUuid:randomUUID,newBlob:x=>({getBytes:()=>[...Buffer.from(x)]}),gzip:x=>({getBytes:()=>[...gzipSync(Buffer.from(x.getBytes()))]}),base64Encode:x=>Buffer.from(x).toString('base64')};
 const relay=vm.createContext({Date:Clock,Utilities:U});vm.runInContext(readFileSync(new URL('./Relay.gs',import.meta.url),'utf8')+'\nglobalThis.handle=zxHandle_;',relay);
 let failAccept=false,calls=0;
@@ -22,7 +22,7 @@ const row=JSON.parse(vm.runInContext(String.raw`(()=>{
  for(let i=0;i<4;i++){const at=new Date(Date.parse(start)+1000*(i+1)).toISOString();const exec=c=>{const targets=MON_TARGETS.map(key=>{const t=ghTarget_(key);return {target:key,state:'VERIFIED',outcome:'SUCCESS',slotUtc:start,finishedUtc:start,attemptId:monId_(key,start,1),hash:'a'.repeat(64),observation:{repository:t.repo,workflowId:t.workflow,status:'completed',conclusion:'success',runId:1,headSha:'b'.repeat(40),branch:'main'}}});const x=c==='SYSTEM_HEALTH'?{runtimeVersion:BRIDGE_VERSION,workerTriggers:1,maxBatch:20}:c==='OPS_MON_SNAPSHOT'?{asOfUtc:at,targets}:c==='OPS_CAPACITY'?{queueRows:10,monitorRows:10,queueSoft:AUTO_QUEUE_SOFT,monitorSoft:AUTO_MON_SOFT,asOfUtc:at}:{classification:'FIXTURE_ONLY'};return ['DONE',JSON.stringify(x),at];};jobTick_(j,at,exec,(s,at)=>{output=jobOutput_(s,at)});}
  return JSON.stringify([id,'JOB_OPS_REVIEW',...output]);
 })()`,ctx));
-vm.runInContext(readFileSync(new URL('./AccHook.gs.disabled',import.meta.url),'utf8')+'\nglobalThis.hook=zennyExecutionRelayLocked_;globalThis.select=zxSelect_;',ctx);
+vm.runInContext('\nglobalThis.hook=zennyExecutionRelayLocked_;globalThis.select=zxSelect_;',ctx);
 let rows=[row],formula=false,mode='RUN',status='OK',stale=false;
 const noFormula=()=>rows.map(()=>Array(7).fill(formula?'=1':''));
 const sheet={getParent:()=>({getId:()=> '1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ'}),getName:()=> 'Commands',getLastRow:()=>rows.length+1,getRange:()=>({getValues:()=>rows,getFormulas:noFormula})};
