@@ -22,7 +22,12 @@ def read(p,cap=200000):
  need(p.is_file() and not p.is_symlink() and p.stat().st_size<=cap,'invalid local input')
  return json.loads(p.read_text(encoding='utf-8-sig'))
 def config(p):
- c=read(p,4096);need(set(c)=={'id','key','url','expiresUtc','maxTicks'} and re.fullmatch(r'AUTO-V09-\d{8}',c['id']) and re.fullmatch(r'[a-f0-9]{64}',c['key']) and re.fullmatch(r'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec',c['url']) and type(c['maxTicks']) is int and 1<=c['maxTicks']<=36,'config')
+ c=read(p,4096)
+ if set(c)=={'id','url','expiresUtc','maxTicks'}:
+  import getpass
+  need(sys.stdin.isatty(),'interactive host key entry required')
+  c['key']=getpass.getpass('Host key (hidden): ')
+ need(set(c)=={'id','key','url','expiresUtc','maxTicks'} and re.fullmatch(r'AUTO-V09-\d{8}',c['id']) and re.fullmatch(r'[a-f0-9]{64}',c['key']) and re.fullmatch(r'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec',c['url']) and type(c['maxTicks']) is int and 1<=c['maxTicks']<=36,'config')
  need(time.time()<utc(c['expiresUtc'])<=time.time()+36*3600,'finite window')
  return c
 def call(c,action,**fields):
