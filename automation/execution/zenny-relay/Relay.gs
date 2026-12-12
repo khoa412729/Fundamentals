@@ -1,7 +1,7 @@
 // Finite Zenny mailbox, isolated Apps Script project. No Sheets/Drive/trigger access.
 // Independent cloud and host keys. Disabled unless owner enrolls one daily ID and expiry.
 const ZX_SCOPE='workspace_verify+knowledge_stats';
-const ZX_PIN='7354e03fcdeb972693bef3f81389d3539b168ed6';
+const ZX_PIN='935105b2281f70a78f95c92e52a5a77f54e4fac8';
 function zxNeed_(v){if(!v)throw Error('REJECTED');}
 function zxKeys_(v,k){return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join('|')===k.split('|').sort().join('|');}
 function zxHex_(v){return v.map(x=>('0'+(x&255).toString(16)).slice(-2)).join('');}
