@@ -6,12 +6,18 @@ import {readStatus} from './status.mjs';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const manifestPath='automation/release-bundle.json';
 const need=(ok,message)=>{if(!ok)throw Error(message)};
+export function selectRelease(bundle,worker){
+ const choices=[['BASELINE',bundle.baseline],['CANDIDATE',bundle.candidate],['FORWARD_RECOVERY',bundle.forwardRecovery]];
+ const matched=choices.filter(([,p])=>p.version===worker.version&&p.revision===worker.revision&&p.sourceBlob===worker.sourceBlob);
+ need(matched.length===1,'release outside reviewed bundle');
+ return matched[0][0];
+}
 export function verifyBundle(root=ROOT){
  const b=JSON.parse(readFileSync(resolve(root,manifestPath),'utf8'));
  need(b.system==='ACC'&&b.status==='CANDIDATE_ONLY','bundle scope');
  const status=readStatus(root),w=status.worker;
- need(w.version===b.baseline.version&&w.revision===b.baseline.revision&&w.sourceBlob===b.baseline.sourceBlob,'baseline moved; review bundle before reuse');
- need(b.candidate.revision===w.revision+1&&b.forwardRecovery.revision===b.candidate.revision+1,'revision sequence');
+ const activeProfile=selectRelease(b,w);
+ need(b.candidate.revision===b.baseline.revision+1&&b.forwardRecovery.revision===b.candidate.revision+1,'revision sequence');
  need(b.hostAcceptance===status.hostAcceptance.version&&b.zaloWire==='1.1.2','component contract');
  need(Object.keys(b.pins).length===10,'pin count');
  for(const [p,h] of Object.entries(b.pins)){
@@ -22,7 +28,7 @@ export function verifyBundle(root=ROOT){
    const p='automation/apps-script/Code-v'+item.version+'.gs';
    need(b.pins[p]===item.sourceBlob,'worker pin');
  }
- return {system:'ACC',activeRelease:w.revision,candidateRelease:b.candidate.revision,forwardRecoveryRelease:b.forwardRecovery.revision,verifiedPins:Object.keys(b.pins).length,openGates:b.openGates,productionPromotionAuthorized:false,liveStatus:'NOT_CHECKED'};
+ return {system:'ACC',activeRelease:w.revision,activeProfile,candidateRelease:b.candidate.revision,forwardRecoveryRelease:b.forwardRecovery.revision,verifiedPins:Object.keys(b.pins).length,openGates:b.openGates,productionPromotionAuthorized:false,liveStatus:'NOT_CHECKED'};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{console.log(JSON.stringify(verifyBundle(),null,2));}catch(e){console.error(e.message);process.exitCode=1;}

@@ -51,3 +51,11 @@ jobs:
       - run: node test-cloud-v112.cjs && node test-worker-v112.cjs && node test-release-v112.cjs && python -B test_host_v112.py
         working-directory: automation/zalo-bridge
       - run: node agent-harness/runtime/compat-test.mjs
+      - run: node --test automation/status.test.mjs automation/routing-policy.test.mjs
+      - run: node automation/release-bundle.mjs
+      - run: node test_worker.cjs && python -B admission.py && python -B test_cross.py && node test_worker.cjs --cross
+        working-directory: automation/android-node/v02/integration
+      - run: node test_relay.cjs && python -B test_client.py
+        working-directory: automation/android-node/v02/relay
+      - run: node test_recovery.cjs
+        working-directory: automation/android-node/v02/recovery

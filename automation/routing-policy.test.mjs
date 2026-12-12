@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {planRoute,selectCI} from './routing-policy.mjs';
-import {verifyBundle} from './release-bundle.mjs';
+import {verifyBundle,selectRelease} from './release-bundle.mjs';
 const runner={name:'zenny-ci-pilot',status:'online',busy:false,labels:[{name:'zenny-ci-pilot'}]};
 const probe={runners:[runner]},ci={id:'ci1',kind:'CI'};
 const android={id:'ANDROID-REQ-'+'1'.repeat(32),kind:'ANDROID_HEALTH',target:'android',scope:'ANDROID_PRIVATE_STATE_HEALTH'};
@@ -19,4 +19,7 @@ test('Android target tamper blocked',()=>assert.equal(planRoute({...android,targ
 test('Android arbitrary shell blocked',()=>assert.equal(planRoute({...android,scope:'SHELL'},{release:rev18}).state,'HOLD'));
 test('Zalo only scoped existing admission',()=>assert.equal(planRoute({id:'z',kind:'ZALO_SELF_SUMMARY',target:'zenny',scope:'SELF_CHAT_AGGREGATE'}).reason,'existing_scoped_zalo_admission_required'));
 test('unknown kind blocked',()=>assert.equal(planRoute({id:'x',kind:'SHELL'}).state,'HOLD'));
-test('release bundle verifies actual source pins',()=>{const r=verifyBundle();assert.equal(r.activeRelease,17);assert.equal(r.candidateRelease,18);assert.equal(r.forwardRecoveryRelease,19);assert.equal(r.verifiedPins,10);assert.equal(r.productionPromotionAuthorized,false);assert.equal(r.liveStatus,'NOT_CHECKED');});
+test('release bundle verifies actual source pins',()=>{const r=verifyBundle();assert.ok([17,18,19].includes(r.activeRelease));assert.equal(r.candidateRelease,18);assert.equal(r.forwardRecoveryRelease,19);assert.equal(r.verifiedPins,10);assert.equal(r.productionPromotionAuthorized,false);assert.equal(r.liveStatus,'NOT_CHECKED');});
+const profiles={baseline:{version:'1.1.3',revision:17,sourceBlob:'3eef0dee45dd4b98ec7a44157e8594730fb593f7'},candidate:rev18,forwardRecovery:{version:'1.1.5',revision:19,sourceBlob:'4a338c0597b73b28bc6b3d4a8ed9a84bdcb6094e'}};
+test('exact baseline, candidate and forward recovery profiles',()=>{assert.equal(selectRelease(profiles,profiles.baseline),'BASELINE');assert.equal(selectRelease(profiles,profiles.candidate),'CANDIDATE');assert.equal(selectRelease(profiles,profiles.forwardRecovery),'FORWARD_RECOVERY');});
+test('unreviewed release and substituted source blocked',()=>{assert.throws(()=>selectRelease(profiles,{...rev18,revision:20}),/outside reviewed/);assert.throws(()=>selectRelease(profiles,{...rev18,sourceBlob:'0'.repeat(40)}),/outside reviewed/);});
