@@ -71,5 +71,6 @@ jobs:
       - run: if [ -f automation/autonomous/live-evidence.json ]; then node automation/autonomous/verify-live.mjs; fi
       - run: if [ -f automation/orchestration/live-evidence.json ]; then node automation/orchestration/verify-live.mjs; fi
       - run: node --test automation/zenny-ci/development-lifecycle.test.mjs
+      - run: node automation/execution/zenny-relay/test-relay.mjs
       - name: ACC development completion gate
         run: node automation/zenny-ci/development-lifecycle.mjs --workflow-gate
