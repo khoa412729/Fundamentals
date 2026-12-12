@@ -1,6 +1,7 @@
 import {runtimeAdapter} from './adapter.mjs';
 import {createRuntimeOS} from './engine.mjs';
 import {createHash} from 'node:crypto';
+import {verifyDevelopmentCI} from '../../automation/zenny-ci/development-lifecycle.mjs';
 const repo='khoa412729/Fundamentals',workbook='1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ';
 const profiles=Object.freeze({'0.6.0':'fb97878fe4f2b636df6ac7d908ef2bbd128d36ca','0.7.0':'8b78b5c823af6ece2bc30f699e67ea3a1f7da88a','0.8.0':'1d410f2b2b7668a27e1fc5d4794ebf1ce1b71633','0.8.1':'6e2099c5fa92fb017684a576e6f601ea787cc510','0.9.0':'1f21e76e8b9fbd5505fd4f11379c0fc97113a9f6','1.0.0':'c0372a754e2db3c7c34a6c14bb36a0b74271493e','1.1.0':'4a063e2e8eec3bd9c35c21c698ef54aff5aa4a00','1.1.1':'2ea4af7af21802bd538a029eac9ebfda1f9f9121','1.1.2':'de513b4301c2652f9eba53a80267b6e25dcc15e4','1.1.3':'3eef0dee45dd4b98ec7a44157e8594730fb593f7','1.1.4':'7354e03fcdeb972693bef3f81389d3539b168ed6'});
 const targets={fund:{repository:repo,workflowId:445008838},rift:{repository:'khoa412729/Rift-suite',workflowId:444998482}};
@@ -80,4 +81,4 @@ export function reconcileCompatibleReceipt(release,intent,grant,submission,rows,
  if(out.status==='VERIFIED')need(ops?.[3]?.[0]==='Last worker UTC'&&utc(ops[3][1])&&ops?.[4]?.[0]==='Last worker status'&&ops[4][1]==='OK'&&ops?.[6]?.[0]==='Deferred row errors'&&String(ops[6][1])==='0'&&out.receipts.every(r=>Date.parse(ops[3][1])>=Date.parse(r.processedUtc)),'worker telemetry mismatch');
  return out;
 }
-export function createCompatibleRuntimeOS(release){const os=createRuntimeOS(),acc=compatibleAdapter(release);return {...os,route:text=>acc.route(text)??os.route(text),runtime:acc};}
+export function createCompatibleRuntimeOS(release){const os=createRuntimeOS(),acc=compatibleAdapter(release);return {...os,route:text=>acc.route(text)??os.route(text),runtime:acc,developmentCompletion:(head,run,jobs)=>verifyDevelopmentCI(head,run,jobs)};}
