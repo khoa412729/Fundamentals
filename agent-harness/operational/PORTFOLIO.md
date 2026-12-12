@@ -165,3 +165,8 @@ Owner requested acceptance review of the three remaining OCI items. No execution
 ## Owner decision — consolidate OCI as one project (2026-12-12)
 
 Owner approved one OCI project in conversation and the canonical GitHub portfolio. Use the project-level name OCI — Máy chủ tự động 24/7 for future status, waiting lists, priorities and handover. Report one blocked infrastructure project and show I01–I03 only as its internal technical milestones, preserving partial acceptance of monitoring and the provisioning blockers. This is governance-only consolidation, not merging repositories, code, monitoring implementations, credentials, schedules or execution permissions. Preserve all 14 technical ledger rows and historical records. No change to other tracks, existing automation, release, OCI resources, or the original bounded monitoring window. Reconcile live status before any operational action.
+
+
+## Owner decision — Android execution target pilot (2026-12-12)
+
+Owner requested an Android/Termux lightweight alternative to Zenny. Stage [Android node v0.1](../../automation/android-node/README.md) within the one existing always-on infrastructure objective, not a new independent project count or scheduler. Termux-MCP fork inspected; general shell/device API not exposed. Candidate only; Android device connection, live execution, transport, exclusive routing, battery/background and boot recovery not yet accepted. No changes to production ACC, release, existing schedules, OAuth, Zenny or OCI. Existing 14 technical milestone rows remain intact. Android is a potential supplementary target, not proof OCI is unnecessary. No automated admission or shared deduplication claim.
