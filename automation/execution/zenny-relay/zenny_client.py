@@ -3,10 +3,11 @@ Config is private, owner-enrolled, not committed. One tick or finite polling onl
 import base64,datetime as dt,gzip,hashlib,hmac,io,json,re,secrets,subprocess,sys,time,urllib.request
 from pathlib import Path
 ROOT=Path(r'D:\AI-Workspace')
-BASE=ROOT/'Sandbox'/'android-v02-recovery'
-LAUNCH=BASE/'run_acc_bridge_v114.py'
-PIN='7354e03fcdeb972693bef3f81389d3539b168ed6'
-PINS={'run_acc_bridge_v114.py':'fca857016723fd273c4596d88292c66b30d0e3f83f3351e8137e2247ea93adbb','acc_bridge_v114.py':'0af8d9a8610d52bf3884433646f35a8a49cd4411f92ef3c307be214976c87e4c','consumer-v114-pin.json':'04c71b5ae2e1d1c1dd94c7382032df6a25c49bf65ab2f2d109d59371baefd5cc'}
+BASE=Path(__file__).resolve().parent
+LAUNCH=BASE/'run_acc_bridge_v116.py'
+PIN='935105b2281f70a78f95c92e52a5a77f54e4fac8'
+# Source hashes are populated in the reviewed candidate manifest.
+PINS_FILE=BASE/'consumer-v116-pin.json'
 TASKS=['workspace_verify','knowledge_stats']
 def need(ok,m):
  if not ok:raise ValueError(m)
@@ -61,12 +62,13 @@ def tick(c):
  if s['status']!='READY':
   proof=local_proof(c,t);need(proof==s['receipt'],'remote receipt mismatch');return s['status']
  need(0<=time.time()-utc(s['publishedUtc'])<=360,'stale worker observation')
- for name,want in PINS.items():need(hashlib.sha256((BASE/name).read_bytes()).hexdigest()==want,'local source pin')
- marker=read(ROOT/'Governance'/'acc-v114-deployment.json');release=marker['release']
- need(release['version']=='1.1.4' and release['revision']==18 and release['sourceBlob']==PIN,'release')
- inbox=ROOT/'Artifacts'/'acc-bridge-v114-inbox.json'
+ pins=read(PINS_FILE,4096)['sha256'];need(set(pins)=={'run_acc_bridge_v116.py','acc_bridge_v116.py'},'pin scope')
+ for name,want in pins.items():need(hashlib.sha256((BASE/name).read_bytes()).hexdigest()==want,'local source pin')
+ marker=read(ROOT/'Governance'/'acc-v116-deployment.json');release=marker['release']
+ need(release['version']=='1.1.6' and release['revision']==20 and release['sourceBlob']==PIN,'release')
+ inbox=ROOT/'Artifacts'/'acc-bridge-v116-inbox.json'
  need(not inbox.is_symlink(),'inbox path')
- env={'row':row,'release':release,'health':{'version':'1.1.4','mode':'RUN','status':'OK','observedUtc':s['publishedUtc']}}
+ env={'row':row,'release':release,'health':{'version':'1.1.6','mode':'RUN','status':'OK','observedUtc':s['publishedUtc']}}
  # Exclusive relay poll lock held by main; old host automation MUST be paused before use.
  tmp=inbox.with_suffix('.relay.tmp')
  with tmp.open('x',encoding='utf-8') as f:json.dump(env,f)
