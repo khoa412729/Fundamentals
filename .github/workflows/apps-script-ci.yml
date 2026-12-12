@@ -64,3 +64,6 @@ jobs:
         working-directory: automation/android-node/v02/relay
       - run: node test_recovery.cjs
         working-directory: automation/android-node/v02/recovery
+      - run: node --test automation/zenny-ci/development-lifecycle.test.mjs
+      - name: ACC development completion gate
+        run: node automation/zenny-ci/development-lifecycle.mjs --workflow-gate
