@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createHash,createHmac,randomUUID} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
@@ -47,3 +47,6 @@ failAccept=true;reject(tick);check(JSON.parse(client.m.get('ZX_ACC_ACCEPTANCE'))
 check(tick(),'VERIFIED');check(JSON.parse(client.m.get('ZX_ACC_ACCEPTANCE')).confirmed,true);
 const before=calls;check(tick(),'VERIFIED');check(calls,before);
 console.log(JSON.stringify({suite:'ACC hook with exact worker receipt validator; simulated services and fixture job outputs',passed:count,total:count}));
+
+// Optional synthetic fixture for native Python admission checks, never production data.
+if(process.argv.length===3)writeFileSync(process.argv[2],JSON.stringify(row));
