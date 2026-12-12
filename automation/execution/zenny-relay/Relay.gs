@@ -16,7 +16,7 @@ function zxConfig_(p,now){const id=p.getProperty('ZX_ID'),cloud=p.getProperty('Z
  return {id,cloud,host,end};}
 function zxTicket_(c,t,now){zxNeed_(zxKeys_(t,'id|scope|sourceBlob|receiptDigest|finishedUtc|compressedRow')&&t.id===c.id&&t.scope===ZX_SCOPE&&t.sourceBlob===ZX_PIN&&/^[a-f0-9]{64}$/.test(t.receiptDigest)&&zxUtc_(t.finishedUtc)<=now&&now-zxUtc_(t.finishedUtc)<=36*3600000&&typeof t.compressedRow==='string'&&t.compressedRow.length<=5500&&/^[A-Za-z0-9+\/=]+$/.test(t.compressedRow));}
 function zxReceipt_(c,r,t,now){zxNeed_(zxKeys_(r,'id|receiptDigest|ticketDigest|jobs|finishedUtc')&&r.id===c.id&&r.receiptDigest===t.receiptDigest&&r.ticketDigest===zxHash_(JSON.stringify(t))&&zxUtc_(r.finishedUtc)>=zxUtc_(t.finishedUtc)&&zxUtc_(r.finishedUtc)<=now&&Array.isArray(r.jobs)&&r.jobs.length===2&&r.jobs.every((j,i)=>zxKeys_(j,'task|jobId|sha256')&&j.task===['workspace_verify','knowledge_stats'][i]&&/^[a-f0-9]{32}$/.test(j.jobId)&&/^[a-f0-9]{64}$/.test(j.sha256))&&r.jobs[0].jobId!==r.jobs[1].jobId);}
-function zxState_(p,c){const raw=p.getProperty('ZX_STATE');if(!raw)return {id:c.id,ticket:null,receipt:null,accepted:false};const s=JSON.parse(raw);zxNeed_(zxKeys_(s,'id|ticket|receipt|accepted')&&s.id===c.id&&typeof s.accepted==='boolean'&&(!s.accepted||s.receipt));return s;}
+function zxState_(p,c){const raw=p.getProperty('ZX_STATE');if(!raw)return {id:c.id,ticket:null,receipt:null,accepted:false,publishedUtc:null};const s=JSON.parse(raw);zxNeed_(zxKeys_(s,'id|ticket|receipt|accepted|publishedUtc')&&s.id===c.id&&typeof s.accepted==='boolean'&&(!s.accepted||s.receipt));return s;}
 function zxStore_(p,s){const raw=JSON.stringify(s);zxNeed_(Utilities.newBlob(raw).getBytes().length<=8000);p.setProperty('ZX_STATE',raw);zxNeed_(p.getProperty('ZX_STATE')===raw);}
 function zxHandle_(p,role,e,now){
  const c=zxConfig_(p,now);zxNeed_(['cloud','host'].includes(role));const key=c[role],q=zxDecode_(key,role+'-req',e);
@@ -25,12 +25,12 @@ function zxHandle_(p,role,e,now){
  if(s.ticket)zxTicket_(c,s.ticket,now);if(s.receipt)zxReceipt_(c,s.receipt,s.ticket,now);
  if(role==='cloud'&&q.action==='publish'&&zxKeys_(q,'id|ts|nonce|action|ticket')){
   zxTicket_(c,q.ticket,now);
-  if(s.ticket)zxNeed_(JSON.stringify(s.ticket)===JSON.stringify(q.ticket));else{s.ticket=q.ticket;zxStore_(p,s);}
+  if(s.ticket)zxNeed_(JSON.stringify(s.ticket)===JSON.stringify(q.ticket));else{s.ticket=q.ticket;}s.publishedUtc=new Date(now).toISOString();zxStore_(p,s);
   return reply('PUBLISHED',{receipt:s.receipt,accepted:s.accepted});
  }
  if(role==='host'&&q.action==='poll'&&zxKeys_(q,'id|ts|nonce|action')){
-  if(!s.ticket)return reply('WAITING');
-  return reply(s.accepted?'ACCEPTED':s.receipt?'RECORDED':'READY',{ticket:s.ticket,receipt:s.receipt});
+  if(!s.ticket||(!s.receipt&&now-zxUtc_(s.publishedUtc)>360000))return reply('WAITING');
+  return reply(s.accepted?'ACCEPTED':s.receipt?'RECORDED':'READY',{ticket:s.ticket,receipt:s.receipt,publishedUtc:s.publishedUtc});
  }
  if(role==='host'&&q.action==='ack'&&zxKeys_(q,'id|ts|nonce|action|receipt')){
   zxNeed_(s.ticket);zxReceipt_(c,q.receipt,s.ticket,now);
