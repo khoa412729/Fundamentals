@@ -1,6 +1,6 @@
 # AI Command Center
 
-[ACC roadmap](ROADMAP.md) · [Integrated roadmap](../ROADMAP.md). Current milestone: v1.0 functional PASS_LIMITED_SCOPE; soak open. v1.1 and v2.0 are planned, not deployed.
+[ACC current state — canonical entry](CURRENT.md) · [manifest](release.json) · [roadmap history](ROADMAP.md). The sections below are historical instructions and evidence; do not reinstall, deploy or reset based on them.
 
 Status: v0.1 runtime verified on 2026-12-08 (PING-001 manual; PING-002 and TIME-001 scheduled, worker start 03:33:04 UTC, successful execution 1.761 s). v0.2 installed and live functional acceptance passed 9/9 on 2026-12-08 (six valid commands, three expected rejections). Runtime reports one worker trigger.
 

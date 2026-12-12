@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {verifyWorker,readStatus} from './status.mjs';
+import {gitBlobSha} from './development/pilot/report.mjs';
+const bytes=Buffer.from("const BRIDGE_VERSION = '1.1.3';\n");
+const r={version:'1.1.3',revision:17,source:'Code-v1.1.3.gs',sourceBlob:gitBlobSha(bytes)};
+test('verified source',()=>assert.equal(verifyWorker(r,()=>bytes).revision,17));
+for(const [name,patch] of [['version',{version:'../x'}],['revision',{revision:0}],['traversal',{source:'../Code-v1.1.3.gs'}],['blob',{sourceBlob:'x'}]])test('reject '+name,()=>assert.throws(()=>verifyWorker({...r,...patch},()=>{throw Error('unexpected read')}),/invalid worker/));
+test('reject tampering',()=>assert.throws(()=>verifyWorker(r,()=>Buffer.from('bad')),/blob mismatch/));
+test('reject marker mismatch even with matching hash',()=>{const b=Buffer.from('wrong marker');assert.throws(()=>verifyWorker({...r,sourceBlob:gitBlobSha(b)},()=>b),/marker mismatch/);});
+test('actual checked-in report separates history and source identity',()=>{const s=readStatus();assert.equal(s.system,'ACC');assert.equal(s.hostAcceptance.version,'2.0.0');assert.equal(s.historicalAcceptedWorker.revision,15);assert.equal(s.liveStatus,'NOT_CHECKED');assert.equal(s.runtimePromotionAuthorized,false);assert.equal(s.executionAuthorized,false);assert.match(s.worker.sourceBlob,/^[a-f0-9]{40}$/);});

@@ -6,7 +6,7 @@ Updated: 2026-12-09. Roadmap, not release authorization.
 
 | Track | Current accepted scope | Next direction |
 |---|---|---|
-| [ACC](automation/ROADMAP.md) | v1.0 functional + short soak PASS; long observation incomplete | v1.0 reliability closure → v1.1 Autonomous Execution → v2.0 Unified Runtime |
+| [ACC](automation/CURRENT.md) | One system; host v2.0 accepted technical scope; worker source identity from release.json | Practical adoption and scoped compatibility/reliability maintenance |
 | [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 Production Adoption, PASS_LIMITED_SCOPE | Use existing artifacts, measure actual outcomes, expand only for demonstrated needs |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite) | Specialized external system; no new acceptance claimed here | Assess authorized adapters and reuse in ACC v2.0; retain its domain engine |
 
@@ -14,7 +14,7 @@ Updated: 2026-12-09. Roadmap, not release authorization.
 
 Personal AI OS is the Chat-first cognitive and coordination layer. ACC is the bounded durable operational runtime on Google Sheets / Apps Script. Specialized systems own their domain logic. Version numbers are independent. Integration does not imply a new engine, a new permission, automatic Chat activation or a continuously running model.
 
-## Next decision
+## Historical next decisions (superseded by current portfolio)
 
 Complete the ACC v1.0 soak review with preserved evidence. In parallel, evaluate real use of existing Personal AI OS artifacts. Then scope ACC v1.1 against useful authorized tasks. ACC v2.0 is the planned convergence milestone; its detailed design depends on v1.1 evidence. No speculative Personal AI OS version increment.
 

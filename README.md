@@ -13,6 +13,8 @@ Kho riêng tư dành cho ngữ cảnh AI có thể chuyển giao, tri thức ngh
 
 ## Roadmap
 
+**One ACC — canonical entry:** [ACC current state](automation/CURRENT.md) · [read-only status CLI](automation/status.mjs). Worker, host integration, adapter and deployment revisions are component identifiers, not independent ACC projects. Historical milestones below are not current production state.
+
 [Integrated roadmap](ROADMAP.md) · [ACC](automation/ROADMAP.md) · [Personal AI OS](agent-harness/ROADMAP.md). Independent version tracks; future milestones are planning only.
 
 ## Cấu trúc
@@ -55,7 +57,7 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 
 ## Automation
 
-- [AI Command Center](automation/README.md) — v1.0.0 revision 13, functional PASS_LIMITED_SCOPE; soak open. [ACC roadmap](automation/ROADMAP.md) · [Acceptance](automation/reliability/acceptance.json). Dispatch remains disabled.
+- [AI Command Center — one system](automation/CURRENT.md) — current release identity from [manifest](automation/release.json); historical acceptance retained in [ACC roadmap](automation/ROADMAP.md). No standing dispatch authority.
 
 ## Chat-first agent harness
 

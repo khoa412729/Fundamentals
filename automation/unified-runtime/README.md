@@ -1,6 +1,6 @@
 # ACC v2.0 — Unified Runtime integration rehearsal
 
-Status: READ_ONLY_CANDIDATE / NOT_DEPLOYED. Baseline 110cca1d32e833f05e0ecd0ce149f71b8611641b; Rift Suite main observed at 61f4dca16caa202c73925f9608a6fe8a0a3ca0e1.
+Historical rehearsal status: READ_ONLY_CANDIDATE / NOT_DEPLOYED. Current technical acceptance and worker source identity: [ACC current state](../CURRENT.md). Baseline 110cca1d32e833f05e0ecd0ce149f71b8611641b; Rift Suite main observed at 61f4dca16caa202c73925f9608a6fe8a0a3ca0e1.
 
 The existing Personal AI OS compatible facade remains the host coordinator; the bound ACC v1.0 worker remains the durable executor; Rift Suite retains independent domain logic and release gates. No second scheduler, new registry or model runtime. The current monitored Rift target is Suite Yi Lab QA (workflow 444998482), not the entire suite. Workflow allows blocked game-evidence gate; CI success is not release approval. Rift active plan remains prematch-first Strategist; no change to its priorities.
 

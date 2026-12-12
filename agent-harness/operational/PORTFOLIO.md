@@ -1,5 +1,7 @@
 # Persistent Project Governance — canonical handover
 
+**ACC canonical entry:** [One ACC — current state](../../automation/CURRENT.md). Component versions remain independent technical identifiers; count ACC once. Historical evidence and all existing authorizations remain unchanged.
+
 **Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
 
 ## 1. Unified operating model — practical adoption

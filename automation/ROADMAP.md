@@ -1,6 +1,6 @@
 # AI Command Center (ACC) — Roadmap
 
-Updated: 2026-12-09. Milestone direction supplied by the owner. Proposed gates below refine that direction for review; they do not authorize implementation, permission expansion or deployment.
+Historical milestones (2026-12-09 onward). For current component identity, see [ACC current state](CURRENT.md) and [release manifest](release.json). Milestone direction supplied by the owner. Proposed gates below refine that direction for review; they do not authorize implementation, permission expansion or deployment.
 
 | Version | Focus | Intended outcome | Status |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Updated: 2026-12-09. Milestone direction supplied by the owner. Proposed gates b
 
 ## v1.0 — Production Reliability
 
-Current deployed baseline: 1.0.0, revision 13. [Acceptance](reliability/acceptance.json), [checkpoint](reliability/checkpoint.json), [runbook](reliability/README.md). Live functional closure includes archive integrity and next-slot recovery. Original soak has one recorded exception; preserve it. Assess a separately baselined clean observation window under guarded controls, with at least 24 hours, at least 276 distinct five-minute cycles, at most 12 missed slots, zero exception cycles and no current issues. Do not equate a 24h pass with indefinite stability. Same-slot retry and forced live crash recovery remain unverified in production.
+Historical deployed baseline: 1.0.0, revision 13. [Acceptance](reliability/acceptance.json), [checkpoint](reliability/checkpoint.json), [runbook](reliability/README.md). Live functional closure includes archive integrity and next-slot recovery. Original soak has one recorded exception; preserve it. Assess a separately baselined clean observation window under guarded controls, with at least 24 hours, at least 276 distinct five-minute cycles, at most 12 missed slots, zero exception cycles and no current issues. Do not equate a 24h pass with indefinite stability. Same-slot retry and forced live crash recovery remain unverified in production.
 
 ## v1.1 — Autonomous Execution
 

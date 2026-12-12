@@ -1,0 +1,21 @@
+# ACC — one system, one entry point
+
+ACC is a single operational system in Fundamentals. Main contains the six historical ACC branches; they have no unique commits relative to the reviewed main baseline 5d470fc2529363da98b77f9631d247c154087af0. Retain historical branches, source files, receipts and acceptance records. Do not remerge or delete them.
+
+## Current component inventory (2026-12-12)
+
+| Component | State | Authoritative source |
+| --- | --- | --- |
+| Production worker | v1.1.3 / rev17, last recorded RUN/OK 13:08 ICT; not live telemetry | [release.json](release.json), live Health/Ops |
+| Host integration | v2.0 accepted technical scope on historical rev15 | [acceptance](unified-runtime/acceptance.json) |
+| Governed development pilot | v2.1 source merged; finite pilot closed | [pilot](development/pilot/README.md), [PR #1](https://github.com/khoa412729/Fundamentals/pull/1) |
+| Android integration | v1.1.4 / proposed rev18 candidate, not deployed | [integration](android-node/v02/integration/README.md) |
+| Forward recovery | v1.1.5 / proposed rev19 candidate, only if needed after rev18 | [recovery](android-node/v02/recovery/README.md) |
+
+Run `node automation/status.mjs` for one read-only repository report, and `node --test automation/status.test.mjs` for its checks. The report verifies the current manifest against the actual worker source Git blob and version marker, and reuses the existing historical host acceptance verifier. It does not contact a provider, execute jobs, assert live state or grant authorization. The rev15→rev16 pilot report remains an immutable narrow historical verifier, not the current status entry.
+
+## Operating contract
+
+One existing worker, queue, registry, scheduling system and release pointer. Use current release.json for source identity; verify live Ops and provider readback separately. Reuse the accepted host, Zenny, Zalo and Android adapters only within their separately verified scopes. No duplicate scheduler, no arbitrary background model and no blanket grant. Do not collapse historical component versions into an invented product release. Never replace pinned historical evidence with newer source.
+
+Rev18/19 are not merged into the deployed worker by this organizational/source consolidation. Before any production promotion, verify all consumer compatibility, current deployment/queue, exclusive Android routing, forward recovery and explicit scoped approval. Keep OAuth, triggers, existing schedules, runtime receipts and release manifest unchanged. No new CI dispatch or rearm. See [portfolio](../agent-harness/operational/PORTFOLIO.md) for current authorized work, [roadmap](ROADMAP.md) for history, and [deployment procedure](CI-CD.md) for release gates.
