@@ -3,12 +3,15 @@ import {createHash} from 'node:crypto';
 const hash=s=>createHash('sha256').update(s,'utf8').digest('hex');
 const pin='f354f2f4feace60d884f019b6b6cda2462c13c54ddc32f9b6d0e275dc4ef147e';
 const scopes=['script.scriptapp','script.external_request','spreadsheets.currentonly','script.storage'].map(s=>'https://www.googleapis.com/auth/'+s);
-function verify(m,expectedHash){
+function verify(m,expectedHash,headless=false){
   assert(m&&typeof m==='object'&&!Array.isArray(m));
-  assert.deepEqual(Object.keys(m).sort(),['dependencies','exceptionLogging','oauthScopes','runtimeVersion','timeZone']);
+  const keys=['dependencies','exceptionLogging','oauthScopes','runtimeVersion','timeZone'];
+  if(headless && Object.hasOwn(m,'executionApi')){assert.deepEqual(m.executionApi,{access:'MYSELF'});keys.push('executionApi');}
+  assert.deepEqual(Object.keys(m).sort(),keys.sort());
   assert.equal(m.timeZone,'Asia/Ho_Chi_Minh');assert.equal(m.exceptionLogging,'STACKDRIVER');assert.equal(m.runtimeVersion,'V8');
   assert(Array.isArray(m.oauthScopes)&&m.oauthScopes.length===scopes.length);
-  assert.deepEqual([...m.oauthScopes].sort(),[...scopes].sort());
+  const expectedScopes=headless?scopes.map(s=>s.endsWith('/spreadsheets.currentonly')?s.replace(/\.currentonly$/,''):s):scopes;
+  assert.deepEqual([...m.oauthScopes].sort(),[...expectedScopes].sort());
   assert(m.dependencies&&Object.keys(m.dependencies).length===1&&Array.isArray(m.dependencies.libraries)&&m.dependencies.libraries.length===1);
   const x=m.dependencies.libraries[0];
   assert.deepEqual(Object.keys(x).sort(),['developmentMode','libraryId','userSymbol','version']);
@@ -17,19 +20,19 @@ function verify(m,expectedHash){
   return true;
 }
 // Owner applies manifest via Google UI. CD only verifies and preserves it.
-export function verifyZennyManifest(m){return verify(m,pin);}
+export function verifyZennyManifest(m,r={}){return verify(m,pin,r.version==='1.1.11');}
 // Preserve the same owner-enrolled manifest for all reviewed ACC profiles.
 export function requiresZennyManifest(r){
-  return ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10'].includes(r.version) ||
-    ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10'].includes(r.previousVersion);
+  return ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10','1.1.11'].includes(r.version) ||
+    ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10','1.1.11'].includes(r.previousVersion);
 }
 export function testZennyManifest(){
-  for(const version of ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10']) {
+  for(const version of ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10','1.1.11']) {
     assert.equal(requiresZennyManifest({version}),true);
     assert.equal(requiresZennyManifest({version:'1.1.2',previousVersion:version}),true);
   }
   assert.equal(requiresZennyManifest({version:'1.1.2',previousVersion:'1.1.1'}),false);
-  console.log('Zenny manifest profile gate: 17 fixture checks passed');
+  console.log('Zenny manifest profile gate: 19 fixture checks passed');
   const lib={userSymbol:'ZennyBridge',version:'2',libraryId:'synthetic-library-fixture',developmentMode:false};
   const m={timeZone:'Asia/Ho_Chi_Minh',dependencies:{libraries:[lib]},exceptionLogging:'STACKDRIVER',runtimeVersion:'V8',oauthScopes:[...scopes]};
   const check=x=>verify(x,hash(lib.libraryId));
@@ -44,5 +47,11 @@ export function testZennyManifest(){
   assert.throws(()=>check({...m,executionApi:{access:'ANYONE'}}));
   assert.throws(()=>check({...m,webapp:{access:'ANYONE_ANONYMOUS'}}));
   assert.throws(()=>check({...m,timeZone:'UTC'}));
-  console.log('Zenny manifest guard: 11 fixture checks passed; no live manifest mutation');
+  const h={...m,oauthScopes:scopes.map(s=>s.endsWith('/spreadsheets.currentonly')?s.replace(/\.currentonly$/,''):s)};
+  assert.equal(verify(h,hash(lib.libraryId),true),true);
+  assert.equal(verify({...h,executionApi:{access:'MYSELF'}},hash(lib.libraryId),true),true);
+  assert.throws(()=>verify({...h,executionApi:{access:'ANYONE'}},hash(lib.libraryId),true));
+  assert.throws(()=>verify(m,hash(lib.libraryId),true));
+  assert.throws(()=>check(h));
+  console.log('Zenny manifest guard: 16 fixture checks passed; no live manifest mutation');
 }
