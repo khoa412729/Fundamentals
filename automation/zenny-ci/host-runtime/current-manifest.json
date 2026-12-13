@@ -1,6 +1,6 @@
 {
   "schema": "ACC-CI-HOST-CURRENT-1",
-  "entry": "auto_once_v118.py",
+  "entry": "auto_once_current.py",
   "release": {
     "version": "1.1.8",
     "revision": 22,
@@ -11,7 +11,10 @@
     "acc_adapter_v118.py": "bf8bbf1f3fccc7f3fd9509bb7434947214c25c6f1ffe75d8dea3b58ebe510376",
     "acc_receipt_v118.py": "6a03ad175151d2121db41de91c315ed162212c2adee89584103af8700164f90d",
     "router.py": "27fb902b04d532614892995c635e282d16a10786e94c3694982a5a8f686e2670",
-    "acc_adapter.py": "7e7cccb96ccb7751b1c0cdb4698b065a364326b61c2fd1a04d54db504b2ee894"
+    "acc_adapter.py": "7e7cccb96ccb7751b1c0cdb4698b065a364326b61c2fd1a04d54db504b2ee894",
+    "auto_once_current.py": "acf3180e2ff3260991f52490dd20ab263fa2f0e713495f7f20b1655a126b7c89",
+    "acc_adapter_current.py": "26c42ea336b492c0b4d55a56b9110832bcc743bc28e6ebf2869431df2117bfdc",
+    "acc_receipt_current.py": "25f89654e84fb2eb49173d2a5265e89ab1e447fa42affbb1d705aaf842a59e56"
   },
   "historicalManifest": "manifest.json",
   "authority": "UNCHANGED_FINITE_EXISTING_HOST_GRANT_ONLY",
@@ -29,5 +32,17 @@
     "cdRunId": 49113286228,
     "conclusion": "success",
     "liveWorker": "1.1.8"
-  }
+  },
+  "compatibleReleases": [
+    {
+      "version": "1.1.8",
+      "revision": 22,
+      "sourceBlob": "06abc2e15117911ef0001e04a53cf55f1ae117ec"
+    },
+    {
+      "version": "1.1.9",
+      "revision": 23,
+      "sourceBlob": "04eea8fb139e02cde01cc6b0ff747cc0a202d918"
+    }
+  ]
 }
