@@ -43,3 +43,6 @@ Extended the existing synthetic native fixture, not the production app interacti
 
 ## POCO observable gesture QA candidate
 Built an opt-in drag/pinch fixture from the source artifact whose APK matches installed DroidPilot 2.3.10 exactly. Candidate 2.3.11-uhci-qa, versionCode 35, passes Gradle assembleDebug (36 tasks), and signer matches installed APK. The fixture exposes actual drag destination and scale factor for independent readback. The current production APK is unchanged. Candidate is in POCO Download; normal Android install confirmation is required before four live tests. The older 2.3.8 candidate was removed from Download to avoid an accidental downgrade. See [build receipt](../evals/poco-gesture-qa-build-20261213.json).
+
+## POCO gesture acceptance on 2.3.12
+Installed APK hash matches the verified candidate. Drag right and left passed in 357.71 and 360.21 ms. Outward pinch changed fixture scale from 1000 to 1429 in 1183.38 ms. Inward scale 0.35 did not reach the 10% threshold during the first suite; later readback was 1354. A separate wide-span inward test with scale 0.2 changed 1354 to 702 in 2082.38 ms. These are four verified gesture types across two runs, not a single four-step suite or exact requested zoom ratios. Existing driver and fixture-only pinch route retained. See [evidence](../evals/poco-gesture-acceptance-2.3.12.json).

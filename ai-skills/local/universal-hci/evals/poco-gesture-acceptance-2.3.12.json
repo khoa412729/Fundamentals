@@ -1,0 +1,50 @@
+{
+  "status": "POCO_GESTURE_SUPPORTED_SUBSET_PASS",
+  "installed_version": "2.3.12-uhci-qa",
+  "installed_sha256": "f4ec005dfec90a4d6f1c5b423807ef5e371ea1ed01703143deb6fe884c20d9c7",
+  "scope": "private gesture fixture; actual application state readback",
+  "build": {
+    "exit": 0,
+    "signature_matches_installed_baseline": true,
+    "tasks": 36
+  },
+  "checks": [
+    {
+      "test": "drag_right",
+      "status": "VERIFIED",
+      "elapsed_ms": 357.71
+    },
+    {
+      "test": "drag_left",
+      "status": "VERIFIED",
+      "elapsed_ms": 360.21
+    },
+    {
+      "test": "pinch_out",
+      "requested_scale": 3.5,
+      "before": 1000,
+      "after": 1429,
+      "status": "VERIFIED",
+      "elapsed_ms": 1183.38
+    },
+    {
+      "test": "pinch_in",
+      "requested_scale": 0.2,
+      "before": 1354,
+      "after": 702,
+      "status": "VERIFIED",
+      "elapsed_ms": 2082.38
+    }
+  ],
+  "receipts": [
+    "uhci-drag-pinch-808a8657ed70418cba0e467838795f8a.json",
+    "uhci-pinch-wide-afc2da0e85964c8e8b5f7eebca7bbd05.json"
+  ],
+  "limitations": [
+    "First suite stopped on inward .35 not meeting 10% effect threshold; subsequent observation showed 1354 instead of 1429 before wide-span trial; not an exact no-effect claim.",
+    "Four action types verified across two trials, not a single uninterrupted four-step PASS suite.",
+    "Actual zoom ratio differs from requested scale.",
+    "No general app pinch acceptance, physical touchpad proof, or global automatic skill loading."
+  ],
+  "driver_change": "Wider initial span for inward pinch; existing fixture route, no new runtime."
+}
