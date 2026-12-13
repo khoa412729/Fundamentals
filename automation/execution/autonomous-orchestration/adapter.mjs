@@ -21,6 +21,7 @@ export function makeAdapter(core,io){
    if(e){
     const a=normalized.find(x=>x[1]===e.eventId);
     if(a&&!w.decisions.some(x=>x[1]===a[1])){
+     if((w.settleAttempts||0)>=3)return hold("PR_SETTLE_LIMIT");w.settleAttempts=(w.settleAttempts||0)+1;save(w);try{io.settle(marker(e))}catch(err){if(["PR_IDENTITY","MARKER_MISMATCH"].includes(String(err.message)))return hold(String(err.message));return "WAIT_PR_SETTLE"}w.settleAttempts=0;
      apply("ACK",{eventId:e.eventId,sequence:e.sequence,correlationId:e.correlationId,taskId:e.taskId,decision:a[4]});
      w.decisions.push(a);w.priorMarker=marker(e);w.dispatch=null;
      if(w.state.status==="HOLD")return hold("SEMANTIC_HOLD");
