@@ -1,0 +1,33 @@
+{
+  "schema": "ACC-CI-HOST-CURRENT-1",
+  "entry": "auto_once_v118.py",
+  "release": {
+    "version": "1.1.8",
+    "revision": 22,
+    "sourceBlob": "06abc2e15117911ef0001e04a53cf55f1ae117ec"
+  },
+  "sha256": {
+    "auto_once_v118.py": "8a1a2c8092b8e187f410b4c51d387c8a1c3e2cb4eb14187fb9f4a5797af6085f",
+    "acc_adapter_v118.py": "bf8bbf1f3fccc7f3fd9509bb7434947214c25c6f1ffe75d8dea3b58ebe510376",
+    "acc_receipt_v118.py": "6a03ad175151d2121db41de91c315ed162212c2adee89584103af8700164f90d",
+    "router.py": "27fb902b04d532614892995c635e282d16a10786e94c3694982a5a8f686e2670",
+    "acc_adapter.py": "7e7cccb96ccb7751b1c0cdb4698b065a364326b61c2fd1a04d54db504b2ee894"
+  },
+  "historicalManifest": "manifest.json",
+  "authority": "UNCHANGED_FINITE_EXISTING_HOST_GRANT_ONLY",
+  "expiresUtc": "2026-12-20T04:00:00+00:00",
+  "maxReservations": 3,
+  "acceptance": {
+    "classification": "HOST_SOURCE_READBACK_AND_FIXTURE_PASS",
+    "controllerFixturesPassed": 27,
+    "controllerFixturesTotal": 27,
+    "newDispatchLive": "NOT_TESTED",
+    "fallbackLive": "NOT_TESTED"
+  },
+  "schedulerStateAtAudit": "DISABLED",
+  "deploymentEvidence": {
+    "cdRunId": 49113286228,
+    "conclusion": "success",
+    "liveWorker": "1.1.8"
+  }
+}
