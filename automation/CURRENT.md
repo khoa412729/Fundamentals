@@ -2,7 +2,11 @@
 
 ACC is a single operational system in Fundamentals. Main contains the six historical ACC branches; they have no unique commits relative to the reviewed main baseline 5d470fc2529363da98b77f9631d247c154087af0. Retain historical branches, source files, receipts and acceptance records. Do not remerge or delete them.
 
-## Current component inventory (2026-12-12)
+## Current production identity (2026-12-13)
+
+The canonical source identity is [`release.json`](release.json), currently **v1.1.6 / revision 20**. Live workbook Health/Ops observed v1.1.6 and RUN/OK at 19:33 ICT on 2026-12-13. This observation is historical, not a substitute for live telemetry. The inventory and candidate descriptions below are retained as a dated migration record; they are not current deployment claims. Use `node automation/status.mjs` for the current source report and Health/Ops for deployment state.
+
+## Historical component inventory (2026-12-12)
 
 | Component | State | Authoritative source |
 | --- | --- | --- |
