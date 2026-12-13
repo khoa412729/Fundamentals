@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'apps-script/Code-v1.1.6-data-scope-candidate.gs'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'apps-script/Code-v1.1.8-scope-candidate.gs'),'utf8');
 const properties=new Map();
 const ctx=vm.createContext({console,Utilities:{DigestAlgorithm:{SHA_256:'SHA_256'},Charset:{UTF_8:'UTF_8'},computeDigest:(_,s)=>Array.from(crypto.createHash('sha256').update(s,'utf8').digest(),b=>b>127?b-256:b)},PropertiesService:{getScriptProperties:()=>({getProperty:k=>properties.get(k)??null})}});
 vm.runInContext(source+'\nselfTest();',ctx,{timeout:5000});
