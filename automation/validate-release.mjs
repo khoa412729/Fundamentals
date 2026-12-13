@@ -69,6 +69,7 @@ export function validateRelease() {
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   validateRelease();testGuard();testZennyManifest();
+  await import('./scheduler/continuous.test.mjs');
   for(const name of fs.readdirSync(path.join(root,'apps-script')).filter(n=>n.endsWith('.gs'))) {
     const s=fs.readFileSync(path.join(root,'apps-script',name),'utf8');
     new vm.Script(s,{filename:name});
