@@ -1,0 +1,20 @@
+{
+  "status": "ADAPTER_ROUTE_GROUNDING_DEPLOYED",
+  "source_commit": "40df3bf5d616b45bce799796c25d2e1c746b4847",
+  "devices": {
+    "zenny": {
+      "verified_files": 3,
+      "checks_passed": 41,
+      "live_gesture_test": "not_run"
+    },
+    "poco": {
+      "verified_files": 3,
+      "checks_passed": 41,
+      "live_gesture_test": "not_run"
+    }
+  },
+  "new_checks": 9,
+  "previous_live_evidence_preserved": true,
+  "live_attempt": "POCO fixture window did not settle; no gesture dispatched",
+  "runtime_changes": 0
+}
