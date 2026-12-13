@@ -55,9 +55,11 @@ if($f.Count -ne 1){
  $left=$debug[0].Current.BoundingRectangle.Right;$right=$log[0].Current.BoundingRectangle.Left
  $selectors=@($selectors|Where-Object {$_.Current.BoundingRectangle.Left -ge ($left-2) -and $_.Current.BoundingRectangle.Right -le ($right+2)})
  if($selectors.Count -ne 1){throw 'Function selector not unique'}
- $selectors[0].GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+ $selectors[0].SetFocus()
+ $selectorPattern=$selectors[0].GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern)
+ if($selectorPattern.Current.ExpandCollapseState -eq [System.Windows.Automation.ExpandCollapseState]::Collapsed){$selectorPattern.Expand()}
  $opt=@()
- for($i=0;$i -lt 10 -and $opt.Count -eq 0;$i++){$opt=@(exact $w 'runWorkerNow' 'RadioButton');if($opt.Count -eq 0){Start-Sleep -Milliseconds 100}}
+ for($i=0;$i -lt 50 -and $opt.Count -eq 0;$i++){$opt=@(exact $w 'runWorkerNow' 'RadioButton');if($opt.Count -eq 0){Start-Sleep -Milliseconds 100}}
  if($opt.Count -ne 1){throw 'Function option missing'}
  $opt[0].GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
