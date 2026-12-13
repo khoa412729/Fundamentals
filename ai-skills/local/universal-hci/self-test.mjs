@@ -1,6 +1,6 @@
 import * as api from './strategy.mjs';
 function runTests(api) {
- const {selectTarget,inputPlan,classifyEffect,nextScroll,batchPlan}=api;
+ const {selectTarget,inputPlan,classifyEffect,nextScroll,batchPlan,adapterActions}=api;
  const cases=[
  ["visible",()=>selectTarget([{text:"OK"}],"ok").kind==="visible"],
  ["unicode",()=>selectTarget([{text:"Tiếng Việt"}],"TIẾNG VIỆT").kind==="visible"],
@@ -35,6 +35,16 @@ function runTests(api) {
  ["Android pinch",()=>JSON.stringify(inputPlan({"platform":"android","action":"zoom","capabilities":["touch_pinch"]}))===JSON.stringify(["touch_pinch"])],
  ["Android key",()=>JSON.stringify(inputPlan({"platform":"android","action":"key","capabilities":["ime_key","native_keys"]}))===JSON.stringify(["native_keys","ime_key"])],
  ["unknown platform",()=>JSON.stringify(inputPlan({"platform":"other","action":"tap","capabilities":["uia_invoke"]}))===JSON.stringify([])]
+,
+ ["Zenny semantic and pointer remain distinct",()=>JSON.stringify(adapterActions({"adapter":"zenny-child","intent":"tap","available":["app_invoke","app_native_click"]}).map(x=>x.op))===JSON.stringify(["app_invoke","app_native_click"])],
+ ["Zenny adaptive navigation isn't native guarantee",()=>JSON.stringify(adapterActions({"adapter":"zenny-child","intent":"navigate","available":["navigate"]}).map(x=>x.op))===JSON.stringify(["navigate"])],
+ ["Zenny no invented drag route",()=>JSON.stringify(adapterActions({"adapter":"zenny-child","intent":"drag","available":["app_native_click"]}).map(x=>x.op))===JSON.stringify([])],
+ ["POCO generic swipe",()=>JSON.stringify(adapterActions({"adapter":"poco-ui","intent":"swipe","available":["swipe_xy"]}).map(x=>x.op))===JSON.stringify(["swipe_xy"])],
+ ["POCO generic pinch not assumed",()=>JSON.stringify(adapterActions({"adapter":"poco-ui","intent":"zoom","available":["pinch","swipe_xy"]}).map(x=>x.op))===JSON.stringify([])],
+ ["POCO fixture pinch route",()=>JSON.stringify(adapterActions({"adapter":"poco-fixture","intent":"zoom","available":["pinch"],"fixture":true}).map(x=>x.op))===JSON.stringify(["pinch"])],
+ ["POCO semantic scroll routes",()=>JSON.stringify(adapterActions({"adapter":"poco-ui","intent":"scroll","available":["scroll_backward","scroll_forward"]}).map(x=>x.op))===JSON.stringify(["scroll_forward","scroll_backward"])],
+ ["POCO unavailable operation",()=>JSON.stringify(adapterActions({"adapter":"poco-ui","intent":"tap","available":[]}).map(x=>x.op))===JSON.stringify([])],
+ ["POCO drag not inferred from swipe",()=>JSON.stringify(adapterActions({"adapter":"poco-ui","intent":"drag","available":["swipe_xy"]}).map(x=>x.op))===JSON.stringify([])]
  ];return cases.map(([name,check])=>({name,pass:check()}));
 }
 const results=runTests(api); console.log(JSON.stringify(results,null,2)); if(results.some(r=>!r.pass)) process.exitCode=1;

@@ -36,4 +36,29 @@ function batchPlan(actions) {
  for(const a of actions){group.push(a);if(a.changesLayout||a.externalEffect||a.needsObservation){groups.push(group);group=[];}}
  if(group.length)groups.push(group);return groups;
 }
-export {selectTarget,inputPlan,classifyEffect,nextScroll,batchPlan};
+function adapterActions({adapter,intent,available=[],fixture=false}){
+ const catalog={
+  "zenny-child":{
+   tap:[["app_invoke","semantic"],["app_native_click","pointer"]],
+   navigate:[["navigate_uia","semantic"],["navigate","adaptive"]],
+   scroll:[["app_scroll","semantic"]],
+   type:[["app_set_value","semantic"],["app_native_append","keyboard"]],
+  },
+  "poco-ui":{
+   tap:[["click","semantic"],["tap_xy","touch"]],
+   context:[["long_click","semantic"],["long_xy","touch"]],
+   scroll:[["scroll_forward","semantic"],["scroll_backward","semantic"],["swipe_xy","touch"]],
+   swipe:[["swipe_xy","touch"]],
+   type:[["set_text","semantic"]],
+  },
+  "poco-fixture":{
+   tap:[["tap","touch"]],
+   context:[["long_press","touch"]],
+   scroll:[["scroll","touch"],["swipe","touch"]],
+   swipe:[["swipe","touch"]],
+   zoom:[["pinch","two_pointer"]]
+  }
+ };
+ return (catalog[adapter]?.[intent]??[]).filter(([op])=>available.includes(op)).map(([op,mechanism])=>({op,mechanism,scope:adapter==="poco-fixture"?"fixture":"current_adapter",fixtureContext:adapter==="poco-fixture"?fixture:undefined}));
+}
+export {selectTarget,inputPlan,classifyEffect,nextScroll,batchPlan,adapterActions};
