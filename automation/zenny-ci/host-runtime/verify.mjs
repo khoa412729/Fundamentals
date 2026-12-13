@@ -28,12 +28,13 @@ export function verifyCIHost(root,read=readFileSync){
  export function verifyCurrentCIHost(root,read=readFileSync){
   const dir=resolve(root,'automation/zenny-ci/host-runtime');
   const prior=verifyCIHost(root,read),m=JSON.parse(read(resolve(dir,'current-manifest.json'),'utf8'));
-  need(m.schema==='ACC-CI-HOST-CURRENT-1'&&m.entry==='auto_once_v118.py'&&m.historicalManifest==='manifest.json','current host identity');
+  need(m.schema==='ACC-CI-HOST-CURRENT-1'&&m.entry==='auto_once_current.py'&&m.historicalManifest==='manifest.json','current host identity');
   need(m.authority==='UNCHANGED_FINITE_EXISTING_HOST_GRANT_ONLY'&&m.expiresUtc===prior.expiresUtc&&m.maxReservations===3,'current host grant unchanged');
-  const names=['router.py','acc_adapter.py','auto_once_v118.py','acc_adapter_v118.py','acc_receipt_v118.py'];
+  const names=['router.py','acc_adapter.py','auto_once_v118.py','acc_adapter_v118.py','acc_receipt_v118.py','auto_once_current.py','acc_adapter_current.py','acc_receipt_current.py'];
   need(Object.keys(m.sha256).sort().join(',')===names.sort().join(','),'current host inventory');
   for(const name of names)need(/^[a-f0-9]{64}$/.test(m.sha256[name])&&createHash('sha256').update(read(resolve(dir,name))).digest('hex')===m.sha256[name],'current host hash: '+name);
   const release=JSON.parse(read(resolve(root,'automation/release.json'),'utf8'));
-  const same=['version','revision','sourceBlob'].every(k=>release[k]===m.release[k]);
-  return {...prior,sourceFiles:names.length,hostEntry:m.entry,release:m.release,releaseCompatible:same,acceptance:m.acceptance,historicalAcceptance:prior.acceptance,historicalEntry:prior.hostEntry,schedulerStateAtAudit:m.schedulerStateAtAudit,executionAuthorized:false};
+  const match=m.compatibleReleases.find(p=>['version','revision','sourceBlob'].every(k=>release[k]===p[k]));
+  const same=!!match;
+  return {...prior,sourceFiles:names.length,hostEntry:m.entry,release:match??m.release,releaseCompatible:same,acceptance:m.acceptance,historicalAcceptance:prior.acceptance,historicalEntry:prior.hostEntry,schedulerStateAtAudit:m.schedulerStateAtAudit,executionAuthorized:false};
  }
