@@ -1,0 +1,40 @@
+{
+  "status": "POCO_GESTURE_FIXTURE_BUILD_PASS_NOT_INSTALLED",
+  "baseline": {
+    "version": "2.3.10-local",
+    "version_code": 34,
+    "apk_sha256": "ddfd9a14b531286ee3d50cff1a31591a5fc8c42da155d00d273dbc0f155307b3",
+    "source_artifact_exact_installed_match": true
+  },
+  "candidate": {
+    "version": "2.3.11-uhci-qa",
+    "version_code": 35,
+    "build_exit": 0,
+    "gradle_tasks": "36/36",
+    "apk_sha256": "2230ce604339ca5aa364aa9f8ea05d312ee0e9a84deab1953c819d78eef8d00c",
+    "bytes": 12662051,
+    "signature_matches_installed": true,
+    "download": "/sdcard/Download/DroidPilot-2.3.11-UHCI-QA.apk",
+    "sandbox": "~/AI-Workspace/Sandbox/UHCI-gesture-current-f4608dde",
+    "acceptance_script": "~/AI-Workspace/Sandbox/UHCI-gesture-current-f4608dde/uhci-gesture-acceptance.py",
+    "source_original_unchanged": true
+  },
+  "planned_live_checks": [
+    "drag right",
+    "drag left",
+    "pinch out",
+    "pinch in"
+  ],
+  "installation": {
+    "status": "NOT_INSTALLED",
+    "installer_not_opened": "another app foreground",
+    "old_2_3_8_candidate_removed_from_download": true
+  },
+  "remaining": [
+    "live Android drag and pinch acceptance after normal installation",
+    "physical touchpad gesture delivery not verified",
+    "Windows file drag-and-drop and zoom not verified",
+    "automatic ChatGPT skill loading not verified"
+  ],
+  "notes": "Existing fixture is opt-in; no new runtime or generic app route. Android production APK preserved."
+}

@@ -40,3 +40,6 @@ A live `swipe_xy` test on the existing private 40-row POCO fixture verified down
 
 ## Zenny native pointer fixture acceptance
 Extended the existing synthetic native fixture, not the production app interaction routes. On session 30, actual click moved caret to [0,0] (37.80 ms), double-click selected [0,3] (22.34 ms), and drag selected [0,2] (23.78 ms). Exact content remained 123 and cleanup passed. Manifest integrity 140/140. The existing keyboard evidence is preserved. This proves native pointer delivery and text selection, not file drag-and-drop or physical touchpad injection. See [receipt](../evals/zenny-native-pointer-20261213.json). The original and modified source and manifest are retained on Zenny.
+
+## POCO observable gesture QA candidate
+Built an opt-in drag/pinch fixture from the source artifact whose APK matches installed DroidPilot 2.3.10 exactly. Candidate 2.3.11-uhci-qa, versionCode 35, passes Gradle assembleDebug (36 tasks), and signer matches installed APK. The fixture exposes actual drag destination and scale factor for independent readback. The current production APK is unchanged. Candidate is in POCO Download; normal Android install confirmation is required before four live tests. The older 2.3.8 candidate was removed from Download to avoid an accidental downgrade. See [build receipt](../evals/poco-gesture-qa-build-20261213.json).
