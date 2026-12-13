@@ -40,7 +40,33 @@ function snapshot(label) {
 }
 try {
   const remote=snapshot('remote');
-  if(requiresZennyManifest(r)){verifyZennyManifest(remote.manifest);console.log('Owner-enrolled library manifest pin verified; scopes unchanged by CD.');}
+  // Explicit owner-requested one-field migration. Never changes the source, library or deployment.
+  const migrate=r.version==='1.1.9' && r.revision===23 && r.manifestProfile==='headless-spreadsheet';
+  if(migrate){
+    assert.equal(canonical(remote.source),canonical(target),'Remote source drift: manifest unchanged');
+    const legacy='https://www.googleapis.com/auth/spreadsheets.currentonly';
+    const expanded='https://www.googleapis.com/auth/spreadsheets';
+    if(remote.manifest.oauthScopes?.includes(legacy)){
+      verifyZennyManifest(remote.manifest,r);
+      assert.equal(mode,'promote','Manifest migration requires promote mode');
+      const recheck=snapshot('manifest-recheck');
+      assert.equal(canonical(recheck.source),canonical(remote.source));
+      assert.deepEqual(recheck.manifest,remote.manifest);
+      assert.equal(recheck.name,remote.name);
+      const expected={...remote.manifest,oauthScopes:remote.manifest.oauthScopes.map(x=>x===legacy?expanded:x)};
+      verifyZennyManifest(expected,{version:'1.1.11'});
+      fs.writeFileSync(path.join(remote.dir,'appsscript.json'),JSON.stringify(expected,null,2)+'\n');
+      clasp(remote.dir,'push','--force');
+      const post=snapshot('manifest-post');
+      assert.equal(canonical(post.source),canonical(remote.source),'Source changed unexpectedly');
+      assert.deepEqual(post.manifest,expected,'Manifest readback mismatch');
+      assert.equal(post.name,remote.name);
+      console.log('MANIFEST_SCOPE_MIGRATED: spreadsheets.currentonly -> spreadsheets; source and library preserved.');
+    } else {
+      verifyZennyManifest(remote.manifest,{version:'1.1.11'});
+      console.log('MANIFEST_SCOPE_ALREADY_MIGRATED; no write needed.');
+    }
+  } else if(requiresZennyManifest(r)){verifyZennyManifest(remote.manifest,r);console.log('Owner-enrolled library manifest pin verified; scopes unchanged by CD.');}
   const scopeMode=Array.isArray(remote.manifest.oauthScopes)?'explicit':Object.hasOwn(remote.manifest,'oauthScopes')?'invalid':'inferred';
   const externalScope=scopeMode==='explicit'&&remote.manifest.oauthScopes.includes('https://www.googleapis.com/auth/script.external_request');
   const scopeReady=scopeMode==='inferred'||externalScope;
