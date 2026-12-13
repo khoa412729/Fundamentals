@@ -22,6 +22,19 @@ function runTests(api) {
  ["scroll boundary",()=>nextScroll({atEnd:true})==="inspect_boundary"],
  ["scroll found",()=>nextScroll({target:{kind:"visible"}})==="act"],
  ["batch",()=>batchPlan([{id:1},{id:2,changesLayout:true},{id:3,externalEffect:true},{id:4}]).map(x=>x.length).join()==="2,1,1"]
+,
+ ["explicit foreground",()=>JSON.stringify(inputPlan({"platform":"windows","action":"tap","foreground":true,"capabilities":["native_click"]}))===JSON.stringify(["native_click"])],
+ ["Windows drag",()=>JSON.stringify(inputPlan({"platform":"windows","action":"drag","isolated":true,"capabilities":["native_drag"]}))===JSON.stringify(["native_drag"])],
+ ["background drag",()=>JSON.stringify(inputPlan({"platform":"windows","action":"drag","capabilities":["background_drag","native_drag"]}))===JSON.stringify(["background_drag"])],
+ ["Windows double click",()=>JSON.stringify(inputPlan({"platform":"windows","action":"double_click","foreground":true,"capabilities":["native_double_click"]}))===JSON.stringify(["native_double_click"])],
+ ["Windows context",()=>JSON.stringify(inputPlan({"platform":"windows","action":"context","isolated":true,"capabilities":["native_right_click","native_key"]}))===JSON.stringify(["native_right_click","native_key"])],
+ ["Windows zoom",()=>JSON.stringify(inputPlan({"platform":"windows","action":"zoom","foreground":true,"capabilities":["native_zoom"]}))===JSON.stringify(["native_zoom"])],
+ ["Android long press",()=>JSON.stringify(inputPlan({"platform":"android","action":"context","capabilities":["touch_long_press"]}))===JSON.stringify(["touch_long_press"])],
+ ["Android double tap",()=>JSON.stringify(inputPlan({"platform":"android","action":"double_click","capabilities":["touch_double_tap"]}))===JSON.stringify(["touch_double_tap"])],
+ ["Android drag",()=>JSON.stringify(inputPlan({"platform":"android","action":"drag","capabilities":["touch_drag"]}))===JSON.stringify(["touch_drag"])],
+ ["Android pinch",()=>JSON.stringify(inputPlan({"platform":"android","action":"zoom","capabilities":["touch_pinch"]}))===JSON.stringify(["touch_pinch"])],
+ ["Android key",()=>JSON.stringify(inputPlan({"platform":"android","action":"key","capabilities":["ime_key","native_keys"]}))===JSON.stringify(["native_keys","ime_key"])],
+ ["unknown platform",()=>JSON.stringify(inputPlan({"platform":"other","action":"tap","capabilities":["uia_invoke"]}))===JSON.stringify([])]
  ];return cases.map(([name,check])=>({name,pass:check()}));
 }
 const results=runTests(api); console.log(JSON.stringify(results,null,2)); if(results.some(r=>!r.pass)) process.exitCode=1;

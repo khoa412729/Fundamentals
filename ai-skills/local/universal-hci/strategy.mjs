@@ -9,11 +9,11 @@ function selectTarget(nodes, query) {
  return {kind:matches.length?"hidden":"missing"};
 }
 
-function inputPlan({platform,action,capabilities=[],isolated=false}) {
- const order=platform==="android"?
- ({type:["accessibility_text","ime","clipboard","native_keys"],tap:["accessibility_click","touch"],scroll:["touch_scroll","accessibility_scroll"],gesture:["touch_gesture"]}[action]??[]):
- ({type:["uia_value","background_text",...(isolated?["native_unicode","clipboard"]:[])],tap:["uia_invoke","background_click",...(isolated?["native_click"]:[])],scroll:["uia_scroll","background_scroll",...(isolated?["native_scroll"]:[])],key:["background_key",...(isolated?["native_key"]:[])],gesture:["native_gesture"]}[action]??[]);
- return order.filter(x=>capabilities.includes(x));
+function inputPlan({platform,action,capabilities=[],isolated=false,foreground=false}){
+ const native=isolated||foreground;
+ const windows={type:["uia_value","background_text",...(native?["native_unicode","clipboard"]:[])],tap:["uia_invoke","background_click",...(native?["native_click"]:[])],double_click:["uia_invoke","background_double_click",...(native?["native_double_click"]:[])],context:["uia_context","background_context",...(native?["native_right_click","native_key"]:[])],scroll:["uia_scroll","background_scroll",...(native?["native_scroll"]:[])],key:["background_key",...(native?["native_key"]:[])],drag:["uia_drag","background_drag",...(native?["native_drag"]:[])],gesture:["native_gesture"],zoom:["uia_zoom",...(native?["native_zoom","native_gesture"]:[])]};
+ const android={type:["accessibility_text","ime","clipboard","native_keys"],tap:["accessibility_click","touch"],double_click:["touch_double_tap"],context:["accessibility_long_click","touch_long_press"],scroll:["touch_scroll","accessibility_scroll"],key:["native_keys","ime_key"],drag:["touch_drag"],gesture:["touch_gesture"],zoom:["touch_pinch","accessibility_zoom"]};
+ return ((platform==="windows"?windows:platform==="android"?android:{})[action]??[]).filter(x=>capabilities.includes(x));
 }
 
 function classifyEffect({delivered,verified,changed,committed=false}) {
