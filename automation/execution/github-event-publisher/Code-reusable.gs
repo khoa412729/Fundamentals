@@ -17,10 +17,10 @@ function rpFinish(p,u,s,status,reason){
  console.log(status+' '+reason);return status;
 }
 function rpRead(){
- const r=UrlFetchApp.fetch('https://sheets.googleapis.com/v4/spreadsheets/'+RP_WORKBOOK+'/values/Commands!A1%3AG1001?valueRenderOption=UNFORMATTED_VALUE',{headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()},muteHttpExceptions:true,followRedirects:false});
+ const r=UrlFetchApp.fetch('https://sheets.googleapis.com/v4/spreadsheets/'+RP_WORKBOOK+'/values/Commands!A1%3AG1000?valueRenderOption=UNFORMATTED_VALUE',{headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()},muteHttpExceptions:true,followRedirects:false});
  rpNeed(r.getResponseCode()===200,'SHEETS_HTTP_'+r.getResponseCode());
  const rows=JSON.parse(r.getContentText()).values;
- rpNeed(Array.isArray(rows)&&rows.length<=1001&&JSON.stringify(rows[0])===JSON.stringify(['ID','Command','Status','Result','Processed UTC','Not Before UTC','Checkpoint JSON']),'QUEUE_SHAPE');
+ rpNeed(Array.isArray(rows)&&rows.length<=1000&&JSON.stringify(rows[0])===JSON.stringify(['ID','Command','Status','Result','Processed UTC','Not Before UTC','Checkpoint JSON']),'QUEUE_SHAPE');
  return rows.slice(1);
 }
 function rpReceipt(rows,idx,created,now){
