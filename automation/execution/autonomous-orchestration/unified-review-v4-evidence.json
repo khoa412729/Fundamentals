@@ -1,0 +1,210 @@
+{
+  "scope": "interactive actual tool captures, not event-triggered E2E; observed field is common preflight time anchor, not per-call timestamp; monitor is ACC ledger, OS source-only",
+  "state": {
+    "id": "ACC-V4-20261213-01",
+    "objective": "UNIFIED_READONLY_REVIEW",
+    "created": 1797150026000,
+    "expires": 1797157226000,
+    "revision": 12,
+    "phase": "DONE",
+    "active": null,
+    "receipts": [
+      {
+        "id": "ACC-V4-20261213-01-ACC_HEALTH",
+        "action": "ACC_HEALTH",
+        "scope": "ACC",
+        "started": 1797150026000,
+        "status": "OK",
+        "observed": 1797150026000,
+        "value": {
+          "version": "1.1.6",
+          "heartbeat": "2026-12-13T08:18:11.119Z",
+          "exception": "NONE"
+        }
+      },
+      {
+        "id": "ACC-V4-20261213-01-GITHUB_RELEASE",
+        "action": "GITHUB_RELEASE",
+        "scope": "GitHub",
+        "started": 1797150026000,
+        "status": "OK",
+        "observed": 1797150026000,
+        "value": {
+          "repo": "khoa412729/Fundamentals",
+          "version": "1.1.6",
+          "revision": 20,
+          "sourceBlob": "935105b2281f70a78f95c92e52a5a77f54e4fac8",
+          "actualBlob": "935105b2281f70a78f95c92e52a5a77f54e4fac8",
+          "mainHead": "fd3c30397268c084b5c3839b27e52e61891941dd"
+        }
+      },
+      {
+        "id": "ACC-V4-20261213-01-ACC_MONITOR",
+        "action": "ACC_MONITOR",
+        "scope": "ACC",
+        "started": 1797150026000,
+        "status": "OK",
+        "observed": 1797150026000,
+        "value": {
+          "targets": [
+            {
+              "target": "fund",
+              "repository": "khoa412729/Fundamentals",
+              "workflowId": 445008838,
+              "runId": 49074859566,
+              "branch": "main",
+              "headSha": "fd3c30397268c084b5c3839b27e52e61891941dd",
+              "status": "completed",
+              "conclusion": "success",
+              "runAttempt": 1,
+              "createdUtc": "2026-12-13T06:05:18Z",
+              "updatedUtc": "2026-12-13T06:05:35Z",
+              "ledgerState": "VERIFIED",
+              "observedUtc": "2026-12-13T08:03:14.765Z"
+            },
+            {
+              "target": "rift",
+              "repository": "khoa412729/Rift-suite",
+              "workflowId": 444998482,
+              "runId": 47981330534,
+              "branch": "main",
+              "headSha": "1e70b8b3987ff75a93f56480d4f406a31b94c6e5",
+              "status": "completed",
+              "conclusion": "success",
+              "runAttempt": 1,
+              "createdUtc": "2026-12-08T03:45:43Z",
+              "updatedUtc": "2026-12-08T03:45:55Z",
+              "ledgerState": "VERIFIED",
+              "observedUtc": "2026-12-13T08:03:16.446Z"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ACC-V4-20261213-01-Zenny",
+        "action": "Zenny",
+        "scope": "RDC",
+        "started": 1797150026000,
+        "status": "OK",
+        "observed": 1797150026000,
+        "value": {
+          "device": "Zenny",
+          "marker": "ACC-V4-ZENNY-READONLY",
+          "platform": "Win32NT",
+          "finished": true
+        }
+      },
+      {
+        "id": "ACC-V4-20261213-01-POCO",
+        "action": "POCO",
+        "scope": "RDC",
+        "started": 1797150026000,
+        "status": "OK",
+        "observed": 1797150026000,
+        "value": {
+          "device": "POCO",
+          "marker": "ACC-V4-POCO-READONLY",
+          "platform": "Linux",
+          "finished": true
+        }
+      },
+      {
+        "id": "ACC-V4-20261213-01-PERSONAL_OS_SOURCE",
+        "action": "PERSONAL_OS_SOURCE",
+        "scope": "GitHub",
+        "started": 1797150026000,
+        "status": "OK",
+        "observed": 1797150026000,
+        "value": {
+          "sourceBlob": "b3a47d1b2f731fa02730c12d84e3a31288f03dfb",
+          "compatReleaseBlob": "935105b2281f70a78f95c92e52a5a77f54e4fac8",
+          "compatVersion": "1.1.6",
+          "mode": "SOURCE_ONLY"
+        }
+      }
+    ],
+    "reason": ""
+  },
+  "tests": [
+    {
+      "name": "six observations with actual dependency ordering",
+      "status": "PASS"
+    },
+    {
+      "name": "host cannot run before ACC and release",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown action refused",
+      "status": "PASS"
+    },
+    {
+      "name": "one in-flight action",
+      "status": "PASS"
+    },
+    {
+      "name": "scope substitution denied",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong workflow rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "stale heartbeat denied",
+      "status": "PASS"
+    },
+    {
+      "name": "future heartbeat denied",
+      "status": "PASS"
+    },
+    {
+      "name": "production exception holds",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong release pin denied",
+      "status": "PASS"
+    },
+    {
+      "name": "cross-device receipt denied",
+      "status": "PASS"
+    },
+    {
+      "name": "unfinished process not proof",
+      "status": "PASS"
+    },
+    {
+      "name": "failed CI observation denied",
+      "status": "PASS"
+    },
+    {
+      "name": "monitor wrong repo denied",
+      "status": "PASS"
+    },
+    {
+      "name": "monitor missing target denied",
+      "status": "PASS"
+    },
+    {
+      "name": "source compatibility not runtime claim",
+      "status": "PASS"
+    },
+    {
+      "name": "no duplicate action",
+      "status": "PASS"
+    },
+    {
+      "name": "expired workflow refused",
+      "status": "PASS"
+    },
+    {
+      "name": "hold terminates",
+      "status": "PASS"
+    },
+    {
+      "name": "write objective denied",
+      "status": "PASS"
+    }
+  ]
+}
