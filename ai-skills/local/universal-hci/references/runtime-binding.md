@@ -1,0 +1,27 @@
+# UHCI device context binding — 2026-12-13
+
+Source package: a558a2f5c924262c6cde61598e18480dc8d3a7b1.
+
+## Installed
+The eight source files were verified against their Git blob IDs and copied from the previously tested sandbox to Knowledge/Skills/universal-hci on both devices. The existing entry points were extended with advisory context retrieval; no additional device driver, worker, permission, scheduler, input restriction or action route was created.
+
+- Zenny: Runtime/ZennyUniversalAgent/agent.py skill-context returns the local SKILL.md, interaction reference and app cards; a successful child interaction-status also exposes skill metadata.
+- POCO: Runtime/POCO-Agent/unified_runtime.py --skill-context returns the same three documents; --capabilities exposes the skill metadata. Use Path.home()/AI-Workspace on POCO because the runtime directory resolves to the existing poco-workspace path.
+
+The model must read the context and apply it when planning. These CLI routes do not change ChatGPT's global instructions or automatically invoke strategy.mjs within a worker. Do not claim automatic adoption until the actual orchestration caller loads the context and demonstrates its use. Existing runtime permissions and verification remain unchanged.
+
+## Device receipts
+| Check | Zenny | POCO |
+|---|---|---|
+| Source files verified | 8/8 | 8/8 |
+| Entry point context readback | PASS (3/3 docs exact) | PASS (3/3 docs exact) |
+| Installed strategy tests | 20/20 | 20/20 |
+| Runtime catalog preservation | Child status unavailable due to existing pin mismatch | PASS, 29 capabilities identical apart from skill metadata |
+| Existing runtime regression | Not run | 18/18 mock |
+| Live interaction readiness | Not verified | DONE, 1/1, verified=true, available=true; 381 ms CLI wall time |
+| Live keyboard fixture | Not run | Not dispatched: existing workflow lock held (Errno 11) |
+
+POCO readiness receipt: f2bfeed135b54d48a11656d9f0b46192. The 381 ms observation is not GUI task latency.
+Zenny's pre-existing child-manifest mismatch is limited to zalo_composer_v36.py. Matching original backup found. Source review identified one modified function (recipient_probe) and one new function (_owner_request_observation); compile succeeds. The original and current pins differ. This unrelated change was not overwritten or admitted by changing its pin. The child route remains unverified.
+
+The installed integration receipt is stored locally at Knowledge/Skills/universal-hci/local-integration-receipt.json. Source modifications were backed up before installation. No GUI input was delivered in this stage. Production GUI effectiveness remains unverified.
