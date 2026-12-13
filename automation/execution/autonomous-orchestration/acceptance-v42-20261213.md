@@ -1,0 +1,15 @@
+# V4.2 live acceptance — 2026-12-13
+Verdict: PASS_LIMITED_SCOPE — durable cross-event multi-agent read-only review and resource-based recommendation. Not general-purpose orchestration or workload dispatch.
+Workflow ACC-V4-20261213-03. Staged source f25e91e8f4fae4d1a57dfe9f23ac39f2cb7bea92, 27/27 injected IO tests. Owner preflight screenshot 17:44:32 ICT: PASS, legacy V3 DONE accepted 3, no token key, no triggers, fresh V42 state, queue/ACK read/write passed. Owner arm screenshot 17:50:41 ICT: ARMED. Deadline 19:40 ICT.
+
+## Actual cross-event history (UTC)
+- N1 unique Commands row 144 SYSTEM_HEALTH DONE, processed 10:58:07.067Z; runtime 1.1.6, workerTriggers 1, maxBatch 20, queue total 143 pending 1 done 128 error 14 other 0.
+- E1 automation 75829bc6-d240-8320-ae63-a50aff4b9803, started 10:58:36.698356Z, completed 10:59:54.431845Z. ACK row 11: ACC-V4-20261213-03 | ACC-V4-20261213-03-E1 | 1 | ACC-V4-20261213-03-N1 | ACCEPT | ACC_OK | empty | ORCH-V42.
+- E2 automation 51d3be92-4598-8320-8527-40a4684d078b, started 11:08:37.381404Z, completed 11:09:51.621253Z. ACK row 12 same workflow, E2, sequence 2, N2, ACCEPT, V42-ZENNY|MEM_KIB=2755416|DISK_KIB=77425576, empty, ORCH-V42.
+- E3 automation 31968ccf-7494-8324-ae1d-31156b744983, started 11:18:32.141843Z, completed 11:19:43.313558Z. ACK row 13 same workflow, E3, sequence 3, N3, ACCEPT, V42-POCO|MEM_KIB=3944776|DISK_KIB=334154264, empty, ORCH-V42.
+Independent connector readback confirms one actual ACC command and three unique matching ACKs, three completed event callbacks in order, PR #10 open draft unmerged with exact E3 marker. No extra retry or mid-workflow owner intervention observed. Device receipt values are callback assertions, not independent host attestations.
+## Final owner-supplied Publisher status
+Observed 18:34:27 ICT (11:34:27Z), not actual completion timestamp:
+phase DONE, reason empty, revision 14, triggerCount 0, accepted 3, invalidAckCount 0, recommendation ZENNY, tokenKeyPresent false, enabled false. ZENNY Windows FreePhysicalMemory 2755416 KiB, disk 77425576 KiB, CALLBACK_ASSERTION ready true; POCO Linux MemAvailable 3944776 KiB, disk 334154264 KiB, CALLBACK_ASSERTION ready true. Both satisfy illustrative 1 GiB / 2 GiB thresholds, prefer Zenny per staged policy. No workload dispatched by recommendation. Publisher token key absence is not GitHub PAT revocation. Owner setup and final status probe are not mid-workflow interventions.
+## Closure
+Existing V4.2 callback paused and read back disabled. Preserve PR and historical receipts; no replay or new automation. ACC Health readback v1.1.6 heartbeat 11:33:20.248Z, exception NONE, full archive chain verified 11:33:09.697Z. No production source changes made for this acceptance. Soak remains COLLECTING_OR_REVIEW. V4.2 live recovery not exercised; 27 staged tests separate, actual recovery evidence belongs to V3. Next gate: general-purpose bounded planner and meaningful approved workload, separate attestation and policy checks, no arbitrary execution, no new credentials/services by default.
