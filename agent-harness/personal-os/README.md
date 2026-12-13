@@ -13,3 +13,6 @@ In a new chat, explicitly request `Personal AI OS resume` for `khoa412729/Fundam
 ## Release evidence
 
 [Acceptance](acceptance-v3.0.0.json), [checkpoint](checkpoint.json), [new tests](test-evidence-final.json), [affected regression](regression-final-affected.json), [domain receipt](evidence/domain-receipt.json), [matched control](evidence/domain-control.json), [ACC receipt](evidence/acc-receipt.json), [integrity](integrity-final.json), [receipt integrity](receipt-integrity.json), [qualitative QA](semantic-review.md). Earlier candidate artifacts are historical, not the final receipt. Old runtime bundle is experimental, not the v3 executable source manifest; load and verify final release pins with required unchanged dependencies.
+
+## Computer interaction knowledge
+For GUI device tasks, discover [Universal HCI](../../ai-skills/local/universal-hci/SKILL.md) through the repository context or the existing device entry point. This is an advisory skill, not a new runtime route. Do not infer global ChatGPT auto-loading from repository discovery.

@@ -1,0 +1,40 @@
+{
+  "status": "NAVIGATION_NOT_DISPATCHED_CONCURRENT_SOURCE_CHANGE",
+  "zenny": {
+    "prior_keyboard_fixture": "VERIFIED",
+    "current_preflight": "READY at first observation",
+    "pins": 140,
+    "first_mismatch": "zalo_self_navigation_v36.py",
+    "first_diff": "empty-chat handling; compile succeeded; not admitted here",
+    "later_mismatches": [
+      "zalo_self_navigation_v36.py",
+      "zalo_owner_send_v42.py"
+    ],
+    "navigation": {
+      "status": "not_dispatched",
+      "reason": "CHILD_PIN_MISMATCH",
+      "uhci_batch_groups": [
+        [
+          "mkdir",
+          "mkdir",
+          "launch"
+        ],
+        [
+          "discover"
+        ],
+        [
+          "navigate"
+        ],
+        [
+          "verify_folder"
+        ]
+      ],
+      "elapsed_ms": 209
+    }
+  },
+  "poco": {
+    "prior_native_input": "4/4 PASS",
+    "new_scroll_test": "not repeated after tool rejection"
+  },
+  "global_auto_loading": "not verified"
+}
