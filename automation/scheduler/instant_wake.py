@@ -14,24 +14,28 @@ $foregroundPid=0
 if(!$foregroundPid -or (Get-Process -Id $foregroundPid -ErrorAction Stop).ProcessName -eq 'LockApp'){throw 'Desktop locked or unavailable'}
 function nodes($root){$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)}
 function exact($root,$name,$type){@((nodes $root)|Where-Object {$_.Current.Name -eq $name -and $_.Current.ControlType.ProgrammaticName -eq ('ControlType.'+$type)})}
-$root=[System.Windows.Automation.AutomationElement]::RootElement
-$windows=$root.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)
-$matches=@()
-foreach($w in $windows){
- if($w.Current.Name -notlike '*ACC Production*Apps Script*Google Chrome*'){continue}
- $addresses=@((nodes $w)|Where-Object {$_.Current.AutomationId -eq 'view_1012' -and $_.Current.ControlType.ProgrammaticName -eq 'ControlType.Edit'})
- if($addresses.Count -ne 1){continue}
- $v=$addresses[0].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
- if($v -eq 'TARGET_URL' -or $v -eq 'TARGET_URL_SHORT'){$matches+=,$w}
+function locateEditor {
+ $root=[System.Windows.Automation.AutomationElement]::RootElement
+ $windows=$root.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)
+ foreach($w in $windows){
+  if($w.Current.Name -notlike '*ACC Production*Apps Script*Google Chrome*'){continue}
+  $addresses=@((nodes $w)|Where-Object {$_.Current.AutomationId -eq 'view_1012' -and $_.Current.ControlType.ProgrammaticName -eq 'ControlType.Edit'})
+  if($addresses.Count -ne 1){continue}
+  $v=$addresses[0].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
+  if($v -eq 'TARGET_URL' -or $v -eq 'TARGET_URL_SHORT'){,$w}
+ }
 }
+$matches=@(locateEditor)
 if($matches.Count -eq 0){
+ if('MODE' -eq 'status'){'{"status":"EDITOR_NOT_OPEN","invoked":false}';exit}
  $p=Get-Process chrome -ErrorAction Stop|Where-Object {$_.MainWindowHandle -ne 0}|Select-Object -First 1
  if(!$p){throw 'Chrome not available'}
  Start-Process -FilePath $p.Path -ArgumentList '--new-window','TARGET_URL'
- '{"status":"EDITOR_OPENED","invoked":false}'
- exit
+ # Wait for the newly opened editor; never send input or Run to a different page.
+ $until=[DateTime]::UtcNow.AddSeconds(35)
+ do {Start-Sleep -Milliseconds 300;$matches=@(locateEditor)} while($matches.Count -eq 0 -and [DateTime]::UtcNow -lt $until)
 }
-if($matches.Count -ne 1){throw 'ACC editor ambiguous'}
+if($matches.Count -ne 1){throw 'ACC editor absent or ambiguous'}
 $w=$matches[0]
 $btns=@((nodes $w)|Where-Object {$_.Current.ControlType.ProgrammaticName -eq 'ControlType.Button' -and $_.Current.IsKeyboardFocusable})
 $run=@($btns|Where-Object {$_.Current.Name -in @('Chạy hàm đã chọn','Run selected function')})
