@@ -71,6 +71,8 @@ if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.
   validateRelease();testGuard();testZennyManifest();
   await import('./scheduler/continuous.test.mjs');
   await import('./scheduler/performance.test.mjs');
+  const {spawnSync}=await import('node:child_process');
+  const current=spawnSync(process.execPath,[path.join(root,'zenny-ci','acc-observe-current.mjs'),'--self-test'],{stdio:'inherit'});assert.equal(current.status,0,'current observer fixtures');
   for(const name of fs.readdirSync(path.join(root,'apps-script')).filter(n=>n.endsWith('.gs'))) {
     const s=fs.readFileSync(path.join(root,'apps-script',name),'utf8');
     new vm.Script(s,{filename:name});
