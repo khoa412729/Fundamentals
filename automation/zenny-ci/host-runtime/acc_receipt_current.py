@@ -5,7 +5,7 @@ sys.path.insert(0,r'D:\AI-Workspace\Runtime')
 import local_runtime as rt
 ROOT=rt.ROOT
 TASKS=('workspace_verify','knowledge_stats')
-PROFILES={('1.1.6',20):'935105b2281f70a78f95c92e52a5a77f54e4fac8',('1.1.8',22):'06abc2e15117911ef0001e04a53cf55f1ae117ec',('1.1.9',23):'04eea8fb139e02cde01cc6b0ff747cc0a202d918'}
+PROFILES={('1.1.6',20):'935105b2281f70a78f95c92e52a5a77f54e4fac8',('1.1.8',22):'06abc2e15117911ef0001e04a53cf55f1ae117ec',('1.1.9',23):'04eea8fb139e02cde01cc6b0ff747cc0a202d918',('1.1.10',24):'c0c3a612eea940c5fa3d75e794d798f21b2bf980',('1.1.11',25):'2845dc058512b9087b35cefe599387630f4ac02c'}
 PLAN=[('health','SYSTEM_HEALTH'),('monitor','OPS_MON_SNAPSHOT'),('capacity','OPS_CAPACITY'),('review','OPS_EXECUTION_REVIEW')]
 def need(ok,msg):
  if not ok:raise ValueError(msg)
