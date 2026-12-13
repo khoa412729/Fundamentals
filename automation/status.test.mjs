@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {verifyWorker,readStatus} from './status.mjs';
+import {verifyWorker,readStatus,compareReleaseIdentity} from './status.mjs';
 import {gitBlobSha} from './development/pilot/report.mjs';
 const bytes=Buffer.from("const BRIDGE_VERSION = '1.1.3';\n");
 const r={version:'1.1.3',revision:17,source:'Code-v1.1.3.gs',sourceBlob:gitBlobSha(bytes)};
@@ -18,3 +18,5 @@ test('unified CI host inventory preserves finite grant and evidence limits',()=>
  assert.equal(c.acceptance.newDispatchLive,'WAIVED_NOT_TESTED');
  assert.equal(c.acceptance.fallbackLive,'WAIVED_NOT_TESTED');
 });
+
+test('CI host release evidence is not active worker compatibility',()=>{const s=readStatus(),c=s.ciExecution;assert.deepEqual(c.releaseCompatibility,compareReleaseIdentity(s.worker,c.release));assert.equal(c.executionAuthorized,false);assert.equal(compareReleaseIdentity(s.worker,s.worker).matches,true);assert.equal(compareReleaseIdentity(s.worker,{...s.worker,sourceBlob:'0'.repeat(40)}).matches,false);});
