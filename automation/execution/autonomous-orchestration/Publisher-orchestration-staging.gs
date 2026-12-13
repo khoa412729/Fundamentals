@@ -132,3 +132,21 @@ function autonomousOrchestrationTick(){return aoLock(()=>{const io=aoIO();const 
 function stopAutonomousOrchestration(){return aoLock(()=>{PropertiesService.getScriptProperties().setProperty('AO_ENABLED','OFF');try{makeAdapter(orchestrationCore(),aoIO()).tick(Date.now())}finally{aoCleanup()}return 'STOPPED'})}
 function autonomousOrchestrationStatus(){const p=PropertiesService.getScriptProperties();const w=JSON.parse(p.getProperty('AO_STATE')||'null');console.log(JSON.stringify({phase:w?w.phase:'UNCONFIGURED',reason:w?w.reason:'',revision:w?w.state.revision:null,triggerCount:aoTriggers().length,enabled:p.getProperty('AO_ENABLED')==='ON'}))}
 function armAutonomousOrchestration(){return aoLock(()=>{const p=PropertiesService.getScriptProperties(),io=aoIO();aoNeed(io.enabled()&&!io.load()&&ScriptApp.getProjectTriggers().length===0,'NOT_FRESH');aoNeed(io.acks().length===0,'ACK_INBOX_NOT_EMPTY');const u=PropertiesService.getUserProperties();const enrolled=p.getProperty('AO_TOKEN');aoNeed(!!enrolled&&!u.getProperty('AO_TOKEN'),'TOKEN_ENROLLMENT');u.setProperty('AO_TOKEN',enrolled);p.deleteProperty('AO_TOKEN');try{const pr=aoPR('get');aoNeed(pr.state==='open'&&pr.body===AO_PRIOR,'MARKER_MISMATCH');const now=Date.now();const spec={id:'ACC-ORCH-20261213-01',expires:now+7200000,nodes:[{id:'A',command:'SYSTEM_HEALTH',deps:[]},{id:'B',command:'PING',deps:['A']},{id:'C',command:'PING',deps:['A']},{id:'D',command:'SYSTEM_HEALTH',deps:['B','C']}]};makeAdapter(orchestrationCore(),io).init(spec,now,AO_PRIOR,'A');try{ScriptApp.newTrigger('autonomousOrchestrationTick').timeBased().everyMinutes(5).create();aoNeed(aoTriggers().length===1,'TRIGGER_COUNT')}catch(e){aoCleanup();throw Error('ARM_FAILED')}return 'ARMED'}catch(e){aoCleanup();throw Error('ARM_PREFLIGHT_FAILED')}})}
+
+/** Owner-run preflight only: no command, PR, trigger or token changes. */
+function preflightAutonomousOrchestration(){return aoLock(()=>{
+ const p=PropertiesService.getScriptProperties(),u=PropertiesService.getUserProperties();
+ const pk=p.getKeys(),uk=u.getKeys(),triggers=ScriptApp.getProjectTriggers().length;
+ const status={triggerCount:triggers,legacyTokenKeyPresent:pk.includes('RP_TOKEN')||uk.includes('RP_TOKEN'),newTokenKeyPresent:pk.includes('AO_TOKEN')||uk.includes('AO_TOKEN'),stateExists:pk.includes('AO_STATE'),queueRead:false,ackRead:false,ackWrite:false};
+ try{
+  aoNeed(triggers===0&&!status.legacyTokenKeyPresent&&!status.stateExists,'NOT_FRESH');
+  const rows=aoRead('Commands!A1:G1000',AO_HEADER);status.queueRead=true;
+  aoNeed(rows.length<995&&!rows.some(r=>String(r[0]).startsWith('ACC-ORCH-20261213-01-')),'QUEUE_PREFLIGHT');
+  aoNeed(aoRead('OrchestrationAck!A1:H500',AO_ACK_HEADER).length===0,'ACK_INBOX_NOT_EMPTY');status.ackRead=true;
+  // Idempotent same-value header probe; never touches Commands or any receipt.
+  Sheets.Spreadsheets.Values.update({values:[['Protocol']]},AO_WB,'OrchestrationAck!H1',{valueInputOption:'RAW'});
+  aoNeed(aoRead('OrchestrationAck!A1:H500',AO_ACK_HEADER).length===0,'ACK_READBACK');status.ackWrite=true;
+  status.result='PASS'
+ }catch(e){status.result='HOLD';status.reason=['NOT_FRESH','QUEUE_PREFLIGHT','ACK_INBOX_NOT_EMPTY','ACK_READBACK','SHEET_SCHEMA'].includes(e.message)?e.message:'ACCESS_OR_IO_FAILURE'}
+ console.log(JSON.stringify(status));return status
+})}
