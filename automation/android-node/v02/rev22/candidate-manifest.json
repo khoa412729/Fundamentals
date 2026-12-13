@@ -1,0 +1,17 @@
+{
+  "status": "REVIEW_CANDIDATE_ONLY",
+  "version": "1.1.8",
+  "revision": 22,
+  "sourceBlob": "4757b9ee5cd5187248f3daafcecec8c692cded7c",
+  "baseRevision": 20,
+  "productionDeployment": false,
+  "productionAuthorization": false,
+  "files": {
+    "automation/apps-script/Code-v1.1.8.gs": "4757b9ee5cd5187248f3daafcecec8c692cded7c",
+    "automation/routing-policy.mjs": "a6ed9b488e36d3dc2298c8db119bb87373239332",
+    "automation/execution/zenny-relay/test-hook-rev22.mjs": "7443cfb6fabe2d263da08328bac245e3492d21ef",
+    "automation/android-node/v02/rev22/integration/admission.py": "2995c3c5b36ee9cb94d5e093536aed5218dfd86b",
+    "automation/android-node/v02/rev22/relay/Relay.gs": "22449e8f9cefe0d821cc048abda531a353e64e52",
+    "automation/android-node/v02/rev22/relay/relay_client.py": "acaae20a99ff17aab831db4e99cbfed667a7e296"
+  }
+}

@@ -24,7 +24,7 @@ export function planRoute(job,context={}){
   }
   if(job.kind==='ANDROID_HEALTH'){
     if(!/^ANDROID-REQ-[a-f0-9]{32}$/.test(job.id)||job.target!=='android'||job.scope!=='ANDROID_PRIVATE_STATE_HEALTH')return hold('android_scope_or_identity');
-    if(context.release?.version!=='1.1.4'||context.release.revision!==18||context.release.sourceBlob!=='7354e03fcdeb972693bef3f81389d3539b168ed6')return hold('android_release_not_ready','android');
+    if(![['1.1.4',18,'7354e03fcdeb972693bef3f81389d3539b168ed6'],['1.1.8',22,'4757b9ee5cd5187248f3daafcecec8c692cded7c']].some(([v,r,h])=>context.release?.version===v&&context.release.revision===r&&context.release.sourceBlob===h))return hold('android_release_not_ready','android');
     // A release pin alone never authorizes admission. Existing locked worker and
     // one-job signed relay remain the exclusive execution path.
     return hold('android_live_admission_and_host_transfer_required','android');
