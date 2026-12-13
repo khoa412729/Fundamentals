@@ -1,0 +1,55 @@
+{
+  "status": "PARTIAL_REAL_APP_AND_TOUCHPAD_PROBE",
+  "zenny": {
+    "windows_build": "10.0.26300",
+    "precision_touchpad_api_exports": [
+      "CreateSyntheticPointerDevice2",
+      "InjectTouchpadAction",
+      "InjectSyntheticPointerInput",
+      "DestroySyntheticPointerDevice"
+    ],
+    "device_create": {
+      "pointer_type": "PT_TOUCHPAD",
+      "max_contacts": 2,
+      "gesture_only": true,
+      "created": true,
+      "last_error": 0,
+      "destroy_called": true,
+      "injected_events": 0
+    },
+    "app_acceptance": {
+      "job": "3861a2c38ad740cc85193b3e4dbd495c",
+      "verified_steps": 3,
+      "blocked_operation": "launch Notepad",
+      "reason": "PermissionError [WinError 5] Access is denied",
+      "postcondition": false
+    }
+  },
+  "poco": {
+    "app": "com.android.deskclock",
+    "receipt": "uhci-real-clock-e8f6c7679b2841eaa0d44747f96649be.json",
+    "status": "PASS",
+    "steps": [
+      {
+        "target": "Đồng hồ thế giới",
+        "ms": 4011.75
+      },
+      {
+        "target": "Báo thức",
+        "ms": 4222.1
+      }
+    ],
+    "restored_initial_tab": true
+  },
+  "chatgpt": {
+    "repository_bootstrap": "already merged",
+    "project_or_global_settings": "not edited; no supported settings action in this chat",
+    "instruction_file": "references/chatgpt-instructions.md"
+  },
+  "sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/input-precisiontouchpad/precision-touchpad-guide",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-synthetic_device_creation_params",
+    "https://help.openai.com/en/articles/10169521-projects-in-chatgpt",
+    "https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions"
+  ]
+}
