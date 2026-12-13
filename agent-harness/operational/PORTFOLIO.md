@@ -6,6 +6,8 @@
 
 ## Owner-directed constraint ownership — 2026-12-13
 
+**Prior owner agreement:** Do not deploy any new discretionary refusal, block, pause, quota, narrowing of supported functionality or extra confirmation rule without the owner's prior explicit agreement. Report proposals rather than enforce them by default. This is development governance, not an additional runtime admission gate. Preserve mandatory platform/account/OS permissions, target identity, privacy, durable receipts, no uncertain replay, explicit freezes and finite grants.
+
 The owner determines discretionary operating limits, resource budgets, task scope and whether a capability is needed. Assistants must not invent permanent restrictions, prohibitions, quotas, extra approval layers, or new engines merely to complete a test or a task. Existing user-authorized scope is sufficient for its ordinary constituent actions; do not repeatedly request the same authorization. Distinguish a technical inability, an actual security boundary, a verified execution risk, and an owner-selected limit in every blocker report. Prefer configurable budgets and supported recovery over fixture-specific hard ceilings. Report any new material limitation and its evidence to the owner instead of silently making it a standing policy.
 
 This direction does not grant access beyond actual OS, account, connector or service permissions; does not authorize bypassing security, uncertain replay, unverified external effects, or automatic reactivation of an explicitly frozen or expired commitment. Preserve original evidence and actual release admission requirements; a proposal is not a deployed capability. Do not introduce a second scheduler, runtime, registry or speculative project to implement this direction.
