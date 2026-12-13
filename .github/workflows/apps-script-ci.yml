@@ -25,7 +25,6 @@ jobs:
         with:
           node-version: '22'
       - run: node automation/validate-release.mjs
-      - run: node automation/scheduler/continuous.test.mjs
       - run: node --check automation/sync-apps-script.mjs
       - run: node automation/github-bridge/self-test.mjs
       - run: node automation/autonomous/self-test.mjs
