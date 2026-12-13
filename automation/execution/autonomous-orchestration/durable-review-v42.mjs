@@ -42,9 +42,9 @@ export function durableReview(io){
     if(!(a.length===8&&typeof a[1]==="string"&&/^[1-3]$/.test(String(a[2]))&&typeof a[3]==="string"&&a[4]==="ACCEPT"&&typeof a[5]==="string"&&a[6]===""&&a[7]===protocol)){invalid++;continue}
     const n=Number(a[2])-1,v=[wf,a[1],String(a[2]),a[3],a[4],a[5],"",protocol];
     if(a[1]!==event(n)||a[3]!==task(n))return hold("ACK_ID_MISMATCH");
+    try{metrics(n,a[5])}catch(_){invalid++;continue}
     if(n<s.index){const accepted=s.accepted[n];if(!accepted||JSON.stringify(accepted)!==JSON.stringify(v))return hold("ACK_HISTORY_CONFLICT");continue}
     if(n!==s.index||!s.active||s.active.attempts===0)return hold("ACK_WRONG_EVENT");
-    try{metrics(n,a[5])}catch(_){invalid++;continue}
     if(current&&JSON.stringify(current)!==JSON.stringify(v))return hold("ACK_CONFLICT");
     current=v;
    }
@@ -71,6 +71,7 @@ export function durableReview(io){
     s.accepted.push(current);if(m)s.observations.push(m);
     s.priorMarker=marker(s.index);s.index++;s.active=null;
     if(s.index===actions.length){
+     need(JSON.stringify(receipt(getTask(),s,now))===JSON.stringify(s.acc),"ACC_RECEIPT_CHANGED");
      const z=s.observations.find(x=>x.device==="ZENNY"),p=s.observations.find(x=>x.device==="POCO");
      need(z&&p,"MISSING_OBSERVATION");s.recommendation=z.ready?"ZENNY":p.ready?"POCO":"NONE";s.phase="DONE";commit();return "DONE";
     }

@@ -1,5 +1,5 @@
 {
-  "scope": "injected IO unit/fault tests; Apps Script parse; preliminary RDC interactive probes separate; no live V42",
+  "scope": "injected IO tests; no live V42; Apps Script wrapper parse",
   "tests": [
     {
       "name": "three separate event handoffs, one ACC task",
@@ -42,7 +42,15 @@
       "status": "PASS"
     },
     {
-      "name": "late altered history stops",
+      "name": "invalid historical envelope remains quarantined",
+      "status": "PASS"
+    },
+    {
+      "name": "late altered valid host history stops",
+      "status": "PASS"
+    },
+    {
+      "name": "ACC receipt mutation after first ACK prevents finish",
       "status": "PASS"
     },
     {
