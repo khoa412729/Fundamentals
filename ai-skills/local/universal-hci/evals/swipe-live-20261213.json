@@ -1,0 +1,53 @@
+{
+  "status": "ANDROID_NATIVE_SWIPE_ROUNDTRIP_PASS",
+  "poco": {
+    "fixture": "POCO TEST LAB, 40-row ScrollView",
+    "operation": "generic act: swipe_xy",
+    "receipt": "uhci-swipe-b03d4fc9f7ae42288aa27cf17fc02a56.json",
+    "method": "actual window-scoped coordinate gesture, stable semantic viewport readback",
+    "steps": [
+      {
+        "direction": "down",
+        "visible_before": [
+          1,
+          14
+        ],
+        "visible_after": [
+          20,
+          34
+        ],
+        "elapsed_ms": 2907.04,
+        "verified": true
+      },
+      {
+        "direction": "up",
+        "visible_before": [
+          20,
+          34
+        ],
+        "visible_after": [
+          1,
+          14
+        ],
+        "elapsed_ms": 2891.63,
+        "verified": true
+      }
+    ],
+    "initial_viewport_restored": true,
+    "passed": 2,
+    "expected": 2
+  },
+  "zenny": {
+    "status": "NOT_DISPATCHED",
+    "reason": "CHILD_PIN_MISMATCH:zalo_owner_send_v42.py",
+    "observed_source_change": "post-send conversation continuity, provider ID transition and readback timeout",
+    "action": "Preserved concurrently edited source and manifest; no live pointer trial or blind repin"
+  },
+  "remaining": [
+    "Zenny native mouse and touchpad",
+    "Android drag and pinch effect verification",
+    "automatic ChatGPT skill loading",
+    "matched performance comparison"
+  ],
+  "runtime_changes": 0
+}
