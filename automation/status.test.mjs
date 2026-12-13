@@ -9,3 +9,12 @@ for(const [name,patch] of [['version',{version:'../x'}],['revision',{revision:0}
 test('reject tampering',()=>assert.throws(()=>verifyWorker(r,()=>Buffer.from('bad')),/blob mismatch/));
 test('reject marker mismatch even with matching hash',()=>{const b=Buffer.from('wrong marker');assert.throws(()=>verifyWorker({...r,sourceBlob:gitBlobSha(b)},()=>b),/marker mismatch/);});
 test('actual checked-in report separates history and source identity',()=>{const s=readStatus();assert.equal(s.system,'ACC');assert.equal(s.hostAcceptance.version,'2.0.0');assert.equal(s.historicalAcceptedWorker.revision,15);assert.equal(s.liveStatus,'NOT_CHECKED');assert.equal(s.runtimePromotionAuthorized,false);assert.equal(s.executionAuthorized,false);assert.match(s.worker.sourceBlob,/^[a-f0-9]{40}$/);});
+
+test('unified CI host inventory preserves finite grant and evidence limits',()=>{
+ const c=readStatus().ciExecution;
+ assert.equal(c.capability,'CI_EXECUTION');assert.equal(c.sourceVerified,true);
+ assert.equal(c.sourceFiles,3);assert.equal(c.policy.newScheduler,false);
+ assert.equal(c.executionAuthorized,false);assert.equal(c.liveStatus,'NOT_CHECKED');
+ assert.equal(c.acceptance.newDispatchLive,'WAIVED_NOT_TESTED');
+ assert.equal(c.acceptance.fallbackLive,'WAIVED_NOT_TESTED');
+});

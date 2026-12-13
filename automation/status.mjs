@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildReport,loadInputs,gitBlobSha} from './development/pilot/report.mjs';
+import {verifyCIHost} from './zenny-ci/host-runtime/verify.mjs';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const need=(ok,message)=>{if(!ok)throw new Error(message);};
 export function verifyWorker(manifest,readSource){
@@ -19,7 +20,7 @@ export function readStatus(root=ROOT){
   const historical=buildReport(...loadInputs(root));
   const release=JSON.parse(readFileSync(resolve(root,'automation/release.json'),'utf8'));
   const worker=verifyWorker(release,name=>readFileSync(resolve(root,'automation/apps-script',name)));
-  return {system:'ACC',worker,hostAcceptance:historical.host,historicalAcceptedWorker:historical.worker,registrySnapshot:historical.registry,domainBoundary:historical.rift,liveStatus:'NOT_CHECKED',runtimePromotionAuthorized:false,executionAuthorized:false};
+  return {system:'ACC',worker,ciExecution:verifyCIHost(root),hostAcceptance:historical.host,historicalAcceptedWorker:historical.worker,registrySnapshot:historical.registry,domainBoundary:historical.rift,liveStatus:'NOT_CHECKED',runtimePromotionAuthorized:false,executionAuthorized:false};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   try{console.log(JSON.stringify(readStatus(),null,2));}catch(e){console.error('ACC status rejected: '+e.message);process.exitCode=1;}

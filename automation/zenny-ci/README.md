@@ -31,3 +31,6 @@ The existing Apps Script CI (workflow 445008838) is the automatic CI route for c
 
 ## Demand-driven storage review
 See [read-only storage review](STORAGE-REVIEW.md). No scheduled runtime integration or cleanup authorization.
+
+## Current canonical ACC host CI execution — 2026-12-13
+See [host-runtime](host-runtime/README.md) for the exact accepted Python source mirror, finite grant, and evidence limitations. For the existing bounded schedule only, the admitted host controller is the operative routing policy; historical Node routes retain their original restrictions and are not an alternative recurring dispatcher. This supersedes older descriptions of the current host integration, without changing historical receipts or granting new execution rights.

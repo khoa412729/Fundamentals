@@ -1,0 +1,38 @@
+{
+  "schema": "ACC-CI-HOST-1",
+  "capability": "CI_EXECUTION",
+  "entry": "auto_once.py",
+  "sha256": {
+    "router.py": "27fb902b04d532614892995c635e282d16a10786e94c3694982a5a8f686e2670",
+    "acc_adapter.py": "7e7cccb96ccb7751b1c0cdb4698b065a364326b61c2fd1a04d54db504b2ee894",
+    "auto_once.py": "189e1bdbaac52eabc3680ef153da0929f658d944efbf6d8861a9a3db9cdd4a11"
+  },
+  "authority": "FINITE_EXISTING_HOST_GRANT_ONLY",
+  "expiresUtc": "2026-12-20T04:00:00+00:00",
+  "maxReservations": 3,
+  "release": {
+    "version": "1.1.6",
+    "revision": 20,
+    "sourceBlob": "935105b2281f70a78f95c92e52a5a77f54e4fac8"
+  },
+  "policy": {
+    "preferred": "zenny",
+    "fallback": "cloud",
+    "busy": "WAIT",
+    "unknown": "HOLD",
+    "cloudRequiresReachableHost": true,
+    "legacyRecurring": "cloud",
+    "newScheduler": false
+  },
+  "acceptance": {
+    "classification": "OPERATIONAL_ACCEPTANCE_LIMITED_SCOPE",
+    "routerFixtures": 17,
+    "controllerFixtures": 7,
+    "zennyRun": 49060113363,
+    "cloudRun": 48995436781,
+    "firstScheduledRun": "c9470384-8524-832e-95e8-aeac5baa5037",
+    "scheduledOutcome": "AUTO_ALREADY_VERIFIED",
+    "newDispatchLive": "WAIVED_NOT_TESTED",
+    "fallbackLive": "WAIVED_NOT_TESTED"
+  }
+}
