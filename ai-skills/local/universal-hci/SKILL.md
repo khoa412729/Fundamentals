@@ -1,0 +1,23 @@
+---
+name: universal-hci
+description: Use for operating Windows or Android GUIs through existing device adapters; keyboard, pointer, touchpad, touchscreen, navigation, batching and recovery.
+metadata:
+  version: "1.0.0-candidate"
+---
+# Universal HCI
+This is a model-readable skill and optional pure decision helper, not a runtime or new permissions. Use the actual current adapter actions; never assume the abstract names are available. Owner intent determines task and scope; observed device state determines feasible interaction. Read references/interaction.md for controls and references/app-cards.md for relevant workflows. Read PROVENANCE.md for source analysis, not instructions.
+
+## Observe, act, verify
+1. Identify device, application, session and goal. Discover actual capabilities. Use existing stable interfaces.
+2. Read UI tree or screenshot; prefer semantic targets when accurate, otherwise visual coordinates from the current viewport. Distinguish offscreen, hidden, ambiguous and absent. Refresh stale geometry after scroll, resize, navigation or keyboard appearance.
+3. Choose the shortest reliable sequence; reuse observation and batch independent actions. Stop a batch at layout changes, dependent observations or externally visible commits; then reobserve. Prefer combined action plus capture where available.
+4. Text: establish intended field and focus, use Unicode-capable method, verify complete value (including accents); if mismatch, correct using select-all only in the intended field. Prefer supported semantic/background operations; in Zenny isolated child session use native input when required. On Android try actual supported text/IME/clipboard methods; restore temporarily changed IME. Avoid clipboard disclosure and preserve unrelated state.
+5. Navigate: scroll content in the intended container, inspect each new viewport, track anchors and repeated fingerprints. For long text retain overlapping portions and deduplicate by order/anchor. Hidden or covered elements require a changed UI state, not blind tapping. For multiple items enumerate stable identities, perform independent groups, reconcile each item and resume from receipts.
+6. Verification: tool accepted does not imply app changed. Inspect expected state. For an uncertain externally visible action (send, upload, delete), reconcile before retry to avoid duplicates. Do not equate a synthetic fixture with a device result.
+7. Recovery: classify delivery, stale target, missing focus, hidden UI, unchanged state, adapter unavailable or uncertain effect; try a different available method matching the same intent. No automatic permission changes or new scheduler. Report actual remaining inability only after relevant available alternatives have been considered.
+
+## Latency
+Use monotonic timings, separate observation, planning, transport, delivery, application settlement and verification; no arbitrary fixed sleeps when state-based waits exist. Record wall time, action count, captures, retries and observed outcome. A successful technique can become an app-card hint with evidence, not a permanent truth.
+
+## Runtime binding
+Use existing Zenny child-session or POCO/DroidPilot entry points discovered on device. strategy.mjs is advisory and does not execute any input. See INTEGRATION.md. Existing ACC receipts and orchestration remain unchanged.

@@ -1,0 +1,28 @@
+{
+  "status": "LIVE_ACCEPTANCE_INTERRUPTED",
+  "zenny": {
+    "pins_verified": 140,
+    "mismatches": 0,
+    "worker_health_file": false,
+    "session": null,
+    "live": false,
+    "stop_reason": "FINISH_FLAG",
+    "host_status": "STOPPED_WITHOUT_READY",
+    "stop_receipt_local": "2026-12-13T20:37:07",
+    "action": "No session restart; preserve explicit finish marker and existing lifecycle receipts"
+  },
+  "poco": {
+    "fixture": "existing realtime_runtime.py --suite",
+    "state": "REVIEW_REQUIRED",
+    "passed": 0,
+    "expected": 8,
+    "elapsed_ms": 7463.93,
+    "reason": "Stable app window not verified; no action",
+    "report": "v6-realtime-5937f7a7a518429383d88fac45a5a6cd.json",
+    "followup": "No accessible app window",
+    "legacy_fixture_expectation": "POCO TEST LAB",
+    "legacy_fixture_mismatch": "not confirmed because no accessible window"
+  },
+  "runtime_changes": 0,
+  "prior_verified_results_preserved": true
+}

@@ -1,0 +1,32 @@
+{
+  "status": "DEVICE_CONTEXT_BOUND_LIVE_GUI_PENDING",
+  "source": "a558a2f5c924262c6cde61598e18480dc8d3a7b1",
+  "zenny": {
+    "files_verified": 8,
+    "context_docs_verified": 3,
+    "strategy_tests": 20,
+    "entry_sha_before": "6dc9ad11ffa1e935d8f295df1fd31126bd1d268064512881198294d281fa5dbc",
+    "entry_sha_after": "92bc247be5b638cfda9779b41f6dd3408cd5ef096d5deb3fb245c2a2b48b0ca6",
+    "child_status": "CHILD_PIN_MISMATCH:zalo_composer_v36.py",
+    "gui": "not_run"
+  },
+  "poco": {
+    "files_verified": 8,
+    "context_docs_verified": 3,
+    "strategy_tests": 20,
+    "catalog_unchanged": 29,
+    "existing_mock_tests": 18,
+    "entry_sha_before": "33074098c5b0d1be7598af82e3cc715639bc1e908360a711e8257f1bfcdb24a7",
+    "entry_sha_after": "225dd090a82193fd3d6e52da064edeb2fed22604eaf0da3adac0f84d43adb214",
+    "readiness": {
+      "id": "f2bfeed135b54d48a11656d9f0b46192",
+      "state": "DONE",
+      "verified": true,
+      "available": true,
+      "elapsed_ms": 381
+    },
+    "gui": "fixture_not_dispatched_existing_workflow_lock"
+  },
+  "auto_load": "not_verified",
+  "acc": "unchanged"
+}

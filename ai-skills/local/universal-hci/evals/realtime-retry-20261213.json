@@ -1,0 +1,48 @@
+{
+  "status": "ANDROID_REALTIME_FIXTURE_PASS",
+  "poco": {
+    "receipt": "v6-realtime-e6b2ae5382fb44aaa0626779143817e5.json",
+    "passed": 8,
+    "expected": 8,
+    "elapsed_ms": 13264,
+    "semantic": {
+      "fps": 15,
+      "frames": 45,
+      "median_ms": 30.32,
+      "p95_ms": 43.37
+    },
+    "visual": {
+      "fps": 0.4,
+      "frames": 3,
+      "elapsed_ms": 7561.36,
+      "median_ms": 303.85,
+      "p95_ms": 6258.66
+    },
+    "click_ms": [
+      64.18,
+      40.94,
+      40.55
+    ],
+    "long_click_ms": [
+      60.19,
+      39.8,
+      36.29
+    ],
+    "mechanism": "Accessibility click and long_click, verified fixture state; not raw touchscreen gesture injection"
+  },
+  "zenny": {
+    "session": 30,
+    "manifest_reconciled": 140,
+    "offline_compose_checks": 5,
+    "source_changes_by_uhci": 0,
+    "live_fixture": "not dispatched; concurrent job",
+    "last_rejection": "RELIABILITY_GATE:WORKER_NOT_IDLE,STALE_HEARTBEAT,UNRESOLVED_CURRENT_JOB",
+    "previous_live_evidence_preserved": true
+  },
+  "unverified": [
+    "native mouse and touchpad",
+    "raw touchscreen drag/pinch/swipe",
+    "global automatic skill loading",
+    "performance improvement against matched baseline"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "status": "NAVIGATION_PASS_SCROLL_TAB_PASS_LIMITED",
+  "manifest": {
+    "status": "RECONCILED",
+    "pins": 140,
+    "offline_regression_checks": 9,
+    "source_changes": "existing empty-chat and paced-input edits reviewed against exact backups; no source changes by UHCI; manifest updated after review"
+  },
+  "zenny": {
+    "navigation": {
+      "job": "f0fb9a3c571f4791a72d2e4b80326f95",
+      "session": 29,
+      "steps_verified": 6,
+      "steps_expected": 6,
+      "status": "VERIFIED",
+      "engine": "UIA_INVOKE",
+      "postcondition": "EXACT_FOLDER",
+      "identity_verified": true,
+      "elapsed_ms": 8702
+    },
+    "multi_visual": {
+      "job": "c729210f94e14912bb92ee28e6f3b820",
+      "status": "PARTIAL_SUPPORTED_SUBSET",
+      "engine": "UIA_WIN32_VISUAL",
+      "checks": [
+        {
+          "label": "tab",
+          "status": "VERIFIED"
+        },
+        {
+          "label": "scroll",
+          "status": "VERIFIED",
+          "position_after": 91
+        },
+        {
+          "label": "dialog",
+          "status": "UNSUPPORTED_BEFORE_ACTION",
+          "reason": "Prior modal Invoke unresolved, no replay"
+        }
+      ],
+      "native_calls": 0,
+      "elapsed_ms": 5952,
+      "router_exit": 1
+    }
+  },
+  "poco": {
+    "prior_keyboard": "4/4 PASS",
+    "new_gui": "not run; previous scroll call rejected"
+  },
+  "unverified": [
+    "native mouse and touchpad",
+    "POCO touch and scroll",
+    "global automatic skill loading",
+    "before-after performance comparison"
+  ]
+}

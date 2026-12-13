@@ -1,0 +1,49 @@
+{
+  "status": "POCO_DRAG_PASS_PINCH_OUT_PASS_IN_UNVERIFIED",
+  "installed_version": "2.3.11-uhci-qa",
+  "installed_sha256": "2230ce604339ca5aa364aa9f8ea05d312ee0e9a84deab1953c819d78eef8d00c",
+  "drag_receipt": "uhci-drag-pinch-36b9627c39834fa99abc7de7161b7e60.json",
+  "drag": [
+    {
+      "direction": "right",
+      "verified": true,
+      "elapsed_ms": 369.95
+    },
+    {
+      "direction": "left",
+      "verified": true,
+      "elapsed_ms": 360.37
+    }
+  ],
+  "pinch_receipt": "uhci-pinch-amplitude-af691b75ae6e45ef917f4afe4654fff2.json",
+  "pinch": [
+    {
+      "requested": 1.8,
+      "before": 1000,
+      "after": 1000,
+      "verified": false
+    },
+    {
+      "requested": 3.5,
+      "before": 1000,
+      "after": 1429,
+      "verified": true,
+      "elapsed_ms": 1597.27
+    },
+    {
+      "requested": 0.35,
+      "before": 1429,
+      "after": 1429,
+      "verified": false,
+      "elapsed_ms": 1579.81
+    }
+  ],
+  "diagnosis": "Fixed initial span 200px is a plausible cause of inward recognition failure; not yet verified",
+  "candidate": {
+    "version": "2.3.12-uhci-qa",
+    "change": "Start inward gesture from wider span, preserve ratio",
+    "source_before": "1f11b93f0746ecef5a1f4dfaccbf21c76a7422c6dfe2b026329762fe8866f134",
+    "source_after": "4182f598db487dc6018bffb436937715e4714d52a1806512d52c817bf058c6fb",
+    "status": "patched; build underway at observation"
+  }
+}

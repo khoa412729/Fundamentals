@@ -1,0 +1,30 @@
+{
+  "status": "ADAPTER_ROUTE_GROUNDING_ADDED",
+  "new_checks": 9,
+  "source_inspection": {
+    "poco": {
+      "generic": [
+        "tap_xy",
+        "long_xy",
+        "swipe_xy",
+        "scroll_forward",
+        "scroll_backward"
+      ],
+      "fixture": [
+        "swipe",
+        "scroll",
+        "pinch"
+      ],
+      "pinch": "two moving strokes in fixture-only executePinch; no zoom effect accepted"
+    },
+    "zenny": {
+      "native_click": "app_native_click and native fallback within navigate; no fresh native pointer result",
+      "scroll": "app_scroll is semantic"
+    }
+  },
+  "live_attempt": {
+    "poco": "fixture window did not settle; subsequent ui-current returned No accessible app window; no gesture dispatched",
+    "zenny": "session 30 IDLE at inspection; no new native pointer trial"
+  },
+  "scope": "advisory mapping, no driver/runtime changes"
+}

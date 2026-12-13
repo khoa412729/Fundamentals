@@ -1,0 +1,72 @@
+{
+  "status": "PASS_SUPPORTED_FIXTURES",
+  "zenny": {
+    "session": 30,
+    "job": "9bb7fe9fa74743ebaa79b01481924166",
+    "pointer": [
+      {
+        "test": "click",
+        "ms": 28.16,
+        "selection": [
+          0,
+          0
+        ]
+      },
+      {
+        "test": "double_click",
+        "ms": 13.84,
+        "selection": [
+          0,
+          3
+        ]
+      },
+      {
+        "test": "drag_selection",
+        "ms": 14.08,
+        "selection": [
+          0,
+          2
+        ]
+      }
+    ],
+    "keyboard": true,
+    "cleanup": true,
+    "wall_ms": 4765
+  },
+  "poco": {
+    "version": "2.3.12-uhci-qa",
+    "receipt": "uhci-drag-pinch-7f06fc311dac498299060678e19d09c0.json",
+    "single_run": "4/4 PASS",
+    "checks": [
+      {
+        "test": "drag_right",
+        "ms": 380.02
+      },
+      {
+        "test": "drag_left",
+        "ms": 366.9
+      },
+      {
+        "test": "pinch_out",
+        "before": 1000,
+        "after": 1429,
+        "ms": 1243.49
+      },
+      {
+        "test": "pinch_in",
+        "before": 1429,
+        "after": 740,
+        "ms": 1823.26
+      }
+    ],
+    "wall_seconds": 6.15
+  },
+  "logic_previous_device_tests": "41/41 each",
+  "scope_limits": [
+    "fixture verification; not general app reliability",
+    "physical touchpad injection not verified",
+    "automatic loading in arbitrary ChatGPT chats not verified",
+    "zoom direction verified, not exact requested ratio"
+  ],
+  "embedding": "repository bootstrap, AGENTS, methodology and skill indexes; no ledger, engine, scheduler or permissions modification"
+}
