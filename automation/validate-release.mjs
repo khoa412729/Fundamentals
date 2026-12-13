@@ -84,6 +84,18 @@ if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.
       const run=spawnSync(exe,args,{cwd:dir,stdio:'inherit'});assert.equal(run.status,0,'Android signed cross-language regression');
     }
   } finally {fs.rmSync(dir,{recursive:true,force:true});}
+  // Headless revision runs the same signed bridge fixtures with no active spreadsheet context.
+  const headlessDir=fs.mkdtempSync(path.join(tmpdir(),'acc-headless-'));
+  try {
+    const src=path.join(root,'android-node','v02','rev25');
+    for(const name of ['admission.py','test_worker.cjs','test_cross.py'])fs.copyFileSync(path.join(src,name),path.join(headlessDir,name));
+    const source=fs.readFileSync(path.join(root,'apps-script','Code-v1.1.11.gs'),'utf8');
+    assert.equal(gitBlob(source),'2845dc058512b9087b35cefe599387630f4ac02c');
+    fs.writeFileSync(path.join(headlessDir,'Code-android-candidate.gs'),source);
+    for(const [exe,args] of [[process.execPath,['test_worker.cjs']],['python3',['-B','admission.py']],['python3',['-B','test_cross.py']],[process.execPath,['test_worker.cjs','--cross']]]) {
+      const run=spawnSync(exe,args,{cwd:headlessDir,stdio:'inherit'});assert.equal(run.status,0,'headless signed bridge regression');
+    }
+  } finally {fs.rmSync(headlessDir,{recursive:true,force:true});}
   for(const name of fs.readdirSync(path.join(root,'apps-script')).filter(n=>n.endsWith('.gs'))) {
     const s=fs.readFileSync(path.join(root,'apps-script',name),'utf8');
     new vm.Script(s,{filename:name});
