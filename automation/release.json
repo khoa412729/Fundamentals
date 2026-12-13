@@ -14,5 +14,6 @@
     "queueRows": 149,
     "maintenanceMode": "PAUSE",
     "observedAtUtc": "2026-12-13T15:17:15.178Z"
-  }
+  },
+  "manifestProfile": "headless-spreadsheet"
 }
