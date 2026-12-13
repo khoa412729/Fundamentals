@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-const source=readFileSync(process.argv[2]||new URL('./Code-continuous-candidate.gs',import.meta.url),'utf8');
+const source=readFileSync(process.argv[2]||new URL('../apps-script/Code-v1.1.8.gs',import.meta.url),'utf8');
 const U={DigestAlgorithm:{SHA_256:'SHA_256'},Charset:{UTF_8:'UTF_8'},computeDigest:(_,s)=>[...createHash('sha256').update(s).digest()]};
 const context=vm.createContext({Utilities:U,console,assert});
 vm.runInContext(source,context);
