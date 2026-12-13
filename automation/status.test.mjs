@@ -13,7 +13,7 @@ test('actual checked-in report separates history and source identity',()=>{const
 test('unified CI host inventory preserves finite grant and evidence limits',()=>{
  const c=readStatus().ciExecution;
  assert.equal(c.capability,'CI_EXECUTION');assert.equal(c.sourceVerified,true);
- assert.equal(c.sourceFiles,5);assert.equal(c.hostEntry,'auto_once_v118.py');assert.equal(c.releaseCompatible,true);assert.equal(c.policy.newScheduler,false);
+ assert.equal(c.sourceFiles,8);assert.equal(c.hostEntry,'auto_once_current.py');assert.equal(c.releaseCompatible,true);assert.equal(c.policy.newScheduler,false);
  assert.equal(c.executionAuthorized,false);assert.equal(c.liveStatus,'NOT_CHECKED');
  assert.equal(c.acceptance.newDispatchLive,'NOT_TESTED');assert.equal(c.historicalAcceptance.newDispatchLive,'WAIVED_NOT_TESTED');
  assert.equal(c.acceptance.fallbackLive,'NOT_TESTED');
