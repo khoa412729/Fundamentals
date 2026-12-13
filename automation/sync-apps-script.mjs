@@ -40,7 +40,7 @@ function snapshot(label) {
 }
 try {
   const remote=snapshot('remote');
-  if(requiresZennyManifest(r)){verifyZennyManifest(remote.manifest);console.log('Owner-enrolled library manifest pin verified; scopes unchanged by CD.');}
+  if(requiresZennyManifest(r)){verifyZennyManifest(remote.manifest,r);console.log('Owner-enrolled library manifest pin verified; scopes unchanged by CD.');}
   const scopeMode=Array.isArray(remote.manifest.oauthScopes)?'explicit':Object.hasOwn(remote.manifest,'oauthScopes')?'invalid':'inferred';
   const externalScope=scopeMode==='explicit'&&remote.manifest.oauthScopes.includes('https://www.googleapis.com/auth/script.external_request');
   const scopeReady=scopeMode==='inferred'||externalScope;
