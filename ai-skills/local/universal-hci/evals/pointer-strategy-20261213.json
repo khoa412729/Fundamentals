@@ -1,0 +1,40 @@
+{
+  "status": "POINTER_ADVISORY_DEPLOYED",
+  "source_commit": "594123a79a762ef8ebb94745817b051c8b53c6ea",
+  "device_results": {
+    "zenny": {
+      "verified_files": 3,
+      "tests": 32,
+      "passed": 32,
+      "live_pointer_gesture": "not_run"
+    },
+    "poco": {
+      "verified_files": 3,
+      "tests": 32,
+      "passed": 32,
+      "live_pointer_gesture": "not_run"
+    }
+  },
+  "new_advisory_cases": 12,
+  "changes": [
+    "explicit foreground selection",
+    "double click and double tap",
+    "context click and long press",
+    "drag",
+    "zoom and pinch",
+    "Android keyboard",
+    "unknown platform capability handling"
+  ],
+  "zenny_runtime": {
+    "observed": "CHILD_PIN_MISMATCH:zalo_composer_v36.py",
+    "concurrent_change": "owner draft diagnostic",
+    "review": "matching prior backup and diff found; not repinned in this stage",
+    "generic_app_enrollment": "file not present in current runtime; no enrollment created"
+  },
+  "limitations": [
+    "No native pointer/touchpad/touchscreen live acceptance",
+    "No global automatic ChatGPT loading",
+    "No before-after performance measurement"
+  ],
+  "runtime_changes": 0
+}
