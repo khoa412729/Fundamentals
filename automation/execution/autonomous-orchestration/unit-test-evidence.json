@@ -1,0 +1,87 @@
+{
+  "kind": "in-memory reference reducer tests executed in JS",
+  "liveAcceptance": false,
+  "passed": 20,
+  "tests": [
+    {
+      "name": "four-step DAG with selectable ready node order",
+      "status": "PASS"
+    },
+    {
+      "name": "dependency guard",
+      "status": "PASS"
+    },
+    {
+      "name": "one dispatch at a time",
+      "status": "PASS"
+    },
+    {
+      "name": "marker cannot be replaced while awaiting ACK",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong ACK sequence",
+      "status": "PASS"
+    },
+    {
+      "name": "ACK before publication",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate ACK no-op",
+      "status": "PASS"
+    },
+    {
+      "name": "retry preserves event identity",
+      "status": "PASS"
+    },
+    {
+      "name": "backoff guard",
+      "status": "PASS"
+    },
+    {
+      "name": "bounded timeout to HOLD",
+      "status": "PASS"
+    },
+    {
+      "name": "checkpoint JSON resume",
+      "status": "PASS"
+    },
+    {
+      "name": "stale revision guard",
+      "status": "PASS"
+    },
+    {
+      "name": "owner emergency stop",
+      "status": "PASS"
+    },
+    {
+      "name": "expiry",
+      "status": "PASS"
+    },
+    {
+      "name": "command allowlist",
+      "status": "PASS"
+    },
+    {
+      "name": "cycle rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "semantic HOLD",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid result rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "late prior ACK cannot advance new event",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown ACK cannot advance new event",
+      "status": "PASS"
+    }
+  ]
+}
