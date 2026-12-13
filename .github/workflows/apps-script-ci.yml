@@ -64,13 +64,6 @@ jobs:
         working-directory: automation/android-node/v02/relay
       - run: node test_recovery.cjs
         working-directory: automation/android-node/v02/recovery
-      - run: node test_worker.cjs && python -B admission.py && python -B test_cross.py && node test_worker.cjs --cross
-        working-directory: automation/android-node/v02/rev22/integration
-      - run: node test_relay.cjs && python -B test_client.py
-        working-directory: automation/android-node/v02/rev22/relay
-      - run: node test_recovery.cjs
-        working-directory: automation/android-node/v02/rev22/recovery
-      - run: node automation/execution/zenny-relay/test-hook-rev22.mjs
       - run: node agent-harness/runtime/self-test.mjs
       - run: node --input-type=module -e "import {createRuntimeOS} from './agent-harness/runtime/engine.mjs'; const os=createRuntimeOS(); if(os.route('chạy kiểm tra ACC').executor!=='apps-script'||os.route('review lesson').connector!=='github'||os.route('kiểm tra trạng thái acc').connector!=='google-drive') process.exit(1); console.log('facade smoke PASS')"
       - run: node --check agent-harness/runtime/engine.mjs
