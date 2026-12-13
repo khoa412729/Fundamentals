@@ -17,7 +17,13 @@ test('method IDs complete',()=>inv.methods.flatMap(x=>x.ids).sort().join(',')===
 test('all six method pins match',()=>inv.methods.every(x=>blob(x.path)===x.blob));
 test('three upstream pins reference only',()=>inv.submodules.length===3&&inv.submodules.every(x=>x.status.includes('not installed')));
 test('four domain routes unique',()=>catalog.routes.length===4&&new Set(catalog.routes.map(x=>x.domain)).size===4);
-test('catalog historical source pins verified',()=>catalog.routes.every(r=>r.sourcePins.every(x=>blob(x.path==='automation/release.json'?'automation/github-bridge/evidence/release-v0.6-revision8.json':x.path)===x.blob)));
+// Historical catalog pins refer to immutable source snapshots, not mutable current READMEs.
+const historicalCatalogPaths={
+ 'automation/release.json':'automation/github-bridge/evidence/release-v0.6-revision8.json',
+ 'portable-ai-context/04_methodologies/README.md':'agent-harness/production/evidence/catalog-methodologies-readme.md',
+ 'ai-skills/README.md':'agent-harness/production/evidence/catalog-ai-skills-readme.md'
+};
+test('catalog historical source pins verified',()=>catalog.routes.every(r=>r.sourcePins.every(x=>blob(historicalCatalogPaths[x.path]??x.path)===x.blob)));
 test('current ACC release independently validated',()=>{const r=json('../../automation/release.json');runtimeProfile(r);return blob('automation/apps-script/'+r.source)===r.sourceBlob&&r.revision>=8;});
 test('existing v3.1 adapter unchanged',()=>blob('agent-harness/runtime/adapter.mjs')===intent.adapterBlob);
 test('existing runtime route reused',()=>createRuntimeOS().route('chạy kiểm tra acc').command==='WF_SYSTEM_CHECK');

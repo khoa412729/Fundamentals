@@ -73,6 +73,17 @@ if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.
   await import('./scheduler/performance.test.mjs');
   const {spawnSync}=await import('node:child_process');
   const current=spawnSync(process.execPath,[path.join(root,'zenny-ci','acc-observe-current.mjs'),'--self-test'],{stdio:'inherit'});assert.equal(current.status,0,'current observer fixtures');
+  // Execute the existing signed Android cross-language test in a disposable directory.
+  const {tmpdir}=await import('node:os');
+  const dir=fs.mkdtempSync(path.join(tmpdir(),'acc-android-'));
+  try {
+    const src=path.join(root,'android-node','v02','rev24');
+    for(const name of ['Code-android-candidate.gs','admission.py','test_worker.cjs','test_cross.py'])fs.copyFileSync(path.join(src,name),path.join(dir,name));
+    assert.equal(gitBlob(fs.readFileSync(path.join(dir,'Code-android-candidate.gs'),'utf8')),gitBlob(fs.readFileSync(path.join(root,'apps-script','Code-v1.1.10.gs'),'utf8')),'review candidate drift');
+    for(const [exe,args] of [[process.execPath,['test_worker.cjs']],['python3',['-B','admission.py']],['python3',['-B','test_cross.py']],[process.execPath,['test_worker.cjs','--cross']]]) {
+      const run=spawnSync(exe,args,{cwd:dir,stdio:'inherit'});assert.equal(run.status,0,'Android signed cross-language regression');
+    }
+  } finally {fs.rmSync(dir,{recursive:true,force:true});}
   for(const name of fs.readdirSync(path.join(root,'apps-script')).filter(n=>n.endsWith('.gs'))) {
     const s=fs.readFileSync(path.join(root,'apps-script',name),'utf8');
     new vm.Script(s,{filename:name});

@@ -32,7 +32,8 @@
     "automation/apps-script/Code-v1.1.6.gs": "935105b2281f70a78f95c92e52a5a77f54e4fac8",
     "automation/apps-script/Code-v1.1.7.gs": "7e7d9cf056d23dbb75cfe1712c3f2c1127249763",
     "automation/apps-script/Code-v1.1.8.gs": "06abc2e15117911ef0001e04a53cf55f1ae117ec",
-    "automation/apps-script/Code-v1.1.9.gs": "04eea8fb139e02cde01cc6b0ff747cc0a202d918"
+    "automation/apps-script/Code-v1.1.9.gs": "04eea8fb139e02cde01cc6b0ff747cc0a202d918",
+    "automation/apps-script/Code-v1.1.10.gs": "c0c3a612eea940c5fa3d75e794d798f21b2bf980"
   },
   "openGates": [
     "all_live_zenny_consumers_compatible",
@@ -62,5 +63,10 @@
     "version": "1.1.9",
     "revision": 23,
     "sourceBlob": "04eea8fb139e02cde01cc6b0ff747cc0a202d918"
+  },
+  "androidCandidate": {
+    "version": "1.1.10",
+    "revision": 24,
+    "sourceBlob": "c0c3a612eea940c5fa3d75e794d798f21b2bf980"
   }
 }
