@@ -1,0 +1,105 @@
+{
+  "scope": "injected IO unit/fault tests; Apps Script parse; preliminary RDC interactive probes separate; no live V42",
+  "tests": [
+    {
+      "name": "three separate event handoffs, one ACC task",
+      "status": "PASS"
+    },
+    {
+      "name": "fallback recommendation only, no device action",
+      "status": "PASS"
+    },
+    {
+      "name": "neither ready produces NONE",
+      "status": "PASS"
+    },
+    {
+      "name": "persisted checkpoint reconstructs every tick",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate identical ACK safe",
+      "status": "PASS"
+    },
+    {
+      "name": "conflicting valid host receipts stop",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong host marker quarantined",
+      "status": "PASS"
+    },
+    {
+      "name": "timestamp hallucination quarantined",
+      "status": "PASS"
+    },
+    {
+      "name": "future event denied",
+      "status": "PASS"
+    },
+    {
+      "name": "stale exact ACK accepted as history only",
+      "status": "PASS"
+    },
+    {
+      "name": "late altered history stops",
+      "status": "PASS"
+    },
+    {
+      "name": "ACC receipt mutation denied",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong ACC result denies event",
+      "status": "PASS"
+    },
+    {
+      "name": "no repeat dispatch while pending",
+      "status": "PASS"
+    },
+    {
+      "name": "lost append response reconciles existing row",
+      "status": "PASS"
+    },
+    {
+      "name": "ambiguous absent append fails closed",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate ACC row denies event",
+      "status": "PASS"
+    },
+    {
+      "name": "retry identical event, then recover",
+      "status": "PASS"
+    },
+    {
+      "name": "three publish attempts only",
+      "status": "PASS"
+    },
+    {
+      "name": "settle failure prevents next event",
+      "status": "PASS"
+    },
+    {
+      "name": "expired workflow stops",
+      "status": "PASS"
+    },
+    {
+      "name": "owner stop",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong PR identity stops",
+      "status": "PASS"
+    },
+    {
+      "name": "old workflow ACK ignored",
+      "status": "PASS"
+    },
+    {
+      "name": "malformed metrics cannot complete",
+      "status": "PASS"
+    }
+  ]
+}
