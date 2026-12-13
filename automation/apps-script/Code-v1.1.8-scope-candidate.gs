@@ -166,7 +166,7 @@ function gatePass_(gate,value,version=BRIDGE_VERSION){
     case 'pong': return value==='PONG';
     case 'healthy': return !!value&&value.runtimeVersion===version&&value.workerTriggers===1&&value.maxBatch===MAX_BATCH;
     case 'monReady': return opsMonGate_(value);
-    case 'capacityReady': return opsCapacityGate_(value);
+    case 'capacityReady': return opsCapacityGate_(value,version);
     case 'validData': return !!value&&value.valid===true;
     case 'ghFundSuccess': return ghGate_(value,'fund');
     case 'ghRiftSuccess': return ghGate_(value,'rift');
@@ -432,7 +432,16 @@ function opsMode_(ops){
   if(f.some(row=>row.some(Boolean))||JSON.stringify(v[0])!==JSON.stringify(['Setting','Value'])||v[1][0]!=='Worker mode'||!['RUN','PAUSE'].includes(v[1][1]))return 'INVALID';
   return v[1][1];
 }
-function queueWithinLimit_(count){return Number.isSafeInteger(count)&&count>=0&&count<=MAX_QUEUE_ROWS;}
+// Existing receipts must remain readable regardless of today's append preferences.
+function queueWithinLimit_(count){return Number.isSafeInteger(count)&&count>=0;}
+function ownerAppendAllowed_(key,count){const cap=ownerDataCap_(key);return queueWithinLimit_(count)&&(cap===null||count<cap);}
+function ensureAppendRow_(sheet,row){
+ if(!Number.isSafeInteger(row)||row!==sheet.getLastRow()+1)throw Error('Append position changed');
+ const max=sheet.getMaxRows();
+ if(row>max)sheet.insertRowsAfter(max,row-max);
+ if(sheet.getLastRow()+1!==row||sheet.getMaxRows()<row)throw Error('Append grid unavailable');
+}
+function capacityGrid_(sheet){return sheet&&typeof sheet.getMaxRows==='function'?sheet.getMaxRows()-1:null;}
 function boundedResult_(output,now){
   return typeof output[1]==='string'&&output[1].length<=MAX_RESULT_CHARS?output:['ERROR','Result size limit exceeded',now];
 }
@@ -451,7 +460,7 @@ function checkpointCheck_(rows){
 }
 function opsStatus_(rows,sheet){
   const ops=sheet.getParent().getSheetByName('Ops');
-  return {runtimeVersion:BRIDGE_VERSION,mode:opsMode_(ops),queue:summarizeQueue_(rows).counts,limits:{maxQueueRows:MAX_QUEUE_ROWS,maxBatch:MAX_BATCH,maxResultChars:MAX_RESULT_CHARS,maxCheckpointChars:CHECKPOINT_LIMIT,softBudgetMs:WORKER_BUDGET_MS},checkpoint:{schema:2,algorithm:'SHA-256'}};
+  return {runtimeVersion:BRIDGE_VERSION,mode:opsMode_(ops),queue:summarizeQueue_(rows).counts,limits:{maxQueueRows:MAX_QUEUE_ROWS,maxBatch:MAX_BATCH,maxResultChars:MAX_RESULT_CHARS,maxCheckpointChars:CHECKPOINT_LIMIT,softBudgetMs:WORKER_BUDGET_MS},capacityPolicy:{queueHistoricalThreshold:MAX_QUEUE_ROWS,queueOwnerAppendCap:ownerDataCap_('ACC_MAX_QUEUE_ROWS'),queueGridRows:capacityGrid_(sheet),monitorOwnerAppendCap:ownerDataCap_('ACC_MAX_MONITOR_ROWS'),archiveOwnerAppendCap:ownerDataCap_('ACC_MAX_ARCHIVE_CHUNKS')},checkpoint:{schema:2,algorithm:'SHA-256'}};
 }
 function opsTelemetry_(ops,status,processed,deferred){
   if(!ops)return;
@@ -641,7 +650,7 @@ function selfTest() {
   assert(badRestore(sealCheckpoint_(j),'OTHER'),'reject checkpoint transplant');
   const ck=checkpointCheck_([['J','JOB_SYSTEM_CHECK','PENDING','','',at(2),sealed],['U','JOB_SYSTEM_CHECK','PENDING','','','',''],['X','JOB_SYSTEM_CHECK','PENDING','','','','bad']]);
   assert(ck.counts.verified===1&&ck.counts.uninitialized===1&&ck.counts.invalid===1,'checkpoint scan');
-  assert(queueWithinLimit_(1000)&&!queueWithinLimit_(1001)&&!queueWithinLimit_(-1),'queue limit');
+  assert(queueWithinLimit_(1000)&&queueWithinLimit_(1001)&&!queueWithinLimit_(-1),'historical queue remains readable');
   assert(boundedResult_(['DONE','a'.repeat(40001),t],t)[0]==='ERROR','result cap');
   assert(boundedResult_(['DONE','a'.repeat(40000),t],t)[0]==='DONE','result boundary');
   const fakeOps=(mode,formula='')=>({getRange:()=>({getValues:()=>[['Setting','Value'],['Worker mode',mode]],getFormulas:()=>[['',''],['',formula]]})});
@@ -690,7 +699,7 @@ function processCommands() {
           if(command===NOW_COMMAND){
             if(!nowIdentity_(id,schedule,raw,now))throw new Error('Invalid Run Now identity');
             if(!autoMode_(ops)||rows.some(r=>r[1]===AUTO_COMMAND&&r[2]==='PENDING'))continue;
-            if(raw===''&&count>=AUTO_QUEUE_SOFT)throw new Error('Run Now capacity');
+            // Already-admitted read-only work does not require a fresh append slot.
           }
           j=raw===''?newJob_(id,command,schedule,now):restoreJob_(raw,id,command,schedule);
         }catch(e){output=['ERROR','Invalid schedule or checkpoint; manual review required',now];}
@@ -942,7 +951,7 @@ function monTick_(book,ops,deadline){
  let stage='CONTROL';
  try{
   if(monMode_(ops)!=='ON'||opsMode_(ops)!=='RUN')return;
-  stage='LEDGER_SCHEMA';const sheet=book.getSheetByName('Monitor');monAssert_(sheet&&sheet.getLastRow()>=1&&sheet.getLastRow()<=MON_MAX_ROWS+1);
+  stage='LEDGER_SCHEMA';const sheet=book.getSheetByName('Monitor');monAssert_(sheet&&sheet.getLastRow()>=1);
   const range=sheet.getRange(1,1,sheet.getLastRow(),7),all=range.getValues();
   monAssert_(!range.getFormulas().some(r=>r.some(Boolean))&&JSON.stringify(all[0])===JSON.stringify(MON_HEADERS));
   const rows=all.slice(1),now=new Date().toISOString();
@@ -959,11 +968,11 @@ function monTick_(book,ops,deadline){
    const start=new Date().toISOString(),slot=monSlot_(start),prior=state.attempts.get(key+slot)||[],n=prior.length+1,p=prior[prior.length-1];
    if(p&&(p[4]!=='RETRY'||n>3||Date.parse(start)<Date.parse(p[3])+MON_RETRY[n-2]))continue;
    if(monCircuitOpen_(rows,key,start))continue;
-   if(rows.length>=MON_MAX_ROWS){monStatus_(ops,'LEDGER_FULL');return;}
+   if(!ownerAppendAllowed_('ACC_MAX_MONITOR_ROWS',rows.length)){monStatus_(ops,'LEDGER_OWNER_CAPACITY');return;}
    // Count reserved calls, not successful responses. Day boundary recomputed before each reservation.
    state=monValidate_(rows,start,seed);
    if(state.reserved+2>MON_DAILY_GETS){monStatus_(ops,'DAILY_BUDGET_EXHAUSTED');return;}
-   stage='RESERVE';const id=monId_(key,slot,n),r=monRow_(id,key,slot,start,'RESERVED',{reservedGets:2}),dest=sheet.getRange(rows.length+2,1,1,7);
+   stage='RESERVE';ensureAppendRow_(sheet,rows.length+2);const id=monId_(key,slot,n),r=monRow_(id,key,slot,start,'RESERVED',{reservedGets:2}),dest=sheet.getRange(rows.length+2,1,1,7);
    monAssert_(dest.getValues()[0].every(v=>v==='')&&!dest.getFormulas()[0].some(Boolean));
    dest.setNumberFormat('@').setValues([r]);SpreadsheetApp.flush();
    monAssert_(JSON.stringify(dest.getValues()[0])===JSON.stringify(r));rows.push(r);
@@ -1001,7 +1010,7 @@ function nowIdentity_(id,schedule,raw,now){
 function monCircuitOpen_(rows,key,now){const r=rows.filter(x=>x[1]===key),last=r[r.length-1];return !!last&&last[4]==='EXCEPTION'&&Date.parse(now)-Date.parse(JSON.parse(last[5]).finishedUtc)<3600000;}
 function opsMonitorRows_(book,now){
  const sheet=book.getSheetByName('Monitor'),n=sheet&&sheet.getLastRow();
- monAssert_(n>=1&&n<=MON_MAX_ROWS+1);
+ monAssert_(n>=1);
  const range=sheet.getRange(1,1,n,7),v=range.getValues();
  monAssert_(JSON.stringify(v[0])===JSON.stringify(MON_HEADERS)&&!range.getFormulas().some(r=>r.some(Boolean)));
  const rows=v.slice(1);monValidate_(rows,now,relSeed_(book,rows,now));return rows;
@@ -1022,8 +1031,12 @@ function opsMonGate_(v){
   return x&&x.target===key&&x.state==='VERIFIED'&&x.outcome==='SUCCESS'&&utc_(x.slotUtc)&&utc_(x.finishedUtc)&&Date.parse(x.finishedUtc)>=Date.parse(x.slotUtc)&&Date.parse(v.asOfUtc)-Date.parse(x.finishedUtc)>=0&&Date.parse(v.asOfUtc)-Date.parse(x.finishedUtc)<=AUTO_FRESH_MS&&typeof x.attemptId==='string'&&[1,2,3].some(n=>x.attemptId===monId_(key,x.slotUtc,n))&&/^[a-f0-9]{64}$/.test(x.hash)&&o&&o.repository===t.repo&&o.workflowId===t.workflow&&o.status==='completed'&&o.conclusion==='success'&&ghRunId_(o.runId)&&ghSha_(o.headSha)&&o.branch==='main';
  });
 }
-function opsCapacity_(sheet,now){const rows=opsMonitorRows_(sheet.getParent(),now);return {asOfUtc:now,queueRows:sheet.getLastRow()-1,monitorRows:rows.length,queueSoft:AUTO_QUEUE_SOFT,monitorSoft:AUTO_MON_SOFT};}
-function opsCapacityGate_(v){return !!v&&utc_(v.asOfUtc)&&v.queueSoft===AUTO_QUEUE_SOFT&&v.monitorSoft===AUTO_MON_SOFT&&Number.isSafeInteger(v.queueRows)&&v.queueRows>=0&&v.queueRows<AUTO_QUEUE_SOFT&&Number.isSafeInteger(v.monitorRows)&&v.monitorRows>=0&&v.monitorRows<AUTO_MON_SOFT;}
+function opsCapacity_(sheet,now){const rows=opsMonitorRows_(sheet.getParent(),now);return {asOfUtc:now,queueRows:sheet.getLastRow()-1,monitorRows:rows.length,queueSoft:AUTO_QUEUE_SOFT,monitorSoft:AUTO_MON_SOFT,capacityPolicy:'OWNER_APPEND_V1'};}
+function opsCapacityGate_(v,version=BRIDGE_VERSION){
+ if(!v||!utc_(v.asOfUtc)||v.queueSoft!==AUTO_QUEUE_SOFT||v.monitorSoft!==AUTO_MON_SOFT||!queueWithinLimit_(v.queueRows)||!queueWithinLimit_(v.monitorRows))return false;
+ // Historical checkpoints retain their original gate semantics. New capacity snapshots report findings without blocking read-only review.
+ return (version===BRIDGE_VERSION&&v.capacityPolicy==='OWNER_APPEND_V1')||(v.capacityPolicy===undefined&&v.queueRows<AUTO_QUEUE_SOFT&&v.monitorRows<AUTO_MON_SOFT);
+}
 function autoMode_(ops){const r=ops.getRange(11,1,1,2),v=r.getValues()[0];return !r.getFormulas()[0].some(Boolean)&&v[0]==='Task mode'&&v[1]==='ON';}
 function autoStatus_(ops,s){ops.getRange(12,2,1,1).setNumberFormat('@').setValues([[s]]);SpreadsheetApp.flush();}
 function autoTerminal_(r){
@@ -1039,7 +1052,7 @@ function autoTick_(sheet,ops,deadline){
  let stage='CONTROL';
  try{
   if(opsMode_(ops)!=='RUN'||!autoMode_(ops)||deadline-Date.now()<60000)return;
-  stage='QUEUE';const n=sheet.getLastRow()-1;if(n>=AUTO_QUEUE_SOFT){autoStatus_(ops,'CAPACITY_QUEUE');return;}
+  stage='QUEUE';const n=sheet.getLastRow()-1;
   const range=n?sheet.getRange(2,1,n,7):null,rows=range?range.getValues():[],formulas=range?range.getFormulas():[],seen=new Set();
   const registered=rows.filter(r=>r[1]===AUTO_COMMAND||String(r[0]).startsWith(AUTO_PREFIX));
   for(const r of registered){const i=rows.indexOf(r);if(formulas[i].some(Boolean)||r[1]!==AUTO_COMMAND||!autoIdentity_(r[0],r[5])||seen.has(r[0]))throw Error('Invalid task registry');seen.add(r[0]);}
@@ -1052,7 +1065,8 @@ function autoTick_(sheet,ops,deadline){
   const history=registered.slice().sort((a,b)=>a[5].localeCompare(b[5])).slice(-3).map(autoTerminal_);
   if(history.length===3&&history.every(x=>x!=='COMPLETED')){autoStatus_(ops,'TASK_CIRCUIT_OPEN_REVIEW_REQUIRED');return;}
   stage='CAPACITY';if(!opsCapacityGate_(opsCapacity_(sheet,now))){autoStatus_(ops,'CAPACITY_MONITOR');return;}
-  stage='ADMISSION';const dest=sheet.getRange(n+2,1,1,7),row=[id,AUTO_COMMAND,'PENDING','','',schedule,''];
+  stage='ADMISSION';if(!ownerAppendAllowed_('ACC_MAX_QUEUE_ROWS',n)){autoStatus_(ops,'CAPACITY_QUEUE_OWNER');return;}
+  ensureAppendRow_(sheet,n+2);const dest=sheet.getRange(n+2,1,1,7),row=[id,AUTO_COMMAND,'PENDING','','',schedule,''];
   if(sheet.getLastRow()!==n+1||dest.getValues()[0].some(v=>v!=='')||dest.getFormulas()[0].some(Boolean)||opsMode_(ops)!=='RUN'||!autoMode_(ops))throw Error('Admission changed');
   dest.setNumberFormat('@').setValues([row]);SpreadsheetApp.flush();
   if(JSON.stringify(dest.getValues()[0])!==JSON.stringify(row))throw Error('Admission readback');
@@ -1072,7 +1086,7 @@ function relDiagnostic_(e){
 function relMode_(ops){const r=ops.getRange(13,1,1,2),v=r.getValues()[0];return !r.getFormulas()[0].some(Boolean)&&v[0]==='Reliability mode'&&v[1]==='ON';}
 function relStatus_(ops,s){ops.getRange(14,2,1,1).setNumberFormat('@').setValues([[s]]);SpreadsheetApp.flush();}
 function relRead_(sheet,r,c,n,w){const a=sheet.getRange(r,c,n,w),v=a.getValues();monAssert_(!a.getFormulas().some(x=>x.some(Boolean)));return v;}
-function relArchive_(book){const sh=book.getSheetByName('MonitorArchive');if(!sh)return null;const n=sh.getLastRow();monAssert_(n>=1&&n<=REL_MAX_CHUNKS+1&&JSON.stringify(relRead_(sh,1,1,1,4)[0])===JSON.stringify(REL_HEADER));return sh;}
+function relArchive_(book){const sh=book.getSheetByName('MonitorArchive');if(!sh)return null;const n=sh.getLastRow();monAssert_(n>=1&&JSON.stringify(relRead_(sh,1,1,1,4)[0])===JSON.stringify(REL_HEADER));return sh;}
 function relEmpty_(){return {cut:'',last:{},day:'',reserved:0,total:0};}
 function relSeedValid_(v){return v&&typeof v.cut==='string'&&(v.cut===''||utc_(v.cut))&&v.last&&Object.keys(v.last).every(k=>MON_TARGETS.includes(k)&&/^[a-f0-9]{64}$/.test(v.last[k]))&&typeof v.day==='string'&&(v.day===''||/^\d{4}-\d{2}-\d{2}$/.test(v.day))&&Number.isInteger(v.reserved)&&v.reserved>=0&&v.reserved<=MON_DAILY_GETS&&Number.isInteger(v.total)&&v.total>=0;}
 function relAfter_(before,rows,now){
@@ -1141,7 +1155,7 @@ function relPrefix_(rows,now,first){
  }
  return n>0&&(first||eligible>=REL_MIN_BATCH)?n:0;
 }
-function relActive_(book){const sh=book.getSheetByName('Monitor'),n=sh&&sh.getLastRow();monAssert_(n>=1&&n<=MON_MAX_ROWS+1);const all=relRead_(sh,1,1,n,7);monAssert_(JSON.stringify(all[0])===JSON.stringify(MON_HEADERS));return {sh,rows:all.slice(1)};}
+function relActive_(book){const sh=book.getSheetByName('Monitor'),n=sh&&sh.getLastRow();monAssert_(n>=1);const all=relRead_(sh,1,1,n,7);monAssert_(JSON.stringify(all[0])===JSON.stringify(MON_HEADERS));return {sh,rows:all.slice(1)};}
 function relPrune_(book,ops,active,t,now){
  const n=t.rows.length;monAssert_(n>0&&relOverlap_(active.rows,t)&&JSON.stringify(relRead_(active.sh,2,1,n,7))===JSON.stringify(t.rows)&&opsMode_(ops)==='RUN'&&relMode_(ops));
  // Confirm copied bytes immediately before removing exact duplicate rows. No unverified deletion.
@@ -1163,8 +1177,8 @@ function relArchiveTick_(book,ops,deadline){
   if(active.sh.getMaxRows()<MON_MAX_ROWS+1)active.sh.insertRowsAfter(active.sh.getMaxRows(),MON_MAX_ROWS+1-active.sh.getMaxRows());
   const n=relPrefix_(active.rows,now,tail.count===0);
   if(!n){relStatus_(ops,'ARCHIVE_READY');return;}
-  if(tail.count>=REL_MAX_CHUNKS){relStatus_(ops,'ARCHIVE_FULL');return;}
-  stage='COPY';const r=relChunk_(tail.seed,tail.hash,active.rows.slice(0,n),now),dest=tail.sh.getRange(tail.count+2,1,1,4);
+  if(!ownerAppendAllowed_('ACC_MAX_ARCHIVE_CHUNKS',tail.count)){relStatus_(ops,'ARCHIVE_OWNER_CAPACITY');return;}
+  stage='COPY';ensureAppendRow_(tail.sh,tail.count+2);const r=relChunk_(tail.seed,tail.hash,active.rows.slice(0,n),now),dest=tail.sh.getRange(tail.count+2,1,1,4);
   monAssert_(dest.getValues()[0].every(v=>v==='')&&!dest.getFormulas()[0].some(Boolean));
   dest.setNumberFormat('@').setValues([r]);SpreadsheetApp.flush();
   monAssert_(JSON.stringify(dest.getValues()[0])===JSON.stringify(r));
@@ -1220,16 +1234,16 @@ function executionReview_(sheet,now){
  const book=sheet.getParent(),active=relActive_(book),tail=relTail_(book,now);
  relCheckHead_(tail,active.rows,false);monAssert_(!relOverlap_(active.rows,tail));
  const ledger=monValidate_(active.rows,now,tail.count?tail.seed:null);
- return executionReviewResult_(now,sheet.getLastRow()-1,active.rows,tail.count,ledger.reserved);
+ return executionReviewResult_(now,sheet.getLastRow()-1,active.rows,tail.count,ledger.reserved,{queue:ownerDataCap_('ACC_MAX_QUEUE_ROWS'),monitor:ownerDataCap_('ACC_MAX_MONITOR_ROWS'),archive:ownerDataCap_('ACC_MAX_ARCHIVE_CHUNKS')});
 }
-function executionReviewResult_(now,queueRows,rows,chunks,reserved){
- monAssert_(utc_(now)&&Number.isSafeInteger(queueRows)&&queueRows>=0&&queueRows<=MAX_QUEUE_ROWS&&Array.isArray(rows)&&rows.length<=MON_MAX_ROWS&&Number.isSafeInteger(chunks)&&chunks>=0&&chunks<=REL_MAX_CHUNKS&&Number.isSafeInteger(reserved)&&reserved>=0&&reserved<=MON_DAILY_GETS);
+function executionReviewResult_(now,queueRows,rows,chunks,reserved,ownerCaps=null){
+ monAssert_(utc_(now)&&Number.isSafeInteger(queueRows)&&queueRows>=0&&Array.isArray(rows)&&Number.isSafeInteger(chunks)&&chunks>=0&&Number.isSafeInteger(reserved)&&reserved>=0&&reserved<=MON_DAILY_GETS);
  const capacities=[
-  {resource:'QUEUE',used:queueRows,reviewAt:AUTO_QUEUE_SOFT,limit:MAX_QUEUE_ROWS},
-  {resource:'ACTIVE_MONITOR',used:rows.length,reviewAt:AUTO_MON_SOFT,limit:MON_MAX_ROWS},
-  {resource:'ARCHIVE_CHUNKS',used:chunks,reviewAt:Math.floor(REL_MAX_CHUNKS*0.9),limit:REL_MAX_CHUNKS},
+  {resource:'QUEUE',used:queueRows,reviewAt:AUTO_QUEUE_SOFT,limit:ownerCaps?ownerCaps.queue:MAX_QUEUE_ROWS},
+  {resource:'ACTIVE_MONITOR',used:rows.length,reviewAt:AUTO_MON_SOFT,limit:ownerCaps?ownerCaps.monitor:MON_MAX_ROWS},
+  {resource:'ARCHIVE_CHUNKS',used:chunks,reviewAt:Math.floor(REL_MAX_CHUNKS*0.9),limit:ownerCaps?ownerCaps.archive:REL_MAX_CHUNKS},
   {resource:'MONITOR_GET_RESERVATIONS_UTC_DAY',used:reserved,reviewAt:Math.floor(MON_DAILY_GETS*0.9),limit:MON_DAILY_GETS}
- ].map(x=>({...x,remaining:x.limit-x.used,state:x.used>=x.limit?'AT_LIMIT':x.used>=x.reviewAt?'REVIEW':'OK'}));
+ ].map(x=>({...x,remaining:x.limit===null?null:Math.max(0,x.limit-x.used),state:x.limit!==null&&x.used>=x.limit?'AT_LIMIT':x.used>=x.reviewAt?'REVIEW':'OK'}));
  const findings=capacities.filter(x=>x.state!=='OK').map(x=>({resource:x.resource,code:x.state,action:x.resource==='MONITOR_GET_RESERVATIONS_UTC_DAY'?'REVIEW_QUOTA_WAIT_FOR_UTC_RESET':'OWNER_REVIEW_CAPACITY_PRESERVE_HISTORY'}));
  const diagnosticActions={TRANSIENT_HTTP:'OBSERVE_EXISTING_RETRY_POLICY',OBSERVATION_CHANGED:'OBSERVE_EXISTING_RETRY_POLICY',AUTH_REJECTED:'OWNER_CHECK_TOKEN_AUTH',ACCESS_OR_RATE_LIMIT:'OWNER_CHECK_PERMISSION_OR_RATE_LIMIT',CREDENTIAL_MISSING:'OWNER_CHECK_CREDENTIAL_CONFIGURATION',TARGET_INACCESSIBLE:'OWNER_CHECK_TARGET_ACCESS',READ_REJECTED:'OWNER_REVIEW_READ_FAILURE',INTERRUPTED:'REVIEW_INTERRUPTED_RESERVATION',TRANSIENT:'OBSERVE_EXISTING_RETRY_POLICY',PERMANENT:'OWNER_REVIEW_READ_FAILURE'};
  const targets=MON_TARGETS.map(target=>{
@@ -1332,7 +1346,7 @@ function zblEndLocked_(sheet,ops,lease,now){
  zblNeed_(reg&&reg.getLastRow()>=30&&reg.getLastRow()<=100);
  const rg=reg.getRange(2,1,reg.getLastRow()-1,1),names=rg.getValues().map(r=>r[0]);
  zblNeed_(!rg.getFormulas().some(r=>r.some(Boolean))&&names.filter(x=>x===ZALO_REQ).length===1&&names.filter(x=>x===ZALO_REC).length===1);
- const n=sheet.getLastRow()-1;zblNeed_(queueWithinLimit_(n));
+ const n=sheet.getLastRow()-1;zblNeed_(queueWithinLimit_(n)&&n<=MAX_QUEUE_ROWS);
  if(!n)return 'NO_TICKET';
  const range=sheet.getRange(2,1,n,7),rows=range.getValues(),formulas=range.getFormulas();
  const exact=id=>rows.map((r,i)=>({r,i})).filter(x=>x.r[0]===id);
@@ -1464,7 +1478,7 @@ function zennyExecutionRelayLocked_(sheet,ops,deadline){
  const now=Date.now();zxNeed_(/^AUTO-V09-\d{8}$/.test(c.id||'')&&/^[a-f0-9]{64}$/.test(c.key||'')&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(c.url||'')&&/^[a-f0-9]{40}$/.test(c.sourceBlob||'')&&BRIDGE_VERSION===ZX_VERSION&&utc_(c.end)&&now<Date.parse(c.end));
  zxNeed_(deadline-now>=60000&&sheet.getParent().getId()===EXPECTED_ID&&sheet.getName()==='Commands'&&opsMode_(ops)==='RUN');
  const telemetry=ops.getRange(4,2,2,1),tv=telemetry.getValues();zxNeed_(!telemetry.getFormulas().some(r=>r.some(Boolean))&&utc_(tv[0][0])&&tv[1][0]==='OK'&&now-Date.parse(tv[0][0])>=0&&now-Date.parse(tv[0][0])<=15000);
- const count=sheet.getLastRow()-1;zxNeed_(queueWithinLimit_(count));if(!count)return 'WAITING';
+ const count=sheet.getLastRow()-1;zxNeed_(queueWithinLimit_(count)&&count<=MAX_QUEUE_ROWS);if(!count)return 'WAITING';
  const range=sheet.getRange(2,1,count,7),sel=zxSelect_(range.getValues(),range.getFormulas(),c.id,now);if(!sel)return 'WAITING';
  const old=p.getProperty('ZX_ACC_TICKET');let t;
  if(old){t=JSON.parse(old);zxNeed_(t.id===c.id&&t.receiptDigest===sel.digest&&t.finishedUtc===sel.row[4]&&t.scope===ZX_SCOPE&&t.sourceBlob===c.sourceBlob);}
