@@ -27,10 +27,19 @@ function epSelect_(rows,formulas,task){
   return {id:task,status:'DONE',version:result.runtimeVersion,finishedUtc:r[4]};
 }
 function epRead_(c){
-  const s=SpreadsheetApp.openById(c.workbook).getSheetByName('Commands');
-  epRequire_(s&&s.getLastRow()>=2&&s.getLastRow()<=1001,'Commands bounds');
-  const range=s.getRange(2,1,s.getLastRow()-1,7);
-  return epSelect_(range.getValues(),range.getFormulas(),c.task);
+  // Advanced Sheets API supports the read-only OAuth scope, unlike SpreadsheetApp.openById.
+  const response=Sheets.Spreadsheets.get(c.workbook,{ranges:['Commands!A1:G1000'],includeGridData:true,fields:'sheets(properties(title,gridProperties(rowCount)),data(startRow,startColumn,rowData(values(userEnteredValue,effectiveValue))))'});
+  epRequire_(response.sheets&&response.sheets.length===1,'unique Commands sheet');
+  const sheet=response.sheets[0],p=sheet.properties,blocks=sheet.data||[];
+  epRequire_(p.title==='Commands'&&p.gridProperties.rowCount===1000&&blocks.length===1,'Commands grid bounds');
+  const block=blocks[0];epRequire_(!block.startRow&&!block.startColumn,'range offset');
+  const data=block.rowData||[];
+  epRequire_(data.length>=2&&data.length<=1000,'queue bounds');
+  const cells=r=>Array.from({length:7},(_,i)=>(r.values||[])[i]||{});
+  const value=cell=>{const x=cell.effectiveValue||{};return x.stringValue??x.numberValue??x.boolValue??'';};
+  const header=cells(data[0]);epRequire_(header.slice(0,3).map(value).join('|')==='ID|Command|Status'&&!header.some(x=>x.userEnteredValue?.formulaValue),'queue header');
+  const rows=data.slice(1).map(r=>cells(r).map(value)),formulas=data.slice(1).map(r=>cells(r).map(x=>x.userEnteredValue?.formulaValue||''));
+  return epSelect_(rows,formulas,c.task);
 }
 function epState_(p){return JSON.parse(p.getProperty('EP_STATE')||'null');}
 function epSave_(p,s){p.setProperty('EP_STATE',JSON.stringify(s));}
