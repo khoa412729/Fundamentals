@@ -1,0 +1,89 @@
+{
+  "scope": "local JS state/IO fault tests; no live Google or GitHub writes",
+  "tests": [
+    {
+      "name": "four nodes across reconstructed instances",
+      "status": "PASS"
+    },
+    {
+      "name": "no repeat dispatch while pending",
+      "status": "PASS"
+    },
+    {
+      "name": "append response lost but row exists",
+      "status": "PASS"
+    },
+    {
+      "name": "append missing after uncertain response stops",
+      "status": "PASS"
+    },
+    {
+      "name": "crash before append does not retry",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate command row stops",
+      "status": "PASS"
+    },
+    {
+      "name": "identical duplicate ACK safe",
+      "status": "PASS"
+    },
+    {
+      "name": "conflicting duplicate ACK stops",
+      "status": "PASS"
+    },
+    {
+      "name": "ACK invalid dependency stops",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong processed time stops",
+      "status": "PASS"
+    },
+    {
+      "name": "future ACK stops",
+      "status": "PASS"
+    },
+    {
+      "name": "late exact ACK no-op",
+      "status": "PASS"
+    },
+    {
+      "name": "no marker overwrite before ACK",
+      "status": "PASS"
+    },
+    {
+      "name": "publication uncertainty retries same marker",
+      "status": "PASS"
+    },
+    {
+      "name": "three attempts then DLQ",
+      "status": "PASS"
+    },
+    {
+      "name": "owner stop",
+      "status": "PASS"
+    },
+    {
+      "name": "deadline",
+      "status": "PASS"
+    },
+    {
+      "name": "semantic hold",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong PR identity fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "failed task stops",
+      "status": "PASS"
+    },
+    {
+      "name": "storage limit prevents side effect",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+const orchestrationCore = function orchestrationCore(){
+ const copy=x=>JSON.parse(JSON.stringify(x)), need=(x,m)=>{if(!x)throw Error(m)}, id=x=>typeof x==="string"&&/^[A-Z0-9][A-Z0-9_-]{0,63}$/.test(x);
+ const validTime=x=>Number.isSafeInteger(x)&&x>=0;
+ const commands=["SYSTEM_HEALTH","PING"];
+ function init(spec,now){
+  need(validTime(now)&&id(spec.id)&&Number.isSafeInteger(spec.expires)&&spec.expires>now&&spec.expires-now<=7200000,"BAD_SCOPE");
+  need(Array.isArray(spec.nodes)&&spec.nodes.length>0&&spec.nodes.length<=8,"BUDGET");
+  const nodes=spec.nodes.map(n=>{need(id(n.id)&&commands.includes(n.command)&&Array.isArray(n.deps)&&new Set(n.deps).size===n.deps.length,"NODE");return {id:n.id,command:n.command,deps:copy(n.deps),status:"WAITING"}});
+  need(new Set(nodes.map(n=>n.id)).size===nodes.length,"DUPLICATE_NODE");
+  const done=new Set();for(let i=0;i<nodes.length;i++)for(const n of nodes)if(n.deps.every(d=>done.has(d)))done.add(n.id);
+  need(done.size===nodes.length,"CYCLE_OR_UNKNOWN_DEP");
+  return {id:spec.id,created:now,expires:spec.expires,revision:0,status:"ACTIVE",nodes,seq:0,events:[],active:null,audit:[]};
+ }
+ function reduce(state,op,now){
+  need(validTime(now)&&now>=state.created,"TIME");
+  const s=copy(state); const finish=(code)=>{s.revision++;s.audit.push({at:now,code});return s};
+  const hold=reason=>{s.status="HOLD";s.reason=reason;return finish(reason)};
+  need(op.expectedRevision===s.revision,"STALE_REVISION");
+  if(s.status!=="ACTIVE")return s;
+  if(op.type==="STOP")return hold("OWNER_STOP");
+  if(now>=s.expires)return hold("EXPIRED");
+  const n=s.nodes.find(x=>x.id===op.nodeId);
+  const ready=x=>x.status==="WAITING"&&x.deps.every(d=>s.nodes.some(y=>y.id===d&&y.status==="DONE"));
+  if(op.type==="DISPATCH"){
+   need(!s.active&&!s.nodes.some(x=>x.status==="DISPATCHED")&&n&&ready(n),"NOT_READY");
+   n.status="DISPATCHED";n.taskId=s.id+"-"+n.id;n.dispatchedAt=now;return finish("DISPATCH_INTENT");
+  }
+  if(op.type==="RESULT"){
+   need(n&&n.status==="DISPATCHED"&&!s.active&&op.taskId===n.taskId,"UNEXPECTED_RESULT");
+   need(op.receipt&&op.receipt.command===n.command&&op.receipt.status==="DONE"&&validTime(op.receipt.processed)&&op.receipt.processed>=n.dispatchedAt&&op.receipt.processed<=now,"INVALID_RECEIPT");
+   const value=op.receipt.value;need(n.command==="PING"?value==="PONG":value&&value.runtimeVersion==="1.1.6"&&value.workerTriggers===1&&value.maxBatch===20&&Date.parse(value.checkedAtUtc)===op.receipt.processed,"INVALID_VALUE");
+   n.status="AWAITING_ACK";s.seq++;s.active={eventId:s.id+"-E"+s.seq,sequence:s.seq,correlationId:s.id,nodeId:n.id,taskId:n.taskId,attempt:0,nextAt:now,phase:"READY",processed:op.receipt.processed};return finish("OUTBOX_READY");
+  }
+  if(op.type==="RESERVE"){
+   const e=s.active;need(e&&op.eventId===e.eventId&&now>=e.nextAt,"NOT_DUE");
+   if(e.attempt>=3)return hold("DLQ_ACK_TIMEOUT");
+   e.attempt++;e.phase="AWAITING_ACK";e.nextAt=now+600000*e.attempt;return finish("PUBLISH_INTENT");
+  }
+  if(op.type==="ACK"){
+   if(s.events.some(e=>e.eventId===op.eventId&&e.sequence===op.sequence&&e.correlationId===op.correlationId&&e.taskId===op.taskId))return s;
+   const e=s.active;need(e&&e.phase==="AWAITING_ACK"&&op.eventId===e.eventId&&op.sequence===e.sequence&&op.correlationId===e.correlationId&&op.taskId===e.taskId,"ACK_MISMATCH");
+   need(op.decision==="ACCEPT"||op.decision==="HOLD","DECISION");
+   if(op.decision==="HOLD")return hold("SEMANTIC_HOLD");
+   s.nodes.find(x=>x.id===e.nodeId).status="DONE";s.events.push({...e,ackedAt:now});s.active=null;
+   if(s.nodes.every(x=>x.status==="DONE"))s.status="DONE";
+   return finish("ACK_ACCEPTED");
+  }
+  throw Error("UNKNOWN_OPERATION");
+ }
+ return {init,reduce};
+};
+
+function makeAdapter(core,io){
+ const clone=x=>JSON.parse(JSON.stringify(x)), need=(x,m)=>{if(!x)throw Error(m)}, ready=(s,n)=>n.status==="WAITING"&&n.deps.every(d=>s.nodes.some(v=>v.id===d&&v.status==="DONE"));
+ const marker=e=>`ACC-ORCHESTRATION-V1\nWORKFLOW=${e.correlationId}\nEVENT_ID=${e.eventId}\nSEQUENCE=${e.sequence}\nTASK_ID=${e.taskId}`;
+ function save(w){const raw=JSON.stringify(w);need(raw.length<=8500&&/^[\x00-\x7F]*$/.test(raw),"STATE_SIZE");io.save(raw);need(io.load()===raw,"PERSIST_READBACK");return w}
+ function init(spec,now,initialMarker,firstNode){need(!io.load(),"STATE_EXISTS");const state=core.init(spec,now);need(state.nodes.some(n=>n.id===firstNode&&ready(state,n)),"INITIAL_NODE");const rows=io.rows();need(!rows.some(r=>state.nodes.some(n=>r[0]===state.id+"-"+n.id)),"TASK_ID_EXISTS");return save({state,phase:"ACTIVE",reason:"",nextNode:firstNode,priorMarker:initialMarker,decisions:[],dispatch:null})}
+ function tick(now){
+  const raw=io.load();if(!raw)return "UNCONFIGURED";let w=JSON.parse(raw);
+  if(w.phase!=="ACTIVE")return w.phase;
+  const hold=code=>{w.phase="HOLD";w.reason=code;save(w);return "HOLD"};
+  const apply=(type,props={})=>{w.state=core.reduce(w.state,{type,expectedRevision:w.state.revision,...props},now)};
+  const rowsFor=id=>io.rows().filter(r=>r[0]===id);
+  const rowFor=(id,command)=>{const rows=rowsFor(id);need(rows.length<=1,"DUPLICATE_TASK");if(!rows.length)return null;need(rows[0][1]===command,"COMMAND_MISMATCH");return rows[0]};
+  try{
+   if(!io.enabled())return hold("OWNER_STOP");
+   if(now>=w.state.expires)return hold("EXPIRED");
+   const acks=io.acks().filter(a=>a[0]===w.state.id);
+   const normalized=[];
+   for(const a of acks){need(a.length===8&&typeof a[1]==="string"&&/^[1-8]$/.test(String(a[2]))&&typeof a[3]==="string"&&["ACCEPT","HOLD"].includes(a[4])&&typeof a[5]==="string"&&typeof a[6]==="string"&&a[7]==="ORCH-V1","ACK_SCHEMA");const v=[a[0],a[1],Number(a[2]),a[3],a[4],a[5],a[6],a[7]];const old=normalized.find(x=>x[1]===v[1]);need(!old||JSON.stringify(old)===JSON.stringify(v),"CONFLICTING_ACK");if(!old)normalized.push(v)}
+   for(const a of normalized){const old=w.decisions.find(x=>x[1]===a[1]);if(old){need(JSON.stringify(old)===JSON.stringify(a),"ACK_HISTORY_CONFLICT");continue}const e=w.state.active;need(e&&e.phase==="AWAITING_ACK"&&a[1]===e.eventId&&a[2]===e.sequence&&a[3]===e.taskId&&Date.parse(a[6])===e.processed,"ACK_UNEXPECTED")}
+   const e=w.state.active;
+   if(e){
+    const a=normalized.find(x=>x[1]===e.eventId);
+    if(a&&!w.decisions.some(x=>x[1]===a[1])){
+     apply("ACK",{eventId:e.eventId,sequence:e.sequence,correlationId:e.correlationId,taskId:e.taskId,decision:a[4]});
+     w.decisions.push(a);w.priorMarker=marker(e);w.dispatch=null;
+     if(w.state.status==="HOLD")return hold("SEMANTIC_HOLD");
+     if(w.state.status==="DONE"){need(a[5]==="","FINAL_NEXT_NODE");w.phase="DONE";w.nextNode="";save(w);return "DONE"}
+     need(w.state.nodes.some(n=>n.id===a[5]&&ready(w.state,n)),"NEXT_NODE_NOT_READY");w.nextNode=a[5];save(w)
+    }else{
+     if(now<e.nextAt)return "WAIT_ACK";
+     apply("RESERVE",{eventId:e.eventId});if(w.state.status==="HOLD")return hold("DLQ_ACK_TIMEOUT");save(w);
+     try{io.publish(marker(e),w.priorMarker)}catch(err){if(["PR_IDENTITY","MARKER_MISMATCH"].includes(String(err.message)))return hold(String(err.message));return "PUBLISH_UNCERTAIN"}
+     return "PUBLISHED";
+    }
+   }
+   let n=w.state.nodes.find(x=>x.status==="DISPATCHED");
+   if(!n){
+    n=w.state.nodes.find(x=>x.id===w.nextNode&&ready(w.state,x));need(n,"NEXT_NODE_NOT_READY");
+    need(!rowFor(w.state.id+"-"+n.id,n.command),"TASK_ID_EXISTS");
+    apply("DISPATCH",{nodeId:n.id});n=w.state.nodes.find(x=>x.id===n.id);
+    w.dispatch={taskId:n.taskId,phase:"INTENT"};save(w);
+    try{io.append(n.taskId,n.command)}catch(_){}
+    const row=rowFor(n.taskId,n.command);if(!row)return hold("DISPATCH_UNCERTAIN_NO_ROW");
+    w.dispatch.phase="CONFIRMED";save(w);return "DISPATCHED"
+   }
+   need(w.dispatch&&w.dispatch.taskId===n.taskId,"DISPATCH_JOURNAL");
+   const row=rowFor(n.taskId,n.command);if(!row)return hold("DISPATCH_UNCERTAIN_NO_ROW");
+   if(w.dispatch.phase==="INTENT"){w.dispatch.phase="CONFIRMED";save(w)}
+   if(row[2]==="PENDING"||row[2]==="RUNNING")return "WAIT_RESULT";
+   if(row[2]!=="DONE")return hold("TASK_NOT_DONE");
+   const processed=Date.parse(row[4]);const value=n.command==="PING"?row[3]:JSON.parse(row[3]);
+   apply("RESULT",{nodeId:n.id,taskId:n.taskId,receipt:{command:n.command,status:row[2],processed,value}});save(w);
+   const event=w.state.active;apply("RESERVE",{eventId:event.eventId});save(w);
+   try{io.publish(marker(event),w.priorMarker)}catch(err){if(["PR_IDENTITY","MARKER_MISMATCH"].includes(String(err.message)))return hold(String(err.message));return "PUBLISH_UNCERTAIN"}
+   return "PUBLISHED";
+  }catch(e){const code=String(e.message);if(["PERSIST_READBACK","STATE_SIZE"].includes(code))throw e;return hold(/^[A-Z_]{1,64}$/.test(code)?code:"VALIDATION_OR_IO_FAILURE")}
+ }
+ return {init,tick,marker};
+}
+
+/** STAGING ONLY. Never paste/deploy before explicit preflight approval.
+ * Generated from existing core + adapter. One writer; no production script edits.
+ */
+const AO_WB='1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ';
+const AO_PR='https://api.github.com/repos/khoa412729/Fundamentals/pulls/10';
+const AO_HEADER=['ID','Command','Status','Result','Processed UTC','Not Before UTC','Checkpoint JSON'];
+const AO_ACK_HEADER=['Workflow ID','Event ID','Sequence','Task ID','Decision','Next node','Processed UTC','Protocol'];
+const AO_PRIOR='ACC reusable transport pilot. No merge or deployment requested.\n\nEVENT_ID=CHATGPT-ACC-CHAIN-20261213-B\nSTAGE=2';
+function aoNeed(x,m){if(!x)throw Error(m)}
+function aoLock(fn){const l=LockService.getScriptLock();aoNeed(l.tryLock(1000),'BUSY');try{return fn()}finally{l.releaseLock()}}
+function aoTriggers(){return ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='autonomousOrchestrationTick')}
+function aoRead(range,header){const rows=Sheets.Spreadsheets.Values.get(AO_WB,range,{valueRenderOption:'UNFORMATTED_VALUE'}).values||[];aoNeed(JSON.stringify(rows[0])===JSON.stringify(header),'SHEET_SCHEMA');return rows.slice(1)}
+function aoPR(method,payload){const token=PropertiesService.getUserProperties().getProperty('AO_TOKEN');aoNeed(!!token,'TOKEN_MISSING');const o={method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},muteHttpExceptions:true,followRedirects:false};if(payload){o.contentType='application/json';o.payload=JSON.stringify(payload)}const resp=UrlFetchApp.fetch(AO_PR,o);aoNeed(resp.getResponseCode()===200,'GITHUB_HTTP');const p=JSON.parse(resp.getContentText());aoNeed(p.number===10&&p.title==='[ACC-EVENT-TEST-02]'&&p.draft===true&&p.merged===false&&p.head.ref==='acc-github-publisher-pilot'&&p.head.repo.full_name==='khoa412729/Fundamentals'&&p.base.ref==='main'&&p.base.repo.full_name==='khoa412729/Fundamentals','PR_IDENTITY');return p}
+function aoPublish(marker,prior){let p=aoPR('get');aoNeed(p.body===marker||p.body===prior,'MARKER_MISMATCH');if(p.body===prior){aoNeed(p.state==='open','MARKER_MISMATCH');p=aoPR('patch',{body:marker});aoNeed(p.body===marker&&p.state==='open','MARKER_MISMATCH')}if(p.state==='closed'){p=aoPR('patch',{state:'open'});aoNeed(p.state==='open'&&p.body===marker,'MARKER_MISMATCH')}p=aoPR('patch',{state:'closed'});aoNeed(p.state==='closed'&&p.body===marker,'MARKER_MISMATCH');p=aoPR('patch',{state:'open'});aoNeed(p.state==='open'&&p.body===marker,'MARKER_MISMATCH')}
+function aoIO(){const p=PropertiesService.getScriptProperties();return {load:()=>p.getProperty('AO_STATE'),save:raw=>p.setProperty('AO_STATE',raw),enabled:()=>p.getProperty('AO_ENABLED')==='ON',rows:()=>aoRead('Commands!A1:G1000',AO_HEADER),acks:()=>aoRead('OrchestrationAck!A1:H500',AO_ACK_HEADER).map(r=>Array.from({length:8},(_,i)=>r[i]===undefined?'':r[i])),append:(id,c)=>{aoNeed(aoRead('Commands!A1:G1000',AO_HEADER).length<999,'QUEUE_FULL');Sheets.Spreadsheets.Values.append({values:[[id,c,'PENDING']]},AO_WB,'Commands!A1:G1000',{valueInputOption:'RAW',insertDataOption:'OVERWRITE'})},publish:aoPublish}}
+function aoCleanup(){const p=PropertiesService.getScriptProperties();p.setProperty('AO_ENABLED','OFF');PropertiesService.getUserProperties().deleteProperty('AO_TOKEN');p.deleteProperty('AO_TOKEN');aoTriggers().forEach(t=>ScriptApp.deleteTrigger(t))}
+function autonomousOrchestrationTick(){return aoLock(()=>{const io=aoIO();const result=makeAdapter(orchestrationCore(),io).tick(Date.now());if(['DONE','HOLD'].includes(result))aoCleanup();console.log(result);return result})}
+function stopAutonomousOrchestration(){return aoLock(()=>{PropertiesService.getScriptProperties().setProperty('AO_ENABLED','OFF');try{makeAdapter(orchestrationCore(),aoIO()).tick(Date.now())}finally{aoCleanup()}return 'STOPPED'})}
+function autonomousOrchestrationStatus(){const p=PropertiesService.getScriptProperties();const w=JSON.parse(p.getProperty('AO_STATE')||'null');console.log(JSON.stringify({phase:w?w.phase:'UNCONFIGURED',reason:w?w.reason:'',revision:w?w.state.revision:null,triggerCount:aoTriggers().length,enabled:p.getProperty('AO_ENABLED')==='ON'}))}
+function armAutonomousOrchestration(){return aoLock(()=>{const p=PropertiesService.getScriptProperties(),io=aoIO();aoNeed(io.enabled()&&!io.load()&&ScriptApp.getProjectTriggers().length===0,'NOT_FRESH');aoNeed(io.acks().length===0,'ACK_INBOX_NOT_EMPTY');const pr=aoPR('get');aoNeed(pr.state==='open'&&pr.body===AO_PRIOR,'MARKER_MISMATCH');const now=Date.now();const spec={id:'ACC-ORCH-20261213-01',expires:now+7200000,nodes:[{id:'A',command:'SYSTEM_HEALTH',deps:[]},{id:'B',command:'PING',deps:['A']},{id:'C',command:'PING',deps:['A']},{id:'D',command:'SYSTEM_HEALTH',deps:['B','C']}]};makeAdapter(orchestrationCore(),io).init(spec,now,AO_PRIOR,'A');try{ScriptApp.newTrigger('autonomousOrchestrationTick').timeBased().everyMinutes(5).create();aoNeed(aoTriggers().length===1,'TRIGGER_COUNT')}catch(e){aoCleanup();throw Error('ARM_FAILED')}return 'ARMED'})}
