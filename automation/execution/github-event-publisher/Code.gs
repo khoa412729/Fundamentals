@@ -17,7 +17,7 @@ function gpCheck(rows){
 function gpRead(id){
  gpNeed(/^[A-Za-z0-9_-]{20,150}$/.test(id||''),'workbook ID');
  const r=UrlFetchApp.fetch('https://sheets.googleapis.com/v4/spreadsheets/'+id+'/values/Commands!A1%3AE1000?valueRenderOption=UNFORMATTED_VALUE',{headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()},muteHttpExceptions:true,followRedirects:false});
- gpNeed(r.getResponseCode()===200,'Sheets read failed');
+ gpNeed(r.getResponseCode()===200,'Sheets read failed: HTTP '+r.getResponseCode());
  const rows=JSON.parse(r.getContentText()).values;
  gpNeed(Array.isArray(rows)&&rows.length<=1000&&rows[0].slice(0,3).join('|')==='ID|Command|Status','queue shape');
  gpCheck(rows.slice(1));
