@@ -1,0 +1,117 @@
+{
+  "scope": "injected JS IO tests, wrapper parse only, no live writes",
+  "tests": [
+    {
+      "name": "low queue: model proposes shorter three-task plan",
+      "status": "PASS"
+    },
+    {
+      "name": "high queue: extra PING enforced dynamically",
+      "status": "PASS"
+    },
+    {
+      "name": "low queue: model can elect extra PING within budget",
+      "status": "PASS"
+    },
+    {
+      "name": "high queue cannot skip extra probe",
+      "status": "PASS"
+    },
+    {
+      "name": "cannot finish after initial health",
+      "status": "PASS"
+    },
+    {
+      "name": "cannot finish before final health",
+      "status": "PASS"
+    },
+    {
+      "name": "cannot exceed task budget",
+      "status": "PASS"
+    },
+    {
+      "name": "arbitrary execution command denied",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid objective denied",
+      "status": "PASS"
+    },
+    {
+      "name": "manifest unknown fields denied",
+      "status": "PASS"
+    },
+    {
+      "name": "manifest excessive task budget denied",
+      "status": "PASS"
+    },
+    {
+      "name": "manifest overlong deadline denied",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid queue metric stops",
+      "status": "PASS"
+    },
+    {
+      "name": "malformed timestamp quarantined and corrected ACK proceeds",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate identical ACK no duplicate command",
+      "status": "PASS"
+    },
+    {
+      "name": "conflicting ACK stops",
+      "status": "PASS"
+    },
+    {
+      "name": "future event rejected before dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "old workflow ACK ignored",
+      "status": "PASS"
+    },
+    {
+      "name": "authoritative result mutation rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "authoritative receipt timestamp mutation rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "no ACK retries beyond budget",
+      "status": "PASS"
+    },
+    {
+      "name": "no duplicate dispatch on lost append response",
+      "status": "PASS"
+    },
+    {
+      "name": "ambiguous append missing row stops",
+      "status": "PASS"
+    },
+    {
+      "name": "owner stop",
+      "status": "PASS"
+    },
+    {
+      "name": "expired workflow cannot progress",
+      "status": "PASS"
+    },
+    {
+      "name": "semantic hold stops",
+      "status": "PASS"
+    },
+    {
+      "name": "retry uses same marker",
+      "status": "PASS"
+    },
+    {
+      "name": "changed PR identity prevents progress",
+      "status": "PASS"
+    }
+  ]
+}

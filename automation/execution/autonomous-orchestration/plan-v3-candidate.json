@@ -1,0 +1,9 @@
+{
+  "objective": "VERIFY_ACC",
+  "policy": {
+    "minPings": 1,
+    "maxPings": 2,
+    "taskBudget": 4,
+    "pendingThreshold": 5
+  }
+}
