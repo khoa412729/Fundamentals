@@ -1,0 +1,68 @@
+{
+  "status": "RESUME_NATIVE_KEYBOARD_PASS_HISTORICAL_TOUCH_EVIDENCE",
+  "zenny": {
+    "session": 30,
+    "status": "VERIFIED",
+    "job": "71abd763abb2488a9a27a56113799baa",
+    "route": "NATIVE_GUARDED",
+    "verified_steps": 1,
+    "exact_readback": true,
+    "independent_uia_readback": true,
+    "selection_verified": true,
+    "cleanup_verified": true,
+    "identity_verified": true,
+    "postcondition_verified": true,
+    "elapsed_ms": 6189,
+    "exit": 0,
+    "native_pointer": {
+      "status": "not verified",
+      "historical_wheel_scan_receipts": [
+        {
+          "job": "d59d57ab1e0d4561971c7a4cde545063",
+          "status": "BLOCKED",
+          "reason": "SESSION_OR_CANCEL_BLOCKED"
+        },
+        {
+          "job": "5b0c5aceaa2247e59f8ea2318744d8b9",
+          "status": "BLOCKED",
+          "reason": "NO_HIT_TEST_VERIFIED_SEARCH_POINT"
+        },
+        {
+          "job": "4984180662604b5789b744f0647ef7bb",
+          "status": "BLOCKED",
+          "reason": "POINT_NOT_SEARCH_RESULTS"
+        }
+      ],
+      "generic_enrollment": "missing as last observed"
+    }
+  },
+  "poco": {
+    "live_reactive_status": "IDLE",
+    "historical_lab": {
+      "scope": "private reactive projection fixture",
+      "receipts": [
+        "v6-reactive-3651f861eb014bc4a2da67e7ee1002fe.json",
+        "v6-reactive-a482b5262e9640d5ab5c0a9ff80c8ffb.json"
+      ],
+      "counted_as_distinct_runs": 1,
+      "gesture_completed": 6,
+      "touch_verified": 6,
+      "dual_simultaneous_touch_verified": 2,
+      "visual_verified": 6,
+      "wrong_touches": 0,
+      "gesture_failures": 0,
+      "p95_ms": 112.055384,
+      "fps": 26.917351903881293,
+      "source_confirmation": "ProjectionLabActivity.onTouchEvent validates ACTION_DOWN/ACTION_POINTER_DOWN and exact pointerCount; ProjectionBenchmarkService counts mask==3",
+      "not_a_double_tap_or_pinch": true
+    },
+    "fresh_touch_injection": "not executed in this turn"
+  },
+  "runtime_changes": 0,
+  "remaining": [
+    "native mouse and touchpad live fixture",
+    "raw touchscreen swipe drag pinch",
+    "automatic skill loading",
+    "matched performance comparison"
+  ]
+}
