@@ -1,0 +1,18 @@
+# Interaction vocabulary and techniques
+| Intent | Windows keyboard / pointer | Android touch / keyboard |
+|---|---|---|
+| Activate | Enter, Space, click, double-click when appropriate | tap |
+| Context | Shift+F10 or right click | long press |
+| Move focus | Tab / Shift+Tab, arrow keys | tap visible field or keyboard navigation when supported |
+| Select text | Ctrl+A in field; Shift+arrows; Ctrl+Shift+arrows | long press and selection handles, select all |
+| Edit | Ctrl+C/X/V/Z; Backspace/Delete | IME, selection toolbar, clipboard when supported |
+| Multi-select | Ctrl+click, Shift+click range | long press then tap additional items |
+| Scroll | wheel, PageUp/PageDown, scrollbar, two-finger touchpad equivalent | swipe inside scroll container; fling for long lists |
+| Drag | pointer down, move, up | long press and move |
+| Zoom | Ctrl+wheel or supported pinch | pinch where supported |
+| Navigate | Alt+Tab, Alt+Left, Ctrl+L, Esc as app appropriate | Back, Home, Recents, app toolbar |
+| Window | Win+arrow, resize, minimize | app switch and split screen when supported |
+
+Touchpad gestures are intents, not proof of an adapter's multi-finger injection. Use equivalent supported action when unavailable. Gesture semantics: content down means reveal lower rows; on touch this usually moves finger upward. Match coordinates to current capture dimensions and orientation. Distinguish physical screen, client rectangle and scaling. Avoid absolute coordinate reuse after geometry changes.
+
+For batch reading, take overlapping snapshots; retain exact text where needed; deduplicate repeated headers and rows by stable identity, not arbitrary substring. For long lists, detect bottom, unchanged viewport or cycles and inspect alternate container/search/filter. For multi-item tasks track completed identities, not just count. Preserve user-supplied order.

@@ -1,0 +1,92 @@
+{
+  "status": "OFFLINE_ADVISORY_TESTS_PASS_LIVE_PENDING",
+  "version": "1.0.0-candidate",
+  "execution": "Functions JavaScript isolate; same function definitions serialized into strategy.mjs; no device input",
+  "tests": [
+    {
+      "name": "visible",
+      "pass": true
+    },
+    {
+      "name": "unicode",
+      "pass": true
+    },
+    {
+      "name": "offscreen",
+      "pass": true
+    },
+    {
+      "name": "hidden",
+      "pass": true
+    },
+    {
+      "name": "ambiguous",
+      "pass": true
+    },
+    {
+      "name": "missing",
+      "pass": true
+    },
+    {
+      "name": "windows",
+      "pass": true
+    },
+    {
+      "name": "android",
+      "pass": true
+    },
+    {
+      "name": "desktop background",
+      "pass": true
+    },
+    {
+      "name": "capability absence",
+      "pass": true
+    },
+    {
+      "name": "verified",
+      "pass": true
+    },
+    {
+      "name": "uncertain send",
+      "pass": true
+    },
+    {
+      "name": "no effect",
+      "pass": true
+    },
+    {
+      "name": "failure",
+      "pass": true
+    },
+    {
+      "name": "unverified",
+      "pass": true
+    },
+    {
+      "name": "scroll",
+      "pass": true
+    },
+    {
+      "name": "scroll cycle",
+      "pass": true
+    },
+    {
+      "name": "scroll boundary",
+      "pass": true
+    },
+    {
+      "name": "scroll found",
+      "pass": true
+    },
+    {
+      "name": "batch",
+      "pass": true
+    }
+  ],
+  "live": {
+    "zenny": "not_run",
+    "poco": "not_run",
+    "acc": "unchanged"
+  }
+}
