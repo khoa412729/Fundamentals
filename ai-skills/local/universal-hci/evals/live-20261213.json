@@ -1,0 +1,54 @@
+{
+  "source": "a558a2f5c924262c6cde61598e18480dc8d3a7b1",
+  "status": "LIVE_KEYBOARD_FIXTURES_PASS_OTHER_GUI_PENDING",
+  "zenny": {
+    "prior_pin_mismatch": "reconciled concurrently by another process; verified zero mismatches",
+    "host_recovery": {
+      "cause": "RDP host foreground; expected minimized",
+      "action": "restored existing host minimized state",
+      "status": "READY",
+      "live": true
+    },
+    "fixture": {
+      "job_id": "3b5c7f4127a64cbc9fa42bc92e253435",
+      "session": 29,
+      "route": "NATIVE_GUARDED",
+      "status": "VERIFIED",
+      "verified_steps": 1,
+      "exact_readback": true,
+      "independent_uia_readback": true,
+      "selection_verified": true,
+      "cleanup_verified": true,
+      "elapsed_ms": 4881,
+      "exit": 0
+    },
+    "advisory_inputPlan": "native_unicode selected before existing fixture dispatch"
+  },
+  "poco": {
+    "previous_lock": "released normally",
+    "fixture": {
+      "passed": 4,
+      "expected": 4,
+      "checks": [
+        "selected_replace",
+        "insert_unicode",
+        "remove_emoji",
+        "insert_newline"
+      ],
+      "native": 4,
+      "fallback": 0,
+      "cleanup_verified": true,
+      "elapsed_ms": 9640,
+      "exit": 0
+    },
+    "scroll": "not dispatched; tool safety check rejected call"
+  },
+  "automatic_chatgpt_loading": "not verified; context index routing added",
+  "unverified": [
+    "mouse and touchpad end-to-end",
+    "scroll and touchscreen end-to-end",
+    "performance comparison",
+    "automatic global skill loading"
+  ],
+  "acc": "unchanged"
+}

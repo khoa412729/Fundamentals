@@ -18,3 +18,6 @@ Fixture tests embedded in method files are examples and acceptance specification
 ## Routing examples
 IELTS essay → M04, optionally M01/M02; editorial → M06; explain mechanism → M02; compare subscriptions → M03; create exam items → M07/M08 plus M12; PET lesson → M09; study design → M10; document interpretation → M13; create/update/repair artifact → M11 and M12 proportional to risk.
 When updating, change the underlying project knowledge first if its meaning changes. Revise the affected method and tests; maintain current-state instructions only. No automatic synchronization is claimed.
+
+## Device-control skill
+For device GUI work, use [Universal HCI](../../ai-skills/local/universal-hci/SKILL.md) alongside M11/M12. Prefer the existing entry-point skill-context command when connected to a device; use the skill's advisory strategies and inspect actual capability metadata before planning. This routes a model when it reads this index; it does not install a global ChatGPT setting or add an execution gate.
