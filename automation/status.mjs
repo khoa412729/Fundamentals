@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildReport,loadInputs,gitBlobSha} from './development/pilot/report.mjs';
-import {verifyCIHost} from './zenny-ci/host-runtime/verify.mjs';
+import {verifyCurrentCIHost} from './zenny-ci/host-runtime/verify.mjs';
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 const need=(ok,message)=>{if(!ok)throw new Error(message);};
 export function verifyWorker(manifest,readSource){
@@ -25,8 +25,8 @@ export function readStatus(root=ROOT){
   const historical=buildReport(...loadInputs(root));
   const release=JSON.parse(readFileSync(resolve(root,'automation/release.json'),'utf8'));
   const worker=verifyWorker(release,name=>readFileSync(resolve(root,'automation/apps-script',name)));
-  const ci=verifyCIHost(root);
-  const ciRelease=JSON.parse(readFileSync(resolve(root,'automation/zenny-ci/host-runtime/manifest.json'),'utf8')).release;
+  const ci=verifyCurrentCIHost(root);
+  const ciRelease=ci.release;
   const ciExecution={...ci,release:ciRelease,releaseCompatibility:compareReleaseIdentity(worker,ciRelease)};
   return {system:'ACC',worker,ciExecution,hostAcceptance:historical.host,historicalAcceptedWorker:historical.worker,registrySnapshot:historical.registry,domainBoundary:historical.rift,liveStatus:'NOT_CHECKED',runtimePromotionAuthorized:false,executionAuthorized:false};
 }
