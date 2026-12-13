@@ -1,0 +1,57 @@
+{
+  "status": "Zenny_NATIVE_MOUSE_PASS",
+  "scope": "existing synthetic Edit fixture",
+  "session": 30,
+  "job": "1d03ca40d18347a1bb502cdd920409d5",
+  "receipt_sha256": "1c512f84fb5800713bc14b81036559a2c03b241f0dc10bc01d1b02d5d0cc5b46",
+  "source_before": "ba5ca76a2d08d9238ec507d1e51d5f5aace5475a18630122da45cfd8ca2ca0c4",
+  "source_after": "10e9e517c2847e6b8b91d8440126af116ad07df2237e59b4511b1b8df55b5f14",
+  "pins_verified": 140,
+  "checks": [
+    {
+      "test": "native_click",
+      "expected": [
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        0
+      ],
+      "elapsed_ms": 37.8,
+      "status": "VERIFIED"
+    },
+    {
+      "test": "native_double_click",
+      "expected": [
+        0,
+        3
+      ],
+      "actual": [
+        0,
+        3
+      ],
+      "elapsed_ms": 22.34,
+      "status": "VERIFIED"
+    },
+    {
+      "test": "native_drag_selection",
+      "expected": [
+        0,
+        2
+      ],
+      "actual": [
+        0,
+        2
+      ],
+      "elapsed_ms": 23.78,
+      "status": "VERIFIED"
+    }
+  ],
+  "keyboard_readback": true,
+  "cleanup_verified": true,
+  "identity_verified": true,
+  "wall_ms": 6280,
+  "scope_limit": "Not file drag/drop, physical touchpad gesture, or arbitrary app acceptance.",
+  "changes": "Extended existing native_fixture_v37.py fixture only; no new route or permission; saved original source and manifest backups."
+}
