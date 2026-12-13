@@ -4,6 +4,12 @@
 
 **Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
 
+## Owner-directed constraint ownership — 2026-12-13
+
+The owner determines discretionary operating limits, resource budgets, task scope and whether a capability is needed. Assistants must not invent permanent restrictions, prohibitions, quotas, extra approval layers, or new engines merely to complete a test or a task. Existing user-authorized scope is sufficient for its ordinary constituent actions; do not repeatedly request the same authorization. Distinguish a technical inability, an actual security boundary, a verified execution risk, and an owner-selected limit in every blocker report. Prefer configurable budgets and supported recovery over fixture-specific hard ceilings. Report any new material limitation and its evidence to the owner instead of silently making it a standing policy.
+
+This direction does not grant access beyond actual OS, account, connector or service permissions; does not authorize bypassing security, uncertain replay, unverified external effects, or automatic reactivation of an explicitly frozen or expired commitment. Preserve original evidence and actual release admission requirements; a proposal is not a deployed capability. Do not introduce a second scheduler, runtime, registry or speculative project to implement this direction.
+
 ## 1. Unified operating model — practical adoption
 
 **Mission:** turn natural-language goals into verified, useful completed work with minimal owner intervention, minimal incremental cost, and durable handover. Technical development is a means, not the outcome. ChatGPT is the primary interaction surface; Fundamentals is the governance/source-of-truth hub, Personal AI OS is the cognitive/planning layer, and ACC is the bounded operational coordination layer. No claim of arbitrary unattended model execution.
