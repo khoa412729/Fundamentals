@@ -1,0 +1,117 @@
+{
+  "scope": "injected JS IO tests; not live",
+  "tests": [
+    {
+      "name": "four nodes across reconstructed instances",
+      "status": "PASS"
+    },
+    {
+      "name": "no repeat dispatch while pending",
+      "status": "PASS"
+    },
+    {
+      "name": "append response lost but row exists",
+      "status": "PASS"
+    },
+    {
+      "name": "append missing after uncertain response stops",
+      "status": "PASS"
+    },
+    {
+      "name": "crash before append does not retry",
+      "status": "PASS"
+    },
+    {
+      "name": "duplicate command row stops",
+      "status": "PASS"
+    },
+    {
+      "name": "identical duplicate ACK safe",
+      "status": "PASS"
+    },
+    {
+      "name": "conflicting duplicate ACK stops",
+      "status": "PASS"
+    },
+    {
+      "name": "ACK invalid dependency stops",
+      "status": "PASS"
+    },
+    {
+      "name": "model timestamp is quarantined; corrected decision recovers",
+      "status": "PASS"
+    },
+    {
+      "name": "legacy V1 ACK rejected without blocking bounded retry",
+      "status": "PASS"
+    },
+    {
+      "name": "authoritative receipt mutation stops",
+      "status": "PASS"
+    },
+    {
+      "name": "authoritative result mutation stops",
+      "status": "PASS"
+    },
+    {
+      "name": "timestamp sourced from actual receipt",
+      "status": "PASS"
+    },
+    {
+      "name": "future ACK cannot advance; correct current ACK recovers",
+      "status": "PASS"
+    },
+    {
+      "name": "late exact ACK no-op",
+      "status": "PASS"
+    },
+    {
+      "name": "no marker overwrite before ACK",
+      "status": "PASS"
+    },
+    {
+      "name": "publication uncertainty retries same marker",
+      "status": "PASS"
+    },
+    {
+      "name": "three attempts then DLQ",
+      "status": "PASS"
+    },
+    {
+      "name": "ACK settles PR before next append",
+      "status": "PASS"
+    },
+    {
+      "name": "PR settle failure cannot dispatch next task",
+      "status": "PASS"
+    },
+    {
+      "name": "owner stop",
+      "status": "PASS"
+    },
+    {
+      "name": "deadline",
+      "status": "PASS"
+    },
+    {
+      "name": "semantic hold",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong PR identity fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "failed task stops",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid ACK cannot evade bounded timeout",
+      "status": "PASS"
+    },
+    {
+      "name": "storage limit prevents side effect",
+      "status": "PASS"
+    }
+  ]
+}
