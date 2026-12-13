@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const source=readFileSync(process.argv[2]||new URL('./Code-continuous-candidate.gs',import.meta.url),'utf8');
+const U={DigestAlgorithm:{SHA_256:'SHA_256'},Charset:{UTF_8:'UTF_8'},computeDigest:(_,s)=>[...createHash('sha256').update(s).digest()]};
+const context=vm.createContext({Utilities:U,console,assert});
+vm.runInContext(source,context);
+vm.runInContext(`selfTest();
+let t=Date.parse('2026-12-13T12:00:00.000Z'),n=0,checks=0;
+const clock=()=>new Date(t).toISOString();
+const fresh=(cmd='JOB_SYSTEM_CHECK',schedule='')=>newJob_('CANDIDATE',cmd,schedule,clock());
+const exec=(c,j,at)=>['DONE',c==='VERSION'?BRIDGE_VERSION:c==='PING'?'PONG':JSON.stringify({runtimeVersion:BRIDGE_VERSION,workerTriggers:1,maxBatch:20}),at];
+const test=(name,fn)=>{fn();checks++;console.log('PASS '+name)};
+const drain=(j,allow=()=>true,run=exec,save=()=>{},step=()=>{n++})=>drainReadyJob_(j,clock,allow,run,save,step);
+test('three ready steps, same invocation, six persisted states',()=>{
+ let j=fresh(),states=[];n=0;drain(j,()=>true,exec,(s,at)=>states.push(JSON.parse(sealCheckpoint_(s)).state));
+ assert.equal(j.cursor,3);assert.equal(n,3);assert.equal(states.length,6);assert.ok(states[0].inFlight);assert.equal(jobOutput_(j,clock())[0],'DONE');assert.ok(checkpointTraceValid_(j,jobPlan_(j.command)));});
+test('future schedule does not run',()=>{let j=fresh('JOB_SYSTEM_CHECK',new Date(t+60000).toISOString());n=0;drain(j);assert.equal(n,0);assert.equal(j.cursor,0)});
+test('batch or deadline stop preserves checkpoint and resumes without repeat',()=>{let j=fresh(),calls=[];n=0;drain(j,()=>n<1,(c,...rest)=>{calls.push(c);return exec(c,...rest)});assert.equal(j.cursor,1);j=restoreJob_(sealCheckpoint_(j),j.id,j.command,j.schedule);drain(j,()=>n<3,(c,...rest)=>{calls.push(c);return exec(c,...rest)});assert.deepEqual(calls,['VERSION','PING','SYSTEM_HEALTH']);assert.equal(j.cursor,3)});
+test('retry yields, respects backoff, then continues',()=>{let j=fresh(),calls=0;n=0;drain(j,()=>true,(c,...rest)=>{calls++;if(c==='PING')throw Error('Service temporarily unavailable');return exec(c,...rest)});assert.equal(j.cursor,1);assert.equal(calls,2);let at=j.nextAt;drain(j);assert.equal(j.nextAt,at);t+=60000;drain(j);assert.equal(j.cursor,3);assert.equal(j.steps[1].attempts,2)});
+test('interrupted intent is recovered without immediately replaying',()=>{let j=fresh();j.attempt=1;j.inFlight=true;jobEvent_(j,'ATTEMPT_STARTED',jobPlan_(j.command)[0],clock());let called=0;drain(j,()=>true,()=>{called++;throw Error('unexpected')});assert.equal(called,0);assert.equal(j.inFlight,false);assert.equal(j.cursor,0);assert.ok(Date.parse(j.nextAt)>t)});
+test('pause or changed row stops next step',()=>{let j=fresh(),allowed=true;drain(j,()=>allowed,exec,()=>{},()=>{allowed=false});assert.equal(j.cursor,1)});
+test('dependency failure skips dependents, no extra execution',()=>{let j=fresh(),calls=0;drain(j,()=>true,()=>{calls++;return ['ERROR','fixture',clock()]});assert.equal(j.cursor,3);assert.equal(calls,1);assert.equal(jobOutput_(j,clock())[0],'ERROR')});
+test('save error propagates without executing unpersisted intent',()=>{let j=fresh(),calls=0;assert.throws(()=>drain(j,()=>true,()=>{calls++;return exec('VERSION',j,clock())},()=>{throw Error('fixture save failure')}));assert.equal(calls,0)});
+test('manual entrypoint returns busy with existing lock',()=>{globalThis.LockService={getScriptLock:()=>({tryLock:()=>false})};assert.equal(runWorkerNow().status,'BUSY')});
+console.log('Scheduler candidate '+checks+'/'+checks+' checks PASS');`,context);
