@@ -15,7 +15,7 @@
     "revision": 19,
     "sourceBlob": "4a338c0597b73b28bc6b3d4a8ed9a84bdcb6094e"
   },
-  "status": "CANDIDATE_ONLY",
+  "status": "RELEASE_INVENTORY",
   "hostAcceptance": "2.0.0",
   "zaloWire": "1.1.2",
   "pins": {
@@ -27,7 +27,7 @@
     "automation/android-node/v02/relay/relay_client.py": "73c81dc0b60aa928dc0bf17a0173fd541a6dc326",
     "automation/zenny-ci/acc-observe.mjs": "4d94cc65694e23956298cfbf9ed037ba39df6130",
     "automation/unified-runtime/lifecycle.mjs": "76bca5b1ade0d0ca481b0992396cc39f19bde385",
-    "automation/unified-runtime/observe.mjs": "fd74dae17ea98cdc45febd58a0a27055d5cedba0",
+    "automation/unified-runtime/observe.mjs": "6f4e8c42e0e8608a52ddedfa928da5181444305a",
     "automation/zalo-bridge/host_contract_v112.py": "3d61cc6ed370f48c316f71806d59847aa1445da8",
     "automation/apps-script/Code-v1.1.6.gs": "935105b2281f70a78f95c92e52a5a77f54e4fac8",
     "automation/apps-script/Code-v1.1.7.gs": "7e7d9cf056d23dbb75cfe1712c3f2c1127249763",
