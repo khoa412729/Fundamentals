@@ -14,9 +14,9 @@ export function selectRelease(bundle,worker){
 }
 export function verifyBundle(root=ROOT){
  const b=JSON.parse(readFileSync(resolve(root,manifestPath),'utf8'));
- need(b.system==='ACC'&&b.status==='CANDIDATE_ONLY','bundle scope');
+ need(b.system==='ACC'&&b.status==='RELEASE_INVENTORY','bundle scope');
  const status=readStatus(root),w=status.worker;
- const activeProfile=selectRelease(b,w);
+ const historicalInventoryProfile=selectRelease(b,w);
  need(b.candidate.revision===b.baseline.revision+1&&b.forwardRecovery.revision===b.candidate.revision+1,'revision sequence');
  need(b.hostAcceptance===status.hostAcceptance.version&&b.zaloWire==='1.1.2','component contract');
  need(Object.keys(b.pins).length===13&&b.schedulerCandidate?.revision===b.executionRecovery.revision+1&&b.executionCandidate?.revision===b.forwardRecovery.revision+1&&b.executionRecovery?.revision===b.executionCandidate.revision+1,'pin count');
@@ -28,7 +28,7 @@ export function verifyBundle(root=ROOT){
    const p='automation/apps-script/Code-v'+item.version+'.gs';
    need(b.pins[p]===item.sourceBlob,'worker pin');
  }
- return {system:'ACC',activeRelease:w.revision,activeProfile,candidateRelease:b.candidate.revision,forwardRecoveryRelease:b.forwardRecovery.revision,executionCandidateRelease:b.executionCandidate.revision,executionRecoveryRelease:b.executionRecovery.revision,verifiedPins:Object.keys(b.pins).length,openGates:b.openGates,productionPromotionAuthorized:false,liveStatus:'NOT_CHECKED'};
+ return {system:'ACC',activeRelease:w.revision,activeVersion:w.version,activeProfile:'CURRENT_RELEASE_SOURCE',historicalInventoryProfile,candidateRelease:b.candidate.revision,forwardRecoveryRelease:b.forwardRecovery.revision,executionCandidateRelease:b.executionCandidate.revision,executionRecoveryRelease:b.executionRecovery.revision,verifiedPins:Object.keys(b.pins).length,openGates:b.openGates,productionPromotionAuthorized:false,liveStatus:'NOT_CHECKED'};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{console.log(JSON.stringify(verifyBundle(),null,2));}catch(e){console.error(e.message);process.exitCode=1;}
