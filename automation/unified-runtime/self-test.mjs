@@ -64,3 +64,15 @@ console.log('Unified v2 accepted-baseline adapter: '+v2count+'/'+v2count+' check
  assert.equal(out.runtime,'1.1.2');assert.equal(out.soak.status,'NEW_RELEASE_OBSERVATION_REQUIRED');assert.equal(out.decision,'REVIEW_REQUIRED');assert.equal(out.productionPromotion,false);
  assert.throws(()=>candidate.unifiedReview(v2s,v2ev,vg,accepted));
  console.log('Candidate unified migration PASS (synthetic deployment/readback fixtures; old soak not inherited).');
+
+ // Current release migration fixture. Source is real; modified snapshot and deployment are test-only.
+ const currentText=raw('../release.json'),current=JSON.parse(currentText);
+ const currentBlob=(await import('node:crypto')).createHash('sha1').update('blob '+Buffer.byteLength(currentText)+'\0').update(currentText).digest('hex');
+ const currentDep={classification:'VERIFIED_DEPLOYMENT_READBACK',release:current,releaseText:currentText,sourceBlob:current.sourceBlob,liveVersion:current.version,cdRunId:1,cdConclusion:'success',observedUtc:Object.fromEntries(v2s.health)['Worker observed UTC']};
+ const currentOS=createUnifiedRuntime(current,currentDep);
+ assert.throws(()=>createUnifiedRuntime(current));assert.throws(()=>createUnifiedRuntime(current,{...currentDep,sourceBlob:'0'.repeat(40)}));
+ assert.equal(currentOS.route('rà soát vận hành hợp nhất').dispatch,false);
+ const currentSnap=structuredClone(v2s);currentSnap.release=current;currentSnap.releaseBlob=currentBlob;currentSnap.health.find(r=>r[0]==='Runtime version')[1]=current.version;
+ const currentReview=currentOS.unifiedReview(currentSnap,v2ev,vg,accepted);
+ assert.equal(currentReview.runtime,current.version);assert.equal(currentReview.soak.status,'NEW_RELEASE_OBSERVATION_REQUIRED');assert.equal(currentReview.productionPromotion,false);
+ console.log('Current release unified observer migration PASS; fixture only, not live acceptance.');
