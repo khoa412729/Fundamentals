@@ -6,6 +6,10 @@
 
 **Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
 
+## Device execution — operational adoption checkpoint (2026-12-15)
+
+Zenny and POCO: **OPERATIONAL_LIMITED_SCOPE**. Owner provisionally closed foundational capability development and moved both devices to practical use and demand-driven maintenance. See [canonical device checkpoint](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md) for actual live acceptance, evidence boundaries and residuals. Zenny background coexistence and verified Zalo delivery; POCO verified Chrome address/navigation/scroll/pinch plus historical scoped batch workflows. Simultaneous native input overlap and long-duration reliability remain unverified; Shizuku is not required for independent DroidPilot tasks. Preserve existing runtimes and active commitments. No new scheduler, runtime, permissions or release. This is not live telemetry or ACC routing acceptance.
+
 ## Owner-directed constraint ownership — 2026-12-13
 
 **Prior owner agreement:** Do not deploy any new discretionary refusal, block, pause, quota, narrowing of supported functionality or extra confirmation rule without the owner's prior explicit agreement. Report proposals rather than enforce them by default. This is development governance, not an additional runtime admission gate. Preserve mandatory platform/account/OS permissions, target identity, privacy, durable receipts, no uncertain replay, explicit freezes and finite grants.
