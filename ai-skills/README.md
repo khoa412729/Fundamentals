@@ -31,3 +31,5 @@ Upstream standard: https://agentskills.io/
 
 ## Local skill routing
 For Windows or Android GUI control (keyboard, mouse, touchpad, touchscreen, scrolling, app navigation and batch interaction), load [Universal HCI](local/universal-hci/SKILL.md) before planning and use the current device adapter's actual capabilities. See [runtime binding](local/universal-hci/references/runtime-binding.md) and [live fixture results](local/universal-hci/evals/live-20261213.json). This is a context-discovery instruction, not a permission change or proof of automatic ChatGPT loading.
+
+- [Autonomous Steering](local/autonomous-steering/SKILL.md): general outcome-driven decision guidance, proportional execution, proactive documentation/GitHub research and evidence-based adaptation. Reuse existing tools and learning mechanisms; no additional runtime or admission gate.
