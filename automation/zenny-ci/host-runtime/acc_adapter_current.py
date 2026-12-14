@@ -11,7 +11,7 @@ HERE=Path(__file__).resolve().parent
 PROFILES=[{'version':v,'revision':r,'sourceBlob':h} for (v,r),h in b.PROFILES.items()]
 def deps():
     need(hashlib.sha256((HERE/'acc_adapter_v118.py').read_bytes()).hexdigest()=='bf8bbf1f3fccc7f3fd9509bb7434947214c25c6f1ffe75d8dea3b58ebe510376','historical adapter pin')
-    need(hashlib.sha256((HERE/'acc_receipt_current.py').read_bytes()).hexdigest()=='b3548a5043b86656f819ba5e6b9706e2d5fe0bde28bdd48f9b52bb781c667849','receipt verifier pin')
+    need(hashlib.sha256((HERE/'acc_receipt_current.py').read_bytes()).hexdigest()=='1f3a18d96f903ad8c4ce6615a42d006a892c329226a65669f51feb660b8919e3','receipt verifier pin')
     return previous.deps()
 def marker_name(release):
     r=old.project_release(release)

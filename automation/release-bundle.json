@@ -34,7 +34,8 @@
     "automation/apps-script/Code-v1.1.8.gs": "06abc2e15117911ef0001e04a53cf55f1ae117ec",
     "automation/apps-script/Code-v1.1.9.gs": "04eea8fb139e02cde01cc6b0ff747cc0a202d918",
     "automation/apps-script/Code-v1.1.10.gs": "c0c3a612eea940c5fa3d75e794d798f21b2bf980",
-    "automation/apps-script/Code-v1.1.11.gs": "2845dc058512b9087b35cefe599387630f4ac02c"
+    "automation/apps-script/Code-v1.1.11.gs": "2845dc058512b9087b35cefe599387630f4ac02c",
+    "automation/apps-script/Code-v1.1.12.gs": "c4a1046d5f0401f5b8336833922142e939973467"
   },
   "openGates": [
     "all_live_zenny_consumers_compatible",
@@ -74,5 +75,10 @@
     "version": "1.1.11",
     "revision": 25,
     "sourceBlob": "2845dc058512b9087b35cefe599387630f4ac02c"
+  },
+  "remediationCandidate": {
+    "version": "1.1.12",
+    "revision": 26,
+    "sourceBlob": "c4a1046d5f0401f5b8336833922142e939973467"
   }
 }

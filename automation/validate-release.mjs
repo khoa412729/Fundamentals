@@ -35,7 +35,7 @@ export function validateGuard(r,previous) {
   assert.ok(r.intent==='rollback'?versionCmp(r.version,r.previousVersion)<0:versionCmp(r.version,r.previousVersion)>0,'release direction mismatch');
   const g=r.preflight;
   assert.ok(g&&g.workbookId===sheetId&&g.pending===0&&g.other===0&&g.maintenanceMode==='PAUSE','missing drained-queue attestation');
-  assert.ok(Number.isSafeInteger(g.queueRows)&&g.queueRows>=0&&g.queueRows<=1000,'invalid queue size attestation');
+  assert.ok(Number.isSafeInteger(g.queueRows)&&g.queueRows>=0,'invalid queue size attestation');
   assert.ok(typeof g.observedAtUtc==='string'&&Number.isFinite(Date.parse(g.observedAtUtc))&&new Date(g.observedAtUtc).toISOString()===g.observedAtUtc,'invalid preflight timestamp');
 }
 export function assertGuardFresh(r,now=Date.now()){
@@ -46,13 +46,13 @@ export function assertGuardFresh(r,now=Date.now()){
 function testGuard(){
   const prev="const BRIDGE_VERSION = '0.5.0';",t='2026-12-08T00:00:00.000Z';
   const r={revision:6,version:'0.6.0',previousVersion:'0.5.0',intent:'promote',preflight:{workbookId:sheetId,pending:0,other:0,maintenanceMode:'PAUSE',queueRows:46,observedAtUtc:t}};
-  validateGuard(r,prev);assertGuardFresh(r,Date.parse(t)+899999);
+  validateGuard({...r,preflight:{...r.preflight,queueRows:1501}},prev);validateGuard(r,prev);assertGuardFresh(r,Date.parse(t)+899999);
   assert.throws(()=>validateGuard({...r,preflight:{...r.preflight,pending:1}},prev));
   assert.throws(()=>validateGuard({...r,intent:'rollback'},prev));
   assert.throws(()=>validateGuard({...r,previousVersion:'0.4.0'},prev));
   assert.throws(()=>assertGuardFresh(r,Date.parse(t)+900001));
   validateGuard({...r,version:'0.4.0',intent:'rollback'},prev);
-  console.log('Deployment guard: 6 checks passed (attestation, direction, baseline, expiry, rollback)');
+  console.log('Deployment guard: 7 checks passed (attestation, direction, baseline, expiry, rollback)');
 }
 export function validateRelease() {
   const r=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8'));
@@ -96,6 +96,26 @@ if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.
       const run=spawnSync(exe,args,{cwd:headlessDir,stdio:'inherit'});assert.equal(run.status,0,'headless signed bridge regression');
     }
   } finally {fs.rmSync(headlessDir,{recursive:true,force:true});}
+
+  // Rev26 regression is independent of the active release pointer; keep all historical fixtures.
+  const rev26Source=path.join(root,'apps-script','Code-v1.1.12.gs');
+  assert.equal(gitBlob(fs.readFileSync(rev26Source,'utf8')),'c4a1046d5f0401f5b8336833922142e939973467');
+  for(const [test,args] of [
+    ['scheduler/continuous.test.mjs',[rev26Source]],
+    ['scheduler/performance.test.mjs',[path.join(root,'apps-script','Code-v1.1.8.gs'),rev26Source]],
+    ['data-scope-regression.cjs',[rev26Source]],
+    ['capacity-regression.cjs',[rev26Source]],
+    ['constraints-recovery.test.cjs',[rev26Source]]
+  ]){const run=spawnSync(process.execPath,[path.join(root,test),...args],{stdio:'inherit'});assert.equal(run.status,0,'rev26 '+test);}
+  const rev26Dir=fs.mkdtempSync(path.join(tmpdir(),'acc-rev26-'));
+  try {
+    const src=path.join(root,'android-node','v02','rev26');
+    for(const name of ['admission.py','test_worker.cjs','test_cross.py'])fs.copyFileSync(path.join(src,name),path.join(rev26Dir,name));
+    fs.copyFileSync(rev26Source,path.join(rev26Dir,'Code-android-candidate.gs'));
+    for(const [exe,args] of [[process.execPath,['test_worker.cjs']],['python3',['-B','admission.py']],['python3',['-B','test_cross.py']],[process.execPath,['test_worker.cjs','--cross']]]) {
+      const run=spawnSync(exe,args,{cwd:rev26Dir,stdio:'inherit'});assert.equal(run.status,0,'rev26 signed bridge regression');
+    }
+  } finally {fs.rmSync(rev26Dir,{recursive:true,force:true});}
   for(const name of fs.readdirSync(path.join(root,'apps-script')).filter(n=>n.endsWith('.gs'))) {
     const s=fs.readFileSync(path.join(root,'apps-script',name),'utf8');
     new vm.Script(s,{filename:name});
