@@ -1,19 +1,19 @@
 {
-  "version": "1.1.9",
-  "source": "Code-v1.1.9.gs",
-  "sourceBlob": "04eea8fb139e02cde01cc6b0ff747cc0a202d918",
-  "previousSource": "Code-v1.1.8.gs",
-  "previousBlob": "06abc2e15117911ef0001e04a53cf55f1ae117ec",
-  "revision": 23,
-  "previousVersion": "1.1.8",
+  "version": "1.1.11",
+  "source": "Code-v1.1.11.gs",
+  "sourceBlob": "2845dc058512b9087b35cefe599387630f4ac02c",
+  "previousSource": "Code-v1.1.9.gs",
+  "previousBlob": "04eea8fb139e02cde01cc6b0ff747cc0a202d918",
+  "revision": 25,
+  "previousVersion": "1.1.9",
   "intent": "promote",
   "preflight": {
     "workbookId": "1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ",
     "pending": 0,
     "other": 0,
-    "queueRows": 149,
+    "queueRows": 153,
     "maintenanceMode": "PAUSE",
-    "observedAtUtc": "2026-12-13T15:17:15.178Z"
+    "observedAtUtc": "2026-12-14T11:25:04.789Z"
   },
   "manifestProfile": "headless-spreadsheet"
 }
