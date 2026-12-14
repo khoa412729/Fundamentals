@@ -13,7 +13,7 @@ Kho riêng tư dành cho ngữ cảnh AI có thể chuyển giao, tri thức ngh
 
 ## Roadmap
 
-**One ACC — canonical entry:** [ACC current state](automation/CURRENT.md) · [read-only status CLI](automation/status.mjs). Worker, host integration, adapter and deployment revisions are component identifiers, not independent ACC projects. Historical milestones below are not current production state.
+**One ACC — canonical entry:** [ACC current state and rev26 operational acceptance](automation/CURRENT.md) · [read-only status CLI](automation/status.mjs). As of 2026-12-15, ACC v1.1.12 rev26 is in maintenance after scoped production acceptance; use fresh telemetry for live status. Worker, host integration, adapter and deployment revisions are component identifiers, not independent ACC projects. Historical milestones below are not current production state.
 
 [Integrated roadmap](ROADMAP.md) · [ACC](automation/ROADMAP.md) · [Personal AI OS](agent-harness/ROADMAP.md). Independent version tracks; future milestones are planning only.
 

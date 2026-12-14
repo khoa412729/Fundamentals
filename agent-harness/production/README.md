@@ -18,7 +18,11 @@ Resume using Personal AI OS resume; verify current main, acceptance and checkpoi
 [Acceptance](acceptance-v3.2.0.json) · [Checkpoint](checkpoint.json) · [Final candidate CI](https://github.com/khoa412729/Fundamentals/actions/runs/48139687701).
 
 
-## Current runtime update
+## Current runtime update — 2026-12-15
+
+ACC v1.1.12 rev26 is the accepted operational baseline in maintenance. See [canonical ACC disposition](../../automation/CURRENT.md) and [portfolio handover](../operational/PORTFOLIO.md). The version-aware facade recognizes rev26; existing production catalog pins and historical Personal OS acceptance stay unchanged. A fresh chat must read current sources; no automatic Chat activation or authority expansion.
+
+## Historical runtime update
 
 ACC v0.7 monitoring is accepted; use the version-aware facade in `../runtime/compat.mjs` for new runtime submissions. Historical catalog pins are preserved; current release validated separately. [Monitoring acceptance](../../automation/github-bridge/monitoring-acceptance.json). No dispatch authority.
 

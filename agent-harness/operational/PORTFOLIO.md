@@ -2,6 +2,8 @@
 
 **ACC canonical entry:** [One ACC — current state](../../automation/CURRENT.md). Component versions remain independent technical identifiers; count ACC once. Historical evidence and all existing authorizations remain unchanged.
 
+**Latest work disposition (2026-12-15):** ACC v1.1.12 rev26 — operational acceptance within verified scope; development provisionally concluded, MAINTENANCE. Use the [current ACC acceptance](../../automation/CURRENT.md) and live Health/Ops rather than old pending-work text. Continue ordinary worker/monitor use; no automatic rearm or speculative upgrade. This updates ACC work ordering only, not permission, runtime admission or other in-flight commitments. Active development focus: Zenny, POCO and cross-device cooperation.
+
 **Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
 
 ## Owner-directed constraint ownership — 2026-12-13

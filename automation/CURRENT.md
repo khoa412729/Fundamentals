@@ -2,9 +2,17 @@
 
 ACC is a single operational system in Fundamentals. Main contains the six historical ACC branches; they have no unique commits relative to the reviewed main baseline 5d470fc2529363da98b77f9631d247c154087af0. Retain historical branches, source files, receipts and acceptance records. Do not remerge or delete them.
 
-## Current production identity (2026-12-13)
+## Current operational disposition — 2026-12-15
 
-The canonical source identity is [`release.json`](release.json), currently **v1.1.8 / revision 22**. Live workbook Health observed v1.1.8 and Ops RUN/OK at 20:13 ICT on 2026-12-13. This observation is historical, not a substitute for live telemetry. The inventory and candidate descriptions below are retained as a dated migration record; they are not current deployment claims. Use `node automation/status.mjs` for the current source report and Health/Ops for deployment state.
+**ACC v1.1.12 / revision 26 — OPERATIONAL_ACCEPTANCE_LIMITED_SCOPE; MAINTENANCE.** The current ACC development/remediation effort is provisionally concluded at the owner's direction. Continue ordinary use, existing worker/scheduler/monitoring and demand-driven maintenance. No speculative upgrade, reimplementation, repeat acceptance or independent ACC project solely because an older chat or historical roadmap says work is pending. Reopen for a demonstrated incident, new functional requirement, or owner request. This disposition is not an execution denial, freeze, extra runtime gate, or grant extension.
+
+- Canonical [release](release.json): v1.1.12 rev26, exact source blob `c4a1046d5f0401f5b8336833922142e939973467`, [PR #14](https://github.com/khoa412729/Fundamentals/pull/14) merged, [CD run 49348172319](https://github.com/khoa412729/Fundamentals/actions/runs/49348172319) source readback PASS, manifest/scopes unchanged.
+- Production smoke tests PING, SYSTEM_HEALTH, OPS_STATUS and WORKFLOW_LIST: 4/4 DONE on 2026-12-14 17:33 UTC (00:33 ICT on 15 Dec). One worker trigger, RUN/OK, zero deferred errors. Latest follow-up 18:13 UTC (01:13 ICT): 164 queue rows, 150 DONE, 14 historical ERROR, zero pending/other; both monitors SUCCESS; archive READY, exception inbox NONE. The earlier BLOCKED daily review is preserved; the later exact completed receipt is recognized as RECOVERED. These are timestamped observations, not perpetual live status.
+- Fixed discretionary data/workflow/storage ceilings addressed in rev26; owner-selected optional append/data caps retained. Platform cell, execution and result limits and existing scoped admissions remain. Source-level regression suite and production smoke acceptance do not establish unlimited workload capacity. Historical numeric fields may remain advisory or compatibility metadata.
+- Three current CI host consumers synchronized on Zenny; exact source hashes read back again in this handover; controller fixtures 27/27 PASS. No new dispatch or cloud fallback exercised. The rev26 profile and [Personal OS compatibility adapter](../agent-harness/runtime/compat.mjs) recognize the exact source. Existing finite grants and explicit freezes unchanged; rev25 Android grant not automatically rearmed.
+- Residual evidence limits: long-term uptime/soak not certified, very large real workloads not stress-tested, signed live cross-device relay and new dispatch/fallback not re-accepted on rev26. These remain scope boundaries, not blockers to ordinary accepted ACC use. Shift active development attention to Zenny, POCO and cross-device cooperation; preserve their own current task states and permissions.
+
+The dated inventory, older promotion prerequisites and candidate sections below are historical, not active work orders. Use `node automation/status.mjs` for current source identity and Health/Ops for fresh telemetry.
 
 ## Historical component inventory (2026-12-12)
 
@@ -18,11 +26,11 @@ The canonical source identity is [`release.json`](release.json), currently **v1.
 
 Run `node automation/status.mjs` for one read-only repository report, and `node --test automation/status.test.mjs` for its checks. The report verifies the current manifest against the actual worker source Git blob and version marker, and reuses the existing historical host acceptance verifier. It does not contact a provider, execute jobs, assert live state or grant authorization. The rev15→rev16 pilot report remains an immutable narrow historical verifier, not the current status entry.
 
-## Operating contract
+## Operating contract and historical migration notes
 
 One existing worker, queue, registry, scheduling system and release pointer. Use current release.json for source identity; verify live Ops and provider readback separately. Reuse the accepted host, Zenny, Zalo and Android adapters only within their separately verified scopes. No duplicate scheduler, no arbitrary background model and no blanket grant. Do not collapse historical component versions into an invented product release. Never replace pinned historical evidence with newer source.
 
-Rev18/19 are not merged into the deployed worker by this organizational/source consolidation. Before any production promotion, verify all consumer compatibility, current deployment/queue, exclusive Android routing, forward recovery and explicit scoped approval. Keep OAuth, triggers, existing schedules, runtime receipts and release manifest unchanged. No new CI dispatch or rearm. See [portfolio](../agent-harness/operational/PORTFOLIO.md) for current authorized work, [roadmap](ROADMAP.md) for history, and [deployment procedure](CI-CD.md) for release gates.
+At the dated rev17 consolidation checkpoint, rev18/19 were not merged into the deployed worker. This historical statement does not describe rev26. Before any production promotion, verify all consumer compatibility, current deployment/queue, exclusive Android routing, forward recovery and explicit scoped approval. Keep OAuth, triggers, existing schedules, runtime receipts and release manifest unchanged. No new CI dispatch or rearm. See [portfolio](../agent-harness/operational/PORTFOLIO.md) for current authorized work, [roadmap](ROADMAP.md) for history, and [deployment procedure](CI-CD.md) for release gates.
 
 ## Unified release and routing candidate
 
@@ -35,5 +43,5 @@ Direct read-only Health/Ops observation at 15:33 ICT: worker 1.1.3 RUN/OK, 127 q
 ## CI execution consolidation — 2026-12-13
 The canonical ACC inventory now includes [CI host execution](zenny-ci/host-runtime/README.md). The checked-in exact source mirror is verified by the existing status report and regression checks. The CI host manifest records its finite grant against v1.1.6 revision 20. This is a historical host release identity, not the active v1.1.8 revision 22 worker. The status report exposes the mismatch; no claim of compatibility or new authority follows from a production worker upgrade. The existing finite scheduler and private host state remain unchanged. No new execution authority, dispatch, deployment, or independent CI product roadmap. The legacy Node route remains compatibility/diagnostic only; no second scheduler.
 
-## rev26 remediation candidate
-The active release remains determined by `release.json`. The tested rev26 source removes fixed routine data/workflow/storage ceilings, retains optional owner caps and historical receipts, and distinguishes a verified read-only daily recovery from a historical blocked run. It does not automatically rearm rev25 Android grants; the new source-bound profile uses separately enrolled rev26 properties. No new OAuth scopes, trigger, or external dispatch authority. Host source compatibility is not live host readback.
+## rev26 remediation — historical candidate record (now deployed)
+The active release remains determined by `release.json`. The tested rev26 source removes fixed routine data/workflow/storage ceilings, retains optional owner caps and historical receipts, and distinguishes a verified read-only daily recovery from a historical blocked run. It does not automatically rearm rev25 Android grants; the new source-bound profile uses separately enrolled rev26 properties. No new OAuth scopes, trigger, or external dispatch authority. Host source compatibility alone is not live host readback. The later rev26 readback and acceptance are recorded in the current operational disposition above.
