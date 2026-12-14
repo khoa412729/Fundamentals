@@ -20,19 +20,19 @@ function verify(m,expectedHash,headless=false){
   return true;
 }
 // Owner applies manifest via Google UI. CD only verifies and preserves it.
-export function verifyZennyManifest(m,r={}){return verify(m,pin,r.version==='1.1.11');}
+export function verifyZennyManifest(m,r={}){return verify(m,pin,['1.1.11','1.1.12'].includes(r.version));}
 // Preserve the same owner-enrolled manifest for all reviewed ACC profiles.
 export function requiresZennyManifest(r){
-  return ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10','1.1.11'].includes(r.version) ||
-    ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10','1.1.11'].includes(r.previousVersion);
+  return ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10','1.1.11','1.1.12'].includes(r.version) ||
+    ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10','1.1.11','1.1.12'].includes(r.previousVersion);
 }
 export function testZennyManifest(){
-  for(const version of ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10','1.1.11']) {
+  for(const version of ['1.1.3','1.1.4','1.1.5','1.1.6','1.1.7','1.1.8','1.1.9','1.1.10','1.1.11','1.1.12']) {
     assert.equal(requiresZennyManifest({version}),true);
     assert.equal(requiresZennyManifest({version:'1.1.2',previousVersion:version}),true);
   }
   assert.equal(requiresZennyManifest({version:'1.1.2',previousVersion:'1.1.1'}),false);
-  console.log('Zenny manifest profile gate: 19 fixture checks passed');
+  console.log('Zenny manifest profile gate: 21 fixture checks passed');
   const lib={userSymbol:'ZennyBridge',version:'2',libraryId:'synthetic-library-fixture',developmentMode:false};
   const m={timeZone:'Asia/Ho_Chi_Minh',dependencies:{libraries:[lib]},exceptionLogging:'STACKDRIVER',runtimeVersion:'V8',oauthScopes:[...scopes]};
   const check=x=>verify(x,hash(lib.libraryId));

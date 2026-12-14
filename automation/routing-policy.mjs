@@ -24,7 +24,7 @@ export function planRoute(job,context={}){
   }
   if(job.kind==='ANDROID_HEALTH'){
     if(!/^ANDROID-REQ-[a-f0-9]{32}$/.test(job.id)||job.target!=='android'||job.scope!=='ANDROID_PRIVATE_STATE_HEALTH')return hold('android_scope_or_identity');
-    if(![['1.1.4',18,'7354e03fcdeb972693bef3f81389d3539b168ed6'],['1.1.10',24,'c0c3a612eea940c5fa3d75e794d798f21b2bf980'],['1.1.11',25,'2845dc058512b9087b35cefe599387630f4ac02c']].some(([v,n,h])=>context.release?.version===v&&context.release.revision===n&&context.release.sourceBlob===h))return hold('android_release_not_ready','android');
+    if(![['1.1.4',18,'7354e03fcdeb972693bef3f81389d3539b168ed6'],['1.1.10',24,'c0c3a612eea940c5fa3d75e794d798f21b2bf980'],['1.1.11',25,'2845dc058512b9087b35cefe599387630f4ac02c'],['1.1.12',26,'c4a1046d5f0401f5b8336833922142e939973467']].some(([v,n,h])=>context.release?.version===v&&context.release.revision===n&&context.release.sourceBlob===h))return hold('android_release_not_ready','android');
     // A release pin alone never authorizes admission. Existing locked worker and
     // one-job signed relay remain the exclusive execution path.
     return hold('android_live_admission_and_host_transfer_required','android');

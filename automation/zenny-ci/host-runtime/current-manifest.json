@@ -12,9 +12,9 @@
     "acc_receipt_v118.py": "6a03ad175151d2121db41de91c315ed162212c2adee89584103af8700164f90d",
     "router.py": "27fb902b04d532614892995c635e282d16a10786e94c3694982a5a8f686e2670",
     "acc_adapter.py": "7e7cccb96ccb7751b1c0cdb4698b065a364326b61c2fd1a04d54db504b2ee894",
-    "auto_once_current.py": "6bce9cdf1c6733e63b17ab50d8fcc65bcdf8578acbafb4328bee7c19b84ccc4a",
-    "acc_adapter_current.py": "8cdb828da4e10665b04b7538768934a030520b42b768b53d96a92c11829120e2",
-    "acc_receipt_current.py": "b3548a5043b86656f819ba5e6b9706e2d5fe0bde28bdd48f9b52bb781c667849"
+    "auto_once_current.py": "bf2f42dd6e9dc99acf8ce4d61895ccec223168efa0aa2b7df739f40644eafd1f",
+    "acc_adapter_current.py": "04b73d85d278d758bd3126aad44c4341484d808ccd36e0d41d6d86a3bdffb294",
+    "acc_receipt_current.py": "1f3a18d96f903ad8c4ce6615a42d006a892c329226a65669f51feb660b8919e3"
   },
   "historicalManifest": "manifest.json",
   "authority": "UNCHANGED_FINITE_EXISTING_HOST_GRANT_ONLY",
@@ -53,6 +53,11 @@
       "version": "1.1.11",
       "revision": 25,
       "sourceBlob": "2845dc058512b9087b35cefe599387630f4ac02c"
+    },
+    {
+      "version": "1.1.12",
+      "revision": 26,
+      "sourceBlob": "c4a1046d5f0401f5b8336833922142e939973467"
     }
   ]
 }

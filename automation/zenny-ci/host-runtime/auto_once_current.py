@@ -5,7 +5,7 @@ import acc_adapter_current as a
 HERE=Path(__file__).resolve().parent
 DEADLINE=dt.datetime(2026,12,20,4,0,tzinfo=dt.timezone.utc)
 MAX_DISPATCH=3
-ADAPTER_PIN='8cdb828da4e10665b04b7538768934a030520b42b768b53d96a92c11829120e2'
+ADAPTER_PIN='04b73d85d278d758bd3126aad44c4341484d808ccd36e0d41d6d86a3bdffb294'
 def need(ok,msg):a.need(ok,msg)
 OWNER='khoa412729'
 REPO='khoa412729/Fundamentals'
