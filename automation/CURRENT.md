@@ -1,5 +1,7 @@
 # ACC — one system, one entry point
 
+**Owner-directed research reopened 2026-12-17:** [ACC Fundamental Research & Exploration](RESEARCH.md) — ongoing evidence-led exploration, separate from production maintenance and deployment. Resume research from its dated findings and open questions; no architecture or version target selected.
+
 ACC is a single operational system in Fundamentals. Main contains the six historical ACC branches; they have no unique commits relative to the reviewed main baseline 5d470fc2529363da98b77f9631d247c154087af0. Retain historical branches, source files, receipts and acceptance records. Do not remerge or delete them.
 
 ## Current operational disposition — 2026-12-15
