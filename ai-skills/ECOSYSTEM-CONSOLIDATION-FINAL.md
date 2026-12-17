@@ -46,3 +46,14 @@ The following owner forks had one branch, zero owner-only commits, tags, release
 | phogpt | [VinAIResearch/PhoGPT@92f7d303fda4](https://github.com/VinAIResearch/PhoGPT/tree/92f7d303fda43002f80a9afd2957ee663171b866) | NLP/model research reference only |
 | LocalRDP | [charles-cty/LocalRDP@eb555fc9a8a2](https://github.com/charles-cty/LocalRDP/tree/eb555fc9a8a2c2b0afe44f7380470d26c66443c0) | Existing upstream dependency; no runtime change |
 | termux-packages | [termux/termux-packages@f5d39ad3e57d](https://github.com/termux/termux-packages/tree/f5d39ad3e57d285142d824f88e55cf42c006faec) | Existing upstream dependency; no runtime change |
+
+### Additional device research sources
+
+These are upstream references, not newly deployed adapters or proof of device capability. Ray Desktop local checkout is retained; only its origin is migrated. The native NOVA Debian and Zenny child-session paths remain unchanged.
+
+| Source | Pinned upstream | Disposition |
+| --- | --- | --- |
+| Ray-Desktop | [raydoomed/Ray-Desktop@88a52c8ca3c4](https://github.com/raydoomed/Ray-Desktop/tree/88a52c8ca3c48c91b5af73970dbd8c80b9b55171) | Child-session reconnect state and display geometry; local checkout retained |
+| Anode | [skulitom/Anode@a8e8e8659198](https://github.com/skulitom/Anode/tree/a8e8e86591983f243e781778fee36e8a5d51fa67) | Adaptive text pacing and post-input screen settling; advisory only |
+| PowerToys | [microsoft/PowerToys@a35304a9d679](https://github.com/microsoft/PowerToys/tree/a35304a9d6793f1f1ce02f0dbe28d5d86d8f3c26) | Window identity and region OCR; reference techniques only |
+| chaquopy | [chaquo/chaquopy@8ee76a94ad9a](https://github.com/chaquo/chaquopy/tree/8ee76a94ad9afa54ec6efbe9e18b6e6a8aacd57e) | Embedded Python Java bridge alternative; no change to NOVA Debian runtime |

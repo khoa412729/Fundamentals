@@ -34,3 +34,15 @@ The optional advisory `inputPlan` helper recognizes tap, double_click, context (
 | POCO legacy fixture | swipe / pinch | Fixture-specific native gesture implementation, not generic app support |
 
 Swipe does not establish drag-and-drop. Simultaneous stationary two-pointer touch does not establish pinch. Callback completion alone does not prove viewport movement, drop result or zoom. Verify the application state with the existing observation and receipt path. Use the current adapter's normal authorization and capability discovery rather than translating an unsupported operation into a raw command. If the app window is unavailable, distinguish that state from a driver limitation.
+
+
+## Input and observation refinements
+
+Use these techniques when the actual task or defect makes them useful, through the current adapter.
+
+- For text delivery problems, compare the exact observed field with intended text. If the receiving application is lagging, adapt batching/pacing to the observed response and keep Unicode surrogate pairs intact. A successful injection call is not proof of text delivery. Preserve known partial progress and reconcile before retrying; do not adopt the source project's fixed timing or length budgets.
+- For scrolling or transitions, distinguish pre-existing animation from change following the action. Observe until the relevant state is readable or stable when necessary; a failed capture leaves the effect unknown, not a reason by itself to repeat the input.
+- For child-session viewers, use the active session's dimensions and actual client viewport/letterbox offsets when mapping pointer coordinates. Separate connection recovery from task replay. A recovered session does not imply that an earlier action failed.
+- For switching windows, identify the real target window/process and verify the resulting focus if focus matters. For OCR, use a relevant region, language and output layout (line/table/prose) where supported, and compare with visible evidence when accuracy matters.
+
+These notes are advisory, not a new driver, admission rule, hardcoded retry policy or proof of added hardware capability. See PROVENANCE.md for sources.
