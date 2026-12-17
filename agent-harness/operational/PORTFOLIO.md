@@ -1,5 +1,7 @@
 # Persistent Project Governance — canonical handover
 
+**RDC Independence research (2026-12-17):** [Consolidated research and handoff](RDC-INDEPENDENCE-RESEARCH.md) — seven research rounds, verified evidence, reusable implementation, candidate transports and open experiments. Research reference only; production sequencing remains in the POCO plan and ACC research remains separate. No new deployment or permission implied.
+
 **Latest POCO owner direction (2026-12-17):** [POCO Pre-UX/UI — Clean Foundation](POCO-PRE-UXUI.md) is the active Android-agent development plan. It combines prior Packaging & Storage and Runtime & Knowledge phases, including full NOVA-to-POCO naming, and precedes UX/UI. This supersedes only the POCO maintenance disposition of 2026-12-15 and older POCO next-step ordering below. ACC and Zenny directions remain unchanged. Use the linked plan for scope, priorities and evidence; do not duplicate it as a second operational queue.
 
 **ACC canonical entry:** [One ACC — current state](../../automation/CURRENT.md). Component versions remain independent technical identifiers; count ACC once. Historical evidence and all existing authorizations remain unchanged.
