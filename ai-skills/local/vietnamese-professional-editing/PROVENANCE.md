@@ -1,2 +1,17 @@
 # Provenance and scope
 Adaptation of humanizer-tieng-viet v2.0.1 by Le Ha Thach, Copyright (c) 2026, MIT. Source: https://github.com/SuperGrads/claude-skill/tree/304a1faffca6ab5dbe46b54f7889ad1dce116c16/humanizer-tieng-viet . LICENSE is copied verbatim. Four reference documents are copied verbatim; upstream SKILL.md, social-media and English-specific guidance, scoring rubric, ZIP and upstream evals are not vendored. Source references cite WikiProject AI Cleanup and Siqi Chen's humanizer (MIT); retain their attribution as upstream describes it. Local SKILL.md is a selective adaptation with domain routing, evidence locks and no detector claims. Existing IELTS and editorial methods remain authoritative. Local acceptance fixtures are synthetic and do not represent student work. Upstream evaluation has eight cases; local fixtures cover the narrower scope. No claim of automatic installation in ChatGPT.
+
+## Selective guidance consolidation — 2026-12-17
+
+Original local guidance, synthesized after inspecting source files. No upstream script, model, benchmark results, text or runtime imported. The original MIT attribution and copied references above remain intact. Exact source blobs verified against upstream.
+
+- [vietnamese-humanizer: skills/translationese-cleaner-vi/SKILL.md](https://github.com/longhang2004/vietnamese-humanizer/blob/1e01e7153fee364a90d7530def259923908bb6a7/skills/translationese-cleaner-vi/SKILL.md) — blob `85476df8eea3b84e7b038c8466758aa54499ee5b`.
+- [vietnamese-humanizer: skills/style-guide-vi/SKILL.md](https://github.com/longhang2004/vietnamese-humanizer/blob/1e01e7153fee364a90d7530def259923908bb6a7/skills/style-guide-vi/SKILL.md) — blob `425f19549f10810fb1c937576da28acf387615d0`.
+- [vietnamese-humanizer: skills/grammar-checker-vi/SKILL.md](https://github.com/longhang2004/vietnamese-humanizer/blob/1e01e7153fee364a90d7530def259923908bb6a7/skills/grammar-checker-vi/SKILL.md) — blob `5d541ae96cb3c611b75cc34c37d8828ad0dfb4aa`.
+- [viet-nhu-nguoi: skills/viet-nhu-nguoi/SKILL.md](https://github.com/anhnx000/viet-nhu-nguoi/blob/7a1c2fe61dc4445222bb981a2a92bd857406508c/skills/viet-nhu-nguoi/SKILL.md) — blob `6aeea698ac8f78788218852c7ad983a2d725bfca`.
+- [viet-nhu-nguoi: skills/viet-nhu-nguoi/scripts/check_facts.py](https://github.com/anhnx000/viet-nhu-nguoi/blob/7a1c2fe61dc4445222bb981a2a92bd857406508c/skills/viet-nhu-nguoi/scripts/check_facts.py) — blob `33782c5ec73bd089278938d1847bfce9a0682109`.
+- [vietnamizer: SKILL.md](https://github.com/finolabs/vietnamizer/blob/ebbd36c6ef2f66be80c6382cd29d1c6121272e80/SKILL.md) — blob `dcaab15007636dfd7103105e8b76ad9d67bfb851`.
+- [vn-humanize: SKILL.md](https://github.com/andyluu98/vn-humanize/blob/f89dcace873bdb84fd5385c098c058eb8cc10326/SKILL.md) — blob `c3ed8ebf1a0a61b885e635d6beb40b34812f1f41`.
+- [vietnamese-writer-skill: SKILL.md](https://github.com/thanhan-a17/vietnamese-writer-skill/blob/67ca09840aed2d2213c24c123cc680e26e24e3bd/SKILL.md) — blob `0e4ff122153eb2d3fcd125006a980bbce66aa338`.
+
+Selected mechanisms: context-aware translation cleanup, separation of proofreading and style, glossary/voice consistency, fact comparison, native Vietnamese discourse. No detector optimization, fixed pattern counts, automatic author attribution, claims about internal reasoning language, new mandatory workflow or external package installation. Existing IELTS routing and source-fidelity requirements remain unchanged.

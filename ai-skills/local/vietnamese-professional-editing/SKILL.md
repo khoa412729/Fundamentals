@@ -3,7 +3,7 @@ name: vietnamese-professional-editing
 description: Biên tập văn bản sư phạm, hành chính và chuyên môn tiếng Việt; giữ nội dung, dữ liệu và mẫu bắt buộc. Không áp dụng tự động cho IELTS.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   upstream: "SuperGrads/claude-skill"
   upstream_commit: "304a1faffca6ab5dbe46b54f7889ad1dce116c16"
 ---
@@ -29,3 +29,16 @@ This is a task-scoped ChatGPT-readable skill, not an installed plugin or runtime
    - Professional report: retain numbers, units, scope, limitations and actual execution status; never turn a planned action into a completed one.
 5. Compare revision against the source invariant list. If an invariant changes without explicit instruction and evidence, restore it or hold for review. Check style after fidelity; do not enforce blanket word bans.
 6. Deliver requested artifact, with short change notes only when requested or needed for unresolved evidence. No detector score. Do not claim empirical validation.
+
+
+## Biên tập chọn lọc: văn dịch, giọng văn và tính nhất quán
+
+Dùng các thao tác phù hợp với yêu cầu, không tạo một quy trình bắt buộc mới. Với yêu cầu chỉ soát lỗi, phân biệt lỗi chính tả/ngữ pháp có căn cứ với cách diễn đạt hợp lệ; giữ giọng và nội dung. Với yêu cầu viết lại, sửa theo ngữ cảnh và tác dụng của câu, không theo danh sách từ cấm.
+
+- Văn dịch: tìm chủ thể, hành động và thông tin mới trước khi chỉnh trật tự từ, chuỗi danh hóa, bị động dịch sát, bổ nghĩa dài hoặc ẩn dụ không hợp tiếng Việt. Đổi sang cách diễn đạt trực tiếp hoặc đề-thuyết nếu tự nhiên hơn; giữ thuật ngữ nghề nghiệp và kết cấu hành chính có chủ đích. Không tự nâng mức chắc chắn, nghĩa vụ hay quan hệ nhân quả.
+- Giọng văn: lấy xưng hô, nhịp câu, mức trang trọng và lựa chọn từ ngữ từ yêu cầu, mẫu được người dùng cung cấp hoặc tài liệu đã duyệt. Mẫu giọng không phải nguồn dữ kiện. Giữ giọng vùng miền hợp lệ; không tự thêm trải nghiệm, lời thoại hoặc cảm xúc cá nhân.
+- Nhất quán: đối chiếu glossary, vai giao tiếp, cách viết tên, định dạng ngày giờ, đơn vị và quy ước số thập phân khi tài liệu cần chuẩn hóa. Không sửa URL, code, định danh hay trích dẫn nguyên văn khi soát văn bản.
+- Kiểm tra dữ kiện: so bản gốc/brief với bản sửa về số, đơn vị, tên, ngày, liên kết, định danh, trích dẫn, phủ định và điều kiện. Xem thay đổi từ chỉ mức độ (chưa, vẫn, chỉ, có thể, khoảng) theo nghĩa trong câu, không đếm máy móc. Biểu diễn khác nhưng cùng giá trị không phải lỗi. Khi có công cụ đối chiếu phù hợp, dùng như tín hiệu để kiểm tra, không thay cho đọc hiểu.
+- Khi soạn mới, viết cho đúng người nhận và mục đích; không bắt buộc có mẫu giọng. Khi sửa, giữ những câu vốn đã tự nhiên. Nếu thiếu chi tiết, chỉ hỏi điểm thật sự cần thiết hoặc viết theo dữ kiện có sẵn.
+
+Nguồn và giới hạn của các cơ chế bổ sung được ghi trong PROVENANCE.md.
