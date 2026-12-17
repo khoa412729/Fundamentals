@@ -1,5 +1,7 @@
 # Zenny and POCO — operational adoption checkpoint
 
+**2026-12-17 POCO direction update:** [Pre-UX/UI — Clean Foundation](../../../agent-harness/operational/POCO-PRE-UXUI.md) now governs POCO development. The 2026-12-15 acceptance below remains historical evidence; its POCO maintenance-only disposition is superseded. Zenny's disposition is unchanged.
+
 Date: 2026-12-15 ICT. Owner accepted provisional closure of foundational capability development for both devices and transition to operational use and demand-driven maintenance. Status: OPERATIONAL_LIMITED_SCOPE (both devices). This is historical acceptance evidence, not a live connectivity signal, a new runtime release or an authorization grant.
 
 ## Zenny (Windows)

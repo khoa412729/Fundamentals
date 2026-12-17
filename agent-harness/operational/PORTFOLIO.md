@@ -1,5 +1,7 @@
 # Persistent Project Governance — canonical handover
 
+**Latest POCO owner direction (2026-12-17):** [POCO Pre-UX/UI — Clean Foundation](POCO-PRE-UXUI.md) is the active Android-agent development plan. It combines prior Packaging & Storage and Runtime & Knowledge phases, including full NOVA-to-POCO naming, and precedes UX/UI. This supersedes only the POCO maintenance disposition of 2026-12-15 and older POCO next-step ordering below. ACC and Zenny directions remain unchanged. Use the linked plan for scope, priorities and evidence; do not duplicate it as a second operational queue.
+
 **ACC canonical entry:** [One ACC — current state](../../automation/CURRENT.md). Component versions remain independent technical identifiers; count ACC once. Historical evidence and all existing authorizations remain unchanged.
 
 **Latest work disposition (2026-12-15):** ACC v1.1.12 rev26 — operational acceptance within verified scope; development provisionally concluded, MAINTENANCE. Use the [current ACC acceptance](../../automation/CURRENT.md) and live Health/Ops rather than old pending-work text. Continue ordinary worker/monitor use; no automatic rearm or speculative upgrade. This updates ACC work ordering only, not permission, runtime admission or other in-flight commitments. Zenny and POCO follow their separate operational-adoption checkpoint below; no new development mandate for either device or Unified Integration. Prioritize practical use and demand-driven maintenance.
