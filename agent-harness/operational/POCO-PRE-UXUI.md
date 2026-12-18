@@ -3,6 +3,16 @@
 Owner direction: 2026-12-17. Status: ACTIVE, implementation incomplete.
 Canonical POCO development plan, linked from the Fundamentals portfolio. This consolidates former Packaging & Storage and Runtime & Knowledge phases; it is not a new runtime, scheduler, permission system or automatic job.
 
+## Báo cáo ngắn
+
+**17–18/12/2026, cập nhật lúc 13:14 giờ Việt Nam. Clean Foundation đang thực hiện. Chưa bắt đầu UX/UI Overhaul.**
+
+- **Khởi điểm.** Đối chiếu bản 127 trên máy thật với APK đã ký. Giữ nguyên thành quả Slim, quyền truy cập, dữ liệu và tám kỹ thuật dùng lại từ quy trình thu thập ảnh.
+- **Đã xử lý.** Hợp nhất sáu bộ đầu vào build, thu hồi ròng khoảng 3,98 GiB trong Debian. Gộp đường điều khiển màn hình phụ, loại bỏ các cầu nối cũ, sửa lỗi Sharp tạo PNG và tích hợp [ADB recovery](https://github.com/khoa412729/POCO/commit/5bbc8d6). Bản 128 khớp hash dù [CI cũ](https://github.com/khoa412729/POCO/actions/runs/50077684407) mất runner sau khi cài.
+- **Đã kiểm chứng.** Trên POCO thật, Clock chạy ở màn hình phụ qua cả hai đường kết nối. OCR Anh–Việt, truyền tệp hai chiều, khôi phục tác vụ sau gián đoạn và kiểm tra sức khỏe ACC cục bộ đều có kết quả thực tế. Chưa mở luồng ACC qua cloud.
+- **Đang triển khai.** Hai nhánh GitHub và 68 tệp runtime trong Debian khớp [f8d6260](https://github.com/khoa412729/POCO/commit/f8d6260). [CI bản 129](https://github.com/khoa412729/POCO/actions/runs/50237734609) đang build. Đã sửa cách xử lý Terminal để tránh làm gián đoạn phiên Debian khi cập nhật.
+- **Còn mở.** Xác minh APK 129 đã ký và cài trên máy, tính liên tục của runner, nhập liệu, biên nhận công việc và độ trễ. Tiếp tục rà soát lưu trữ, tên runner, hiện tượng Android dọn Terminal và nguyên nhân sự cố I/O cũ.
+
 ## Objective and scope
 
 Complete the unfinished DroidPilot, Termux and NOVA consolidation before the UX/UI overhaul. Preserve verified useful capabilities, remove unnecessary duplication and discretionary restrictions, absorb reusable knowledge, unify POCO identity, resolve existing defects and produce an integrated, tested foundation. Optimize useful capability versus complexity, not APK size or test count for its own sake.
