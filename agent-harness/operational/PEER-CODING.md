@@ -1,0 +1,109 @@
+# Taking a coding turn
+
+The owner chooses when to switch between Claude Code and Codex. Both use [AGENTS.md](../../AGENTS.md), [portfolio §5](PORTFOLIO.md#5-handover--resume-protocol) and the current project record. This page describes tools and recovery. Keep progress in the linked records.
+
+## Start with the actual checkout
+
+From a parent directory, clone a missing checkout with `git clone https://github.com/khoa412729/Fundamentals.git` and the assigned repository the same way. Use existing clones when present. Check the remote owner and repo locally without printing credential-bearing URLs. From each root, in PowerShell or Bash:
+
+```sh
+git rev-parse --show-toplevel
+git status --short --branch --untracked-files=all
+git worktree list
+git diff --cached --stat
+git diff --stat
+git fetch origin
+git branch -vv
+git rev-parse HEAD
+git rev-parse origin/main
+git log --oneline --left-right HEAD...origin/main
+git show origin/main:AGENTS.md
+```
+
+Read full diffs locally and inspect relevant untracked content. Check `git status` for unfinished operations. If an older branch lacks the entry, read it from current main. Fetch main explicitly and read FETCH_HEAD if the clone tracks a single other branch. Inspect the matching versions of the [README](../../README.md), [portfolio](PORTFOLIO.md), [Autonomous Steering](../../ai-skills/local/autonomous-steering/SKILL.md) and the assigned project record. For POCO read the [plan](POCO-PRE-UXUI.md), [device checkpoint](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md) and [ACC current state](../../automation/CURRENT.md). GitHub REST can read a missing local document, for example:
+
+```sh
+gh api -H "Accept: application/vnd.github.raw+json" "repos/khoa412729/Fundamentals/contents/agent-harness/operational/POCO-PRE-UXUI.md?ref=main"
+```
+
+**Same workspace, consecutive turns.** Keep the index, worktree and untracked files in place. Inspect pending processes, locks, existing stashes and any partially applied edits. Compare the last checkpoint with actual files. Do not automatically pull, switch, clean, stash, reset or stage everything. Use scoped hunks and inspect the entire proposed commit. If the index already contains unrelated work, isolate independent changes in a separate worktree or checkout. Preserve partially staged files. Resume existing tests or inspect results before starting another copy.
+
+**Different workspaces.** Git transfers pushed objects and refs. Where authorized, publish reviewed work on a suitable non-deploying branch after checking CI triggers. Note the exact SHA, base, pending local-only work and evidence in the existing task record. Fetch that ref on the next host, inspect the diff and compare SHA. On a clean matching branch use `git merge --ff-only origin/main` for main or the corresponding work ref. For divergence inspect both sides and integrate deliberately. Verify the push via `git ls-remote origin refs/heads/main` or the target ref and read back changed files. Unpublished changes require the original workspace or a private authorized transfer. Git cannot reconstruct missing untracked files or their staging state. Keep private inputs on their enrolled host.
+
+**Abrupt interruption.** Use Git history, status, recent PR updates, active run IDs, installed hashes and real receipts even if no last message exists. Preserve outstanding work. A timeout after dispatch leaves the effect unknown. Reconcile by its original identity before any replay. Record the observed result and first unfinished action per [§5](PORTFOLIO.md#5-handover--resume-protocol).
+
+## Clients and host access
+
+Start `claude` or `codex` from the repository root. Use the existing signed-in client and account entitlement. Check `claude --version`, `claude auth status`, `codex --version` and `codex login status` locally as applicable. Use normal interactive sign-in on that host if needed. Never copy another client's credentials. No provider API key, subscription change, model API call or background agent is required for preparation.
+
+Claude Code imports `@AGENTS.md` through CLAUDE.md. Check `/memory` in an interactive session and read the actual root and applicable nested files if absent. When starting below root, switch to root first. For a headless task that must keep its working directory, supply the root explicitly to the existing invocation:
+
+```sh
+# Bash
+root=$(git rev-parse --show-toplevel)
+# Add to the intended claude -p command
+# --append-system-prompt-file "$root/AGENTS.md"
+```
+
+```powershell
+$root = git rev-parse --show-toplevel
+# Add to the intended claude -p command
+# --append-system-prompt-file (Join-Path $root 'AGENTS.md')
+```
+
+A prompt can also explicitly request reading the root and scoped instructions. Check nested contracts for target paths even when working from root. For Codex, inspect `codex debug prompt-input` locally where available. Never publish full prompts. See [Claude memory](https://code.claude.com/docs/en/memory) and [Codex instructions](https://developers.openai.com/codex/guides/agents-md/).
+
+**Local load evidence, 2026-12-18.** Claude Code 2.1.352 on Linux, isolated home, dummy key, loopback endpoint returning an error, tools disabled. Inspected outgoing instruction text without model execution. Root imports present in Fundamentals, POCO, Rift-suite and Sandbox. In 10 child starts (automation, operational, app, runtime, four Rift modules and two campaigns), the parent fallback text survived while the root import was absent. Explicit prompt-file inclusion restored the root in all 10. Local module/campaign imports loaded in all six scoped starts. Codex CLI 0.172.0-alpha.2 prompt inspection found the root at all 14 locations and applicable scoped guidance at all six. This measures loading only. Windows sign-in, model behavior and device connectivity require separate evidence.
+
+### Windows and Zenny
+
+Use an ordinary PowerShell session on the intended Windows host. Locate the existing workspace and installations before changing anything.
+
+```powershell
+Get-Command git,gh,claude,codex,node,python,java,adb -ErrorAction SilentlyContinue
+git --version
+gh auth status
+node --version
+python --version
+Get-Service -Name 'actions.runner.*' -ErrorAction SilentlyContinue
+```
+
+If Claude Code is absent, use the [official Windows setup](https://code.claude.com/docs/en/setup) with Git for Windows as applicable. Check PATH again in a new shell. Local checkout access, GitHub CLI, provider login, Google OAuth and device access are independent. Keep private profiles outside Git. A service query only covers runners installed as services.
+
+For Zenny GUI work use the [HCI skill](../../ai-skills/local/universal-hci/SKILL.md), [binding](../../ai-skills/local/universal-hci/references/runtime-binding.md) and relevant app card. From the existing AI workspace use `python Runtime/ZennyUniversalAgent/agent.py skill-context` and inspect its help, current worker/session, manifest, capabilities and pending receipts. Reuse the bound child session for background work. Verify the target app and parent isolation. Preserve existing state and active jobs.
+
+### What travels between clients
+
+| Host feature | Existing route for Claude Code or either CLI |
+| --- | --- |
+| ChatGPT chats, memory, account skills, task service and Cloud workspace | Read Git files and receipts. Chat history, scheduled tasks, local files and plugin grants do not transfer. Use actual task-service readback where available. Keep existing schedules intact. |
+| GitHub connector or managed checkout credentials | Use Git over authorized HTTPS/SSH, authenticated gh or GitHub REST. A successful fetch establishes read access only. Use the configured credential manager. |
+| Remote Desktop Commander app | Check `claude mcp list` and `/mcp`. If needed on an authorized host, configure the existing service once with `claude mcp add --transport http --scope user rdc https://mcp.desktopcommander.app/mcp` and use provider authorization. List devices, select the verified target and inspect available tools. Alternatively run the existing local CLI on the host or use already enrolled guest access. No implicit access from a cloud clone. |
+| Google Sheets and Apps Script connectors | Use the existing authorized Sheets client or Sheets API spreadsheets.values.get for Ops!A1:B16 and Health!A1:B19, then Registry and relevant Commands receipts as needed. Resolve workbook and authorization privately. Use existing CD evidence and authorized Apps Script API projects.getContent for source readback. Missing access leaves live state unverified. |
+| Codex-specific prompt diagnostics and cloud tooling | Use Claude's instruction and MCP inspection plus local shell, Git, actual test commands and GitHub Actions evidence. Neither peer inherits the other host's shell or connector session. |
+
+### POCO Android and Debian ARM64
+
+See [POCO instructions](https://github.com/khoa412729/POCO/blob/main/AGENTS.md), [embedded runtime](https://github.com/khoa412729/POCO/blob/main/embedded/README.md) and [release recovery](https://github.com/khoa412729/POCO/blob/main/docs/poco-continuous-release.md). From the enrolled Android shell use `node "$POCO" android core` and `node "$POCO" probe`. A guest probe checks SSH separately. For a live companion query through the authenticated socket:
+
+```sh
+node "$POCO" exec-android 'cd "$HOME/AI-Workspace/Runtime/POCO-Agent" && python3 unified_runtime.py --discover'
+```
+
+In Debian check `uname -m`, `git --version`, `python3 --version`, `node --version`, `java -version`, `adb version` and `systemctl list-units 'actions.runner.*'` where relevant. Use the source checkout for Git and offline tests, the private companion for `python3 unified_runtime.py --skill-context` and live operations, and the runner's own checkout for CI. A guest CLI needs its enrolled transport for Android access. Verify SDK, cached inputs, signer continuity and artifact records using the linked runbook. Neither onboarding nor guest recovery needs a fresh APK.
+
+## CI, API and deployment readback
+
+```sh
+gh auth status
+gh pr list -R khoa412729/Rift-suite
+gh run list -R khoa412729/POCO
+gh run view 50294867688 -R khoa412729/POCO --json headSha,status,conclusion,attempt,jobs
+gh api repos/khoa412729/POCO/actions/runners --jq '.runners[] | [.status,.busy,[.labels[].name]]'
+```
+
+Use the actual repo/run for the assignment. Compare head, event, attempt, labels and job steps. Check the host service and runner diagnostics privately if the API lacks permission. A 403 or queued job alone cannot prove a runner offline. Do not re-register, cancel or dispatch a duplicate just to test access.
+
+- **Personal AI OS and ACC.** Follow [CURRENT](../../automation/CURRENT.md), [release](../../automation/release.json), [CI/CD](../../automation/CI-CD.md) and [Zenny controller](../../automation/zenny-ci/host-runtime/README.md). Node 22 matches Apps Script CI. From Fundamentals run `node automation/status.mjs` and `node --test automation/status.test.mjs`. Compare source blob, CD readback and live version separately. Pushes under automation or agent-harness can run CI. Changing the release pointer on main can promote production. Preserve OAuth, manifest, trigger, queue and finite runner grants. The Zenny comparison workflow has its own dispatch and routing rules. Do not wake ACC to check status.
+- **POCO.** Inspect both main and rebirth. A rebirth push can build, sign and install. Retain successful production evidence separately from the latest docs SHA. A GitHub failure after replacement can coexist with a fully installed APK. Compare installed bytes before retrying.
+- **Rift and Sandbox.** Follow their root and scoped instructions. Rift's suite workflows specify per-module Python/Node versions and QA commands. Keep paused work and QA PRs intact. Loading Sandbox instructions never advances campaign state. Other research forks are provenance sources unless independently assigned.

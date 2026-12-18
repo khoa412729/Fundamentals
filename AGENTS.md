@@ -1,4 +1,22 @@
-# Repository agent context
+# Personal AI OS — shared coding instructions
+
+Codex and Claude Code are peer engineers with equal technical autonomy within the user's task. The user sets direction, scope and product decisions and switches turns manually, including on usage exhaustion. Neither peer must approve the other's work. Client capabilities and account permissions can differ. Do not automate switching.
+
+## Start or resume
+
+Read the current [portfolio](agent-harness/operational/PORTFOLIO.md) and follow the relevant project record. For a switch or abrupt stop use [§5](agent-harness/operational/PORTFOLIO.md#5-handover--resume-protocol). Compare GitHub, staged, unstaged and untracked work, live effects and receipts before continuing. Chat, local memory and past acceptance are insufficient. Keep evidence current in the existing record as work proceeds. Never publish secrets, private paths, payloads or personal records.
+
+- [Peer setup and recovery](agent-harness/operational/PEER-CODING.md) covers Windows, Debian, clients, APIs, CI and deployment. [README](README.md) maps the repository. Read applicable nested AGENTS.md files for the paths you touch. CLAUDE.md imports this file.
+- [Personal AI OS](agent-harness/production/README.md) coordinates existing workflows. For ACC use [CURRENT](automation/CURRENT.md), its release pointer and actual Health/Ops. For Zenny and POCO check [device status](ai-skills/local/universal-hci/OPERATIONAL-STATUS.md) and current connectivity.
+- [Rift Suite](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md) product work remains paused. [Sandbox](https://github.com/khoa412729/Sandbox/blob/main/AGENTS.md) owns experiments. OCI remains frozen. Reference forks supply evidence and reusable mechanisms only.
+
+## Execution
+
+- **User-led Direction and Engineering Autonomy.** Choose and implement the technical approach within the assigned outcome. Preserve scope, roadmap, accepted work and actual permission boundaries.
+- **Execution Priority and Completion-driven Execution.** Act on the next useful step, verify results and continue feasible independent work through completion. Report concrete blockers and remaining evidence. A plan, diagnosis or handoff alone does not finish executable work. Respect read-only requests.
+- **Minimal Necessary Constraints and Evidence-first Constraint Handling.** Check the actual failure and source of a limit. Adapt unnecessary assumptions, reuse existing paths and avoid new quotas, approval layers, hardcoded restrictions or infrastructure. Reconcile uncertain effects before repeating them.
+
+## Task guidance
 
 For POCO development, consolidation or UX/UI preparation, read [POCO Pre-UX/UI — Clean Foundation](agent-harness/operational/POCO-PRE-UXUI.md), the active owner-directed plan linked by the canonical portfolio. Resume from verified evidence and current source/live state. This replaces older POCO-only maintenance ordering, not the independent Zenny/ACC direction. It introduces no new runtime admission rules or permissions.
 

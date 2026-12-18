@@ -1,10 +1,12 @@
 # Personal AI Knowledge & Skills
 
+**Codex và Claude Code** cùng dùng [AGENTS.md](AGENTS.md). Xem [hướng dẫn tiếp quản](agent-harness/operational/PEER-CODING.md) để kiểm tra môi trường và khôi phục công việc khi đổi lượt.
+
 **Điều phối chung / Resume:** [Persistent Project Governance — portfolio, backlog, decisions and handover](agent-harness/operational/PORTFOLIO.md). Read this current work index first when switching chats. Live status and authorization must be verified separately. Historical sections below are not current telemetry.
 
 **Current operational entry:** [Personal AI OS v3.2 — Production Adoption](agent-harness/production/README.md) — PASS_LIMITED_SCOPE; four scoped host-operated adoption paths using v3.1 runtime. [Acceptance](agent-harness/production/acceptance-v3.2.0.json).
 
-Kho riêng tư dành cho ngữ cảnh AI có thể chuyển giao, tri thức nghiệp vụ và thư viện kỹ năng.
+Kho tài liệu dành cho ngữ cảnh AI có thể chuyển giao, tri thức nghiệp vụ và thư viện kỹ năng.
 
 | Miền | Điểm vào | Nội dung | Trạng thái |
 | --- | --- | --- | --- |
@@ -52,7 +54,7 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 - Nạp ngữ cảnh theo nhiệm vụ; chỉ mở module cần thiết. Không xuất toàn bộ hồ sơ cá nhân mặc định.
 - Giữ nguyên giấy phép, nguồn và commit upstream của submodule; kiểm tra trước khi cài hoặc chạy script.
 - Mỗi tài sản có một vị trí nguồn chính; liên kết thay vì sao chép.
-- Không commit credential, API key hoặc hồ sơ học sinh. Giữ repo private.
+- Không commit credential, API key hoặc hồ sơ học sinh. Giữ tài liệu riêng tư trong kho private. Kiểm tra quyền truy cập thực tế trước khi xuất bản.
 - Dự án thử nghiệm và mô phỏng mới thuộc Sandbox; tài sản tri thức và skill tái sử dụng thuộc repo này.
 
 ## Automation
