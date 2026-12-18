@@ -5,16 +5,25 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Báo cáo ngắn
 
-**Cập nhật ngày 19/12/2026, giờ Việt Nam. Bản 129 đã chạy trên POCO. Clean Foundation còn mở, chưa triển khai UX/UI Overhaul.**
+**Cập nhật ngày 19/12/2026, giờ Việt Nam. Bản 130 (5.2.11-poco) đã được cài đặt và nghiệm thu trên POCO. Clean Foundation còn mở, chưa triển khai UX/UI Overhaul.**
 
 - **Khởi điểm.** Kế thừa bản 127 đã nghiệm thu, bộ Slim và tám kỹ thuật dùng chung. Hợp nhất sáu bộ đầu vào build, thu hồi ròng khoảng 3,98 GiB trong Debian. Dữ liệu, quyền truy cập và danh tính ký được giữ nguyên.
 - **Đã sửa.** Tích hợp [ADB recovery](https://github.com/khoa412729/POCO/commit/5bbc8d6), sửa Sharp tạo PNG, gộp đường điều khiển màn hình phụ và loại bỏ các cầu nối cũ. Khi [CI bản 128](https://github.com/khoa412729/POCO/actions/runs/50077684407) mất runner sau khi cài, đã đối chiếu APK và sửa quy trình phát hành để bảo toàn phiên Terminal.
 - **Đã phát hành.** [CI bản 129](https://github.com/khoa412729/POCO/actions/runs/50237734609) thành công ngày 18/12. Hai nhánh GitHub và 68 tệp runtime Debian khớp [f8d6260](https://github.com/khoa412729/POCO/commit/f8d6260). APK trên máy khớp SHA-256 bản ký. Debian không khởi động lại, runner ghi đủ biên nhận.
 - **Đã kiểm chứng trên máy.** Màn hình phụ và OCR Anh–Việt trên Clock, truyền tệp hai chiều, khôi phục tác vụ, Sharp, hai đường ADB và kiểm tra ACC cục bộ. Ping trung vị giảm từ 52,85 xuống 11,25 ms qua tám lượt đo mỗi lần.
 - **Kiểm tra lại.** [Runner smoke](https://github.com/khoa412729/POCO/actions/runs/50294867688) đã thành công. Khi Debian khởi động lại với giờ sai, GitHub từ chối xác thực. Khởi động dịch vụ cũ sau khi đồng bộ giờ đã khôi phục phiên. POCO phản hồi qua RDC và Debian. Wi-Fi tắt ở lần đọc sau, ADB và embedded shell không kết nối. Zenny vẫn ngoại tuyến.
-- **Còn mở.** Kiểm tra cờ đồng bộ ADB, độ ổn định lúc khởi động, nhập liệu, công việc native, nối tiếp truyền tệp, bản trùng, tên runner và sự cố Terminal, I/O. Chưa có nghiệm thu ACC qua cloud.
+- **Còn mở.** Kiểm chứng tự phục hồi ADB khi đổi cổng và khởi động lạnh, nhập liệu, công việc native, nối tiếp truyền tệp, bản trùng, tên runner và sự cố Terminal, I/O. Chưa có nghiệm thu ACC qua cloud.
 
 ## Peer resume
+
+**19 December 2026, ICT — owner-selected stability and ADB audit.** Release [130](https://github.com/khoa412729/POCO/actions/runs/50379852053) completed SUCCESS at [f8f78f5](https://github.com/khoa412729/POCO/commit/f8f78f552c481ee8a2ee83ac24e7bab5e721fe5c) on rebirth, preserving the concurrent local-intelligence research commit. Main fix [ba543a7](https://github.com/khoa412729/POCO/commit/ba543a78d4f3e6baea03eab7e205f75f14ef9d20) plus version reconciliation [953e50a](https://github.com/khoa412729/POCO/commit/953e50a6ad36393339227b79955163450cea6f5b).
+
+- Fixed the actual Kotlin command's missing filename quote. The regression extracts the source literal: original fails shell parsing; corrected sh/bash commands pass all 20 combinations, including enrollment mismatch, reconnect, rotated endpoint and both config roots. Independent live readback on installed 5.2.11-poco/130: signed APK SHA-256 matches installed bytes, CI install receipt records replacement, authenticated listener RUNNING, Debian/SSH/forwarder and native ADB/embedded shell active, VM ready/resume enabled, Android `adb_endpoint_synced=true` (previously false), cached endpoint matches native endpoint, enrolled serial matches and file mode 0600. Guest boot unchanged across release. Controlled port rotation and cold-boot recovery not yet separately exercised.
+- Applied existing runner unit dependency `Wants=systemd-time-wait-sync.service` and `After=systemd-time-wait-sync.service`; daemon-reload preserved the live runner PID, time-wait service exited successfully with NTP synchronized, and CI subsequently ran successfully. Documented in [release recovery](https://github.com/khoa412729/POCO/commit/7afee05b5a7c903458e2f11d3ff6fb697e796095). Cold guest boot under actual skew remains open; no enrollment replacement.
+- Android historical exits on 19 December 00:10 ICT show Terminal and its WebView killed for excessive CPU while cached (importance 400); current Terminal and POCO are foreground services and idle CPU is low. Existing background/autostart privileges and idle exemptions already enabled, no global CPU-management overrides. No new Terminal exit since that incident in the observed history. This does not prove that the CPU-kill mechanism is resolved.
+- ADB authorization inventory: three trusted keys, one verified against the current Debian public key; native client legacy label is corroborated by naming history, remaining label unverified. No keys revoked or re-paired; do not publish device identifiers or key material.
+
+### Earlier handover (historical)
 
 **18 December 2026, 19:55 UTC.** Resume A–H below with F/G first where practical. Use [POCO main](https://github.com/khoa412729/POCO/commit/1526b554210da2b7cc942d9785afc83ff89aa7a5) for coding. Its differences from rebirth are documentation only. [Release 129](https://github.com/khoa412729/POCO/actions/runs/50237734609) remains successful at [f8d6260](https://github.com/khoa412729/POCO/commit/f8d6260f0de825b8fa4dcdc1a71c4c7699ccfb67) on rebirth and includes [5bbc8d6](https://github.com/khoa412729/POCO/commit/5bbc8d63958b074a261bc34ff189a1507030f552). Preserve the APK, signing identity and receipts below. Do not rebuild, reinstall or replay 128/129 for onboarding.
 
