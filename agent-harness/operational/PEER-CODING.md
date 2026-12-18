@@ -92,13 +92,30 @@ node "$POCO" exec-android 'cd "$HOME/AI-Workspace/Runtime/POCO-Agent" && python3
 
 In Debian check `uname -m`, `git --version`, `python3 --version`, `node --version`, `java -version`, `adb version` and `systemctl list-units 'actions.runner.*'` where relevant. Use the source checkout for Git and offline tests, the private companion for `python3 unified_runtime.py --skill-context` and live operations, and the runner's own checkout for CI. A guest CLI needs its enrolled transport for Android access. Verify SDK, cached inputs, signer continuity and artifact records using the linked runbook. Neither onboarding nor guest recovery needs a fresh APK.
 
+**Verified guest layout, 18 December 2026.** Under the existing repositories directory use the sibling Fundamentals checkout and POCO-main worktree for coding. POCO stays on rebirth. Check the actual branches with `git worktree list` before proceeding. The detached Fundamentals-Android checkout is historical and had untracked local work. Keep it intact. The Fundamentals sparse checkout includes this guide, the portfolio, POCO plan, ACC and the relevant skills. If a referenced file is absent, read it directly with `git show HEAD:relative/path`. Use the host CLI or connector for provider access. The guest shell had Git, Python 3.11, Java 17, ADB and Node 18 on PATH. The existing Node 24 environment supports the ACC checks. gh, claude and codex were absent from the inspected PATH.
+
+From the guest Fundamentals checkout, use the existing Node runtime without changing shell startup:
+
+```sh
+node24="$HOME/AI-Workspace/Environments/node24/node_modules/.bin/node"
+"$node24" automation/status.mjs
+"$node24" --test automation/status.test.mjs
+```
+
+If gh is unavailable, the following read-only REST query uses Python's standard library for this public run. For private resources use an authorized client. A failed anonymous read does not establish the state of a private resource.
+
+```sh
+python3 -c 'import json,urllib.request as u; r=json.load(u.urlopen("https://api.github.com/repos/khoa412729/POCO/actions/runs/50294867688")); print(r["head_sha"],r["run_attempt"],r["status"],r["conclusion"])'
+```
+
 ## CI, API and deployment readback
 
 ```sh
 gh auth status
 gh pr list -R khoa412729/Rift-suite
 gh run list -R khoa412729/POCO
-gh run view 50294867688 -R khoa412729/POCO --json headSha,status,conclusion,attempt,jobs
+gh run view 50294867688 -R khoa412729/POCO --json headSha,status,conclusion,jobs
+gh api repos/khoa412729/POCO/actions/runs/50294867688 --jq '[.run_attempt,.status,.conclusion]'
 gh api repos/khoa412729/POCO/actions/runners --jq '.runners[] | [.status,.busy,[.labels[].name]]'
 ```
 
