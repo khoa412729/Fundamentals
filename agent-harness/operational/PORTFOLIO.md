@@ -127,9 +127,11 @@ Codex and Claude Code take turns at the owner's direction. Start at current [AGE
 4. **Checkpoint continuously.** At meaningful changes, before a long or externally visible operation when practical, on new evidence or blockers and before switching, update the existing task document, PR or checkpoint in scope. Record goal and decisions, repo/ref and last verified SHA, pending local changes by state, test outcomes and limits, run/receipt links, installed or deployed identity, uncertain effects, next concrete action and what to avoid repeating. Link from here for portfolio-level changes. Keep sensitive detail private. Record intent separately from observed success. If interrupted mid-write, compare the destination and history before retrying.
 5. **Publish and verify.** Where authorized, review scoped diffs, use normal fast-forward pushes from the checked base and confirm remote SHA/content. If the remote advanced, inspect and integrate concurrent work without force or reset. Keep this index documentation-only. The runtime registry and job receipts are for real supported execution. Neither switching clients nor documenting progress dispatches work or grants permission.
 
-### Peer coding checkpoint — 2026-12-18
+### Peer coding checkpoint — 2026-12-19
 
-First Claude Code assignment is [POCO Clean Foundation](POCO-PRE-UXUI.md#peer-resume). Keep A–H and accepted evidence. The hub, POCO, Rift Suite and Sandbox use root AGENTS.md with CLAUDE.md imports. ACC and Zenny share this hub. [Onboarding](PEER-CODING.md) covers client checks and fallback. Continue in the project record even when the other device or client is unavailable.
+Claude Code took the [POCO Clean Foundation](POCO-PRE-UXUI.md#peer-resume) assignment and published [source](https://github.com/khoa412729/POCO/commit/e59466a0a9939aa68db64c0966c374d23a9b72e6) and [handover evidence](https://github.com/khoa412729/Fundamentals/commit/9349fd21de08bded4415cf26beac59eb313e9ca0). Codex resumed from GitHub and checked the deployed companion, installed APK and runner receipts directly. Pause at the linked checkpoint. Check for new work before resuming. The owner switches turns manually. See [client and workspace guidance](PEER-CODING.md).
+
+ACC remains in maintenance with separate research. At this readback Health reported 1.1.12, Ops RUN/OK and the daily task completed. The source manifest verified revision 26. No worker request or deployment. Zenny was offline in RDC. Rift product work remains paused, with QA PRs [4](https://github.com/khoa412729/Rift-suite/pull/4) and [5](https://github.com/khoa412729/Rift-suite/pull/5) open as drafts.
 
 ### Earlier handover evidence
 
