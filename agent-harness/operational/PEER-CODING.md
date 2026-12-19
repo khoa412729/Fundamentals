@@ -55,6 +55,8 @@ A prompt can also explicitly request reading the root and scoped instructions. C
 
 **Local load evidence, 2026-12-18.** Claude Code 2.1.352 on Linux, isolated home, dummy key, loopback endpoint returning an error, tools disabled. Inspected outgoing instruction text without model execution. Root imports present in Fundamentals, POCO, Rift-suite and Sandbox. In 10 child starts (automation, operational, app, runtime, four Rift modules and two campaigns), the parent fallback text survived while the root import was absent. Explicit prompt-file inclusion restored the root in all 10. Local module/campaign imports loaded in all six scoped starts. Codex CLI 0.172.0-alpha.2 prompt inspection found the root at all 14 locations and applicable scoped guidance at all six. This measures loading only. Windows sign-in, model behavior and device connectivity require separate evidence.
 
+**Claude Code cloud session, 19 December 2026.** A claude.ai cloud container clones POCO, Fundamentals and Rift-suite and pushes through the session's Git proxy once the repositories are attached to the session. Its preinstalled `gh` token was invalid; REST reads of POCO workflow runs and jobs worked, runner inventory did not. Node 22 and Python 3.13 run the POCO offline suites. The container has no route to RDC, ADB, Debian SSH or the Android SDK download host, so live device work needs an attached computer or a Codex/host turn. Pushes to POCO rebirth were held for owner approval.
+
 ### Windows and Zenny
 
 Use an ordinary PowerShell session on the intended Windows host. Locate the existing workspace and installations before changing anything.
