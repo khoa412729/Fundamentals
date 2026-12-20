@@ -5,7 +5,7 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 20/12/2026 16:40 UTC · Claude Code (cloud). Thay thế toàn bộ mục này ở mỗi checkpoint, không nối thêm ([PORTFOLIO §5](PORTFOLIO.md#5-handover--resume-protocol)). *Quan sát* = đọc trực tiếp qua RDC, chỉ đọc, 16:33–16:35 UTC. *Dự định* = chưa làm.
+- **Cập nhật:** 20/12/2026 16:41 UTC · Claude Code (cloud). Thay thế toàn bộ mục này ở mỗi checkpoint, không nối thêm ([PORTFOLIO §5](PORTFOLIO.md#5-handover--resume-protocol)). *Quan sát* = đọc trực tiếp qua RDC, chỉ đọc, 16:33–16:41 UTC. *Dự định* = chưa làm.
 - **SHA đã xác minh** (`git ls-remote`, 16:32 UTC): POCO main [`76d9171`](https://github.com/khoa412729/POCO/commit/76d9171c6ed0672a90953520a0d9e0d18a7e1fae) · POCO rebirth [`f3e6155`](https://github.com/khoa412729/POCO/commit/f3e615591b812287897ea71bec1cdb6489c06b55) · Fundamentals main [`afd6b35`](https://github.com/khoa412729/Fundamentals/commit/afd6b35cf4ed6faf8ba10c63e0a205c6259e9520) (gốc của bản cập nhật này).
 - **APK đã cài (quan sát):** 5.2.11-poco/130, SHA-256 `9172ed4b…507aad7e`, thay lúc 13:14:03 UTC. Trùng bản ký và biên nhận `replaced` của `f3e6155`.
 - **Companion (quan sát):** 68/68 tệp runtime trùng blob của `f3e6155`; so với main chỉ khác `surface_display.py` (#14). `--discover` qua `exec-android` trả `native.connected=true`. Debian chạy từ khoảng 16:15 UTC; runner `NOVA-POCO` và `peerbridge-sshd` active; `adb devices` trong guest có một thiết bị. Relay PeerBridge phía Android: UNVERIFIED.
@@ -23,7 +23,7 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
   - POCO [#14](https://github.com/khoa412729/POCO/pull/14) đã merge vào main nhưng **chưa áp dụng**: guest chưa có `poco-adb-connect.service` (quan sát), companion chưa đồng bộ `surface_display.py`, chưa phát hành.
   - Checklist A–E trên máy ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7889601594): chưa chạy, cần chủ máy đồng ý.
   - Rút gọn entry path (chỉ tài liệu): Fundamentals [#25](https://github.com/khoa412729/Fundamentals/pull/25) và POCO [#15](https://github.com/khoa412729/POCO/pull/15), mở lúc 16:40 UTC, chưa merge; merge Fundamentals trước.
-- **Bước tiếp theo (dự định):** khi chủ máy đồng ý, chạy `sudo sh embedded/guest-system/install.sh` từ main trong guest, khởi động lại guest theo đường hiện có rồi chạy ca C. Độc lập với việc đó, PR vào main: quyết định có coi `crosvm device fs` không còn VM là trạng thái cũ trong `TerminalVm.hasVmProcess` hay không, và tìm nguyên nhân guest dừng lúc 16:00:16.
+- **Bước tiếp theo (dự định):** khi chủ máy đồng ý, fast-forward checkout `POCO-main` trong guest lên main (đang ở `01c4e7d`, chưa có `embedded/guest-system/`; quan sát), chạy `sudo sh embedded/guest-system/install.sh` từ đó, khởi động lại guest theo đường hiện có rồi chạy ca C. Độc lập với việc đó, PR vào main: quyết định có coi `crosvm device fs` không còn VM là trạng thái cũ trong `TerminalVm.hasVmProcess` hay không, và tìm nguyên nhân guest dừng lúc 16:00:16.
 - **Lưu ý:** push lên `rebirth` có thể build và cài APK lên điện thoại. Main đang khác rebirth ở `runtime/`, `embedded/` và `tools/`, nên đưa main sang rebirth sẽ kích hoạt phát hành. Tài liệu chỉ đưa vào main. Không làm UX/UI overhaul trong phase này.
 
 ## Báo cáo ngắn
