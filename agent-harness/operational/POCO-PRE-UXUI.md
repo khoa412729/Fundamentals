@@ -5,7 +5,7 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Báo cáo ngắn
 
-**Cập nhật ngày 20/12/2026, giờ Việt Nam. POCO đã cập nhật runtime `43f6802` và đang chạy bản vá ADB `80d0e4c` (5.2.11-poco/130). Clean Foundation còn mở, chưa triển khai UX/UI Overhaul.**
+**Cập nhật ngày 20/12/2026, 15:35 UTC. POCO chạy `f3e6155` (5.2.11-poco/130): sửa đường tắt Debian, `vm_open` và bộ chuyển tiếp PeerBridge. Clean Foundation còn mở, chưa triển khai UX/UI Overhaul.**
 
 - **Chuyển kết nối giữa phiên.** [PR #5](https://github.com/khoa412729/POCO/pull/5) đã merge và đồng bộ vào Debian. Phiên tự động ưu tiên Embedded Shell, có thể chuyển qua lại với ADB và yêu cầu đọc lại giao diện trước khi tiếp tục. Hai chiều đã qua kiểm tra trên POCO.
 - **Khởi điểm.** Kế thừa bản 127 đã nghiệm thu, bộ Slim và tám kỹ thuật dùng chung. Hợp nhất sáu bộ đầu vào build, thu hồi ròng khoảng 3,98 GiB trong Debian. Dữ liệu, quyền truy cập và danh tính ký được giữ nguyên.
@@ -18,9 +18,39 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 - **[Kiểm tra sau khởi động lại](https://github.com/khoa412729/POCO/issues/3#issuecomment-7880703184).** Ở lần khởi động 43, POCO tự kết nối lại ADB sau khoảng 6,5 giây kể từ khi ứng dụng xử lý sự kiện khởi động. Debian đã xác minh đúng thiết bị và địa chỉ kết nối.
 - **[Mất và có lại Wi-Fi](https://github.com/khoa412729/POCO/issues/3#issuecomment-7880782284).** Tắt Wi-Fi trên POCO 18 giây rồi bật lại trong lần khởi động 43. POCO kết nối lại cùng điểm phát và tự khôi phục ADB khoảng 5 giây sau lần đầu ghi nhận Wi-Fi sẵn sàng. Debian xác minh kết nối thành công.
 - **[Hotspot đổi BSSID](https://github.com/khoa412729/POCO/issues/3#issuecomment-7880857640).** Tên Wi-Fi giữ nguyên nhưng địa chỉ điểm phát đã thay đổi. Android yêu cầu chủ máy xác nhận trước khi ADB kết nối lại. Lần này có thao tác thủ công.
-- **Còn mở.** Theo dõi phiên ADB trên Debian sau khi đổi mạng. Nhập IME trên màn hình phụ bị giới hạn bởi tiêu điểm của Android. Còn tên runner, nguyên nhân Debian dừng đột ngột (01:05 và 07:08 UTC) và I/O. Chưa có nghiệm thu ACC qua cloud.
+- **Phát hành chiều 20/12.** [#9](https://github.com/khoa412729/POCO/pull/9) sửa cài đặt guest để Terminal tắt Debian êm, không mất journal. [#12](https://github.com/khoa412729/POCO/pull/12) giúp PeerBridge tự chạy sau khi khởi động máy. APK trên máy khớp bản ký `9172ed4b…507aad7e`.
+- **Còn mở.**
+  - Guest mất mạng sau khi cập nhật app, và kênh tắt máy lại mất.
+  - Nghiệm thu PeerBridge sau khi khởi động lại điện thoại.
+  - Guest chưa tự nối lại ADB sau khi khởi động lại.
+  - Nhập IME trên màn hình phụ.
+  - Tên runner, I/O.
+  - Chưa nghiệm thu ACC qua cloud.
 
 ## Peer resume
+
+**[Guest shutdown, `vm_open` and PeerBridge](https://github.com/khoa412729/POCO/issues/3#issuecomment-7887240827) · 20 December 2026, 15:35 UTC · Claude Code, with [Codex recovery](https://github.com/khoa412729/POCO/issues/3#issuecomment-7889315965).** POCO main is `34afe3f`. Rebirth and the installed APK are `f3e6155`, from [50629024024](https://github.com/khoa412729/POCO/actions/runs/50629024024). The run shows failure because the runner was lost after installation. Receipt `replaced`, signed and installed SHA-256 `9172ed4b…507aad7e`, Kotlin 113/113. Receipts for every release that day are in [rebirth.md](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md).
+
+- **Guest shutdown path.**
+  - Terminal's guest agents gave up at boot after five refused connections. NSD also resolved ttyd to an IPv6 address that Terminal's gRPC refuses.
+  - Without the agents, Terminal hard-stopped the VM, and ext4 recovery dropped the system journal of those boots.
+  - [`embedded/guest-system`](https://github.com/khoa412729/POCO/tree/main/embedded/guest-system) is installed on the guest: unlimited agent retry, IPv4-only Avahi, persistent journal with 10 s sync, runner stop 15 s, shutdown sync, clock-epoch timer.
+  - Verified: agents active, shutdown and forwarding queues opened, e2fsck clean, poweroff about 16 s instead of 35 s.
+- **App.**
+  - `vm_open` reads the device's `Resumed:` lines. Codex saw `terminal_shown` live, which closes case 3 of [#6](https://github.com/khoa412729/POCO/pull/6). Cases 1, 2 and 5 passed earlier. Case 4 remains offline-only.
+  - `last_terminal_failure` ignores failures from before the POCO process.
+- **PeerBridge.**
+  - POCO keeps the owner's `peerbridge-relay/relay.cjs` on port 48765 when `computing` `peer_relay` is enabled. It was enabled at 15:29 UTC and runs. A killed relay came back within 29 s.
+  - Acceptance after a phone restart, from Zenny with `put`/`get`, is still open.
+- **After the update.**
+  - The guest lost its IPv4 address. Codex restarted Debian with owner consent. The stop was again hard (`mShutdownRunnable is not ready`) and e2fsck repaired the file system.
+  - The next start has stayed ready. ADB was restored and connectivity tests passed.
+- **Next.**
+  - Find why the guest lost its network after the app update and why the shutdown channel was missing.
+  - PeerBridge acceptance after a phone restart.
+  - After the next guest start, confirm the clock starts near real time and the previous journal is kept.
+  - Decide whether the guest should reconnect ADB itself after a guest restart. A release stops with `Paired device unavailable` until it does.
+  - Continue A–H.
 
 **[Automatic session recovery](https://github.com/khoa412729/POCO/issues/3#issuecomment-7884870488) · 20 December 2026, 10:17 UTC · Codex and Claude Code.** With owner approval, [POCO PR #5](https://github.com/khoa412729/POCO/pull/5) merged to main as `43f6802` with the tested tree of `58afdb5`. Four verified files synced to the companion. All 68 deployed runtime files match. APK and rebirth remain at `80d0e4c`.
 
