@@ -5,7 +5,7 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Báo cáo ngắn
 
-**Cập nhật ngày 19/12/2026, giờ Việt Nam. Bản 130 (5.2.11-poco) đã được cài đặt và nghiệm thu trên POCO. Clean Foundation còn mở, chưa triển khai UX/UI Overhaul.**
+**Cập nhật ngày 20/12/2026, giờ Việt Nam. POCO đã cài bản vá ADB `80d0e4c` (5.2.11-poco/130). Clean Foundation còn mở, chưa triển khai UX/UI Overhaul.**
 
 - **Khởi điểm.** Kế thừa bản 127 đã nghiệm thu, bộ Slim và tám kỹ thuật dùng chung. Hợp nhất sáu bộ đầu vào build, thu hồi ròng khoảng 3,98 GiB trong Debian. Dữ liệu, quyền truy cập và danh tính ký được giữ nguyên.
 - **Đã sửa.** Tích hợp [ADB recovery](https://github.com/khoa412729/POCO/commit/5bbc8d6), sửa Sharp tạo PNG, gộp đường điều khiển màn hình phụ và loại bỏ các cầu nối cũ. Khi [CI bản 128](https://github.com/khoa412729/POCO/actions/runs/50077684407) mất runner sau khi cài, đã đối chiếu APK và sửa quy trình phát hành để bảo toàn phiên Terminal.
@@ -13,9 +13,16 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 - **Đã kiểm chứng trên máy.** Màn hình phụ và OCR Anh–Việt trên Clock, truyền tệp hai chiều, khôi phục tác vụ, Sharp, hai đường ADB và kiểm tra ACC cục bộ. Ping trung vị giảm từ 52,85 xuống 11,25 ms qua tám lượt đo mỗi lần.
 - **Tiếp quản 19/12.** Claude Code đã cập nhật quy trình phát hành, tên đầu ra native và sửa `stable_screen`. Codex đối chiếu lại trên máy. Hai lượt CI từng chờ đều thành công và ghi nhận APK đã có sẵn. Runner nhận việc sau khi Debian đồng bộ giờ. Mã sửa đã có trong runtime.
 - **Phát hành 01c4e7d chiều 19/12.** Đã sửa lỗi tác vụ native gõ chữ khi màn hình còn chuyển cảnh. Thêm cơ chế để Debian nhờ POCO bật lại Wireless debugging; cơ chế này chỉ chạy khi chủ máy cho phép. Bản cài trên máy khớp SHA-256. Đã kiểm chứng trên máy: tác vụ chuyển cảnh chạy xong 3/3 lần, đổi cổng ADB, nối tiếp truyền tệp. Debian tự nhờ bật lại ADB thành công trong 16–37 giây, và yêu cầu dùng lại bị từ chối. Đã dọn APK trùng.
-- **Còn mở.** Xác minh ADB khi Android khởi động lạnh. Nhập IME trên màn hình phụ bị giới hạn bởi tiêu điểm của Android. Còn tên runner, nguyên nhân Debian dừng đột ngột (01:05 và 07:08 UTC) và I/O. Chưa có nghiệm thu ACC qua cloud.
+- **Phát hành ngày 20/12.** [Bản vá ADB](https://github.com/khoa412729/POCO/actions/runs/50579145809) đã qua 87 kiểm thử Android. APK trên máy khớp bản ký. ADB và Debian kết nối được sau khi cập nhật.
+- **Còn mở.** Xác minh ADB tự kết nối lại khi Wi-Fi trở lại và khi Android khởi động lạnh trên hotspot của máy khác. Nhập IME trên màn hình phụ bị giới hạn bởi tiêu điểm của Android. Còn tên runner, nguyên nhân Debian dừng đột ngột (01:05 và 07:08 UTC) và I/O. Chưa có nghiệm thu ACC qua cloud.
 
 ## Peer resume
+
+**ADB recovery release · 20 December 2026, 04:15 UTC / 11:15 ICT · Codex.** The [previous cold boot](https://github.com/khoa412729/POCO/issues/3#issuecomment-7879903645) reached Wi-Fi on another phone's hotspot. Android disabled Wireless debugging 123 ms after enabling it. The owner restored it manually. [PR #4](https://github.com/khoa412729/POCO/pull/4) waits for addressed Wi-Fi and retries a reverted setting with bounded delays. It preserves explicit owner-off decisions and Android pairing.
+
+- The owner requested deployment. Both branches reached `80d0e4c`. [Release 50579145809](https://github.com/khoa412729/POCO/actions/runs/50579145809) passed 87/87 Android tests, signing, installation and cleanup. The receipt records `replaced` at 5.2.11-poco/130. Installed APK, signed artifact and receipt agree on SHA-256 `7286f742…cf9e`. Foreground service authenticated, primary sample unchanged, no Terminal handoff required.
+- [Device readback](https://github.com/khoa412729/POCO/issues/3#issuecomment-7880322576). Synced only `tests/device_connectivity.py` after verifying its prior blob. All 68 companion files present match the release. Live connectivity, native and embedded shell probes, local endpoint, cache and enrolled serial passed. Boot count remained 42 with `package_update` and zero retry attempts.
+- **Next with owner.** Restart Android and unlock on the external hotspot. Observe automatic recovery before any manual intervention, then run `python3 tests/device_connectivity.py --previous-boot 42` in the companion. Wi-Fi return and patched cold-boot recovery remain unverified. Earlier guest stability items remain open.
 
 **Release and device check · 19 December 2026, 08:55 UTC / 15:55 ICT · Claude Code on Debian.** The 04:50 branches landed through the owner-approved cloud peer: bundles went into a private artifact and their SHA-256 was checked. POCO [PR #2](https://github.com/khoa412729/POCO/pull/2) merged as 01c4e7d. It is a merge commit, and its tree is identical to 198e3f8. rebirth was fast-forwarded a56c6ad → 01c4e7d. Fundamentals main is 150dbc5. The cloud peer re-ran Kotlin 80/80, Python 49 and Node 13/13.
 
