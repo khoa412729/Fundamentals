@@ -41,7 +41,8 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
   - `last_terminal_failure` ignores failures from before the POCO process.
 - **PeerBridge.**
   - POCO keeps the owner's `peerbridge-relay/relay.cjs` on port 48765 when `computing` `peer_relay` is enabled. It was enabled at 15:29 UTC and runs. A killed relay came back within 29 s.
-  - Acceptance after a phone restart, from Zenny with `put`/`get`, is still open.
+  - Codex ran Zenny's `where`, `put` and `get`: all passed with SHA-256 matching both ways. Recovery after a phone restart is still open.
+  - Release receipt also records `POCO_PRIMARY_SAMPLE=unverified_or_changed`. Claude merged POCO #11 and pushed this entry at 15:35 UTC, before reading [Codex's handover](https://github.com/khoa412729/POCO/issues/3#issuecomment-7889459925), which ends self-merge for this turn. Later changes go through PRs.
 - **After the update.**
   - The guest lost its IPv4 address. Codex restarted Debian with owner consent. The stop was again hard (`mShutdownRunnable is not ready`) and e2fsck repaired the file system.
   - The next start has stayed ready. ADB was restored and connectivity tests passed.
