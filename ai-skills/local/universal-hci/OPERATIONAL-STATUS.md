@@ -1,6 +1,6 @@
 # Zenny and POCO — operational adoption checkpoint
 
-**2026-12-19 peer handoff.** The [current POCO checkpoint](../../../agent-harness/operational/POCO-PRE-UXUI.md#peer-resume) records installed 5.2.11-poco/130, native and Debian ADB verification and companion readback. See [peer access](../../../agent-harness/operational/PEER-CODING.md#actual-peer-handoff-on-19-december-2026) for Claude Code on Windows and Debian. Check each route independently. Earlier DroidPilot results below are historical.
+**2026-12-19 peer handoff.** The [current POCO checkpoint](../../../agent-harness/operational/POCO-PRE-UXUI.md#current-state) records installed 5.2.11-poco/130, native and Debian ADB verification and companion readback. See [peer access](../../../agent-harness/operational/PEER-CODING.md#actual-peer-handoff-on-19-december-2026) for Claude Code on Windows and Debian. Check each route independently. Earlier DroidPilot results below are historical.
 
 **2026-12-17 POCO direction update:** [Pre-UX/UI — Clean Foundation](../../../agent-harness/operational/POCO-PRE-UXUI.md) now governs POCO development. The 2026-12-15 acceptance below remains historical evidence; its POCO maintenance-only disposition is superseded. Zenny's disposition is unchanged.
 
