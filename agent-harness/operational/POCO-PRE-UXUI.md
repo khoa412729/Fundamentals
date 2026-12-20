@@ -21,6 +21,7 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 - **Phát hành chiều 20/12.** [#9](https://github.com/khoa412729/POCO/pull/9) sửa cài đặt guest để Terminal tắt Debian êm, không mất journal. [#12](https://github.com/khoa412729/POCO/pull/12) giúp PeerBridge tự chạy sau khi khởi động máy. APK trên máy khớp bản ký `9172ed4b…507aad7e`.
 - **Còn mở.**
   - Guest mất mạng sau khi cập nhật app, và kênh tắt máy lại mất.
+  - Debian dừng lúc 16:00 UTC ngày 20/12. Tiến trình `crosvm device fs` mồ côi giữ POCO ở `vm_stopping`; phải force-stop Terminal mới khởi động lại được.
   - Nghiệm thu PeerBridge sau khi khởi động lại điện thoại.
   - Guest chưa tự nối lại ADB sau khi khởi động lại.
   - Nhập IME trên màn hình phụ.
@@ -28,6 +29,29 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
   - Chưa nghiệm thu ACC qua cloud.
 
 ## Peer resume
+
+**Account skill sync and guest restart · 20 December 2026, 16:20 UTC · Claude Code.** Follows [PR #22](https://github.com/khoa412729/Fundamentals/pull/22), which merged the [POCO entry skill](../../ai-skills/local/poco/SKILL.md).
+
+- **Account.**
+  - On claude.ai the skill is the plugin "Poco" under My Uploads, holding `skills/poco/SKILL.md`. `claude.ai/customize/skills/yours` now redirects to `claude.ai/plugins/yours`.
+  - With owner consent, Claude drove Chrome on Zenny's main desktop and used the plugin page's **Upload new version** with a ZIP of `poco/SKILL.md`, blob `24bac0b`.
+  - Version went from v1 to v2 with the same skill id and a single entry. Earlier versions stay in the plugin's history.
+  - A cloud session's plugin save refuses and asks for a `.plugin` file card instead.
+- **Guest receipt.**
+  - A one-turn Claude Code 2.1.353 session in the guest synced the plugin to `~/.claude/plugins/synced/<org>/poco/`. Its `SKILL.md` is blob `24bac0b`, the same bytes as main.
+  - No other `poco` copy exists in the user or project skill folders.
+  - CLAUDE.md in `POCO-main`, `POCO`, `Fundamentals` and the runtime directory imports `@AGENTS.md`. `POCO-main` matches the origin/main blobs.
+- **Runtime checks, 15:40–15:45 UTC.**
+  - Android shell UID 2000; `probe` ready.
+  - `--discover` through `exec-android` returned `native.connected=true`, with readiness verified and every check true. Plain `exec` lists the same 34 capabilities with `connected=false`.
+  - `--skill-context` returns SKILL.md, interaction.md and app-cards.md, each matching main's blob.
+  - `--validate` passed. `--execute` of `interaction_status` printed one progress line and a final JSON line: `DONE`, `dispatched=0`, `ACCESSIBLE_WINDOW_PRESENT`.
+- **Guest stop at 16:00:16 UTC.**
+  - Terminal logged `vm_stopped` with no guest request from this session after 15:45. The cause is unknown.
+  - An orphaned `crosvm device fs` process (Terminal's virtiofs helper, parent 1) stayed behind. `TerminalVm.hasVmProcess` matches any process named `crosvm`, so POCO kept `vm_state=vm_stopping` and `vm_start` declined to launch. No `avf_tap` interface and no `VmLauncherService` remained.
+  - With owner consent, `am force-stop com.android.virtualization.terminal` cleared the orphan. `vm_start` then launched on the managed display. `terminal_service_found` came after 11.8 s, `probe` was ready and the ADB endpoint synced.
+  - The phone was locked afterwards, so readiness reported `unlocked=false` and `window_available=false` while transport stayed connected.
+- **Next.** Decide whether a `crosvm device fs` helper without a VM should count as stale. Find what stopped the guest at 16:00.
 
 **[Guest shutdown, `vm_open` and PeerBridge](https://github.com/khoa412729/POCO/issues/3#issuecomment-7887240827) · 20 December 2026, 15:35 UTC · Claude Code, with [Codex recovery](https://github.com/khoa412729/POCO/issues/3#issuecomment-7889315965).** POCO main is `34afe3f`. Rebirth and the installed APK are `f3e6155`, from [50629024024](https://github.com/khoa412729/POCO/actions/runs/50629024024). The run shows failure because the runner was lost after installation. Receipt `replaced`, signed and installed SHA-256 `9172ed4b…507aad7e`, Kotlin 113/113. Receipts for every release that day are in [rebirth.md](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md).
 
