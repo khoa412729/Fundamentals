@@ -5,8 +5,9 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Báo cáo ngắn
 
-**Cập nhật ngày 20/12/2026, giờ Việt Nam. POCO đã cài bản vá ADB `80d0e4c` (5.2.11-poco/130). Clean Foundation còn mở, chưa triển khai UX/UI Overhaul.**
+**Cập nhật ngày 20/12/2026, giờ Việt Nam. POCO đã cập nhật runtime `43f6802` và đang chạy bản vá ADB `80d0e4c` (5.2.11-poco/130). Clean Foundation còn mở, chưa triển khai UX/UI Overhaul.**
 
+- **Chuyển kết nối giữa phiên.** [PR #5](https://github.com/khoa412729/POCO/pull/5) đã merge và đồng bộ vào Debian. Phiên tự động ưu tiên Embedded Shell, có thể chuyển qua lại với ADB và yêu cầu đọc lại giao diện trước khi tiếp tục. Hai chiều đã qua kiểm tra trên POCO.
 - **Khởi điểm.** Kế thừa bản 127 đã nghiệm thu, bộ Slim và tám kỹ thuật dùng chung. Hợp nhất sáu bộ đầu vào build, thu hồi ròng khoảng 3,98 GiB trong Debian. Dữ liệu, quyền truy cập và danh tính ký được giữ nguyên.
 - **Đã sửa.** Tích hợp [ADB recovery](https://github.com/khoa412729/POCO/commit/5bbc8d6), sửa Sharp tạo PNG, gộp đường điều khiển màn hình phụ và loại bỏ các cầu nối cũ. Khi [CI bản 128](https://github.com/khoa412729/POCO/actions/runs/50077684407) mất runner sau khi cài, đã đối chiếu APK và sửa quy trình phát hành để bảo toàn phiên Terminal.
 - **Đã phát hành.** [CI bản 129](https://github.com/khoa412729/POCO/actions/runs/50237734609) thành công ngày 18/12. Hai nhánh GitHub và 68 tệp runtime Debian khớp [f8d6260](https://github.com/khoa412729/POCO/commit/f8d6260). APK trên máy khớp SHA-256 bản ký. Debian không khởi động lại, runner ghi đủ biên nhận.
@@ -20,6 +21,12 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 - **Còn mở.** Theo dõi phiên ADB trên Debian sau khi đổi mạng. Nhập IME trên màn hình phụ bị giới hạn bởi tiêu điểm của Android. Còn tên runner, nguyên nhân Debian dừng đột ngột (01:05 và 07:08 UTC) và I/O. Chưa có nghiệm thu ACC qua cloud.
 
 ## Peer resume
+
+**[Automatic session recovery](https://github.com/khoa412729/POCO/issues/3#issuecomment-7884870488) · 20 December 2026, 10:17 UTC · Codex and Claude Code.** With owner approval, [POCO PR #5](https://github.com/khoa412729/POCO/pull/5) merged to main as `43f6802` with the tested tree of `58afdb5`. Four verified files synced to the companion. All 68 deployed runtime files match. APK and rebirth remain at `80d0e4c`.
+
+- `--auto-session paired` prefers Embedded Shell. Switches happen between commands. A live display is reused only after validation. Otherwise the runtime creates a replacement. Observe again with `observe`, `frame` or `perceive` before acting. A status query cannot release the input guard. Check receipts when the delivery outcome is unknown.
+- Cloud passed 69 Python runtime tests, 13 Node transport tests, 2 packaging tests and the retry suite. The deployed companion passed its 65 tests. With Clock on a secondary display, a private ADB disconnect switched to Embedded Shell, withheld two inputs and replayed none. The reverse test stopped the test display owner and simulated an unavailable terminal socket for the test process only. Both routes passed on the installed runtime. One earlier pass through the ADB disconnect path saw the primary app change before final verification. A repeat with stable foreground passed both primary and cleanup checks.
+- Terminal showed `onVmError` and the guest was unreachable before sync. Debian resumed before the tests. Latest checks found both transports and endpoint sync ready. Guest stability and network consent remain separate issues.
 
 **ADB recovery release · 20 December 2026, 04:15 UTC / 11:15 ICT · Codex.** The [previous cold boot](https://github.com/khoa412729/POCO/issues/3#issuecomment-7879903645) reached Wi-Fi on another phone's hotspot. Android disabled Wireless debugging 123 ms after enabling it. The owner restored it manually. [PR #4](https://github.com/khoa412729/POCO/pull/4) waits for addressed Wi-Fi and retries a reverted setting with bounded delays. It preserves explicit owner-off decisions and Android pairing.
 
