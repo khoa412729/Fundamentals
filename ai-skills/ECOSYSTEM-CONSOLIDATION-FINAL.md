@@ -13,7 +13,7 @@ Both baseline commits were independently retrieved from the public upstream. Loc
 
 Private checkpoint contents remain on the owning devices. No local source, host paths, authentication material, configuration, or receipts are published. This is a source preservation receipt, not a functional test, build, release, or off-device disaster-recovery claim. Do not pull/reset/clean dirty source trees as part of consolidation. Preserve local recovery copies; a second-device/private backup is recommended before destructive device maintenance. No repository deletion is performed by this change.
 
-Canonical owner projects: Fundamentals, Rift-suite, Sandbox, OCI-Provisioning (retain existing freeze unless separately authorized). External tools remain separate upstream dependencies; no repository merging or automatic runtime adoption. Further changes should use a private reviewed source storage location if needed, not publish device-specific modifications by default.
+Canonical owner projects: Fundamentals, Rift-suite, Sandbox, OCI-Provisioning (retired by the owner; absent on 2026-12-21). External tools remain separate upstream dependencies; no repository merging or automatic runtime adoption. Further changes should use a private reviewed source storage location if needed, not publish device-specific modifications by default.
 
 ## 2026-12-17 — upstream-reference consolidation
 
