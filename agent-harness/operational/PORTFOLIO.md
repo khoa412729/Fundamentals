@@ -33,7 +33,7 @@ This direction does not grant access beyond actual OS, account, connector or ser
 | Interface | ChatGPT | Goal intake, clarification only when essential, planning and result delivery |
 | Coordination | Fundamentals / Personal AI OS | One portfolio, contextual planning, reusable workflows and evidence; no new engine |
 | Operations | ACC | Existing supported registry, worker, validation, receipts and scheduling |
-| Execution | Zenny / OCI (not provisioned) | Authorized local execution; future independent cloud capacity only after existing gates |
+| Execution | Zenny / POCO | Authorized local execution on the owner's devices; no independent cloud capacity (OCI retired 2026-12-21) |
 | Services | Apps Script / GitHub Actions / connected plugins | Existing schedules, CI and domain-specific tool operations, subject to their own capabilities |
 | Integration | Zalo Bridge | Preserve accepted bounded self-chat scope; no new admissions implied |
 | Specialized application | Rift Suite | Separate product and domain engine; existing paused status retained |
@@ -67,10 +67,10 @@ No synthetic baseline, invented metrics or extra scheduler. Record measurements 
 ### Non-disruptive work routing
 
 - C02/C05 bounded Core accepted; host-poller trial closed by owner. M01 routine reliability monitoring only; formal soak test retired and removed from the work program. C01/C03/C04 remain closed in accepted scope; no repeat dispatch or automatic rearm. Any recurring CI expansion is a separate gated decision.
-- Manage OCI as one infrastructure project, OCI — Máy chủ tự động 24/7 (I01–I03 are internal technical milestones, not separate projects). Continue existing scheduler verification and provisioning blocker resolution without resetting windows, bypassing guardrails or expanding permission. OCI remains unprovisioned until verified.
+- OCI — Máy chủ tự động 24/7 is retired by the owner ([2026-12-21](#oci-retired--owner-confirmed-2026-12-21-ict)). No VPS was ever provisioned. I01–I03 and their evidence remain history only; there is no OCI work to resume.
 - Preserve A01/A02 accepted integrations and demand-driven maintenance; maintain B01/B02 existing paused state. No Rift empirical test as an ACC gate.
 - Introduce practical work via existing authorized capabilities; prioritize a genuinely requested deliverable rather than a speculative infrastructure milestone. No new job or active work cancellation is authorized by this governance edit.
-- Cross-project reporting counts OCI once; I01–I03 appear only as internal milestones when technical detail is requested. Retain the following IDs and evidence, grouped as active / observing / blocked / accepted / paused. Do not delete historical records or duplicate jobs; reconcile conflicting or newer live receipts before any operational action.
+- Report OCI, if at all, as one retired project; I01–I03 appear only as historical milestones. Retain the following IDs and evidence, grouped as active / observing / blocked / accepted / paused. Do not delete historical records or duplicate jobs; reconcile conflicting or newer live receipts before any operational action.
 
 ## 2. Unified backlog and latest evidence
 
@@ -78,9 +78,9 @@ No synthetic baseline, invented metrics or extra scheduler. Record measurements 
 
 | Project | Overall state | Target outcome | Internal milestones |
 | --- | --- | --- | --- |
-| **OCI — Máy chủ tự động 24/7** | BLOCKED (provisioning); read-only monitoring partially accepted | One Always Free Ampere A1.Flex VPS, 2 OCPU / 12 GB, Singapore, capable of independent operation after verified setup | I01 fallback scheduler; I02 direct capacity monitor (native monitor PASS, direct path partial); I03 guarded automatic provisioning |
+| **OCI — Máy chủ tự động 24/7** | RETIRED 2026-12-21 (owner); never provisioned | One Always Free Ampere A1.Flex VPS, 2 OCPU / 12 GB, Singapore, capable of independent operation after verified setup | I01 fallback scheduler; I02 direct capacity monitor (native monitor PASS, direct path partial); I03 guarded automatic provisioning |
 
-Count this as **one unresolved infrastructure project**, not three projects or three independent deliverables. Keep all three internal milestone IDs, distinct acceptance gates, source links and evidence intact. Existing native/fallback/direct monitoring paths may run independently; their relationship is not a mandatory serial execution chain. The existing bounded monitoring window ends 2026-12-23 09:00 ICT; this is not a VPS delivery deadline. No slot is guaranteed. Completion requires a real, authorized instance provisioned and verified under the existing Always Free, IAM, cost, idempotency and runtime gates. Until then, do not claim independent cloud execution. 
+**Retired 2026-12-21:** the text below is the 12 December state, kept as history. Count this as one project, not three projects or three independent deliverables. Keep all three internal milestone IDs, distinct acceptance gates, source links and evidence intact. Existing native/fallback/direct monitoring paths may run independently; their relationship is not a mandatory serial execution chain. The existing bounded monitoring window ends 2026-12-23 09:00 ICT; this is not a VPS delivery deadline. No slot is guaranteed. Completion requires a real, authorized instance provisioned and verified under the existing Always Free, IAM, cost, idempotency and runtime gates. Until then, do not claim independent cloud execution. 
 
 ### Technical milestone ledger (not a project count)
 
@@ -110,7 +110,7 @@ As-of checkpoint, 2026-12-11. Re-read live sources before acting; historical PAS
 - [Personal AI OS v3.2 acceptance](../production/acceptance-v3.2.0.json) and [Unified Runtime acceptance](../../automation/unified-runtime/acceptance.json): bounded host acceptance; not worker v2 deployment or ongoing autonomous development.
 - [Release manifest](../../automation/release.json), [CI/CD runbook](../../automation/CI-CD.md), existing ACC Health/Ops: source release and fresh worker telemetry are separate.
 - [Pilot PR](https://github.com/khoa412729/Fundamentals/pull/1), its scope/checkpoint and independent acceptance comments: pilot-specific constraints and evidence. Do not merge or modify protected files based on this portfolio.
-- OCI monitor/provisioning and Zalo runbooks above: own domain gates. OCI-Executor direct access was not verified; a connector 404 is not evidence of deletion or failure.
+- Zalo runbooks above: own domain gates. OCI runbooks were retired with the project; OCI-Provisioning links above may no longer resolve.
 - Live ChatGPT task status must be read from the existing task service; only the finite development pilot was paused, bridge retained. No private task IDs or prompt contents published here.
 
 ## 4. Decision log and authorization boundaries
@@ -121,7 +121,7 @@ As-of checkpoint, 2026-12-11. Re-read live sources before acting; historical PAS
 
 Codex and Claude Code take turns at the owner's direction. Start at current [AGENTS.md](../../AGENTS.md). See [client and workspace procedures](PEER-CODING.md). Resume the assigned outcome without relying on a final message from the previous peer.
 
-1. **Recover intent.** Read the latest owner direction and relevant project record. Distinguish decisions and accepted results from older proposals. The dated history below preserves prior scopes. OCI is frozen, Rift product work paused, ACC in maintenance with separate research, and the POCO plan governs Android development.
+1. **Recover intent.** Read the latest owner direction and relevant project record. Distinguish decisions and accepted results from older proposals. The dated history below preserves prior scopes. OCI is retired, Rift product work paused, ACC in maintenance with separate research, and the POCO plan governs Android development.
 2. **Reconstruct state.** Check actual checkout, branch, HEAD, upstream, worktrees, staged, unstaged and untracked files, unfinished Git operations and processes. Compare remote refs, open PRs and exact workflow runs with runtime, artifact and receipt evidence. A new checkout cannot recover unpublished files. Identify what is missing and proceed on independent evidence.
 3. **Continue safely.** Reuse completed work. Follow queued/running jobs by ID and attempt. After a lost response, first check whether the intended effect happened, including after failed CI. Resume only remaining work. Preserve uncertain effects for reconciliation while progressing unrelated items. A missing connector limits that route only. Use an existing authorized alternative when available.
 4. **Checkpoint continuously.** At meaningful changes, before a long or externally visible operation when practical, on new evidence or blockers and before switching, update the existing task document, PR or checkpoint in scope. Record goal and decisions, repo/ref and last verified SHA, pending local changes by state, test outcomes and limits, run/receipt links, installed or deployed identity, uncertain effects, next concrete action and what to avoid repeating. Link from here for portfolio-level changes. Keep sensitive detail private. Record intent separately from observed success. Write times in Vietnam time (ICT, UTC+7) and name the zone once per record; a quoted log or API stamp may keep its own zone if labelled. If interrupted mid-write, compare the destination and history before retrying. For POCO, record each checkpoint by replacing the Master Plan's [Current state](POCO-PRE-UXUI.md#current-state), about 250 words with one sentence per bullet, or in [handover issue #3](https://github.com/khoa412729/POCO/issues/3). Do not append entries to the plan's Peer resume. Put longer detail in #3, a POCO [audit](https://github.com/khoa412729/POCO/tree/main/docs/audits) or the [history archive](archive/POCO-PRE-UXUI-history.md), and link it from Current state.
@@ -264,6 +264,9 @@ Standalone ACC Android Relay version 1 deployed at 19:20 ICT from reviewed Relay
 
 ## OCI project — owner-directed FULL FREEZE (2026-12-12 ICT)
 Owner requested full OCI freeze. I01–I03 now FROZEN (historical evidence retained), not accepted/completed. Independent OCI cloud runtime becomes optional rather than a dependency for ACC/Zenny/Poco practical adoption. All six OCI-Provisioning GitHub workflows verified disabled_manually via authenticated CLI; Apps Script Direct Capacity Monitor and Scheduler Fallback shutdown/readback pending. No automatic rearm, schedule extension, further OCI development, PLAN/APPLY, IAM/WIF change, or paid upgrade. Preserve existing resources and evidence. This disposition supersedes earlier OCI continuation guidance only; other project scopes, existing ACC release, device sessions and schedules unchanged. Resume OCI only by explicit owner request and fresh checks.
+
+## OCI retired — owner-confirmed (2026-12-21 ICT)
+The owner confirmed that OCI is removed. Read-only checks at 10:05 ICT: the `OCI-Provisioning` repository is absent from the owner's GitHub repositories, while Fundamentals, POCO, Rift-suite, Sandbox and the forks are listed; Google Drive holds no OCI file or Apps Script project, including the Direct Capacity Monitor and Scheduler Fallback, not even in the trash. No VPS was ever provisioned, so no instance needed termination. The Oracle Cloud account itself was not checked. I01–I03 and the freeze record above remain history; nothing is pending for OCI.
 
 
 ## Release 18 production and bounded Android pilot — 2026-12-12

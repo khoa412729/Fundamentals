@@ -8,7 +8,7 @@ Read the current [portfolio](agent-harness/operational/PORTFOLIO.md) and follow 
 
 - [Peer setup and recovery](agent-harness/operational/PEER-CODING.md) covers Windows, Debian, clients, APIs, CI and deployment. [README](README.md) maps the repository. Read applicable nested AGENTS.md files for the paths you touch. CLAUDE.md imports this file.
 - [Personal AI OS](agent-harness/production/README.md) coordinates existing workflows. For ACC use [CURRENT](automation/CURRENT.md), its release pointer and actual Health/Ops. For Zenny and POCO check [device status](ai-skills/local/universal-hci/OPERATIONAL-STATUS.md) and current connectivity.
-- [Rift Suite](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md) product work remains paused. [Sandbox](https://github.com/khoa412729/Sandbox/blob/main/AGENTS.md) owns experiments. OCI remains frozen. Reference forks supply evidence and reusable mechanisms only.
+- [Rift Suite](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md) product work remains paused. [Sandbox](https://github.com/khoa412729/Sandbox/blob/main/AGENTS.md) owns experiments. OCI is retired (owner-confirmed 2026-12-21); its history stays in the portfolio. Reference forks supply evidence and reusable mechanisms only.
 
 ## Execution
 
