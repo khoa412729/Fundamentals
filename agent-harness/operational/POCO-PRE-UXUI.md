@@ -5,22 +5,22 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 21/12/2026 09:22, Claude Code, giờ Việt Nam (ICT, UTC+7); checkpoint sau thay cả mục, khoảng 250 từ, mỗi gạch đầu dòng một câu, chi tiết để ở [POCO #3](https://github.com/khoa412729/POCO/issues/3), audit hoặc [archive](archive/POCO-PRE-UXUI-history.md).
-- **SHA** (`git ls-remote`, 09:22): POCO main [`9b082c5`](https://github.com/khoa412729/POCO/commit/9b082c5a7f58ad800b683a16cd6fc3e9c6259f23), rebirth [`08d3a24`](https://github.com/khoa412729/POCO/commit/08d3a24c44b3c54a41134a2f31498e135a2a20f9), Fundamentals main [`a83ef7f`](https://github.com/khoa412729/Fundamentals/commit/a83ef7f) (gốc của bản này).
-- **APK (quan sát):** 5.2.11-poco/130, SHA-256 `40cf159d…9b5b0ec7`, cài 08:54:24 bởi [run 50709402765](https://github.com/khoa412729/POCO/actions/runs/50709402765) (`08d3a24`, success).
-- **Điện thoại và Debian (quan sát):** sau khi điện thoại khởi động lại khoảng 09:05, Debian, ADB, runner và relay PeerBridge đã sửa đều tự lên lại.
+- **Cập nhật:** 21/12/2026 09:50, Claude Code, giờ Việt Nam (ICT, UTC+7); checkpoint sau thay cả mục, khoảng 250 từ, mỗi gạch đầu dòng một câu, chi tiết để ở [POCO #3](https://github.com/khoa412729/POCO/issues/3), audit hoặc [archive](archive/POCO-PRE-UXUI-history.md).
+- **SHA** (`git ls-remote`, 09:48): POCO main và rebirth cùng là [`a7b5e7c`](https://github.com/khoa412729/POCO/commit/a7b5e7c1415c8fdc8166e528a2b51382abde9b76), Fundamentals main [`25df477`](https://github.com/khoa412729/Fundamentals/commit/25df477) (gốc của bản này).
+- **Tên gọi:** app trên điện thoại hiển thị là **AI Connector** từ [POCO #21](https://github.com/khoa412729/POCO/pull/21), còn POCO là tên điện thoại, repo và cả hệ thống; package, chữ ký, lệnh `$POCO`/`POCO_*`, tên thiết bị RDC và trường `"agent": "POCO"` giữ nguyên.
+- **APK (quan sát):** AI Connector 5.2.11-poco/130, SHA-256 `a3c323e9…7069a4c`, cài 09:46:27 bởi [run 50715430154](https://github.com/khoa412729/POCO/actions/runs/50715430154) (`a7b5e7c`, success, 114 test).
+- **Điện thoại và Debian (quan sát):** sau khi cài, RDC `connected`, Debian `vm_running` giữ boot `e62eda00`, relay PeerBridge chạy lại lúc 09:46:18 và cổng 48765 trả lời.
 - **Checklist #3:** cả năm ca A–E và restart `ttyd` đều đạt ([biên bản ca B](https://github.com/khoa412729/POCO/issues/3#issuecomment-7899389819)).
-- **Chủ dự án quyết định:** lỗi không tái hiện sau một thời gian thì chuyển sang theo dõi, không cố sửa; danh sách theo dõi và giới hạn IME ở [POCO #20](https://github.com/khoa412729/POCO/pull/20).
+- **Chủ dự án quyết định:** lỗi không tái hiện sau một thời gian thì chuyển sang theo dõi, không cố sửa; danh sách theo dõi ở [current handoff](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
 - **A–H** đều IN PROGRESS, chưa mục nào DONE:
   - A: chưa gộp thành một execution surface.
   - B: rà soát ràng buộc chưa xong.
   - C: Releases 3,2 GB, guest còn 29 GB trống, giữ nguyên chưa áp quy tắc giữ APK.
   - D: bằng chứng tái dùng còn hẹp.
-  - E: đổi tên runner `NOVA-POCO` cần đăng ký lại bằng registration token của chủ dự án.
+  - E: tên hiển thị của app đã đổi; đổi tên runner `NOVA-POCO` cần đăng ký lại bằng registration token của chủ dự án.
   - F: không còn lỗi mở; websocket ttyd, VM dừng không tắt êm và sự cố sau cập nhật 20/12 đang theo dõi.
   - G: contract chưa thống nhất.
   - H: PeerBridge sau reboot đạt; ACC qua cloud cần chủ dự án bật lại grant Android (grant rev25 không tự bật lại).
-- **Đang dở:** [POCO #20](https://github.com/khoa412729/POCO/pull/20) (chỉ tài liệu) chờ merge; không có lượt phát hành nào.
 - **Tiếp theo (dự định):** chọn hạng mục A–H tiếp theo theo chỉ đạo của chủ dự án.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
