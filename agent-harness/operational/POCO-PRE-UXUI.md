@@ -5,25 +5,25 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 20/12/2026 16:41 UTC · Claude Code (cloud). Thay thế toàn bộ mục này ở mỗi checkpoint, không nối thêm ([PORTFOLIO §5](PORTFOLIO.md#5-handover--resume-protocol)). *Quan sát* = đọc trực tiếp qua RDC, chỉ đọc, 16:33–16:41 UTC. *Dự định* = chưa làm.
-- **SHA đã xác minh** (`git ls-remote`, 16:32 UTC): POCO main [`76d9171`](https://github.com/khoa412729/POCO/commit/76d9171c6ed0672a90953520a0d9e0d18a7e1fae) · POCO rebirth [`f3e6155`](https://github.com/khoa412729/POCO/commit/f3e615591b812287897ea71bec1cdb6489c06b55) · Fundamentals main [`afd6b35`](https://github.com/khoa412729/Fundamentals/commit/afd6b35cf4ed6faf8ba10c63e0a205c6259e9520) (gốc của bản cập nhật này).
-- **APK đã cài (quan sát):** 5.2.11-poco/130, SHA-256 `9172ed4b…507aad7e`, thay lúc 13:14:03 UTC. Trùng bản ký và biên nhận `replaced` của `f3e6155`.
-- **Companion (quan sát):** 68/68 tệp runtime trùng blob của `f3e6155`; so với main chỉ khác `surface_display.py` (#14). `--discover` qua `exec-android` trả `native.connected=true`. Debian chạy từ khoảng 16:15 UTC; runner `NOVA-POCO` và `peerbridge-sshd` active; `adb devices` trong guest có một thiết bị. Relay PeerBridge phía Android: UNVERIFIED.
-- **CI gần nhất:** [50629024024](https://github.com/khoa412729/POCO/actions/runs/50629024024) (`f3e6155`) báo `failure` vì mất runner *sau* bước cài; build 113/113. Main `76d9171` chưa có lượt phát hành.
+- **Cập nhật:** 21/12/2026 01:45 UTC · Claude Code (cloud). Thay thế toàn bộ mục này ở mỗi checkpoint, không nối thêm ([PORTFOLIO §5](PORTFOLIO.md#5-handover--resume-protocol)). *Quan sát* = đọc trực tiếp qua RDC, chỉ đọc, 01:42–01:43 UTC. *Dự định* = chưa làm.
+- **SHA đã xác minh** (`git ls-remote`, 01:42 UTC): POCO main [`76d9171`](https://github.com/khoa412729/POCO/commit/76d9171c6ed0672a90953520a0d9e0d18a7e1fae) · POCO rebirth [`f3e6155`](https://github.com/khoa412729/POCO/commit/f3e615591b812287897ea71bec1cdb6489c06b55) · Fundamentals main [`afd6b35`](https://github.com/khoa412729/Fundamentals/commit/afd6b35cf4ed6faf8ba10c63e0a205c6259e9520) (gốc của bản cập nhật này).
+- **APK đã cài (quan sát):** 5.2.11-poco/130, SHA-256 `9172ed4b…507aad7e`, thay lúc 13:14:03 UTC ngày 20/12. Trùng bản ký và biên nhận `replaced` của `f3e6155`. Điện thoại chưa khởi động lại kể từ đó (uptime khoảng 21 giờ).
+- **Guest và companion (quan sát):** một phiên khác đang làm trên máy. Lúc 01:41:18 UTC, `embedded/guest-system` của POCO #16 (`fbf7cac`) đã được cài, gồm `poco-adb-connect`, clock-epoch và wrapper ttyd. Debian khởi động lại lúc 01:41:38. Một phút sau, `adb devices` có một thiết bị; runner `NOVA-POCO`, `ttyd` và `peerbridge-sshd` active. Unit nào đã nối ADB: UNVERIFIED (không đọc được journal hệ thống). Companion vẫn là blob `f3e6155`, chưa có `surface_display.py` của #14. Checkout `POCO-main` trong guest vẫn ở `01c4e7d`. Relay PeerBridge phía Android: UNVERIFIED.
+- **CI gần nhất:** [50629024024](https://github.com/khoa412729/POCO/actions/runs/50629024024) (`f3e6155`) báo `failure` vì mất runner *sau* bước cài; build 113/113. Chưa có lượt phát hành nào sau đó.
 - **A–H** (chưa mục nào DONE):
   - A Kiến trúc — IN PROGRESS: có bản đồ caller của 34 module runtime; chưa gộp thành một execution surface.
   - B Legacy và ràng buộc — IN PROGRESS: đã gỡ AVF wrapper, Termux supervisor, entrypoint nghiệm thu cũ; rà soát ràng buộc chưa ghi nhận xong.
   - C Phụ thuộc và lưu trữ — IN PROGRESS: đã gộp payload (khoảng 3,98 GiB) và dọn APK trùng; quy tắc giữ APK trong Releases: UNVERIFIED.
   - D Thu hoạch tri thức — IN PROGRESS: đã tích hợp cơ chế từ 4 repo tham chiếu; bằng chứng tái dùng trên việc khác còn hẹp.
   - E Danh tính — IN PROGRESS: runner còn tên `NOVA-POCO`; định danh lưu trên máy (`.nova-*`, kênh, admin receiver) cần reader di chuyển.
-  - F Hạ tầng và lỗi — IN PROGRESS: guest đứng sau khi cài APK lúc 13:14; guest dừng 16:00:16 chưa rõ nguyên nhân; `crosvm device fs` mồ côi chặn `vm_start`; IME trên màn hình phụ.
+  - F Hạ tầng và lỗi — IN PROGRESS: nguyên nhân Debian dừng ngày 20/12 có bằng chứng và bản sửa trong #16; còn mở: vì sao websocket ttyd bị ngắt, guest đứng sau khi cài APK lúc 13:14, IME trên màn hình phụ.
   - G Contract và UX readiness — IN PROGRESS: health/discovery dùng metadata sống; catalog, báo lỗi/khôi phục và cấu hình chưa thống nhất.
   - H Nghiệm thu tích hợp — IN PROGRESS: chưa chạy toàn bộ; PeerBridge sau reboot điện thoại và ACC qua cloud chưa nghiệm thu.
 - **Đang dở:**
-  - POCO [#14](https://github.com/khoa412729/POCO/pull/14) đã merge vào main nhưng **chưa áp dụng**: guest chưa có `poco-adb-connect.service` (quan sát), companion chưa đồng bộ `surface_display.py`, chưa phát hành.
-  - Checklist A–E trên máy ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7889601594): chưa chạy, cần chủ máy đồng ý.
-  - Rút gọn entry path (chỉ tài liệu): Fundamentals [#25](https://github.com/khoa412729/Fundamentals/pull/25) và POCO [#15](https://github.com/khoa412729/POCO/pull/15), mở lúc 16:40 UTC, chưa merge; merge Fundamentals trước.
-- **Bước tiếp theo (dự định):** khi chủ máy đồng ý, fast-forward checkout `POCO-main` trong guest lên main (đang ở `01c4e7d`, chưa có `embedded/guest-system/`; quan sát), chạy `sudo sh embedded/guest-system/install.sh` từ đó, khởi động lại guest theo đường hiện có rồi chạy ca C. Độc lập với việc đó, PR vào main: quyết định có coi `crosvm device fs` không còn VM là trạng thái cũ trong `TerminalVm.hasVmProcess` hay không, và tìm nguyên nhân guest dừng lúc 16:00:16.
+  - POCO [#16](https://github.com/khoa412729/POCO/pull/16): mở, chưa merge, chưa có review (Codex hết hạn mức). Theo PR: Terminal đóng tab khi websocket ttyd đóng với bất kỳ mã nào, nên VM bị tắt; `hasVmProcess` không nhận ra tiến trình `crosvm_debian`. Phần guest đã cài từ nhánh (quan sát); kết quả ca C, D và lần thử khởi động lại ttyd: chưa ghi nhận. Phần `TerminalVm` cần phát hành APK.
+  - POCO [#14](https://github.com/khoa412729/POCO/pull/14): phần guest đã cài qua #16; `surface_display.py` chưa đồng bộ companion, chưa phát hành.
+  - Checklist A–E ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7889601594): A đạt một lần ngày 20/12; B (reboot điện thoại) và E (cài APK khi Debian đang chạy) chưa chạy.
+- **Bước tiếp theo (dự định):** đọc biên bản của phiên đang làm trên máy (#3 hoặc #16) trước khi động vào guest, rồi thay mục này bằng kết quả ca C, D và lần thử khởi động lại ttyd. Nếu đạt, chủ dự án review và merge #16. Phần APK của #16 chỉ phát hành khi chủ dự án duyệt push lên rebirth; lần cài đó là ca E.
 - **Lưu ý:** push lên `rebirth` có thể build và cài APK lên điện thoại. Main đang khác rebirth ở `runtime/`, `embedded/` và `tools/`, nên đưa main sang rebirth sẽ kích hoạt phát hành. Tài liệu chỉ đưa vào main. Không làm UX/UI overhaul trong phase này.
 
 ## Báo cáo ngắn
