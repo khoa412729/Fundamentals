@@ -41,7 +41,7 @@ ACC observation from 17 Dec 2026 (timestamp returned by source, not continuous h
 Source evidence (public technical references, no credentials/private receipts):
 - [ACC current](../../automation/CURRENT.md), [release](../../automation/release.json), [worker](../../automation/apps-script/Code-v1.1.12.gs) and [Android integration history](../../automation/android-node/v02/integration/README.md).
 - [Device acceptance](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md), [Zenny CI](../../automation/zenny-ci/host-runtime/README.md).
-- [POCO pre-UX/UI evidence](POCO-PRE-UXUI.md), [POCO source](https://github.com/khoa412729/POCO), [runtime knowledge](https://github.com/khoa412729/POCO/blob/main/runtime/RUNTIME-LEARNED.md), [local intelligence experiment](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-17-POCO-Local-Intelligence-Research.md).
+- [POCO pre-UX/UI evidence](POCO-PRE-UXUI.md) and its [history archive](archive/POCO-PRE-UXUI-history.md), [POCO source](https://github.com/khoa412729/POCO), [runtime knowledge](https://github.com/khoa412729/POCO/blob/main/runtime/RUNTIME-LEARNED.md), [local intelligence experiment](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-17-POCO-Local-Intelligence-Research.md).
 - [POCO CI](https://github.com/khoa412729/POCO/actions/runs/50077684407), [Fundamentals CI](https://github.com/khoa412729/Fundamentals/actions/runs/50081633961).
 - [RDC RemoteChannel](https://github.com/khoa412729/DesktopCommanderMCP/blob/main/src/remote-device/remote-channel.ts), [MQTT transport](https://github.com/khoa412729/DesktopCommanderMCP/blob/main/src/remote-device/mqtt/mqtt-transport.ts).
 
