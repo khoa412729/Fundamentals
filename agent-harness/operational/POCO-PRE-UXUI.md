@@ -5,23 +5,15 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 21/12/2026 09:50, Claude Code, giờ Việt Nam (ICT, UTC+7); checkpoint sau thay cả mục, khoảng 250 từ, mỗi gạch đầu dòng một câu, chi tiết để ở [POCO #3](https://github.com/khoa412729/POCO/issues/3), audit hoặc [archive](archive/POCO-PRE-UXUI-history.md).
-- **SHA** (`git ls-remote`, 09:48): POCO main và rebirth cùng là [`a7b5e7c`](https://github.com/khoa412729/POCO/commit/a7b5e7c1415c8fdc8166e528a2b51382abde9b76), Fundamentals main [`25df477`](https://github.com/khoa412729/Fundamentals/commit/25df477) (gốc của bản này).
-- **Tên gọi:** app trên điện thoại hiển thị là **AI Connector** từ [POCO #21](https://github.com/khoa412729/POCO/pull/21), còn POCO là tên điện thoại, repo và cả hệ thống; package, chữ ký, lệnh `$POCO`/`POCO_*`, tên thiết bị RDC và trường `"agent": "POCO"` giữ nguyên.
-- **APK (quan sát):** AI Connector 5.2.11-poco/130, SHA-256 `a3c323e9…7069a4c`, cài 09:46:27 bởi [run 50715430154](https://github.com/khoa412729/POCO/actions/runs/50715430154) (`a7b5e7c`, success, 114 test).
-- **Điện thoại và Debian (quan sát):** sau khi cài, RDC `connected`, Debian `vm_running` giữ boot `e62eda00`, relay PeerBridge chạy lại lúc 09:46:18 và cổng 48765 trả lời.
-- **Checklist #3:** cả năm ca A–E và restart `ttyd` đều đạt ([biên bản ca B](https://github.com/khoa412729/POCO/issues/3#issuecomment-7899389819)).
-- **Chủ dự án quyết định:** lỗi không tái hiện sau một thời gian thì chuyển sang theo dõi, không cố sửa; danh sách theo dõi ở [current handoff](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
-- **A–H** đều IN PROGRESS, chưa mục nào DONE:
-  - A: chưa gộp thành một execution surface.
-  - B: rà soát ràng buộc chưa xong.
-  - C: Releases 3,2 GB, guest còn 29 GB trống, giữ nguyên chưa áp quy tắc giữ APK.
-  - D: bằng chứng tái dùng còn hẹp.
-  - E: tên hiển thị của app đã đổi; đổi tên runner `NOVA-POCO` cần đăng ký lại bằng registration token của chủ dự án.
-  - F: không còn lỗi mở; websocket ttyd, VM dừng không tắt êm và sự cố sau cập nhật 20/12 đang theo dõi.
-  - G: contract chưa thống nhất.
-  - H: PeerBridge sau reboot đạt; ACC qua cloud cần chủ dự án bật lại grant Android (grant rev25 không tự bật lại).
-- **Tiếp theo (dự định):** chọn hạng mục A–H tiếp theo theo chỉ đạo của chủ dự án.
+- **Cập nhật:** 21/12/2026 22:34 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7917405479) và [audit v20](https://github.com/khoa412729/POCO/pull/24).
+- **SHA** (`git ls-remote`, 22:34): POCO main [`105d253`](https://github.com/khoa412729/POCO/commit/105d2536a65d00392a4ca03105b3ab61d99b182a), rebirth [`efa9c6e`](https://github.com/khoa412729/POCO/commit/efa9c6e41e574b1603139ff063f00efdf31a2320), Fundamentals main `1074bbc` (gốc của bản này).
+- **Chủ dự án quyết định:** giữ nguyên mọi guard của Android, mở toàn bộ guard do runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi và được chủ dự án đồng ý.
+- **APK (quan sát):** AI Connector 5.2.11-poco/130 từ `efa9c6e` ([PR #23](https://github.com/khoa412729/POCO/pull/23)), SHA-256 `4d7d5bd2…de5c`, cài 21:36:45 bởi [run 50819851463](https://github.com/khoa412729/POCO/actions/runs/50819851463) (lần đầu lỗi vì Wireless debugging tắt, đã phục hồi).
+- **Bằng chứng mới:** Nano sinh tool call khi toàn máy mất mạng, còn observe/act/chụp màn hình chạy được dưới màn hình khóa sau khi mở guard.
+- **Nghiên cứu agent (v20):** bộ tool chung đạt tác vụ Cài đặt chưa gặp, nhưng trượt tác vụ file, trình duyệt và đa ứng dụng vì lặp lệnh và trôi mục tiêu.
+- **Cần chủ dự án quyết định:** agent đã tự vào Trình quản lý mật khẩu Chrome và form Phản hồi Xiaomi (chưa gửi gì), chưa thêm cơ chế nào.
+- **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state): B đã gỡ ràng buộc runtime, còn E (registration token đổi tên runner) và H (bật lại grant ACC) chờ chủ dự án.
+- **Tiếp theo (dự định):** lặp t1–t4 với n≥3, chạy lại E1 offline khi chủ dự án đồng ý cắt mạng, rồi so sánh memory có đối chứng.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
