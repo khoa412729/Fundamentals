@@ -1,6 +1,6 @@
 # POCO Pre-UX/UI — history archive
 
-Historical sections moved verbatim from the [Master Plan](../POCO-PRE-UXUI.md) on 20 and 21 December 2026. Each dated Peer resume entry got a heading for linking; relative links were adjusted for this folder. "Above" in a heading refers to Peer resume in the Master Plan. This is evidence, not current instructions: start from the Master Plan's [Current state](../POCO-PRE-UXUI.md#current-state) and verify source and live state before acting on anything here.
+Historical sections moved verbatim from the [Master Plan](../POCO-PRE-UXUI.md) on 20 and 21 December 2026. Each dated Peer resume entry got a heading for linking, with its time converted to Vietnam time (ICT, UTC+7) on 21 December; entry bodies keep the zone they were written in, mostly UTC; relative links were adjusted for this folder. "Above" in a heading refers to Peer resume in the Master Plan. This is evidence, not current instructions: start from the Master Plan's [Current state](../POCO-PRE-UXUI.md#current-state) and verify source and live state before acting on anything here.
 
 ## Báo cáo ngắn
 
@@ -29,7 +29,7 @@ Historical sections moved verbatim from the [Master Plan](../POCO-PRE-UXUI.md) o
 
 ## Peer resume — older entries
 
-### 20 December 2026, 16:20 UTC — account skill sync and guest restart
+### 20 December 2026, 23:20 ICT — account skill sync and guest restart
 
 **Account skill sync and guest restart · 20 December 2026, 16:20 UTC · Claude Code.** Follows [PR #22](https://github.com/khoa412729/Fundamentals/pull/22), which merged the [POCO entry skill](../../../ai-skills/local/poco/SKILL.md).
 
@@ -54,7 +54,7 @@ Historical sections moved verbatim from the [Master Plan](../POCO-PRE-UXUI.md) o
   - The phone was locked afterwards, so readiness reported `unlocked=false` and `window_available=false` while transport stayed connected.
 - **Next.** Decide whether a `crosvm device fs` helper without a VM should count as stale. Find what stopped the guest at 16:00.
 
-### 20 December 2026, 15:35 UTC — guest shutdown, vm_open and PeerBridge
+### 20 December 2026, 22:35 ICT — guest shutdown, vm_open and PeerBridge
 
 **[Guest shutdown, `vm_open` and PeerBridge](https://github.com/khoa412729/POCO/issues/3#issuecomment-7887240827) · 20 December 2026, 15:35 UTC · Claude Code, with [Codex recovery](https://github.com/khoa412729/POCO/issues/3#issuecomment-7889315965).** POCO main is `34afe3f`. Rebirth and the installed APK are `f3e6155`, from [50629024024](https://github.com/khoa412729/POCO/actions/runs/50629024024). The run shows failure because the runner was lost after installation. Receipt `replaced`, signed and installed SHA-256 `9172ed4b…507aad7e`, Kotlin 113/113. Receipts for every release that day are in [rebirth.md](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md).
 
@@ -80,7 +80,7 @@ Historical sections moved verbatim from the [Master Plan](../POCO-PRE-UXUI.md) o
   - Decide whether the guest should reconnect ADB itself after a guest restart. A release stops with `Paired device unavailable` until it does.
   - Continue A–H.
 
-### 20 December 2026, 10:17 UTC — automatic session recovery
+### 20 December 2026, 17:17 ICT — automatic session recovery
 
 **[Automatic session recovery](https://github.com/khoa412729/POCO/issues/3#issuecomment-7884870488) · 20 December 2026, 10:17 UTC · Codex and Claude Code.** With owner approval, [POCO PR #5](https://github.com/khoa412729/POCO/pull/5) merged to main as `43f6802` with the tested tree of `58afdb5`. Four verified files synced to the companion. All 68 deployed runtime files match. APK and rebirth remain at `80d0e4c`.
 
@@ -88,7 +88,7 @@ Historical sections moved verbatim from the [Master Plan](../POCO-PRE-UXUI.md) o
 - Cloud passed 69 Python runtime tests, 13 Node transport tests, 2 packaging tests and the retry suite. The deployed companion passed its 65 tests. With Clock on a secondary display, a private ADB disconnect switched to Embedded Shell, withheld two inputs and replayed none. The reverse test stopped the test display owner and simulated an unavailable terminal socket for the test process only. Both routes passed on the installed runtime. One earlier pass through the ADB disconnect path saw the primary app change before final verification. A repeat with stable foreground passed both primary and cleanup checks.
 - Terminal showed `onVmError` and the guest was unreachable before sync. Debian resumed before the tests. Latest checks found both transports and endpoint sync ready. Guest stability and network consent remain separate issues.
 
-### 20 December 2026, 04:15 UTC — ADB recovery release
+### 20 December 2026, 11:15 ICT — ADB recovery release
 
 **ADB recovery release · 20 December 2026, 04:15 UTC / 11:15 ICT · Codex.** The [previous cold boot](https://github.com/khoa412729/POCO/issues/3#issuecomment-7879903645) reached Wi-Fi on another phone's hotspot. Android disabled Wireless debugging 123 ms after enabling it. The owner restored it manually. [PR #4](https://github.com/khoa412729/POCO/pull/4) waits for addressed Wi-Fi and retries a reverted setting with bounded delays. It preserves explicit owner-off decisions and Android pairing.
 
@@ -99,7 +99,7 @@ Historical sections moved verbatim from the [Master Plan](../POCO-PRE-UXUI.md) o
 - **[Changed hotspot BSSID required owner consent](https://github.com/khoa412729/POCO/issues/3#issuecomment-7880857640) · 20 December 2026, 04:58 UTC.** The next Wi-Fi association used the same SSID and a different BSSID. Android showed its Wireless debugging prompt. The owner selected Always allow and confirmed. POCO then reconnected within about 1.2 s. Count this as assisted recovery. Android 16 checks trust by BSSID. Preserve the system consent step. A later Debian check found no live ADB transport despite a synchronized endpoint. Codex reconnected to the enrolled local target and verified the serial and shell probes.
 - **Remaining scope.** Distinguish network consent from automatic recovery. Recheck the Debian transport independently of endpoint sync. Earlier guest stability items remain open.
 
-### 19 December 2026, 08:55 UTC — release and device check
+### 19 December 2026, 15:55 ICT — release and device check
 
 **Release and device check · 19 December 2026, 08:55 UTC / 15:55 ICT · Claude Code on Debian.** The 04:50 branches landed through the owner-approved cloud peer: bundles went into a private artifact and their SHA-256 was checked. POCO [PR #2](https://github.com/khoa412729/POCO/pull/2) merged as 01c4e7d. It is a merge commit, and its tree is identical to 198e3f8. rebirth was fast-forwarded a56c6ad → 01c4e7d. Fundamentals main is 150dbc5. The cloud peer re-ran Kotlin 80/80, Python 49 and Node 13/13.
 
@@ -110,7 +110,7 @@ Historical sections moved verbatim from the [Master Plan](../POCO-PRE-UXUI.md) o
 - **Guest stop at 07:08:06 UTC, host side, cause unexplained.** The guest journal has no shutdown, and POCO's 10 s probes run until the end. Android log: memory-pressure kills of other apps at 07:08:01–06. The Terminal activity resumed at 07:08:06.6 and finished itself (`app-request`) 0.7 s later. A new `crosvm_debian` started at 07:08:24. No lmkd kill of crosvm is logged. The reboot cleared the session's /tmp scratchpad. Afterwards ADB stayed unreachable until the owner re-enabled Wireless debugging at about 08:45; why it was off is not determined.
 - **Next.** Cold-boot ADB check with the owner. Decide whether the release runner or the companion should call `--request-restore` itself when ADB is unreachable (today it is manual). Investigate the two abrupt guest stops today (01:05:37 and 07:08:06 UTC). Continue A–H.
 
-### 19 December 2026, 04:50 UTC — pause checkpoint, Claude Code
+### 19 December 2026, 11:50 ICT — pause checkpoint, Claude Code
 
 **Pause checkpoint · 19 December 2026, 04:50 UTC / 11:50 ICT · Claude Code on Debian (device-side, after Codex 04:40).** Owner asked for a saved pause. Debian has no GitHub push credentials, so the POCO fix and this record are local commits only: POCO branch `claude/job-stale-target-retry` (0c4d729, 88bd377, a9db52e, 1e44f0d, 198e3f8; parent 9b9ce6e) in `~/AI-Workspace/Repositories/POCO-main`, and this Fundamentals branch `claude/poco-checkpoint-20261219`. Push both from a credentialed peer (or owner) before other edits. Codex and Claude Code shared the same Debian POCO-main checkout this session. Agreed with Codex (direct `codex exec`, read-only, session 01a28cc8): Claude Code keeps POCO-main, Codex uses its own development worktree, the rebirth checkout stays for release operations.
 
@@ -125,7 +125,7 @@ Historical sections moved verbatim from the [Master Plan](../POCO-PRE-UXUI.md) o
 - **Peer exchange.** Direct `codex exec` (read-only) per Fundamentals f5ded53 peer guidance: two bounded rounds, both review points applied, exchange closed.
 - **Next.** Owner approved push, PR, merge and a rebirth release. Push the POCO branch and this one, PR and merge, fast-forward rebirth, then verify on device: deploy receipt, the Settings-search transition job (expect `stale_retries` ≥ 1 and DONE), and guest restore after delegation. Cold-boot ADB with owner; continue A–H.
 
-### 19 December 2026, 04:40 UTC — pause checkpoint, Codex
+### 19 December 2026, 11:40 ICT — pause checkpoint, Codex
 
 **Pause checkpoint · 19 December 2026, 04:40 UTC / 11:40 ICT · Codex after Claude Code.** The owner requested a pause after saving. At readback Claude Code was running on Debian. Check for subsequent work in both checkouts and on GitHub before editing. See [peer setup](../PEER-CODING.md) and [release receipts](https://github.com/khoa412729/POCO/blob/9b9ce6e101d58e8ef40e5709bd91dac1504b8ca3/docs/rebirth.md). Continue A–H without changing the roadmap.
 

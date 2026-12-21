@@ -5,10 +5,10 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 21/12/2026 02:04 UTC, Claude Code; checkpoint sau thay cả mục, chi tiết để ở [POCO #3](https://github.com/khoa412729/POCO/issues/3), audit hoặc [archive](archive/POCO-PRE-UXUI-history.md).
-- **SHA** (`git ls-remote`, 02:04 UTC): POCO main [`2489007`](https://github.com/khoa412729/POCO/commit/24890076d27a0f1c64b3f490e4ee71c32798de00), rebirth [`08d3a24`](https://github.com/khoa412729/POCO/commit/08d3a24c44b3c54a41134a2f31498e135a2a20f9), Fundamentals main [`0d97865`](https://github.com/khoa412729/Fundamentals/commit/0d9786543711378d76901a5fe0e87db8d5121601) (gốc của bản này).
-- **APK (quan sát):** 5.2.11-poco/130, SHA-256 `40cf159d…9b5b0ec7`, cài 01:54:24 UTC bởi [run 50709402765](https://github.com/khoa412729/POCO/actions/runs/50709402765) (`08d3a24`, success).
-- **Debian (quan sát):** giữ boot từ 01:41:45 UTC qua mốc cài, companion khớp 70/70 tệp của `08d3a24`.
+- **Cập nhật:** 21/12/2026 09:10, Claude Code, mọi giờ trong mục này là giờ Việt Nam (ICT, UTC+7); checkpoint sau thay cả mục, chi tiết để ở [POCO #3](https://github.com/khoa412729/POCO/issues/3), audit hoặc [archive](archive/POCO-PRE-UXUI-history.md).
+- **SHA** (`git ls-remote`, 09:10): POCO main [`2489007`](https://github.com/khoa412729/POCO/commit/24890076d27a0f1c64b3f490e4ee71c32798de00), rebirth [`08d3a24`](https://github.com/khoa412729/POCO/commit/08d3a24c44b3c54a41134a2f31498e135a2a20f9), Fundamentals main [`d3587f4`](https://github.com/khoa412729/Fundamentals/commit/d3587f4ec9315d3ff02fceed9a1ab3e97c5795bd) (gốc của bản này).
+- **APK (quan sát):** 5.2.11-poco/130, SHA-256 `40cf159d…9b5b0ec7`, cài 08:54:24 bởi [run 50709402765](https://github.com/khoa412729/POCO/actions/runs/50709402765) (`08d3a24`, success).
+- **Debian (quan sát):** giữ boot từ 08:41:45 qua mốc cài, companion khớp 70/70 tệp của `08d3a24`.
 - **Checklist #3:** A đạt ngày 20/12, C, D, E và restart `ttyd` đạt ngày 21/12 theo [biên bản](https://github.com/khoa412729/POCO/issues/3#issuecomment-7899160577), còn B (reboot điện thoại) chưa chạy.
 - **A–H** (chưa mục nào DONE):
   - A — IN PROGRESS: chưa gộp thành một execution surface.
@@ -25,10 +25,10 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Peer resume
 
-Do not append entries here: a checkpoint replaces [Current state](#current-state), and details go to [POCO #3](https://github.com/khoa412729/POCO/issues/3), an audit or the [history archive](archive/POCO-PRE-UXUI-history.md). Earlier entries, newest first:
+Do not append entries here: a checkpoint replaces [Current state](#current-state), and details go to [POCO #3](https://github.com/khoa412729/POCO/issues/3), an audit or the [history archive](archive/POCO-PRE-UXUI-history.md). Earlier entries, newest first, in Vietnam time (ICT, UTC+7):
 
-- 20 December 2026: [16:20](archive/POCO-PRE-UXUI-history.md#20-december-2026-1620-utc--account-skill-sync-and-guest-restart), [15:35](archive/POCO-PRE-UXUI-history.md#20-december-2026-1535-utc--guest-shutdown-vm_open-and-peerbridge), [10:17](archive/POCO-PRE-UXUI-history.md#20-december-2026-1017-utc--automatic-session-recovery), [04:15](archive/POCO-PRE-UXUI-history.md#20-december-2026-0415-utc--adb-recovery-release) UTC; [short report (Báo cáo ngắn), 15:35 UTC](archive/POCO-PRE-UXUI-history.md#b%C3%A1o-c%C3%A1o-ng%E1%BA%AFn).
-- 19 December 2026: [08:55](archive/POCO-PRE-UXUI-history.md#19-december-2026-0855-utc--release-and-device-check), [04:50](archive/POCO-PRE-UXUI-history.md#19-december-2026-0450-utc--pause-checkpoint-claude-code), [04:40](archive/POCO-PRE-UXUI-history.md#19-december-2026-0440-utc--pause-checkpoint-codex) UTC; [Claude Code takeover from 03:38 UTC](archive/POCO-PRE-UXUI-history.md#earlier-claude-code-handover--superseded-where-reconciled-above).
+- 20 December 2026: [23:20](archive/POCO-PRE-UXUI-history.md#20-december-2026-2320-ict--account-skill-sync-and-guest-restart), [22:35](archive/POCO-PRE-UXUI-history.md#20-december-2026-2235-ict--guest-shutdown-vm_open-and-peerbridge), [17:17](archive/POCO-PRE-UXUI-history.md#20-december-2026-1717-ict--automatic-session-recovery), [11:15](archive/POCO-PRE-UXUI-history.md#20-december-2026-1115-ict--adb-recovery-release) ICT; [short report (Báo cáo ngắn), 22:35 ICT](archive/POCO-PRE-UXUI-history.md#b%C3%A1o-c%C3%A1o-ng%E1%BA%AFn).
+- 19 December 2026: [15:55](archive/POCO-PRE-UXUI-history.md#19-december-2026-1555-ict--release-and-device-check), [11:50](archive/POCO-PRE-UXUI-history.md#19-december-2026-1150-ict--pause-checkpoint-claude-code), [11:40](archive/POCO-PRE-UXUI-history.md#19-december-2026-1140-ict--pause-checkpoint-codex) ICT; [Claude Code takeover from 10:38 ICT](archive/POCO-PRE-UXUI-history.md#earlier-claude-code-handover--superseded-where-reconciled-above).
 - 18 December 2026: [handover](archive/POCO-PRE-UXUI-history.md#earlier-handover-historical).
 
 ## Objective and scope
