@@ -5,23 +5,23 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 21/12/2026 09:20, Claude Code, mọi giờ trong mục này là giờ Việt Nam (ICT, UTC+7); checkpoint sau thay cả mục, chi tiết để ở [POCO #3](https://github.com/khoa412729/POCO/issues/3), audit hoặc [archive](archive/POCO-PRE-UXUI-history.md).
-- **SHA** (`git ls-remote`, 09:20): POCO main [`2489007`](https://github.com/khoa412729/POCO/commit/24890076d27a0f1c64b3f490e4ee71c32798de00), rebirth [`08d3a24`](https://github.com/khoa412729/POCO/commit/08d3a24c44b3c54a41134a2f31498e135a2a20f9), Fundamentals main [`14bfd84`](https://github.com/khoa412729/Fundamentals/commit/14bfd84) (gốc của bản này).
+- **Cập nhật:** 21/12/2026 09:20, Claude Code, giờ Việt Nam (ICT, UTC+7); checkpoint sau thay cả mục, khoảng 250 từ, mỗi gạch đầu dòng một câu, chi tiết để ở [POCO #3](https://github.com/khoa412729/POCO/issues/3), audit hoặc [archive](archive/POCO-PRE-UXUI-history.md).
+- **SHA** (`git ls-remote`, 09:20): POCO main [`9b082c5`](https://github.com/khoa412729/POCO/commit/9b082c5a7f58ad800b683a16cd6fc3e9c6259f23), rebirth [`08d3a24`](https://github.com/khoa412729/POCO/commit/08d3a24c44b3c54a41134a2f31498e135a2a20f9), Fundamentals main [`4561358`](https://github.com/khoa412729/Fundamentals/commit/4561358) (gốc của bản này).
 - **APK (quan sát):** 5.2.11-poco/130, SHA-256 `40cf159d…9b5b0ec7`, cài 08:54:24 bởi [run 50709402765](https://github.com/khoa412729/POCO/actions/runs/50709402765) (`08d3a24`, success).
-- **Điện thoại và Debian (quan sát):** chủ máy khởi động lại điện thoại lúc khoảng 09:05. POCO tự mở lại Debian (`vm_running` sau khoảng 16 s), ADB tự nối, journal và đồng hồ giữ đúng, runner active. Companion khớp 70/70 tệp của `08d3a24`.
-- **Checklist #3:** A đạt ngày 20/12; C, D, E và restart `ttyd` đạt ngày 21/12 ([biên bản](https://github.com/khoa412729/POCO/issues/3#issuecomment-7899160577)); B đạt lúc 09:11 sau khi sửa relay PeerBridge ([biên bản](https://github.com/khoa412729/POCO/issues/3#issuecomment-7899389819)).
-- **A–H** (chưa mục nào DONE):
-  - A — IN PROGRESS: chưa gộp thành một execution surface.
-  - B — IN PROGRESS: rà soát ràng buộc chưa xong.
-  - C — IN PROGRESS: quy tắc giữ APK trong Releases: UNVERIFIED.
-  - D — IN PROGRESS: bằng chứng tái dùng còn hẹp.
-  - E — IN PROGRESS: runner còn tên `NOVA-POCO`.
-  - F — IN PROGRESS: chưa rõ vì sao websocket ttyd bị ngắt; VM dừng không qua bước tắt êm (20/12 và lần khởi động lại điện thoại 21/12).
-  - G — IN PROGRESS: contract chưa thống nhất.
-  - H — IN PROGRESS: PeerBridge sau reboot đã đạt; ACC qua cloud chưa nghiệm thu.
-- **Đang dở:** [POCO #18](https://github.com/khoa412729/POCO/pull/18) đưa relay PeerBridge đã sửa vào `embedded/peerbridge-relay/`. Relay từng nhận địa chỉ tap của chính điện thoại là Debian khi dải mạng đổi. Bản sửa đã chạy trên máy, PR chưa merge, APK không đổi.
-- **Tiếp theo (dự định):** merge #18 khi chủ dự án duyệt; ghi tải máy khi websocket ttyd rớt lần sau; ACC qua cloud.
-- **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK lên điện thoại; không làm UX/UI overhaul trong phase này.
+- **Điện thoại và Debian (quan sát):** sau khi chủ máy khởi động lại điện thoại khoảng 09:05, Debian, ADB và runner tự lên lại, companion khớp 70/70 tệp `08d3a24` ([chi tiết](https://github.com/khoa412729/POCO/blob/main/docs/archive/rebirth-handoffs.md#handoff--21-december-2026)).
+- **Checklist #3:** A đạt 20/12, C, D, E và restart `ttyd` đạt 21/12 ([biên bản](https://github.com/khoa412729/POCO/issues/3#issuecomment-7899160577)), B đạt 09:11 sau khi sửa relay PeerBridge ([biên bản](https://github.com/khoa412729/POCO/issues/3#issuecomment-7899389819)).
+- **A–H** đều IN PROGRESS, chưa mục nào DONE:
+  - A: chưa gộp thành một execution surface.
+  - B: rà soát ràng buộc chưa xong.
+  - C: quy tắc giữ APK trong Releases: UNVERIFIED.
+  - D: bằng chứng tái dùng còn hẹp.
+  - E: runner còn tên `NOVA-POCO`.
+  - F: chưa rõ vì sao websocket ttyd bị ngắt và VM dừng không qua bước tắt êm.
+  - G: contract chưa thống nhất.
+  - H: PeerBridge sau reboot đã đạt, ACC qua cloud chưa nghiệm thu.
+- **Đang dở:** không có PR POCO hay lượt phát hành nào mở; relay sửa qua [#18](https://github.com/khoa412729/POCO/pull/18) đang chạy trên máy, APK không đổi ([bàn giao hiện tại](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)).
+- **Tiếp theo (dự định):** ghi tải máy khi websocket ttyd rớt lần sau, rồi nghiệm thu ACC qua cloud.
+- **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
 

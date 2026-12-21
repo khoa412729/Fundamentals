@@ -30,7 +30,7 @@ Communicate when collaboration creates value; otherwise execute independently an
 
 ## Task guidance
 
-For POCO development, consolidation or UX/UI preparation, read [POCO Pre-UX/UI — Clean Foundation](agent-harness/operational/POCO-PRE-UXUI.md), the active owner-directed plan linked by the canonical portfolio. Resume from verified evidence and current source/live state. This replaces older POCO-only maintenance ordering, not the independent Zenny/ACC direction. It introduces no new runtime admission rules or permissions.
+For POCO development, consolidation or UX/UI preparation, read [POCO Pre-UX/UI — Clean Foundation](agent-harness/operational/POCO-PRE-UXUI.md), the active owner-directed plan linked by the canonical portfolio. Start with its [Current state](agent-harness/operational/POCO-PRE-UXUI.md#current-state) and record each checkpoint there as [§5](agent-harness/operational/PORTFOLIO.md#5-handover--resume-protocol) item 4 says. Resume from verified evidence and current source/live state. This replaces older POCO-only maintenance ordering, not the independent Zenny/ACC direction. It introduces no new runtime admission rules or permissions.
 
 For a user-authorized Windows or Android graphical interaction task, consult [Universal HCI](ai-skills/local/universal-hci/SKILL.md) and the relevant app card. When connected to Zenny or POCO, the existing runtime's skill-context command returns the installed reference content. Prefer actual capability metadata to abstract action names. Use existing task execution and receipt interfaces; do not create another runtime, scheduler or permission system.
 
