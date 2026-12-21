@@ -5,15 +5,16 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 21/12/2026 22:34 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7917405479) và [audit v20](https://github.com/khoa412729/POCO/pull/24).
-- **SHA** (`git ls-remote`, 22:34): POCO main [`105d253`](https://github.com/khoa412729/POCO/commit/105d2536a65d00392a4ca03105b3ab61d99b182a), rebirth [`efa9c6e`](https://github.com/khoa412729/POCO/commit/efa9c6e41e574b1603139ff063f00efdf31a2320), Fundamentals main `1074bbc` (gốc của bản này).
+- **Cập nhật:** 22/12/2026 07:00 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7930957276) và [audit v20 §7](https://github.com/khoa412729/POCO/pull/24).
+- **SHA** (`git ls-remote`, 07:00): POCO main `105d253`, rebirth `efa9c6e` (APK 5.2.11-poco/130 đang cài), nhánh nghiên cứu `9049832`, Fundamentals main `1074bbc`.
 - **Chủ dự án quyết định:** giữ nguyên mọi guard của Android, mở toàn bộ guard do runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi và được chủ dự án đồng ý.
-- **APK (quan sát):** AI Connector 5.2.11-poco/130 từ `efa9c6e` ([PR #23](https://github.com/khoa412729/POCO/pull/23)), SHA-256 `4d7d5bd2…de5c`, cài 21:36:45 bởi [run 50819851463](https://github.com/khoa412729/POCO/actions/runs/50819851463) (lần đầu lỗi vì Wireless debugging tắt, đã phục hồi).
-- **Bằng chứng mới:** Nano sinh tool call khi toàn máy mất mạng, còn observe/act/chụp màn hình chạy được dưới màn hình khóa sau khi mở guard.
-- **Nghiên cứu agent (v20):** bộ tool chung đạt tác vụ Cài đặt chưa gặp, nhưng trượt tác vụ file, trình duyệt và đa ứng dụng vì lặp lệnh và trôi mục tiêu.
-- **Cần chủ dự án quyết định:** agent đã tự vào Trình quản lý mật khẩu Chrome và form Phản hồi Xiaomi (chưa gửi gì), chưa thêm cơ chế nào.
-- **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state): B đã gỡ ràng buộc runtime, còn E (registration token đổi tên runner) và H (bật lại grant ACC) chờ chủ dự án.
-- **Tiếp theo (dự định):** lặp t1–t4 với n≥3, chạy lại E1 offline khi chủ dự án đồng ý cắt mạng, rồi so sánh memory có đối chứng.
+- **Baseline n=3:** Cài đặt 3/3, file 0/3 (lỗi lặp lại), Máy tính đạt oracle 3/3 nhưng 0/3 lấy kết quả từ màn hình.
+- **Đêm qua:** runtime POCO tắt lúc 00:35 và chạy lại lúc 06:43, rồi tự bật lại Wireless debugging khi có Wi-Fi.
+- **Guest:** Terminal cũ làm ba lần khởi động VM hết giờ, nên lúc 06:49 Claude force-stop Terminal và gọi `vm_start`, đến 06:57 guest đã sống lại.
+- **Đang chạy từ 06:50:** hàng đợi v20b (t0 ×3) rồi C (3 tác vụ × 4 điều kiện memory × 3 lần) bằng runner mới.
+- **Cần chủ dự án quyết định:** có chạy lại t3/t4 (Trình quản lý mật khẩu, form Phản hồi) hay dùng hồ sơ thử nghiệm, và có cho thêm tự tạm dừng theo RAM không.
+- **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state): E (registration token đổi tên runner) và H (bật lại grant ACC) chờ chủ dự án.
+- **Tiếp theo:** tổng hợp v20b và C theo grounded pass, rồi chạy lại E1 offline khi chủ dự án đồng ý cắt mạng.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
