@@ -6,7 +6,7 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 ## Current state
 
 - **Cập nhật:** 22/12/2026 17:40 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7940539725) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
-- **SHA** (`git ls-remote`, 13:59): POCO main `6cac5a2`, rebirth `0e07350`, nhánh nghiên cứu `71b6efa`, Fundamentals main `486872a` (gốc của bản này).
+- **SHA** (`git ls-remote`, 13:59): POCO main `6cac5a2`, rebirth `0e07350`, nhánh nghiên cứu `de0a4ba`, Fundamentals main `486872a` (gốc của bản này).
 - **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `0e07350`, lúc 09:06:42; runtime Python trong Debian là `8326d21`, chép lúc 10:16:52.
 - **A+B:** ba bước đã xong, còn 27 mô-đun thay vì 34 và một vòng chờ thay cho sáu; [chạy lại trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#one-settle-loop) đạt 17/17 bước.
 - **Lỗi runtime:** [đã sửa](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#refused-clicks-and-settings-on-the-wide-display) việc thử lại cú bấm bị từ chối và ba tuyến trong Cài đặt trên màn hình nền nằm ngang.
@@ -19,7 +19,7 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
   - Memory (C, 2 vòng): chưa điều kiện nào nâng tỷ lệ đạt ở c1 và c2.
 - **Chờ chủ dự án:** đưa việc báo lời gọi trùng vào sản phẩm hay không, và registration token để đổi tên runner (E).
 - **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state), trừ A+B ở trên; ACC đã ra khỏi kế hoạch.
-- **Tiếp theo:** chọn mục kế tiếp trong A–H; phía nghiên cứu gộp phần đọc và phần viết của Qwen3-1.7B thành một bản trọng số.
+- **Tiếp theo:** chọn mục kế tiếp trong A–H; phía nghiên cứu chờ chủ dự án chọn: tăng tỷ lệ xong việc của Nano trên trình duyệt và nhiều ứng dụng, hay làm tiếp Qwen3-1.7B.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
