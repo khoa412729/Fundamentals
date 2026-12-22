@@ -5,17 +5,20 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 22/12/2026 08:58 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7933693924) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
-- **SHA** (`git ls-remote`, 08:58): POCO main `b54bf7a`, rebirth `efa9c6e` (APK 5.2.11-poco/130 đang cài), nhánh nghiên cứu `3f8757e`, Fundamentals main `0e147ee`.
-- **Điện thoại rảnh:** hàng đợi nghiên cứu xong lúc 08:38, bài thử NPU cuối xong lúc 08:55, nên phiên khác có thể phát hành.
+- **Cập nhật:** 22/12/2026 09:23 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7934123440) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
+- **SHA** (`git ls-remote`, 09:23): POCO main `03ea063`, rebirth `0e07350`, nhánh nghiên cứu `3f8757e`, Fundamentals main `8ef41a2` (gốc của bản này).
+- **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `0e07350`, lúc 09:06:42; runtime Python trong Debian chép cùng commit lúc 09:08:53.
+- **A+B:** bước 1, 2 và một phần bước 3 đã xong, còn 27 mô-đun thay vì 34, [nghiệm thu trên màn hình nền](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#release-and-phone-acceptance) đạt.
+- **Chưa chạy trên máy:** tìm tệp và đường chạy ở màn hình chính.
 - **Chủ dự án quyết định:** giữ nguyên mọi guard của Android, mở toàn bộ guard do runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi và được chủ dự án đồng ý.
-- **NPU:** Qwen3-0.6B chạy trọn trên NPU trong shell, đọc 678 token trong 0,95 s (CPU 4,1 s), viết 30 token/s (CPU 60), nhưng ba câu tra cứu dài đều sai số.
-- **Memory (C, 2 vòng):** không điều kiện nào nâng tỷ lệ đạt trọn ở hai tác vụ mới c1 và c2.
-- **Tác vụ chung (B):** bấm theo chữ đạt 1/3 so với baseline 3/3, t4 hỏng, t3 bị Claude dừng trong Chrome đang đăng nhập.
-- **Hoãn:** vòng 3 của C, vòng 2 và 3 của t3/t4.
-- **Chờ chủ dự án:** chạy tiếp t3 trong Chrome đang đăng nhập, báo lại lời gọi trùng cho mô hình, và cắt mạng để chạy lại E1.
-- **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state): E (registration token đổi tên runner) chờ chủ dự án, còn ACC đã ra khỏi kế hoạch theo quyết định của chủ dự án.
-- **Tiếp theo:** thử mô hình lớn hơn với context 4.096 token trên NPU, rồi nạp mô hình từ APK nghiên cứu.
+- **Nghiên cứu** ([checkpoint 08:58](https://github.com/khoa412729/POCO/issues/3#issuecomment-7933693924)):
+  - NPU: Qwen3-0.6B chạy trọn trong shell, đọc nhanh hơn CPU, nhưng ba câu tra cứu dài đều sai số.
+  - Memory (C, 2 vòng): chưa điều kiện nào nâng tỷ lệ đạt ở c1 và c2.
+  - Tác vụ chung (B): bấm theo chữ đạt 1/3 so với baseline 3/3.
+  - Hoãn: vòng 3 của C, vòng 2 và 3 của t3/t4.
+- **Chờ chủ dự án:** chạy tiếp t3 trong Chrome đang đăng nhập, báo lại lời gọi trùng cho mô hình, cắt mạng để chạy lại E1, và registration token để đổi tên runner (E).
+- **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state), trừ A+B ở trên; ACC đã ra khỏi kế hoạch.
+- **Tiếp theo:** thử nốt hai đường chưa chạy khi điện thoại rảnh, rồi gộp các vòng chờ màn hình ổn định (phần còn lại của bước 3); phía nghiên cứu thử mô hình lớn hơn với context 4.096 token trên NPU, rồi nạp mô hình từ APK nghiên cứu.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
