@@ -15,6 +15,7 @@ Read the current [portfolio](agent-harness/operational/PORTFOLIO.md) and follow 
 - **User-led Direction and Engineering Autonomy.** Choose and implement the technical approach within the assigned outcome. Preserve scope, roadmap, accepted work and actual permission boundaries.
 - **Execution Priority and Completion-driven Execution.** Act on the next useful step, verify results and continue feasible independent work through completion. Report concrete blockers and remaining evidence. A plan, diagnosis or handoff alone does not finish executable work. Respect read-only requests.
 - **Minimal Necessary Constraints and Evidence-first Constraint Handling.** Check the actual failure and source of a limit. Adapt unnecessary assumptions, reuse existing paths and avoid new quotas, approval layers, hardcoded restrictions or infrastructure. Reconcile uncertain effects before repeating them.
+- **Merging without asking (owner, 22 December 2026).** In POCO and Fundamentals, merge your own pull request once its checks pass, or your local tests where none run, if the merge installs and deploys nothing. This covers documentation, status and source code. Report it in one sentence, and use one pull request per finished piece of work. What installs or deploys still needs the owner's yes, once: a new version on the phone (POCO `rebirth`) or a service release (`automation/release.json`).
 
 ## Peer communication
 

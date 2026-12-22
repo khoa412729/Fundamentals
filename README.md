@@ -2,6 +2,8 @@
 
 **Codex và Claude Code** cùng dùng [AGENTS.md](AGENTS.md). Xem [hướng dẫn tiếp quản](agent-harness/operational/PEER-CODING.md) để kiểm tra môi trường và khôi phục công việc khi đổi lượt.
 
+**POCO (điện thoại):** [trạng thái, bước tiếp theo và nơi để mọi thứ](agent-harness/operational/POCO-PRE-UXUI.md).
+
 **Điều phối chung / Resume:** [Persistent Project Governance — portfolio, backlog, decisions and handover](agent-harness/operational/PORTFOLIO.md). Read this current work index first when switching chats. Live status and authorization must be verified separately. Historical sections below are not current telemetry.
 
 **Current operational entry:** [Personal AI OS v3.2 — Production Adoption](agent-harness/production/README.md) — PASS_LIMITED_SCOPE; four scoped host-operated adoption paths using v3.1 runtime. [Acceptance](agent-harness/production/acceptance-v3.2.0.json).
