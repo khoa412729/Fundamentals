@@ -14,7 +14,7 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 - **Tác vụ chung (B):** bấm theo chữ đạt 1/3 so với baseline 3/3, t4 hỏng, t3 bị Claude dừng trong Chrome đang đăng nhập.
 - **Hoãn:** vòng 3 của C, vòng 2 và 3 của t3/t4.
 - **Chờ chủ dự án:** chạy tiếp t3 trong Chrome đang đăng nhập, báo lại lời gọi trùng cho mô hình, và cắt mạng để chạy lại E1.
-- **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state): E (registration token đổi tên runner) và H (bật lại grant ACC) chờ chủ dự án.
+- **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state): E (registration token đổi tên runner) chờ chủ dự án, còn ACC đã ra khỏi kế hoạch theo quyết định của chủ dự án.
 - **Tiếp theo:** thử mô hình lớn hơn với context 4.096 token trên NPU, rồi nạp mô hình từ APK nghiên cứu.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
