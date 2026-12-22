@@ -3,6 +3,17 @@
 Owner direction: 2026-12-17. Status: ACTIVE, implementation incomplete.
 Canonical POCO development plan, linked from the Fundamentals portfolio. This consolidates former Packaging & Storage and Runtime & Knowledge phases; it is not a new runtime, scheduler, permission system or automatic job.
 
+## Where to look
+
+This page is the single entry for POCO. The code stays in its own repository for now; the owner may combine the two later.
+
+- **Status and next step:** [Current state](#current-state) below.
+- **Code, tests and build:** [POCO](https://github.com/khoa412729/POCO), with its [AGENTS.md](https://github.com/khoa412729/POCO/blob/main/AGENTS.md).
+- **Installing on the phone:** [release and recovery](https://github.com/khoa412729/POCO/blob/main/docs/poco-continuous-release.md).
+- **On-device AI research:** [summary for the next agent](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md).
+- **Handover between agents:** [POCO #3](https://github.com/khoa412729/POCO/issues/3).
+- **Merging:** agents merge their own work when it installs nothing; see [Execution](../../AGENTS.md#execution).
+
 ## Current state
 
 - **Cập nhật:** 22/12/2026 20:49 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7953345906) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
