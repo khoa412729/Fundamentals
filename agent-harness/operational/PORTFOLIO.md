@@ -4,7 +4,7 @@
 
 **RDC Independence research (2026-12-17):** [Consolidated research and handoff](RDC-INDEPENDENCE-RESEARCH.md) — seven research rounds, verified evidence, reusable implementation, candidate transports and open experiments. Research reference only; production sequencing remains in the POCO plan and ACC research remains separate. No new deployment or permission implied.
 
-**Latest POCO owner direction (2026-12-17):** [POCO Pre-UX/UI — Clean Foundation](POCO-PRE-UXUI.md) is the active Android-agent development plan. It combines prior Packaging & Storage and Runtime & Knowledge phases, including full NOVA-to-POCO naming, and precedes UX/UI. This supersedes only the POCO maintenance disposition of 2026-12-15 and older POCO next-step ordering below. ACC and Zenny directions remain unchanged. Use the linked plan for scope, priorities and evidence; do not duplicate it as a second operational queue.
+**Latest POCO owner direction (2026-12-17):** [POCO Pre-UX/UI — Clean Foundation](POCO-PRE-UXUI.md) is the active Android-agent development plan. It combines prior Packaging & Storage and Runtime & Knowledge phases, including full NOVA-to-POCO naming, and precedes UX/UI. This supersedes only the POCO maintenance disposition of 2026-12-15 and older POCO next-step ordering below. The Zenny direction remains unchanged. On 22 December 2026 the owner dropped ACC from this plan: POCO work no longer depends on it, and the running ACC worker, its schedule and its records are untouched. Use the linked plan for scope, priorities and evidence; do not duplicate it as a second operational queue.
 
 **ACC canonical entry:** [One ACC — current state](../../automation/CURRENT.md). Component versions remain independent technical identifiers; count ACC once. Historical evidence and all existing authorizations remain unchanged.
 
@@ -32,7 +32,7 @@ This direction does not grant access beyond actual OS, account, connector or ser
 | --- | --- | --- |
 | Interface | ChatGPT | Goal intake, clarification only when essential, planning and result delivery |
 | Coordination | Fundamentals / Personal AI OS | One portfolio, contextual planning, reusable workflows and evidence; no new engine |
-| Operations | ACC | Existing supported registry, worker, validation, receipts and scheduling |
+| Operations | ACC | Existing supported registry, worker, validation, receipts and scheduling; outside POCO development since 2026-12-22 (owner) |
 | Execution | Zenny / POCO | Authorized local execution on the owner's devices; no independent cloud capacity (OCI retired 2026-12-21) |
 | Services | Apps Script / GitHub Actions / connected plugins | Existing schedules, CI and domain-specific tool operations, subject to their own capabilities |
 | Integration | Zalo Bridge | Preserve accepted bounded self-chat scope; no new admissions implied |
