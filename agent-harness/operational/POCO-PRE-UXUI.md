@@ -5,16 +5,17 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 22/12/2026 07:00 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7930957276) và [audit v20 §7](https://github.com/khoa412729/POCO/pull/24).
-- **SHA** (`git ls-remote`, 07:00): POCO main `105d253`, rebirth `efa9c6e` (APK 5.2.11-poco/130 đang cài), nhánh nghiên cứu `9049832`, Fundamentals main `1074bbc`.
+- **Cập nhật:** 22/12/2026 08:58 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7933693924) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
+- **SHA** (`git ls-remote`, 08:58): POCO main `b54bf7a`, rebirth `efa9c6e` (APK 5.2.11-poco/130 đang cài), nhánh nghiên cứu `3f8757e`, Fundamentals main `0e147ee`.
+- **Điện thoại rảnh:** hàng đợi nghiên cứu xong lúc 08:38, bài thử NPU cuối xong lúc 08:55, nên phiên khác có thể phát hành.
 - **Chủ dự án quyết định:** giữ nguyên mọi guard của Android, mở toàn bộ guard do runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi và được chủ dự án đồng ý.
-- **Baseline n=3:** Cài đặt 3/3, file 0/3 (lỗi lặp lại), Máy tính đạt oracle 3/3 nhưng 0/3 lấy kết quả từ màn hình.
-- **Đêm qua:** runtime POCO tắt lúc 00:35 và chạy lại lúc 06:43, rồi tự bật lại Wireless debugging khi có Wi-Fi.
-- **Guest:** Terminal cũ làm ba lần khởi động VM hết giờ, nên lúc 06:49 Claude force-stop Terminal và gọi `vm_start`, đến 06:57 guest đã sống lại.
-- **Đang chạy từ 06:50:** hàng đợi v20b (t0 ×3) rồi C (3 tác vụ × 4 điều kiện memory × 3 lần) bằng runner mới.
-- **Chủ dự án đã quyết (07:03):** chạy lại t3/t4 như cũ (đã xếp sau hàng đợi), không thêm tự tạm dừng theo RAM, để máy rảnh và cắm sạc.
+- **NPU:** Qwen3-0.6B chạy trọn trên NPU trong shell, đọc 678 token trong 0,95 s (CPU 4,1 s), viết 30 token/s (CPU 60), nhưng ba câu tra cứu dài đều sai số.
+- **Memory (C, 2 vòng):** không điều kiện nào nâng tỷ lệ đạt trọn ở hai tác vụ mới c1 và c2.
+- **Tác vụ chung (B):** bấm theo chữ đạt 1/3 so với baseline 3/3, t4 hỏng, t3 bị Claude dừng trong Chrome đang đăng nhập.
+- **Hoãn:** vòng 3 của C, vòng 2 và 3 của t3/t4.
+- **Chờ chủ dự án:** chạy tiếp t3 trong Chrome đang đăng nhập, báo lại lời gọi trùng cho mô hình, và cắt mạng để chạy lại E1.
 - **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state): E (registration token đổi tên runner) và H (bật lại grant ACC) chờ chủ dự án.
-- **Tiếp theo:** tổng hợp v20b và C theo grounded pass, rồi chạy lại E1 offline khi chủ dự án đồng ý cắt mạng.
+- **Tiếp theo:** thử mô hình lớn hơn với context 4.096 token trên NPU, rồi nạp mô hình từ APK nghiên cứu.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
