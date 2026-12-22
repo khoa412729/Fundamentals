@@ -5,23 +5,17 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 21/12/2026 09:50, Claude Code, giờ Việt Nam (ICT, UTC+7); checkpoint sau thay cả mục, khoảng 250 từ, mỗi gạch đầu dòng một câu, chi tiết để ở [POCO #3](https://github.com/khoa412729/POCO/issues/3), audit hoặc [archive](archive/POCO-PRE-UXUI-history.md).
-- **SHA** (`git ls-remote`, 09:48): POCO main và rebirth cùng là [`a7b5e7c`](https://github.com/khoa412729/POCO/commit/a7b5e7c1415c8fdc8166e528a2b51382abde9b76), Fundamentals main [`25df477`](https://github.com/khoa412729/Fundamentals/commit/25df477) (gốc của bản này).
-- **Tên gọi:** app trên điện thoại hiển thị là **AI Connector** từ [POCO #21](https://github.com/khoa412729/POCO/pull/21), còn POCO là tên điện thoại, repo và cả hệ thống; package, chữ ký, lệnh `$POCO`/`POCO_*`, tên thiết bị RDC và trường `"agent": "POCO"` giữ nguyên.
-- **APK (quan sát):** AI Connector 5.2.11-poco/130, SHA-256 `a3c323e9…7069a4c`, cài 09:46:27 bởi [run 50715430154](https://github.com/khoa412729/POCO/actions/runs/50715430154) (`a7b5e7c`, success, 114 test).
-- **Điện thoại và Debian (quan sát):** sau khi cài, RDC `connected`, Debian `vm_running` giữ boot `e62eda00`, relay PeerBridge chạy lại lúc 09:46:18 và cổng 48765 trả lời.
-- **Checklist #3:** cả năm ca A–E và restart `ttyd` đều đạt ([biên bản ca B](https://github.com/khoa412729/POCO/issues/3#issuecomment-7899389819)).
-- **Chủ dự án quyết định:** lỗi không tái hiện sau một thời gian thì chuyển sang theo dõi, không cố sửa; danh sách theo dõi ở [current handoff](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
-- **A–H** đều IN PROGRESS, chưa mục nào DONE:
-  - A: chưa gộp thành một execution surface.
-  - B: rà soát ràng buộc chưa xong.
-  - C: Releases 3,2 GB, guest còn 29 GB trống, giữ nguyên chưa áp quy tắc giữ APK.
-  - D: bằng chứng tái dùng còn hẹp.
-  - E: tên hiển thị của app đã đổi; đổi tên runner `NOVA-POCO` cần đăng ký lại bằng registration token của chủ dự án.
-  - F: không còn lỗi mở; websocket ttyd, VM dừng không tắt êm và sự cố sau cập nhật 20/12 đang theo dõi.
-  - G: contract chưa thống nhất.
-  - H: PeerBridge sau reboot đạt; ACC qua cloud cần chủ dự án bật lại grant Android (grant rev25 không tự bật lại).
-- **Tiếp theo (dự định):** chọn hạng mục A–H tiếp theo theo chỉ đạo của chủ dự án.
+- **Cập nhật:** 22/12/2026 08:58 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7933693924) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
+- **SHA** (`git ls-remote`, 08:58): POCO main `b54bf7a`, rebirth `efa9c6e` (APK 5.2.11-poco/130 đang cài), nhánh nghiên cứu `3f8757e`, Fundamentals main `0e147ee`.
+- **Điện thoại rảnh:** hàng đợi nghiên cứu xong lúc 08:38, bài thử NPU cuối xong lúc 08:55, nên phiên khác có thể phát hành.
+- **Chủ dự án quyết định:** giữ nguyên mọi guard của Android, mở toàn bộ guard do runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi và được chủ dự án đồng ý.
+- **NPU:** Qwen3-0.6B chạy trọn trên NPU trong shell, đọc 678 token trong 0,95 s (CPU 4,1 s), viết 30 token/s (CPU 60), nhưng ba câu tra cứu dài đều sai số.
+- **Memory (C, 2 vòng):** không điều kiện nào nâng tỷ lệ đạt trọn ở hai tác vụ mới c1 và c2.
+- **Tác vụ chung (B):** bấm theo chữ đạt 1/3 so với baseline 3/3, t4 hỏng, t3 bị Claude dừng trong Chrome đang đăng nhập.
+- **Hoãn:** vòng 3 của C, vòng 2 và 3 của t3/t4.
+- **Chờ chủ dự án:** chạy tiếp t3 trong Chrome đang đăng nhập, báo lại lời gọi trùng cho mô hình, và cắt mạng để chạy lại E1.
+- **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state): E (registration token đổi tên runner) chờ chủ dự án, còn ACC đã ra khỏi kế hoạch theo quyết định của chủ dự án.
+- **Tiếp theo:** thử mô hình lớn hơn với context 4.096 token trên NPU, rồi nạp mô hình từ APK nghiên cứu.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
