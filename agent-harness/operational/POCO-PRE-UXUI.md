@@ -5,20 +5,21 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 22/12/2026 09:53 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7934891043) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
-- **SHA** (`git ls-remote`, 09:50): POCO main `ddba4f1`, rebirth `0e07350`, nhánh nghiên cứu `65aba66`, Fundamentals main `b9de01d` (gốc của bản này).
-- **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `0e07350`, lúc 09:06:42; runtime Python trong Debian là `2f42fe3`, chép lúc 09:48:33.
-- **A+B:** bước 1, 2 và một phần bước 3 đã xong, còn 27 mô-đun thay vì 34; [nghiệm thu trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#release-and-phone-acceptance) đạt, gồm cả tìm và mở tệp sau khi sửa ba lỗi có từ trước.
-- **Màn hình:** kế hoạch không ghi số màn hình chạy trên màn hình nền của POCO, không chiếm màn hình của chủ máy.
+- **Cập nhật:** 22/12/2026 10:09 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7935319193) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
+- **SHA** (`git ls-remote`, 10:09): POCO main `cecd24e`, rebirth `0e07350`, nhánh nghiên cứu `e5c610f`, Fundamentals main `90cbb5f` (gốc của bản này).
+- **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `0e07350`, lúc 09:06:42; runtime Python trong Debian là `aa32063`, chép lúc 10:07:33.
+- **A+B:** ba bước đã xong, còn 27 mô-đun thay vì 34 và một vòng chờ thay cho sáu; [chạy lại trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#one-settle-loop) đạt 17/17 bước.
+- **Lỗi còn mở trong runtime** ([biên bản](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#found-on-the-way-not-changed-here)): nhánh thử lại sau khi cú bấm bị từ chối không bao giờ chạy; trên màn hình nền nằm ngang, tuyến Giới thiệu điện thoại trong Cài đặt hỏng và tuyến Bluetooth lúc được lúc không.
+- **Màn hình:** kế hoạch không ghi số màn hình chạy trên màn hình nền của POCO, nhưng app hệ thống của Xiaomi vẫn có thể đẩy quảng cáo lên màn hình của chủ máy.
 - **Chủ dự án quyết định:** giữ nguyên mọi guard của Android, mở toàn bộ guard do runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi và được chủ dự án đồng ý.
 - **Nghiên cứu** ([checkpoint 08:58](https://github.com/khoa412729/POCO/issues/3#issuecomment-7933693924)):
-  - NPU: Qwen3-0.6B chạy trọn trong shell nhưng không chọn được bước kế tiếp (0/8); Qwen3.5-2B chọn đúng 4/8, mới thử trong container.
+  - NPU: Qwen3-0.6B chạy trọn trong shell nhưng chọn bước kế tiếp kém; Qwen3-1.7B chọn đúng 22/32 màn hình tự soạn, mới thử trong container ([e5c610f](https://github.com/khoa412729/POCO/commit/e5c610f)).
   - Memory (C, 2 vòng): chưa điều kiện nào nâng tỷ lệ đạt ở c1 và c2.
   - Tác vụ chung (B): bấm theo chữ đạt 1/3 so với baseline 3/3.
   - Hoãn: vòng 3 của C, vòng 2 và 3 của t3/t4.
 - **Chờ chủ dự án:** chạy tiếp t3 trong Chrome đang đăng nhập, báo lại lời gọi trùng cho mô hình, cắt mạng để chạy lại E1, và registration token để đổi tên runner (E).
 - **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state), trừ A+B ở trên; ACC đã ra khỏi kế hoạch.
-- **Tiếp theo:** gộp các vòng chờ màn hình ổn định (phần còn lại của bước 3); phía nghiên cứu dựng Qwen3.5-2B với context 4.096 token cho NPU, rồi nạp mô hình từ APK nghiên cứu.
+- **Tiếp theo:** sửa hai lỗi runtime ở trên; phía nghiên cứu biên dịch Qwen3-1.7B (context 4.096 token) cho NPU, rồi nạp mô hình từ APK nghiên cứu.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
