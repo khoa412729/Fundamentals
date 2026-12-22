@@ -16,13 +16,13 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 22/12/2026 22:21 ICT (UTC+7), Claude Code; chi tiết ở [biên bản nghiệm thu H](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md) và [POCO #3](https://github.com/khoa412729/POCO/issues/3).
-- **SHA** (`git ls-remote`, 22:21): POCO main `f384483`, rebirth `dcf73a6`, Fundamentals main `589c7d6` (gốc của bản này).
-- **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `dcf73a6`, lúc 22:09; runtime trong Debian là `a94faf6`, chép lúc 22:20.
+- **Cập nhật:** 22/12/2026 22:39 ICT (UTC+7), Claude Code; chi tiết ở [bản ghi các giới hạn đã gỡ](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Removed-Restrictions.md) và [POCO #3](https://github.com/khoa412729/POCO/issues/3).
+- **SHA** (`git ls-remote`, 22:39): POCO main `c64da7b`, rebirth `dcf73a6`, Fundamentals main `95e0bc8` (gốc của bản này).
+- **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `dcf73a6`, lúc 22:09; runtime trong Debian là `0a54a23`, chép xong lúc 22:38.
 - **A+B:** ba bước đã xong, còn 27 mô-đun thay vì 34 và một vòng chờ thay cho sáu; [chạy lại trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#one-settle-loop) đạt 17/17 bước.
 - **Lỗi runtime:** [đã sửa](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#refused-clicks-and-settings-on-the-wide-display) việc thử lại cú bấm bị từ chối và ba tuyến trong Cài đặt trên màn hình nền nằm ngang.
 - **Màn hình:** kế hoạch không ghi số màn hình chạy trên màn hình nền của POCO, nhưng app hệ thống của Xiaomi vẫn có thể đẩy quảng cáo lên màn hình của chủ máy.
-- **Chủ dự án quyết định:** giữ nguyên mọi guard của Android, mở toàn bộ guard do runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi và được chủ dự án đồng ý.
+- **Chủ dự án quyết định:** giữ nguyên mọi guard của Android, gỡ mọi rào chặn và giới hạn mà các phiên trước tự thêm vào runtime POCO, và không thêm cơ chế bảo vệ mới nếu chưa hỏi và được chủ dự án đồng ý.
 - **Nghiên cứu AI trên máy:** chủ dự án cho tạm dừng lúc 20:31; đọc [bản tổng kết 17–22/12](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md) trước khi làm tiếp.
   - Làm được: chạy khi mất mạng toàn máy và khi máy khóa (máy được giữ thức), và Qwen3-1.7B chạy trên NPU cùng lúc với POCO và Debian.
   - Chưa làm được: việc qua nhiều ứng dụng bằng công cụ chung, 0/7 lượt chạy trọn với `nano-v4-fast`.
@@ -31,10 +31,12 @@ This page is the single entry for POCO. The code stays in its own repository for
 - **Mục tiêu cuối (chủ dự án, 22/12):** một trợ lý như ChatGPT hoặc Claude chạy trong máy không cần mạng, dùng được máy như qua Remote Desktop Commander; việc này thuộc giai đoạn 5 của lộ trình.
 - **G:** ba bước đã cài và [kiểm tra trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result): mỗi lệnh có một bản mô tả, năm từ kết quả kèm mã lỗi ngắn, và một báo cáo sẵn sàng dùng chung.
   - Đèn trên màn hình chính nay chuyển vàng khi mới kết nối được một phần hoặc đang nối lại.
-- **H:** [nghiệm thu trên máy](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md) lúc máy khóa: kết nối, Debian, tệp, ứng dụng chạy nền, khôi phục và một kế hoạch 16 bước đều đạt, trừ hai điểm dưới đây.
-  - Đã sửa và chép sang Debian: kế hoạch không khởi động được khi trang cuối trên màn hình nền không đọc được.
-  - Còn mở: gõ chữ qua kết nối bàn phím chưa đạt khi máy khóa, cần thử lại lúc mở khóa.
-- **Tiếp theo:** thử gõ chữ khi máy mở khóa để đóng H, rồi chủ dự án quyết định phần còn lại của C, D, E, F hay chuyển sang giai đoạn 2; tới giai đoạn 5 thì thử Gemma 4 E4B.
+- **Gỡ giới hạn:** [phần Debian](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Removed-Restrictions.md) đã gỡ, chép vào máy và chạy đạt; phần trong AI Connector đã nằm trên `main` nhưng chưa cài.
+  - Tiếp tục một kế hoạch bị dừng nay chạy lại bước chưa rõ kết quả, nên xem màn hình trước khi tiếp tục nếu bước đó gửi hoặc xóa gì.
+  - Đến khi cài bản mới, việc cuộn về đầu trang dài trong Cài đặt đôi lúc còn lỗi `SCREEN_CHANGED`.
+- **H:** [nghiệm thu trên máy](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md) đã đóng: kết nối, Debian, tệp, ứng dụng chạy nền, khôi phục và một kế hoạch 16 bước đều đạt.
+  - Gõ chữ qua kết nối bàn phím chỉ được trên màn hình đang dùng, vì Android chỉ giao bàn phím cho một màn hình; trên màn hình nền thì điền chữ trực tiếp, đã đạt.
+- **Tiếp theo:** chủ dự án đồng ý thì cài AI Connector từ `main` một lần để phần gỡ giới hạn trong app có hiệu lực, rồi quyết định phần còn lại của C, D, E, F hay chuyển sang giai đoạn 2; tới giai đoạn 5 thì thử Gemma 4 E4B.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
