@@ -16,8 +16,8 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 22/12/2026 22:03 ICT (UTC+7), Claude Code; chi tiết ở [kết quả mục G](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [POCO #3](https://github.com/khoa412729/POCO/issues/3).
-- **SHA** (`git ls-remote`, 22:01): POCO main `dcf73a6`, rebirth `48bef4c`, Fundamentals main `f03c3bc` (gốc của bản này).
+- **Cập nhật:** 22/12/2026 21:58 ICT (UTC+7), Claude Code; chi tiết ở [kết quả mục G](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [POCO #3](https://github.com/khoa412729/POCO/issues/3).
+- **SHA** (`git ls-remote`, 21:58): POCO main `dcf73a6`, rebirth `48bef4c`, Fundamentals main `f03c3bc` (gốc của bản này).
 - **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `48bef4c`, lúc 21:53:33; runtime trong Debian cùng bản `48bef4c`, chép lúc 21:54, khớp cả 77 tệp.
 - **A+B:** ba bước đã xong, còn 27 mô-đun thay vì 34 và một vòng chờ thay cho sáu; [chạy lại trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#one-settle-loop) đạt 17/17 bước.
 - **Lỗi runtime:** [đã sửa](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#refused-clicks-and-settings-on-the-wide-display) việc thử lại cú bấm bị từ chối và ba tuyến trong Cài đặt trên màn hình nền nằm ngang.
