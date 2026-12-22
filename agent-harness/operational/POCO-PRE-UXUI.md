@@ -16,9 +16,9 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 22/12/2026 21:58 ICT (UTC+7), Claude Code; chi tiết ở [kết quả mục G](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [POCO #3](https://github.com/khoa412729/POCO/issues/3).
-- **SHA** (`git ls-remote`, 21:58): POCO main `dcf73a6`, rebirth `48bef4c`, Fundamentals main `f03c3bc` (gốc của bản này).
-- **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `48bef4c`, lúc 21:53:33; runtime trong Debian cùng bản `48bef4c`, chép lúc 21:54, khớp cả 77 tệp.
+- **Cập nhật:** 22/12/2026 22:21 ICT (UTC+7), Claude Code; chi tiết ở [biên bản nghiệm thu H](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md) và [POCO #3](https://github.com/khoa412729/POCO/issues/3).
+- **SHA** (`git ls-remote`, 22:21): POCO main `f384483`, rebirth `dcf73a6`, Fundamentals main `589c7d6` (gốc của bản này).
+- **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `dcf73a6`, lúc 22:09; runtime trong Debian là `a94faf6`, chép lúc 22:20.
 - **A+B:** ba bước đã xong, còn 27 mô-đun thay vì 34 và một vòng chờ thay cho sáu; [chạy lại trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#one-settle-loop) đạt 17/17 bước.
 - **Lỗi runtime:** [đã sửa](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#refused-clicks-and-settings-on-the-wide-display) việc thử lại cú bấm bị từ chối và ba tuyến trong Cài đặt trên màn hình nền nằm ngang.
 - **Màn hình:** kế hoạch không ghi số màn hình chạy trên màn hình nền của POCO, nhưng app hệ thống của Xiaomi vẫn có thể đẩy quảng cáo lên màn hình của chủ máy.
@@ -27,12 +27,14 @@ This page is the single entry for POCO. The code stays in its own repository for
   - Làm được: chạy khi mất mạng toàn máy và khi máy khóa (máy được giữ thức), và Qwen3-1.7B chạy trên NPU cùng lúc với POCO và Debian.
   - Chưa làm được: việc qua nhiều ứng dụng bằng công cụ chung, 0/7 lượt chạy trọn với `nano-v4-fast`.
 - **Chờ chủ dự án:** đưa việc báo lời gọi trùng vào sản phẩm hay không và registration token để đổi tên runner (E).
-- **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state), trừ A+B và G ở trên; ACC đã ra khỏi kế hoạch.
+- **A–F** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state), trừ A+B ở trên; ACC đã ra khỏi kế hoạch.
 - **Mục tiêu cuối (chủ dự án, 22/12):** một trợ lý như ChatGPT hoặc Claude chạy trong máy không cần mạng, dùng được máy như qua Remote Desktop Commander; việc này thuộc giai đoạn 5 của lộ trình.
 - **G:** ba bước đã cài và [kiểm tra trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result): mỗi lệnh có một bản mô tả, năm từ kết quả kèm mã lỗi ngắn, và một báo cáo sẵn sàng dùng chung.
   - Đèn trên màn hình chính nay chuyển vàng khi mới kết nối được một phần hoặc đang nối lại.
-  - Còn lại: `main` có một sửa nhỏ chưa cài, về trạng thái Debian trong khoảng 7 giây đầu sau khi app khởi động lại; chưa mở màn hình chính để xem tận mắt.
-- **Tiếp theo:** chủ dự án chọn mục kế tiếp; đề xuất H, tức nghiệm thu chung toàn hệ thống, cài luôn sửa nhỏ của G; khi tới giai đoạn 5 thì thử cùng các việc với Gemma 4 E4B, bản lớn hơn chưa từng thử.
+- **H:** [nghiệm thu trên máy](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md) lúc máy khóa: kết nối, Debian, tệp, ứng dụng chạy nền, khôi phục và một kế hoạch 16 bước đều đạt, trừ hai điểm dưới đây.
+  - Đã sửa và chép sang Debian: kế hoạch không khởi động được khi trang cuối trên màn hình nền không đọc được.
+  - Còn mở: gõ chữ qua kết nối bàn phím chưa đạt khi máy khóa, cần thử lại lúc mở khóa.
+- **Tiếp theo:** thử gõ chữ khi máy mở khóa để đóng H, rồi chủ dự án quyết định phần còn lại của C, D, E, F hay chuyển sang giai đoạn 2; tới giai đoạn 5 thì thử Gemma 4 E4B.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
