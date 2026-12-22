@@ -5,21 +5,20 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 22/12/2026 10:18 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7935515337) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
-- **SHA** (`git ls-remote`, 10:18): POCO main `6cac5a2`, rebirth `0e07350`, nhánh nghiên cứu `e5c610f`, Fundamentals main `b299871` (gốc của bản này).
+- **Cập nhật:** 22/12/2026 20:49 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7953345906) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
+- **SHA** (`git ls-remote`, 20:49): POCO main `61e25ac` (đã gộp hồ sơ nghiên cứu, PR #24), rebirth `0e07350`, Fundamentals main `486872a` (gốc của bản này).
 - **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `0e07350`, lúc 09:06:42; runtime Python trong Debian là `8326d21`, chép lúc 10:16:52.
 - **A+B:** ba bước đã xong, còn 27 mô-đun thay vì 34 và một vòng chờ thay cho sáu; [chạy lại trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#one-settle-loop) đạt 17/17 bước.
 - **Lỗi runtime:** [đã sửa](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#refused-clicks-and-settings-on-the-wide-display) việc thử lại cú bấm bị từ chối và ba tuyến trong Cài đặt trên màn hình nền nằm ngang.
 - **Màn hình:** kế hoạch không ghi số màn hình chạy trên màn hình nền của POCO, nhưng app hệ thống của Xiaomi vẫn có thể đẩy quảng cáo lên màn hình của chủ máy.
 - **Chủ dự án quyết định:** giữ nguyên mọi guard của Android, mở toàn bộ guard do runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi và được chủ dự án đồng ý.
-- **Nghiên cứu** ([checkpoint 08:58](https://github.com/khoa412729/POCO/issues/3#issuecomment-7933693924)):
-  - NPU: Qwen3-0.6B chạy trọn trong shell nhưng chọn bước kế tiếp kém; Qwen3-1.7B chọn đúng 22/32 màn hình tự soạn, mới thử trong container ([e5c610f](https://github.com/khoa412729/POCO/commit/e5c610f)).
-  - Memory (C, 2 vòng): chưa điều kiện nào nâng tỷ lệ đạt ở c1 và c2.
-  - Tác vụ chung (B): bấm theo chữ đạt 1/3 so với baseline 3/3.
-  - Hoãn: vòng 3 của C, vòng 2 và 3 của t3/t4.
-- **Chờ chủ dự án:** chạy tiếp t3 trong Chrome đang đăng nhập, báo lại lời gọi trùng cho mô hình, cắt mạng để chạy lại E1, và registration token để đổi tên runner (E).
+- **Nghiên cứu AI trên máy:** chủ dự án cho tạm dừng lúc 20:31; đọc [bản tổng kết 17–22/12](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md) trước khi làm tiếp.
+  - Làm được: chạy khi mất mạng toàn máy và khi máy khóa (máy được giữ thức), và Qwen3-1.7B chạy trên NPU cùng lúc với POCO và Debian.
+  - Chưa làm được: việc qua nhiều ứng dụng bằng công cụ chung, 0/7 lượt chạy trọn với `nano-v4-fast`.
+- **Chờ chủ dự án:** đưa việc báo lời gọi trùng vào sản phẩm hay không và registration token để đổi tên runner (E).
 - **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state), trừ A+B ở trên; ACC đã ra khỏi kế hoạch.
-- **Tiếp theo:** chọn mục kế tiếp trong A–H; phía nghiên cứu biên dịch Qwen3-1.7B (context 4.096 token) cho NPU, rồi nạp mô hình từ APK nghiên cứu.
+- **Mục tiêu cuối (chủ dự án, 22/12):** một trợ lý như ChatGPT hoặc Claude chạy trong máy không cần mạng, dùng được máy như qua Remote Desktop Commander; việc này thuộc giai đoạn 5 của lộ trình.
+- **Tiếp theo:** chủ dự án chọn mục kế tiếp trong A–H (Claude Code đề xuất G, chưa ai bắt đầu); khi tới giai đoạn 5 thì thử cùng các việc với Gemma 4 E4B, bản lớn hơn chưa từng thử.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
