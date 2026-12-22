@@ -12,7 +12,7 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 - **Đêm qua:** runtime POCO tắt lúc 00:35 và chạy lại lúc 06:43, rồi tự bật lại Wireless debugging khi có Wi-Fi.
 - **Guest:** Terminal cũ làm ba lần khởi động VM hết giờ, nên lúc 06:49 Claude force-stop Terminal và gọi `vm_start`, đến 06:57 guest đã sống lại.
 - **Đang chạy từ 06:50:** hàng đợi v20b (t0 ×3) rồi C (3 tác vụ × 4 điều kiện memory × 3 lần) bằng runner mới.
-- **Cần chủ dự án quyết định:** có chạy lại t3/t4 (Trình quản lý mật khẩu, form Phản hồi) hay dùng hồ sơ thử nghiệm, và có cho thêm tự tạm dừng theo RAM không.
+- **Chủ dự án đã quyết (07:03):** chạy lại t3/t4 như cũ (đã xếp sau hàng đợi), không thêm tự tạm dừng theo RAM, để máy rảnh và cắm sạc.
 - **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state): E (registration token đổi tên runner) và H (bật lại grant ACC) chờ chủ dự án.
 - **Tiếp theo:** tổng hợp v20b và C theo grounded pass, rồi chạy lại E1 offline khi chủ dự án đồng ý cắt mạng.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
