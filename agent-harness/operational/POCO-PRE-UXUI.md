@@ -5,8 +5,8 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
 
 ## Current state
 
-- **Cập nhật:** 22/12/2026 19:50 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7951431900) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
-- **SHA** (`git ls-remote`, 19:49): POCO main `6cac5a2`, rebirth `0e07350`, nhánh nghiên cứu `38b78f0`, Fundamentals main `486872a` (gốc của bản này).
+- **Cập nhật:** 22/12/2026 20:25 ICT (UTC+7), Claude Code; chi tiết ở [POCO #3](https://github.com/khoa412729/POCO/issues/3#issuecomment-7952547121) và [PR #24](https://github.com/khoa412729/POCO/pull/24).
+- **SHA** (`git ls-remote`, 20:24): POCO main `6cac5a2`, rebirth `0e07350`, nhánh nghiên cứu `4331cd2`, Fundamentals main `486872a` (gốc của bản này).
 - **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `0e07350`, lúc 09:06:42; runtime Python trong Debian là `8326d21`, chép lúc 10:16:52.
 - **A+B:** ba bước đã xong, còn 27 mô-đun thay vì 34 và một vòng chờ thay cho sáu; [chạy lại trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#one-settle-loop) đạt 17/17 bước.
 - **Lỗi runtime:** [đã sửa](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#refused-clicks-and-settings-on-the-wide-display) việc thử lại cú bấm bị từ chối và ba tuyến trong Cài đặt trên màn hình nền nằm ngang.
@@ -16,10 +16,11 @@ Canonical POCO development plan, linked from the Fundamentals portfolio. This co
   - Mất mạng toàn máy (E): Nano xong 2/2 việc khi máy khóa và dùng pin, với điều kiện máy được giữ thức.
   - NPU (A): Qwen3-1.7B chạy được trên NPU cùng lúc với POCO và Debian, khoảng 8 token/giây, sau khi trả lại 2,9 GB bản sao thừa ([bổ sung 17:40](https://github.com/khoa412729/POCO/issues/3#issuecomment-7947411900)).
   - Tác vụ chung (B): với công cụ đã sửa, 9 lượt chạy thật cho trình duyệt 1/3, máy tính 2/3 (kết quả không đọc từ màn hình) và nhiều ứng dụng 0/3 ([bổ sung 19:46](https://github.com/khoa412729/POCO/issues/3#issuecomment-7951431900)).
+  - Giao Nano từng bước ngắn (B): việc nhiều ứng dụng 0/3, nhưng lượt cuối xong cả bốn bước đúng thứ tự và chỉ chọn sai một giá trị ([bổ sung 20:21](https://github.com/khoa412729/POCO/issues/3#issuecomment-7952547121)).
   - Memory (C, 2 vòng): chưa điều kiện nào nâng tỷ lệ đạt ở c1 và c2.
-- **Chờ chủ dự án:** đưa việc báo lời gọi trùng vào sản phẩm hay không, có thử giao Nano từng bước ngắn hay không, và registration token để đổi tên runner (E).
+- **Chờ chủ dự án:** đưa việc báo lời gọi trùng vào sản phẩm hay không, có làm tiếp cách giao Nano từng bước ngắn hay không, và registration token để đổi tên runner (E).
 - **A–H** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state), trừ A+B ở trên; ACC đã ra khỏi kế hoạch.
-- **Tiếp theo:** chọn mục kế tiếp trong A–H; phía nghiên cứu đã tìm ra vì sao Nano chạm sai ở bước đầu và đã sửa trong công cụ nghiên cứu, còn việc dài thì Nano vẫn bỏ bước.
+- **Tiếp theo:** chọn mục kế tiếp trong A–H; phía nghiên cứu dừng theo yêu cầu của chủ dự án lúc 20:21, và đề xuất sửa cách lấy giá trị rồi chạy lại 3 lượt trên cùng một bản.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
 
 ## Peer resume
