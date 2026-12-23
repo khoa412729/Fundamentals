@@ -16,24 +16,22 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 24/12/2026 02:20 ICT (UTC+7), Claude Code, sau khi chủ dự án chọn làm nốt C, D, E, F; chi tiết ở [biên bản C–F](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-1-C-to-F.md).
+- **Cập nhật:** 24/12/2026 02:35 ICT (UTC+7), Claude Code, sau khi chủ dự án chọn làm nốt C, D, E, F; chi tiết ở [biên bản C–F](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-1-C-to-F.md).
 - **SHA:** POCO main `20fb765` ([#41](https://github.com/khoa412729/POCO/pull/41)), rebirth `c64da7b`; không có PR nào đang mở.
 - **Đang cài:** AI Connector 5.2.11-poco/130 từ `c64da7b`, cài lúc 22:48 ngày 22/12; runtime trong Debian khớp 79/79 tệp với main, chép lúc 02:14–02:17.
 - **A, B, G, H:** xong từ 22/12; xem [bản đồ runtime](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md), [lệnh và trạng thái](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [nghiệm thu](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md).
-- **C:** đã xóa khoảng 774 MB bản trùng sau khi so mã băm, và đường build vẫn chạy trọn.
+- **C:** đã xóa khoảng 774 MB bản trùng, rồi 6,1 GB APK cũ và mảnh model; đường build vẫn chạy trọn.
 - **D:** cả tám thành phần dùng chung đã chạy thật trên 26 tệp thường.
 - **E:** tên NOVA đã hết trong script build và hướng dẫn; README liệt kê các định danh cũ phải giữ.
 - **F:** đã sửa lỗi báo mất điện thoại khi ADB rớt lúc bắt tay, và không còn lỗi mở nào khác.
   - Kết nối tới Debian đứt khi điện thoại đổi mạng, còn Debian vẫn chạy; lệnh đang dở khi đó báo `COMMAND_OUTCOME_UNKNOWN`, nên xem kết quả trước khi chạy lại.
   - Mở Terminal bằng biểu tượng riêng của nó vẫn có thể làm Debian tắt, nên mở từ AI Connector.
 - **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi.
-- **Chờ chủ dự án:**
-  - Registration token để đổi tên runner `NOVA-POCO` (phần còn lại của E).
-  - Quy tắc giữ APK cũ: 23 thư mục, 3,7 GB.
-  - 8,4 GB model nghiên cứu trên máy: giữ hay xóa.
-  - Có đưa việc báo lời gọi trùng vào sản phẩm không.
+- **Chủ dự án chọn ngày 24/12:** giữ tên runner `NOVA-POCO`, xóa APK của 20 bản cũ, xóa các mảnh rời của model 1.7B, và hoãn việc báo lời gọi trùng tới giai đoạn 5.
+- **Giai đoạn 2:** đã có bản mẫu màn hình chính với ba trạng thái (sẵn sàng, đang làm việc, cần bạn) và nền tối, đang chờ chủ dự án duyệt.
+  - App mới chỉ lưu mã, trạng thái và số bước của mỗi việc, nên cần thêm tên việc và bên gửi thì mới làm được như bản mẫu.
 - **Nghiên cứu AI trên máy:** tạm dừng từ 22/12; xem [bản tổng kết](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md).
-- **Tiếp theo:** giai đoạn 2, UX/UI, khi chủ dự án cho bắt đầu.
+- **Tiếp theo:** chỉnh bản mẫu theo ý chủ dự án, duyệt xong mới viết code; vẫn hỏi một lần trước khi cài.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK.
 
 ## Peer resume
@@ -58,13 +56,13 @@ Map actual entrypoints, callers, state, contracts and evidence for Unified, Univ
 ## B. Legacy & Constraint Elimination — DONE 22 December 2026
 Assess Peer Bridge, AVF Vision V2, old Termux connectivity, bootstrap trials, old acceptance/backup scripts, deprecated entrypoints and fixture-only implementations. Trace actual callers and data dependencies before removing; preserve reusable code and unique evidence. Audit inherited and agent-added hardcode, guards, refusal/stop conditions and fixture assumptions. Remove or adapt discretionary limitations that do not serve owner requirements or mandatory security/technical correctness. Do not turn audit into a new policy engine. Preserve necessary OS/account permissions and explicit owner choices.
 
-## C. Dependency & Storage Consolidation — DONE 24 December 2026, two owner decisions open
+## C. Dependency & Storage Consolidation — DONE 24 December 2026
 Consolidate the six build-payload trees, redundant slim build checkout, native libraries/binaries (hash, ABI and usage), npm/Python dependencies, build intermediates and workspace backup duplicates. Reuse validated build inputs and preserve useful recovery artifacts. Verify actual storage reclaimed and production usability; do not impose arbitrary size target. Investigate Sharp WASM PNG timeout, fix or use suitable existing backend. Retain validated Slim and completed physical cleanup.
 
 ## D. Capability & Knowledge Harvest — DONE 24 December 2026
 Verify/reuse the eight shared primitives from completed champion capture/upload. Extract missing practical mechanisms from recovery incidents, previous DroidPilot/NOVA history, game-automation, Android-automation and remote-execution repositories already researched, and Zenny where relevant. Distinguish inspected, extracted, integrated and live-verified evidence; do not import whole repositories or their arbitrary constraints by default. Integrate useful knowledge into existing implementations and demonstrate reuse on non-specialized tasks. Retire task-specific implementations only after preserving useful general capabilities and necessary evidence. Research does not automatically authorize a new product or new transport deployment.
 
-## E. Identity Consolidation — DONE 24 December 2026, except the runner's name
+## E. Identity Consolidation — DONE 24 December 2026
 Finish NOVA -> POCO across active app text, CLI, runner and infrastructure names, npm/embedded packages, release/build environments and configuration, workspace, documentation, notifications and scripts; handle obsolete offline enrollments through supported authorized mechanisms. Inventory remaining references, not blind string replacement. Preserve historical receipts and Git history; migrate identifiers only with consistent readers/writers and continuity of signing/package identity, enrollment, credentials and private data. Keep compatibility where genuinely needed and document it. No need to erase historic spelling. Application, repo, active RDC and primary CLI already renamed; runner display registration, other active names and cross-runtime contract remain incomplete.
 
 ## F. Infrastructure & Defect Resolution — DONE 24 December 2026, monitoring
