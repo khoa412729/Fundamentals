@@ -1,6 +1,6 @@
 # POCO — Pre-UX/UI Consolidation: Clean Foundation
 
-Owner direction: 2026-12-17. Status: ACTIVE, implementation incomplete.
+Owner direction: 2026-12-17. Status: ACTIVE; items A–H are done, and the owner decisions still open are in [Current state](#current-state).
 Canonical POCO development plan, linked from the Fundamentals portfolio. This consolidates former Packaging & Storage and Runtime & Knowledge phases; it is not a new runtime, scheduler, permission system or automatic job.
 
 ## Where to look
@@ -16,30 +16,25 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 24/12/2026 01:35 ICT (UTC+7), Claude Code, chỉ đối chiếu lại vì mã nguồn không đổi từ 22/12; chi tiết ở [bản ghi các giới hạn đã gỡ](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Removed-Restrictions.md) và [POCO #3](https://github.com/khoa412729/POCO/issues/3).
-- **SHA** (`git ls-remote`, 01:33): POCO main `b164eab`, rebirth `c64da7b`, Fundamentals main `80e2fc7` (gốc của bản này); POCO không có PR nào đang mở.
-- **Đang cài (đọc trên máy lúc 01:29–01:35):** AI Connector 5.2.11-poco/130 từ `c64da7b`, cài lúc 22:48 ngày 22/12; runtime trong Debian khớp từng tệp với main.
-  - Kết nối từ xa, màn hình, ADB, shell và Debian đều sẵn sàng, không có việc nào đang chạy.
-  - Quyền thư mục dùng chung chưa được cấp, nên các lệnh tệp cần quyền này sẽ báo thiếu quyền cho tới khi chủ dự án chọn thư mục.
-- **A+B:** ba bước đã xong, còn 27 mô-đun thay vì 34 và một vòng chờ thay cho sáu; [chạy lại trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#one-settle-loop) đạt 17/17 bước.
-- **Lỗi runtime:** [đã sửa](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#refused-clicks-and-settings-on-the-wide-display) việc thử lại cú bấm bị từ chối và ba tuyến trong Cài đặt trên màn hình nền nằm ngang.
-- **Màn hình:** kế hoạch không ghi số màn hình chạy trên màn hình nền của POCO, nhưng app hệ thống của Xiaomi vẫn có thể đẩy quảng cáo lên màn hình của chủ máy.
-- **Chủ dự án quyết định:** giữ nguyên mọi guard của Android, gỡ mọi rào chặn và giới hạn mà các phiên trước tự thêm vào runtime POCO, và không thêm cơ chế bảo vệ mới nếu chưa hỏi và được chủ dự án đồng ý.
-- **Nghiên cứu AI trên máy:** chủ dự án cho tạm dừng lúc 20:31; đọc [bản tổng kết 17–22/12](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md) trước khi làm tiếp.
-  - Làm được: chạy khi mất mạng toàn máy và khi máy khóa (máy được giữ thức), và Qwen3-1.7B chạy trên NPU cùng lúc với POCO và Debian.
-  - Chưa làm được: việc qua nhiều ứng dụng bằng công cụ chung, 0/7 lượt chạy trọn với `nano-v4-fast`.
-- **Chờ chủ dự án:** đưa việc báo lời gọi trùng vào sản phẩm hay không và registration token để đổi tên runner (E).
-- **A–F** vẫn IN PROGRESS như [bản 09:50](https://github.com/khoa412729/Fundamentals/blob/1074bbc/agent-harness/operational/POCO-PRE-UXUI.md#current-state), trừ A+B ở trên; ACC đã ra khỏi kế hoạch.
-- **Mục tiêu cuối (chủ dự án, 22/12):** một trợ lý như ChatGPT hoặc Claude chạy trong máy không cần mạng, dùng được máy như qua Remote Desktop Commander; việc này thuộc giai đoạn 5 của lộ trình.
-- **G:** ba bước đã cài và [kiểm tra trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result): mỗi lệnh có một bản mô tả, năm từ kết quả kèm mã lỗi ngắn, và một báo cáo sẵn sàng dùng chung.
-  - Đèn trên màn hình chính nay chuyển vàng khi mới kết nối được một phần hoặc đang nối lại.
-- **Gỡ giới hạn:** [cả phần Debian và phần trong app](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Removed-Restrictions.md) đã gỡ, đã cài và chạy đạt trên máy lúc máy khóa.
-  - Tiếp tục một kế hoạch bị dừng nay chạy lại bước chưa rõ kết quả, nên xem màn hình trước khi tiếp tục nếu bước đó gửi hoặc xóa gì.
-  - Còn mở: phép thử mất kết nối `device_transport.py` hỏng một lần ngay sau khi cài, rồi đạt 3/3; chưa rõ nguyên nhân.
-- **H:** [nghiệm thu trên máy](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md) đã đóng: kết nối, Debian, tệp, ứng dụng chạy nền, khôi phục và một kế hoạch 16 bước đều đạt.
-  - Gõ chữ qua kết nối bàn phím chỉ được trên màn hình đang dùng, vì Android chỉ giao bàn phím cho một màn hình; trên màn hình nền thì điền chữ trực tiếp, đã đạt.
-- **Tiếp theo:** chủ dự án quyết định phần còn lại của C, D, E, F hay chuyển sang giai đoạn 2; tới giai đoạn 5 thì thử Gemma 4 E4B.
-- **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; không làm UX/UI overhaul trong phase này.
+- **Cập nhật:** 24/12/2026 02:20 ICT (UTC+7), Claude Code, sau khi chủ dự án chọn làm nốt C, D, E, F; chi tiết ở [biên bản C–F](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-1-C-to-F.md).
+- **SHA:** POCO main `20fb765` ([#41](https://github.com/khoa412729/POCO/pull/41)), rebirth `c64da7b`; không có PR nào đang mở.
+- **Đang cài:** AI Connector 5.2.11-poco/130 từ `c64da7b`, cài lúc 22:48 ngày 22/12; runtime trong Debian khớp 79/79 tệp với main, chép lúc 02:14–02:17.
+- **A, B, G, H:** xong từ 22/12; xem [bản đồ runtime](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md), [lệnh và trạng thái](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [nghiệm thu](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md).
+- **C:** đã xóa khoảng 774 MB bản trùng sau khi so mã băm, và đường build vẫn chạy trọn.
+- **D:** cả tám thành phần dùng chung đã chạy thật trên 26 tệp thường.
+- **E:** tên NOVA đã hết trong script build và hướng dẫn; README liệt kê các định danh cũ phải giữ.
+- **F:** đã sửa lỗi báo mất điện thoại khi ADB rớt lúc bắt tay, và không còn lỗi mở nào khác.
+  - Kết nối tới Debian đứt khi điện thoại đổi mạng, còn Debian vẫn chạy; lệnh đang dở khi đó báo `COMMAND_OUTCOME_UNKNOWN`, nên xem kết quả trước khi chạy lại.
+  - Mở Terminal bằng biểu tượng riêng của nó vẫn có thể làm Debian tắt, nên mở từ AI Connector.
+- **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi.
+- **Chờ chủ dự án:**
+  - Registration token để đổi tên runner `NOVA-POCO` (phần còn lại của E).
+  - Quy tắc giữ APK cũ: 23 thư mục, 3,7 GB.
+  - 8,4 GB model nghiên cứu trên máy: giữ hay xóa.
+  - Có đưa việc báo lời gọi trùng vào sản phẩm không.
+- **Nghiên cứu AI trên máy:** tạm dừng từ 22/12; xem [bản tổng kết](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md).
+- **Tiếp theo:** giai đoạn 2, UX/UI, khi chủ dự án cho bắt đầu.
+- **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK.
 
 ## Peer resume
 
@@ -57,28 +52,28 @@ POCO is the Android agent; Zenny is the Windows agent; ChatGPT remains the prima
 
 **Moved to the [history archive](archive/POCO-PRE-UXUI-history.md):** [version 127 baseline](archive/POCO-PRE-UXUI-history.md#earlier-baseline--version-127-historical-evidence) and execution evidence of [17 December](archive/POCO-PRE-UXUI-history.md#execution-evidence--2026-12-17-utc) and [18 December](archive/POCO-PRE-UXUI-history.md#execution-evidence--2026-12-18-utc).
 
-## A. Architecture Consolidation — IN PROGRESS
+## A. Architecture Consolidation — DONE 22 December 2026
 Map actual entrypoints, callers, state, contracts and evidence for Unified, Universal, Autonomous, Adaptive, Goal Agent/Goal Runtime, Agent Gateway, Execution Engine, Reliability, Recipe Runner, Graph Learning and Multimodal. Consolidate overlapping implementation at the appropriate existing responsibility boundary; preserve useful execution, perception, navigation, recovery, knowledge and persistence. One coherent execution surface, not necessarily one source file. Remove redundant intermediary layers where evidence supports it. Keep native Android and Debian roles distinct. No new framework solely to unify existing frameworks.
 
-## B. Legacy & Constraint Elimination — IN PROGRESS
+## B. Legacy & Constraint Elimination — DONE 22 December 2026
 Assess Peer Bridge, AVF Vision V2, old Termux connectivity, bootstrap trials, old acceptance/backup scripts, deprecated entrypoints and fixture-only implementations. Trace actual callers and data dependencies before removing; preserve reusable code and unique evidence. Audit inherited and agent-added hardcode, guards, refusal/stop conditions and fixture assumptions. Remove or adapt discretionary limitations that do not serve owner requirements or mandatory security/technical correctness. Do not turn audit into a new policy engine. Preserve necessary OS/account permissions and explicit owner choices.
 
-## C. Dependency & Storage Consolidation — IN PROGRESS
+## C. Dependency & Storage Consolidation — DONE 24 December 2026, two owner decisions open
 Consolidate the six build-payload trees, redundant slim build checkout, native libraries/binaries (hash, ABI and usage), npm/Python dependencies, build intermediates and workspace backup duplicates. Reuse validated build inputs and preserve useful recovery artifacts. Verify actual storage reclaimed and production usability; do not impose arbitrary size target. Investigate Sharp WASM PNG timeout, fix or use suitable existing backend. Retain validated Slim and completed physical cleanup.
 
-## D. Capability & Knowledge Harvest — IN PROGRESS
+## D. Capability & Knowledge Harvest — DONE 24 December 2026
 Verify/reuse the eight shared primitives from completed champion capture/upload. Extract missing practical mechanisms from recovery incidents, previous DroidPilot/NOVA history, game-automation, Android-automation and remote-execution repositories already researched, and Zenny where relevant. Distinguish inspected, extracted, integrated and live-verified evidence; do not import whole repositories or their arbitrary constraints by default. Integrate useful knowledge into existing implementations and demonstrate reuse on non-specialized tasks. Retire task-specific implementations only after preserving useful general capabilities and necessary evidence. Research does not automatically authorize a new product or new transport deployment.
 
-## E. Identity Consolidation — IN PROGRESS
+## E. Identity Consolidation — DONE 24 December 2026, except the runner's name
 Finish NOVA -> POCO across active app text, CLI, runner and infrastructure names, npm/embedded packages, release/build environments and configuration, workspace, documentation, notifications and scripts; handle obsolete offline enrollments through supported authorized mechanisms. Inventory remaining references, not blind string replacement. Preserve historical receipts and Git history; migrate identifiers only with consistent readers/writers and continuity of signing/package identity, enrollment, credentials and private data. Keep compatibility where genuinely needed and document it. No need to erase historic spelling. Application, repo, active RDC and primary CLI already renamed; runner display registration, other active names and cross-runtime contract remain incomplete.
 
-## F. Infrastructure & Defect Resolution — IN PROGRESS
+## F. Infrastructure & Defect Resolution — DONE 24 December 2026, monitoring
 Resolve existing Debian I/O stall/root cause and practical recovery, Wireless ADB endpoint changes, GitHub runner and release verification receipt, Sharp WASM timeout, source/runtime divergence, virtual display lifecycle, native input reliability, duplicate job logic and measured runtime latency. Diagnose actual failures rather than add speculative restrictions or layers. Retain accepted transport; full RDC Independence and future reliability expansion remain subsequent roadmap phases.
 
-## G. Contract & UX/UI Readiness — IN PROGRESS
+## G. Contract & UX/UI Readiness — DONE 22 December 2026
 Unify existing capability catalog, health, connectivity (RDC/ADB/embedded shell/Debian), job lifecycle and receipts, artifact and knowledge metadata, error/recovery reporting and configuration as needed for truthful future UX. Reuse actual state, not parallel display-only state. No new dashboard, UX overhaul or speculative functionality in this phase. Ensure implementation and contract align; distinguish capability discovery from real task acceptance.
 
-## H. Integrated Production Acceptance — IN PROGRESS
+## H. Integrated Production Acceptance — DONE 22 December 2026
 Build from synchronized source, sign with the existing identity, install in place and verify artifact identity. Verify relevant existing functions, device observation/OCR/input/navigation, isolated background execution, recovery, files/artifacts, knowledge reuse on different work and performance versus baseline. Compare source, live runtime and deployed artifact. Use risk-proportionate regression and actual end-to-end evidence; fixtures alone are not production acceptance. Close verified work, report unresolved actual limitations without creating arbitrary gates. Do not reset accepted capabilities or replay uncertain external effects.
 
 ## Execution grouping and roadmap

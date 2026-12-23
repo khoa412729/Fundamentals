@@ -12,13 +12,13 @@
 
 **Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
 
-## Current progress — 24 December 2026, 01:35 ICT
+## Current progress — 24 December 2026, 02:20 ICT
 
 Replace this table at each portfolio checkpoint instead of adding another; each project's own record holds the detail. Times are Vietnam time (ICT, UTC+7).
 
 | Project | State | Latest verified progress | Next |
 | --- | --- | --- | --- |
-| [POCO](POCO-PRE-UXUI.md#current-state) | ACTIVE, phase 1 | A+B steps, G and H are done and installed since 22 December; read back on 24 December: same installed version, and the Debian runtime matches `main` | Owner chooses: finish C, D, E and F, or start phase 2 |
+| [POCO](POCO-PRE-UXUI.md#current-state) | ACTIVE, phase 1 | A, B, G and H done since 22 December; C, D, E and F finished on 24 December ([#41](https://github.com/khoa412729/POCO/pull/41)); installed version unchanged, Debian runtime matches `main` | Owner: runner token, old APKs, research models; then start phase 2 |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite) | Product work PAUSED (B01); client data research IN PROGRESS | Research only, on two branches: [PR #6](https://github.com/khoa412729/Rift-suite/pull/6) and [`research/native-client-data-2026-12-22`](https://github.com/khoa412729/Rift-suite/blob/research/native-client-data-2026-12-22/core/docs/WILD_RIFT_NATIVE_DATA_RESEARCH.md) (`22876f9`). The on-device scan finished at 13:49 on 23 December: 38,738 of 38,738 files, 0 errors, names found for 144 of 144 champions | No numeric gameplay value has been found yet; find one readable field and check it in the game before proposing it to Core |
 | Sandbox | ACTIVE | Private repository; its README and roadmaps hold the status | See that repository |
 | [ACC](../../automation/CURRENT.md) | MAINTENANCE | v1.1.12 read back at 01:28: worker RUN/OK, the 23 December daily task completed, no open exception | Ordinary use |
