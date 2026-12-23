@@ -12,6 +12,19 @@
 
 **Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
 
+## Current progress — 24 December 2026, 01:35 ICT
+
+Replace this table at each portfolio checkpoint instead of adding another; each project's own record holds the detail. Times are Vietnam time (ICT, UTC+7).
+
+| Project | State | Latest verified progress | Next |
+| --- | --- | --- | --- |
+| [POCO](POCO-PRE-UXUI.md#current-state) | ACTIVE, phase 1 | A+B steps, G and H are done and installed since 22 December; read back on 24 December: same installed version, and the Debian runtime matches `main` | Owner chooses: finish C, D, E and F, or start phase 2 |
+| [Rift Suite](https://github.com/khoa412729/Rift-suite) | Product work PAUSED (B01); client data research IN PROGRESS | Research only, on two branches: [PR #6](https://github.com/khoa412729/Rift-suite/pull/6) and [`research/native-client-data-2026-12-22`](https://github.com/khoa412729/Rift-suite/blob/research/native-client-data-2026-12-22/core/docs/WILD_RIFT_NATIVE_DATA_RESEARCH.md) (`22876f9`). The on-device scan finished at 13:49 on 23 December: 38,738 of 38,738 files, 0 errors, names found for 144 of 144 champions | No numeric gameplay value has been found yet; find one readable field and check it in the game before proposing it to Core |
+| Sandbox | ACTIVE | Private repository; its README and roadmaps hold the status | See that repository |
+| [ACC](../../automation/CURRENT.md) | MAINTENANCE | v1.1.12 read back at 01:28: worker RUN/OK, the 23 December daily task completed, no open exception | Ordinary use |
+| Zenny | OPERATIONAL_LIMITED_SCOPE | Offline in Remote Desktop Commander, last seen about 63 hours earlier | Turn on when a Windows task needs it |
+| OCI | RETIRED 2026-12-21 | None | None |
+
 ## Device execution — operational adoption checkpoint (2026-12-15)
 
 Zenny and POCO: **OPERATIONAL_LIMITED_SCOPE**. Owner provisionally closed foundational capability development and moved both devices to practical use and demand-driven maintenance. See [canonical device checkpoint](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md) for actual live acceptance, evidence boundaries and residuals. Zenny background coexistence and verified Zalo delivery; POCO verified Chrome address/navigation/scroll/pinch plus historical scoped batch workflows. Simultaneous native input overlap and long-duration reliability remain unverified; Shizuku is not required for independent DroidPilot tasks. Preserve existing runtimes and active commitments. No new scheduler, runtime, permissions or release. This is not live telemetry or ACC routing acceptance.

@@ -16,9 +16,11 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 22/12/2026 22:52 ICT (UTC+7), Claude Code; chi tiết ở [bản ghi các giới hạn đã gỡ](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Removed-Restrictions.md) và [POCO #3](https://github.com/khoa412729/POCO/issues/3).
-- **SHA** (`git ls-remote`, 22:52): POCO main `b164eab`, rebirth `c64da7b`, Fundamentals main `5d98087` (gốc của bản này).
-- **Đang cài (quan sát):** AI Connector 5.2.11-poco/130 từ `c64da7b`, lúc 22:48; runtime trong Debian là `0a54a23`, chép xong lúc 22:38.
+- **Cập nhật:** 24/12/2026 01:35 ICT (UTC+7), Claude Code, chỉ đối chiếu lại vì mã nguồn không đổi từ 22/12; chi tiết ở [bản ghi các giới hạn đã gỡ](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Removed-Restrictions.md) và [POCO #3](https://github.com/khoa412729/POCO/issues/3).
+- **SHA** (`git ls-remote`, 01:33): POCO main `b164eab`, rebirth `c64da7b`, Fundamentals main `80e2fc7` (gốc của bản này); POCO không có PR nào đang mở.
+- **Đang cài (đọc trên máy lúc 01:29–01:35):** AI Connector 5.2.11-poco/130 từ `c64da7b`, cài lúc 22:48 ngày 22/12; runtime trong Debian khớp từng tệp với main.
+  - Kết nối từ xa, màn hình, ADB, shell và Debian đều sẵn sàng, không có việc nào đang chạy.
+  - Quyền thư mục dùng chung chưa được cấp, nên các lệnh tệp cần quyền này sẽ báo thiếu quyền cho tới khi chủ dự án chọn thư mục.
 - **A+B:** ba bước đã xong, còn 27 mô-đun thay vì 34 và một vòng chờ thay cho sáu; [chạy lại trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#one-settle-loop) đạt 17/17 bước.
 - **Lỗi runtime:** [đã sửa](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md#refused-clicks-and-settings-on-the-wide-display) việc thử lại cú bấm bị từ chối và ba tuyến trong Cài đặt trên màn hình nền nằm ngang.
 - **Màn hình:** kế hoạch không ghi số màn hình chạy trên màn hình nền của POCO, nhưng app hệ thống của Xiaomi vẫn có thể đẩy quảng cáo lên màn hình của chủ máy.
