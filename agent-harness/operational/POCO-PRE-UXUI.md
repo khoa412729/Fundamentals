@@ -16,36 +16,19 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 24/12/2026 18:04 ICT (UTC+7), Claude Code, sau khi khép giai đoạn 4; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
-- **SHA:** POCO main `48206a6` ([#63](https://github.com/khoa412729/POCO/pull/63)), rebirth `d43f54c`; không có PR nào đang mở.
-- **Đang cài:** AI Connector 5.3.3-poco/134 từ `d43f54c`, cài lúc 17:12 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
-- **A, B, G, H:** xong từ 22/12; xem [bản đồ runtime](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md), [lệnh và trạng thái](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [nghiệm thu](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md).
-- **C:** đã xóa khoảng 774 MB bản trùng, 6,1 GB APK cũ và mảnh model, rồi thêm 3,9 GB APK và bộ nhớ đệm chiều 24/12; đường build vẫn chạy trọn.
-- **D:** cả tám thành phần dùng chung đã chạy thật trên 26 tệp thường.
-- **E:** tên NOVA đã hết trong script build và hướng dẫn; README liệt kê các định danh cũ phải giữ.
-- **F:** đã sửa lỗi báo mất điện thoại khi ADB rớt lúc bắt tay, và không còn lỗi mở nào khác.
-  - Kết nối tới Debian có thể đứt khi điện thoại đổi mạng, còn Debian vẫn chạy. Từ bản 5.3.3 lệnh đang dở tự nối lại và trả đủ kết quả; quá hai phút mới báo `COMMAND_OUTCOME_UNKNOWN`, kèm mã việc để xem lại.
-  - Mở Terminal bằng biểu tượng riêng của nó vẫn có thể làm Debian tắt, nên mở từ AI Connector.
-- **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi.
-- **Chủ dự án chọn ngày 24/12:** giữ tên runner `NOVA-POCO`, xóa APK của 20 bản cũ, xóa các mảnh rời của model 1.7B, và hoãn việc báo lời gọi trùng tới giai đoạn 5.
-- **Giai đoạn 2:** xong ngày 24/12; chủ dự án đã nhận bản 132 và 133, và ba bài kiểm tra `device_ui.py`, `device_console.py`, `device_geometry.py` đã đạt trên máy, ở [#53](https://github.com/khoa412729/POCO/pull/53). Màn hình chính mới (khảm trai trên nền ngọc lục bảo, có tiếng và rung) đã cài, ở [#43](https://github.com/khoa412729/POCO/pull/43).
-  - Bản 132 đã cài, ở [#45](https://github.com/khoa412729/POCO/pull/45): mọi trang nói rõ đang chạy gì, chọn được tiếng, font tiêu đề mới, bỏ các mục demo.
-  - Bản 133 đã cài, ở [#48](https://github.com/khoa412729/POCO/pull/48): cảnh khảm trai nghỉ khi để yên để đỡ tốn pin (đo trên máy: trung bình 32,7 khung hình/giây), icon app mới. Đạt 173 kiểm tra và lint.
-  - Đo trên máy ngày 24/12: đủ 120 khung hình mỗi giây, không rớt khung nào trong 36.237 khung.
-  - Việc chạy qua `job_run` nay nhận thêm tên việc và bên gửi (`title`, `sender`, không bắt buộc).
-- **Nghiên cứu AI trên máy:** tạm dừng từ 22/12; xem [bản tổng kết](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md).
-- **Giai đoạn 3:** xong ngày 24/12; chủ dự án chọn cách A và B, cả hai đã chạy, không phải cài lại app.
-  - Claude Remote Control chạy thường trực trong Debian, chủ dự án mở phiên "POCO" ngay trong app Claude. Từ đó với được Android mà không cần Desktop Commander.
-  - Nút cứu hộ [POCO rescue](https://github.com/khoa412729/POCO/actions/workflows/poco-rescue.yml) trên GitHub: xem tình trạng, khởi động lại Claude Remote Control hoặc Desktop Commander.
-  - Mất mạng 12 phút, khởi động lại hay bị giết ngang đều nối lại đúng phiên cũ; số liệu ở [kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result).
-  - Chủ dự án dùng thử lúc 14:55 khi Desktop Commander đang tắt: phiên "POCO" đọc được màn hình, mở Cài đặt ở màn hình phụ rồi bật lại Desktop Commander. Phiên mới giờ chạy chế độ Auto, không còn hỏi gần như từng lệnh.
-  - Khởi động lại Debian (15:49) và đổi Wi-Fi thật (15:41 đến 15:58) đều giữ đúng phiên cũ. Khi không có Wi-Fi, ADB tắt nên phiên trong Debian không điều khiển được Android; lúc đó chỉ Desktop Commander làm được.
-- **Giai đoạn 4:** xong ngày 24/12; chủ dự án chọn cách A và B, cả hai đã cài và chạy; số liệu ở [kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-4-Persistent-Execution-Survey.md#result).
-  - Debian bật lại thì mỗi việc dở dang ghi rõ là bị đứt, chỉ việc có đánh dấu mới tự chạy lại. Đã thử bằng một lần tắt Debian thật lúc 16:54.
-  - Lệnh trong Debian có sổ ghi: rớt kết nối vẫn chạy tiếp và lấy lại được kết quả, kể cả lệnh gửi từ Android.
-  - Một lệnh 45 phút đi qua lần mất Wi-Fi, chạy 4G rồi về lại Wi-Fi (17:17 đến 17:39) vẫn trả đủ 2.700 dòng, chỉ chạy một lần. Lần đó Android không ngắt kết nối nào, nên đã tự cắt thêm hai lần để thử phần nối lại.
-- **Tiếp theo:** bốn giai đoạn đầu đã xong. Giai đoạn 5 đang tạm dừng từ 22/12, chờ chủ dự án cho đi tiếp. Vẫn hỏi một lần trước mỗi lần cài.
-- **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK.
+- **Cập nhật:** 24/12/2026 22:06 ICT (UTC+7), Claude Code, sau khi cài 5.4.0; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff), bản đầy đủ trước đó ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/a845f230038d178d4e89444c94f64134f965ba3b/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
+- **SHA:** POCO main `4930e30` ([#66](https://github.com/khoa412729/POCO/pull/66)), rebirth `10b1a89`; không có PR nào đang mở.
+- **Đang cài:** AI Connector 5.4.0-poco/136 từ `10b1a89`, cài lúc 21:53 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
+- **Chờ cài:** 5.4.1 trên main, đặt tên dễ hiểu cho lệnh chạy trong Debian.
+- **Giai đoạn 1 đến 4:** xong ngày 24/12; số liệu ở [C đến F](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-1-C-to-F.md), [giai đoạn 3](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result) và [giai đoạn 4](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-4-Persistent-Execution-Survey.md#result).
+- **Bản 5.4.0:** sửa loạt lỗi tìm được khi rà mọi lệnh, và đưa vào app mười việc trước đây chỉ AI dùng được; xem [kết quả trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Command-Review.md#on-the-phone).
+- **Chưa ai xem trên máy thật:** các trang mới, nhất là hình của màn hình ẩn trong "Đang chạy".
+- **Giới hạn đã biết:** không có Wi-Fi thì ADB tắt, phiên trong Debian không điều khiển được Android, lúc đó chỉ Desktop Commander làm được.
+- **Terminal:** mở từ AI Connector, vì mở bằng biểu tượng riêng của nó có thể làm Debian tắt.
+- **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, không thêm cơ chế bảo vệ mới nếu chưa hỏi, giữ tên runner `NOVA-POCO`, và hoãn việc báo lời gọi trùng tới giai đoạn 5.
+- **Tạm gác theo ý chủ dự án:** thử trả lời thông báo Messenger.
+- **Tiếp theo:** chờ chủ dự án cho cài 5.4.1 và cho đi tiếp giai đoạn 5 ([AI trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md), tạm dừng).
+- **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK, nên hỏi một lần trước mỗi lần cài.
 
 ## Peer resume
 
