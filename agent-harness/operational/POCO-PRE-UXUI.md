@@ -16,8 +16,8 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 24/12/2026 14:38 ICT (UTC+7), Claude Code, sau khi dựng hai đường vào mới của giai đoạn 3; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
-- **SHA:** POCO main `52b7514` ([#57](https://github.com/khoa412729/POCO/pull/57)), rebirth `eb3c83e`; không có PR nào đang mở.
+- **Cập nhật:** 24/12/2026 15:05 ICT (UTC+7), Claude Code, sau khi chủ dự án dùng thử POCO từ app Claude; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
+- **SHA:** POCO main `b8d2808` ([#59](https://github.com/khoa412729/POCO/pull/59)), rebirth `eb3c83e`; không có PR nào đang mở.
 - **Đang cài:** AI Connector 5.3.2-poco/133 từ `eb3c83e`, cài lúc 12:54 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
 - **A, B, G, H:** xong từ 22/12; xem [bản đồ runtime](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md), [lệnh và trạng thái](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [nghiệm thu](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md).
 - **C:** đã xóa khoảng 774 MB bản trùng, 6,1 GB APK cũ và mảnh model, rồi thêm 3,9 GB APK và bộ nhớ đệm chiều 24/12; đường build vẫn chạy trọn.
@@ -38,7 +38,8 @@ This page is the single entry for POCO. The code stays in its own repository for
   - Claude Remote Control chạy thường trực trong Debian, chủ dự án mở phiên "POCO" ngay trong app Claude. Từ đó với được Android mà không cần Desktop Commander.
   - Nút cứu hộ [POCO rescue](https://github.com/khoa412729/POCO/actions/workflows/poco-rescue.yml) trên GitHub: xem tình trạng, khởi động lại Claude Remote Control hoặc Desktop Commander.
   - Mất mạng 12 phút, khởi động lại hay bị giết ngang đều nối lại đúng phiên cũ; số liệu ở [kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result).
-- **Tiếp theo:** chủ dự án dùng thử từ app Claude khi tắt Desktop Commander, rồi thử đổi Wi-Fi và khởi động lại Debian; đạt thì khép giai đoạn 3. Vẫn hỏi một lần trước mỗi lần cài.
+  - Chủ dự án dùng thử lúc 14:55 khi Desktop Commander đang tắt: phiên "POCO" đọc được màn hình, mở Cài đặt ở màn hình phụ rồi bật lại Desktop Commander. Phiên mới giờ chạy chế độ Auto, không còn hỏi gần như từng lệnh.
+- **Tiếp theo:** thử đổi Wi-Fi thật và khởi động lại Debian; đạt thì khép giai đoạn 3. Vẫn hỏi một lần trước mỗi lần cài.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK.
 
 ## Peer resume
@@ -90,7 +91,7 @@ As of 24 December 2026:
 | --- | --- | --- |
 | 1. Clean Foundation | **DONE** 24 December | Items A–H above. Problems that may come back are on the [monitor list](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff) |
 | 2. UX/UI Overhaul | **DONE** 24 December | New home screen, inner pages, sounds, fonts and icon are installed (5.3.0 to 5.3.2) and accepted by the owner; the three device tests for them pass on the phone ([#53](https://github.com/khoa412729/POCO/pull/53)) |
-| 3. RDC Independence | IN PROGRESS since 24 December | Two ways in work without Desktop Commander: Claude Remote Control as a service in Debian, and a [rescue button](https://github.com/khoa412729/POCO/actions/workflows/poco-rescue.yml) on GitHub. Desktop Commander stays as the way in that survives a stopped Debian. [Result](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result). Left: the owner's own use from the Claude app with Desktop Commander off, a real Wi-Fi change and a Debian restart |
+| 3. RDC Independence | IN PROGRESS since 24 December | Two ways in work without Desktop Commander: Claude Remote Control as a service in Debian, and a [rescue button](https://github.com/khoa412729/POCO/actions/workflows/poco-rescue.yml) on GitHub. Desktop Commander stays as the way in that survives a stopped Debian. [Result](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result). The owner's own use from the Claude app with Desktop Commander off passed. Left: a real Wi-Fi change and a Debian restart |
 | 4. Reliability & Persistent Execution | NOT STARTED | Known starting points: connections to Debian drop when the phone changes its network, a command cut off then has an unknown outcome, and the VM has stopped without a clean shutdown |
 | 5. Native Intelligence & Adoption | PAUSED since 22 December | [Research summary](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md): local models run offline, but none has finished a task across several apps. Next there: try Gemma 4 E4B (3.5 GB; ask the owner first) |
 
