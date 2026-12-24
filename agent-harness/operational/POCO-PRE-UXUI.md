@@ -16,18 +16,18 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 24/12/2026 22:06 ICT (UTC+7), Claude Code, sau khi cài 5.4.0; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff), bản đầy đủ trước đó ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/a845f230038d178d4e89444c94f64134f965ba3b/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
-- **SHA:** POCO main `4930e30` ([#66](https://github.com/khoa412729/POCO/pull/66)), rebirth `10b1a89`; không có PR nào đang mở.
-- **Đang cài:** AI Connector 5.4.0-poco/136 từ `10b1a89`, cài lúc 21:53 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
-- **Chờ cài:** 5.4.1 trên main, đặt tên dễ hiểu cho lệnh chạy trong Debian.
+- **Cập nhật:** 24/12/2026 22:23 ICT (UTC+7), Claude Code, sau khi cài 5.4.1; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff), bản đầy đủ trước đó ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/a845f230038d178d4e89444c94f64134f965ba3b/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
+- **SHA:** POCO main `70d1e2b` ([#67](https://github.com/khoa412729/POCO/pull/67)), rebirth `4930e30`; không có PR nào đang mở.
+- **Đang cài:** AI Connector 5.4.1-poco/137 từ `4930e30`, cài lúc 22:19 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
+- **Bước ký app:** từ `70d1e2b` so chữ ký với một dòng mã lưu trên máy; file NOVA 5.2.7 đã xóa theo ý chủ dự án, nên không chạy lại được lượt cài của `4930e30` trở về trước.
 - **Giai đoạn 1 đến 4:** xong ngày 24/12; số liệu ở [C đến F](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-1-C-to-F.md), [giai đoạn 3](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result) và [giai đoạn 4](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-4-Persistent-Execution-Survey.md#result).
-- **Bản 5.4.0:** sửa loạt lỗi tìm được khi rà mọi lệnh, và đưa vào app mười việc trước đây chỉ AI dùng được; xem [kết quả trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Command-Review.md#on-the-phone).
+- **Bản 5.4.0:** sửa loạt lỗi tìm được khi rà mọi lệnh, và đưa vào app mười việc trước đây chỉ AI dùng được; 5.4.1 đặt tên dễ hiểu cho lệnh chạy trong Debian; xem [kết quả trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Command-Review.md#on-the-phone).
 - **Chưa ai xem trên máy thật:** các trang mới, nhất là hình của màn hình ẩn trong "Đang chạy".
 - **Giới hạn đã biết:** không có Wi-Fi thì ADB tắt, phiên trong Debian không điều khiển được Android, lúc đó chỉ Desktop Commander làm được.
 - **Terminal:** mở từ AI Connector, vì mở bằng biểu tượng riêng của nó có thể làm Debian tắt.
 - **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, không thêm cơ chế bảo vệ mới nếu chưa hỏi, giữ tên runner `NOVA-POCO`, và hoãn việc báo lời gọi trùng tới giai đoạn 5.
 - **Tạm gác theo ý chủ dự án:** thử trả lời thông báo Messenger.
-- **Tiếp theo:** chờ chủ dự án cho cài 5.4.1 và cho đi tiếp giai đoạn 5 ([AI trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md), tạm dừng).
+- **Tiếp theo:** chờ chủ dự án cho đi tiếp giai đoạn 5 ([AI trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md), tạm dừng).
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK, nên hỏi một lần trước mỗi lần cài.
 
 ## Peer resume
