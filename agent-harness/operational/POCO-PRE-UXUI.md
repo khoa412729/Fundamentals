@@ -16,7 +16,7 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 24/12/2026 13:50 ICT (UTC+7), Claude Code, sau khi ba bài kiểm tra giao diện đạt trên máy; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
+- **Cập nhật:** 24/12/2026 13:55 ICT (UTC+7), Claude Code, sau bản khảo sát mở đầu giai đoạn 3; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
 - **SHA:** POCO main `c26015c` ([#53](https://github.com/khoa412729/POCO/pull/53)), rebirth `eb3c83e`; không có PR nào đang mở.
 - **Đang cài:** AI Connector 5.3.2-poco/133 từ `eb3c83e`, cài lúc 12:54 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
 - **A, B, G, H:** xong từ 22/12; xem [bản đồ runtime](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md), [lệnh và trạng thái](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [nghiệm thu](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md).
@@ -34,7 +34,7 @@ This page is the single entry for POCO. The code stays in its own repository for
   - Đo trên máy ngày 24/12: đủ 120 khung hình mỗi giây, không rớt khung nào trong 36.237 khung.
   - Việc chạy qua `job_run` nay nhận thêm tên việc và bên gửi (`title`, `sender`, không bắt buộc).
 - **Nghiên cứu AI trên máy:** tạm dừng từ 22/12; xem [bản tổng kết](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md).
-- **Tiếp theo:** Claude Code đề xuất mở giai đoạn 3 bằng một bản khảo sát, chưa sửa gì; chờ chủ dự án chọn; vẫn hỏi một lần trước mỗi lần cài.
+- **Tiếp theo:** [bản khảo sát giai đoạn 3](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md) đề xuất chạy Claude Remote Control trong Debian, thêm một nút cứu hộ trên GitHub, và giữ Desktop Commander làm đường dự phòng; chờ chủ dự án chọn; vẫn hỏi một lần trước mỗi lần cài.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK.
 
 ## Peer resume
@@ -86,7 +86,7 @@ As of 24 December 2026:
 | --- | --- | --- |
 | 1. Clean Foundation | **DONE** 24 December | Items A–H above. Problems that may come back are on the [monitor list](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff) |
 | 2. UX/UI Overhaul | **DONE** 24 December | New home screen, inner pages, sounds, fonts and icon are installed (5.3.0 to 5.3.2) and accepted by the owner; the three device tests for them pass on the phone ([#53](https://github.com/khoa412729/POCO/pull/53)) |
-| 3. RDC Independence | NOT STARTED | Cloud sessions reach the phone only through Desktop Commander's service; agents inside Debian can work without it. First step: list what depends on it and lay out the choices. A new way in from the network needs the owner's decision |
+| 3. RDC Independence | SURVEY DONE 24 December, waiting for the owner's choice | Cloud sessions reach the phone only through Desktop Commander's service; an agent inside Debian reaches Android without it. [Survey](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md): four choices, the test that closes the phase, and a proposal that opens no new address to the network |
 | 4. Reliability & Persistent Execution | NOT STARTED | Known starting points: connections to Debian drop when the phone changes its network, a command cut off then has an unknown outcome, and the VM has stopped without a clean shutdown |
 | 5. Native Intelligence & Adoption | PAUSED since 22 December | [Research summary](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md): local models run offline, but none has finished a task across several apps. Next there: try Gemma 4 E4B (3.5 GB; ask the owner first) |
 
