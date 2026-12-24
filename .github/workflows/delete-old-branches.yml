@@ -1,0 +1,95 @@
+name: Xoá nhánh cũ
+
+# A button for the owner. It deletes the 52 branches listed below and nothing else.
+# Each one was checked on 24 December 2026: its last commit is in main, or is the head of a
+# merged pull request, so GitHub keeps the commits. A branch that has moved since then
+# is left alone. Once it has run, this file can go.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: delete-old-branches
+  cancel-in-progress: false
+
+jobs:
+  delete:
+    if: github.repository == 'khoa412729/Fundamentals' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete the listed branches
+        shell: bash
+        env:
+          BRANCHES: |
+            362f9fbc44e289be610312f9f8109280a6e28627 acc/android-rev24
+            19d87ec07a33d8373ba1fe904890b8e396307874 acc/headless-rev25
+            83f21dd374bee6fa1e59ac1df48a2adc84e52dbb acc/rev25-release-sync
+            f034b3071329f1a0f837861eea009195dc55427f acc/scheduler-continuous-candidate
+            39154ea31ebdc5b6ea96093e10caf20fc3d5a43e acc/sync-unified-v118
+            47aff5f3f7ce3c67aa7b9020bb44b56573fc6aa9 acc/unified-execution-v12
+            e5f8004311cd280af664d27b5c937c04021f9fc9 acc/v2.1-autodev-pilot
+            3be1345509abeb4f50bc95dd80e93a4b01541565 acc/v119-performance
+            c8bd02fb964b09627f7603f4ba1812f194677deb acc/version-sync-v118
+            78cd1e5d8f03823dd716aa2f0766e6e32ffde925 acc-ci-development-lifecycle
+            4ba5b14759207420314cb709f635e5eed1c81cb2 acc-embedded-ci-rev18
+            228d75e448b3ec1aefe09d4d40343e6c4d23f485 acc-github-bridge-v0.7
+            e98fe21a4d9daca3ffa42f54dbb26b37892470c6 acc-rev18-runtime-ci-fix
+            d1e027db2903f88048f1d6cbfd658d75b37680f0 acc-zenny-five-minute-relay
+            9093cee271776f63fcf031782512035e92350470 claude/checkpoint-1797922802
+            9cf71c023288d7901e4bab79564672cdb9d3faea claude/checkpoint-g-1797948668
+            b10fc8df07f8c2d6342ae7b1f0e5493e5f733af0 claude/checkpoint-g-done
+            13f6fb22b0eb859558634208246fc90de176bfc3 claude/checkpoint-g-time
+            cdd9e724e6696e391ae9d38794bc27b3d0342596 claude/checkpoint-h
+            dbdc5f763f559e03fff72e3130f6a578fb9209ad claude/checkpoint-installed
+            3e341f22e5013b4792829227c4a7028273fdb4cd claude/checkpoint-unblock
+            486872a90333939a73b5bb34fced2357f64f0c2d claude/dazzling-ptolemy-ftpbmj
+            35314921ec7ec4a5a5bbce3280bf498ed4eef90e claude/docs-as-of-20261224
+            90a3d5f64412054bd52fffa49a90f7ef676f3b30 claude/phase-4-survey
+            2222cf1ca00dc6eb1f30c59f3954eb2ce70940b9 claude/poco-5-4-0
+            f43f64e5688f7076d87e7bbfe887dff3464d6529 claude/poco-5-4-1
+            fbaebadb56abd38c96e54964436784f4d0b97f5b claude/poco-132-frame-rate
+            b1cb682e9d10e12b7c9ebe5e7ec1474e44d30f3b claude/poco-132-installed
+            f0da7aec96cb414df2c5ed98bea1054dd5edf970 claude/poco-133-installed
+            7f7c765b5d546ec99abc12e01ca4f499dd0e6f7c claude/poco-account-skill
+            16382cfe1bdf5ed93cd76e9e06e95a88637a7cba claude/poco-cdef-1798053592
+            d1fd6e805036735c9f936e80b6a7cded75112625 claude/poco-checkpoint-open-guards-1797867285
+            a1f360f89b203a5092fb4446d2065ca7c4388941 claude/poco-concise-entry
+            cac78417d1bcb6dfcf79d2d9681664bba0d237b4 claude/poco-current-state
+            be0685a13368495bc1b1eccfc1ed286cd31f4023 claude/poco-entry-trim
+            f04eb5d8e835161839be587287b843411cfbb1c6 claude/poco-home-131
+            a8f083a43bc73baad9297703f9e4fd9f2851d319 claude/poco-peerbridge-followup
+            79c3e753421a83c1ec4afe943e0c7fdd662d505f claude/poco-phase2-1798054396
+            83af94162d7a948377bccec55cc69cd822c07296 claude/poco-phase-2-done
+            df71d29d05364ce6388bbb3c61624439ea6546d7 claude/poco-phase-3-done
+            d2839865adec2b3c4a2def0f93f98cbffa91c85b claude/poco-phase-3-owner-use
+            d6272fb7c94a5d72e33bfe9880a1da0ac3898af3 claude/poco-phase-3-survey
+            cec5063fa5fbcb0679232a91d64406ca896773a2 claude/poco-phase-3-ways-in
+            5d14dc4b7687757c220f6d4b25704ab73a80b185 claude/poco-phase-4-done
+            17a0a5d1b89745dced3ee7deb27e1eac953177db claude/poco-phase-4-jobs
+            25388d7061916ae4af6a04c8978a996eabf85fda claude/poco-rest-measured
+            d3287fb7eb5ae5d5f93a52902bc2a2c5ac23012d claude/poco-roadmap-24dec
+            2297471b266a8f37446f636294c19426a58cd213 claude/poco-ui-132
+            aadc17a76d7eccc13c19f5e3c8a7ebb3a02b73fa claude/poco-vn-time
+            c56e6379d856a6f6852b66dc19d49a10740b50d6 claude/progress-1798050654
+            490608ab63a7f4afefce16f5b546f71f39661034 claude/rift-row-20261224
+            3a64be4c40ac93714955efa01f65a86fc6f186e6 claude/roadmap-5-4-1
+        run: |
+          set -euo pipefail
+          git ls-remote --heads origin > now.txt
+          leases=() refs=() gone=0 moved=()
+          while read -r sha name; do
+            [ -n "$name" ] || continue
+            have=$(awk -v r="refs/heads/$name" '$2 == r { print $1 }' now.txt)
+            if [ -z "$have" ]; then gone=$((gone + 1))
+            elif [ "$have" != "$sha" ]; then moved+=("$name")
+            else leases+=("--force-with-lease=refs/heads/$name:$sha"); refs+=(":refs/heads/$name"); fi
+          done <<< "$BRANCHES"
+          if [ "${#refs[@]}" -gt 0 ]; then git push origin "${leases[@]}" "${refs[@]}"; fi
+          {
+            echo "Đã xoá ${#refs[@]} nhánh. Đã mất từ trước: $gone. Giữ lại vì có thay đổi mới: ${#moved[@]}."
+            for name in "${moved[@]}"; do echo "- $name"; done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
