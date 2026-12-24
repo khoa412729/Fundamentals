@@ -16,19 +16,18 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 24/12/2026 22:40 ICT (UTC+7), Claude Code, sau khi cài 5.4.1 và rà lại tài liệu; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff), bản đầy đủ trước đó ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/a845f230038d178d4e89444c94f64134f965ba3b/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
-- **SHA:** POCO main `9d12ae2` ([#68](https://github.com/khoa412729/POCO/pull/68), chỉ sửa tài liệu), rebirth `4930e30`; không có PR nào đang mở.
-- **Đang cài:** AI Connector 5.4.1-poco/137 từ `4930e30`, cài lúc 22:19 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
-- **Bước ký app:** từ `70d1e2b` so chữ ký với một dòng mã lưu trên máy; file NOVA 5.2.7 đã xóa theo ý chủ dự án, nên không chạy lại được lượt cài của `4930e30` trở về trước.
-- **Giai đoạn 1 đến 4:** xong ngày 24/12; số liệu ở [C đến F](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-1-C-to-F.md), [giai đoạn 3](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result) và [giai đoạn 4](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-4-Persistent-Execution-Survey.md#result).
-- **Bản 5.4.0:** sửa loạt lỗi tìm được khi rà mọi lệnh, và đưa vào app mười việc trước đây chỉ AI dùng được; 5.4.1 đặt tên dễ hiểu cho lệnh chạy trong Debian; xem [kết quả trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Command-Review.md#on-the-phone).
-- **Chưa ai xem trên máy thật:** các trang mới, nhất là hình của màn hình ẩn trong "Đang chạy".
+- **Cập nhật:** 25/12/2026 07:00 ICT (UTC+7), Claude Code, sau khi gộp bản 5.5.0 và ghi kết quả thử Gemma; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/43b5d33/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
+- **SHA:** POCO main `d48975e` ([#71](https://github.com/khoa412729/POCO/pull/71)), rebirth `4930e30`; không có PR nào đang mở.
+- **Đang cài:** AI Connector 5.4.1-poco/137 từ `4930e30`, cài lúc 22:19 ngày 24/12.
+- **Chờ chủ dự án cho cài:** bản 5.5.0-poco/138 ([#70](https://github.com/khoa412729/POCO/pull/70)) thêm dòng Codex, công tắc PeerBridge và nút xoá danh sách cũ, bỏ hẳn phần theo dõi và cập nhật ứng dụng; cài xong thì chép `poco-job` và runtime mới vào Debian.
+- **Codex Remote Control:** chạy thường trực trong Debian và đã ghép với ChatGPT; chưa thử lúc rớt mạng và lúc Debian khởi động lại.
+- **Giai đoạn 5:** đã thử Gemma 4 E4B trên đám mây với điện thoại giả lập; đúng 6/6 lượt xem Cài đặt và bấm máy tính, 0/6 lượt qua nhiều ứng dụng ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Gemma-4-E4B-Cloud-Trial.md)).
 - **Giới hạn đã biết:** không có Wi-Fi thì ADB tắt, phiên trong Debian không điều khiển được Android, lúc đó chỉ Desktop Commander làm được.
 - **Terminal:** mở từ AI Connector, vì mở bằng biểu tượng riêng của nó có thể làm Debian tắt.
-- **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, không thêm cơ chế bảo vệ mới nếu chưa hỏi, giữ tên runner `NOVA-POCO`, và hoãn việc báo lời gọi trùng tới giai đoạn 5.
+- **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, không thêm cơ chế bảo vệ mới nếu chưa hỏi, giữ tên runner `NOVA-POCO`, và để việc báo lời gọi trùng sang giai đoạn 5.
 - **Tạm gác theo ý chủ dự án:** thử trả lời thông báo Messenger.
-- **Tiếp theo:** chờ chủ dự án cho đi tiếp giai đoạn 5 ([AI trên máy](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md), tạm dừng).
-- **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK, nên hỏi một lần trước mỗi lần cài.
+- **Tiếp theo:** chủ dự án chọn hướng cho giai đoạn 5; đề xuất là để công cụ lo phần tách giá trị, sắp xếp và cắt câu rồi thử lại trên đám mây, chưa nạp E4B vào máy.
+- **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK, nên hỏi một lần trước mỗi lần cài; lượt cài của `4930e30` trở về trước không chạy lại được.
 
 ## Peer resume
 
@@ -81,7 +80,7 @@ As of 24 December 2026:
 | 2. UX/UI Overhaul | **DONE** 24 December | New home screen, inner pages, sounds, fonts and icon are installed (5.3.0 to 5.3.2) and accepted by the owner; the three device tests for them pass on the phone ([#53](https://github.com/khoa412729/POCO/pull/53)). Since then 5.4 put ten things that only the AI could reach into the app ([list](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Command-Review.md#in-the-owners-hands)); the owner has not looked at those pages yet |
 | 3. RDC Independence | **DONE** 24 December | Two ways in work without Desktop Commander: Claude Remote Control as a service in Debian, and a [rescue button](https://github.com/khoa412729/POCO/actions/workflows/poco-rescue.yml) on GitHub. Desktop Commander stays as the way in that survives a stopped Debian. [Result](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result). The owner's own use with Desktop Commander off, a Debian restart and a real Wi-Fi change all passed. Without Wi-Fi, Desktop Commander is still the only way to Android |
 | 4. Reliability & Persistent Execution | **DONE** 24 December | Commands in Debian run as jobs with a stored result, and callers on Android connect again after a drop (5.3.3). Debian marks at its start what a stop cut off, and runs again only what its sender allowed. A 45-minute command came through a real network change complete. [Survey and result](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-4-Persistent-Execution-Survey.md#result) |
-| 5. Native Intelligence & Adoption | PAUSED since 22 December | [Research summary](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md): local models run offline, but none has finished a task across several apps. Next there: try Gemma 4 E4B (3.5 GB; ask the owner first) |
+| 5. Native Intelligence & Adoption | STARTED 24 December | [Research summary](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md): local models run offline, but none has finished a task across several apps. Gemma 4 E4B, tried in the cloud on a simulated phone, did not either (0 of 6 runs), though it was right in Settings and the calculator (6 of 6) ([record](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Gemma-4-E4B-Cloud-Trial.md)). The owner chooses the next step |
 
 This supersedes the POCO-only maintenance disposition from 2026-12-15 and previous phase 1/2 ordering. Zenny and ACC retain their independently established directions. Existing defects in scope may be fixed now; do not expand into full future phases without owner direction.
 
