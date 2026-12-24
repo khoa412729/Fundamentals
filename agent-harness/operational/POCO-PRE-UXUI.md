@@ -1,6 +1,6 @@
 # POCO — Pre-UX/UI Consolidation: Clean Foundation
 
-Owner direction: 2026-12-17. Status: phase 1 (items A–H below) is DONE since 24 December 2026; the five phases and where each stands are in the [roadmap](#execution-grouping-and-roadmap), the latest checkpoint in [Current state](#current-state).
+Owner direction: 2026-12-17. Status: phase 1 (items A–H below) and phase 2 (UX/UI) are DONE since 24 December 2026; the five phases and where each stands are in the [roadmap](#execution-grouping-and-roadmap), the latest checkpoint in [Current state](#current-state).
 Canonical POCO development plan, linked from the Fundamentals portfolio. This consolidates former Packaging & Storage and Runtime & Knowledge phases; it is not a new runtime, scheduler, permission system or automatic job.
 
 ## Where to look
@@ -16,8 +16,8 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 24/12/2026 13:30 ICT (UTC+7), Claude Code, sau khi đo bản 133 trên máy và dọn file thừa; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
-- **SHA:** POCO main `f085dc6` ([#52](https://github.com/khoa412729/POCO/pull/52)), rebirth `eb3c83e`; không có PR nào đang mở.
+- **Cập nhật:** 24/12/2026 13:50 ICT (UTC+7), Claude Code, sau khi ba bài kiểm tra giao diện đạt trên máy; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
+- **SHA:** POCO main `c26015c` ([#53](https://github.com/khoa412729/POCO/pull/53)), rebirth `eb3c83e`; không có PR nào đang mở.
 - **Đang cài:** AI Connector 5.3.2-poco/133 từ `eb3c83e`, cài lúc 12:54 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
 - **A, B, G, H:** xong từ 22/12; xem [bản đồ runtime](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md), [lệnh và trạng thái](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [nghiệm thu](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md).
 - **C:** đã xóa khoảng 774 MB bản trùng, 6,1 GB APK cũ và mảnh model, rồi thêm 3,9 GB APK và bộ nhớ đệm chiều 24/12; đường build vẫn chạy trọn.
@@ -28,13 +28,13 @@ This page is the single entry for POCO. The code stays in its own repository for
   - Mở Terminal bằng biểu tượng riêng của nó vẫn có thể làm Debian tắt, nên mở từ AI Connector.
 - **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi.
 - **Chủ dự án chọn ngày 24/12:** giữ tên runner `NOVA-POCO`, xóa APK của 20 bản cũ, xóa các mảnh rời của model 1.7B, và hoãn việc báo lời gọi trùng tới giai đoạn 5.
-- **Giai đoạn 2:** chủ dự án đã nhận bản 132 và 133; chỉ còn ba script kiểm tra chưa chạy trên máy thật. Màn hình chính mới (khảm trai trên nền ngọc lục bảo, có tiếng và rung) đã cài, ở [#43](https://github.com/khoa412729/POCO/pull/43).
+- **Giai đoạn 2:** xong ngày 24/12; chủ dự án đã nhận bản 132 và 133, và ba bài kiểm tra `device_ui.py`, `device_console.py`, `device_geometry.py` đã đạt trên máy, ở [#53](https://github.com/khoa412729/POCO/pull/53). Màn hình chính mới (khảm trai trên nền ngọc lục bảo, có tiếng và rung) đã cài, ở [#43](https://github.com/khoa412729/POCO/pull/43).
   - Bản 132 đã cài, ở [#45](https://github.com/khoa412729/POCO/pull/45): mọi trang nói rõ đang chạy gì, chọn được tiếng, font tiêu đề mới, bỏ các mục demo.
-  - Bản 133 đã cài, ở [#48](https://github.com/khoa412729/POCO/pull/48): cảnh khảm trai nghỉ khi để yên để đỡ tốn pin (đo trên máy: trung bình 32,7 khung hình/giây), icon app mới. Đạt 173 kiểm tra và lint. Ba script chưa chạy trên máy là `device_ui.py`, `device_console.py` và `device_geometry.py` trong `runtime/tests`.
+  - Bản 133 đã cài, ở [#48](https://github.com/khoa412729/POCO/pull/48): cảnh khảm trai nghỉ khi để yên để đỡ tốn pin (đo trên máy: trung bình 32,7 khung hình/giây), icon app mới. Đạt 173 kiểm tra và lint.
   - Đo trên máy ngày 24/12: đủ 120 khung hình mỗi giây, không rớt khung nào trong 36.237 khung.
   - Việc chạy qua `job_run` nay nhận thêm tên việc và bên gửi (`title`, `sender`, không bắt buộc).
 - **Nghiên cứu AI trên máy:** tạm dừng từ 22/12; xem [bản tổng kết](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md).
-- **Tiếp theo:** Claude Code đề xuất chạy ba script để khép giai đoạn 2, rồi mở giai đoạn 3 bằng một bản khảo sát; chờ chủ dự án chọn; vẫn hỏi một lần trước mỗi lần cài.
+- **Tiếp theo:** Claude Code đề xuất mở giai đoạn 3 bằng một bản khảo sát, chưa sửa gì; chờ chủ dự án chọn; vẫn hỏi một lần trước mỗi lần cài.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK.
 
 ## Peer resume
@@ -85,7 +85,7 @@ As of 24 December 2026:
 | Phase | State | What stands and what is left |
 | --- | --- | --- |
 | 1. Clean Foundation | **DONE** 24 December | Items A–H above. Problems that may come back are on the [monitor list](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff) |
-| 2. UX/UI Overhaul | **NEARLY DONE** | New home screen, inner pages, sounds, fonts and icon are installed (5.3.0 to 5.3.2) and accepted by the owner. Left: run the three rewritten device tests on the phone |
+| 2. UX/UI Overhaul | **DONE** 24 December | New home screen, inner pages, sounds, fonts and icon are installed (5.3.0 to 5.3.2) and accepted by the owner; the three device tests for them pass on the phone ([#53](https://github.com/khoa412729/POCO/pull/53)) |
 | 3. RDC Independence | NOT STARTED | Cloud sessions reach the phone only through Desktop Commander's service; agents inside Debian can work without it. First step: list what depends on it and lay out the choices. A new way in from the network needs the owner's decision |
 | 4. Reliability & Persistent Execution | NOT STARTED | Known starting points: connections to Debian drop when the phone changes its network, a command cut off then has an unknown outcome, and the VM has stopped without a clean shutdown |
 | 5. Native Intelligence & Adoption | PAUSED since 22 December | [Research summary](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md): local models run offline, but none has finished a task across several apps. Next there: try Gemma 4 E4B (3.5 GB; ask the owner first) |
