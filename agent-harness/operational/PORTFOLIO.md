@@ -14,13 +14,13 @@
 
 ## Current progress — 24 December 2026, 16:14 ICT
 
-The POCO row was checked at 16:14 and the Zenny row at 13:35; the other rows are from 02:35.
+The POCO row was checked at 16:58 and the Zenny row at 13:35; the other rows are from 02:35.
 
 Replace this table at each portfolio checkpoint instead of adding another; each project's own record holds the detail. Times are Vietnam time (ICT, UTC+7).
 
 | Project | State | Latest verified progress | Next |
 | --- | --- | --- | --- |
-| [POCO](POCO-PRE-UXUI.md#current-state) | ACTIVE, phase 4 surveyed | Phases 1, 2 and 3 finished on 24 December. The new interface is installed as AI Connector 5.3.2-poco/133 and accepted by the owner ([#43](https://github.com/khoa412729/POCO/pull/43), [#45](https://github.com/khoa412729/POCO/pull/45), [#48](https://github.com/khoa412729/POCO/pull/48)) | The owner chooses how phase 4, reliability, is done ([survey](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-4-Persistent-Execution-Survey.md)) ([roadmap](POCO-PRE-UXUI.md#execution-grouping-and-roadmap)) |
+| [POCO](POCO-PRE-UXUI.md#current-state) | ACTIVE, phase 4 in progress | Phases 1, 2 and 3 finished on 24 December. The new interface is installed as AI Connector 5.3.2-poco/133 and accepted by the owner ([#43](https://github.com/khoa412729/POCO/pull/43), [#45](https://github.com/khoa412729/POCO/pull/45), [#48](https://github.com/khoa412729/POCO/pull/48)) | Install 5.3.3 after asking the owner, then test a long command through a real network change ([phase 4 result](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-4-Persistent-Execution-Survey.md#result)) ([roadmap](POCO-PRE-UXUI.md#execution-grouping-and-roadmap)) |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite) | Product work PAUSED (B01); client data research IN PROGRESS | Research only, on two branches: [PR #6](https://github.com/khoa412729/Rift-suite/pull/6) and [`research/native-client-data-2026-12-22`](https://github.com/khoa412729/Rift-suite/blob/research/native-client-data-2026-12-22/core/docs/WILD_RIFT_NATIVE_DATA_RESEARCH.md) (`22876f9`). The on-device scan finished at 13:49 on 23 December: 38,738 of 38,738 files, 0 errors, names found for 144 of 144 champions | No numeric gameplay value has been found yet; find one readable field and check it in the game before proposing it to Core |
 | Sandbox | ACTIVE | Private repository; its README and roadmaps hold the status | See that repository |
 | [ACC](../../automation/CURRENT.md) | MAINTENANCE | v1.1.12 read back at 01:28: worker RUN/OK, the 23 December daily task completed, no open exception | Ordinary use |
