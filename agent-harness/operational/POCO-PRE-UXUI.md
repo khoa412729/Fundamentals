@@ -16,9 +16,9 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 24/12/2026 11:40 ICT (UTC+7), Claude Code, sau khi gộp các trang mới vào main; chi tiết bản đang cài ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
-- **SHA:** POCO main `57055d1` ([#45](https://github.com/khoa412729/POCO/pull/45)), rebirth `4781ec6`; không có PR nào đang mở.
-- **Đang cài:** AI Connector 5.3.0-poco/131 từ `4781ec6`, cài lúc 08:42 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
+- **Cập nhật:** 24/12/2026 11:55 ICT (UTC+7), Claude Code, sau khi cài các trang mới; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
+- **SHA:** POCO main `4efa7af` ([#46](https://github.com/khoa412729/POCO/pull/46)), rebirth `57055d1`; không có PR nào đang mở.
+- **Đang cài:** AI Connector 5.3.1-poco/132 từ `57055d1`, cài lúc 11:49 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
 - **A, B, G, H:** xong từ 22/12; xem [bản đồ runtime](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md), [lệnh và trạng thái](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [nghiệm thu](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md).
 - **C:** đã xóa khoảng 774 MB bản trùng, rồi 6,1 GB APK cũ và mảnh model; đường build vẫn chạy trọn.
 - **D:** cả tám thành phần dùng chung đã chạy thật trên 26 tệp thường.
@@ -29,12 +29,12 @@ This page is the single entry for POCO. The code stays in its own repository for
 - **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, và không thêm cơ chế bảo vệ mới nếu chưa hỏi.
 - **Chủ dự án chọn ngày 24/12:** giữ tên runner `NOVA-POCO`, xóa APK của 20 bản cũ, xóa các mảnh rời của model 1.7B, và hoãn việc báo lời gọi trùng tới giai đoạn 5.
 - **Giai đoạn 2:** màn hình chính mới (khảm trai trên nền ngọc lục bảo, có tiếng và rung) đã cài, ở [#43](https://github.com/khoa412729/POCO/pull/43).
-  - Bản 5.3.1-poco/132 đã gộp ở [#45](https://github.com/khoa412729/POCO/pull/45) nhưng chưa cài: mọi trang nói rõ đang chạy gì, chọn được tiếng, font tiêu đề mới, bỏ các mục demo.
-  - Bản 132 đạt 172 kiểm tra và lint; hình thức thông báo và ba script trong `runtime/tests` chưa chạy trên máy thật.
+  - Bản 132 đã cài, ở [#45](https://github.com/khoa412729/POCO/pull/45): mọi trang nói rõ đang chạy gì, chọn được tiếng, font tiêu đề mới, bỏ các mục demo.
+  - Bản 132 đạt 172 kiểm tra và lint; ba script viết lại trong `runtime/tests` chưa chạy trên máy thật.
   - Chưa kiểm trên máy: 120 khung hình mỗi giây và âm thanh. Chạm tên "AI Connector" để xem số khung hình.
   - Việc chạy qua `job_run` nay nhận thêm tên việc và bên gửi (`title`, `sender`, không bắt buộc).
 - **Nghiên cứu AI trên máy:** tạm dừng từ 22/12; xem [bản tổng kết](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md).
-- **Tiếp theo:** hỏi chủ dự án một lần, được đồng ý thì đẩy main sang rebirth để cài bản 132, rồi kiểm trên máy.
+- **Tiếp theo:** chủ dự án xem bản 132 trên máy và cho biết số khung hình; vẫn hỏi một lần trước mỗi lần cài.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK.
 
 ## Peer resume
