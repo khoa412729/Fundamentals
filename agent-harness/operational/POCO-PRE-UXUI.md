@@ -16,8 +16,8 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 24/12/2026 11:55 ICT (UTC+7), Claude Code, sau khi cài các trang mới; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
-- **SHA:** POCO main `4efa7af` ([#46](https://github.com/khoa412729/POCO/pull/46)), rebirth `57055d1`; không có PR nào đang mở.
+- **Cập nhật:** 24/12/2026 12:10 ICT (UTC+7), Claude Code, sau khi chủ dự án xem và nhận bản 132; chi tiết ở [bàn giao](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff).
+- **SHA:** POCO main `108364f` ([#47](https://github.com/khoa412729/POCO/pull/47)), rebirth `57055d1`; không có PR nào đang mở.
 - **Đang cài:** AI Connector 5.3.1-poco/132 từ `57055d1`, cài lúc 11:49 ngày 24/12; runtime trong Debian khớp 79/79 tệp.
 - **A, B, G, H:** xong từ 22/12; xem [bản đồ runtime](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Runtime-Map.md), [lệnh và trạng thái](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Command-and-State-Proposal.md#result) và [nghiệm thu](https://github.com/khoa412729/POCO/blob/main/docs/acceptance/2026-12-22-Clean-Foundation-Acceptance.md).
 - **C:** đã xóa khoảng 774 MB bản trùng, rồi 6,1 GB APK cũ và mảnh model; đường build vẫn chạy trọn.
@@ -31,10 +31,10 @@ This page is the single entry for POCO. The code stays in its own repository for
 - **Giai đoạn 2:** màn hình chính mới (khảm trai trên nền ngọc lục bảo, có tiếng và rung) đã cài, ở [#43](https://github.com/khoa412729/POCO/pull/43).
   - Bản 132 đã cài, ở [#45](https://github.com/khoa412729/POCO/pull/45): mọi trang nói rõ đang chạy gì, chọn được tiếng, font tiêu đề mới, bỏ các mục demo.
   - Bản 132 đạt 172 kiểm tra và lint; ba script viết lại trong `runtime/tests` chưa chạy trên máy thật.
-  - Chưa kiểm trên máy: 120 khung hình mỗi giây và âm thanh. Chạm tên "AI Connector" để xem số khung hình.
+  - Đo trên máy ngày 24/12: đủ 120 khung hình mỗi giây, không rớt khung nào trong 36.237 khung.
   - Việc chạy qua `job_run` nay nhận thêm tên việc và bên gửi (`title`, `sender`, không bắt buộc).
 - **Nghiên cứu AI trên máy:** tạm dừng từ 22/12; xem [bản tổng kết](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md).
-- **Tiếp theo:** chủ dự án xem bản 132 trên máy và cho biết số khung hình; vẫn hỏi một lần trước mỗi lần cài.
+- **Tiếp theo:** chờ chủ dự án chọn việc kế tiếp; vẫn hỏi một lần trước mỗi lần cài.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK.
 
 ## Peer resume
