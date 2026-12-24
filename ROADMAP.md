@@ -1,18 +1,24 @@
 # Fundamentals — Integrated Roadmap
 
-**Current portfolio direction (2026-12-11):** [Persistent Project Governance](agent-harness/operational/PORTFOLIO.md) is the canonical cross-track work index, priorities, decisions, evidence links and handover. Read it before using older next-step guidance. The milestone history below is preserved; production state and authority require live verification. No release or runtime change is implied.
+Updated: 24 December 2026, 22:40 ICT (UTC+7). The [portfolio](agent-harness/operational/PORTFOLIO.md) is the canonical index across projects: its [current progress](agent-harness/operational/PORTFOLIO.md#current-progress--24-december-2026-2240-ict) is replaced at each checkpoint and wins over this page. This is a roadmap, not a release authorization.
 
-Updated: 2026-12-09. Roadmap, not release authorization.
-
-| Track | Current accepted scope | Next direction |
+| Track | Where it stands | Next |
 |---|---|---|
-| [ACC](automation/CURRENT.md) | One system; host v2.0 accepted technical scope; worker source identity from release.json | Practical adoption and scoped compatibility/reliability maintenance |
-| [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 Production Adoption, PASS_LIMITED_SCOPE | Use existing artifacts, measure actual outcomes, expand only for demonstrated needs |
-| [Rift Suite](https://github.com/khoa412729/Rift-suite) | Specialized external system; no new acceptance claimed here | Assess authorized adapters and reuse in ACC v2.0; retain its domain engine |
+| [POCO](agent-harness/operational/POCO-PRE-UXUI.md) | Phases 1 to 4 done on 24 December 2026; AI Connector 5.4.1 installed | Phase 5, AI on the phone, when the owner says so |
+| [Rift Suite](https://github.com/khoa412729/Rift-suite) | Core work resumed on 24 December 2026 | Finish Core first; Strategist and Laboratory wait until Core is accepted |
+| [ACC](automation/CURRENT.md) | v1.1.12 revision 26, in maintenance since 15 December 2026; host integration v2.0 accepted in its technical scope | Ordinary use and repairs on demand; [research](automation/RESEARCH.md) is separate |
+| [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 Production Adoption, PASS_LIMITED_SCOPE | Use what exists and expand only for a demonstrated need |
+| [Zenny](ai-skills/local/universal-hci/OPERATIONAL-STATUS.md) | Accepted for practical use on 15 December 2026 | Windows tasks on demand |
+| [Sandbox](https://github.com/khoa412729/Sandbox) | Private; holds its own roadmaps | See that repository |
+| OCI | Retired on 21 December 2026 | None |
 
 ## Responsibility boundaries
 
 Personal AI OS is the Chat-first cognitive and coordination layer. ACC is the bounded durable operational runtime on Google Sheets / Apps Script. Specialized systems own their domain logic. Version numbers are independent. Integration does not imply a new engine, a new permission, automatic Chat activation or a continuously running model.
+
+# History, 9 to 10 December 2026
+
+Everything below is kept as it was written. The table above and the portfolio replace its next steps, versions and open gates.
 
 ## Historical next decisions (superseded by current portfolio)
 
