@@ -12,15 +12,15 @@
 
 **Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
 
-## Current progress — 24 December 2026, 15:05 ICT
+## Current progress — 24 December 2026, 16:02 ICT
 
-The POCO row was checked at 15:05 and the Zenny row at 13:35; the other rows are from 02:35.
+The POCO row was checked at 16:02 and the Zenny row at 13:35; the other rows are from 02:35.
 
 Replace this table at each portfolio checkpoint instead of adding another; each project's own record holds the detail. Times are Vietnam time (ICT, UTC+7).
 
 | Project | State | Latest verified progress | Next |
 | --- | --- | --- | --- |
-| [POCO](POCO-PRE-UXUI.md#current-state) | ACTIVE, phase 3 in progress | Phases 1 and 2 finished on 24 December. The new interface is installed as AI Connector 5.3.2-poco/133 and accepted by the owner ([#43](https://github.com/khoa412729/POCO/pull/43), [#45](https://github.com/khoa412729/POCO/pull/45), [#48](https://github.com/khoa412729/POCO/pull/48)) | A real Wi-Fi change and a Debian restart; the owner's own use from the Claude app passed ([phase 3 result](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result)) ([roadmap](POCO-PRE-UXUI.md#execution-grouping-and-roadmap)) |
+| [POCO](POCO-PRE-UXUI.md#current-state) | ACTIVE, phase 3 done | Phases 1, 2 and 3 finished on 24 December. The new interface is installed as AI Connector 5.3.2-poco/133 and accepted by the owner ([#43](https://github.com/khoa412729/POCO/pull/43), [#45](https://github.com/khoa412729/POCO/pull/45), [#48](https://github.com/khoa412729/POCO/pull/48)) | Phase 4, reliability, once the owner starts it ([phase 3 result](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result)) ([roadmap](POCO-PRE-UXUI.md#execution-grouping-and-roadmap)) |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite) | Product work PAUSED (B01); client data research IN PROGRESS | Research only, on two branches: [PR #6](https://github.com/khoa412729/Rift-suite/pull/6) and [`research/native-client-data-2026-12-22`](https://github.com/khoa412729/Rift-suite/blob/research/native-client-data-2026-12-22/core/docs/WILD_RIFT_NATIVE_DATA_RESEARCH.md) (`22876f9`). The on-device scan finished at 13:49 on 23 December: 38,738 of 38,738 files, 0 errors, names found for 144 of 144 champions | No numeric gameplay value has been found yet; find one readable field and check it in the game before proposing it to Core |
 | Sandbox | ACTIVE | Private repository; its README and roadmaps hold the status | See that repository |
 | [ACC](../../automation/CURRENT.md) | MAINTENANCE | v1.1.12 read back at 01:28: worker RUN/OK, the 23 December daily task completed, no open exception | Ordinary use |
