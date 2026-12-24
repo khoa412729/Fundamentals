@@ -25,7 +25,9 @@ Kho tài liệu dành cho ngữ cảnh AI có thể chuyển giao, tri thức ng
 
 ```text
 /
+├── AGENTS.md
 ├── README.md
+├── ROADMAP.md
 ├── .gitmodules
 ├── portable-ai-context/
 │   ├── README.md
@@ -33,11 +35,15 @@ Kho tài liệu dành cho ngữ cảnh AI có thể chuyển giao, tri thức ng
 │   ├── 02_cognitive_model/
 │   ├── 04_methodologies/
 │   └── 06_projects/
-└── ai-skills/
-    ├── README.md
-    ├── anthropic/        (submodule)
-    ├── openai-legacy/    (submodule, deprecated upstream)
-    └── openai-plugins/   (submodule)
+├── ai-skills/
+│   ├── README.md
+│   ├── local/            (skill tự viết: POCO, điều khiển thiết bị, biên tập tiếng Việt…)
+│   ├── anthropic/        (submodule)
+│   ├── openai-legacy/    (submodule, deprecated upstream)
+│   └── openai-plugins/   (submodule)
+├── agent-harness/        (Personal AI OS)
+│   └── operational/      (danh mục dự án, kế hoạch POCO, cách đổi lượt)
+└── automation/           (ACC)
 ```
 
 ## Các dự án đã chuyển

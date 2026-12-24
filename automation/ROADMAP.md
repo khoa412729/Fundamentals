@@ -4,9 +4,9 @@ Historical milestones (2026-12-09 onward). For current component identity, see [
 
 | Version | Focus | Intended outcome | Status |
 |---|---|---|---|
-| v1.0 | Production Reliability | Sufficient stability for sustained operation | Functional and short soak PASS; long observation incomplete |
-| v1.1 | Autonomous Execution | Expand real operational tasks within granted permissions | v1.1 production + bootstrap PASS_LIMITED_SCOPE; autonomous receipt and recovery open |
-| v2.0 | Unified Runtime | Deep integration of ACC, Personal AI OS and specialized systems such as Rift Suite, without duplicate engines | Read-only rehearsal CI PASS; production blocked |
+| v1.0 | Production Reliability | Sufficient stability for sustained operation | Accepted for function and the short soak; the formal long soak test was retired by the owner, not passed |
+| v1.1 | Autonomous Execution | Expand real operational tasks within granted permissions | v1.1.1 accepted in its defined scope on 10 December 2026; the installed worker is now v1.1.12 revision 26, in maintenance |
+| v2.0 | Unified Runtime | Deep integration of ACC, Personal AI OS and specialized systems such as Rift Suite, without duplicate engines | Host integration accepted in its technical scope on 10 December 2026; no v2 worker was needed or deployed |
 
 ## v1.0 — Production Reliability
 

@@ -2,9 +2,9 @@
 
 **Coding peers** — [shared instructions](../../AGENTS.md) · [handover and interruption recovery](#5-handover--resume-protocol) · [environment setup](PEER-CODING.md).
 
-**RDC Independence research (2026-12-17):** [Consolidated research and handoff](RDC-INDEPENDENCE-RESEARCH.md) — seven research rounds, verified evidence, reusable implementation, candidate transports and open experiments. Research reference only; production sequencing remains in the POCO plan and ACC research remains separate. No new deployment or permission implied.
+**RDC Independence research (2026-12-17):** [Consolidated research and handoff](RDC-INDEPENDENCE-RESEARCH.md) — seven research rounds, verified evidence, reusable implementation, candidate transports and open experiments. Research reference only. What came of it for POCO, a second way in through Claude Remote Control and the rescue button, was [finished on 24 December 2026](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result). ACC research remains separate.
 
-**Latest POCO owner direction (2026-12-17):** [POCO Pre-UX/UI — Clean Foundation](POCO-PRE-UXUI.md) is the active Android-agent development plan. It combines prior Packaging & Storage and Runtime & Knowledge phases, including full NOVA-to-POCO naming, and precedes UX/UI. This supersedes only the POCO maintenance disposition of 2026-12-15 and older POCO next-step ordering below. The Zenny direction remains unchanged. On 22 December 2026 the owner dropped ACC from this plan: POCO work no longer depends on it, and the running ACC worker, its schedule and its records are untouched. Use the linked plan for scope, priorities and evidence; do not duplicate it as a second operational queue.
+**Latest POCO owner direction (2026-12-17):** [POCO Pre-UX/UI — Clean Foundation](POCO-PRE-UXUI.md) is the Android-agent development plan. It combines prior Packaging & Storage and Runtime & Knowledge phases, including full NOVA-to-POCO naming. Its phases 1 to 4 (Clean Foundation, UX/UI, RDC Independence, Reliability & Persistent Execution) were finished on 24 December 2026; phase 5 waits for the owner. This supersedes only the POCO maintenance disposition of 2026-12-15 and older POCO next-step ordering below. The Zenny direction remains unchanged. On 22 December 2026 the owner dropped ACC from this plan: POCO work no longer depends on it, and the running ACC worker, its schedule and its records are untouched. Use the linked plan for scope, priorities and evidence; do not duplicate it as a second operational queue.
 
 **ACC canonical entry:** [One ACC — current state](../../automation/CURRENT.md). Component versions remain independent technical identifiers; count ACC once. Historical evidence and all existing authorizations remain unchanged.
 
@@ -12,22 +12,24 @@
 
 **Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
 
-## Current progress — 24 December 2026, 22:29 ICT
+## Current progress — 24 December 2026, 22:40 ICT
 
-The POCO row was checked at 22:29 and the Zenny row at 13:35; the other rows are from 02:35.
+Every row was read again between 22:30 and 22:40, except Sandbox, whose own records were read.
 
 Replace this table at each portfolio checkpoint instead of adding another; each project's own record holds the detail. Times are Vietnam time (ICT, UTC+7).
 
 | Project | State | Latest verified progress | Next |
 | --- | --- | --- | --- |
 | [POCO](POCO-PRE-UXUI.md#current-state) | ACTIVE, phases 1 to 4 done | All four finished on 24 December. AI Connector 5.4.1-poco/137 is installed: every command was reviewed and repaired, and the owner can use in the app ten things that only the AI could reach ([command review](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Command-Review.md#on-the-phone)) | Phase 5 is paused until the owner directs it ([roadmap](POCO-PRE-UXUI.md#execution-grouping-and-roadmap)) |
-| [Rift Suite](https://github.com/khoa412729/Rift-suite) | Product work PAUSED (B01); client data research IN PROGRESS | Research only, on two branches: [PR #6](https://github.com/khoa412729/Rift-suite/pull/6) and [`research/native-client-data-2026-12-22`](https://github.com/khoa412729/Rift-suite/blob/research/native-client-data-2026-12-22/core/docs/WILD_RIFT_NATIVE_DATA_RESEARCH.md) (`22876f9`). The on-device scan finished at 13:49 on 23 December: 38,738 of 38,738 files, 0 errors, names found for 144 of 144 champions | No numeric gameplay value has been found yet; find one readable field and check it in the game before proposing it to Core |
+| [Rift Suite](https://github.com/khoa412729/Rift-suite) | ACTIVE since 24 December, Core first (B01) | The owner resumed the work: finish Core first, while Strategist and Laboratory wait. The three research branches (resource names, client data, champion screenshots) are merged into the Core branch, and patches 7.3h and 7.3i are added ([PR #5](https://github.com/khoa412729/Rift-suite/pull/5), `2b6dc30`, 22:33) | A session is working on it now. [PR #7](https://github.com/khoa412729/Rift-suite/pull/7), which records the new direction on Rift's main, waits for the owner |
 | Sandbox | ACTIVE | Private repository; its README and roadmaps hold the status | See that repository |
-| [ACC](../../automation/CURRENT.md) | MAINTENANCE | v1.1.12 read back at 01:28: worker RUN/OK, the 23 December daily task completed, no open exception | Ordinary use |
-| Zenny | OPERATIONAL_LIMITED_SCOPE | Offline in Remote Desktop Commander, last seen about 75 hours earlier | Turn on when a Windows task needs it |
+| [ACC](../../automation/CURRENT.md) | MAINTENANCE | v1.1.12 read back at 22:33: worker RUN/OK, both monitors SUCCESS, the 24 December daily task completed, no open exception | Ordinary use |
+| Zenny | OPERATIONAL_LIMITED_SCOPE | Offline in Remote Desktop Commander, last seen 84 hours before 22:33 | Turn on when a Windows task needs it |
 | OCI | RETIRED 2026-12-21 | None | None |
 
 ## Device execution — operational adoption checkpoint (2026-12-15)
+
+**Zenny only since 17 December 2026:** POCO follows its [plan](POCO-PRE-UXUI.md#current-state), and the DroidPilot app named here has been replaced by AI Connector.
 
 Zenny and POCO: **OPERATIONAL_LIMITED_SCOPE**. Owner provisionally closed foundational capability development and moved both devices to practical use and demand-driven maintenance. See [canonical device checkpoint](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md) for actual live acceptance, evidence boundaries and residuals. Zenny background coexistence and verified Zalo delivery; POCO verified Chrome address/navigation/scroll/pinch plus historical scoped batch workflows. Simultaneous native input overlap and long-duration reliability remain unverified; Shizuku is not required for independent DroidPilot tasks. Preserve existing runtimes and active commitments. No new scheduler, runtime, permissions or release. This is not live telemetry or ACC routing acceptance.
 
@@ -51,7 +53,7 @@ This direction does not grant access beyond actual OS, account, connector or ser
 | Execution | Zenny / POCO | Authorized local execution on the owner's devices; no independent cloud capacity (OCI retired 2026-12-21) |
 | Services | Apps Script / GitHub Actions / connected plugins | Existing schedules, CI and domain-specific tool operations, subject to their own capabilities |
 | Integration | Zalo Bridge | Preserve accepted bounded self-chat scope; no new admissions implied |
-| Specialized application | Rift Suite | Separate product and domain engine; existing paused status retained |
+| Specialized application | Rift Suite | Separate product and domain engine; Core work resumed on 24 December 2026 (owner) |
 
 ### Planning priorities
 
@@ -83,7 +85,7 @@ No synthetic baseline, invented metrics or extra scheduler. Record measurements 
 
 - C02/C05 bounded Core accepted; host-poller trial closed by owner. M01 routine reliability monitoring only; formal soak test retired and removed from the work program. C01/C03/C04 remain closed in accepted scope; no repeat dispatch or automatic rearm. Any recurring CI expansion is a separate gated decision.
 - OCI — Máy chủ tự động 24/7 is retired by the owner ([2026-12-21](#oci-retired--owner-confirmed-2026-12-21-ict)). No VPS was ever provisioned. I01–I03 and their evidence remain history only; there is no OCI work to resume.
-- Preserve A01/A02 accepted integrations and demand-driven maintenance; maintain B01/B02 existing paused state. No Rift empirical test as an ACC gate.
+- Preserve A01/A02 accepted integrations and demand-driven maintenance; B02 stays paused; B01 (Rift) resumed on 24 December 2026 at the owner's word, Core first. No Rift empirical test as an ACC gate.
 - Introduce practical work via existing authorized capabilities; prioritize a genuinely requested deliverable rather than a speculative infrastructure milestone. No new job or active work cancellation is authorized by this governance edit.
 - Report OCI, if at all, as one retired project; I01–I03 appear only as historical milestones. Retain the following IDs and evidence, grouped as active / observing / blocked / accepted / paused. Do not delete historical records or duplicate jobs; reconcile conflicting or newer live receipts before any operational action.
 
@@ -115,7 +117,7 @@ As-of checkpoint, 2026-12-11. Re-read live sources before acting; historical PAS
 | A01 | Integration | PASS_BOUNDED_HOST_ADMISSION | [Zalo bridge contract](../../automation/zalo-bridge/README.md) rev16 production: two self-chat aggregate tickets bound to distinct host receipts, matching request IDs/digests and payloads; accepted within ticket TTL. No permission for recurring admission, raw messages, sending or downloading. |
 | A02 | Integration | PASS_BOUNDED_ROUND_TRIP | Two real host-local succeeded jobs independently read back in their SQLite ledgers and matched to accepted ACC receipts (08:58 and 09:38 ICT). Integrity OK; each had one queued, claimed, succeeded event. Independent follow-up recomputed SHA-256 of both actual stored local results and matched their respective local report and ACC receipt digest; no job replay. Background adapter v1.3 enforces foreground/clipboard unchanged and zero physical input calls before returning result; individual guard values not independently persisted in receipt. Only scoped self-chat aggregate read accepted; no broader Zalo capability or unattended dispatch claimed. |
 | M01 | Maintenance | ROUTINE_MONITORING_ONLY | Direct Health/Ops readback at 13:13 ICT: rev16 RUN/OK, exception inbox NONE, full archive chain verified, 587 observed cycles, five gaps and five exception cycles. Soak still COLLECTING_OR_REVIEW; preserve history, no continuous uptime or final soak claim. |
-| B01 | Backlog | PAUSED | [Rift Suite](https://github.com/khoa412729/Rift-suite) separate product; scoped foundation QA accepted, product release not authorized. No empirical game experiments as ACC gate. |
+| B01 | Product | ACTIVE since 2026-12-24 (owner), Core first | [Rift Suite](https://github.com/khoa412729/Rift-suite) separate product; scoped foundation QA accepted, product release not authorized. Strategist and Laboratory wait until Core is accepted. No empirical game experiments as ACC gate. |
 | B02 | Backlog | PAUSED | Plugin audit; do not remove or add plugins without specific owner approval. |
 
 ## 3. Existing sources of truth (link, do not copy)
@@ -136,7 +138,7 @@ As-of checkpoint, 2026-12-11. Re-read live sources before acting; historical PAS
 
 Codex and Claude Code take turns at the owner's direction. Start at current [AGENTS.md](../../AGENTS.md). See [client and workspace procedures](PEER-CODING.md). Resume the assigned outcome without relying on a final message from the previous peer.
 
-1. **Recover intent.** Read the latest owner direction and relevant project record. Distinguish decisions and accepted results from older proposals. The dated history below preserves prior scopes. OCI is retired, Rift product work paused, ACC in maintenance with separate research, and the POCO plan governs Android development.
+1. **Recover intent.** Read the latest owner direction and relevant project record. Distinguish decisions and accepted results from older proposals. The dated history below preserves prior scopes. OCI is retired, Rift works on Core first, ACC is in maintenance with separate research, and the POCO plan governs Android development.
 2. **Reconstruct state.** Check actual checkout, branch, HEAD, upstream, worktrees, staged, unstaged and untracked files, unfinished Git operations and processes. Compare remote refs, open PRs and exact workflow runs with runtime, artifact and receipt evidence. A new checkout cannot recover unpublished files. Identify what is missing and proceed on independent evidence.
 3. **Continue safely.** Reuse completed work. Follow queued/running jobs by ID and attempt. After a lost response, first check whether the intended effect happened, including after failed CI. Resume only remaining work. Preserve uncertain effects for reconciliation while progressing unrelated items. A missing connector limits that route only. Use an existing authorized alternative when available.
 4. **Checkpoint continuously.** At meaningful changes, before a long or externally visible operation when practical, on new evidence or blockers and before switching, update the existing task document, PR or checkpoint in scope. Record goal and decisions, repo/ref and last verified SHA, pending local changes by state, test outcomes and limits, run/receipt links, installed or deployed identity, uncertain effects, next concrete action and what to avoid repeating. Link from here for portfolio-level changes. Keep sensitive detail private. Record intent separately from observed success. Write times in Vietnam time (ICT, UTC+7) and name the zone once per record; a quoted log or API stamp may keep its own zone if labelled. If interrupted mid-write, compare the destination and history before retrying. For POCO, record each checkpoint by replacing the Master Plan's [Current state](POCO-PRE-UXUI.md#current-state), about 250 words with one sentence per bullet, or in [handover issue #3](https://github.com/khoa412729/POCO/issues/3). Do not append entries to the plan's Peer resume. Put longer detail in #3, a POCO [audit](https://github.com/khoa412729/POCO/tree/main/docs/audits) or the [history archive](archive/POCO-PRE-UXUI-history.md), and link it from Current state.

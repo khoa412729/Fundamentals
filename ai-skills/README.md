@@ -11,7 +11,7 @@ Upstream source snapshots, pinned as Git submodules. This library preserves upst
 ## Download
 
 ```bash
-git clone --recurse-submodules https://github.com/khoa412729/1.git
+git clone --recurse-submodules https://github.com/khoa412729/Fundamentals.git
 # Or, from an existing clone:
 git pull
 git submodule update --init --recursive

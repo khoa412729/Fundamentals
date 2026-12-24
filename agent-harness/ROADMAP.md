@@ -1,10 +1,10 @@
 # Chat-first Personal Agent Harness — Roadmap
 
-Updated: 2026-12-09. This is a planning document, not a release announcement or authorization to implement every future milestone.
+Updated: 24 December 2026. v3.2 is the latest version and nothing newer is planned; see the [portfolio](operational/PORTFOLIO.md) for what is being worked on. This is a planning document, not a release announcement or authorization to implement every future milestone.
 
 ## Baseline
 
-- Historical ACC v0.6.0 baseline: operational hardening, revision 8. [Acceptance](../automation/acceptance-v0.6.0.json). Current ACC deployment: v1.0.0 revision 13, functional PASS_LIMITED_SCOPE; soak open. [ACC roadmap](../automation/ROADMAP.md) · [Acceptance](../automation/reliability/acceptance.json). Independent version numbering.
+- Historical ACC v0.6.0 baseline: operational hardening, revision 8. [Acceptance](../automation/acceptance-v0.6.0.json). Current ACC deployment: v1.1.12 revision 26, in maintenance ([current state](../automation/CURRENT.md)). [ACC roadmap](../automation/ROADMAP.md) · [v1.0.0 acceptance](../automation/reliability/acceptance.json). Independent version numbering.
 - Agent Harness v0.7.0: autonomous execution batching in Chat, independent from the Apps Script release. [POC acceptance](acceptance-v0.7.0.json): PASS_LIMITED_SCOPE; 8/8 tasks, 6/6 final gates, 0 additional user continuation turns, 3 checkpoint restores. A real per-batch tool-call limit was recovered within the same turn. No matched empirical baseline for intervention reduction.
 
 ## Version roadmap
@@ -24,6 +24,8 @@ Updated: 2026-12-09. This is a planning document, not a release announcement or 
 | v2.2 | Continuous Learning | Accepted — limited-scope POC | Verified operational observations, controlled experiments and staged advice |
 | v2.3 | Autonomous Operations | Accepted — limited-scope POC | Bounded user-activated recovery and blocker classification |
 | v3.0 | Personal AI Operating System | Accepted — limited-scope POC | Unified bounded cross-domain facade, two live connectors, common ledger |
+| v3.1 | Runtime Integration | Accepted — limited scope | Submit and reconcile work through the existing ACC queue; two actual workflows |
+| v3.2 | Production Adoption | Accepted — limited scope | Four scoped production artifacts and one real ACC health workflow |
 
 ## Proposed acceptance gates (to refine before implementation)
 
@@ -86,4 +88,4 @@ PASS_LIMITED_SCOPE: four scoped production artifacts, 265 pinned baseline blobs 
 
 ## Cross-track direction
 
-ACC v1.1 Autonomous Execution and v2.0 Unified Runtime are planned on the [ACC roadmap](../automation/ROADMAP.md). Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md).
+ACC v1.1 Autonomous Execution and v2.0 Unified Runtime were accepted in their defined scopes on 10 December 2026 ([ACC roadmap](../automation/ROADMAP.md)). Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md).

@@ -1,8 +1,8 @@
 # Zenny and POCO — operational adoption checkpoint
 
-**2026-12-19 peer handoff.** The [current POCO checkpoint](../../../agent-harness/operational/POCO-PRE-UXUI.md#current-state) records installed 5.2.11-poco/130, native and Debian ADB verification and companion readback. See [peer access](../../../agent-harness/operational/PEER-CODING.md#actual-peer-handoff-on-19-december-2026) for Claude Code on Windows and Debian. Check each route independently. Earlier DroidPilot results below are historical.
+**POCO is no longer tracked here.** Its [plan](../../../agent-harness/operational/POCO-PRE-UXUI.md#current-state) has the installed version and what comes next. The POCO results below are from DroidPilot, the app that AI Connector replaced, and are kept as history. For ways into both devices see [peer access](../../../agent-harness/operational/PEER-CODING.md#actual-peer-handoff-on-19-december-2026).
 
-**2026-12-17 POCO direction update:** [Pre-UX/UI — Clean Foundation](../../../agent-harness/operational/POCO-PRE-UXUI.md) now governs POCO development. The 2026-12-15 acceptance below remains historical evidence; its POCO maintenance-only disposition is superseded. Zenny's disposition is unchanged.
+**Zenny:** unchanged since the acceptance below. It has been offline in Remote Desktop Commander since 21 December 2026 (read on 24 December).
 
 Date: 2026-12-15 ICT. Owner accepted provisional closure of foundational capability development for both devices and transition to operational use and demand-driven maintenance. Status: OPERATIONAL_LIMITED_SCOPE (both devices). This is historical acceptance evidence, not a live connectivity signal, a new runtime release or an authorization grant.
 

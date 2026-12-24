@@ -1,6 +1,6 @@
 # RDC Independence — Consolidated Research & Handoff
 
-**Newer (24 December 2026):** the [phase 3 survey](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md) covers the Claude side, what is on the phone now, and the current choices.
+**Newer (24 December 2026):** for POCO this is done. Claude Remote Control runs in Debian all the time, and the POCO rescue button on GitHub shows and restarts both ways in. The owner used the phone from the Claude app with RDC switched off; see the [phase 3 result](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result). Below is the state of 17 December, still open for ChatGPT, Zenny and ACC.
 
 Date: 2026-12-17 ICT. Status: research synthesis complete; implementation and independent end-to-end transport acceptance open. Scope: Personal AI OS, POCO, Zenny, ACC, ChatGPT. This is a technical research reference, not a new runtime, scheduler, policy engine, deployment order or permission grant.
 
