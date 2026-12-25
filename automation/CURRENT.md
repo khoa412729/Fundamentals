@@ -16,6 +16,8 @@ ACC is a single operational system in Fundamentals. Main contains the six histor
 
 **Latest readback, 25 December 2026, 12:25 ICT** (Health and Ops, read only): v1.1.12, worker RUN/OK, both repository monitors SUCCESS, the 25 December daily task completed, archive READY, exception inbox NONE. Nothing was changed.
 
+**Not in use (25 December 2026).** The owner said so, and the queue agrees: the last command from anyone but ACC itself is of 15 December 2026, 00:33 ICT, a release check. Since then it holds only the daily `AUTO-V09` self-check, one a day. The Rift monitor still reports a run of 8 December. This replaces "continue ordinary use" above; whether ACC keeps running is the owner's decision. `Ops!B2` = `PAUSE` stops the worker's work and keeps all records; the five-minute trigger itself can only be removed in Apps Script.
+
 The dated inventory, older promotion prerequisites and candidate sections below are historical, not active work orders. Use `node automation/status.mjs` for current source identity and Health/Ops for fresh telemetry.
 
 ## Historical component inventory (2026-12-12)

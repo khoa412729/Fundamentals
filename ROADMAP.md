@@ -6,7 +6,7 @@ Updated: 25 December 2026, 12:30 ICT (UTC+7). The [portfolio](agent-harness/oper
 |---|---|---|
 | [POCO](agent-harness/operational/POCO-PRE-UXUI.md) | Phases 1 to 4 done on 24 December 2026, phase 5 (AI on the phone) paused on 25 December until a better model fits; AI Connector 5.5.1 installed on 25 December | The owner's look at the pages new in 5.4 and 5.5, then the owner names the next work |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite) | One offline champion-select app since 25 December 2026, with four pages; Core, Laboratory and Yi Lab are retired | The owner's use of the app and fixes to it ([decisions](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md)) |
-| [ACC](automation/CURRENT.md) | v1.1.12 revision 26, in maintenance since 15 December 2026; host integration v2.0 accepted in its technical scope | Ordinary use and repairs on demand; [research](automation/RESEARCH.md) is separate |
+| [ACC](automation/CURRENT.md) | Running but not in use: since 15 December 2026 its queue holds only its own daily check (v1.1.12 revision 26) | The owner decides whether it keeps running or is paused; [research](automation/RESEARCH.md) is separate |
 | [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 Production Adoption, PASS_LIMITED_SCOPE | Use what exists and expand only for a demonstrated need |
 | [Zenny](ai-skills/local/universal-hci/OPERATIONAL-STATUS.md) | Accepted for practical use on 15 December 2026 | Windows tasks on demand |
 | [Sandbox](https://github.com/khoa412729/Sandbox) | Private; holds its own roadmaps | See that repository |
