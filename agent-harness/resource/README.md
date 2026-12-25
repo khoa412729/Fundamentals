@@ -1,6 +1,6 @@
 # Resource & Token Optimization v1.2.0
 
-Accepted POC scope: on-demand, Chat-first pure optimizer and matched read-only GitHub trial. No provider API, background execution, account-wide policy installation, ACC changes or adoption of the v1.1 staged candidate. Baseline: 610feef114a0c89940b6b9af10e481d8b4edd221.
+Accepted POC scope: on-demand, Chat-first pure optimizer and matched read-only GitHub trial. No provider API, background execution, account-wide policy installation, or adoption of the v1.1 staged candidate. Baseline: 610feef114a0c89940b6b9af10e481d8b4edd221.
 
 - [Design](DESIGN.md) · [Engine](engine.mjs) · [Tests](self-test.mjs)
 - [Matched live benchmark](benchmark.json) · [Regression evidence](regression-evidence.json) · [Acceptance](acceptance-v1.2.0.json) · [Development checkpoint](checkpoint.json)

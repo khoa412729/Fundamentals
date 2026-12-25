@@ -1,16 +1,10 @@
-name: Personal AI OS Runtime CI
+name: Personal AI OS CI
 on:
   push:
-    paths:
-      - 'agent-harness/runtime/**'
-      - 'agent-harness/production/**'
-      - 'automation/github-bridge/monitoring-live-evidence.json'
-      - 'automation/github-bridge/verify-monitoring-live.mjs'
-      - 'automation/autonomous/live-evidence.json'
-      - 'automation/autonomous/verify-live.mjs'
-      - 'automation/orchestration/live-evidence.json'
-      - 'automation/orchestration/verify-live.mjs'
-      - '.github/workflows/personal-os-runtime-ci.yml'
+    branches: [main]
+    paths: ['agent-harness/**', '.github/workflows/personal-os-runtime-ci.yml']
+  pull_request:
+    paths: ['agent-harness/**', '.github/workflows/personal-os-runtime-ci.yml']
 permissions:
   contents: read
 jobs:
@@ -21,14 +15,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: node agent-harness/runtime/self-test.mjs
-      - run: node --input-type=module -e "import {createRuntimeOS} from './agent-harness/runtime/engine.mjs'; const os=createRuntimeOS(); if(os.route('chạy kiểm tra ACC').executor!=='apps-script'||os.route('review lesson').connector!=='github'||os.route('kiểm tra trạng thái acc').connector!=='google-drive') process.exit(1); console.log('facade smoke PASS')"
-      - run: node --check agent-harness/runtime/engine.mjs
-      - run: node agent-harness/runtime/regression.mjs
+      - run: node agent-harness/personal-os/regression.mjs
+      - run: node agent-harness/operational/history-test.mjs
       - run: node agent-harness/production/verify.mjs
-      - run: node agent-harness/runtime/compat-test.mjs
-      - run: node automation/github-bridge/verify-monitoring-live.mjs
-
-      - run: if [ -f automation/autonomous/live-evidence.json ]; then node automation/autonomous/verify-live.mjs; fi
-
-      - run: if [ -f automation/orchestration/live-evidence.json ]; then node automation/orchestration/verify-live.mjs; fi
+      - run: node agent-harness/self-test.mjs
+      - run: node agent-harness/persistent-goals/self-test.mjs

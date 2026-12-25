@@ -3,7 +3,7 @@ Owner-affiliation listing returned 16 repositories (installation listing returne
 
 | Repository | Classification | Upstream / decision |
 |---|---|---|
-| Fundamentals | Core system | Keep; ACC/Personal AI OS, shared skills |
+| Fundamentals | Core system | Keep; Personal AI OS, shared skills |
 | Rift-suite | Standalone domain system | Keep separate; existing QA dependency |
 | Sandbox | Standalone utility / experimental workspace | Keep separate; private campaign state |
 | OCI-Provisioning | Frozen project candidate | Keep; retain existing gates; actual runtime freeze must be independently verified |
@@ -24,4 +24,4 @@ Kleaner and Claude fork branches list only main; tags were not accessible throug
 
 Host inventory addendum: existing workspace Workflows directory had no entries; one LocalRDP clone retains the owner's fork as its origin. Hold LocalRDP deletion. A standalone read-only helper is staged for demand-driven review; no production wiring is asserted.
 
-Storage review follow-up: native Python helper replaces the blocked PowerShell candidate for on-demand reporting. Actual Windows host self-test 12/12 and two fixed drives observed; no scheduler or ACC production wiring. See ../automation/zenny-ci/STORAGE-REVIEW.md. Old PowerShell file remains inactive for history.
+Storage review follow-up: native Python helper replaces the blocked PowerShell candidate for on-demand reporting. Actual Windows host self-test 12/12 and two fixed drives observed; no scheduler or ACC production wiring. See the [storage review](https://github.com/khoa412729/Fundamentals/blob/dcf4aa934b3737ad47db92dd113a492bac50a038/automation/zenny-ci/STORAGE-REVIEW.md), removed with ACC on 25 December 2026. Old PowerShell file remains inactive for history.

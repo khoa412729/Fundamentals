@@ -1,11 +1,10 @@
 # Chat-first Personal Agent Harness — Roadmap
 
-Updated: 24 December 2026. v3.2 is the latest version and nothing newer is planned; see the [portfolio](operational/PORTFOLIO.md) for what is being worked on. This is a planning document, not a release announcement or authorization to implement every future milestone.
+Updated: 25 December 2026. v3.2 is the latest version and nothing newer is planned; see the [portfolio](operational/PORTFOLIO.md) for what is being worked on. This is a planning document, not a release announcement or authorization to implement every future milestone.
 
 ## Baseline
 
-- Historical ACC v0.6.0 baseline: operational hardening, revision 8. [Acceptance](../automation/acceptance-v0.6.0.json). Current ACC deployment: v1.1.12 revision 26, in maintenance ([current state](../automation/CURRENT.md)). [ACC roadmap](../automation/ROADMAP.md) · [v1.0.0 acceptance](../automation/reliability/acceptance.json). Independent version numbering.
-- Agent Harness v0.7.0: autonomous execution batching in Chat, independent from the Apps Script release. [POC acceptance](acceptance-v0.7.0.json): PASS_LIMITED_SCOPE; 8/8 tasks, 6/6 final gates, 0 additional user continuation turns, 3 checkpoint restores. A real per-batch tool-call limit was recovered within the same turn. No matched empirical baseline for intervention reduction.
+- Agent Harness v0.7.0: autonomous execution batching in Chat, [POC acceptance](acceptance-v0.7.0.json): PASS_LIMITED_SCOPE; 8/8 tasks, 6/6 final gates, 0 additional user continuation turns, 3 checkpoint restores. A real per-batch tool-call limit was recovered within the same turn. No matched empirical baseline for intervention reduction.
 
 ## Version roadmap
 
@@ -24,8 +23,8 @@ Updated: 24 December 2026. v3.2 is the latest version and nothing newer is plann
 | v2.2 | Continuous Learning | Accepted — limited-scope POC | Verified operational observations, controlled experiments and staged advice |
 | v2.3 | Autonomous Operations | Accepted — limited-scope POC | Bounded user-activated recovery and blocker classification |
 | v3.0 | Personal AI Operating System | Accepted — limited-scope POC | Unified bounded cross-domain facade, two live connectors, common ledger |
-| v3.1 | Runtime Integration | Accepted — limited scope | Submit and reconcile work through the existing ACC queue; two actual workflows |
-| v3.2 | Production Adoption | Accepted — limited scope | Four scoped production artifacts and one real ACC health workflow |
+| v3.1 | Runtime Integration | Retired with ACC on 25 December 2026 | Submitted work to the ACC queue |
+| v3.2 | Production Adoption | Accepted — limited scope | Three scoped production artifacts; the fourth, an ACC health report, was removed with ACC |
 
 ## Proposed acceptance gates (to refine before implementation)
 
@@ -40,7 +39,7 @@ Updated: 24 December 2026. v3.2 is the latest version and nothing newer is plann
 - Demonstrate at least two independent goals and one dependency or contention case; prevent duplicate writes and unsafe scope escalation.
 
 ### v1.0 — Unified Personal Agent Harness
-- Integrate accepted v0.7–v0.9 capabilities with ACC v0.6 as an optional execution adapter.
+- Integrate accepted v0.7–v0.9 capabilities.
 - Validate end-to-end workflows in at least two distinct domains with recorded outcomes, human-intervention counts and failure recovery.
 - Publish a reproducible operating guide and acceptance record; retain versioned rollback and clear human approval gates.
 
@@ -52,11 +51,11 @@ Updated: 24 December 2026. v3.2 is the latest version and nothing newer is plann
 
 ## Architecture constraints
 
-Chat remains the primary cognitive and coordination environment. Work, Codex, paid AI API and Scheduled Tasks are not dependencies of the main execution path. External tools may be used only within authorized scope. The existing Apps Script release is separate and must not be changed implicitly. Prefer single-turn batching, then durable continuation in a later authorized turn. Persistent goals do not automatically wake Chat; native automatic cross-turn activation remains unresolved. No claim of account-wide instruction installation, continuous model runtime, unlimited usage, guaranteed latency or provider/model independence without validation.
+Chat remains the primary cognitive and coordination environment. Work, Codex, paid AI API and Scheduled Tasks are not dependencies of the main execution path. External tools may be used only within authorized scope. Prefer single-turn batching, then durable continuation in a later authorized turn. Persistent goals do not automatically wake Chat; native automatic cross-turn activation remains unresolved. No claim of account-wide instruction installation, continuous model runtime, unlimited usage, guaranteed latency or provider/model independence without validation.
 
 ## Development policy
 
-Advance versions after evidence-based acceptance, not simply because the version is on the roadmap. Record limitations, actual failures, corrections and measured metrics separately from estimates. Future milestones have no committed dates; proposed gates and sequencing may change after real use. v0.8 is accepted within its [documented POC scope](persistent-goals/acceptance-v0.8.0.json), including a real user-activated new-conversation continuation with explicit user attestation. v0.9 is accepted within the [cooperative serial POC scope](orchestration/acceptance-v0.9.0.json); independent and dependent goals, shared path arbitration, stale CAS and predecessor replay verified. v1.0 is accepted within the [documented two-domain scope](unified/acceptance-v1.0.0.json); unified routing, seeded QA repair, real bounded ACC reads and GitHub checkpoint replay verified. ACC command submission remains outside scope. v1.1 is accepted within the [documented scope](improvement/acceptance-v1.1.0.json): pinned incidents, matched model fixtures, actual bounded read-only replay and gated staged improvement. Production adoption remains unapproved. v1.2 is accepted within the [limited POC scope](resource/acceptance-v1.2.0.json): matched live immutable reads, exact-field context projection and regression checks. Provider token use and broader operational savings remain unverified; opt-in utility, no production policy change.
+Advance versions after evidence-based acceptance, not simply because the version is on the roadmap. Record limitations, actual failures, corrections and measured metrics separately from estimates. Future milestones have no committed dates; proposed gates and sequencing may change after real use. v0.8 is accepted within its [documented POC scope](persistent-goals/acceptance-v0.8.0.json), including a real user-activated new-conversation continuation with explicit user attestation. v0.9 is accepted within the [cooperative serial POC scope](orchestration/acceptance-v0.9.0.json); independent and dependent goals, shared path arbitration, stale CAS and predecessor replay verified. v1.0 is accepted within the [documented two-domain scope](unified/acceptance-v1.0.0.json); unified routing, seeded QA repair, real bounded ACC reads and GitHub checkpoint replay verified. v1.1 is accepted within the [documented scope](improvement/acceptance-v1.1.0.json): pinned incidents, matched model fixtures, actual bounded read-only replay and gated staged improvement. Production adoption remains unapproved. v1.2 is accepted within the [limited POC scope](resource/acceptance-v1.2.0.json): matched live immutable reads, exact-field context projection and regression checks. Provider token use and broader operational savings remain unverified; opt-in utility, no production policy change.
 
 
 v1.3 Experience Reuse: [acceptance](experience/acceptance-v1.3.0.json). Opt-in, three pinned patterns; trusted adapter required.
@@ -80,12 +79,12 @@ v2.3 accepted within [bounded recovery POC](autonomous/acceptance-v2.3.0.json). 
 
 ## v3.1 — Runtime Integration
 
-PASS_LIMITED_SCOPE: bounded ACC queue submission/reconciliation through existing v0.6 worker; two actual workflows, six verified steps, 119 native CI checks including 46 v3.0 regressions. Existing v3.0 registry unchanged. [Acceptance](runtime/acceptance-v3.1.0.json). No general runtime, automatic Chat activation or new permissions. Next: real-world adoption and evidence-based workflow expansion, not version growth for its own sake.
+Retired with ACC on 25 December 2026. It submitted bounded work to the ACC queue; the code and its [acceptance](https://github.com/khoa412729/Fundamentals/blob/dcf4aa934b3737ad47db92dd113a492bac50a038/agent-harness/runtime/acceptance-v3.1.0.json) are in the last version that held them.
 
 ## v3.2 — Production Adoption
 
-PASS_LIMITED_SCOPE: four scoped production artifacts, 265 pinned baseline blobs and 13 local methods, 34 historical plan rows, one real ACC health workflow and 142 native CI checks. [Acceptance](production/acceptance-v3.2.0.json). No classroom pilot, external administrative signoff, upstream skill installation, new engine or automatic activation. Next: use artifacts and measure actual outcomes; no speculative version growth.
+PASS_LIMITED_SCOPE: three scoped production artifacts, 265 pinned baseline blobs and 13 local methods, 34 historical plan rows. The acceptance also counts an ACC health workflow, which was removed with ACC. [Acceptance](production/acceptance-v3.2.0.json). No classroom pilot, external administrative signoff, upstream skill installation, new engine or automatic activation. Next: use artifacts and measure actual outcomes; no speculative version growth.
 
 ## Cross-track direction
 
-ACC v1.1 Autonomous Execution and v2.0 Unified Runtime were accepted in their defined scopes on 10 December 2026 ([ACC roadmap](../automation/ROADMAP.md)). Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md).
+ACC was retired and deleted by the owner on 25 December 2026. Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md).

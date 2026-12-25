@@ -89,32 +89,6 @@
       ],
       "output": "agent-harness/production/outputs/knowledge.md",
       "gate": "exact tree counts and pins, distinguish reference vs runtime"
-    },
-    {
-      "id": "operations-acc-health",
-      "domain": "Personal Operations",
-      "aliases": [
-        "chạy kiểm tra acc"
-      ],
-      "methods": [
-        "M11",
-        "M12"
-      ],
-      "executor": "v3.1-runtime-adapter+google-sheets+apps-script",
-      "sourcePins": [
-        {
-          "path": "agent-harness/runtime/adapter.mjs",
-          "blob": "cda1900db4c25f5917cb170e08f99c8a0ccbe7a2",
-          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
-        },
-        {
-          "path": "automation/release.json",
-          "blob": "db32ee474d5c532a4abffba3cb7fbbab44d60b66",
-          "ref": "9fbb2815375ba3d31a961bf2216c3a31425b2f8a"
-        }
-      ],
-      "output": "agent-harness/production/outputs/operations.md",
-      "gate": "actual verified terminal output, not pending"
     }
   ],
   "scope": "fresh user authorization per goal; no automatic submission or expanded permissions"

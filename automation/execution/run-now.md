@@ -1,9 +1,0 @@
-# ACC v1.1.1 — Run Now
-
-Owner requested implementation on 2026-12-09. Candidate only until CI and guarded source deployment pass. Explicit trusted host/Sheet queue request: `NOW-OPS-YYYYMMDD`, `JOB_OPS_REVIEW_NOW`, `PENDING`, D:G blank; date is current UTC day. One deterministic request per UTC day; no arbitrary payload, future schedule, extra trigger or GET, and no new scopes. Same four-step durable plan as JOB_OPS_REVIEW, separate identity from daily job. Respect Task OFF and PAUSE; wait behind pending daily work; suppress next daily admission while manual job pending. Existing queue/row deduplication and checkpoint checks apply. Capacity soft admission on initialization; existing review gates retained. Preserve daily receipt and schedule, no backdating. Existing host compatibility facade continues to deny new generic route until explicitly authorized; owner-directed bounded queue admission is separate. Require actual sealed manual receipt; it does not establish scheduled admission. Rollback only when drained and no incompatible checkpoint/registered receipt; forward repair otherwise.
-
-## Activation
-
-CI 44/44 runtime fixtures and 47/47 host compatibility; revision 15 deployed and source readback verified. RUN restored; one explicit owner-requested job NOW-OPS-20261209 submitted with three bootstrap smoke commands. See [checkpoint](run-now-checkpoint.json). Live terminal receipt remains open; scheduled admission remains independent.
-
-2026-12-10: **ACC v1.1.1 accepted (defined scope).** Scheduled review 4/4 verified; post-24h observed counter window 28h20m, 339 worker cycles, 1 missing slot, zero new exception cycles; 144 Monitor receipts (134 archived) replay verified. CI 48549987942 SUCCESS. Production remains RUN, revision 15. No continuous uptime claim; v2.0 release gates remain separate.
