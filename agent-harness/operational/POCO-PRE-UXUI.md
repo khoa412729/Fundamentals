@@ -16,17 +16,18 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 25/12/2026 07:00 ICT (UTC+7), Claude Code, sau khi gộp bản 5.5.0 và ghi kết quả thử Gemma; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/43b5d33/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
-- **SHA:** POCO main `d48975e` ([#71](https://github.com/khoa412729/POCO/pull/71)), rebirth `4930e30`; không có PR nào đang mở.
-- **Đang cài:** AI Connector 5.4.1-poco/137 từ `4930e30`, cài lúc 22:19 ngày 24/12.
-- **Chờ chủ dự án cho cài:** bản 5.5.0-poco/138 ([#70](https://github.com/khoa412729/POCO/pull/70)) thêm dòng Codex, công tắc PeerBridge và nút xoá danh sách cũ, bỏ hẳn phần theo dõi và cập nhật ứng dụng; cài xong thì chép `poco-job` và runtime mới vào Debian.
+- **Cập nhật:** 25/12/2026 07:40 ICT (UTC+7), Claude Code, sau khi cài bản 5.5.0; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/5756e64/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
+- **SHA:** POCO main `fac7042` ([#72](https://github.com/khoa412729/POCO/pull/72)), rebirth `d48975e`; nhánh `claude/phase5-exact-tools` đang làm dở phần thử Gemma lần hai.
+- **Đang cài:** AI Connector 5.5.0-poco/138 từ `d48975e`, cài lúc 07:23 ngày 25/12; phần trong Debian đã chép, 79/79 tệp khớp ([chi tiết](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)).
+- **Bản 5.5.0 có gì:** thêm dòng Codex, công tắc PeerBridge và nút xoá danh sách cũ, bỏ hẳn phần theo dõi và cập nhật ứng dụng; các trang mới chờ chủ dự án xem.
 - **Codex Remote Control:** chạy thường trực trong Debian và đã ghép với ChatGPT; chưa thử lúc rớt mạng và lúc Debian khởi động lại.
 - **Giai đoạn 5:** đã thử Gemma 4 E4B trên đám mây với điện thoại giả lập; đúng 6/6 lượt xem Cài đặt và bấm máy tính, 0/6 lượt qua nhiều ứng dụng ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Gemma-4-E4B-Cloud-Trial.md)).
 - **Giới hạn đã biết:** không có Wi-Fi thì ADB tắt, phiên trong Debian không điều khiển được Android, lúc đó chỉ Desktop Commander làm được.
+- **Chưa sửa:** ngày 25/12 Wi-Fi có lại mà gỡ lỗi không dây không tự bật, phải chạy `poco_connect.py --request-restore`; đã ghi nguyên nhân nghi ngờ, chưa xác nhận.
 - **Terminal:** mở từ AI Connector, vì mở bằng biểu tượng riêng của nó có thể làm Debian tắt.
 - **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, không thêm cơ chế bảo vệ mới nếu chưa hỏi, giữ tên runner `NOVA-POCO`, và để việc báo lời gọi trùng sang giai đoạn 5.
 - **Tạm gác theo ý chủ dự án:** thử trả lời thông báo Messenger.
-- **Tiếp theo:** chủ dự án chọn hướng cho giai đoạn 5; đề xuất là để công cụ lo phần tách giá trị, sắp xếp và cắt câu rồi thử lại trên đám mây, chưa nạp E4B vào máy.
+- **Tiếp theo:** chủ dự án đã đồng ý để công cụ lo phần tách giá trị, sắp xếp và cắt câu rồi thử lại E4B trên đám mây; đang chạy, xong thì ghi kết quả, chưa nạp E4B vào máy.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK, nên hỏi một lần trước mỗi lần cài; lượt cài của `4930e30` trở về trước không chạy lại được.
 
 ## Peer resume
