@@ -16,19 +16,18 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 25/12/2026 12:20 ICT (UTC+7), Claude Code, sau khi chủ dự án cho tạm dừng giai đoạn 5; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/692f1e5/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
-- **SHA:** POCO main `bcbaac1` ([#75](https://github.com/khoa412729/POCO/pull/75)), rebirth `d48975e`; không còn PR nào mở.
-- **Đang cài:** AI Connector 5.5.0-poco/138 từ `d48975e`, cài lúc 07:23 ngày 25/12 ([chi tiết](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)).
-- **Chờ cài:** 5.5.1 đã gộp vào main, 215/215 kiểm tra đạt, đang chờ chủ dự án đồng ý cài.
+- **Cập nhật:** 25/12/2026 12:20 ICT (UTC+7), Claude Code, sau khi cài bản 5.5.1; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/c5defad/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
+- **SHA:** POCO main `475027b` ([#76](https://github.com/khoa412729/POCO/pull/76)), rebirth `bcbaac1`; không còn PR nào mở.
+- **Đang cài:** AI Connector 5.5.1-poco/139 từ `bcbaac1`, cài lúc 12:10 ngày 25/12 ([chi tiết](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)).
 - **Bản 5.5.1 có gì:** gỡ lỗi không dây tự bật lại khi có Wi-Fi, "Màn hình" ở trang chủ đổi thành "Trợ năng", bỏ nút đọc chữ trong ảnh.
-- **Lỗi Wi-Fi:** trên máy giả lập, 5.5.0 hỏng ở cả hai ca nghi ngờ và 5.5.1 qua cả hai; chưa thử trên máy thật.
+- **Lỗi Wi-Fi:** đã sửa trong 5.5.1; chủ dự án tắt Wi-Fi 38 giây rồi bật lại, gỡ lỗi không dây tự bật sau 4 giây.
 - **Giai đoạn 5:** chủ dự án cho tạm dừng ngày 25/12, chờ mô hình khá hơn; công cụ mới giúp Gemma E4B xếp tệp đúng 2/2, nhưng bài qua nhiều ứng dụng chỉ đạt 2/11 lượt vì hay chọn nhầm số ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-25-POCO-Gemma-4-E4B-Exact-Tools-Trial.md)); chưa nạp vào máy.
-- **Codex Remote Control:** chạy thường trực trong Debian và đã ghép với ChatGPT; chưa thử lúc rớt mạng và lúc Debian khởi động lại.
+- **Codex Remote Control:** chạy thường trực trong Debian, đã ghép với ChatGPT, tự chạy lại sau khi Debian khởi động lại; chưa thử nối từ ChatGPT sau lần đó.
 - **Giới hạn đã biết:** không có Wi-Fi thì ADB tắt, phiên trong Debian không điều khiển được Android, lúc đó chỉ Desktop Commander làm được.
 - **Terminal:** mở từ AI Connector, vì mở bằng biểu tượng riêng của nó có thể làm Debian tắt.
 - **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, không thêm cơ chế bảo vệ mới nếu chưa hỏi, giữ tên runner `NOVA-POCO`, và để việc báo lời gọi trùng sang giai đoạn 5.
 - **Tạm gác theo ý chủ dự án:** thử trả lời thông báo Messenger.
-- **Tiếp theo:** cài 5.5.1 khi chủ dự án đồng ý, rồi tắt và bật Wi-Fi một lần để thử trên máy thật.
+- **Tiếp theo:** không còn việc nào đang làm dở; chờ chủ dự án xem các trang mới và giao việc tiếp.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK, nên hỏi một lần trước mỗi lần cài; lượt cài của `4930e30` trở về trước không chạy lại được.
 
 ## Peer resume
