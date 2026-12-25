@@ -16,20 +16,19 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 25/12/2026 13:10 ICT (UTC+7), Claude Code, sau khi gỡ ứng dụng thử nghiệm; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/b4eb5af/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
-- **SHA:** POCO main `f5ee9c3` ([#79](https://github.com/khoa412729/POCO/pull/79)), rebirth `bcbaac1`; không còn PR nào mở.
+- **Cập nhật:** 25/12/2026 14:37 ICT (UTC+7), Claude Code, sau khi sửa các lỗi tìm thấy lúc đánh giá 5.5.1; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/acaf9ef/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
+- **SHA:** POCO main `4caaa03` ([#80](https://github.com/khoa412729/POCO/pull/80)), rebirth `bcbaac1`; không còn PR nào mở ở POCO.
 - **Đang cài:** AI Connector 5.5.1-poco/139 từ `bcbaac1`, cài lúc 12:10 ngày 25/12 ([chi tiết](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)).
-- **Dọn máy 25/12:** đã xóa tàn dư thời NOVA và DroidPilot, mọi mô hình nghiên cứu, ứng dụng thử nghiệm `local.poco.research` và ảnh Tốc Chiến, khoảng 17 GB; phần giữ lại và biên nhận ở [hồ sơ](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-1-C-to-F.md#25-december-leftovers-from-before-ai-connector).
-- **Chờ bản cài kế tiếp:** mã trên main bỏ hai mục thông báo cũ "Production Vision" và "Streaming Vision Lab".
-- **Lỗi Wi-Fi:** đã sửa trong 5.5.1; chủ dự án tắt Wi-Fi 38 giây rồi bật lại, gỡ lỗi không dây tự bật sau 4 giây.
-- **Giai đoạn 5:** chủ dự án cho tạm dừng ngày 25/12, chờ mô hình khá hơn, vì Gemma E4B chỉ đạt 2/11 lượt ở bài qua nhiều ứng dụng ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-25-POCO-Gemma-4-E4B-Exact-Tools-Trial.md)); trên máy không còn mô hình nghiên cứu nào.
-- **Codex Remote Control:** chạy thường trực trong Debian, đã ghép với ChatGPT, tự chạy lại sau khi Debian khởi động lại; chưa thử nối từ ChatGPT sau lần đó.
-- **Giới hạn đã biết:** không có Wi-Fi thì ADB tắt, phiên trong Debian không điều khiển được Android, lúc đó chỉ Desktop Commander làm được.
-- **ACC:** chủ dự án cho xóa hẳn ngày 25/12; phần còn sót trong Debian đã xóa lúc 12:46, các dịch vụ của POCO vẫn chạy.
-- **Terminal:** mở từ AI Connector, vì mở bằng biểu tượng riêng của nó có thể làm Debian tắt.
+- **Chờ chủ dự án đồng ý cài:** 5.5.2-poco/140 trên main, cùng `embedded/guest-system/install.sh` trong Debian.
+- **5.5.2 sửa:** Debian tốn khoảng 65% một nhân khi rảnh, gỡ lỗi không dây tắt khi đổi bộ phát cùng mạng, nút Ngắt không nói Debian sẽ tắt, và khóa SSH đôi khi hỏng lúc nối Debian lần đầu.
+- **Dọn runtime Debian 25/12:** 320 tệp bản sao mã cũ và ảnh `game-observe` nằm trong `Checkpoints/runtime-old-copies-20261225.tar.xz`, đã kiểm SHA-256 trước khi xóa bản gốc.
+- **Giới hạn của Android:** chạm biểu tượng riêng của Terminal làm Debian tắt, không có Wi-Fi thì ADB tắt, và bàn phím không gõ được ở màn hình nền khi chủ máy đang dùng ứng dụng khác.
+- **Theo dõi:** Android đóng AI Connector vì thiếu bộ nhớ ngày 21 và 22/12, cả hai lần đều đang nạp mô hình; mô hình đã xóa.
+- **Giai đoạn 5:** tạm dừng theo ý chủ dự án ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-25-POCO-Gemma-4-E4B-Exact-Tools-Trial.md)).
+- **Codex Remote Control:** chạy thường trực trong Debian; chưa thử nối từ ChatGPT sau lần Debian khởi động lại.
 - **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, không thêm cơ chế bảo vệ mới nếu chưa hỏi, giữ tên runner `NOVA-POCO`, và để việc báo lời gọi trùng sang giai đoạn 5.
 - **Tạm gác theo ý chủ dự án:** thử trả lời thông báo Messenger.
-- **Tiếp theo:** không còn việc nào đang làm dở; chờ chủ dự án xem các trang mới và giao việc tiếp.
+- **Tiếp theo:** cài 5.5.2 khi chủ dự án đồng ý, đo lại CPU của Debian lúc rảnh, thử đổi bộ phát Wi-Fi thật, rồi chờ chủ dự án xem các trang mới.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK, nên hỏi một lần trước mỗi lần cài; lượt cài của `4930e30` trở về trước không chạy lại được.
 
 ## Peer resume
