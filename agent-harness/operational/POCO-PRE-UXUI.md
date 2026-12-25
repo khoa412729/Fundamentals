@@ -16,12 +16,13 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 25/12/2026 13:00 ICT (UTC+7), Claude Code, sau khi cài bản 5.5.1 và xóa ACC; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/c5defad/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
-- **SHA:** POCO main `475027b` ([#76](https://github.com/khoa412729/POCO/pull/76)), rebirth `bcbaac1`; không còn PR nào mở.
+- **Cập nhật:** 25/12/2026 13:02 ICT (UTC+7), Claude Code, sau khi dọn tàn dư của AI Connector; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/50cca2c/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
+- **SHA:** POCO main `f4d7392` ([#78](https://github.com/khoa412729/POCO/pull/78)), rebirth `bcbaac1`; không còn PR nào mở.
 - **Đang cài:** AI Connector 5.5.1-poco/139 từ `bcbaac1`, cài lúc 12:10 ngày 25/12 ([chi tiết](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)).
-- **Bản 5.5.1 có gì:** gỡ lỗi không dây tự bật lại khi có Wi-Fi, "Màn hình" ở trang chủ đổi thành "Trợ năng", bỏ nút đọc chữ trong ảnh.
+- **Dọn máy 25/12:** đã xóa tàn dư thời NOVA và DroidPilot, mọi mô hình nghiên cứu và ảnh Tốc Chiến, khoảng 17 GB; phần giữ lại và biên nhận ở [hồ sơ](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-1-C-to-F.md#25-december-leftovers-from-before-ai-connector).
+- **Chờ bản cài kế tiếp:** mã trên main bỏ hai mục thông báo cũ "Production Vision" và "Streaming Vision Lab".
 - **Lỗi Wi-Fi:** đã sửa trong 5.5.1; chủ dự án tắt Wi-Fi 38 giây rồi bật lại, gỡ lỗi không dây tự bật sau 4 giây.
-- **Giai đoạn 5:** chủ dự án cho tạm dừng ngày 25/12, chờ mô hình khá hơn; công cụ mới giúp Gemma E4B xếp tệp đúng 2/2, nhưng bài qua nhiều ứng dụng chỉ đạt 2/11 lượt vì hay chọn nhầm số ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-25-POCO-Gemma-4-E4B-Exact-Tools-Trial.md)); chưa nạp vào máy.
+- **Giai đoạn 5:** chủ dự án cho tạm dừng ngày 25/12, chờ mô hình khá hơn, vì Gemma E4B chỉ đạt 2/11 lượt ở bài qua nhiều ứng dụng ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-25-POCO-Gemma-4-E4B-Exact-Tools-Trial.md)); trên máy không còn mô hình nghiên cứu nào.
 - **Codex Remote Control:** chạy thường trực trong Debian, đã ghép với ChatGPT, tự chạy lại sau khi Debian khởi động lại; chưa thử nối từ ChatGPT sau lần đó.
 - **Giới hạn đã biết:** không có Wi-Fi thì ADB tắt, phiên trong Debian không điều khiển được Android, lúc đó chỉ Desktop Commander làm được.
 - **ACC:** chủ dự án cho xóa hẳn ngày 25/12; phần còn sót trong Debian đã xóa lúc 12:46, các dịch vụ của POCO vẫn chạy.
