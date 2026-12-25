@@ -22,10 +22,9 @@ Baseline: 9fbb2815375ba3d31a961bf2216c3a31425b2f8a. Full tracked-path and blob i
 | Exam arrangement and cloze/reading | M07–M08 | Chat plus deterministic item checks |
 | PET / teaching research | M09–M10 | Chat; real pilot separate |
 | Execution, QA, school document mapping | M11–M13 | Chat + authorized connector |
-| ACC runtime health | v3.1 adapter | Sheets → Apps Script; fixed allowlist |
 | Code and reproducibility | Existing Actions CI | GitHub; standard runner quota |
 
-Use [catalog.json](../catalog.json) to locate four exercised production paths and their output gates. Use the underlying method files by reference, not copied prompts. Existing v3.1 route and registry remain unchanged. Use only the relevant source module; upstream skills are not automatically installed. Never use a stored grant as current permission.
+Use [catalog.json](../catalog.json) to locate three exercised production paths and their output gates. Use the underlying method files by reference, not copied prompts. The existing registry remains unchanged. Use only the relevant source module; upstream skills are not automatically installed. Never use a stored grant as current permission.
 
 ## Adoption priorities
 

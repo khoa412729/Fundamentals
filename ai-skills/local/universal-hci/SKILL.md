@@ -20,4 +20,4 @@ This is a model-readable skill and optional pure decision helper, not a runtime 
 Use monotonic timings, separate observation, planning, transport, delivery, application settlement and verification; no arbitrary fixed sleeps when state-based waits exist. Record wall time, action count, captures, retries and observed outcome. A successful technique can become an app-card hint with evidence, not a permanent truth.
 
 ## Runtime binding
-Use existing Zenny child-session or POCO (AI Connector) entry points discovered on device. strategy.mjs is advisory and does not execute any input. See INTEGRATION.md. Existing ACC receipts and orchestration remain unchanged.
+Use existing Zenny child-session or POCO (AI Connector) entry points discovered on device. strategy.mjs is advisory and does not execute any input. See INTEGRATION.md.

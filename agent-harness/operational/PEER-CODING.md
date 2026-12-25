@@ -20,7 +20,7 @@ git log --oneline --left-right HEAD...origin/main
 git show origin/main:AGENTS.md
 ```
 
-Read full diffs locally and inspect relevant untracked content. Check `git status` for unfinished operations. If an older branch lacks the entry, read it from current main. Fetch main explicitly and read FETCH_HEAD if the clone tracks a single other branch. Inspect the matching versions of the [README](../../README.md), [portfolio](PORTFOLIO.md), [Autonomous Steering](../../ai-skills/local/autonomous-steering/SKILL.md) and the assigned project record. For POCO read the [plan](POCO-PRE-UXUI.md), [device checkpoint](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md) and [ACC current state](../../automation/CURRENT.md). GitHub REST can read a missing local document, for example:
+Read full diffs locally and inspect relevant untracked content. Check `git status` for unfinished operations. If an older branch lacks the entry, read it from current main. Fetch main explicitly and read FETCH_HEAD if the clone tracks a single other branch. Inspect the matching versions of the [README](../../README.md), [portfolio](PORTFOLIO.md), [Autonomous Steering](../../ai-skills/local/autonomous-steering/SKILL.md) and the assigned project record. For POCO read the [plan](POCO-PRE-UXUI.md) and [device checkpoint](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md). GitHub REST can read a missing local document, for example:
 
 ```sh
 gh api -H "Accept: application/vnd.github.raw+json" "repos/khoa412729/Fundamentals/contents/agent-harness/operational/POCO-PRE-UXUI.md?ref=main"
@@ -89,7 +89,6 @@ For Zenny GUI work use the [HCI skill](../../ai-skills/local/universal-hci/SKILL
 | ChatGPT chats, memory, account skills, task service and Cloud workspace | Read Git files and receipts. Chat history, scheduled tasks, local files and plugin grants do not transfer. Use actual task-service readback where available. Keep existing schedules intact. |
 | GitHub connector or managed checkout credentials | Use Git over authorized HTTPS/SSH, authenticated gh or GitHub REST. A successful fetch establishes read access only. Use the configured credential manager. |
 | Remote Desktop Commander app | Check `claude mcp list` and `/mcp`. If needed on an authorized host, configure the existing service once with `claude mcp add --transport http --scope user rdc https://mcp.desktopcommander.app/mcp` and use provider authorization. List devices, select the verified target and inspect available tools. Alternatively run the existing local CLI on the host or use already enrolled guest access. No implicit access from a cloud clone. |
-| Google Sheets and Apps Script connectors | Use the existing authorized Sheets client or Sheets API spreadsheets.values.get for Ops!A1:B16 and Health!A1:B19, then Registry and relevant Commands receipts as needed. Resolve workbook and authorization privately. Use existing CD evidence and authorized Apps Script API projects.getContent for source readback. Missing access leaves live state unverified. |
 | Codex-specific prompt diagnostics and cloud tooling | Use Claude's instruction and MCP inspection plus local shell, Git, actual test commands and GitHub Actions evidence. Neither peer inherits the other host's shell or connector session. |
 
 ### POCO Android and Debian ARM64
@@ -102,15 +101,7 @@ node "$POCO" exec-android 'cd "$HOME/AI-Workspace/Runtime/POCO-Agent" && python3
 
 In Debian check `uname -m`, `git --version`, `python3 --version`, `node --version`, `java -version`, `adb version` and `systemctl list-units 'actions.runner.*'` where relevant. Use the source checkout for Git and offline tests, the private companion for `python3 unified_runtime.py --skill-context` and live operations, and the runner's own checkout for CI. A guest CLI needs its enrolled transport for Android access. Verify SDK, cached inputs, signer continuity and artifact records using the linked runbook. Neither onboarding nor guest recovery needs a fresh APK.
 
-**Verified guest layout, 18 December 2026.** Under the existing repositories directory use the sibling Fundamentals checkout and POCO-main worktree for coding. On 24 December POCO-main was on `main` and the separate worktree POCO on `rebirth`. Check the actual branches with `git worktree list` before proceeding. The detached Fundamentals-Android checkout is historical and had untracked local work. Keep it intact. The Fundamentals sparse checkout includes this guide, the portfolio, POCO plan, ACC and the relevant skills. If a referenced file is absent, read it directly with `git show HEAD:relative/path`. Use the host CLI or connector for provider access. The guest shell had Git, Python 3.11, Java 17, ADB and Node 18 on PATH. The existing Node 24 environment supports the ACC checks. gh, claude and codex were absent from the inspected PATH on 18 December. See the later Debian CLI observation above.
-
-From the guest Fundamentals checkout, use the existing Node runtime without changing shell startup:
-
-```sh
-node24="$HOME/AI-Workspace/Environments/node24/node_modules/.bin/node"
-"$node24" automation/status.mjs
-"$node24" --test automation/status.test.mjs
-```
+**Verified guest layout, 18 December 2026.** Under the existing repositories directory use the sibling Fundamentals checkout and POCO-main worktree for coding. On 24 December POCO-main was on `main` and the separate worktree POCO on `rebirth`. Check the actual branches with `git worktree list` before proceeding. The detached Fundamentals-Android checkout is historical and had untracked local work. Keep it intact. The Fundamentals sparse checkout includes this guide, the portfolio, POCO plan and the relevant skills. If a referenced file is absent, read it directly with `git show HEAD:relative/path`. Use the host CLI or connector for provider access. The guest shell had Git, Python 3.11, Java 17, ADB and Node 18 on PATH. The existing Node 24 environment supports the ACC checks. gh, claude and codex were absent from the inspected PATH on 18 December. See the later Debian CLI observation above.
 
 If gh is unavailable, the following read-only REST query uses Python's standard library for this public run. For private resources use an authorized client. A failed anonymous read does not establish the state of a private resource.
 
@@ -131,6 +122,6 @@ gh api repos/khoa412729/POCO/actions/runners --jq '.runners[] | [.status,.busy,[
 
 Use the actual repo/run for the assignment. Compare head, event, attempt, labels and job steps. Check the host service and runner diagnostics privately if the API lacks permission. A 403 or queued job alone cannot prove a runner offline. Do not re-register, cancel or dispatch a duplicate just to test access.
 
-- **Personal AI OS and ACC.** Follow [CURRENT](../../automation/CURRENT.md), [release](../../automation/release.json), [CI/CD](../../automation/CI-CD.md) and [Zenny controller](../../automation/zenny-ci/host-runtime/README.md). Node 22 matches Apps Script CI. From Fundamentals run `node automation/status.mjs` and `node --test automation/status.test.mjs`. Compare source blob, CD readback and live version separately. Pushes under automation or agent-harness can run CI. Changing the release pointer on main can promote production. Preserve OAuth, manifest, trigger, queue and finite runner grants. The Zenny comparison workflow has its own dispatch and routing rules. Do not wake ACC to check status.
+- **Personal AI OS.** [Its CI](../../.github/workflows/personal-os-runtime-ci.yml) runs on every change under `agent-harness`. Run the same Node commands locally first; they need no dependencies. ACC and its workflows were deleted on 25 December 2026.
 - **POCO.** Inspect both main and rebirth. A rebirth push can build, sign and install. Retain successful production evidence separately from the latest docs SHA. A GitHub failure after replacement can coexist with a fully installed APK. Compare installed bytes before retrying.
 - **Rift and Sandbox.** Follow their root and scoped instructions. Rift's suite workflows specify per-module Python/Node versions and QA commands. Keep paused work and QA PRs intact. Loading Sandbox instructions never advances campaign state. Other research forks are provenance sources unless independently assigned.

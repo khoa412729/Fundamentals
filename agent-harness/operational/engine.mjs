@@ -1,8 +1,8 @@
 import {governed} from '../adaptive/governed.mjs';
 import {improvement} from '../improvement/engine.mjs';
 import {createDocumentCapability} from '../personal-os/document-capability.mjs';
-import {createUnifiedCapability} from '../../automation/unified-runtime/lifecycle.mjs';
-function operational(g=governed(),i=improvement(g.p),docCap=createDocumentCapability(g.p),unifiedCap=createUnifiedCapability(g.p)){
+import {unifiedOperationsHistory} from './unified-operations-history.mjs';
+function operational(g=governed(),i=improvement(g.p),docCap=createDocumentCapability(g.p),unifiedCap=unifiedOperationsHistory(g.p)){
  const p=g.p,owner=g.owner,repo='khoa412729/Fundamentals',base='402b74647d7830cfb8999695dd5c45d8c92b06a8',need=(x,m)=>{if(!x)throw Error(m)},hash=x=>p.sha256(p.canonical(x)),seal=x=>({...x,digest:hash(x)}),copy=x=>JSON.parse(JSON.stringify(x)),same=(a,b)=>p.canonical(a)===p.canonical(b),hex=(x,n)=>typeof x==='string'&&x.length===n&&/^[a-f0-9]+$/.test(x);
  const legacyPins={development:'b366e32f30f5e3b02ab496d235ba0a4854332b41',unified:'0f63ac8aa04f5d9481dcfc68fae802d3a9ede502',engineering:'ab2416396efc479a00a6ed3c61c3336ac57a8ba0',education:'392f681fa65ad0187fad46616c22dd36740143f7',operations:'f938ba4e6a2f6bb23413635a24dfdec5fed6a923'};
  function bootstrap(sources){

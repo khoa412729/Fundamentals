@@ -22,7 +22,7 @@ Existing DroidPilot 2.3.13 and POCO Universal Agent retained. Generic drag/pinch
 - Maintain the current runtime and version tracks. Improve only when actual user needs, regressions or concrete failures justify it. No new engine, registry, scheduler, release bump, permissions or production deployment follows from this checkpoint.
 - Zenny residuals: five-second end-to-end target not met, advanced touchpad/gesture coverage, directly observed simultaneous native input and long-duration reliability not fully accepted.
 - POCO residuals: Shizuku shell, advanced visual understanding, general IME and gesture coverage, lock-screen/background execution across arbitrary tasks, long-duration reliability not fully accepted.
-- Existing authorized work continues; no automatic rearm of closed pilots, no claims about ACC scheduled device routing or current availability. The direct device adapters and ACC integration have distinct evidence.
+- Existing authorized work continues; no automatic rearm of closed pilots, no claims about current availability.
 - Evidence basis: live tool responses and device-local receipts in the 2026-12-15 UHCI acceptance conversations. Only sanitized technical measurements are published here; no message payloads, device identifiers, private paths or raw receipts. This documentation update does not itself rerun tests.
 
 ## Discovery

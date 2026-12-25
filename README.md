@@ -17,9 +17,9 @@ Kho tài liệu dành cho ngữ cảnh AI có thể chuyển giao, tri thức ng
 
 ## Roadmap
 
-**One ACC — canonical entry:** [ACC current state and rev26 operational acceptance](automation/CURRENT.md) · [read-only status CLI](automation/status.mjs). As of 2026-12-15, ACC v1.1.12 rev26 is in maintenance after scoped production acceptance; use fresh telemetry for live status. Worker, host integration, adapter and deployment revisions are component identifiers, not independent ACC projects. Historical milestones below are not current production state.
+**ACC đã ngừng và được xóa ngày 25/12/2026** theo quyết định của chủ dự án, vì không dùng đến. Mã nguồn và lịch sử còn trong [commit dcf4aa9](https://github.com/khoa412729/Fundamentals/tree/dcf4aa934b3737ad47db92dd113a492bac50a038/automation).
 
-[Integrated roadmap](ROADMAP.md) · [ACC](automation/ROADMAP.md) · [Personal AI OS](agent-harness/ROADMAP.md). Independent version tracks; future milestones are planning only.
+[Integrated roadmap](ROADMAP.md) · [Personal AI OS](agent-harness/ROADMAP.md). Independent version tracks; future milestones are planning only.
 
 ## Cấu trúc
 
@@ -41,9 +41,8 @@ Kho tài liệu dành cho ngữ cảnh AI có thể chuyển giao, tri thức ng
 │   ├── anthropic/        (submodule)
 │   ├── openai-legacy/    (submodule, deprecated upstream)
 │   └── openai-plugins/   (submodule)
-├── agent-harness/        (Personal AI OS)
-│   └── operational/      (danh mục dự án, kế hoạch POCO, cách đổi lượt)
-└── automation/           (ACC)
+└── agent-harness/        (Personal AI OS)
+    └── operational/      (danh mục dự án, kế hoạch POCO, cách đổi lượt)
 ```
 
 ## Các dự án đã chuyển
@@ -65,10 +64,6 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 - Không commit credential, API key hoặc hồ sơ học sinh. Giữ tài liệu riêng tư trong kho private. Kiểm tra quyền truy cập thực tế trước khi xuất bản.
 - Dự án thử nghiệm và mô phỏng mới thuộc Sandbox; tài sản tri thức và skill tái sử dụng thuộc repo này.
 
-## Automation
-
-- [AI Command Center — one system](automation/CURRENT.md) — current release identity from [manifest](automation/release.json); historical acceptance retained in [ACC roadmap](automation/ROADMAP.md). No standing dispatch authority.
-
 ## Chat-first agent harness
 
 - [Agent Harness v0.7](agent-harness/README.md) — accepted single-turn POC.
@@ -76,7 +71,7 @@ Migration: 47 file được đối chiếu Git blob SHA và mode tại [commit �
 
 - [Multi-Workflow Orchestration v0.9](agent-harness/orchestration/README.md) — cooperative serial multi-goal POC; resume: `MWO resume khoa412729/Fundamentals`.
 
-- [Unified Personal Agent Harness v1.0](agent-harness/unified/README.md) — unified Chat-first protocol and bounded optional ACC read-only adapter; resume: `UPAH resume khoa412729/Fundamentals`.
+- [Unified Personal Agent Harness v1.0](agent-harness/unified/README.md) — unified Chat-first protocol; resume: `UPAH resume khoa412729/Fundamentals`.
 
 - [Workflow Self-evaluation & Improvement v1.1](agent-harness/improvement/README.md) — pinned incident evaluation, regression checks and staged human-approved improvement; no automatic policy adoption.
 
@@ -95,25 +90,8 @@ v1.3 Experience Reuse: [acceptance](agent-harness/experience/acceptance-v1.3.0.j
 
 - [Personal AI Operating System v3.0](agent-harness/personal-os/README.md) — unified bounded dispatch and common ledger; 400 executed checks; no native background runtime.
 
-- [Personal AI OS v3.1 Runtime Integration](agent-harness/runtime/README.md) — two verified live ACC workflows, 119 native CI checks; existing Apps Script release and registry preserved. No automatic Chat activation.
+- [Personal AI OS v3.2 — Production Adoption](agent-harness/production/README.md): three delivered artifacts; existing registry preserved.
 
-- [Personal AI OS v3.2 — Production Adoption](agent-harness/production/README.md): four delivered artifacts, one live health workflow, 142 native CI checks; existing runtime and registry preserved.
-
-
-## v0.9.0 — registered orchestration accepted
-
-Revision 12; first daily review COMPLETED 3/3, bootstrap 3/3, 9/9 offline evidence checks. [Acceptance](automation/orchestration/acceptance.json). Existing monitor and trigger retained; no dispatch. Pending admission not directly captured; circuit and recovery fault cases fixture-tested.
-
-
-## ACC v1.0.0 — reliability release (runtime acceptance open)
-
-Revision 13; guarded CD source readback PASS, worker RUN and Reliability ON read back from existing workbook. Three runtime smoke commands submitted; archive/health and 24-hour soak acceptance require observed worker receipts. [Reliability runbook](automation/reliability/README.md) · [Checkpoint](automation/reliability/checkpoint.json) · [Acceptance](automation/reliability/acceptance.json).
-
-
-Revision 13. Guarded CD exact source readback PASS; live VERSION/PING/WF_SYSTEM_CHECK 3/3, archive movement (6 rows), all 14 captured receipts verified, historical 12/12 preserved, independent replay 8/8. Functional PASS_LIMITED_SCOPE; first live transient diagnosis recorded, recovery and runtime incremental audit open. Soak started with an exception; 24h acceptance not granted. [Acceptance](automation/reliability/acceptance.json).
-
-
-**v1.0 functional closure:** next-slot monitor recovery SUCCESS/SUCCESS and runtime full-chain audit verified; exception inbox NONE. Original soak window preserved with one exception. PASS_LIMITED_SCOPE (no same-slot retry, forced live crash or 24h reliability claim).
 
 ## Local reusable skill extensions
 
