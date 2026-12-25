@@ -16,10 +16,10 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 25/12/2026 13:02 ICT (UTC+7), Claude Code, sau khi dọn tàn dư của AI Connector; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/50cca2c/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
-- **SHA:** POCO main `f4d7392` ([#78](https://github.com/khoa412729/POCO/pull/78)), rebirth `bcbaac1`; không còn PR nào mở.
+- **Cập nhật:** 25/12/2026 13:10 ICT (UTC+7), Claude Code, sau khi gỡ ứng dụng thử nghiệm; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/b4eb5af/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
+- **SHA:** POCO main `f5ee9c3` ([#79](https://github.com/khoa412729/POCO/pull/79)), rebirth `bcbaac1`; không còn PR nào mở.
 - **Đang cài:** AI Connector 5.5.1-poco/139 từ `bcbaac1`, cài lúc 12:10 ngày 25/12 ([chi tiết](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)).
-- **Dọn máy 25/12:** đã xóa tàn dư thời NOVA và DroidPilot, mọi mô hình nghiên cứu và ảnh Tốc Chiến, khoảng 17 GB; phần giữ lại và biên nhận ở [hồ sơ](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-1-C-to-F.md#25-december-leftovers-from-before-ai-connector).
+- **Dọn máy 25/12:** đã xóa tàn dư thời NOVA và DroidPilot, mọi mô hình nghiên cứu, ứng dụng thử nghiệm `local.poco.research` và ảnh Tốc Chiến, khoảng 17 GB; phần giữ lại và biên nhận ở [hồ sơ](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-1-C-to-F.md#25-december-leftovers-from-before-ai-connector).
 - **Chờ bản cài kế tiếp:** mã trên main bỏ hai mục thông báo cũ "Production Vision" và "Streaming Vision Lab".
 - **Lỗi Wi-Fi:** đã sửa trong 5.5.1; chủ dự án tắt Wi-Fi 38 giây rồi bật lại, gỡ lỗi không dây tự bật sau 4 giây.
 - **Giai đoạn 5:** chủ dự án cho tạm dừng ngày 25/12, chờ mô hình khá hơn, vì Gemma E4B chỉ đạt 2/11 lượt ở bài qua nhiều ứng dụng ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-25-POCO-Gemma-4-E4B-Exact-Tools-Trial.md)); trên máy không còn mô hình nghiên cứu nào.
