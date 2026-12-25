@@ -1,10 +1,10 @@
 # Fundamentals — Integrated Roadmap
 
-Updated: 25 December 2026, 13:00 ICT (UTC+7). The [portfolio](agent-harness/operational/PORTFOLIO.md) is the canonical index across projects: its [current progress](agent-harness/operational/PORTFOLIO.md#current-progress--25-december-2026-1300-ict) is replaced at each checkpoint and wins over this page. This is a roadmap, not a release authorization.
+Updated: 25 December 2026, 15:25 ICT (UTC+7). The [portfolio](agent-harness/operational/PORTFOLIO.md) is the canonical index across projects: its [current progress](agent-harness/operational/PORTFOLIO.md#current-progress--25-december-2026-1525-ict) is replaced at each checkpoint and wins over this page. This is a roadmap, not a release authorization.
 
 | Track | Where it stands | Next |
 |---|---|---|
-| [POCO](agent-harness/operational/POCO-PRE-UXUI.md) | Phases 1 to 4 done on 24 December 2026, phase 5 (AI on the phone) paused on 25 December until a better model fits; AI Connector 5.5.1 installed on 25 December | The owner's look at the pages new in 5.4 and 5.5, then the owner names the next work |
+| [POCO](agent-harness/operational/POCO-PRE-UXUI.md) | Phases 1 to 4 done on 24 December 2026, phase 5 (AI on the phone) paused on 25 December until a better model fits; AI Connector 5.5.2 installed on 25 December | The owner's look at the pages new in 5.4 and 5.5, then the owner names the next work |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite) | One offline champion-select app since 25 December 2026, with four pages; Core, Laboratory and Yi Lab are retired | The owner's use of the app and fixes to it ([decisions](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md)) |
 | ACC | Retired on 25 December 2026: the owner did not use it, so it was paused and then deleted ([commit dcf4aa9](https://github.com/khoa412729/Fundamentals/tree/dcf4aa934b3737ad47db92dd113a492bac50a038/automation) is the last version) | None |
 | [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 Production Adoption, PASS_LIMITED_SCOPE | Use what exists and expand only for a demonstrated need |
