@@ -10,18 +10,18 @@
 
 **Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
 
-## Current progress — 25 December 2026, 13:00 ICT
+## Current progress — 25 December 2026, 15:25 ICT
 
-Every row was read between 12:10 and 12:30, except Sandbox, which was not opened this time. Only the ACC row has changed since.
+The POCO, Rift Suite and ACC rows were read again between 15:10 and 15:25. The Zenny row is from 12:25, and Sandbox was not opened this time.
 
 Replace this table at each portfolio checkpoint instead of adding another; each project's own record holds the detail. Times are Vietnam time (ICT, UTC+7).
 
 | Project | State | Latest verified progress | Next |
 | --- | --- | --- | --- |
 | [POCO](POCO-PRE-UXUI.md#current-state) | ACTIVE, phase 5 paused | AI Connector 5.5.2-poco/140 is installed since 15:09 on 25 December; an idle Debian takes about 40% of one core instead of 65–70% ([handoff](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)). Codex Remote Control runs in Debian beside Claude's. Gemma 4 E4B with tools that do the exact work finished 2 of 11 runs across several apps in the cloud, so it is not loaded onto the phone ([record](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-25-POCO-Gemma-4-E4B-Exact-Tools-Trial.md)) | Nothing is under way. Phase 5 waits, by the owner's choice, for a better model that fits on the phone ([roadmap](POCO-PRE-UXUI.md#execution-grouping-and-roadmap)) |
-| [Rift Suite](https://github.com/khoa412729/Rift-suite) | ACTIVE since 24 December, one app (B01) | The owner kept only Strategist, which is now the whole product; Core, Laboratory and Yi Lab are retired and stay on the branch `archive/before-strategist-only`. The new app is one HTML file that works offline, with pages for the draft, the build, the plan and updates from patch notes. Main is `d190d22` ([PR #9](https://github.com/khoa412729/Rift-suite/pull/9), 12:22 on 25 December), which split each page into steps and rewrote the wording ([decisions](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md)) | The owner's use of the app and fixes to it, in Rift's own sessions |
+| [Rift Suite](https://github.com/khoa412729/Rift-suite) | ACTIVE since 24 December, one app (B01) | The owner kept only Strategist, which is now the whole product; Core, Laboratory and Yi Lab are retired and stay on the branch `archive/before-strategist-only`. The new app is one HTML file that works offline, with pages for the draft, the pre-match summary, the build, the plan and updates from patch notes. Main is `48bfbd0` ([PR #12](https://github.com/khoa412729/Rift-suite/pull/12), 15:00 on 25 December), which fits the advice to each match by letting champion abilities interact ([decisions](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md)) | The owner's use of the app and fixes to it, in Rift's own sessions |
 | Sandbox | ACTIVE | Private repository; its README and roadmaps hold the status | See that repository |
-| ACC | RETIRED 2026-12-25 | Paused, then deleted from this repository and from the phone on 25 December. The last version is in [commit dcf4aa9](https://github.com/khoa412729/Fundamentals/tree/dcf4aa934b3737ad47db92dd113a492bac50a038/automation) | The owner removes what only their own accounts can remove: the Google sheet, scripts and project, and the GitHub keys and runner |
+| ACC | RETIRED 2026-12-25 | Paused, then deleted from this repository and from the phone on 25 December. The last version is in [commit dcf4aa9](https://github.com/khoa412729/Fundamentals/tree/dcf4aa934b3737ad47db92dd113a492bac50a038/automation) | The owner removes what only their own accounts can remove: the Google sheet, scripts and project, and the GitHub keys, runner and old branches (seven named `acc…` and `zenny-ci-pilot`) |
 | Zenny | OPERATIONAL_LIMITED_SCOPE | Offline in Remote Desktop Commander, last seen 98 hours before 12:25 | Turn on when a Windows task needs it |
 | OCI | RETIRED 2026-12-21 | None | None |
 
