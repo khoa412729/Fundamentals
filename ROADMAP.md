@@ -4,7 +4,7 @@ Updated: 24 December 2026, 22:40 ICT (UTC+7). The [portfolio](agent-harness/oper
 
 | Track | Where it stands | Next |
 |---|---|---|
-| [POCO](agent-harness/operational/POCO-PRE-UXUI.md) | Phases 1 to 4 done on 24 December 2026, phase 5 (AI on the phone) started; AI Connector 5.5.0 installed, 5.5.1 ready | Install 5.5.1 with the owner's yes; the owner chooses the next step of phase 5 |
+| [POCO](agent-harness/operational/POCO-PRE-UXUI.md) | Phases 1 to 4 done on 24 December 2026, phase 5 (AI on the phone) paused on 25 December until a better model fits; AI Connector 5.5.0 installed, 5.5.1 ready | Install 5.5.1 with the owner's yes |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite) | Core work resumed on 24 December 2026 | Finish Core first; Strategist and Laboratory wait until Core is accepted |
 | [ACC](automation/CURRENT.md) | v1.1.12 revision 26, in maintenance since 15 December 2026; host integration v2.0 accepted in its technical scope | Ordinary use and repairs on demand; [research](automation/RESEARCH.md) is separate |
 | [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 Production Adoption, PASS_LIMITED_SCOPE | Use what exists and expand only for a demonstrated need |
