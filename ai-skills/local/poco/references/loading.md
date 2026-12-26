@@ -17,6 +17,8 @@ cd ~/AI-Workspace/Repositories/Fundamentals && git sparse-checkout add ai-skills
 for d in ~/AI-Workspace/Knowledge/Skills ~/.claude/skills ~/.codex/skills; do ln -sfn "$PWD/ai-skills/local/poco" "$d/poco"; done
 ```
 
-**The account copy.** A Claude session with the `SavePlugin` tool uploads a folder that holds `.claude-plugin/plugin.json` (name `poco`) and `skills/poco/` with this folder's files; the owner confirms once. Without that tool the owner uploads the zipped folder at claude.ai under Settings, Skills. A copy that has fallen behind still works, because its first call compares `version` with Debian's.
+**The account copy.** It is the plugin `poco` under My Uploads on claude.ai. In a Claude Code session with the `SavePlugin` tool, save a folder that holds `.claude-plugin/plugin.json` (name `poco`) and `skills/poco/` with this folder's files; the owner confirms once. Where that is refused, the owner opens the plugin on claude.ai and chooses **Upload new version** with the zipped folder. A copy that has fallen behind still works, because its first call compares `version` with Debian's.
+
+**Codex and ChatGPT plugins.** The plugins `universal-hci` 1.0.3 and `personal-ai-os` 1.0.0 in the owner's ChatGPT account date from 13 December and describe retired routes (DroidPilot, Termux, ACC). Codex in Debian can load them too. This skill wins over them. Only the owner can update or remove them, in ChatGPT.
 
 **Claude Chat** has no shell of its own on the phone. It needs the Desktop Commander connector switched on in the conversation; the skill then tells it which calls to make. Claude in the phone's own app and at claude.ai/code can also open a Claude Remote Control session named POCO, which runs in Debian.
