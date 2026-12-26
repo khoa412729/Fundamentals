@@ -25,7 +25,7 @@ This page is the single entry for POCO. The code stays in its own repository for
 - **Giới hạn của Android:** chạm biểu tượng riêng của Terminal làm Debian tắt, không có Wi-Fi thì ADB tắt, và bàn phím không gõ được ở màn hình nền khi chủ máy đang dùng ứng dụng khác.
 - **Theo dõi:** Android đóng AI Connector vì thiếu bộ nhớ ngày 21 và 22/12, cả hai lần đều đang nạp mô hình; ngày 26/12 nạp Gemma 4 E4B trong Edge Gallery thì AI Connector và Debian vẫn chạy, nhưng nhiều ứng dụng nền của chủ máy bị đóng.
 - **Giai đoạn 5:** chủ dự án đóng ngày 26/12, chưa đạt mục tiêu AI tự làm việc trên máy ([tổng kết](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md)); chỉ mở lại khi chủ dự án yêu cầu.
-- **Codex Remote Control:** chạy thường trực trong Debian; chưa thử nối từ ChatGPT sau lần Debian khởi động lại.
+- **Codex Remote Control:** [lúc 02:20 ngày 27/12 ICT](RDC-INDEPENDENCE-RESEARCH.md#codex-remote-control-on-poco), Codex trong Debian đã hoàn tất tác vụ Settings từ ChatGPT Android sau khi khởi động mà không gọi RDC, chưa thử nối lại giữa tác vụ.
 - **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, không thêm cơ chế bảo vệ mới nếu chưa hỏi, và giữ tên runner `NOVA-POCO`; việc báo lời gọi trùng đóng cùng giai đoạn 5.
 - **Tạm gác theo ý chủ dự án:** thử trả lời thông báo Messenger.
 - **Chờ chủ dự án:** dán [đoạn hướng dẫn](../../ai-skills/local/universal-hci/references/chatgpt-instructions.md) vào ChatGPT và gỡ hai plugin cũ ở đó.
