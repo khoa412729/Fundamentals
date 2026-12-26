@@ -2,7 +2,7 @@
 name: poco
 description: Use whenever the owner asks for anything on their POCO Android phone or its Debian guest, in any wording and without naming tools - "mở app", "xem trên điện thoại", "tìm trên YouTube", "chụp màn hình", "chép tệp", "kiểm tra máy", Messenger, Wild Rift, Settings, long jobs, building or releasing AI Connector. Reached through Remote Desktop Commander (device "POCO"), Claude Remote Control, or Codex in Debian. Teaches how to choose a route, drive apps on a hidden display, verify and recover; it grants no permissions.
 metadata:
-  version: "2026-12-26"
+  version: "2026-12-26.2"
 ---
 
 # POCO
@@ -69,7 +69,7 @@ In Debian run `$RUN python3 $R/app_session.py open PACKAGE` as a background comm
 ## 4. Long work, drops and recovery
 
 - A Desktop Commander call returns after 3 s with a PID; read the rest with `read_process_output`. An answer with `"status":"running"` and a `call_id` has been sent: read it with `get_tool_result`, do not send it again. The free plan has about 10,000 calls a month, so put work together.
-- For minutes or hours: `poco-job run --title 'what it is' '…'` in Debian, then `poco-job follow ID` from any later call or session. It survives a lost connection. `COMMAND_OUTCOME_UNKNOWN` carries the id to follow.
+- For minutes or hours: `poco-job run --title 'what it is' '…'` in Debian, then `poco-job follow ID` from any later call or session. It survives a lost connection. Asked about work that another session started: `poco-job list` has it, with its title; `poco-job output ID` reads it. `COMMAND_OUTCOME_UNKNOWN` carries the id to follow.
 - `REOBSERVE_REQUIRED`, "display was opened again": look, then go on. "May have reached the app": check the result in the app before sending anything again.
 - `Target active on physical display`: the owner has this app open. Use route 1 or wait.
 - No ADB: `python3 $R/poco_connect.py --request-restore` in Debian; it needs Wi-Fi. Debian or a way in is down: the [POCO rescue](https://github.com/khoa412729/POCO/actions/workflows/poco-rescue.yml) workflow restarts Claude Remote Control or Desktop Commander.
