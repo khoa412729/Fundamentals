@@ -16,9 +16,11 @@ This page chooses the route. Details stay with their source, and the source wins
 | You have | Android app and shell | Debian | Debian with Android |
 | --- | --- | --- | --- |
 | Desktop Commander tools (Claude Chat, cloud sessions, ChatGPT) | `node "$POCO" android …`, `node "$POCO_TERMINAL" -c '…' </dev/null` | `node "$POCO" exec '…'` | `node "$POCO" exec-android '…'` |
-| A shell in Debian (Claude Remote Control, Codex) | the same through the last column | directly | `python3 poco_connect.py --run …` in the runtime folder |
+| A shell in Debian (Claude Remote Control, Codex) | through the last column: `$RUN node $R/poco-android.cjs …`, `$RUN node $R/poco-terminal.cjs -c '…' </dev/null` | directly | `$RUN …` |
 
-The runtime folder in Debian is `~/AI-Workspace/Runtime/POCO-Agent`. No tool for either way: load the Desktop Commander connector (its tools may be deferred; search for them), then `list_devices` and pick POCO.
+Below, `$R` stands for the runtime folder in Debian, `~/AI-Workspace/Runtime/POCO-Agent`, and `$RUN` for `python3 ~/AI-Workspace/Runtime/POCO-Agent/poco_connect.py --run`. Write both out in full. The scripts work from any folder.
+
+No tool for either way: load the Desktop Commander connector (its tools may be deferred; search for them), then `list_devices` and pick POCO.
 
 First call. It shows whether the screen, ADB, Debian and jobs are ready, and brings the shared guides up to date:
 
@@ -26,7 +28,7 @@ First call. It shows whether the screen, ADB, Debian and jobs are ready, and bri
 node "$POCO" android core; node "$POCO" exec 'git -C ~/AI-Workspace/Repositories/Fundamentals pull -q --ff-only; grep -m1 version: ~/AI-Workspace/Knowledge/Skills/poco/SKILL.md; python3 ~/AI-Workspace/Runtime/POCO-Agent/app_session.py list'
 ```
 
-In Debian: `python3 poco_connect.py --run python3 ui_agent.py core`, and the same `git` line. If the version is newer than this page, read that file instead. `DEVICE_LOCKED` is normal: hidden displays work while the phone is locked and dark.
+In Debian: `$RUN python3 $R/ui_agent.py core`, and the same `git` line. If the version is newer than this page, read that file instead. `DEVICE_LOCKED` is normal: hidden displays work while the phone is locked and dark.
 
 ## 2. Choose the route
 
@@ -38,10 +40,10 @@ Take the first that can do the job.
 4. **The app on a hidden display**: `app_session.py`, below.
 5. **The owner's own screen** (`--physical-session`) only when the task means that screen.
 
-Looking for a command: `python3 unified_runtime.py --discover` is 37 KB, so filter it:
+Looking for a command: `python3 $R/unified_runtime.py --discover` (Debian with Android) is 37 KB, so filter it:
 
 ```sh
-python3 unified_runtime.py --discover | python3 -c 'import json,sys; [print(c["via"], c["op"], c.get("args")) for c in json.load(sys.stdin)["native"]["catalog"]["commands"]]' | grep -i WORD
+python3 ~/AI-Workspace/Runtime/POCO-Agent/unified_runtime.py --discover | python3 -c 'import json,sys; [print(c["via"], c["op"], c.get("args")) for c in json.load(sys.stdin)["native"]["catalog"]["commands"]]' | grep -i WORD
 ```
 
 ## 3. Drive an app
@@ -49,14 +51,15 @@ python3 unified_runtime.py --discover | python3 -c 'import json,sys; [print(c["v
 `open` holds the hidden display, `do` sends steps from any later call. From Desktop Commander, both in one call:
 
 ```sh
-(node "$POCO" exec-android 'cd ~/AI-Workspace/Runtime/POCO-Agent && python3 app_session.py open com.google.android.youtube' >/dev/null 2>&1 &)
-node "$POCO" exec 'cd ~/AI-Workspace/Runtime/POCO-Agent && python3 app_session.py do com.google.android.youtube look'
-node "$POCO" exec 'cd ~/AI-Workspace/Runtime/POCO-Agent && python3 app_session.py do com.google.android.youtube "tap \"Tìm kiếm\"" "type - \"cách pha cà phê phin\"" "key enter" "wait \"lượt xem\"" look'
+A='python3 ~/AI-Workspace/Runtime/POCO-Agent/app_session.py'; P=com.google.android.youtube
+(node "$POCO" exec-android "$A open $P" >/dev/null 2>&1 &)
+node "$POCO" exec "$A do $P look"
+node "$POCO" exec "$A do $P 'tap \"Tìm kiếm\"' 'type - \"cách pha cà phê phin\"' 'key enter' 'wait \"lượt xem\"' look"
 ```
 
-In Debian start `python3 poco_connect.py --run python3 app_session.py open PACKAGE` in the background and call `do` directly.
+In Debian run `$RUN python3 $R/app_session.py open PACKAGE` as a background command and call `python3 $R/app_session.py do PACKAGE …` directly. `do` waits up to 30 s for a session that is still opening. For one short errand `run PACKAGE STEP …` opens, works and closes.
 
-- `look` lists the page in a few short lines: id, position, text, `press`, `field`, `on`. Then `tap`, `type`, `chain`, `scroll`, `go URL`, `text all`, `ocr`, `shot`, `key`, `wait`, `close`. `python3 app_session.py` explains each.
+- `look` lists the page in a few short lines: id, position, text, `press`, `field`, `on`. Then `tap`, `type`, `chain`, `scroll`, `go URL`, `text all`, `ocr`, `shot`, `key`, `wait`, `close`. `python3 $R/app_session.py` alone explains each.
 - Send every step you already know in one `do`. It stops at the first failure and says why. Look again there; do not repeat blindly.
 - A link is the shortest way in: `go https://…`, `go "market://details?id=…"`. Known presses: `chain "Hẹn giờ => Bắt đầu"`.
 - No items on the page (games, canvas): `ocr`, or `shot` a JPEG, `get` it and look at it with your own image reading; then `tap X,Y`.
@@ -69,7 +72,7 @@ In Debian start `python3 poco_connect.py --run python3 app_session.py open PACKA
 - For minutes or hours: `poco-job run --title 'what it is' '…'` in Debian, then `poco-job follow ID` from any later call or session. It survives a lost connection. `COMMAND_OUTCOME_UNKNOWN` carries the id to follow.
 - `REOBSERVE_REQUIRED`, "display was opened again": look, then go on. "May have reached the app": check the result in the app before sending anything again.
 - `Target active on physical display`: the owner has this app open. Use route 1 or wait.
-- No ADB: `python3 poco_connect.py --request-restore` in Debian; it needs Wi-Fi. Debian or a way in is down: the [POCO rescue](https://github.com/khoa412729/POCO/actions/workflows/poco-rescue.yml) workflow restarts Claude Remote Control or Desktop Commander.
+- No ADB: `python3 $R/poco_connect.py --request-restore` in Debian; it needs Wi-Fi. Debian or a way in is down: the [POCO rescue](https://github.com/khoa412729/POCO/actions/workflows/poco-rescue.yml) workflow restarts Claude Remote Control or Desktop Commander.
 - `workflow.lock` is held: another agent runs a plan. Wait for it.
 
 ## 5. Rules that hold everywhere
