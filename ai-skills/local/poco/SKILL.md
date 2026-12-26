@@ -34,7 +34,7 @@ In Debian: `$RUN python3 $R/ui_agent.py core`, and the same `git` line. If the v
 
 Take the first that can do the job.
 
-1. **Ask Android directly**: `node "$POCO" android capability '{"op":"device"}'`, also `network`, `audio_get`, `notifications`, `media_list`, `file_list`; or a shell command (`settings get`, `dumpsys`, `pm list packages`). Facts seldom need a screen.
+1. **Ask Android directly**: `node "$POCO" android capability '{"op":"device"}'`, also `network`, `notifications`, `media_list`, `file_list` and `{"op":"audio_get","stream":"music"}`; or a shell command (`settings get`, `dumpsys`, `pm list packages`). Facts seldom need a screen.
 2. **Files**: `/mnt/shared` in Debian is Android's Download folder. `node "$POCO" put|get LOCAL REMOTE`; the local path comes first both ways.
 3. **A typed plan** when one of its operations fits: `unified_runtime.py --execute`, for example `open_text_file`, `read_image_file`.
 4. **The app on a hidden display**: `app_session.py`, below.
@@ -68,7 +68,7 @@ In Debian run `$RUN python3 $R/app_session.py open PACKAGE` as a background comm
 
 ## 4. Long work, drops and recovery
 
-- A Desktop Commander call returns after 3 s with a PID; read the rest with `read_process_output`. The free plan has about 10,000 calls a month, so put work together.
+- A Desktop Commander call returns after 3 s with a PID; read the rest with `read_process_output`. An answer with `"status":"running"` and a `call_id` has been sent: read it with `get_tool_result`, do not send it again. The free plan has about 10,000 calls a month, so put work together.
 - For minutes or hours: `poco-job run --title 'what it is' '…'` in Debian, then `poco-job follow ID` from any later call or session. It survives a lost connection. `COMMAND_OUTCOME_UNKNOWN` carries the id to follow.
 - `REOBSERVE_REQUIRED`, "display was opened again": look, then go on. "May have reached the app": check the result in the app before sending anything again.
 - `Target active on physical display`: the owner has this app open. Use route 1 or wait.

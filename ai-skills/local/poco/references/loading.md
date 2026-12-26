@@ -7,7 +7,7 @@ One source: `ai-skills/local/poco` on Fundamentals `main`. Everything else point
 | Claude Chat, Cowork, cloud Claude Code | Plugin `poco` on the owner's claude.ai account. Claude picks it from the description | Upload the plugin again (below) |
 | Claude Code in Debian (Claude Remote Control) | `~/.claude/skills/poco`, a link into Debian's Fundamentals checkout. The account copy is there too | `git pull` in that checkout |
 | Codex in Debian | `~/.codex/skills/poco`, the same link | `git pull` in that checkout |
-| ChatGPT and any client with only Desktop Commander | `python3 unified_runtime.py --skill-context` returns this skill and Universal HCI. The owner pastes the text in [chatgpt-instructions.md](../../universal-hci/references/chatgpt-instructions.md) into the project once | `git pull` in that checkout |
+| ChatGPT and any client with only Desktop Commander | `python3 unified_runtime.py --skill-context` returns this skill and Universal HCI. The owner pastes the text in [chatgpt-instructions.md](https://github.com/khoa412729/Fundamentals/blob/main/ai-skills/local/universal-hci/references/chatgpt-instructions.md) into the project once | `git pull` in that checkout |
 | Claude Code or Codex in a repository checkout | `AGENTS.md` of POCO and Fundamentals name the skill | Nothing |
 
 In Debian `~/AI-Workspace/Knowledge/Skills/poco` and `…/universal-hci` are links into `~/AI-Workspace/Repositories/Fundamentals/ai-skills/local/`, so one `git pull --ff-only` updates every client there. The checkout is sparse and must include both folders (`git sparse-checkout list`). To set the links up again:

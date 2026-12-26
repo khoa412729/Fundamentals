@@ -16,12 +16,11 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 26/12/2026 07:33 ICT (UTC+7), Claude Code, sau khi chủ dự án đóng giai đoạn 5; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/a546fc3/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
-- **SHA:** POCO rebirth `4caaa03` ([#80](https://github.com/khoa412729/POCO/pull/80)); main chỉ đi trước phần tài liệu.
+- **Cập nhật:** 26/12/2026 13:35 ICT (UTC+7), Claude Code, sau khi chuyển giao kiến thức vận hành POCO cho mọi agent; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/d9e10dd/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
+- **SHA:** POCO rebirth `4caaa03` ([#80](https://github.com/khoa412729/POCO/pull/80)); main đi trước phần tài liệu và runtime Python trong Debian ([#85](https://github.com/khoa412729/POCO/pull/85), [#86](https://github.com/khoa412729/POCO/pull/86)), không có mã ứng dụng.
+- **Dùng POCO qua agent:** [skill POCO](../../ai-skills/local/poco/SKILL.md) là nguồn chung cho Claude, Codex và ChatGPT; bốn phiên Claude mới chỉ nhận một câu tiếng Việt đều tự nạp skill và làm đúng ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-26-POCO-Cross-Agent-Parity.md)).
+- **Debian:** runtime trùng `main`; skill của Claude Code, Codex và `Knowledge/Skills` là liên kết tới bản Fundamentals trong Debian, nên chỉ cần `git pull`.
 - **Đang cài:** AI Connector 5.5.2-poco/140 từ `4caaa03`, cài lúc 15:09 ngày 25/12 ([chi tiết](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)).
-- **Cài đặt hệ thống trong Debian:** đã chạy `embedded/guest-system/install.sh`, chỉ thêm dịch vụ tắt con trỏ nhấp nháy.
-- **Kết quả đo:** Debian lúc rảnh dùng khoảng 40% một nhân, trước là 65–70%; ứng dụng giữ một lượt đăng nhập thay vì khoảng 60 lượt mỗi 10 phút.
-- **Dọn runtime Debian 25/12:** 320 tệp bản sao mã cũ và ảnh `game-observe` nằm trong `Checkpoints/runtime-old-copies-20261225.tar.xz`, đã kiểm SHA-256 trước khi xóa bản gốc.
 - **Nhánh cũ chờ chủ dự án xóa:** `claude/pearl-home-preview` và `codex/verify-cold-boot-endpoint` của POCO, vì phiên cloud không có quyền xóa nhánh.
 - **Giới hạn của Android:** chạm biểu tượng riêng của Terminal làm Debian tắt, không có Wi-Fi thì ADB tắt, và bàn phím không gõ được ở màn hình nền khi chủ máy đang dùng ứng dụng khác.
 - **Theo dõi:** Android đóng AI Connector vì thiếu bộ nhớ ngày 21 và 22/12, cả hai lần đều đang nạp mô hình; ngày 26/12 nạp Gemma 4 E4B trong Edge Gallery thì AI Connector và Debian vẫn chạy, nhưng nhiều ứng dụng nền của chủ máy bị đóng.
@@ -29,6 +28,8 @@ This page is the single entry for POCO. The code stays in its own repository for
 - **Codex Remote Control:** chạy thường trực trong Debian; chưa thử nối từ ChatGPT sau lần Debian khởi động lại.
 - **Chủ dự án đã quyết:** giữ mọi guard của Android, gỡ mọi rào chặn runtime POCO tự thêm, không thêm cơ chế bảo vệ mới nếu chưa hỏi, và giữ tên runner `NOVA-POCO`; việc báo lời gọi trùng đóng cùng giai đoạn 5.
 - **Tạm gác theo ý chủ dự án:** thử trả lời thông báo Messenger.
+- **Chờ chủ dự án:** lưu bản mới của plugin `poco` vào tài khoản Claude, dán [đoạn hướng dẫn](../../ai-skills/local/universal-hci/references/chatgpt-instructions.md) vào ChatGPT và gỡ hai plugin cũ ở đó.
+- **Chưa kiểm chứng:** Codex làm trọn một việc với skill mới, vì tài khoản ChatGPT hết hạn mức lúc thử.
 - **Tiếp theo:** thử đổi bộ phát Wi-Fi thật, xem số đo pin và Debian qua đêm, rồi chờ chủ dự án xem các trang mới.
 - **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK, nên hỏi một lần trước mỗi lần cài; lượt cài của `4930e30` trở về trước không chạy lại được.
 
