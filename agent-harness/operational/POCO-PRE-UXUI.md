@@ -16,9 +16,9 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **Cập nhật:** 26/12/2026 13:35 ICT (UTC+7), Claude Code, sau khi chuyển giao kiến thức vận hành POCO cho mọi agent; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/d9e10dd/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
-- **SHA:** POCO rebirth `4caaa03` ([#80](https://github.com/khoa412729/POCO/pull/80)); main đi trước phần tài liệu và runtime Python trong Debian ([#85](https://github.com/khoa412729/POCO/pull/85), [#86](https://github.com/khoa412729/POCO/pull/86)), không có mã ứng dụng.
-- **Dùng POCO qua agent:** [skill POCO](../../ai-skills/local/poco/SKILL.md) là nguồn chung cho Claude, Codex và ChatGPT; bốn phiên Claude mới chỉ nhận một câu tiếng Việt đều tự nạp skill và làm đúng ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-26-POCO-Cross-Agent-Parity.md)).
+- **Cập nhật:** 26/12/2026 13:40 ICT (UTC+7), Claude Code, sau khi chuyển giao kiến thức vận hành POCO cho mọi agent; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/d9e10dd/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
+- **SHA:** POCO rebirth `4caaa03` ([#80](https://github.com/khoa412729/POCO/pull/80)); main đi trước phần tài liệu và runtime Python trong Debian ([#85](https://github.com/khoa412729/POCO/pull/85) đến [#87](https://github.com/khoa412729/POCO/pull/87)), không có mã ứng dụng.
+- **Dùng POCO qua agent:** [skill POCO](../../ai-skills/local/poco/SKILL.md) là nguồn chung cho Claude, Codex và ChatGPT; sáu phiên Claude mới chỉ nhận một câu tiếng Việt đều tự nạp skill và làm đúng ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-26-POCO-Cross-Agent-Parity.md)).
 - **Debian:** runtime trùng `main`; skill của Claude Code, Codex và `Knowledge/Skills` là liên kết tới bản Fundamentals trong Debian, nên chỉ cần `git pull`.
 - **Đang cài:** AI Connector 5.5.2-poco/140 từ `4caaa03`, cài lúc 15:09 ngày 25/12 ([chi tiết](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)).
 - **Nhánh cũ chờ chủ dự án xóa:** `claude/pearl-home-preview` và `codex/verify-cold-boot-endpoint` của POCO, vì phiên cloud không có quyền xóa nhánh.
