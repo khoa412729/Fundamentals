@@ -1,37 +1,88 @@
 ---
 name: poco
-description: Use for any work on the owner's POCO Android phone (device "POCO" in Remote Desktop Commander) or its Debian guest - opening or controlling apps, reading the screen, running the POCO runtime, building or releasing the POCO app. Gives the entry route and points to the existing docs; it grants no permissions.
+description: Use whenever the owner asks for anything on their POCO Android phone or its Debian guest, in any wording and without naming tools - "mở app", "xem trên điện thoại", "tìm trên YouTube", "chụp màn hình", "chép tệp", "kiểm tra máy", Messenger, Wild Rift, Settings, long jobs, building or releasing AI Connector. Reached through Remote Desktop Commander (device "POCO"), Claude Remote Control, or Codex in Debian. Teaches how to choose a route, drive apps on a hidden display, verify and recover; it grants no permissions.
+metadata:
+  version: "2026-12-26"
 ---
 
 # POCO
 
-Entry route and pointers only. The source of truth is the POCO repo (khoa412729/POCO: AGENTS.md, README.md, embedded/README.md, runtime/RUNTIME-LEARNED.md, docs/poco-continuous-release.md) and Universal HCI (khoa412729/Fundamentals: ai-skills/local/universal-hci). Where they disagree with this page, they win.
+Use the phone as your own working environment. Take the owner's request in plain words, choose the route yourself, do the work, check the real result, and report it. Do not ask the owner for steps, tool names or this page.
 
-## Choose your entry point
-- **Remote Desktop Commander (POCO).** You start in the Android app shell. For Android shell commands, check that `node "$POCO_TERMINAL" -c 'id -u' </dev/null` returns UID 2000. For Debian, run `node "$POCO" probe` (read-only, never starts the VM). Use `node "$POCO" exec '<cmd>'` for guest-only work. See embedded/README.md for file transfer.
-- **Claude Code inside Debian.** Run the runtime from `~/AI-Workspace/Runtime/POCO-Agent`. Claude Remote Control starts here. Local commands work directly. Put `python3 poco_connect.py --run` in front of a command that needs Android: `python3 poco_connect.py --run python3 unified_runtime.py --discover`, or `python3 poco_connect.py --run node poco-terminal.cjs -c '<shell>' </dev/null` for an Android shell. If the phone's ADB is off, `python3 poco_connect.py --request-restore` asks POCO to bring it back; it needs Wi-Fi.
-- **Neither answers.** The [POCO rescue](https://github.com/khoa412729/POCO/actions/workflows/poco-rescue.yml) workflow on GitHub shows the state of Claude Remote Control and Desktop Commander and restarts one. It runs in Debian, so Debian must be up.
-- **Offline checkout.** Read AGENTS.md and follow the POCO README for setup. In `runtime/`, use `python3 unified_runtime.py --capabilities` to list operations and `python3 unified_runtime.py --validate PLAN` to check a quoted JSON plan. Neither checks live device readiness.
+This page chooses the route. Details stay with their source, and the source wins: [runtime knowledge](https://github.com/khoa412729/POCO/blob/main/runtime/RUNTIME-LEARNED.md), [Debian and transport](https://github.com/khoa412729/POCO/blob/main/embedded/README.md), [runtime interface](https://github.com/khoa412729/POCO/blob/main/README.md), [releases](https://github.com/khoa412729/POCO/blob/main/docs/poco-continuous-release.md), and [app cards](https://github.com/khoa412729/Fundamentals/blob/main/ai-skills/local/universal-hci/references/app-cards.md).
 
-## Connect the runtime to Android
-From the Android app shell, use `exec-android` for each command that needs the native service. It forwards a private socket for that invocation. Plain `exec` leaves guest loopback separate from Android.
+## 1. Enter
+
+| You have | Android app and shell | Debian | Debian with Android |
+| --- | --- | --- | --- |
+| Desktop Commander tools (Claude Chat, cloud sessions, ChatGPT) | `node "$POCO" android …`, `node "$POCO_TERMINAL" -c '…' </dev/null` | `node "$POCO" exec '…'` | `node "$POCO" exec-android '…'` |
+| A shell in Debian (Claude Remote Control, Codex) | through the last column: `$RUN node $R/poco-android.cjs …`, `$RUN node $R/poco-terminal.cjs -c '…' </dev/null` | directly | `$RUN …` |
+
+Below, `$R` stands for the runtime folder in Debian, `~/AI-Workspace/Runtime/POCO-Agent`, and `$RUN` for `python3 ~/AI-Workspace/Runtime/POCO-Agent/poco_connect.py --run`. Write both out in full. The scripts work from any folder.
+
+No tool for either way: load the Desktop Commander connector (its tools may be deferred; search for them), then `list_devices` and pick POCO.
+
+First call. It shows whether the screen, ADB, Debian and jobs are ready, and brings the shared guides up to date:
 
 ```sh
-node "$POCO" exec-android 'cd "$HOME/AI-Workspace/Runtime/POCO-Agent" && python3 unified_runtime.py --discover'
+node "$POCO" android core; node "$POCO" exec 'git -C ~/AI-Workspace/Repositories/Fundamentals pull -q --ff-only; grep -m1 version: ~/AI-Workspace/Knowledge/Skills/poco/SKILL.md; python3 ~/AI-Workspace/Runtime/POCO-Agent/app_session.py list'
 ```
 
-The operation list can appear even when disconnected. Check `native.connected`, any `native.error` and the relevant `native.readiness` fields before native work. If disconnected, check the [forwarded session](https://github.com/khoa412729/POCO/blob/main/embedded/README.md#guest-to-android-transport) and service status, then rediscover. Check a typed plan with `--validate PLAN` before `--execute PLAN`.
+In Debian: `$RUN python3 $R/ui_agent.py core`, and the same `git` line. If the version is newer than this page, read that file instead. `DEVICE_LOCKED` is normal: hidden displays work while the phone is locked and dark.
 
-Before GUI work, run `python3 unified_runtime.py --skill-context` in the guest runtime directory. If the command fails, `available` is false or the content is incomplete, read [Universal HCI](https://github.com/khoa412729/Fundamentals/tree/main/ai-skills/local/universal-hci) including `SKILL.md`, `references/interaction.md` and the relevant entries in `references/app-cards.md`.
+## 2. Choose the route
 
-## Working rules
-- Prefer runtime operations, which observe and verify, over raw `input` or `screencap` through $POCO_TERMINAL. Use the raw route only for a step the runtime cannot do.
-- Observe, act, verify, as Universal HCI says. An accepted command does not prove the app changed. Never repeat an uncertain send, upload or delete before checking its result.
-- Keep the owner's foreground and input. Work in the background or open apps on an isolated display with `--auto-session paired PACKAGE`. Use `--physical-session` only for intentional physical-screen work. Don't launch POCO's MainActivity to test it, and don't take focus back if the owner switches apps.
-- Reuse the shared primitives in RUNTIME-LEARNED.md before writing an app-specific workflow.
+Take the first that can do the job.
 
-## Hazards
-- A push to the `rebirth` branch can install a new APK on the phone. Keep docs on `main`, and read docs/poco-continuous-release.md before any release.
-- Don't open Android's Terminal from its system icon, and never move a live Terminal window between displays: Android 16 recreates the window and can stop the Debian VM. Use POCO's own control (`vm_open`).
-- Codex and Claude Code may share the Debian `POCO-main` checkout. Check `git status` and open PRs before editing, and keep a peer's uncommitted work.
-- Never print or copy keys, tokens or enrollment files (~/.nova-debian, droidpilot.token, .nova-rdc-*).
+1. **Ask Android directly**: `node "$POCO" android capability '{"op":"device"}'`, also `network`, `audio_get`, `notifications`, `media_list`, `file_list`; or a shell command (`settings get`, `dumpsys`, `pm list packages`). Facts seldom need a screen.
+2. **Files**: `/mnt/shared` in Debian is Android's Download folder. `node "$POCO" put|get LOCAL REMOTE`; the local path comes first both ways.
+3. **A typed plan** when one of its operations fits: `unified_runtime.py --execute`, for example `open_text_file`, `read_image_file`.
+4. **The app on a hidden display**: `app_session.py`, below.
+5. **The owner's own screen** (`--physical-session`) only when the task means that screen.
+
+Looking for a command: `python3 $R/unified_runtime.py --discover` (Debian with Android) is 37 KB, so filter it:
+
+```sh
+python3 ~/AI-Workspace/Runtime/POCO-Agent/unified_runtime.py --discover | python3 -c 'import json,sys; [print(c["via"], c["op"], c.get("args")) for c in json.load(sys.stdin)["native"]["catalog"]["commands"]]' | grep -i WORD
+```
+
+## 3. Drive an app
+
+`open` holds the hidden display, `do` sends steps from any later call. From Desktop Commander, both in one call:
+
+```sh
+A='python3 ~/AI-Workspace/Runtime/POCO-Agent/app_session.py'; P=com.google.android.youtube
+(node "$POCO" exec-android "$A open $P" >/dev/null 2>&1 &)
+node "$POCO" exec "$A do $P look"
+node "$POCO" exec "$A do $P 'tap \"Tìm kiếm\"' 'type - \"cách pha cà phê phin\"' 'key enter' 'wait \"lượt xem\"' look"
+```
+
+In Debian run `$RUN python3 $R/app_session.py open PACKAGE` as a background command and call `python3 $R/app_session.py do PACKAGE …` directly. `do` waits up to 30 s for a session that is still opening. For one short errand `run PACKAGE STEP …` opens, works and closes.
+
+- `look` lists the page in a few short lines: id, position, text, `press`, `field`, `on`. Then `tap`, `type`, `chain`, `scroll`, `go URL`, `text all`, `ocr`, `shot`, `key`, `wait`, `close`. `python3 $R/app_session.py` alone explains each.
+- Send every step you already know in one `do`. It stops at the first failure and says why. Look again there; do not repeat blindly.
+- A link is the shortest way in: `go https://…`, `go "market://details?id=…"`. Known presses: `chain "Hẹn giờ => Bắt đầu"`.
+- No items on the page (games, canvas): `ocr`, or `shot` a JPEG, `get` it and look at it with your own image reading; then `tap X,Y`.
+- Lists: `text all`. Long or repeated work: write a small Python script in Debian around `app_session.py` or the primitives in RUNTIME-LEARNED, and run it as a job.
+- Read the app's card first if there is one. After the work, `close`.
+
+## 4. Long work, drops and recovery
+
+- A Desktop Commander call returns after 3 s with a PID; read the rest with `read_process_output`. The free plan has about 10,000 calls a month, so put work together.
+- For minutes or hours: `poco-job run --title 'what it is' '…'` in Debian, then `poco-job follow ID` from any later call or session. It survives a lost connection. `COMMAND_OUTCOME_UNKNOWN` carries the id to follow.
+- `REOBSERVE_REQUIRED`, "display was opened again": look, then go on. "May have reached the app": check the result in the app before sending anything again.
+- `Target active on physical display`: the owner has this app open. Use route 1 or wait.
+- No ADB: `python3 $R/poco_connect.py --request-restore` in Debian; it needs Wi-Fi. Debian or a way in is down: the [POCO rescue](https://github.com/khoa412729/POCO/actions/workflows/poco-rescue.yml) workflow restarts Claude Remote Control or Desktop Commander.
+- `workflow.lock` is held: another agent runs a plan. Wait for it.
+
+## 5. Rules that hold everywhere
+
+- An accepted command is not a result. Check what the task was for: the text on the page, the file and its checksum, the message in the conversation. Say what was checked and what was not.
+- Never repeat a send, upload, purchase or delete whose outcome is unknown.
+- Leave the owner's foreground, input and sound alone. Do not launch AI Connector's own screen to test it.
+- Never open Android's Terminal from its icon or move its window to another display: that stops Debian.
+- A push to POCO's `rebirth` branch can install an app on the phone; it needs the owner's yes. Keep documents on `main`.
+- Codex and Claude may share a checkout. Look at `git status` and open pull requests before editing, and keep a peer's uncommitted work.
+- Never print or copy keys, tokens or enrollment files (`~/.nova-debian`, `droidpilot.token`, `.nova-rdc-*`), and keep what you read on the owner's screens out of public records.
+
+Something new that worked or failed belongs in the app card or in RUNTIME-LEARNED, with date, app version and result. How each client gets this page, and how to update it: [references/loading.md](references/loading.md).

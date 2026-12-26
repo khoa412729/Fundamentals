@@ -33,6 +33,8 @@ Communicate when collaboration creates value; otherwise execute independently an
 
 For POCO development, consolidation or UX/UI preparation, read [POCO Pre-UX/UI — Clean Foundation](agent-harness/operational/POCO-PRE-UXUI.md), the active owner-directed plan linked by the canonical portfolio. Start with its [Current state](agent-harness/operational/POCO-PRE-UXUI.md#current-state) and record each checkpoint there as [§5](agent-harness/operational/PORTFOLIO.md#5-handover--resume-protocol) item 4 says. Resume from verified evidence and current source/live state. This replaces older POCO-only maintenance ordering, not the independent Zenny direction. It introduces no new runtime admission rules or permissions.
 
+For any task on the POCO phone or its Debian guest, use the shared [POCO skill](ai-skills/local/poco/SKILL.md): it covers entry, choice of route, driving apps, long work and recovery.
+
 For a user-authorized Windows or Android graphical interaction task, consult [Universal HCI](ai-skills/local/universal-hci/SKILL.md) and the relevant app card. When connected to Zenny or POCO, the existing runtime's skill-context command returns the installed reference content. Prefer actual capability metadata to abstract action names. Use existing task execution and receipt interfaces; do not create another runtime, scheduler or permission system.
 
 This is task-specific knowledge discovery. It does not grant permissions, introduce an additional admission check, install a ChatGPT plugin or guarantee that a client reads repository instructions. For non-GUI tasks, use the relevant existing project context.
