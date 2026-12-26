@@ -7,8 +7,8 @@ Hints from real runs, not promises: apps change. Each POCO card says when it was
 Seen on 26 December 2026 on hidden displays, with the phone locked, unless a card says otherwise.
 
 - **YouTube** `com.google.android.youtube`. Shortest search: `go "https://www.youtube.com/results?search_query=…"` with the words URL-encoded, then `wait "lượt xem"`. By hand: `tap "Tìm kiếm"`, `type - "…"`, `key enter`. Each result is one text: title, views, channel, age. A paused video of the owner stays in the small player with its own buttons (`#modern_miniplayer_…`); leave it. The search goes into the owner's history. The result list can start a preview with sound.
-- **Chrome** `com.android.chrome`. `go https://…` opens a new tab; `text` returns the whole page at once. `key back` closes that tab again.
-- **Google Play** `com.android.vending`. `go "market://details?id=PACKAGE"`, then `text`: rating, size, downloads.
+- **Chrome** `com.android.chrome`. `go https://…` opens a new tab; `text` returns the whole page at once. End with `key back` and then `close`: Back closes that tab, and without it the tab stays among the owner's.
+- **Google Play** `com.android.vending`. `go "market://details?id=PACKAGE"`, `wait "Đã tải xuống"`, then `look` or `text`: rating, size, downloads. One session can visit several pages in turn.
 - **Clock** `com.android.deskclock`. Tabs at the bottom: Báo thức, Đồng hồ thế giới, Bấm giờ, Hẹn giờ. `chain` between them took 1.5 s for four. `text all` reads all alarms.
 - **Calculator** `com.miui.calculator`. Open it with `1268x2756/520`. The keys have Vietnamese names: `tap 1 2 8 nhân 3 "," 5 bằng`. The result is `#result`. Text put into the display is shown but not worked out.
 - **Text files in Download.** The plan operation `open_text_file` opens the file in File Manager and checks its content: 4.8 s. To read a file, read `/mnt/shared` in Debian.

@@ -93,6 +93,8 @@ For Zenny GUI work use the [HCI skill](../../ai-skills/local/universal-hci/SKILL
 
 ### POCO Android and Debian ARM64
 
+To use the phone rather than develop it, follow the [POCO skill](../../ai-skills/local/poco/SKILL.md). Claude Code and Codex in Debian load it by themselves; [loading](../../ai-skills/local/poco/references/loading.md) covers every client and how to update it.
+
 See [POCO instructions](https://github.com/khoa412729/POCO/blob/main/AGENTS.md), [embedded runtime](https://github.com/khoa412729/POCO/blob/main/embedded/README.md) and [release recovery](https://github.com/khoa412729/POCO/blob/main/docs/poco-continuous-release.md). From the enrolled Android shell use `node "$POCO" android core` and `node "$POCO" probe`. A guest probe checks SSH separately. For a live companion query through the authenticated socket:
 
 ```sh
