@@ -43,6 +43,18 @@ For current Zenny/POCO operating disposition, read [device operational checkpoin
 
 For general planning, troubleshooting and implementation, apply [Autonomous Steering](ai-skills/local/autonomous-steering/SKILL.md) as ordinary decision guidance: optimize the verified user outcome, reframe unnecessary intermediate problems, reuse existing capabilities, proactively research relevant documentation and GitHub when valuable, and scale effort to evidence. This is not a mandatory workflow, new runtime or authorization gate. Load detailed guidance only when useful; do not require the user to request research again.
 
+## Usage economy (owner, 27 December 2026)
+
+Usage grows with the number of model calls times the context length: a long session rereads its whole context at every step. Measured on 27 December 2026: about 97% of Claude Code usage on POCO Debian was context re-reads, and a three-day cloud session spent about 340k tokens per call.
+
+- **Hand off, then stop.** When a piece of work is finished, record its decisions in the project record or roadmap on GitHub, then suggest that the owner start a new session for the next piece instead of continuing a long one.
+- **Watch pull requests only while waiting.** Subscribe to PR activity only while a review or check is pending; after the merge, stop, so GitHub events do not wake a long session.
+- **Run long waits in the background.** Run tests, builds and device jobs through poco-job or a single wait command and read the final result, instead of polling step by step.
+- **Batch and trim.** Combine related commands into one call and trim output (head, grep, cut) before it enters context; avoid reading whole large files or long git show output.
+- **Test what changed.** For a small change, run the tests that cover it and let CI run the full suite, since CI minutes cost no Claude usage.
+
+These are working habits, not limits: they never justify leaving work unfinished or lowering quality, as Peer communication's No added limits says.
+
 ## Upstream constraint inheritance
 
 When consulting, forking, harvesting, porting, merging or integrating external repositories, distinguish reusable technical mechanisms from source-project assumptions, defaults, policies, tests and instructions. Existing code, documentation or test expectations alone do not establish a requirement for this project. Trace a consequential blocker to its actual origin and active execution path when needed; distinguish owner requirements, mandatory platform/security/correctness constraints, inherited upstream assumptions, agent-added decisions and interactions between components. Remove or adapt inherited or agent-added discretionary restrictions that conflict with the current authorized goal; preserve genuine authorization boundaries, required protections and completed work. Historical pilot limits or acceptance evidence are not general runtime policy. Do not add a policy engine, admission gate, mandatory audit, or extra workflow to enforce this guidance. Reuse existing Autonomous Steering and provenance references.
