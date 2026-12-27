@@ -12,12 +12,12 @@ This page is the single entry for POCO. The code stays in its own repository for
 - **Installing on the phone:** [release and recovery](https://github.com/khoa412729/POCO/blob/main/docs/poco-continuous-release.md).
 - **On-device AI research:** [summary for the next agent](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md).
 - **Handover between agents:** [POCO #3](https://github.com/khoa412729/POCO/issues/3).
-- **Merging:** agents merge their own work when it installs nothing; see [Execution](../../AGENTS.md#execution).
+- **Merging and installing:** agents merge, install and release their own work without asking; see [Execution](../../AGENTS.md#execution).
 
 ## Current state
 
 - **Cập nhật:** 27/12/2026 02:40 ICT (UTC+7), Claude Code, sau khi chuyển giao kiến thức vận hành POCO cho mọi agent; bản trước ở [lịch sử](https://github.com/khoa412729/Fundamentals/blob/d9e10dd/agent-harness/operational/POCO-PRE-UXUI.md#current-state).
-- **SHA:** POCO rebirth `4caaa03` ([#80](https://github.com/khoa412729/POCO/pull/80)); main đi trước phần tài liệu và runtime Python trong Debian ([#85](https://github.com/khoa412729/POCO/pull/85) đến [#92](https://github.com/khoa412729/POCO/pull/92)), không có mã ứng dụng.
+- **SHA:** POCO rebirth `4caaa03` ([#80](https://github.com/khoa412729/POCO/pull/80)), nhưng nhánh `rebirth` đã bị xóa lúc 14:08 ngày 27/12 nên lần phát hành sau phải tạo lại từ `main`; main đi trước phần tài liệu và runtime Python trong Debian ([#85](https://github.com/khoa412729/POCO/pull/85) đến [#92](https://github.com/khoa412729/POCO/pull/92)), không có mã ứng dụng.
 - **Dùng POCO qua agent:** [skill POCO](../../ai-skills/local/poco/SKILL.md) là nguồn chung cho Claude, Codex và ChatGPT; sáu phiên Claude mới chỉ nhận một câu tiếng Việt đều tự nạp skill và làm đúng, Codex và ChatGPT cũng vậy với một việc mỗi bên ([kết quả](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-26-POCO-Cross-Agent-Parity.md)).
 - **Debian:** runtime trùng `main`; skill của Claude Code, Codex và `Knowledge/Skills` là liên kết tới bản Fundamentals trong Debian, nên chỉ cần `git pull`. Plugin `poco` trên tài khoản Claude đã là bản `2026-12-26.2` từ 13:52 ngày 26/12.
 - **Đang cài:** AI Connector 5.5.2-poco/140 từ `4caaa03`, cài lúc 15:09 ngày 25/12 ([chi tiết](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)).
@@ -30,7 +30,7 @@ This page is the single entry for POCO. The code stays in its own repository for
 - **Tạm gác theo ý chủ dự án:** thử trả lời thông báo Messenger.
 - **Chưa kiểm chứng:** Codex và ChatGPT với việc dài hơn.
 - **Tiếp theo:** thử đổi bộ phát Wi-Fi thật, xem số đo pin và Debian qua đêm, rồi chờ chủ dự án xem các trang mới.
-- **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK, nên hỏi một lần trước mỗi lần cài; lượt cài của `4930e30` trở về trước không chạy lại được.
+- **Lưu ý:** push thay đổi ngoài tài liệu lên `rebirth` sẽ cài APK; agent tự cài khi kiểm thử đạt rồi báo lại, không cần hỏi trước; lượt cài của `4930e30` trở về trước không chạy lại được.
 
 ## Peer resume
 
