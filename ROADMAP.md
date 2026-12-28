@@ -4,7 +4,7 @@ Updated: POCO disposition 28 December 2026 ICT (UTC+7); other tracks retain thei
 
 | Track | Where it stands | Next |
 |---|---|---|
-| [POCO](agent-harness/operational/POCO-PRE-UXUI.md#current-state) | **OPERATIONAL / MAINTENANCE** — owner closed active development on 28 December; POCO Harness 6.0.0-poco/143 built, signed and merged; Android install confirmation pending, installed 5.7.0-poco/142; phases 1–4 DONE, offline phase 5 CLOSED | Confirm Android install and verify live artifact, then use for actual work; demand-driven fixes; evidence gaps in the linked record, no development phase queued |
+| [POCO](agent-harness/operational/POCO-PRE-UXUI.md#current-state) | **OPERATIONAL / MAINTENANCE** — owner closed active development on 28 December; POCO Harness 6.0.0-poco/143 installed, digest-verified and accepted for practical operation; phases 1–4 DONE, offline phase 5 CLOSED | Use for actual work; demand-driven fixes; evidence gaps in the linked record, no development phase queued |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite) | One offline champion-select app since 25 December 2026, with four pages; Core, Laboratory and Yi Lab are retired | The owner's use of the app and fixes to it ([decisions](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md)) |
 | ACC | Retired on 25 December 2026: the owner did not use it, so it was paused and then deleted ([commit dcf4aa9](https://github.com/khoa412729/Fundamentals/tree/dcf4aa934b3737ad47db92dd113a492bac50a038/automation) is the last version) | None |
 | [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 Production Adoption, PASS_LIMITED_SCOPE | Use what exists and expand only for a demonstrated need |
