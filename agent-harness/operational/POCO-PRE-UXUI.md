@@ -11,6 +11,7 @@ This page is the single entry for POCO. The code stays in its own repository for
 - **Code, tests and build:** [POCO](https://github.com/khoa412729/POCO), with its [AGENTS.md](https://github.com/khoa412729/POCO/blob/main/AGENTS.md).
 - **Installing on the phone:** [release and recovery](https://github.com/khoa412729/POCO/blob/main/docs/poco-continuous-release.md).
 - **On-device AI research:** [summary for the next agent](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-22-POCO-Local-Intelligence-Summary.md).
+- **UX/UI audit for 5.7:** [28 December 2026 proposal](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-28-POCO-UXUI-Audit.md), proposed architecture and acceptance criteria; no implementation or 6.0 release decision.
 - **Handover between agents:** [POCO #3](https://github.com/khoa412729/POCO/issues/3).
 - **Merging and installing:** agents merge, install and release their own work without asking; see [Execution](../../AGENTS.md#execution).
 
