@@ -5,6 +5,8 @@ Accepted POC scope: on-demand, Chat-first pure optimizer and matched read-only G
 - [Design](DESIGN.md) · [Engine](engine.mjs) · [Tests](self-test.mjs)
 - [Matched live benchmark](benchmark.json) · [Regression evidence](regression-evidence.json) · [Acceptance](acceptance-v1.2.0.json) · [Development checkpoint](checkpoint.json)
 
+**Current continuation (28 December 2026):** [Usage Economy — operational preparation](USAGE-ECONOMY.md). The procedure below documents the historical v1.2 POC, not a mandatory system-wide runtime policy.
+
 ## Bootstrap and workflow
 
 Invoke explicitly: RTO optimize khoa412729/Fundamentals. Follow v0.7 PROTOCOL, v1.0 unified routing and v1.1 governance; authenticate connector and fresh task authority. Pin exact source commits and blobs; inspect reviewed code. Use v1.2 only for already-authorized independent immutable reads within agent-harness. The pure planner is not an authorization sandbox. No writes, mutable refs, current-state queries, symlinks/submodules, access changes, student records, external messaging, or sensitive reads in the optimization adapter. Check exact allowlist and source preconditions outside the pure code. Never deduplicate mutable reads, write intents, checkpoint readbacks, approval checks or recovery observations. Do not bypass existing unified binding checks or promote v1.1 staged policy.
