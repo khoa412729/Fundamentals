@@ -25,6 +25,19 @@ Replace this table at each portfolio checkpoint instead of adding another; each 
 | Zenny | OPERATIONAL_LIMITED_SCOPE | Offline in Remote Desktop Commander, last seen 98 hours before 12:25 | Turn on when a Windows task needs it |
 | OCI | RETIRED 2026-12-21 | None | None |
 
+## Cross-track direction — 28 December 2026
+
+Owner directed integration of the following directions into the total roadmap and preparation of Usage Economy next. This is a planning continuation, not a reopening of POCO or a release authorization.
+
+| Direction | State | Next |
+| --- | --- | --- |
+| [Usage Economy](../resource/USAGE-ECONOMY.md) | PREPARATION — next focus; working habits already documented in [AGENTS.md](../../AGENTS.md#usage-economy-owner-27-december-2026) | Establish the evidence baseline across ChatGPT/Codex, Claude and device execution, reuse the opt-in v1.2 utility where appropriate, prepare matched workload comparisons. |
+| Security & Sovereignty | ROADMAP — investigation not started | Inventory actual external-input, dependency and authority boundaries; distinguish demonstrated vulnerabilities, mandatory security and inherited discretionary blockers. Scope repairs to findings; no blanket runtime restrictions or duplicate policy layer. |
+| Zenny Harness | ROADMAP — exploratory, development not started | Survey existing Windows capabilities and reusable POCO Harness mechanisms; preserve accepted Zenny routes and independent Windows version track. |
+| Public Internet Agent | LONG-TERM — concept | Examine a deliberately scoped public-facing execution context, separated from private data and device authority; no deployment in this work. |
+
+Usage Economy builds on the [v1.2 acceptance](../resource/acceptance-v1.2.0.json) and the 27 December context-re-read observation; provider subscription savings are not yet measured. Cloud inference remains the practical baseline, with execution on the owner's devices. Preserve POCO 6.0 active-development closure, offline phase 5 closure, existing Zenny acceptance evidence, and ACC/OCI retirement. The roadmap directions do not introduce new runtime constraints, permission grants or version releases.
+
 ## Device execution — operational adoption checkpoint (2026-12-15)
 
 **Zenny only since 17 December 2026:** POCO follows its [plan](POCO-PRE-UXUI.md#current-state), and the DroidPilot app named here has been replaced by POCO (renamed POCO Harness in 6.0).
