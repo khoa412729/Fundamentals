@@ -1,6 +1,6 @@
 # Chat-first Personal Agent Harness — Roadmap
 
-Updated: 25 December 2026. v3.2 is the latest version and nothing newer is planned; see the [portfolio](operational/PORTFOLIO.md) for what is being worked on. This is a planning document, not a release announcement or authorization to implement every future milestone.
+Updated: 28 December 2026. v3.2 remains the latest version; no new version is scheduled. See the [portfolio](operational/PORTFOLIO.md) for operational work and owner-directed cross-track planning. This is a planning document, not a release announcement or authorization to implement every future milestone.
 
 ## Baseline
 
@@ -87,4 +87,6 @@ PASS_LIMITED_SCOPE: three scoped production artifacts, 265 pinned baseline blobs
 
 ## Cross-track direction
 
-ACC was retired and deleted by the owner on 25 December 2026. Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md).
+ACC was retired and deleted by the owner on 25 December 2026. Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md#cross-track-direction--28-december-2026).
+
+**28 December — owner direction:** [Usage Economy](resource/USAGE-ECONOMY.md) is the next preparation focus, extending v1.2 evidence and existing working habits to real workloads. Security & Sovereignty, a possible Zenny Harness and a future public-facing agent are recorded on the portfolio roadmap as investigation/concept directions only. Native device execution with hosted inference is the current baseline; offline POCO phase 5 and active POCO development remain closed. No new version or infrastructure is required merely to prepare these directions.
