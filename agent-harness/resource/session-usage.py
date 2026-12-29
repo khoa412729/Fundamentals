@@ -43,7 +43,7 @@ def summed(rows, fields, optional=()):
     if not rows:
         return None
     out = {k: sum(row[k] for row in rows) for k in fields}
-    out.update({k: sum(row[k] for row in rows) if all(k in row for row in rows) else None for k in optional})
+    out.update({k: sum(row[k] for row in rows) if all(type(row.get(k)) is int for row in rows) else None for k in optional})
     return out
 
 
@@ -164,6 +164,197 @@ def codex(root, since=None, until=None):
         "paired_last_usage": paired(comparable, CODEX, CODEX_OPTIONAL),
         "model_calls": None, "subscription_allowance": None,
     }
+
+
+def _counter_delta(before, after):
+    if before is None or after is None:
+        return None
+    out = {k: after[k] - before[k] for k in CODEX}
+    if any(v < 0 for v in out.values()):
+        return None
+    if out["cached_input_tokens"] > out["input_tokens"] or out["reasoning_output_tokens"] > out["output_tokens"]:
+        return None
+    for k in CODEX_OPTIONAL:
+        if k in before and k in after:
+            if after[k] < before[k]:
+                return None
+            out[k] = after[k] - before[k]
+    return out
+
+
+def _same_required(a, b):
+    return a is not None and b is not None and all(a[k] == b[k] for k in CODEX)
+
+
+def _turn_file(file, counts):
+    """Read only schema, boundary and usage metadata. Unkeyed snapshots are
+    associated only with a single open turn and a reconciled cumulative chain."""
+    sid, latest, active, records = None, None, None, []
+    ordinal, last_time = 0, None
+    for row in rows(file, counts):
+        p = row.get("payload")
+        if not isinstance(p, dict):
+            continue
+        typ = p.get("type") if row.get("type") == "event_msg" else row.get("type")
+        if typ == "session_meta":
+            identity = p.get("id")
+            if isinstance(identity, str) and identity:
+                if sid is not None and identity != sid:
+                    counts["conflicting_session_identity"] += 1
+                sid = identity
+            continue
+        if typ not in ("task_started", "turn_context", "token_count", "task_complete", "turn_aborted"):
+            continue
+        t = timestamp(row.get("timestamp"))
+        bad_time = t is None or (last_time is not None and t < last_time)
+        if t is not None:
+            last_time = max(last_time, t) if last_time is not None else t
+        if typ == "task_started":
+            ordinal += 1
+            overlap = active is not None
+            if overlap:
+                counts["overlapping_or_incomplete_turns"] += 1
+            ident = p.get("turn_id")
+            active = {"id": ident, "ordinal": ordinal, "start": t, "baseline": latest,
+                      "cursor": latest, "origin": "observed_prior_cumulative" if latest is not None else None,
+                      "context": None, "snapshots": 0, "repeated": 0, "optional": True,
+                      "issues": set()}
+            if overlap:
+                active["issues"].add("overlapping_turn")
+            if not isinstance(ident, str) or not ident or bad_time:
+                active["issues"].add("invalid_start_boundary")
+            if p.get("root_turn_id") not in (None, ident):
+                active["issues"].add("nested_or_unattributed_turn")
+            continue
+        if typ == "token_count":
+            info = p.get("info")
+            info = info if isinstance(info, dict) else {}
+            total = usage(info.get("total_token_usage"), CODEX, CODEX_OPTIONAL)
+            last = usage(info.get("last_token_usage"), CODEX, CODEX_OPTIONAL)
+            if total is not None and (total["cached_input_tokens"] > total["input_tokens"]
+                                     or total["reasoning_output_tokens"] > total["output_tokens"]):
+                total = None
+            if active is not None:
+                if bad_time:
+                    active["issues"].add("unorderable_snapshot")
+                if total is None:
+                    active["issues"].add("missing_or_invalid_cumulative")
+                    continue
+                if active["cursor"] is None:
+                    # No earlier counter is observed. Infer a zero-compatible
+                    # baseline only if the first cumulative matches last usage.
+                    if _same_required(total, last):
+                        zero = {k: 0 for k in CODEX}
+                        for k in CODEX_OPTIONAL:
+                            if k in total and last is not None and last.get(k) == total[k]:
+                                zero[k] = 0
+                        active["baseline"] = active["cursor"] = zero
+                        active["origin"] = "inferred_zero_from_first_snapshot"
+                    else:
+                        active["issues"].add("unknown_baseline")
+                if any(k not in total or last is None or k not in last for k in CODEX_OPTIONAL):
+                    active["optional"] = False
+                delta = _counter_delta(active["cursor"], total)
+                if delta is None:
+                    active["issues"].add("decrease_or_unreconciled_delta")
+                elif all(delta[k] == 0 for k in CODEX) and all(delta.get(k, 0) == 0 for k in CODEX_OPTIONAL):
+                    active["repeated"] += 1
+                else:
+                    active["snapshots"] += 1
+                    if not _same_required(delta, last):
+                        active["issues"].add("delta_last_usage_mismatch")
+                    for k in CODEX_OPTIONAL:
+                        if k not in delta or last is None or k not in last:
+                            active["optional"] = False
+                        elif delta[k] != last[k]:
+                            active["issues"].add("optional_delta_mismatch")
+                active["cursor"] = total
+            # Do not let an unkeyed snapshot with unknown time become a
+            # trustworthy baseline for a later turn.
+            latest = total if not bad_time else None
+            continue
+        if active is None:
+            if typ in ("task_complete", "turn_aborted"):
+                counts["unmatched_terminal_boundaries"] += 1
+            continue
+        if typ == "turn_context":
+            if p.get("turn_id") != active["id"] or bad_time:
+                active["issues"].add("context_boundary_mismatch")
+            ctx = tuple(p.get(k) if isinstance(p.get(k), str) else None for k in ("model", "effort"))
+            if active["context"] is not None and active["context"] != ctx:
+                active["issues"].add("context_changed")
+            active["context"] = ctx
+            continue
+        if typ in ("task_complete", "turn_aborted"):
+            if p.get("turn_id") != active["id"] or bad_time:
+                active["issues"].add("invalid_terminal_boundary")
+            if p.get("root_turn_id") not in (None, active["id"]):
+                active["issues"].add("nested_or_unattributed_turn")
+            if active["context"] is None:
+                active["issues"].add("missing_turn_context")
+            if not active["snapshots"]:
+                active["issues"].add("no_distinct_usage_snapshot")
+            delta = _counter_delta(active["baseline"], active["cursor"])
+            if delta is None:
+                active["issues"].add("unreconciled_turn_total")
+            if active["issues"]:
+                delta = None
+            elif delta is not None:
+                delta["noncached_input_tokens"] = delta["input_tokens"] - delta["cached_input_tokens"]
+                for k in CODEX_OPTIONAL:
+                    if not active["optional"] or k not in delta:
+                        delta[k] = None
+            ctx = active["context"] or (None, None)
+            duration = p.get("duration_ms")
+            records.append({"turn_ordinal": active["ordinal"],
+                            "start_utc": active["start"].isoformat() if active["start"] else None,
+                            "end_utc": t.isoformat() if t else None,
+                            "model": ctx[0], "effort": ctx[1],
+                            "terminal": "aborted" if typ == "turn_aborted" else
+                            "error_reported" if p.get("error") else "completed",
+                            "reported_duration_ms": duration if type(duration) is int and duration >= 0 else None,
+                            "baseline_origin": active["origin"],
+                            "distinct_usage_snapshots": active["snapshots"],
+                            "repeated_snapshots": active["repeated"],
+                            "issues": sorted(active["issues"]), "usage_delta": delta})
+            active = None
+    if active is not None:
+        counts["unterminated_turns"] += 1
+    return sid, records
+
+
+def codex_turns(root, since=None, until=None):
+    """Optional turn-boundary audit, not a provider bill or proof of task success.
+    A selected completion window still reads earlier metadata for its baseline.
+    Duplicate session files and ambiguous/invalid boundaries fail open to unknown."""
+    counts = Counter()
+    candidates, identities = [], Counter()
+    for ordinal, file in enumerate(files(root, counts), 1):
+        local = Counter()
+        sid, records = _turn_file(file, local)
+        counts.update(local)
+        if sid is not None:
+            identities[sid] += 1
+        untrusted = any(local[k] for k in ("invalid_json", "read_errors", "non_object_rows",
+                                           "conflicting_session_identity"))
+        candidates.append((ordinal, sid, records, untrusted))
+    selected = []
+    for session_ordinal, sid, records, untrusted in candidates:
+        if sid is None or identities[sid] != 1 or untrusted:
+            counts["files_excluded_untrusted_or_duplicate_session"] += 1
+            continue
+        for record in records:
+            if in_window(timestamp(record["end_utc"]), since, until):
+                selected.append({"session_ordinal": session_ordinal, **record})
+    exact = [r["usage_delta"] for r in selected if r["usage_delta"] is not None]
+    totals = summed(exact, CODEX, CODEX_OPTIONAL)
+    if totals is not None:
+        totals["noncached_input_tokens"] = totals["input_tokens"] - totals["cached_input_tokens"]
+    return {"root_available": root.is_dir(), "coverage": dict(counts),
+            "terminal_turns_in_window": len(selected), "reconciled_turns": len(exact),
+            "unreconciled_turns": len(selected) - len(exact),
+            "reconciled_usage_sum": totals, "turns": selected,
+            "model_calls": None, "subscription_allowance": None}
 
 
 # Only response_item schemas observed in the local Codex log. Parallel
@@ -375,8 +566,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--codex-root", type=Path, default=Path.home()/".codex/sessions")
     parser.add_argument("--claude-root", type=Path, default=Path.home()/".claude/projects")
-    parser.add_argument("--codex-tools", action="store_true",
-                        help="audit Codex tool records only; do not read Claude logs")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--codex-tools", action="store_true",
+                      help="audit Codex tool records only; do not read Claude logs")
+    mode.add_argument("--codex-turns", action="store_true",
+                      help="reconcile Codex turn boundaries and cumulative deltas; no Claude read")
     parser.add_argument("--since", help="inclusive timestamp with timezone")
     parser.add_argument("--until", help="exclusive timestamp with timezone")
     args = parser.parse_args()
@@ -389,6 +583,8 @@ def main():
                         "until_utc": until.isoformat() if until else None}}
     if args.codex_tools:
         report["codex_tools"] = codex_tools(args.codex_root, since, until)
+    elif args.codex_turns:
+        report["codex_turns"] = codex_turns(args.codex_root, since, until)
     else:
         report["codex"] = codex(args.codex_root, since, until)
         report["claude"] = claude(args.claude_root, since, until)
