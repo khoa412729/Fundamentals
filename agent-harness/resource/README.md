@@ -115,7 +115,7 @@ set -o pipefail
 poco-job list | python3 -B agent-harness/resource/poco-job-receipt.py ID1 ID2
 ```
 
-With the existing sparse Fundamentals checkout on POCO, read the script from the current Git object without installing anything (Bash):
+If the existing sparse Fundamentals checkout omits the resource directory, either materialize this existing path with `git sparse-checkout add agent-harness/resource` (verified on POCO, preserving previous sparse paths) or read the script from the current Git object without installing anything (Bash):
 
 ```sh
 repo=~/AI-Workspace/Repositories/Fundamentals
@@ -127,6 +127,29 @@ poco-job list | python3 -B -c "$receipt" ID1 ID2
 Use actual known job IDs (omit them only when all status rows are useful). The receipt retains exact ID, title, state, creation/end, exit code, signal, repeat and run fields where present; absent fields are not invented. Missing requested IDs appear in `missing_ids`, not as inferred success or failure. It is a projection of the existing list snapshot, not an effect receipt, poller, job controller or cache. For a running job or uncertain effect, follow the relevant current ID or use `poco-job status ID` / `poco-job output ID` and the existing app/file verification route; expand full metadata when necessary. Do not replay a job merely because its status or output is missing. Scope and keep job titles/IDs private as appropriate.
 
 Run `python3 -B agent-harness/resource/poco-job-receipt-test.py` for the focused tests. [Actual POCO paired terminal-record comparison](USAGE-ECONOMY.md#ue-02--ue-05--batched-poco-job-status-reconciliation-29-december-2026) verified exact whole-record equality for 11 terminal jobs and measured local subprocess/serialized-byte savings, not subscription allowance.
+
+## Focused GUI observation and verified batching on POCO
+
+For an authorized app on an existing hidden display, the installed `app_session.py` already supplies `look`: compact visible labels, node references, center coordinates, action/state marks and offscreen/truncation indication. Use it when those fields answer the question; expand to the existing full current observation, screenshot, text or OCR when needed. Keep raw app data local and do not infer blank/omitted items from a reduced view. The useful action target is the current unique label or node, not stale coordinates from an earlier page.
+
+For several known dependent navigation steps, the existing `App.ask("job-run", plan=...)` route supports distinct verified postconditions at each step. On the actual Clock build, bottom tab labels are present before and after the action, so use the observed unique page-title resource ID **and** expected label for the post, not the tab label alone. Example inside an already opened authorized Clock `App` session:
+
+```python
+import uuid
+title_id = "com.android.deskclock:id/action_bar_title_expand"  # observed on this build
+targets = ("Bấm giờ", "Hẹn giờ", "Đồng hồ thế giới")
+receipt = app.ask("job-run", plan={
+    "job_id": uuid.uuid4().hex,
+    "steps": [
+        {"action": "click", "target": {"label": target},
+         "post": {"label": target, "view_id": title_id}}
+        for target in targets
+    ]
+})
+# Inspect each dispatch/post receipt and the final actual selected tab.
+```
+
+This is the existing POCO runtime's action/result interface, not another launcher, scheduler, or fixed mandatory sequence. Verify the current title ID and target on the live build, use the app's actual state, restore unrelated state when applicable and close a temporary session. If a step is uncertain, read its actual state before any retry. The [actual GUI comparison](USAGE-ECONOMY.md#ue-00--ue-01--ue-02--ue-05--actual-poco-gui-observation-and-verified-batch-30-december-2026-ict) measured 36,870 → 2,856 bytes across four pages, provider input −8.09% on a matched stopwatch observation (5/5 exact), and verified three-step native batch + final observation 4.604 s versus 10.555 s in the sequential arm. No general tool-call, quota or application-wide guarantee.
 
 ## On-demand pinned copy receipt
 
