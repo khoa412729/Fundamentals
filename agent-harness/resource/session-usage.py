@@ -358,6 +358,42 @@ def codex_turns(root, since=None, until=None):
             "model_calls": None, "subscription_allowance": None}
 
 
+def codex_turn_summary(root, since=None, until=None):
+    """Group the existing reconciled turn records; no second log scan."""
+    report = codex_turns(root, since, until)
+    groups = defaultdict(list)
+    for record in report.pop("turns"):
+        # Context metadata with conflicting identities is not a model attribution.
+        context_invalid = {"missing_turn_context", "context_changed",
+                           "context_boundary_mismatch", "invalid_start_boundary",
+                           "invalid_terminal_boundary", "overlapping_turn",
+                           "nested_or_unattributed_turn"}.intersection(record["issues"])
+        model, effort = (None, None) if context_invalid else (record["model"], record["effort"])
+        position = "first_recorded" if record["turn_ordinal"] == 1 else "later_recorded"
+        groups[(model, effort, position, record["terminal"])].append(record)
+    result = []
+    for (model, effort, position, terminal), records in sorted(
+        groups.items(), key=lambda item: tuple(v or "" for v in item[0])
+    ):
+        exact = [r["usage_delta"] for r in records if r["usage_delta"] is not None]
+        totals = summed(exact, CODEX, CODEX_OPTIONAL)
+        if totals is not None:
+            totals["noncached_input_tokens"] = totals["input_tokens"] - totals["cached_input_tokens"]
+        durations = [r["reported_duration_ms"] for r in records
+                     if r["reported_duration_ms"] is not None]
+        result.append({
+            "model": model, "effort": effort, "position": position, "terminal": terminal,
+            "terminal_turns": len(records), "reconciled_turns": len(exact),
+            "unreconciled_turns": len(records) - len(exact),
+            "reconciled_usage_sum": totals, "duration_observations": len(durations),
+            "reported_duration_ms_sum": sum(durations) if durations else None,
+            "baseline_origins": dict(Counter(r["baseline_origin"] or "unknown" for r in records)),
+            "issues": dict(Counter(issue for r in records for issue in r["issues"])),
+        })
+    report["groups"] = result
+    return report
+
+
 # Only response_item schemas observed in the local Codex log. Parallel
 # event_msg/CLI representations are not counted as additional calls.
 TOOL_ITEMS = {
@@ -572,6 +608,8 @@ def main():
                       help="audit Codex tool records only; do not read Claude logs")
     mode.add_argument("--codex-turns", action="store_true",
                       help="reconcile Codex turn boundaries and cumulative deltas; no Claude read")
+    mode.add_argument("--codex-turn-summary", action="store_true",
+                      help="aggregate reconciled Codex turns by recorded model, effort, position and terminal status")
     parser.add_argument("--since", help="inclusive timestamp with timezone")
     parser.add_argument("--until", help="exclusive timestamp with timezone")
     args = parser.parse_args()
@@ -586,6 +624,8 @@ def main():
         report["codex_tools"] = codex_tools(args.codex_root, since, until)
     elif args.codex_turns:
         report["codex_turns"] = codex_turns(args.codex_root, since, until)
+    elif args.codex_turn_summary:
+        report["codex_turn_summary"] = codex_turn_summary(args.codex_root, since, until)
     else:
         report["codex"] = codex(args.codex_root, since, until)
         report["claude"] = claude(args.claude_root, since, until)
