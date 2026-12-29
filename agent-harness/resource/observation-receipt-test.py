@@ -80,6 +80,58 @@ class TestReceipt(unittest.TestCase):
 
 
 
+class TestSearch(unittest.TestCase):
+    def test_mixed_matches_and_merged_context(self):
+        raw = "zero\r\nerror: α\r\nnear\nresult: 21\nextra\nfar\nlast".encode()
+        result = mod.search(raw, "job", ["error:"], [r"^result: \d+$", "^last$"], 1, 7)
+        self.assertEqual([m["matching_lines"] for m in result["matches"]], [[2], [4], [7]])
+        self.assertEqual([(e["start_line"], e["end_line"]) for e in result["excerpts"]], [(1, 7)])
+        self.assertEqual(result["excerpts"][0]["content"].encode(), raw)
+        self.assertEqual(result["exit_status"], 7)
+
+    def test_no_hits_and_empty_source(self):
+        for raw in (b"", b"one\n"):
+            result = mod.search(raw, "job", patterns=["not present"])
+            self.assertEqual(result["matches"][0]["count"], 0)
+            self.assertEqual(result["excerpts"], [])
+            self.assertEqual(result["sha256"], mod.digest(raw))
+
+    def test_binary_unicode_and_line_boundaries(self):
+        raw = b"alpha\n\xff\r\n" + "β42\r\n".encode() + b"last"
+        result = mod.search(raw, "job", patterns=[r"^β\d+$", r"^last$", r"[^\x00-\x7f]"])
+        self.assertEqual([m["matching_lines"] for m in result["matches"]], [[3], [4], [2, 3]])
+        e = result["excerpts"][0]
+        self.assertEqual((e["start_line"], e["end_line"]), (2, 4))
+        self.assertEqual(base64.b64decode(e["content"]), raw[e["start_byte"]:e["end_byte_exclusive"]])
+        self.assertEqual(mod.digest(base64.b64decode(e["content"])), e["sha256"])
+
+    def test_disjoint_ranges_and_duplicate_matches(self):
+        raw = b"a\nx\ny\nb\nz\n"
+        result = mod.search(raw, "job", ["a"], ["^a$", "^b$"])
+        self.assertEqual([m["matching_lines"] for m in result["matches"]], [[1], [1], [4]])
+        self.assertEqual([e["content"] for e in result["excerpts"]], ["a\n", "b\n"])
+
+    def test_invalid_requests(self):
+        for args in ({"patterns": ["["]}, {}, {"literals": ["a"], "context": -1}):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                mod.search(b"a", "job", **args)
+
+    def test_cli_search_and_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp, "test.log")
+            raw = b"header\nresult: 17\nend\n"
+            p.write_bytes(raw)
+            args = [sys.executable, "-B", str(SCRIPT), "search", str(p), "--source", "test",
+                    "--regex", r"^result: \d+$", "--context", "1", "--sha256", mod.digest(raw)]
+            result = json.loads(subprocess.check_output(args))
+            self.assertEqual(result["excerpts"][0]["content"].encode(), raw)
+            self.assertEqual(p.read_bytes(), raw)
+            failed = subprocess.run(args[:-1] + ["0" * 64], capture_output=True)
+            self.assertEqual(failed.returncode, 1)
+            self.assertEqual(failed.stdout, b"")
+            self.assertIn(b"SHA-256 mismatch", failed.stderr)
+
+
 class TestProjection(unittest.TestCase):
     def setUp(self):
         self.name = "a_representative_long_test_name_preserves_the_exact_identity_" * 4

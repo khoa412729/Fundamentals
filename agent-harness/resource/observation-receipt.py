@@ -59,6 +59,45 @@ def extract(raw, source, expected, ranges):
     return {"source": source, "sha256": actual, "bytes": len(raw), "excerpts": excerpts}
 
 
+def search(raw, source, literals=(), patterns=(), context=0, exit_status=None):
+    """Locate and recover matching physical lines from the same immutable read.
+
+    Regex operates on decoded single lines (without LF/CRLF); surrogateescape
+    retains invalid UTF-8 for matching, while extraction preserves exact bytes.
+    Overlapping/adjacent windows are coalesced, with every match still reported.
+    """
+    if not literals and not patterns:
+        raise ValueError("search requires a literal or regex")
+    if context < 0:
+        raise ValueError("context must be nonnegative")
+    info = receipt(raw, source, literals, exit_status)
+    records = lines(raw)
+    for pattern in patterns:
+        try:
+            matcher = re.compile(pattern)
+        except re.error as exc:
+            raise ValueError(f"invalid regex: {exc}") from exc
+        hits = []
+        for i, line in enumerate(records, 1):
+            body = line.removesuffix(b"\n")
+            if line.endswith(b"\r\n"):
+                body = body.removesuffix(b"\r")
+            if matcher.search(body.decode("utf-8", errors="surrogateescape")):
+                hits.append(i)
+        info["matches"].append({"regex": pattern, "matching_lines": hits,
+                                "count": len(hits)})
+    selected = sorted({i for match in info["matches"] for i in match["matching_lines"]})
+    ranges = []
+    for i in selected:
+        start, end = max(1, i - context), min(len(records), i + context)
+        if ranges and start <= ranges[-1][1] + 1:
+            ranges[-1] = (ranges[-1][0], max(end, ranges[-1][1]))
+        else:
+            ranges.append((start, end))
+    return {**info, "context": context,
+            "excerpts": extract(raw, source, info["sha256"], ranges)["excerpts"]}
+
+
 def encode_raw(raw):
     try:
         return {"encoding": "utf-8", "content": raw.decode("utf-8")}
@@ -162,12 +201,15 @@ def line_range(value):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="operation", required=True)
-    for action in ("inspect", "retrieve", "project-tests"):
+    for action in ("inspect", "search", "retrieve", "project-tests"):
         item = sub.add_parser(action)
         item.add_argument("path", type=Path)
         item.add_argument("--source", required=True, help="logical artifact identity, not a secret")
-        if action == "inspect":
+        if action in ("inspect", "search"):
             item.add_argument("--literal", action="append", default=[])
+            if action == "search":
+                item.add_argument("--regex", action="append", default=[], help="Python regex, matched per line")
+                item.add_argument("--context", type=int, default=0, help="lines before and after each match")
             item.add_argument("--exit-status", type=int, default=None,
                               help="actual externally recorded exit status; omitted if unknown")
             item.add_argument("--sha256", help="optional expected original digest")
@@ -186,6 +228,8 @@ def main(argv=None):
             raise ValueError("source SHA-256 mismatch; obtain the original or inspect current source")
         if args.operation == "inspect":
             value = receipt(raw, args.source, args.literal, args.exit_status)
+        elif args.operation == "search":
+            value = search(raw, args.source, args.literal, args.regex, args.context, args.exit_status)
         elif args.operation == "retrieve":
             value = extract(raw, args.source, args.sha256, args.range)
         else:
