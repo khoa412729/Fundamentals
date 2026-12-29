@@ -71,3 +71,27 @@ The optional bounds are inclusive start and exclusive end, applied to recorded t
 - **Interpretation:** pairs describe actual earliest/latest recorded rows within the selected scope, not matched workloads, model request counts, proof of fresh/resumed execution, or savings in subscription allowance. Missing counters are unknown. Do not compare Codex and Claude input schemas as if they have identical accounting. A new model turn, account change or reset is not required by this tool.
 
 Run `python3 -B agent-harness/resource/session-usage-test.py` for the focused synthetic fixtures. No monitoring service, subscription changes or dependencies are installed.
+
+## On-demand POCO batched job status receipt
+
+For reconciling a group of already-sent jobs, `poco-job list` returns one JSON object per existing record, including status, exit code and other metadata. Read the list once and project the needed job IDs/fields on the device rather than returning its commands and working directories to a model or making an independent `poco-job status ID` subprocess for every already-listed terminal job.
+
+From a local Debian checkout containing the utility (Bash):
+
+```sh
+set -o pipefail
+poco-job list | python3 -B agent-harness/resource/poco-job-receipt.py ID1 ID2
+```
+
+With the existing sparse Fundamentals checkout on POCO, read the script from the current Git object without installing anything (Bash):
+
+```sh
+repo=~/AI-Workspace/Repositories/Fundamentals
+receipt=$(git -C "$repo" show HEAD:agent-harness/resource/poco-job-receipt.py) || exit
+set -o pipefail
+poco-job list | python3 -B -c "$receipt" ID1 ID2
+```
+
+Use actual known job IDs (omit them only when all status rows are useful). The receipt retains exact ID, title, state, creation/end, exit code, signal, repeat and run fields where present; absent fields are not invented. Missing requested IDs appear in `missing_ids`, not as inferred success or failure. It is a projection of the existing list snapshot, not an effect receipt, poller, job controller or cache. For a running job or uncertain effect, follow the relevant current ID or use `poco-job status ID` / `poco-job output ID` and the existing app/file verification route; expand full metadata when necessary. Do not replay a job merely because its status or output is missing. Scope and keep job titles/IDs private as appropriate.
+
+Run `python3 -B agent-harness/resource/poco-job-receipt-test.py` for the focused tests. [Actual POCO paired terminal-record comparison](USAGE-ECONOMY.md#ue-02--ue-05--batched-poco-job-status-reconciliation-29-december-2026) verified exact whole-record equality for 11 terminal jobs and measured local subprocess/serialized-byte savings, not subscription allowance.
