@@ -845,6 +845,29 @@ Historical Debian token-count records from 19–30 December ICT include partial 
 
 Root instructions and the portfolio now point to existing detailed recipes and evidence on demand. POCO and HCI skills specify focused observations and expansion when needed. Across those four files, 63,816 bytes before and 60,397 after, measured as UTF-8 source. Actual loaded context depends on the client. No automatic model switching.
 
+## Ranked tool audit and live trials
+
+30 December 2026 ICT, POCO Debian, base c78b797. Applied the prior context-mode finding locally: rank metadata, inspect the source only as needed, keep expansion possible. No upstream service, output cap or model selection rule. Before 2026-12-29T23:25:52Z, 133 paired calls produced 835,454 payload bytes. Five largest by request time and size classified locally as image display (97,371), Markdown reads (42,000, 41,638 and 40,518) and tool discovery (37,408). No exact repeated inputs. Use pinned headings for narrow document questions. Actual git-context Handoff receipt was 903 bytes including provenance versus 157,398 bytes for the entire source. Different scope, no inferred token savings. Android terminal readback confirmed Android 16, 1268x2756, density 520. This was a device check outside the model trials.
+
+Eight sequential fresh Codex CLI 0.179.0 read-only turns. Light maps to low. Model and effort from local turn contexts, token counts reconciled to CLI events. Reasoning is included in output. Wall seconds from shell time. Items count completed shell commands or web searches, not provider calls.
+
+| Task | Model | Effort | Input | Cached | Noncached | Output | Reasoning | Wall s | Items | Checks |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Debug | gpt-6-luna | low | 33459 | 26237 | 7222 | 202 | 0 | 11.25 | 1 | 9/9 |
+| Debug | gpt-6.2-sol | high | 76121 | 73441 | 2680 | 1301 | 187 | 36.13 | 4 | 9/9 |
+| Debug | gpt-6.3-astra | low | 32987 | 25748 | 7239 | 194 | 0 | 12.38 | 1 | 9/9 |
+| Debug | gpt-6.3-astra | high | 33001 | 25748 | 7253 | 243 | 34 | 14.07 | 1 | 9/9 |
+| Web | gpt-6-luna | low | 62726 | 47002 | 15724 | 413 | 0 | 20.26 | 2 | 2/4 |
+| Web | gpt-6.2-sol | high | 71909 | 54203 | 17706 | 550 | 42 | 23.58 | 2 | 4/4 |
+| Web | gpt-6.3-astra | low | 68564 | 59982 | 8582 | 623 | 0 | 28.57 | 3 | 4/4 |
+| Web | gpt-6.3-astra | high | 82861 | 65276 | 17585 | 582 | 0 | 29.37 | 3 | 4/4 |
+
+Debug task: inspect separate Markdown spec and broken Python via shell, return complete replacement without edits. Independently executed each reviewed answer using one-pass iterators. All passed empty, missing cache, same-client addition, later tie cancellation, older revision after fully cached winner, stale invalid cache, negative cache, excessive cache and cross-client replacement. Sol attempted its own tests, including a python invocation then python3. High gross input can coincide with low noncached input. This exercise covers retrieval through executable verification, not autonomous repository delivery.
+
+Live web task: cross-check Git and GitHub primary docs. Scored merge-base comparison, object versus working tree, first-page-only 300-file comparison limit and safe recovery from truncation. Luna used single-commit pagination for Compare, missing the last two checks. Others answered all four. See [verified retrieval guidance](README.md#from-a-large-tool-result-to-a-focused-read). One task per configuration per domain. No general ranking.
+
+Shared meter samples 29 December UTC 23:18:51 to 23:28:52 moved 30 to 47 percent (300 min, reset 1798603466) and 63 to 66 percent (weekly, reset 1799110550). First trial started after 23:25:52. Gaps, concurrent clients and reporting lag prevent attributing those changes to these trials. Seven fully correct trial answers, not seven production tasks or a full cycle.
+
 ## Handoff
 
-Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Reuse the [resource recipes](README.md), [UE-00–05 roadmap](#master-roadmap--ue-00-to-ue-05) and [latest matched results](#matched-code-review-and-evidence-synthesis-30-december-2026-ict). Preserve owner model/account choice. Claude remains deferred. Zenny was offline. Open work includes real end-to-end coding and research, Zenny verification, platform history masking, natural quota handoff and comparable complete-cycle productivity evidence. Do not force limits or repeat completed trials just to recover context.
+Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Reuse the [resource recipes](README.md), [UE-00–05 roadmap](#master-roadmap--ue-00-to-ue-05) and [latest matched results](#ranked-tool-audit-and-live-trials). Preserve owner model/account choice. Claude remains deferred. Zenny was offline. Open work includes autonomous repository edits with tests, deeper multi-source research, document editing, matched multi-step device control, Zenny verification, platform history masking, natural quota handoff and comparable complete-cycle productivity evidence. Do not force limits or repeat completed trials just to recover context.

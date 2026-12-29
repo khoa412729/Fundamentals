@@ -2,6 +2,7 @@
 """Read-only local provider-log aggregation; prints metadata and numeric counters only."""
 import argparse
 import hashlib
+import heapq
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import json
@@ -421,7 +422,8 @@ def fingerprint(payload, field):
     return (form, len(data), hashlib.sha256(data).digest())
 
 
-def codex_tools(root, since=None, until=None):
+def codex_tools(root, since=None, until=None, largest=0):
+    ranked = []
     """Audit recorded tool item identities, not inference or underlying calls."""
     counts = Counter()
     events = defaultdict(lambda: {"request": [], "result": []})
@@ -502,6 +504,13 @@ def codex_tools(root, since=None, until=None):
         else:
             counts["missing_result_identities"] += 1
         if out is not None:
+            if largest:
+                # Rank only reconciled results. Keep payloads and identifiers local.
+                item = (out[1], first.isoformat(), family, namespace or "", name or "")
+                if len(ranked) < largest:
+                    heapq.heappush(ranked, item)
+                else:
+                    heapq.heappushpop(ranked, item)
             row["calls_with_output"] += 1
             row["output_payload_bytes"] += out[1]
             group["largest_output_payload_bytes"] = max(group["largest_output_payload_bytes"], out[1])
@@ -536,6 +545,11 @@ def codex_tools(root, since=None, until=None):
     tool_rows.sort(key=lambda r: (-r["calls"], r["family"], r["namespace"] or "", r["name"] or ""))
     return {
         "root_available": root.is_dir(), "coverage": dict(counts),
+        **({"largest_results": [
+            {"output_payload_bytes": size, "request_utc": when, "family": family,
+             "namespace": ns or None, "name": name or None}
+            for size, when, family, ns, name in sorted(ranked, reverse=True)
+        ]} if largest else {}),
         "sessions_with_calls": len(sessions), "totals": metrics(total),
         "tools": tool_rows, "provider_model_calls": None,
         "underlying_tool_calls": None, "subscription_allowance": None,
@@ -612,7 +626,11 @@ def main():
                       help="aggregate reconciled Codex turns by recorded model, effort, position and terminal status")
     parser.add_argument("--since", help="inclusive timestamp with timezone")
     parser.add_argument("--until", help="exclusive timestamp with timezone")
+    parser.add_argument("--largest", type=int, default=0,
+                        help="include N largest paired output sizes and request times with --codex-tools")
     args = parser.parse_args()
+    if args.largest < 0 or (args.largest and not args.codex_tools):
+        parser.error("--largest requires --codex-tools and a nonnegative count")
     since, until = timestamp(args.since), timestamp(args.until)
     if (args.since is not None and since is None) or (args.until is not None and until is None):
         parser.error("timestamps must include a timezone")
@@ -621,7 +639,7 @@ def main():
     report = {"scope": {"since_utc": since.isoformat() if since else None,
                         "until_utc": until.isoformat() if until else None}}
     if args.codex_tools:
-        report["codex_tools"] = codex_tools(args.codex_root, since, until)
+        report["codex_tools"] = codex_tools(args.codex_root, since, until, args.largest)
     elif args.codex_turns:
         report["codex_turns"] = codex_turns(args.codex_root, since, until)
     elif args.codex_turn_summary:
