@@ -55,6 +55,25 @@ When a tool catalog is available inside the current Code Mode execution block, f
 
 For example, the current GitHub publication workload needed six exact operation schemas. A broad listing showed 89, whereas the focused set retained all six verbatim; see the [observed comparison](USAGE-ECONOMY.md#ue-00--ue-01--ue-02--ue-05--live-adoption-and-prompt-source-trace-29-december-2026). This pattern changes only discovery output; it does not modify client-injected tools, model selection, provider tariffs or access rights.
 
+## Focused immutable GitHub tree lookup
+
+When the exact known repository paths are the question (e.g. which blob SHAs belong to a checkpoint), use a single pinned recursive Git tree response inside Code Mode and return the requested metadata only. Keep the original commit/tree identifiers and the GitHub `truncated` flag; a missing path in a truncated tree is unknown. Retrieve the original contents or expand the lookup when necessary. Example using the already discovered GitHub fetch connector and a previously resolved commit/tree:
+
+```js
+const result = await tools.mcp__codex_apps__github_fetch({
+  url: `https://api.github.com/repos/${repo}/git/trees/${treeSha}?recursive=1`
+});
+const source = JSON.parse(result.structuredContent.content);
+const entries = paths.map(path => {
+  const row = source.tree.find(x => x.path === path);
+  return row ? {path, mode: row.mode, type: row.type, sha: row.sha, size: row.size}
+             : {path, missing: true};
+});
+text({commit: commitSha, tree: source.sha, truncated: source.truncated, entries});
+```
+
+This is a metadata projection, not a file-content read or tree mutation. All nine requested blob SHAs were independently verified with pinned file reads on actual main `d9d8ac7`; 87,960 → 1,345 serialized bytes. In a real matched native Codex workload the focused tree also reduced provider input and noncached input with identical correct output. See [the actual tree and continuation experiment](USAGE-ECONOMY.md#ue-00--ue-01--ue-02--ue-03--ue-04--ue-05--native-github-tree-and-cache-comparison-30-december-2026-ict). Do not use the projection to answer questions about paths or content it does not contain.
+
 ## On-demand session usage audit
 
 Use the existing local logs, without starting a model session, when provider counters are relevant to a workstream:
@@ -288,5 +307,14 @@ python3 -B agent-harness/resource/session-usage.py --codex-turns \
 ```
 
 A record with a reconciled `usage_delta` uses monotone cumulative increments matching recorded last usage within the single observed start/context/terminal boundary. `baseline_origin` differentiates observed prior cumulative from zero inferred if the first total equals last usage; unknown or ambiguous transitions remain null. The record's terminal status is not independent task acceptance. Aggregate reconciled deltas exclude ambiguous/duplicate session files, unreconciled turns and unknown baselines; do not infer unrecorded counters or model calls. Cached input is a subset of input; noncached input is its derived remainder. Cache-write field is reported only if observed throughout reconciliation; account/subscription allowance is not inferred. No raw messages or account details are returned. Scope selected by completed/aborted timestamp, not by billing window or user message count.
+
+For a compact breakdown across recorded configurations, use the same audit without emitting individual turns:
+
+```sh
+python3 -B agent-harness/resource/session-usage.py --codex-turn-summary \
+  --since 2026-12-29T18:40:45Z --until 2026-12-29T18:41:25Z
+```
+
+Groups partition terminal records by recorded model, effort, first/later recorded turn ordinal, and terminal status. They retain reconciled counts and sums, unresolved counts/reasons, baseline origins, and observed duration count/sum; no individual session/turn ordinals or timestamps are emitted. The optional counter remains null when absent in any grouped reconciled turn, and conflicting context is attributed to unknown configuration. First recorded is not proof of a cold cache, later recorded is not proof of a warm cache, and comparisons across groups are observational, not matched causal experiments. Duration observations include terminal records with reported duration irrespective of token reconciliation; terminal status is not independent business success. The full `--codex-turns` mode remains available to examine the source of a group. Validated against redacted metadata from four actual native turns (three first recorded, one later recorded), plus focused fixtures; no additional model requests for the audit.
 
 The [actual correction and native validation](USAGE-ECONOMY.md#ue-00--ue-04--ue-05--turn-boundary-cache-attribution-29-december-2026) demonstrate why this matters: a 74,426 cumulative continuation snapshot contained 50,247 input from an already-counted turn. The resumed turn used 24,179 input, not 74,426. Do not add provider cumulative snapshots or infer model calls from differences. New controlled experiments should use this optional on-demand audit and existing correctness/effect receipts, not an automatic monitoring service or account switching.

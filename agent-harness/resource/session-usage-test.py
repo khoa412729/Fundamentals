@@ -296,6 +296,57 @@ class UsageTest(unittest.TestCase):
         self.assertEqual(r["terminal_turns_in_window"], 0)
         self.assertEqual(r["coverage"]["files_excluded_untrusted_or_duplicate_session"], 2)
 
+    def test_turn_summary_groups_totals_and_window(self):
+        second = self.complete_turn(5, "b", 24, 16)
+        second[1]["payload"]["effort"] = "low"
+        second[-1]["payload"]["duration_ms"] = 50
+        third = self.complete_turn(9, "c", 32, 8)
+        third[1]["payload"]["model"] = "other"
+        third[-1]["payload"]["type"] = "turn_aborted"
+        self.write_turns("a.jsonl", self.complete_turn(1, "a", 8, 8) + second + third)
+        self.write_turns("b.jsonl", self.complete_turn(1, "d", 8, 8), "other-session")
+        report = audit.codex_turn_summary(self.root)
+        self.assertNotIn("turns", report)
+        self.assertEqual(report["reconciled_turns"], 4)
+        groups = {(r["model"], r["effort"], r["position"], r["terminal"]): r
+                  for r in report["groups"]}
+        first = groups[("test-model", "high", "first_recorded", "completed")]
+        self.assertEqual(first["terminal_turns"], 2)
+        self.assertEqual(first["reconciled_usage_sum"]["input_tokens"], 16)
+        self.assertIsNone(first["reconciled_usage_sum"]["cache_write_input_tokens"])
+        self.assertEqual(first["reported_duration_ms_sum"], 84)
+        self.assertEqual(first["duration_observations"], 2)
+        low = groups[("test-model", "low", "later_recorded", "completed")]
+        self.assertEqual(low["duration_observations"], 1)
+        self.assertEqual(low["reported_duration_ms_sum"], 50)
+        self.assertEqual(low["reconciled_usage_sum"]["input_tokens"], 16)
+        self.assertIn(("other", "high", "later_recorded", "aborted"), groups)
+        for field in audit.CODEX + ("noncached_input_tokens",):
+            self.assertEqual(sum(r["reconciled_usage_sum"][field] for r in groups.values()),
+                             report["reconciled_usage_sum"][field])
+        later = audit.codex_turn_summary(self.root, audit.timestamp(t(5)), audit.timestamp(t(9)))
+        self.assertEqual(later["reconciled_usage_sum"]["input_tokens"], 16)
+        self.assertEqual(later["groups"][0]["position"], "later_recorded")
+
+    def test_turn_summary_unresolved_and_cli(self):
+        bad = self.complete_turn(5, "b", 16, 8)
+        bad[1]["payload"]["turn_id"] = "wrong-id"
+        self.write_turns("a.jsonl", self.complete_turn(1, "a", 8, 8) + bad)
+        cmd = [sys.executable, "-B", str(Path(__file__).with_name("session-usage.py")),
+               "--codex-root", str(self.root), "--codex-turn-summary"]
+        r = json.loads(subprocess.check_output(cmd))
+        self.assertNotIn("claude", r)
+        summary = r["codex_turn_summary"]
+        self.assertEqual(summary["reconciled_turns"], 1)
+        self.assertEqual(summary["unreconciled_turns"], 1)
+        unknown = next(g for g in summary["groups"] if g["model"] is None)
+        self.assertIsNone(unknown["effort"])
+        self.assertIsNone(unknown["reconciled_usage_sum"])
+        self.assertEqual(unknown["issues"]["context_boundary_mismatch"], 1)
+        self.assertIsNone(summary["subscription_allowance"])
+        for secret in ("private-session", "/private-path", "wrong-id"):
+            self.assertNotIn(secret, json.dumps(r))
+
     def test_turn_cli_no_claude(self):
         self.write_turns("a.jsonl", self.complete_turn(1, "a", 8, 8))
         command = [sys.executable, "-B", str(Path(__file__).with_name("session-usage.py")),
