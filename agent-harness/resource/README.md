@@ -265,3 +265,16 @@ python3 -B agent-harness/resource/observation-receipt.py project-tests "$LOG" \
 ```
 
 Read `mode` and the original `exit_status` separately from projection exit code. Nonzero/unknown exit status, unexpected diagnostics or grammar, contradiction, unsupported test structures, unexpected controls, an explicit verbose request, or a compact receipt not smaller than raw returns `mode: full` with exact UTF-8/base64 bytes and reason. No failure stack/path/anchor is discarded; retain the raw artifact and retrieve it using the existing verified receipt if needed. Full JSON can be larger than direct output; avoid unnecessary projection for short logs or where full detail is already required. See the [actual output comparison](USAGE-ECONOMY.md#ue-02--ue-05--command-specific-successful-test-output-projection-29-december-2026), including failed/verbose fixtures and modest mixed-workload reduction, not provider usage.
+
+### Codex turn-boundary cache attribution
+
+When comparing actual inference turns, use the optional turn-boundary mode of the existing session audit rather than labeling a thread's cumulative usage as a per-turn value. It reads authorized native Codex metadata only; the completion window selects terminal records while earlier metadata remains available for baseline reconciliation. Example on the intended device using known UTC completion bounds:
+
+```sh
+python3 -B agent-harness/resource/session-usage.py --codex-turns \
+  --since 2026-12-29T13:00:00Z --until 2026-12-29T13:17:00Z
+```
+
+A record with a reconciled `usage_delta` uses monotone cumulative increments matching recorded last usage within the single observed start/context/terminal boundary. `baseline_origin` differentiates observed prior cumulative from zero inferred if the first total equals last usage; unknown or ambiguous transitions remain null. The record's terminal status is not independent task acceptance. Aggregate reconciled deltas exclude ambiguous/duplicate session files, unreconciled turns and unknown baselines; do not infer unrecorded counters or model calls. Cached input is a subset of input; noncached input is its derived remainder. Cache-write field is reported only if observed throughout reconciliation; account/subscription allowance is not inferred. No raw messages or account details are returned. Scope selected by completed/aborted timestamp, not by billing window or user message count.
+
+The [actual correction and native validation](USAGE-ECONOMY.md#ue-00--ue-04--ue-05--turn-boundary-cache-attribution-29-december-2026) demonstrate why this matters: a 74,426 cumulative continuation snapshot contained 50,247 input from an already-counted turn. The resumed turn used 24,179 input, not 74,426. Do not add provider cumulative snapshots or infer model calls from differences. New controlled experiments should use this optional on-demand audit and existing correctness/effect receipts, not an automatic monitoring service or account switching.
