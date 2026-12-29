@@ -2,7 +2,7 @@
 name: poco
 description: Use whenever the owner asks for anything on their POCO Android phone or its Debian guest, in any wording and without naming tools - "mở app", "xem trên điện thoại", "tìm trên YouTube", "chụp màn hình", "chép tệp", "kiểm tra máy", Messenger, Wild Rift, Settings, long jobs, building or releasing POCO Harness (formerly AI Connector). Reached through Remote Desktop Commander (device "POCO"), Claude Remote Control, or Codex in Debian. Teaches how to choose a route, drive apps on a hidden display, verify and recover; it grants no permissions.
 metadata:
-  version: "2026-12-28.1"
+  version: "2026-12-29.1"
 ---
 
 # POCO
@@ -31,6 +31,8 @@ node "$POCO" android core; node "$POCO" exec 'git -C ~/AI-Workspace/Repositories
 In Debian: `$RUN python3 $R/ui_agent.py core`, and the same `git` line. If the version is newer than this page, read that file instead. `DEVICE_LOCKED` is normal: hidden displays work while the phone is locked and dark.
 
 ## 2. Choose the route
+
+Use local-first on the intended device: native Android/Debian shell, the existing POCO runtime, or Desktop Commander Local MCP, whichever can do the job simply and reliably. Use Desktop Commander Remote only when no existing local route can reach, execute or verify the request; a cloud client without a local connection uses Remote as its bridge and batches local device work. Preserve authorization and reconcile uncertain effects before fallback.
 
 Take the first that can do the job.
 
