@@ -1,0 +1,80 @@
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+path = Path(__file__).with_name("git-copy-receipt.py")
+spec = importlib.util.spec_from_file_location("git_copy_receipt", path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+
+class CopyTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = Path(self.tmp.name) / "repo"
+        self.copy = Path(self.tmp.name) / "copy"
+        self.repo.mkdir()
+        self.copy.mkdir()
+        self.git("init", "-q")
+        self.git("config", "user.email", "test@example.invalid")
+        self.git("config", "user.name", "Test")
+        src = self.repo / "source"
+        src.mkdir()
+        (src / "sub").mkdir()
+        for name, data in (("a", b"same"), ("new line\nname", b"original"), ("gone", b"x"), ("sub/b", b"child")):
+            (src / name).write_bytes(data)
+        (src / "link").symlink_to("a")
+        self.git("add", "source")
+        self.git("commit", "-qm", "fixture")
+        (self.copy / "a").write_bytes(b"same")
+        (self.copy / "new line\nname").write_bytes(b"other")
+        (self.copy / "sub").mkdir()
+        (self.copy / "sub/b").write_bytes(b"child")
+        (self.copy / "link").symlink_to("a")
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", str(self.repo), *args])
+
+    def test_exact_pinned_bytes_and_missing_difference(self):
+        result = module.compare(self.repo, "HEAD", "source", self.copy)
+        self.assertEqual(result["counts"], {"match": 3, "different": 1, "missing": 1})
+        self.assertEqual({r["path"] for r in result["entries"]}, {"new line\nname", "gone"})
+        self.assertEqual(result["source_commit"], self.git("rev-parse", "HEAD").decode().strip())
+        self.assertEqual(result["checked"], 5)
+        self.assertNotIn("same", json.dumps(result))
+        (self.repo / "source/a").write_bytes(b"changed worktree")
+        self.assertEqual(module.compare(self.repo, "HEAD", "source", self.copy), result)
+
+    def test_flat_and_expanded_details(self):
+        result = module.compare(self.repo, "HEAD", "source", self.copy, flat=True, details=True)
+        self.assertEqual(result["checked"], 4)
+        self.assertEqual(len(result["entries"]), 4)
+        self.assertFalse(result["recursive"])
+
+    def test_descendant_link_and_type_mismatch(self):
+        (self.copy / "sub/b").unlink()
+        (self.copy / "sub").rmdir()
+        (self.copy / "sub").symlink_to(self.repo / "source/sub")
+        (self.copy / "a").unlink()
+        (self.copy / "a").symlink_to(self.repo / "source/a")
+        result = module.compare(self.repo, "HEAD", "source", self.copy, details=True)
+        status = {r["path"]: r["status"] for r in result["entries"]}
+        self.assertEqual(status["sub/b"], "symlink_parent")
+        self.assertEqual(status["a"], "type_mismatch")
+
+    def test_cli_and_explicit_root_link(self):
+        root = Path(self.tmp.name) / "linked-copy"
+        root.symlink_to(self.copy)
+        output = subprocess.check_output([sys.executable, "-B", str(path), str(self.repo),
+                                          "HEAD", "source", str(root), "--flat"])
+        self.assertEqual(json.loads(output), module.compare(self.repo, "HEAD", "source", self.copy, flat=True))
+
+
+if __name__ == "__main__":
+    unittest.main()
