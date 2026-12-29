@@ -122,6 +122,39 @@ print(len(m), {k: sum(u[k] for u in m.values()) for k in keys})
 PY
 ```
 
+## Fresh Claude Duet task baseline — 29 December 2026
+
+The owner supplied Duet's answer and usage report for a read-only task pinned to [`157bc13`](https://github.com/khoa412729/Fundamentals/commit/157bc1316fb4d2ee1a63a240e4c11f4839ac62b8). Duet reported 3/3 correct in 142 words in the fresh task. Codex checked the three answers supplied in chat against the pinned audit: the CI receipt kept the verification fields and reduced output by 2,693 bytes, the Debian resume route saved two connector calls and 1,832 bytes, and the peer continued from the checkpoint while Codex still had allowance. The counters below come from the supplied Duet report. Codex did not query the session log independently.
+
+| Metric | Fresh Duet task |
+|---|---:|
+| Ordinary input tokens | 8 |
+| Cache creation input tokens | 202,854 |
+| Cache read input tokens | 891,447 |
+| Total input tokens | 1,094,309 |
+| Output tokens, including 2,670 reasoning tokens | 4,380 |
+| Model calls | 4 |
+| Tool calls, including one repo read | 7 |
+| Tool retries | 0 |
+| API retries | Unavailable |
+
+The mean was 273,577 input tokens per model call. Duet reported about 256k input tokens on the first call, before the repo read. It also reported an earlier run at about 561k per call over two calls (about 1.12M input). In this comparison, the lower input per call in the fresh task was accompanied by twice as many calls, leaving total input close to the earlier run. The exact earlier counters and subscription-allowance delta are unavailable. Keep total work, model calls, and the four token counters together when comparing runs.
+
+### Same task for the Claude Code comparison
+
+```text
+Tác vụ đọc repo cho Usage Economy. Dùng khoa412729/Fundamentals tại commit 157bc1316fb4d2ee1a63a240e4c11f4839ac62b8.
+
+Đọc agent-harness/resource/USAGE-ECONOMY.md. Xác định ba điểm và dẫn mục nguồn cho từng điểm:
+1. Phép thử CI receipt đã giảm bao nhiêu byte và giữ được kết quả xác minh nào?
+2. Phép thử resume trên POCO Debian đã giảm bao nhiêu lượt Desktop Commander và bao nhiêu byte?
+3. Lần Claude tiếp tục từ checkpoint đã xác minh được gì, và tình huống bàn giao nào còn chưa được thử?
+
+Trả lời tối đa 150 từ. Không sửa repo. Sau tác vụ, nếu phiên có telemetry, ghi riêng input, cache creation, cache read, output, số lượt gọi model, số lượt gọi công cụ và retry. Trường nào không thấy thì ghi “không có dữ liệu”.
+```
+
+Start a fresh Claude Code session when it can run. Compare against the recorded fresh Duet run using the same task and commit. Preserve the user's model choice and record the model and effort when exposed. Compare token and call counts alongside the three verified answers. Keep account windows and allowance deltas separate when they are observable.
+
 ## Baseline survey reference
 
 Use existing legitimate telemetry and receipts, preferably from already completed work. Read only usage metadata needed for the measurement; do not publish prompts, private task payloads, raw session files, local paths, account identifiers, credentials or authentication tokens.
@@ -186,4 +219,4 @@ The first audit, CI receipt comparison, and [POCO Debian handoff comparison](#po
 
 The [independent Claude check](#independent-claude-check--29-december-2026) continued from this record and corrected four readings. Claude Code is signed in on Zenny. Claude Code on POCO Debian was signed out at 14:42 ICT on 29 December and needs the owner's sign-in before a Claude continuation there.
 
-Next, once the Claude weekly window resets, give one small read-only repository task to Claude Code and to Claude Duet from the same commit. Accept the comparison when both return the same verified result, and record the four token counters, requests, tool calls and retries for each. A real manual peer continuation remains useful whenever one occurs. Check result quality and completion, repeat reads, requests, retrieval calls, waits and any retries. Collect a fresh scoped provider snapshot when available. Use the Debian and Zenny device-log baselines, the Windows Codex allowance readout and `claude -p "/usage"` for later comparable observations. The repeated-conversation context cost, account-meter attribution, model/tool behavior during a real usage-limit handoff and cross-client workload savings are still open.
+Next, run the [same read-only task](#same-task-for-the-claude-code-comparison) in a fresh Claude Code session when it is available. Reuse the recorded Duet run and compare the three verified answers, four token counters, model and tool calls, and retries. A real manual peer continuation remains useful whenever one occurs. Check result quality and completion, repeat reads, requests, retrieval calls, waits and any retries. Collect a fresh scoped provider snapshot when available. Use the Debian and Zenny device-log baselines, the Windows Codex allowance readout and `claude -p "/usage"` for later comparable observations. The repeated-conversation context cost, account-meter attribution, model/tool behavior during a real usage-limit handoff and cross-client workload savings are still open.
