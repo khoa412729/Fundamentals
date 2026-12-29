@@ -175,12 +175,12 @@ Owner approved recording this detailed roadmap on 29 December 2026 ICT. It is th
 
 | Workstream | Current disposition | Intended outcome |
 |---|---|---|
-| UE-00 — Usage Audit | ACTIVE; checkpoint CI, matched Git context and POCO prompt-source evidence recorded | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
+| UE-00 — Usage Audit | ACTIVE; reusable local session audit and historical counter validation | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
 | UE-01 — Context Economy | ACTIVE; Git receipts, tool-schema selection and fresh prompt-source diagnostics | Lower unnecessary context per useful task while preserving required information and equivalent results. |
 | UE-02 — Execution Economy | ACTIVE; Local-first deployed, pinned Git batching verified on cloud and POCO | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
 | UE-03 — Model & Reasoning Economy | PLANNED | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
-| UE-04 — Session & Cache Economy | EARLY EVIDENCE; fresh prompt-source comparison; resumed/cache comparisons open | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
-| UE-05 — Integrated Adoption | SCOPED ADOPTION; Git context utility live on POCO Debian | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
+| UE-04 — Session & Cache Economy | ACTIVE; actual paired historical session counters; matched fresh/resumed comparison open | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
+| UE-05 — Integrated Adoption | SCOPED ADOPTION; Git context and session usage utilities verified on POCO Debian | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
 
 #### UE-00 — Usage Audit
 
@@ -347,6 +347,51 @@ The scoped stdout difference is 13,133 bytes; the instruction-bearing item grew 
 The reduction is 102,160 bytes (92.4%) in the two defined serialized arrays, not observed provider tokens. The compared arrays were constructed in one Code Mode block; only the compact comparison receipt was returned. No provider or connector request was issued by the comparison itself. In the actual task broad inventory discovery had produced an oversized/truncated response; direct exact schema discovery was sufficient for publication. Adopt [focused tool discovery](README.md#focused-tool-discovery-in-code-mode) for known operations, widening when uncertain. This is distinct from the initial `additional_tools` prompt item: it reduces avoidable *retrieved* schema output, not the automatically injected client schema.
 
 UE-03 remains open for owner-selected comparable model/effort runs. UE-04 has a fresh-source comparison but no new resumed-session or cache-token comparison; the real quota-driven handoff remains unobserved. These gaps do not prevent the live adoption above. The pinned Claude Code workload remains open until a legitimately available session can run it without automatic model/account switching.
+
+## UE-00 / UE-04 / UE-05 — Reusable session usage audit (29 December 2026)
+
+Implemented the on-demand [session-usage.py](session-usage.py) utility in the existing resource module, using the native Python standard library and existing local JSONL usage records. It replaces repeated ad hoc aggregation with a reproducible, metadata-only receipt. It deduplicates Claude assistant rows by latest timestamp/message ID, reports completed and provisional/incomplete counts separately, and retains Codex cumulative and last-usage snapshots without summing cumulative events or inferring model calls. The optional Codex `cache_write_input_tokens` counter was actually present in this device's schema and is retained when observed; it is not assumed additive to total input. The tool returns no prompts, local paths, session/message IDs, account details, or rate-limit values; it creates no monitor or provider call. Optional UTC-normalized windows filter the observed records, not cumulative token deltas. [Seven focused tests](session-usage-test.py) cover duplicate streams and session files, time boundaries, provisional/invalid/missing counters, optional cache writes, and cumulative decreases.
+
+**Live POCO Debian:** main clean at [a7d5f01](https://github.com/khoa412729/Fundamentals/commit/a7d5f01ead9ec58c784e81a55ac089175de9cf5f), including the independent POCO documentation update. The candidate was fetched without switching the checkout and the two scripts were extracted to a temporary directory at exact commit [4c8bdf3](https://github.com/khoa412729/Fundamentals/commit/4c8bdf398ba967bba36df39b7a8af3bc36bb3519). All seven tests passed locally and again on the device; the same batch ran real logs, returned the compact JSON receipt, removed the temporary files, and confirmed the main checkout remained clean, exit 0. Transport: one process start plus one output read for the live test/audit batch, 4.94s process runtime. Earlier skill/readiness/schema inspection and development are separate overhead. This validates the new utility against real evidence rather than repeating the prior audit as a new result.
+
+| Historical coverage | Observed |
+|---|---:|
+| Claude JSONL files / usage rows | 16 / 1,364 |
+| Duplicate Claude message rows removed | 921 |
+| Completed Claude messages (9 recorded sessions) | 443 |
+| Invalid JSON rows | 1 |
+| Codex JSONL files / token-count events | 7 / 146 |
+| Distinct Codex cumulative snapshots | 143 |
+| Repeated cumulative snapshots | 3 |
+| Codex events with both cache-write counter fields present | 146 |
+
+The Claude totals exactly match the prior independently verified audit: 986 ordinary input, 2,074,995 cache creation, 81,322,102 cache reads, 361,192 output. Codex latest cumulative snapshot also matches prior evidence: input 162,634 (cached 150,767), output 451 (reasoning 10), total 163,085, cache-write counter 0. These are validation cross-checks, not new provider consumption. In the cloud checkout the default Codex root existed but had zero JSONL files; Claude root was absent. The utility correctly returned null usage totals rather than zero inferred provider usage.
+
+### New historical first/latest session observations
+
+The following sums pair one earliest and one latest observed row **within the same recorded session**; include only sessions with two usable distinct rows. Codex uses provider-reported last-usage fields, not cumulative deltas; Claude uses completed assistant message records. These are different provider schemas, not directly interchangeable.
+
+| Codex, six paired sessions | Earliest observed sum | Latest observed sum |
+|---|---:|---:|
+| Input tokens | 101,313 | 331,237 |
+| Cached input (subset of input) | 61,056 | 328,366 |
+| Provider cache-write field | 0 | 0 |
+| Output tokens | 803 | 1,932 |
+| Reasoning output (subset of output) | 31 | 113 |
+
+Latest paired input was 3.27 times earliest paired input; cached share grew from 60.26% to 99.13%.
+
+| Claude, seven paired sessions | Earliest observed sum | Latest observed sum |
+|---|---:|---:|
+| Ordinary input | 14 | 16 |
+| Cache creation input | 216,763 | 12,135 |
+| Cache read input | 186,695 | 817,449 |
+| Total input (sum of the three fields) | 403,472 | 829,600 |
+| Output tokens | 2,001 | 6,197 |
+
+Latest paired Claude input was 2.06 times earliest; cache creation was 5.60% of its earliest paired sum while cache reads were 4.38 times the earliest paired sum. The historical records are not matched tasks, may begin/end mid-session, and output lengths differ. Neither table establishes that a reset would improve the same task, that caching lowers the user's allowance by a given amount, or that any model was more efficient than another. They demonstrate why repeated input and cache-read/create must be measured separately from useful work. Actual model request count and subscription allowance were not recovered from the log schema and remain unknown for these paired records.
+
+Adopt the [on-demand audit recipe](README.md#on-demand-session-usage-audit) in the existing resource module for future matched workload comparisons and handoffs. No additional monitoring process, policy, session-reset requirement, model change, or account switching. UE-03 and a truly matched fresh/resumed task remain separate comparisons.
 
 ## Handoff
 
