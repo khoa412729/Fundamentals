@@ -7,6 +7,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -58,6 +59,98 @@ def extract(raw, source, expected, ranges):
     return {"source": source, "sha256": actual, "bytes": len(raw), "excerpts": excerpts}
 
 
+def encode_raw(raw):
+    try:
+        return {"encoding": "utf-8", "content": raw.decode("utf-8")}
+    except UnicodeDecodeError:
+        return {"encoding": "base64", "content": base64.b64encode(raw).decode("ascii")}
+
+
+def _number(value):
+    return re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value) is not None
+
+
+def _node_pass(raw):
+    """Strict supported subset: top-level Node TAP 13 with only successful tests."""
+    rows = raw.decode("utf-8").splitlines()
+    if not rows or rows[0] != "TAP version 13":
+        raise ValueError("header")
+    i, cases = 1, []
+    while i < len(rows) and rows[i].startswith("# Subtest: "):
+        name = rows[i][len("# Subtest: "):]
+        if not name or not name.isprintable() or " # " in name:
+            raise ValueError("test name or directive")
+        n = len(cases) + 1
+        if rows[i + 1:i + 3] != [f"ok {n} - {name}", "  ---"]:
+            raise ValueError("test identity or result")
+        d = rows[i + 3].removeprefix("  duration_ms: ")
+        if not rows[i + 3].startswith("  duration_ms: ") or not _number(d):
+            raise ValueError("duration")
+        i += 4
+        if i < len(rows) and rows[i] == "  type: 'test'":
+            i += 1
+        if i >= len(rows) or rows[i] != "  ...":
+            raise ValueError("unexpected diagnostic")
+        cases.append([name, d])
+        i += 1
+    n = len(cases)
+    expected = [f"1..{n}", f"# tests {n}", "# suites 0", f"# pass {n}",
+                "# fail 0", "# cancelled 0", "# skipped 0", "# todo 0"]
+    if not n or rows[i:i + 8] != expected or len(rows) != i + 9:
+        raise ValueError("summary or unrecognized output")
+    d = rows[-1].removeprefix("# duration_ms ")
+    if not rows[-1].startswith("# duration_ms ") or not _number(d):
+        raise ValueError("total duration")
+    return {"passed": n, "duration_ms": d, "cases_name_duration_ms": cases}
+
+
+def _unittest_pass(raw):
+    """Strict supported subset: standard unittest -v, all tests passed."""
+    rows = raw.decode("utf-8").splitlines()
+    if len(rows) < 6 or rows[-5] != "" or not re.fullmatch(r"-{70}", rows[-4]):
+        raise ValueError("summary")
+    count = re.fullmatch(r"Ran ([0-9]+) tests? in ([0-9]+(?:\.[0-9]+)?)s", rows[-3])
+    if count is None or rows[-2:] != ["", "OK"]:
+        raise ValueError("summary or unrecognized output")
+    cases = []
+    for line in rows[:-5]:
+        m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*) \(([A-Za-z_][A-Za-z0-9_.]*)\) \.\.\. ok", line)
+        if m is None or m[2].rsplit(".", 1)[-1] != m[1]:
+            raise ValueError("unexpected case or diagnostic")
+        cases.append(m[2])
+    if not cases or len(cases) != int(count[1]):
+        raise ValueError("count")
+    return {"passed": len(cases), "duration_seconds": count[2], "cases": cases}
+
+
+def project_tests(raw, source, format_name, exit_status=None, verbose=False):
+    """Project only a fully recognized successful run; all else is exact raw fallback."""
+    base = {"source": source, "sha256": digest(raw), "bytes": len(raw),
+            "format": format_name, "exit_status": exit_status}
+    reason = ("verbose_requested" if verbose else "unknown_exit_status" if exit_status is None
+              else "nonzero_exit_status" if exit_status != 0 else None)
+    if not reason:
+        try:
+            # Reject control/escape characters except ordinary LF/CRLF. Avoid
+            # silently hiding terminal warnings or unrelated non-line content.
+            body = raw.replace(b"\r\n", b"\n")
+            if any(b < 32 and b != 10 or b == 127 for b in body):
+                raise ValueError("control characters")
+            parser = {"node-tap": _node_pass, "python-unittest": _unittest_pass}[format_name]
+            data = parser(raw)
+            candidate = {**base, "mode": "compact", **data}
+            if len(serialize(candidate)) + 1 < len(raw):
+                return candidate
+            reason = "not_smaller"
+        except (UnicodeDecodeError, ValueError, IndexError, KeyError):
+            reason = "unrecognized_output"
+    return {**base, "mode": "full", "reason": reason, **encode_raw(raw)}
+
+
+def serialize(value):
+    return json.dumps(value, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+
+
 def line_range(value):
     try:
         a, sep, b = value.partition(":")
@@ -69,7 +162,7 @@ def line_range(value):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="operation", required=True)
-    for action in ("inspect", "retrieve"):
+    for action in ("inspect", "retrieve", "project-tests"):
         item = sub.add_parser(action)
         item.add_argument("path", type=Path)
         item.add_argument("--source", required=True, help="logical artifact identity, not a secret")
@@ -78,17 +171,25 @@ def main(argv=None):
             item.add_argument("--exit-status", type=int, default=None,
                               help="actual externally recorded exit status; omitted if unknown")
             item.add_argument("--sha256", help="optional expected original digest")
-        else:
+        elif action == "retrieve":
             item.add_argument("--sha256", required=True)
             item.add_argument("--range", type=line_range, action="append", required=True)
+        else:
+            item.add_argument("--sha256", help="optional expected original digest")
+            item.add_argument("--format", required=True, choices=("node-tap", "python-unittest"))
+            item.add_argument("--exit-status", type=int)
+            item.add_argument("--verbose", action="store_true", help="include complete raw output")
     args = parser.parse_args(argv)
     try:
         raw = args.path.read_bytes()
-        if args.operation == "inspect" and args.sha256 is not None and digest(raw) != args.sha256.lower():
+        if args.operation != "retrieve" and args.sha256 is not None and digest(raw) != args.sha256.lower():
             raise ValueError("source SHA-256 mismatch; obtain the original or inspect current source")
-        value = (receipt(raw, args.source, args.literal, args.exit_status)
-                 if args.operation == "inspect" else
-                 extract(raw, args.source, args.sha256, args.range))
+        if args.operation == "inspect":
+            value = receipt(raw, args.source, args.literal, args.exit_status)
+        elif args.operation == "retrieve":
+            value = extract(raw, args.source, args.sha256, args.range)
+        else:
+            value = project_tests(raw, args.source, args.format, args.exit_status, args.verbose)
     except (OSError, ValueError) as exc:
         print(f"observation receipt: {exc}", file=sys.stderr)
         return 1

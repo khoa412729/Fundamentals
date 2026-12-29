@@ -79,5 +79,88 @@ class TestReceipt(unittest.TestCase):
             self.assertEqual(failure.stdout, b"")
 
 
+
+class TestProjection(unittest.TestCase):
+    def setUp(self):
+        self.name = "a_representative_long_test_name_preserves_the_exact_identity_" * 4
+        self.tap = (
+            "TAP version 13\n# Subtest: " + self.name + "\nok 1 - " + self.name +
+            "\n  ---\n  duration_ms: 12.5\n  type: 'test'\n  ...\n"
+            "1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n"
+            "# skipped 0\n# todo 0\n# duration_ms 13.1\n"
+        ).encode()
+        self.unit = (self.name + " (__main__.Case." + self.name + ") ... ok\n\n" +
+                     "-" * 70 + "\nRan 1 test in 0.123s\n\nOK\n").encode()
+
+    def check_full(self, raw, result, reason):
+        self.assertEqual(result["mode"], "full")
+        self.assertEqual(result["reason"], reason)
+        actual = (result["content"].encode("utf-8") if result["encoding"] == "utf-8"
+                  else base64.b64decode(result["content"]))
+        self.assertEqual(actual, raw)
+        self.assertEqual(result["sha256"], hashlib.sha256(raw).hexdigest())
+
+    def test_node_tap_exact_success(self):
+        r = mod.project_tests(self.tap, "test", "node-tap", 0)
+        self.assertEqual(r["mode"], "compact")
+        self.assertEqual(r["cases_name_duration_ms"], [[self.name, "12.5"]])
+        self.assertEqual((r["passed"], r["duration_ms"]), (1, "13.1"))
+        self.assertLess(len(mod.serialize(r)) + 1, len(self.tap))
+
+    def test_unittest_exact_success(self):
+        r = mod.project_tests(self.unit, "test", "python-unittest", 0)
+        self.assertEqual(r["mode"], "compact")
+        self.assertEqual(r["cases"], ["__main__.Case." + self.name])
+        self.assertEqual((r["passed"], r["duration_seconds"]), (1, "0.123"))
+
+    def test_error_and_unknown_status(self):
+        raw = b"not ok 1 - failure\nError: file.js:27\n\xff"
+        self.check_full(raw, mod.project_tests(raw, "test", "node-tap", 1), "nonzero_exit_status")
+        self.check_full(self.tap, mod.project_tests(self.tap, "test", "node-tap"), "unknown_exit_status")
+
+    def test_verbose_and_noisy_success(self):
+        self.check_full(self.tap, mod.project_tests(self.tap, "test", "node-tap", 0, True),
+                        "verbose_requested")
+        noisy = self.tap.replace(b"# Subtest:", b"# diagnostic: unexpected warning\n# Subtest:", 1)
+        self.check_full(noisy, mod.project_tests(noisy, "test", "node-tap", 0), "unrecognized_output")
+        noisy_unit = b"runtime warning\n" + self.unit
+        self.check_full(noisy_unit, mod.project_tests(noisy_unit, "test", "python-unittest", 0),
+                        "unrecognized_output")
+
+    def test_inconsistent_summary_and_directives(self):
+        for altered in (self.tap.replace(b"# pass 1", b"# pass 0"),
+                        self.tap.replace(b"# skipped 0", b"# skipped 1"),
+                        self.tap.replace(b"# todo 0", b"# todo 1"),
+                        self.tap.replace(b"# fail 0", b"# fail 1"),
+                        self.tap.replace(b"ok 1 - ", b"not ok 1 - "),
+                        self.tap.replace(b"  ...", b"  unexpected: value\n  ..."),
+                        self.tap.replace(b"# Subtest: ", b"# Subtest: \x1b[31m")):
+            with self.subTest(altered=altered[:60]):
+                self.check_full(altered, mod.project_tests(altered, "test", "node-tap", 0),
+                                "unrecognized_output")
+        wrong = self.unit.replace(b"Ran 1 test", b"Ran 2 tests")
+        self.check_full(wrong, mod.project_tests(wrong, "test", "python-unittest", 0),
+                        "unrecognized_output")
+
+    def test_no_savings_preserves_raw(self):
+        raw = b"test_a (Case.test_a) ... ok\n\n" + b"-" * 70 + b"\nRan 1 test in 0.1s\n\nOK\n"
+        self.check_full(raw, mod.project_tests(raw, "test", "python-unittest", 0), "not_smaller")
+
+    def test_cli_projection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp, "test.tap")
+            p.write_bytes(self.tap)
+            args = [sys.executable, "-B", str(SCRIPT), "project-tests", str(p), "--source",
+                    "test", "--format", "node-tap", "--exit-status", "0", "--sha256", mod.digest(self.tap)]
+            result = json.loads(subprocess.check_output(args))
+            self.assertEqual(result["mode"], "compact")
+            self.assertEqual(p.read_bytes(), self.tap)
+            p.write_bytes(self.tap + b"\n")
+            failed = subprocess.run(args, capture_output=True)
+            self.assertEqual(failed.returncode, 1)
+            self.assertEqual(failed.stdout, b"")
+            self.assertIn(b"SHA-256 mismatch", failed.stderr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
