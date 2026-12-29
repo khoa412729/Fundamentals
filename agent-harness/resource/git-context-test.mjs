@@ -4,7 +4,8 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {gitContext,select} from './git-context.mjs';
+import {fileURLToPath} from 'node:url';
+import {gitContext,select,contextDelta,materializeContext} from './git-context.mjs';
 
 test('batched pinned reads preserve exact source, ordering, duplicate selectors and ignore worktree changes',async()=>{
  const cwd=mkdtempSync(join(tmpdir(),'git-context-'));
@@ -42,4 +43,41 @@ test('selection has explicit boundaries, no silent truncation and no arbitrary s
  assert.throws(()=>select(s,'L3-L2'),/outside source/);
  const large='x'.repeat(2_000_000);
  assert.equal(select(large,'*').lines[0],large);
+});
+
+test('delta retains current provenance and reuses only exact previous selected lines',async()=>{
+ const cwd=mkdtempSync(join(tmpdir(),'git-context-delta-'));
+ const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
+ try{
+  git('init','-q');git('config','user.name','test');git('config','user.email','test@example.invalid');
+  writeFileSync(join(cwd,'a.md'),'# T\n## A\nfirst\n## B\nold\n');
+  writeFileSync(join(cwd,'stable.md'),'Việt 😀\r\n');
+  git('add','.');git('commit','-qm','prior');
+  const priorReq=[{path:'a.md',selector:'## A'},{path:'a.md',selector:'## B'},{path:'stable.md',selector:'*'}];
+  const prior=await gitContext('HEAD',priorReq,{cwd});
+  writeFileSync(join(cwd,'a.md'),'# T\ninserted\n## A\nfirst\n## B\nnew\n');
+  writeFileSync(join(cwd,'new.md'),'new source\n');
+  git('add','.');git('commit','-qm','current');
+  const req=[...priorReq,{path:'new.md',selector:'*'},priorReq[0]];
+  const current=await gitContext('HEAD',req,{cwd});
+  const delta=contextDelta(current,prior);
+  assert.equal(delta.reusedCount,3);assert.equal(delta.fullCount,2);
+  assert.deepEqual(delta.receipts.map(x=>x.status),['reuse','full','reuse','full','reuse']);
+  assert.equal(delta.receipts[0].first,3);assert.equal(delta.receipts[0].prior.first,2);
+  assert.notEqual(delta.receipts[0].blob,delta.receipts[0].prior.blob);
+  assert.equal(Object.hasOwn(delta.receipts[0],'lines'),false);
+  assert.deepEqual(materializeContext(delta,prior),current);
+  const bad=structuredClone(prior);bad.receipts[0].lines[1]='tampered';
+  assert.throws(()=>materializeContext(delta,bad),/prior selection unavailable/);
+  assert.throws(()=>materializeContext(delta,null),/prior receipt unavailable/);
+  const invalid=structuredClone(delta);invalid.receipts[1].lines[1]='tampered';
+  assert.throws(()=>materializeContext(invalid,prior),/digest\/range mismatch/);
+  const noPrior=contextDelta(current,null);
+  assert.equal(noPrior.reusedCount,0);assert.deepEqual(materializeContext(noPrior,null),current);
+  const priorFile=join(cwd,'prior.json');writeFileSync(priorFile,JSON.stringify(prior));
+  const cli=execFileSync(process.execPath,[fileURLToPath(new URL('./git-context.mjs',import.meta.url)),'--prior',priorFile,'HEAD','stable.md','*'],{cwd,encoding:'utf8'});
+  assert.equal(JSON.parse(cli).reusedCount,1);
+  const fallback=execFileSync(process.execPath,[fileURLToPath(new URL('./git-context.mjs',import.meta.url)),'--prior',join(cwd,'missing.json'),'HEAD','stable.md','*'],{cwd,encoding:'utf8'});
+  assert.equal(JSON.parse(fallback).fullCount,1);
+ }finally{rmSync(cwd,{recursive:true,force:true});}
 });
