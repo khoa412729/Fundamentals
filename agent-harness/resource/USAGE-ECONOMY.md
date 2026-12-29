@@ -169,12 +169,62 @@ Where an account meter or provider token field is unavailable, report unknown ra
 
 ## Work packages
 
-1. **Baseline and attribution.** Select representative recent real tasks (e.g. repository update, device task, document/workflow delivery), inventory available metrics and quantify where context, calls, waits, rework and handover overhead occur. Reuse existing records; document access/measurement gaps. No new monitoring service.
-2. **Apply already approved working habits.** Batch related operations, return targeted outputs instead of whole repeated files, reuse exact-source results and durable handoffs, run long device jobs/tests/builds in existing background jobs and read final results, stop PR subscriptions after their purpose and use appropriate existing CI. Finish the current work before handing off; when a new piece starts, begin with the concise canonical handoff instead of replaying an entire long transcript. Retain user-chosen model, effort and authorized functionality.
-3. **Matched comparisons.** Select comparable goals, inputs, model/effort and relevant scopes; compare existing/default route with a focused/batched route, using actual tasks or safe deterministic read-only repetitions. Do not duplicate real writes or external side effects to create a control. Include setup, support calls, retries, verification, and all observable overhead. Assess completed output equivalence and any user correction or degradation, not merely smaller context.
-4. **Consolidate evidence and adopt useful changes.** Keep the smallest reusable changes in existing skills, handover, resource utilities or client workflows as appropriate. Update the existing project record and instructions only where the evidence supports a beneficial change. No new independent runtime, scheduler, quota manager, policy engine, blanket prompt truncation, automatic model/account switching or automatic enforcement of POC budgets. Do not claim overall quota savings unless measured.
+### Master roadmap — UE-00 to UE-05
 
-These packages are a practical investigation sequence, not admission gates, compulsory per-task audits, or new limits. Use existing capability and data sources and continue independent feasible work when a metric is unavailable.
+Owner approved recording this detailed roadmap on 29 December 2026 ICT. It is the operational continuation of Usage Economy, not a separate product or runtime. Objective: increase completed, verified work per existing subscription allowance without reducing inference capability, output quality, reliable execution or the owner's control. Priorities are relative investigation priorities, not promised savings, dates, quotas, mandatory acceptance gates, or a serial dependency chain.
+
+| Workstream | Current disposition | Intended outcome |
+|---|---|---|
+| UE-00 — Usage Audit | ACTIVE; first audits and matched evidence recorded | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
+| UE-01 — Context Economy | HIGH PRIORITY; v1.2 and focused-receipt experiments available | Lower unnecessary context per useful task while preserving required information and equivalent results. |
+| UE-02 — Execution Economy | ACTIVE; Local-first deployed, limited live verification | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
+| UE-03 — Model & Reasoning Economy | PLANNED | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
+| UE-04 — Session & Cache Economy | EARLY EVIDENCE; further comparisons planned | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
+| UE-05 — Integrated Adoption | SCOPED ADOPTION already underway; broader adoption planned | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
+
+#### UE-00 — Usage Audit
+
+- Extend existing ChatGPT/Codex, Claude Code/Duet, POCO Native/Debian, Zenny Windows and connector/CI evidence using recent real tasks and legitimate telemetry. Use existing account readouts, session metadata and execution receipts; do not create another monitoring service or publish account details.
+- Reuse the [fresh Duet task baseline](#fresh-claude-duet-task-baseline--29-december-2026): 1,094,309 reported input tokens, four model calls, seven tool calls, three verified answers. The same pinned task is ready for comparison in Claude Code when available; it is not a quota measurement.
+- Attribute ordinary input, cache read/creation, output, reasoning (only where separately exposed), model calls, tool calls, overhead, retries, outcomes and subscription windows separately. Mark unavailable fields unknown; do not infer charged usage from tokens or bytes.
+- Deliverable: comparable baseline measurements and a short record of missing data, not a blanket audit requirement for ordinary tasks.
+
+#### UE-01 — Context Economy
+
+- Trace the large initial context and recurring input where exposed: instructions, necessary skills, tool schemas, retrieved files, prior turns and tool results. Compare fresh and resumed scopes; a new session is not necessarily lighter.
+- Use relevant skill/knowledge retrieval, exact-source reuse, selected lines/fields, source pins and compact handoffs. Return needed evidence rather than repeated full logs or large files. Expand when needed; preserve sufficient context, correctness and required instructions.
+- Reuse the v1.2 pure resource utility and verified focused CI/POCO resume techniques. The POC's historical caps are not general limits.
+- Deliverable: evidence-backed improvements and matched reads or real task comparisons showing equivalent useful outcomes, context and call changes. Subscription benefit remains unknown until observed.
+
+#### UE-02 — Execution Economy
+
+- Local-first: use the owner-approved native shell, existing runtime or Local MCP preference with Remote fallback where needed. The [15:07 ICT deployment record](#local-first-device-execution--29-december-2026-1507-ict) verifies the six instruction files and two natural Codex shell selections; explicit Local MCP has also worked. Fresh Claude behavior and genuine fallback behavior remain untested. No change to routing permissions or account settings is implied.
+- Use existing Code Mode, scripts, deterministic computation and grouped tool calls for repetitive file work, hashing, sorting, filtering, test/build automation and structured checks. Let the model reason about task design, anomalies and outcomes rather than every deterministic step.
+- Batch independent commands, reuse existing durable device jobs and GitHub Actions; capture relevant output and terminal receipts. Stop redundant polling or subscriptions when their purpose is complete; reconcile unknown side effects before retrying. Local execution is not free model inference.
+- Deliverable: ordinary-task route and output verification, measured tool/model calls and overhead, and reusable working patterns in existing skills. No new scheduler, independent runtime or routing policy engine.
+
+#### UE-03 — Model & Reasoning Economy
+
+- Compare deterministic code, suitable lightweight/instant conversational assistance, ordinary coding/reasoning, and extended reasoning for workload classes such as simple questions, repository changes, difficult debugging/architecture and deep research. Preserve tool and connector capabilities needed by each task.
+- Use the same requested result, inputs and appropriate quality verification when assessing model/effort choices. Record provider/model/effort when exposed and distinguish model token measurements from subscription allowance.
+- Do not automatically switch models or accounts, reduce reasoning solely to meet an invented usage limit, or assume a lighter client can complete unsupported tool tasks. The owner retains model/effort choice.
+- Deliverable: evidence-based task-class recommendations and actual usage/quality comparisons when permissible; not enforced routing or a permanent model selection policy.
+
+#### UE-04 — Session & Cache Economy
+
+- Compare fresh versus resumed sessions and useful short versus long context for matched tasks; consider cache-read and cache-creation separately, including idle-cache rebuild. Do not infer subscription weighting from API list-price ratios.
+- Reuse compact canonical handoffs and durable job receipts. Finish current work before handing off, and avoid peer rereads or duplicate reviews that add no technical value; consult peers when useful.
+- Verify manual continuation after a real usage-limit event when it occurs, including state/effect reconciliation and resuming existing long jobs. Use existing background execution for work that does not require ongoing inference. No automatic account/model switching, additional timer, or model-driven polling.
+- Deliverable: verified continuation and workload comparison notes on useful session boundaries, cache and peer communication, not compulsory session resets.
+
+#### UE-05 — Integrated Adoption
+
+- Use representative real workloads: GitHub development/maintenance, device tasks, teaching/administrative delivery, file and knowledge organization, research and writing. Pilot improvements as the opportunity arises, rather than waiting for all research to finish.
+- Compare comparable goals, inputs, model/effort (when relevant) and scope; verify actual useful results, correctness and any rework or intervention. Use safe deterministic read-only repeats when appropriate; never duplicate real writes or external effects for a control. Include setup, support, retries and verification costs.
+- Use existing metrics and project records. Adopt the smallest useful improvements in current instructions, skills, handoffs, resource utilities and workflows as justified. No new independent runtime, quota manager, scheduler, policy engine, blanket prompt truncation or enforcement of historical POC caps.
+- Deliverable: verified real improvements with evidence, measured subscription usage when observable and limitations where not. Avoid unsubstantiated percentage targets or treating lower token counts alone as success.
+
+**Execution order:** continue UE-00 and prioritize UE-01 and UE-02 in parallel where feasible; UE-03 and UE-04 can proceed when comparable evidence becomes available, and UE-05 adopts useful verified results continuously. The pinned Claude Code comparison remains open while quota/sign-in limits apply, but does not block independent context/execution work. Preserve the user's manual switching, actual security/permissions, POCO operational closure and independent version tracks. This roadmap is not a release or an authorization to automatically change models, account settings, quotas, or deploy new infrastructure.
 
 ## Measurement for the comparison
 
