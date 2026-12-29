@@ -213,6 +213,16 @@ Shared readiness checks and trial setup are outside the two measured routes. One
 
 Use these three references together when continuing this checkpoint. In a reachable checkout, resolve the source revision once and group the selected Git reads in one shell call. Check the current project state before relying on the pinned material for a later task. The selectors here were specific to the Debian recheck. The trial verified equivalent deterministic reconstruction of the required evidence, and a peer's live continuation at an actual usage limit remains to be observed. Zenny was still offline at the trial's device check.
 
+## Local-first device execution — 29 December 2026, 15:07 ICT
+
+Owner approved local native shell/runtime or Desktop Commander Local MCP as the default on the intended device; RDC Remote only when a local route cannot reach, execute or verify the task. Cloud-only clients still use the existing Remote bridge where needed. The rule is preference in agent instructions, not a hardcoded gate or a guarantee about provider billing.
+
+- Shared [AGENTS.md](../../AGENTS.md) and POCO/HCI skills updated, along with the ChatGPT instruction reference copy; actual ChatGPT/Claude cloud account settings were not edited.
+- Applied the same marked block (append-only, prior bytes preserved) to global Codex and Claude instructions in POCO Android native, POCO Debian, and Zenny Windows; all six files verified. Debian shared skill checkout fast-forwarded to bef1fd5; Zenny existing HCI skill received the local-first block without replacing its previous content.
+- Fresh Codex `debug prompt-input` diagnostics on all three environments positively matched the marker without publishing the prompt or requesting model inference. Claude instruction files verified, but fresh Claude inference/loading and fallback behavior were not tested.
+- Post-change natural read-only tests: Android Codex chose native `stat` on POCO and obtained 56 bytes, exit 0 (14.55s); Zenny Codex chose native PowerShell and obtained 848 bytes, exit 0 (18.34s). No remote tool invocation inside either agent turn. Previously explicit Local MCP call worked; unprompted file tests chose shell. Outer ChatGPT test orchestration used RDC Remote and no usage delta was measured. Model receipts Android input 34,804 / cached 26,682 / output 67; Windows input 44,650 / cached 34,404 / output 85. Local does not mean free model inference.
+- Existing nonblocking Chrome certificate and Windows unrecognized config setting warnings remain; no approvals, MCP servers, credentials, settings, APK or runtime changed.
+
 ## Handoff
 
 The first audit, CI receipt comparison, and [POCO Debian handoff comparison](#poco-debian-resume-comparison--29-december-2026) are recorded above. Reuse the exact run, head and output digest or job receipt where applicable. For interrupted work, continue from [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol), including staged and unstaged state when available, and preserve the owner's manual switch between Codex and Claude.
