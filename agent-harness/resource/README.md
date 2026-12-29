@@ -72,6 +72,19 @@ The optional bounds are inclusive start and exclusive end, applied to recorded t
 
 Run `python3 -B agent-harness/resource/session-usage-test.py` for the focused synthetic fixtures. No monitoring service, subscription changes or dependencies are installed.
 
+### Diagnose recorded Codex tool payloads
+
+Use the same on-demand audit with `--codex-tools` to inspect only the existing Codex JSONL logs (without reading Claude logs or starting inference):
+
+```sh
+python3 -B agent-harness/resource/session-usage.py --codex-tools
+```
+
+The receipt counts recorded `response_item` function/custom request and result identities scoped to their recorded session and call ID, not parallel event representations or the underlying calls inside Code Mode. It pairs consistent records, reports missing/conflicting/orphan coverage, includes tool names and namespaces and counts known input/output payload bytes, largest result and repeated exact inputs/pairs within a session. String payload bytes are UTF-8; structured values are measured as compact sorted-key ASCII-escaped JSON (a defined serialization, not transported bytes or provider tokens). Arguments, output content, hashes, session/call IDs and filesystem paths are not emitted. Repeated identical log rows are not separate calls. Time windows select first recorded request timestamps; their paired result can fall outside the window and is reported accordingly.
+
+Use observed output concentration to find the relevant output-projection opportunity; an exact repeat may be a required fresh observation, a legitimate retry or an effect reconciliation and is not evidence of waste. Zero exact repeats does not exclude semantic duplication. A Code Mode call may execute zero or many inner operations; actual model calls, inner tools and allowance remain unknown. Inspect task-specific outputs or source evidence when needed, do not cap context or inferiorly render images to fit a byte target. [Real POCO Codex tool audit](USAGE-ECONOMY.md#ue-00--ue-01--ue-02--ue-05--recorded-codex-tool-payload-audit-29-december-2026) checked the complete projected aggregates independently against the recorded rows.
+
+
 ## On-demand POCO batched job status receipt
 
 For reconciling a group of already-sent jobs, `poco-job list` returns one JSON object per existing record, including status, exit code and other metadata. Read the list once and project the needed job IDs/fields on the device rather than returning its commands and working directories to a model or making an independent `poco-job status ID` subprocess for every already-listed terminal job.
