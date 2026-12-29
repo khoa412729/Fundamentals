@@ -103,8 +103,33 @@ These packages are a practical investigation sequence, not admission gates, comp
 
 Record comparable baseline/candidate values, change and evidence provenance; unavailable stays unknown, estimates stay labeled. Compare absolute and relative results only within the same units and context. The target is improvement in completed work and resource efficiency, not an invented percentage or fixed threshold.
 
+## POCO Debian resume comparison — 29 December 2026
+
+Reconstructed the Usage Economy handoff for the completed [Debian recheck, PR #110](https://github.com/khoa412729/Fundamentals/pull/110). Used the existing POCO Debian checkout through Desktop Commander and verified all three source blobs against [`4dc2707`](https://github.com/khoa412729/Fundamentals/commit/4dc27077749abf4df9305014b7d22ba35fa85b2e). The comparison ran on the device from local Git objects. Both routes were read-only.
+
+| Observed metric | Separate section reads | Batched selected lines |
+|---|---:|---:|
+| Desktop Commander calls | 3 | 1 |
+| Local Git blob reads | 3 | 3 |
+| Process output retrieval calls | 0 | 0 |
+| Returned receipt payload, UTF-8 bytes | 8,286 | 6,454 |
+| Time from tool request to response, one sample | 14.74 s across 3 serial calls | 4.07 s |
+| Verified source sections and required lines | 3 sections, all 13 required lines | 3 sections, all 13 required lines |
+
+The separate reads returned complete sections. The batched command preserved the commit, path, blob and section heading for each source, and selected the exact lines needed for this handoff. Parsed both results and compared those fields and all 13 lines verbatim. Each command exited 0. Output decreased by 1,832 bytes (22.1%) and the batched command removed two tool calls. The byte count covers the three JSON receipt lines including their prefixes and line endings. The timing includes the Desktop Commander round trip and comes from one serial comparison.
+
+Shared readiness checks and trial setup are outside the two measured routes. One hash-check preflight failed and took a start and output read. The first comparison attempt also failed in the client-side byte counter, so the corrected comparison reran its first read. Include this overhead when evaluating a one-off use. The measured routes made no provider calls. Tokens, billed usage, and subscription allowance were unavailable for this comparison.
+
+### Resume from the verified checkpoint
+
+- **Authority.** Keep the owner's manual session switch, current scope, and existing peer autonomy. The selected peer lines cover on-demand consultation, no recursive calls, turn ownership and no added limits. [Peer communication at the tested commit](https://github.com/khoa412729/Fundamentals/blob/4dc27077749abf4df9305014b7d22ba35fa85b2e/AGENTS.md#peer-communication)
+- **Reconcile.** Keep all five numbered handover steps. Check actual state and reconcile pending effects before any retry, then record and verify the next checkpoint. [Handover protocol at the tested commit](https://github.com/khoa412729/Fundamentals/blob/4dc27077749abf4df9305014b7d22ba35fa85b2e/agent-harness/operational/PORTFOLIO.md#5-handover--resume-protocol)
+- **Reuse.** PR #110 merged at `4dc2707` and its [main CI](https://github.com/khoa412729/Fundamentals/actions/runs/52471285724) passed all five checks. The POCO Debian telemetry is already verified for the recorded windows. Continue with new evidence and expand to the precise source section if the task or state changes. [Debian telemetry at the tested commit](https://github.com/khoa412729/Fundamentals/blob/4dc27077749abf4df9305014b7d22ba35fa85b2e/agent-harness/resource/USAGE-ECONOMY.md#poco-debian-recheck--29-december-2026-1415-ict)
+
+Use these three references together when continuing this checkpoint. In a reachable checkout, resolve the source revision once and group the selected Git reads in one shell call. Check the current project state before relying on the pinned material for a later task. The selectors here were specific to the Debian recheck. The trial verified equivalent deterministic reconstruction of the required evidence, and a peer's live continuation at an actual usage limit remains to be observed. Zenny was still offline at the trial's device check.
+
 ## Handoff
 
-First audit and CI receipt comparison are recorded above. Reuse the exact run, head and output digest or job receipt where applicable. For interrupted work, continue from [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol), including staged and unstaged state when available, and preserve the owner's manual switch between Codex and Claude.
+The first audit, CI receipt comparison, and [POCO Debian handoff comparison](#poco-debian-resume-comparison--29-december-2026) are recorded above. Reuse the exact run, head and output digest or job receipt where applicable. For interrupted work, continue from [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol), including staged and unstaged state when available, and preserve the owner's manual switch between Codex and Claude.
 
-Next, compare an actual post-audit workload on a reachable session or device. Check result quality and completion, repeat reads, requests, retrieval calls, waits and any retries. Collect a fresh scoped provider snapshot when available. Use the Debian recheck as a device-log baseline and compare Zenny when it next connects for real work. The repeated-conversation context cost, account-meter attribution, model/tool behavior during a real usage-limit handoff and cross-client workload savings are still open.
+Next, extend the comparison to a live task with provider counters or a real manual peer continuation. Check result quality and completion, repeat reads, requests, retrieval calls, waits and any retries. Collect a fresh scoped provider snapshot when available. Use the Debian recheck as a device-log baseline and compare Zenny when it next connects for real work. The repeated-conversation context cost, account-meter attribution, model/tool behavior during a real usage-limit handoff and cross-client workload savings are still open.

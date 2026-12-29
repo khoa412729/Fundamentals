@@ -31,7 +31,7 @@ On 28 December the owner directed integration of these directions into the roadm
 
 | Direction | State | Next |
 | --- | --- | --- |
-| [Usage Economy](../resource/USAGE-ECONOMY.md) | ACTIVE — [audit and CI receipt trial](../resource/USAGE-ECONOMY.md#usage-audit--29-december-2026) | Use focused receipts and existing job IDs. Measure comparable real workloads as client and device telemetry becomes available. |
+| [Usage Economy](../resource/USAGE-ECONOMY.md) | ACTIVE — [audit and CI receipt trial](../resource/USAGE-ECONOMY.md#usage-audit--29-december-2026) | Use focused receipts and existing job IDs. Reuse the [verified Debian handoff](../resource/USAGE-ECONOMY.md#resume-from-the-verified-checkpoint) for this checkpoint and measure a live continuation when available. |
 | Security & Sovereignty | ROADMAP — investigation not started | Inventory actual external-input, dependency and authority boundaries; distinguish demonstrated vulnerabilities, mandatory security and inherited discretionary blockers. Scope repairs to findings; no blanket runtime restrictions or duplicate policy layer. |
 | Zenny Harness | ROADMAP — exploratory, development not started | Survey existing Windows capabilities and reusable POCO Harness mechanisms; preserve accepted Zenny routes and independent Windows version track. |
 | Public Internet Agent | LONG-TERM — concept | Examine a deliberately scoped public-facing execution context, separated from private data and device authority; no deployment in this work. |
