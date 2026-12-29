@@ -250,3 +250,18 @@ python3 -B agent-harness/resource/observation-receipt.py retrieve "$LOG" \
 ```
 
 The numbers above are example ranges, not preset limits. Retrieval is exact UTF-8 or base64 with inclusive physical LF line numbers, zero-based byte start/exclusive end, per-excerpt digest and whole-source digest; wrong digest or invalid range fails with no partial JSON. An authorized full reading or current source is appropriate when the source changed, expired, selected excerpts are insufficient, or the output is already short. The full raw artifact remains the authority; do not expose excerpts containing private data or publish raw logs. This is not a general compression ratio or a required approval gate. Use the existing command's actual exit/success evidence; never infer absence of errors from one literal. Test with `python3 -B agent-harness/resource/observation-receipt-test.py`. See the [actual CI log experiment](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--recoverable-ci-observations-29-december-2026) for scoped measured bytes, exact recovery and limitations.
+
+### Command-specific test-output projection
+
+Use the existing raw capture and known actual command exit status. For known successful Node TAP or Python unittest verbose output, optional `project-tests` removes repeated/structural report text while preserving all ordered test identities, pass count, observed durations, SHA-256, raw byte count and observed exit status. It does not run the command or impose output limits. Example (in an authorized existing task workspace):
+
+```sh
+node --test --test-reporter=tap agent-harness/resource/git-context-test.mjs > "$LOG" 2>&1
+test_rc=$?
+python3 -B agent-harness/resource/observation-receipt.py project-tests "$LOG" \
+  --source "existing-test:verified-id" --format node-tap --exit-status "$test_rc"
+# For python -B <test-file>.py -v use --format python-unittest instead.
+# --verbose requests exact full raw output; --sha256 verifies a retained source.
+```
+
+Read `mode` and the original `exit_status` separately from projection exit code. Nonzero/unknown exit status, unexpected diagnostics or grammar, contradiction, unsupported test structures, unexpected controls, an explicit verbose request, or a compact receipt not smaller than raw returns `mode: full` with exact UTF-8/base64 bytes and reason. No failure stack/path/anchor is discarded; retain the raw artifact and retrieve it using the existing verified receipt if needed. Full JSON can be larger than direct output; avoid unnecessary projection for short logs or where full detail is already required. See the [actual output comparison](USAGE-ECONOMY.md#ue-02--ue-05--command-specific-successful-test-output-projection-29-december-2026), including failed/verbose fixtures and modest mixed-workload reduction, not provider usage.
