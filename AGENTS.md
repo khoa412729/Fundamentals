@@ -45,12 +45,12 @@ For general planning, troubleshooting and implementation, apply [Autonomous Stee
 
 ## Usage economy (owner, 27 December 2026)
 
-Usage grows with the number of model calls times the context length: a long session rereads its whole context at every step. Measured on 27 December 2026: about 97% of Claude Code usage on POCO Debian was context re-reads, and a three-day cloud session spent about 340k tokens per call.
+Long sessions can process accumulated context repeatedly. A 27 December observation reported about 97% context rereads for Claude Code on POCO Debian and about 340k tokens per call in one three-day cloud session. See [Usage Audit](agent-harness/resource/USAGE-ECONOMY.md#usage-audit--29-december-2026) for newer observations and the scope of each metric.
 
 - **Hand off, then stop.** When a piece of work is finished, record its decisions in the project record or roadmap on GitHub, then suggest that the owner start a new session for the next piece instead of continuing a long one.
 - **Watch pull requests only while waiting.** Subscribe to PR activity only while a review or check is pending; after the merge, stop, so GitHub events do not wake a long session.
-- **Run long waits in the background.** Run tests, builds and device jobs through poco-job or a single wait command and read the final result, instead of polling step by step.
-- **Batch and trim.** Combine related commands into one call and trim output (head, grep, cut) before it enters context; avoid reading whole large files or long git show output.
+- **Run long waits in the background.** Run tests, builds and device jobs through poco-job or a single wait command and read the final result. For a device job already sent, retain the job ID or process handle and reconcile its result before retrying.
+- **Batch and trim.** Combine related commands and select the fields needed for verification before returning output to the model. For CI, use the [focused receipt](agent-harness/resource/USAGE-ECONOMY.md#matched-ci-receipt-comparison-and-adoption) for the exact run and head. Expand to failed steps or full logs when needed.
 - **Test what changed.** For a small change, run the tests that cover it and let CI run the full suite, since CI minutes cost no Claude usage.
 
 These are working habits, not limits: they never justify leaving work unfinished or lowering quality, as Peer communication's No added limits says.

@@ -1,6 +1,6 @@
 # Chat-first Personal Agent Harness — Roadmap
 
-Updated: 28 December 2026. v3.2 remains the latest version; no new version is scheduled. See the [portfolio](operational/PORTFOLIO.md) for operational work and owner-directed cross-track planning. This is a planning document, not a release announcement or authorization to implement every future milestone.
+Updated: 29 December 2026. v3.2 remains the latest version; no new version is scheduled. See the [portfolio](operational/PORTFOLIO.md) for operational work and owner-directed cross-track planning. This is a planning document, not a release announcement or authorization to implement every future milestone.
 
 ## Baseline
 
@@ -89,4 +89,4 @@ PASS_LIMITED_SCOPE: three scoped production artifacts, 265 pinned baseline blobs
 
 ACC was retired and deleted by the owner on 25 December 2026. Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md#cross-track-direction--28-december-2026).
 
-**28 December — owner direction:** [Usage Economy](resource/USAGE-ECONOMY.md) is the next preparation focus, extending v1.2 evidence and existing working habits to real workloads. Security & Sovereignty, a possible Zenny Harness and a future public-facing agent are recorded on the portfolio roadmap as investigation/concept directions only. Native device execution with hosted inference is the current baseline; offline POCO phase 5 and active POCO development remain closed. No new version or infrastructure is required merely to prepare these directions.
+**28–29 December — Usage Economy:** [Usage Economy](resource/USAGE-ECONOMY.md) is active. The [first audit and CI receipt trial](resource/USAGE-ECONOMY.md#usage-audit--29-december-2026) extend v1.2 evidence and working habits to real workloads. Security & Sovereignty, a possible Zenny Harness and a future public-facing agent are recorded on the portfolio roadmap as investigation/concept directions only. Native device execution with hosted inference is the current baseline; offline POCO phase 5 and active POCO development remain closed. No new version or infrastructure is required merely to prepare these directions.
