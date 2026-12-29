@@ -341,3 +341,15 @@ python3 -B agent-harness/resource/session-usage.py --codex-turn-summary \
 Groups partition terminal records by recorded model, effort, first/later recorded turn ordinal, and terminal status. They retain reconciled counts and sums, unresolved counts/reasons, baseline origins, and observed duration count/sum; no individual session/turn ordinals or timestamps are emitted. The optional counter remains null when absent in any grouped reconciled turn, and conflicting context is attributed to unknown configuration. First recorded is not proof of a cold cache, later recorded is not proof of a warm cache, and comparisons across groups are observational, not matched causal experiments. Duration observations include terminal records with reported duration irrespective of token reconciliation; terminal status is not independent business success. The full `--codex-turns` mode remains available to examine the source of a group. Validated against redacted metadata from four actual native turns (three first recorded, one later recorded), plus focused fixtures; no additional model requests for the audit.
 
 The [actual correction and native validation](USAGE-ECONOMY.md#ue-00--ue-04--ue-05--turn-boundary-cache-attribution-29-december-2026) demonstrate why this matters: a 74,426 cumulative continuation snapshot contained 50,247 input from an already-counted turn. The resumed turn used 24,179 input, not 74,426. Do not add provider cumulative snapshots or infer model calls from differences. New controlled experiments should use this optional on-demand audit and existing correctness/effect receipts, not an automatic monitoring service or account switching.
+
+
+### Owner-selected model and reasoning comparisons
+
+For a one-time, owner-selected benchmark, discover actual model IDs and supported effort values from the existing Codex app-server model list. Use fresh isolated read-only sessions with identical task input, independently known expected answer, and explicitly selected per-invocation arguments instead of editing the owner's default configuration. Example for the observed Astra Light CLI setting:
+
+```sh
+codex exec --json --sandbox read-only --skip-git-repo-check \\
+  --model gpt-6.3-astra -c 'model_reasoning_effort="low"' -
+```
+
+Use the actual supported CLI names, preserve the owner’s config, and reconcile requested against recorded model/effort and actual per-turn usage. Compare correctness, input, cached/noncached input, output/reasoning, wall time, and rounded shared meters separately. The [owner-selected matched comparison](USAGE-ECONOMY.md#ue-00--ue-03--ue-05--owner-selected-four-configuration-comparison-30-december-2026-ict) measured eight turns across GUI and accounting tasks: Astra Low, Astra High and Sol High each 39/39 exact leaves, Luna Low 31/39; performance is task-specific, not a universal routing rule or quota attribution. No automatic policy or persistent settings change.
