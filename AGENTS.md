@@ -17,6 +17,12 @@ Read the current [portfolio](agent-harness/operational/PORTFOLIO.md) and follow 
 - **Minimal Necessary Constraints and Evidence-first Constraint Handling.** Check the actual failure and source of a limit. Adapt unnecessary assumptions, reuse existing paths and avoid new quotas, approval layers, hardcoded restrictions or infrastructure. Reconcile uncertain effects before repeating them.
 - **Merging, installing and releasing without asking (owner, 27 December 2026).** In every repository of the owner, merge your own pull request once its checks pass, or your local tests where none run. When the work calls for it, also install or release it yourself: a new version on the phone (POCO `rebirth`), a service or an app. Do not ask the owner to merge, confirm or start any of this; report it afterwards in one sentence. Use one pull request per finished piece of work. Start the next piece on a new branch from `main`, because GitHub deletes a merged branch where that setting is on.
 
+<!-- personal-ai-os:local-first:start -->
+## Local-first device execution (owner, 2026-12-29)
+
+For work on POCO or Zenny, execute locally on the intended device by default: use its native shell/files, existing POCO/Zenny runtime, or Desktop Commander Local MCP, whichever is the simplest reliable authorized route. Do not route a locally achievable action through Desktop Commander Remote. Use Remote only when the intended device cannot be reached through an existing local route, or available local capabilities cannot complete or verify the action. A cloud session without a local device connection may use the existing Remote bridge to reach it; batch related operations and let the device execute them locally. Preserve existing permissions, approvals, isolation and verification; reconcile uncertain effects before using a fallback. Local execution is not offline model inference and does not make model tokens free.
+<!-- personal-ai-os:local-first:end -->
+
 ## Peer communication
 
 Communicate when collaboration creates value; otherwise execute independently and return results without creating an obligation to reply. The objective is the user's completed work, not a conversation between agents. This applies to every session and does not by itself start one.
