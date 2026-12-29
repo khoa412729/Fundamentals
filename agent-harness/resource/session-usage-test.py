@@ -204,5 +204,95 @@ class UsageTest(unittest.TestCase):
         self.assertIsNone(result["model_calls"])
 
 
+    def write_turns(self, name, values, sid="private-session"):
+        self.write(name, {"type": "session_meta", "payload": {"id": sid}}, *values)
+
+    @staticmethod
+    def boundary(i, kind, ident):
+        return {"timestamp": t(i), "type": "event_msg", "payload": {
+            "type": kind, "turn_id": ident, "root_turn_id": ident, "duration_ms": 42,
+            "last_agent_message": "private-answer"}}
+
+    @staticmethod
+    def context(i, ident):
+        return {"timestamp": t(i), "type": "turn_context", "payload": {
+            "turn_id": ident, "model": "test-model", "effort": "high", "cwd": "/private-path"}}
+
+    def complete_turn(self, start, ident, total, last):
+        return [self.boundary(start, "task_started", ident), self.context(start+1, ident),
+                event(start+2, total, last), self.boundary(start+3, "task_complete", ident)]
+
+    def test_turn_delta_not_cumulative_and_window(self):
+        a, b = "private-turn-a", "private-turn-b"
+        self.write_turns("a.jsonl", [
+            self.boundary(1, "task_started", a), self.context(2, a),
+            event(3, 8, 8), event(4, 8, 8), event(5, 16, 8),
+            self.boundary(6, "task_complete", a),
+            *self.complete_turn(7, b, 32, 16)])
+        report = audit.codex_turns(self.root)
+        self.assertEqual(report["reconciled_turns"], 2)
+        first, second = report["turns"]
+        self.assertEqual(first["baseline_origin"], "inferred_zero_from_first_snapshot")
+        self.assertEqual(second["baseline_origin"], "observed_prior_cumulative")
+        self.assertEqual(first["repeated_snapshots"], 1)
+        self.assertEqual(first["usage_delta"]["input_tokens"], 16)
+        self.assertEqual(second["usage_delta"]["input_tokens"], 16)
+        self.assertEqual(second["usage_delta"]["noncached_input_tokens"], 8)
+        self.assertEqual(report["reconciled_usage_sum"]["input_tokens"], 32)
+        self.assertIsNone(report["reconciled_usage_sum"]["cache_write_input_tokens"])
+        for secret in (a, b, "private-session", "private-answer", "/private-path"):
+            self.assertNotIn(secret, json.dumps(report))
+        later = audit.codex_turns(self.root, audit.timestamp(t(7)), audit.timestamp(t(11)))
+        self.assertEqual(later["reconciled_turns"], 1)
+        self.assertEqual(later["reconciled_usage_sum"]["input_tokens"], 16)
+
+    def test_unknown_baseline_and_mismatched_delta(self):
+        self.write_turns("a.jsonl", self.complete_turn(1, "a", 32, 8)
+                         + self.complete_turn(5, "b", 64, 8))
+        r = audit.codex_turns(self.root)
+        self.assertEqual(r["reconciled_turns"], 0)
+        self.assertIn("unknown_baseline", r["turns"][0]["issues"])
+        self.assertIn("delta_last_usage_mismatch", r["turns"][1]["issues"])
+        self.assertIsNone(r["reconciled_usage_sum"])
+
+    def test_turn_decrease_and_optional_unknown(self):
+        first = event(3, 32, 32)
+        for key in ("last_token_usage", "total_token_usage"):
+            first["payload"]["info"][key]["cache_write_input_tokens"] = 5
+        self.write_turns("a.jsonl", [self.boundary(1, "task_started", "a"), self.context(2, "a"),
+                                     first, self.boundary(4, "task_complete", "a"),
+                                     *self.complete_turn(5, "b", 16, 16)])
+        r = audit.codex_turns(self.root)
+        self.assertEqual(r["turns"][0]["usage_delta"]["cache_write_input_tokens"], 5)
+        self.assertIsNone(r["turns"][1]["usage_delta"])
+        self.assertIn("decrease_or_unreconciled_delta", r["turns"][1]["issues"])
+
+    def test_missing_context_boundary_and_unterminated(self):
+        self.write_turns("a.jsonl", [
+            self.boundary(1, "task_started", "a"), event(2, 8, 8),
+            self.boundary(3, "task_complete", "b"),
+            self.boundary(4, "task_started", "c"), self.context(5, "c"), event(6, 16, 8)])
+        r = audit.codex_turns(self.root)
+        self.assertEqual(r["reconciled_turns"], 0)
+        self.assertIn("invalid_terminal_boundary", r["turns"][0]["issues"])
+        self.assertIn("missing_turn_context", r["turns"][0]["issues"])
+        self.assertEqual(r["coverage"]["unterminated_turns"], 1)
+
+    def test_duplicate_session_files_excluded(self):
+        self.write_turns("a.jsonl", self.complete_turn(1, "a", 8, 8))
+        self.write_turns("b.jsonl", self.complete_turn(5, "b", 16, 8))
+        r = audit.codex_turns(self.root)
+        self.assertEqual(r["terminal_turns_in_window"], 0)
+        self.assertEqual(r["coverage"]["files_excluded_untrusted_or_duplicate_session"], 2)
+
+    def test_turn_cli_no_claude(self):
+        self.write_turns("a.jsonl", self.complete_turn(1, "a", 8, 8))
+        command = [sys.executable, "-B", str(Path(__file__).with_name("session-usage.py")),
+                   "--codex-root", str(self.root), "--codex-turns"]
+        r = json.loads(subprocess.check_output(command))
+        self.assertNotIn("claude", r)
+        self.assertEqual(r["codex_turns"]["reconciled_turns"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
