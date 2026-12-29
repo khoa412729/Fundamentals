@@ -27,11 +27,11 @@ Replace this table at each portfolio checkpoint instead of adding another; each 
 
 ## Cross-track direction — 28 December 2026
 
-Owner directed integration of the following directions into the total roadmap and preparation of Usage Economy next. This is a planning continuation, not a reopening of POCO or a release authorization.
+On 28 December the owner directed integration of these directions into the roadmap. Usage Economy started on 29 December with the first usage audit.
 
 | Direction | State | Next |
 | --- | --- | --- |
-| [Usage Economy](../resource/USAGE-ECONOMY.md) | PREPARATION — next focus; working habits already documented in [AGENTS.md](../../AGENTS.md#usage-economy-owner-27-december-2026) | Establish the evidence baseline across ChatGPT/Codex, Claude and device execution, reuse the opt-in v1.2 utility where appropriate, prepare matched workload comparisons. |
+| [Usage Economy](../resource/USAGE-ECONOMY.md) | ACTIVE — [audit and CI receipt trial](../resource/USAGE-ECONOMY.md#usage-audit--29-december-2026) | Use focused receipts and existing job IDs. Measure comparable real workloads as client and device telemetry becomes available. |
 | Security & Sovereignty | ROADMAP — investigation not started | Inventory actual external-input, dependency and authority boundaries; distinguish demonstrated vulnerabilities, mandatory security and inherited discretionary blockers. Scope repairs to findings; no blanket runtime restrictions or duplicate policy layer. |
 | Zenny Harness | ROADMAP — exploratory, development not started | Survey existing Windows capabilities and reusable POCO Harness mechanisms; preserve accepted Zenny routes and independent Windows version track. |
 | Public Internet Agent | LONG-TERM — concept | Examine a deliberately scoped public-facing execution context, separated from private data and device authority; no deployment in this work. |

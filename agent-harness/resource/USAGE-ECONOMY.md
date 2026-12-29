@@ -1,6 +1,6 @@
-# Usage Economy — operational preparation
+# Usage Economy
 
-**Owner direction:** 28 December 2026 ICT. **State: PREPARED for baseline survey and matched trials; no production changes or new release.** This is the next cross-track focus in the [integrated roadmap](../../ROADMAP.md#cross-track-direction--28-december-2026) and [portfolio](../operational/PORTFOLIO.md#cross-track-direction--28-december-2026). Continue the accepted v1.2 resource optimization work instead of restarting it or creating a new engine.
+**Owner direction:** 28 December 2026 ICT. **State: ACTIVE. First usage audit and matched CI receipt comparison recorded 29 December 2026 ICT (UTC+7).** This is the next cross-track focus in the [integrated roadmap](../../ROADMAP.md#cross-track-direction--28-december-2026) and [portfolio](../operational/PORTFOLIO.md#cross-track-direction--28-december-2026). Continue the accepted v1.2 resource optimization work instead of restarting it or creating a new engine.
 
 ## Objective
 
@@ -18,7 +18,48 @@ Current baseline: Personal AI OS v3.2; POCO Harness 6.0 build 143, hosted infere
 
 Reuse [engine.mjs](engine.mjs): metric provenance/comparison, exact immutable read identity and coalescing, matched outputs, and exact-field projection. Its eight-call cap and the 4,096-byte benchmark envelope are historical local POC values, not global provider limits or new operational policies. If an expanded implementation needs this utility, adapt the relevant code to the real task rather than inheriting arbitrary fixture constraints. Do not coalesce mutable state reads or repeat uncertain side effects. Retain source identity, required context and real verification.
 
-## Baseline survey (next work)
+## Usage Audit — 29 December 2026
+
+Baseline source: [PR #108](https://github.com/khoa412729/Fundamentals/pull/108), verified on GitHub `main` at [`cdc7f7d3`](https://github.com/khoa412729/Fundamentals/commit/cdc7f7d3eba9562e62473fbab95bf9a17f3a92b0). The device counters were sampled around 14:00 ICT. Session timestamps below use their recorded zone.
+
+| Surface | Observed | Scope and gaps |
+|---|---|---|
+| ChatGPT and Codex Cloud | Local Codex App Server `account/read` returned account type `chatgpt`. `account/rateLimits/read` returned RPC error `-32603`. No session files at the configured or default Codex session root in this checkout environment. | ChatGPT allowance, Codex Cloud allowance/reset windows, model requests, and input/output/cache use of this cloud session remain unavailable. App Server probes made no model turn. |
+| POCO Harness 6.0, Codex native | Four local session log files, 11 events with token-usage snapshots. At 03:12:22 UTC the latest cumulative snapshot reported 37,810 input, including 34,266 cached input (90.6%), plus 146 output, 0 reasoning output and 37,956 total tokens. | One session snapshot. Cached input is a subset of input. Repeated cumulative events were neither summed nor counted as model requests. Cache attribution to specific context sources, allowance and session quality were unavailable. |
+| Claude and Claude Code | Native POCO Claude had one project log with no counted assistant usage records. The POCO Android bridge answered a computing status query, but the Debian metadata command exited with `EHOSTUNREACH`. | No token total or request count inferred from an empty log. Debian and claude.ai cloud context, cache and allowance remain unavailable. The reported 27 December reread figures remain historical. |
+| Desktop Commander on POCO | Reported 8,726 calls over 13 days of use and 136 sessions, including 8,707 successful, 19 failed, 5,919 process starts and 2,622 output reads. Process starts and output reads together account for 97.9% of calls. Output reads alone account for 30.0%. | Connector counters and ratios. Calendar bounds and per-task attribution are unavailable. Process output reads include necessary result retrieval. In this audit, the first Debian probe returned two empty output reads, and a second command returned the connection failure after about 64 seconds. Each subsequent status or retry needs fresh evidence that it can advance the task. |
+| POCO jobs and session continuity | The [phase 4 receipt](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-4-Persistent-Execution-Survey.md#result) records one 45-minute job with 2,700 ordered output lines, final exit 7 and one execution through network interruption. A [targeted Remote Control disconnect trial](../operational/RDC-INDEPENDENCE-RESEARCH.md#provider-remote-control-socket-interruption--28-december) verified one tool execution and same-turn completion after reconnect. [App Server client recovery](../operational/RDC-INDEPENDENCE-RESEARCH.md#local-app-server-reconnect--follow-up-experiment-27-december) also passed on POCO Debian and Zenny. | Historical execution and recovery evidence. Current Debian receipts were unavailable through the failed route. Usage-limit handoff and full inference outage need separate evidence. |
+| Zenny Universal Agent | Desktop Commander listed Zenny offline during the survey. The [accepted Zenny record](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md#zenny-windows) includes one verified send call and two verified coexistence deliveries. | Historical execution evidence. Current job/poll/retry counts, Claude Code and Codex telemetry are unavailable on this host. |
+| GitHub Actions | PR #108 [PR run](https://github.com/khoa412729/Fundamentals/actions/runs/52307766380) and [main push run](https://github.com/khoa412729/Fundamentals/actions/runs/52307909930) both passed on attempt 1, each with five verification commands. Verify jobs lasted 13 s and 8 s. The PR head and main commit have identical Git trees. | Observed CI execution, including repeated verification of this tree. The two triggers check different events and can test different trees on other merges. Keep both checks. Runner duration is separate from model and connector usage. |
+
+Source handling: native log aggregation ran in the device shell and returned counts and numeric fields only. Desktop Commander usage comes from its aggregate statistics, including zero retained background Remote MCP calls at query time. This measure gives no per-tool correlation across sessions or estimate of avoided calls. No new provider-token estimate, subscription allowance conversion, or monetary savings were calculated. The historical v1.2 byte-derived token estimate remains an estimate.
+
+### Matched CI receipt comparison and adoption
+
+Used the jobs endpoint for the two #108 runs above, once per run per arm, through the existing authenticated `gh` client. Compared the full JSON stdout against stdout projected in the CLI. Both arms yielded the same job/step IDs, names, status, conclusions, head SHA and job timestamps for the requested runs. The comparison parsed both responses, checked exact equality against the independently extracted fields, and verified one successful job and five successful Node verification commands per run.
+
+| Metric | Full | Focused |
+|---|---:|---:|
+| GitHub API requests | 2 | 2 |
+| Exact verification receipts | 2 | 2 |
+| CLI stdout, UTF-8 bytes | 5,199 | 2,506 |
+| Failed or retried requests | 0 | 0 |
+
+The focused route removed 2,693 stdout bytes (51.8%). Both arms ran in one shell invocation. Both verification routes use read-only GitHub requests and deterministic projection. GitHub HTTP bytes, inference tokens, elapsed-time savings, and allowance were outside this comparison. For an investigation, retrieve specific failed steps or logs as needed. The PR and main checks stay in place.
+
+Use this existing CLI route for a known run ID when its structured verification receipt is enough. Batch related IDs in one shell call and retain the exact head in the handoff. This is a recipe, not a requirement for other clients.
+
+```sh
+for run_id in 52307766380 52307909930; do
+  gh api "repos/khoa412729/Fundamentals/actions/runs/$run_id/jobs?per_page=100" --jq '
+    {total_count,jobs:[.jobs[]|{id,run_id,name,head_sha,status,conclusion,
+     started_at,completed_at,steps:[.steps[]|{number,name,status,conclusion}]}]}'
+done
+```
+
+Compare `total_count` with the number of returned jobs. For larger runs, read the remaining pages or query the known job. For live checks, wait on the current PR with `gh pr checks --watch --fail-fast` or on the known run with `gh run watch --exit-status`. Capture the final receipt and verify its head before proceeding. For long POCO work, use the existing job receipt and reconcile by job ID before retrying, especially when the command may have taken effect.
+
+## Baseline survey reference
 
 Use existing legitimate telemetry and receipts, preferably from already completed work. Read only usage metadata needed for the measurement; do not publish prompts, private task payloads, raw session files, local paths, account identifiers, credentials or authentication tokens.
 
@@ -53,4 +94,6 @@ Record comparable baseline/candidate values, change and evidence provenance; una
 
 ## Handoff
 
-Preparation complete when this document and roadmap links are recorded on main. Next execution: survey actual accessible usage/receipt metadata and establish a starting baseline, then perform the matched comparisons as warranted. No new live workload experiment, device change, release, quota change or measured savings is claimed in this preparation.
+First audit and CI receipt comparison are recorded above. Reuse the exact run, head and output digest or job receipt where applicable. For interrupted work, continue from [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol), including staged and unstaged state when available, and preserve the owner's manual switch between Codex and Claude.
+
+Next, compare an actual post-audit workload on a reachable session or device. Check result quality and completion, repeat reads, requests, retrieval calls, waits and any retries. Collect a fresh scoped provider snapshot when available. Compare Claude Code on Debian when the existing route is healthy and Zenny when it next connects for real work. The repeated-conversation context cost, account-meter attribution, model/tool behavior during a real usage-limit handoff and cross-client workload savings are still open.

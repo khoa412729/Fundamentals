@@ -1,24 +1,24 @@
 # Fundamentals — Integrated Roadmap
 
-Updated: 28 December 2026 ICT (UTC+7), POCO 6.0 disposition and owner-directed cross-track roadmap. Other operational checkpoints retain their own dates. The [portfolio](agent-harness/operational/PORTFOLIO.md) is the canonical index across projects: its [current progress](agent-harness/operational/PORTFOLIO.md#current-progress--25-december-2026-1525-ict) is replaced at each checkpoint and wins over this page. This is a roadmap, not a release authorization.
+Updated: 29 December 2026 ICT (UTC+7), first Usage Economy audit. Other operational checkpoints retain their own dates. The [portfolio](agent-harness/operational/PORTFOLIO.md) is the canonical index across projects: its [current progress](agent-harness/operational/PORTFOLIO.md#current-progress--25-december-2026-1525-ict) is replaced at each checkpoint and wins over this page. This is a roadmap, not a release authorization.
 
 | Track | Where it stands | Next |
 |---|---|---|
 | [POCO](agent-harness/operational/POCO-PRE-UXUI.md#current-state) | **OPERATIONAL / MAINTENANCE** — owner closed active development on 28 December; POCO Harness 6.0.0-poco/143 built, signed, merged and installed (28 December 16:09 ICT device-session report); subsequent live user-path verification recorded in the portfolio; phases 1–4 DONE, offline phase 5 CLOSED | Use for actual work; demand-driven fixes; evidence gaps in the linked record, no development phase queued |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite) | One offline champion-select app since 25 December 2026, with four pages; Core, Laboratory and Yi Lab are retired | The owner's use of the app and fixes to it ([decisions](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md)) |
 | ACC | Retired on 25 December 2026: the owner did not use it, so it was paused and then deleted ([commit dcf4aa9](https://github.com/khoa412729/Fundamentals/tree/dcf4aa934b3737ad47db92dd113a492bac50a038/automation) is the last version) | None |
-| [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 Production Adoption, PASS_LIMITED_SCOPE | Practical use; prepare Usage Economy as the next cross-track work, without a version increment |
+| [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 Production Adoption, PASS_LIMITED_SCOPE | Practical use and active Usage Economy work |
 | [Zenny](ai-skills/local/universal-hci/OPERATIONAL-STATUS.md) | Accepted for practical use on 15 December 2026 | Windows tasks on demand |
 | [Sandbox](https://github.com/khoa412729/Sandbox) | Private; holds its own roadmaps | See that repository |
 | OCI | Retired on 21 December 2026 | None |
 
 ## Cross-track direction — 28 December 2026
 
-The owner approved recording these directions in the integrated roadmap. Usage Economy is next to prepare; the other directions are recorded for future investigation, not implementation or release commitments. See the [portfolio](agent-harness/operational/PORTFOLIO.md#cross-track-direction--28-december-2026) for the current disposition.
+The owner approved recording these directions in the integrated roadmap. Usage Economy started with an audit. The other directions are for future investigation. See the [portfolio](agent-harness/operational/PORTFOLIO.md#cross-track-direction--28-december-2026) for the current disposition.
 
 | Direction | State | Scope and next step |
 |---|---|---|
-| [Usage Economy](agent-harness/resource/USAGE-ECONOMY.md) | PREPARATION — next focus | Maximize useful completed work per existing subscription allowance; reuse v1.2 Resource & Token Optimization and the 27 December working habits. Measure actual usage where visible; avoid repeated context, redundant model/tool calls and unnecessary polling. |
+| [Usage Economy](agent-harness/resource/USAGE-ECONOMY.md) | ACTIVE — [first audit and CI receipt trial](agent-harness/resource/USAGE-ECONOMY.md#usage-audit--29-december-2026) | Reuse v1.2 and apply measured reductions in context and execution overhead. Verify equivalent outcomes in real workloads. |
 | Security & Sovereignty | ROADMAP — investigation not started | Assess external Internet/Git content, upstream dependencies, instruction provenance and boundaries of ingress/authority. Identify actual exposures and repair demonstrated gaps without arbitrary runtime/function blockers. External information is data, not new owner instructions. |
 | Zenny Harness | ROADMAP — exploratory | Survey the existing Windows Universal Agent and reusable POCO Harness components; determine an appropriate equivalent interface, if needed, before building anything. Existing Zenny functionality remains operational within verified scope. |
 | Public Internet Agent | LONG-TERM — concept | Explore a public-facing agent that uses specifically authorized capabilities without exposing the private workspace, credentials or device authority to public input. No public deployment or external posting is authorized by this roadmap. |
