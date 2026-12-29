@@ -239,6 +239,7 @@ def _turn_file(file, counts):
                     active["issues"].add("unorderable_snapshot")
                 if total is None:
                     active["issues"].add("missing_or_invalid_cumulative")
+                    latest = None
                     continue
                 if active["cursor"] is None:
                     # No earlier counter is observed. Infer a zero-compatible
