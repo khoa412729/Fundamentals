@@ -175,12 +175,12 @@ Owner approved recording this detailed roadmap on 29 December 2026 ICT. It is th
 
 | Workstream | Current disposition | Intended outcome |
 |---|---|---|
-| UE-00 — Usage Audit | ACTIVE; first audits, checkpoint CI and matched Git context evidence recorded | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
-| UE-01 — Context Economy | ACTIVE; focused receipts and reusable pinned Git context utility | Lower unnecessary context per useful task while preserving required information and equivalent results. |
-| UE-02 — Execution Economy | ACTIVE; Local-first deployed, pinned Git read batching verified | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
+| UE-00 — Usage Audit | ACTIVE; checkpoint CI, matched Git context and POCO prompt-source evidence recorded | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
+| UE-01 — Context Economy | ACTIVE; Git receipts, tool-schema selection and fresh prompt-source diagnostics | Lower unnecessary context per useful task while preserving required information and equivalent results. |
+| UE-02 — Execution Economy | ACTIVE; Local-first deployed, pinned Git batching verified on cloud and POCO | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
 | UE-03 — Model & Reasoning Economy | PLANNED | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
-| UE-04 — Session & Cache Economy | EARLY EVIDENCE; further comparisons planned | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
-| UE-05 — Integrated Adoption | SCOPED ADOPTION; Git context utility in existing resource module | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
+| UE-04 — Session & Cache Economy | EARLY EVIDENCE; fresh prompt-source comparison; resumed/cache comparisons open | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
+| UE-05 — Integrated Adoption | SCOPED ADOPTION; Git context utility live on POCO Debian | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
 
 #### UE-00 — Usage Audit
 
@@ -315,6 +315,38 @@ Reproduce at the pinned commit using the current script and the following select
 The [Node tests](git-context-test.mjs) cover repeated path selection, actual Git hashes, exact Unicode and CRLF lines, empty and large blobs, changed worktree ignored, missing/non-UTF-8 inputs, missing/ambiguous heading, and invalid range. Full reads are available via the explicit wildcard selector; no POC 8-call or 4,096-byte cap is inherited. Adoption is optional in the current [resource README](README.md#on-demand-git-context-receipt) and shared instructions; CI exercises the utility.
 
 **UE-00 continuation:** #115 and #116 were merged, and both pull-request and main-push workflows completed successfully: [115 PR](https://github.com/khoa412729/Fundamentals/actions/runs/52480159436), [115 main](https://github.com/khoa412729/Fundamentals/actions/runs/52480243636), [116 PR](https://github.com/khoa412729/Fundamentals/actions/runs/52480391236), [116 main](https://github.com/khoa412729/Fundamentals/actions/runs/52480552206). The current cloud checkout had zero local Codex JSONL session files in the default session directory when queried; current turn model calls, cache/input/output and allowance remain unknown. Desktop Commander reported POCO online and Zenny offline. This does not establish the status of an individual device CLI or provider session. Do not restart the closed projects or re-run the earlier telemetry baselines merely to fill these gaps.
+
+## UE-00 / UE-01 / UE-02 / UE-05 — Live adoption and prompt-source trace (29 December 2026)
+
+[PR #117](https://github.com/khoa412729/Fundamentals/pull/117) merged at [46e4797](https://github.com/khoa412729/Fundamentals/commit/46e47974c03599bc19f74f39837b954f0fbbe1c4). GitHub main, the reviewed PR tree and verified local tree matched exactly (`7eade8a27dfef81bf04b93277f417bc5fff48967`); [PR CI](https://github.com/khoa412729/Fundamentals/actions/runs/52523460432) and [main CI](https://github.com/khoa412729/Fundamentals/actions/runs/52523552678) passed. PR verify ran all six commands (five pre-existing and the new focused Node test).
+
+**POCO live adoption.** Existing Remote Desktop Commander bridge reached the Debian shell; the cloud client had no direct device shell. The device's runtime skill context was read first. The checkout was initially clean on main at bef1fd5, then fast-forwarded to 46e4797. Because the shared checkout is sparse, the two new script files were extracted from the exact Git commit to a temporary directory, tested using existing Node 18.20.4, then removed. Both test cases passed on the device. One native batch read current AGENTS economy guidance and Usage Economy measurement definitions; a separate deterministic Git read verified the blob and all 24 returned lines in two receipts. Actual result: 3,609 JSON UTF-8 bytes, two Git subprocesses, 24/24 requested lines, clean checkout after operation, exit 0. The bridge operation required one process start and one output read (8.12 s process runtime); skill loading and readiness were two additional starts. This is a new real execution, not a device UI fixture or inference benchmark. The existing core readiness response reported 6.0.1-poco/144; no installation or version acceptance was performed in this work. APK, runtime and permissions were not changed.
+
+**UE-00 new coverage:** POCO Debian local Codex logs had seven files but no new token-count snapshots at or after 07:15 UTC on 29 December (14:15 ICT, the earlier audit cutoff); no usage may be inferred from absent rows. Zenny was offline. The cloud CLI `codex debug prompt-input` failed before rendering in both tested directories with read-only filesystem error; no model calls were started by the diagnostic.
+
+**Fresh Codex prompt-source diagnostic, POCO Debian.** The noninteractive shell missed Codex on PATH for the first attempt; the existing executable was located from the login-shell environment or installed path. A successful second batch rendered the same fixed diagnostic prompt in the home directory and the Fundamentals checkout at 46e4797, with the current CLI configuration. No provider inference or actual user task was dispatched. Only item types/roles, aggregate serialized sizes and repository/global instruction markers were returned; full prompt content was not published.
+
+| Observed diagnostic field | Home | Fundamentals checkout |
+|---|---:|---:|
+| Rendered JSON stdout bytes | 56,726 | 69,859 |
+| Items | 7 | 7 |
+| Additional-tools item, compact UTF-8 JSON bytes | 20,399 | 20,399 |
+| Instruction-bearing user item, compact UTF-8 JSON bytes | 1,835 | 14,970 |
+| Repository AGENTS and Usage Economy markers present | No | Yes |
+| Local-first instruction marker present | Yes | Yes |
+
+The scoped stdout difference is 13,133 bytes; the instruction-bearing item grew by 13,135 bytes. Additional-tools metadata was unchanged, and the other developer message items totaled 27,975 bytes in home and 27,973 in the checkout (compact item serialization). Different cwd scopes deliberately load different instructions; these are not equivalent task contexts, nor a recommendation to skip instructions or move out of the repository. The diagnostic does not measure model tokenization, cached tokens, billing, server-added context, history or model requests. It isolates actual tool metadata and repository-instruction overhead that must be distinguished from later retrieval output.
+
+**Code Mode tool-schema economy.** At the current cloud surface, an actual broad GitHub tool inventory contained 89 descriptions. The six operations required for the completed PR publication sequence (create branch, tree, commit, update ref, create PR, merge PR) were selected by exact names in the same execution block. All six descriptors matched the broad inventory verbatim.
+
+| Observed serialized metadata | Broad inventory | Exact required operations |
+|---|---:|---:|
+| Descriptors | 89 | 6 |
+| UTF-8 JSON bytes | 110,590 | 8,430 |
+
+The reduction is 102,160 bytes (92.4%) in the two defined serialized arrays, not observed provider tokens. The compared arrays were constructed in one Code Mode block; only the compact comparison receipt was returned. No provider or connector request was issued by the comparison itself. In the actual task broad inventory discovery had produced an oversized/truncated response; direct exact schema discovery was sufficient for publication. Adopt [focused tool discovery](README.md#focused-tool-discovery-in-code-mode) for known operations, widening when uncertain. This is distinct from the initial `additional_tools` prompt item: it reduces avoidable *retrieved* schema output, not the automatically injected client schema.
+
+UE-03 remains open for owner-selected comparable model/effort runs. UE-04 has a fresh-source comparison but no new resumed-session or cache-token comparison; the real quota-driven handoff remains unobserved. These gaps do not prevent the live adoption above. The pinned Claude Code workload remains open until a legitimately available session can run it without automatic model/account switching.
 
 ## Handoff
 

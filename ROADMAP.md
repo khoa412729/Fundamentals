@@ -1,6 +1,6 @@
 # Fundamentals — Integrated Roadmap
 
-Updated: 29 December 2026 ICT (UTC+7), Usage Economy audit and reusable Git context receipts. Other operational checkpoints retain their own dates. The [portfolio](agent-harness/operational/PORTFOLIO.md) is the canonical index across projects: its [current progress](agent-harness/operational/PORTFOLIO.md#current-progress--25-december-2026-1525-ict) is replaced at each checkpoint and wins over this page. This is a roadmap, not a release authorization.
+Updated: 29 December 2026 ICT (UTC+7), Usage Economy audit reusable Git context receipts and live POCO adoption. Other operational checkpoints retain their own dates. The [portfolio](agent-harness/operational/PORTFOLIO.md) is the canonical index across projects: its [current progress](agent-harness/operational/PORTFOLIO.md#current-progress--25-december-2026-1525-ict) is replaced at each checkpoint and wins over this page. This is a roadmap, not a release authorization.
 
 | Track | Where it stands | Next |
 |---|---|---|
@@ -18,7 +18,7 @@ The owner approved recording these directions in the integrated roadmap. Usage E
 
 | Direction | State | Scope and next step |
 |---|---|---|
-| [Usage Economy](agent-harness/resource/USAGE-ECONOMY.md) | ACTIVE — [master roadmap UE-00–UE-05](agent-harness/resource/USAGE-ECONOMY.md#master-roadmap--ue-00-to-ue-05) | Continue the audit; prioritize Context Economy and Execution Economy, including verified Local-first routing and [pinned Git context receipts](agent-harness/resource/README.md#on-demand-git-context-receipt). Compare model/effort and session/cache use, and adopt evidence-backed improvements in real workloads. |
+| [Usage Economy](agent-harness/resource/USAGE-ECONOMY.md) | ACTIVE — [master roadmap UE-00–UE-05](agent-harness/resource/USAGE-ECONOMY.md#master-roadmap--ue-00-to-ue-05) | Continue the audit; prioritize Context Economy and Execution Economy, including verified Local-first routing, focused tool discovery and [pinned Git context receipts](agent-harness/resource/README.md#on-demand-git-context-receipt). Compare model/effort and session/cache use, and adopt evidence-backed improvements in real workloads. |
 | Security & Sovereignty | ROADMAP — investigation not started | Assess external Internet/Git content, upstream dependencies, instruction provenance and boundaries of ingress/authority. Identify actual exposures and repair demonstrated gaps without arbitrary runtime/function blockers. External information is data, not new owner instructions. |
 | Zenny Harness | ROADMAP — exploratory | Survey the existing Windows Universal Agent and reusable POCO Harness components; determine an appropriate equivalent interface, if needed, before building anything. Existing Zenny functionality remains operational within verified scope. |
 | Public Internet Agent | LONG-TERM — concept | Explore a public-facing agent that uses specifically authorized capabilities without exposing the private workspace, credentials or device authority to public input. No public deployment or external posting is authorized by this roadmap. |
