@@ -161,3 +161,38 @@ text(reconcile(pr,list,commit));
 ```
 
 This is an optional task-specific projection, not a new checker, mandatory approval step, cache or runtime. A mismatch or incomplete response is inconclusive about source correctness; inspect actual source and API pagination/merge method, expand relevant diff or file content, and use the existing exact-head CI or deployment receipt as appropriate. Do not use equal changed-path sets as proof of equal content. For status-only questions use the smallest necessary read, not all three by default. For code review, obtain relevant actual patches, review comments and test evidence instead. [Actual three-PR comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--focused-merged-pr-reconciliation-29-december-2026) verified 23 paths and all selected metadata, without a new provider inference request.
+
+## Lightweight PR status without diff
+
+For a known GitHub.com repository and PR number, when the only task is to find whether it has merged or remains open, the connector's issue-number lookup can be substantially smaller than full PR retrieval. The observed `github_fetch_issue` structured response for a PR contains its exact `issue_number`, PR URL, state, draft flag and, for observed merged PRs, `merged_at`. It does not provide exact head/base or merge commit SHA, review decisions, file paths or CI details. Use the following tested scope-specific code in the existing Code Mode block:
+
+```js
+function prStatus(issueResponse,repo,number){
+ const i=issueResponse?.issue, url=`https://github.com/${repo}/pull/${number}`;
+ if(!i||i.issue_number!==number||i.display_url!==url) return {status:"UNKNOWN",reason:"PR identity not confirmed",fallback:true};
+ const timestamp=i.merged_at;
+ if(i.state==="closed"&&typeof timestamp==="string"&&Number.isFinite(Date.parse(timestamp))) return {status:"MERGED",number,title:i.title??null,state:i.state,draft:i.draft??null,merged_at:timestamp,closed_at:i.closed_at??null,url,fallback:false};
+ if(i.state==="open"&&timestamp==null) return {status:"OPEN",number,title:i.title??null,state:i.state,draft:i.draft??null,merged_at:null,closed_at:i.closed_at??null,url,fallback:false};
+ return {status:"UNKNOWN",number,state:i.state??null,url,reason:"Merge state not confirmed; inspect full PR",fallback:true};
+}
+```
+
+Example for an actual known PR:
+
+```js
+const repo = "khoa412729/Fundamentals", number = 125;
+const r = await tools.mcp__codex_apps__github_fetch_issue({repository_full_name:repo,issue_number:number});
+if(r.isError) throw Error("Status lookup failed; inspect source");
+const receipt = prStatus(r.structuredContent,repo,number);
+if (!receipt.fallback) text(receipt);
+else {
+  // Only if the task requires knowing merge state, read full PR metadata.
+  const q = await tools.mcp__codex_apps__github_fetch_pr({repo_full_name:repo,pr_number:number});
+  if(q.isError) throw Error("Full PR lookup failed; status unknown");
+  const p = q.structuredContent?.pull_request;
+  if(p?.number!==number || p.display_url!==`https://github.com/${repo}/pull/${number}`) throw Error("PR identity not confirmed");
+  text({number:p.number,state:p.state??null,merged:p.merged??null,merged_at:p.merged_at??null,url:p.display_url});
+}
+```
+
+Closed is not synonymous with merged. On the observed closed-but-unmerged PRs, the lightweight response omitted `merged_at`; this cannot establish unmerged rather than missing evidence. The conservative fallback read full PR data and correctly distinguished both. Do not use this path when you already require full head/merge SHA, changed files, review or patch; take the direct source required by the question. An ordinary issue URL, absent or contradictory identity/timestamp or unsupported response shape is inconclusive. This is an optional routing of a specific read, not a blanket tool restriction, cache, scheduler or permission change. Inspect actual connector schemas for other clients. [Measured real comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--lightweight-pr-status-source-read-29-december-2026) includes the fallback overhead and the narrower merged-only group.
