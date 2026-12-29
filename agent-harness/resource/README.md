@@ -95,3 +95,22 @@ poco-job list | python3 -B -c "$receipt" ID1 ID2
 Use actual known job IDs (omit them only when all status rows are useful). The receipt retains exact ID, title, state, creation/end, exit code, signal, repeat and run fields where present; absent fields are not invented. Missing requested IDs appear in `missing_ids`, not as inferred success or failure. It is a projection of the existing list snapshot, not an effect receipt, poller, job controller or cache. For a running job or uncertain effect, follow the relevant current ID or use `poco-job status ID` / `poco-job output ID` and the existing app/file verification route; expand full metadata when necessary. Do not replay a job merely because its status or output is missing. Scope and keep job titles/IDs private as appropriate.
 
 Run `python3 -B agent-harness/resource/poco-job-receipt-test.py` for the focused tests. [Actual POCO paired terminal-record comparison](USAGE-ECONOMY.md#ue-02--ue-05--batched-poco-job-status-reconciliation-29-december-2026) verified exact whole-record equality for 11 terminal jobs and measured local subprocess/serialized-byte savings, not subscription allowance.
+
+## On-demand pinned copy receipt
+
+Use the optional `git-copy-receipt.py` for a local, already-deployed copy outside a Git checkout when the question is whether its repository-relative file contents match a specific committed source directory. It resolves the source commit and Git object format once, obtains a single NUL-delimited tree manifest, and hashes local file content in place as Git blobs. It does not materialize each source blob, transfer source or destination contents to a model, or write to the copy.
+
+```sh
+python3 -B agent-harness/resource/git-copy-receipt.py SOURCE_REPO PIN SOURCE_DIRECTORY TARGET_DIRECTORY
+```
+
+Use the actual verified reference/pin and explicit target. Recursive source rows are selected by default; `--flat` checks only immediate source files. The receipt includes source pin, manifest digest, number and status counts, and nonmatching entries; `--details` includes matching entries as well. For a sparse Fundamentals checkout:
+
+```sh
+receipt=$(git -C ~/AI-Workspace/Repositories/Fundamentals show HEAD:agent-harness/resource/git-copy-receipt.py) || exit
+python3 -B -c "$receipt" SOURCE_REPO PIN SOURCE_DIRECTORY TARGET_DIRECTORY
+```
+
+Git blob identity verifies selected content, not deployment lineage by itself. Missing, different, type mismatch, linked descendant, unsupported source type or detected read/change errors remain visible, not inferred to match. An explicitly supplied root may be a symlink; a source symlink is compared as link text rather than target content. This is not a full filesystem synchronization or transaction snapshot: target-only paths, executable permissions and application effects are outside this content comparison. If an anomaly matters, inspect its actual source, local copy, deployment provenance and relevant effects before acting; no changes or automatic repair are performed. Use native Git status for an ordinary checkout, and other actual file or status checks when the question differs. Scope and retain private path/receipt data appropriately.
+
+Run `python3 -B agent-harness/resource/git-copy-receipt-test.py` for the focused tests. [Actual POCO runtime copy comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--pinned-copy-receipt-on-live-poco-29-december-2026) verified identical classifications for all 40 files against independent direct byte comparison; no inference or subscription savings were measured.
