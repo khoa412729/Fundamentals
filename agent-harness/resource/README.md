@@ -127,3 +127,37 @@ python3 -B -c "$receipt" SOURCE_REPO PIN SOURCE_DIRECTORY TARGET_DIRECTORY
 Git blob identity verifies selected content, not deployment lineage by itself. Missing, different, type mismatch, linked descendant, unsupported source type or detected read/change errors remain visible, not inferred to match. An explicitly supplied root may be a symlink; a source symlink is compared as link text rather than target content. This is not a full filesystem synchronization or transaction snapshot: target-only paths, executable permissions and application effects are outside this content comparison. If an anomaly matters, inspect its actual source, local copy, deployment provenance and relevant effects before acting; no changes or automatic repair are performed. Use native Git status for an ordinary checkout, and other actual file or status checks when the question differs. Scope and retain private path/receipt data appropriately.
 
 Run `python3 -B agent-harness/resource/git-copy-receipt-test.py` for the focused tests. [Actual POCO runtime copy comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--pinned-copy-receipt-on-live-poco-29-december-2026) verified identical classifications for all 40 files against independent direct byte comparison; no inference or subscription savings were measured.
+
+## Focused merged-PR reconciliation in Code Mode
+
+When resuming a completed GitHub checkpoint, distinguish a metadata/changed-path reconciliation from code review or CI acceptance. A full PR and a full commit response can contain duplicated patch text, comments and other large fields. Use the connector's available exact schemas and obtain full responses inside the same Code Mode block, then emit only the necessary receipt. For an actual merged PR, read the PR, all changed filenames, and the commit at its returned `merge_commit_sha`. Never guess a missing SHA, treat an open PR as merged, or infer CI/deployment success from this receipt. The following pure JavaScript is the tested projection (pass the three successful structured connector responses, not error envelopes):
+
+```js
+const fields=["number","title","state","merged","draft","base","base_sha","head","head_sha","merge_commit_sha","merged_at","changed_files","additions","deletions","display_url"];
+function reconcile(pr,list,commit){
+  const p=pr?.pull_request,c=commit?.commit;
+  if(!p||!c||!Array.isArray(list?.filenames)||!Array.isArray(c.files))throw Error("Incomplete response; inspect source");
+  const files=[...list.filenames].sort(),actual=c.files.map(f=>f?.filename).sort();
+  const validPaths=a=>a.every(f=>typeof f==="string"&&f.length>0)&&new Set(a).size===a.length;
+  const exact=validPaths(files)&&validPaths(actual)&&Number.isInteger(p.changed_files)&&files.length===p.changed_files&&JSON.stringify(files)===JSON.stringify(actual);
+  const shaMatch=typeof p.merge_commit_sha==="string"&&/^[a-f0-9]{40}$/.test(p.merge_commit_sha)&&p.merge_commit_sha===c.sha;
+  const mergedClosed=p.merged===true&&p.state==="closed";
+  return {pr:Object.fromEntries(fields.map(k=>[k,p[k]??null])),commit:{sha:c.sha??null,display_url:c.display_url??null},files,checks:{merge_sha_matches:shaMatch,changed_files_match:exact,merged_closed:mergedClosed,reconciled:mergedClosed&&shaMatch&&exact},scope:"metadata + changed filename equality; not patch, review, CI, or deployment verification"};
+}
+````
+
+Example with the currently observed connector schema (discover exact operation names if the client differs):
+
+```js
+const repo_full_name = "khoa412729/Fundamentals", pr_number = 124;
+const read = r => { if (r.isError || !r.structuredContent) throw Error("Read failed"); return r.structuredContent; };
+const pr = read(await tools.mcp__codex_apps__github_fetch_pr({repo_full_name,pr_number}));
+if (pr.pull_request?.number !== pr_number || pr.pull_request?.merged !== true || !/^[a-f0-9]{40}$/.test(pr.pull_request?.merge_commit_sha ?? "")) throw Error("Inspect PR state or missing merge SHA");
+const [list,commit] = await Promise.all([
+  tools.mcp__codex_apps__github_list_pr_changed_filenames({repo_full_name,pr_number}).then(read),
+  tools.mcp__codex_apps__github_fetch_commit({repo_full_name,commit_sha:pr.pull_request.merge_commit_sha}).then(read)
+]);
+text(reconcile(pr,list,commit));
+```
+
+This is an optional task-specific projection, not a new checker, mandatory approval step, cache or runtime. A mismatch or incomplete response is inconclusive about source correctness; inspect actual source and API pagination/merge method, expand relevant diff or file content, and use the existing exact-head CI or deployment receipt as appropriate. Do not use equal changed-path sets as proof of equal content. For status-only questions use the smallest necessary read, not all three by default. For code review, obtain relevant actual patches, review comments and test evidence instead. [Actual three-PR comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--focused-merged-pr-reconciliation-29-december-2026) verified 23 paths and all selected metadata, without a new provider inference request.
