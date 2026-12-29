@@ -97,6 +97,8 @@ Use the same on-demand audit with `--codex-tools` to inspect only the existing C
 
 ```sh
 python3 -B agent-harness/resource/session-usage.py --codex-tools
+# Or include largest paired outputs in this same scan, with UTC request times
+python3 -B agent-harness/resource/session-usage.py --codex-tools --largest 5
 ```
 
 The receipt counts recorded `response_item` function/custom request and result identities scoped to their recorded session and call ID, not parallel event representations or the underlying calls inside Code Mode. It pairs consistent records, reports missing/conflicting/orphan coverage, includes tool names and namespaces and counts known input/output payload bytes, largest result and repeated exact inputs/pairs within a session. String payload bytes are UTF-8; structured values are measured as compact sorted-key ASCII-escaped JSON (a defined serialization, not transported bytes or provider tokens). Arguments, output content, hashes, session/call IDs and filesystem paths are not emitted. Repeated identical log rows are not separate calls. Time windows select first recorded request timestamps; their paired result can fall outside the window and is reported accordingly.
@@ -353,3 +355,9 @@ codex exec --json --sandbox read-only --skip-git-repo-check \\
 ```
 
 Use the actual supported CLI names, preserve the owner’s config, and reconcile requested against recorded model/effort and actual per-turn usage. Compare correctness, input, cached/noncached input, output/reasoning, wall time, and rounded shared meters separately. The [owner-selected matched comparison](USAGE-ECONOMY.md#ue-00--ue-03--ue-05--owner-selected-four-configuration-comparison-30-december-2026-ict) measured eight turns across GUI and accounting tasks: Astra Low, Astra High and Sol High each 39/39 exact leaves, Luna Low 31/39; performance is task-specific, not a universal routing rule or quota attribution. No automatic policy or persistent settings change.
+
+### From a large tool result to a focused read
+
+Use `--codex-tools --largest N` with the existing time window. Locate the request locally by UTC time and tool (ties may need local inspection). The ranking retains at most N metadata rows, with no new payload copies. Check whether the result was an image, tool discovery or a document before changing retrieval. For documents use the pinned heading recipe above when only a section is needed. Keep the original available for expansion.
+
+For PR file inventories, [Compare two commits](https://docs.github.com/en/rest/commits/commits#compare-two-commits) lists up to 300 files on page one. Additional commit pages do not restore missing files. At the cap or when the list is absent, resolve both commits and use [git diff --name-status -z A...B](https://git-scm.com/docs/git-diff) with the merge base available, or report incomplete coverage. This differs from single-commit pagination.

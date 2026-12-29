@@ -139,6 +139,12 @@ class UsageTest(unittest.TestCase):
         other = {"type": "session_meta", "payload": {"id": "other-session"}}
         self.write("c.jsonl", other, req, res)
         d = audit.codex_tools(self.root)
+        ranked = audit.codex_tools(self.root, largest=2)
+        top = ranked.pop("largest_results")
+        self.assertEqual(ranked, d)
+        self.assertEqual([r["output_payload_bytes"] for r in top],
+                         [d["totals"]["largest_output_payload_bytes"]] * 2)
+        self.assertNotIn("private", json.dumps(top))
         self.assertEqual(d["totals"]["calls"], 4)
         self.assertEqual(d["totals"]["paired_result_identities"], 4)
         self.assertEqual(d["totals"]["repeated_exact_input_calls"], 2)

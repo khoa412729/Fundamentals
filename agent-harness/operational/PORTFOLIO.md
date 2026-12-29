@@ -31,7 +31,7 @@ On 28 December the owner directed integration of these directions into the roadm
 
 | Direction | State | Next |
 | --- | --- | --- |
-| [Usage Economy](../resource/USAGE-ECONOMY.md) | ACTIVE — [UE-00–UE-05](../resource/USAGE-ECONOMY.md#master-roadmap--ue-00-to-ue-05) | Resume from [current evidence and open work](../resource/USAGE-ECONOMY.md#handoff). Use [resource recipes](../resource/README.md) on demand. Preserve local-first execution and owner model/account choice. Claude deferred. |
+| [Usage Economy](../resource/USAGE-ECONOMY.md) | ACTIVE — [UE-00–UE-05](../resource/USAGE-ECONOMY.md#master-roadmap--ue-00-to-ue-05) | Resume from [current evidence and open work](../resource/USAGE-ECONOMY.md#handoff). Use [resource recipes](../resource/README.md) for ranked payloads and [matched debugging and web evidence](../resource/USAGE-ECONOMY.md#ranked-tool-audit-and-live-trials). Preserve local-first execution and owner model/account choice. Claude deferred. |
 | Security & Sovereignty | ROADMAP — investigation not started | Inventory actual external-input, dependency and authority boundaries; distinguish demonstrated vulnerabilities, mandatory security and inherited discretionary blockers. Scope repairs to findings; no blanket runtime restrictions or duplicate policy layer. |
 | Zenny Harness | ROADMAP — exploratory, development not started | Survey existing Windows capabilities and reusable POCO Harness mechanisms; preserve accepted Zenny routes and independent Windows version track. |
 | Public Internet Agent | LONG-TERM — concept | Examine a deliberately scoped public-facing execution context, separated from private data and device authority; no deployment in this work. |
