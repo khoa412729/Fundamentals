@@ -40,3 +40,20 @@ Run `node --test agent-harness/resource/git-context-test.mjs` for the focused ch
 When a tool catalog is available inside the current Code Mode execution block, filter names first if the operation is unknown, then retrieve the full descriptors for the operations actually needed. For a known operation, select its exact name directly. Keep descriptor selection in the block rather than emitting the entire plugin inventory to the model. Inspect all needed operation schemas and broaden the selection when ambiguous; never guess parameters or bypass the actual connector permissions.
 
 For example, the current GitHub publication workload needed six exact operation schemas. A broad listing showed 89, whereas the focused set retained all six verbatim; see the [observed comparison](USAGE-ECONOMY.md#ue-00--ue-01--ue-02--ue-05--live-adoption-and-prompt-source-trace-29-december-2026). This pattern changes only discovery output; it does not modify client-injected tools, model selection, provider tariffs or access rights.
+
+## On-demand session usage audit
+
+Use the existing local logs, without starting a model session, when provider counters are relevant to a workstream:
+
+```sh
+python3 -B agent-harness/resource/session-usage.py
+python3 -B agent-harness/resource/session-usage.py --since 2026-12-19T00:00:00+07:00 --until 2026-12-27T00:00:00+07:00
+```
+
+The optional bounds are inclusive start and exclusive end, applied to recorded timestamps. The default roots are the current user's Codex sessions and Claude projects directories; `--codex-root` and `--claude-root` accept alternate authorized local roots. Output contains aggregate counters and time scope only, not prompt text, session/message IDs, local paths, account metadata or rate-limit values.
+
+- **Codex:** group recorded sessions, count token-count events and distinct cumulative snapshots separately, and report the latest cumulative snapshot (never a sum of repeated cumulative counters or a time-window delta). Retain the optional provider cache-write counter when observed; do not assume that it is independent of other input fields. Use first/last provider-reported last-usage fields only for sessions with at least two distinct snapshots.
+- **Claude:** deduplicate streamed usage rows by assistant message ID, retaining the latest observed row before applying the window. Count complete messages only when all four counters and a stop reason are present, distinguish provisional/incomplete rows, and report paired earliest/latest completed messages in the same recorded session.
+- **Interpretation:** pairs describe actual earliest/latest recorded rows within the selected scope, not matched workloads, model request counts, proof of fresh/resumed execution, or savings in subscription allowance. Missing counters are unknown. Do not compare Codex and Claude input schemas as if they have identical accounting. A new model turn, account change or reset is not required by this tool.
+
+Run `python3 -B agent-harness/resource/session-usage-test.py` for the focused synthetic fixtures. No monitoring service, subscription changes or dependencies are installed.
