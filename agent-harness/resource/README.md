@@ -251,6 +251,18 @@ python3 -B agent-harness/resource/observation-receipt.py retrieve "$LOG" \
 
 The numbers above are example ranges, not preset limits. Retrieval is exact UTF-8 or base64 with inclusive physical LF line numbers, zero-based byte start/exclusive end, per-excerpt digest and whole-source digest; wrong digest or invalid range fails with no partial JSON. An authorized full reading or current source is appropriate when the source changed, expired, selected excerpts are insufficient, or the output is already short. The full raw artifact remains the authority; do not expose excerpts containing private data or publish raw logs. This is not a general compression ratio or a required approval gate. Use the existing command's actual exit/success evidence; never infer absence of errors from one literal. Test with `python3 -B agent-harness/resource/observation-receipt-test.py`. See the [actual CI log experiment](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--recoverable-ci-observations-29-december-2026) for scoped measured bytes, exact recovery and limitations.
 
+### One-call exact observation search
+
+When the question already identifies the evidence to find, optional `search` combines inspection and exact retrieval from the same read of the existing artifact. Use repeated `--literal` and/or `--regex` (Python regular expressions, evaluated independently per physical line without its LF/CRLF terminator). `--context N` includes N lines before and after each hit, merging overlapping or adjacent ranges without dropping any match location. Default context is zero; no result cap. Optional `--sha256` checks an already known source digest. Exit status is independently recorded, not inferred from text.
+
+```sh
+python3 -B agent-harness/resource/observation-receipt.py search "$LOG" \
+  --source "existing-job:verified-id" --sha256 "$SHA" \
+  --regex 'Ran [0-9]+ tests? in' --literal 'checks passed' --context 1
+```
+
+Inspect `matches` and exact `excerpts`; each interval carries original line and byte boundaries and SHA-256. Invalid UTF-8 is returned as base64 wherever needed. No hit is only a statement about the supplied selectors, not evidence of success. Use the ordinary full read or expand selectors when the task needs more evidence. The original stays authoritative, retain it in the existing authorized storage. This is an original implementation inspired by GrepMem's searchable history and RTK's grouped search, not an installation, history mutation, mandatory filter or new service. See [measured actual CI comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--exact-one-call-observation-search-30-december-2026-ict).
+
 ### Command-specific test-output projection
 
 Use the existing raw capture and known actual command exit status. For known successful Node TAP or Python unittest verbose output, optional `project-tests` removes repeated/structural report text while preserving all ordered test identities, pass count, observed durations, SHA-256, raw byte count and observed exit status. It does not run the command or impose output limits. Example (in an authorized existing task workspace):
