@@ -20,3 +20,4 @@ jobs:
       - run: node agent-harness/production/verify.mjs
       - run: node agent-harness/self-test.mjs
       - run: node agent-harness/persistent-goals/self-test.mjs
+      - run: node --test agent-harness/resource/git-context-test.mjs
