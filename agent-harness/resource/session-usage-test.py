@@ -278,6 +278,17 @@ class UsageTest(unittest.TestCase):
         self.assertIn("missing_turn_context", r["turns"][0]["issues"])
         self.assertEqual(r["coverage"]["unterminated_turns"], 1)
 
+    def test_missing_info_does_not_reuse_stale_baseline(self):
+        self.write_turns("a.jsonl", [
+            self.boundary(1, "task_started", "a"), self.context(2, "a"), event(3, 8, 8),
+            {"timestamp": t(4), "type": "event_msg", "payload": {"type": "token_count"}},
+            self.boundary(5, "task_complete", "a"),
+            *self.complete_turn(6, "b", 16, 8)])
+        r = audit.codex_turns(self.root)
+        self.assertEqual(r["reconciled_turns"], 0)
+        self.assertIn("missing_or_invalid_cumulative", r["turns"][0]["issues"])
+        self.assertIn("unknown_baseline", r["turns"][1]["issues"])
+
     def test_duplicate_session_files_excluded(self):
         self.write_turns("a.jsonl", self.complete_turn(1, "a", 8, 8))
         self.write_turns("b.jsonl", self.complete_turn(5, "b", 16, 8))
