@@ -1,6 +1,6 @@
 # Usage Economy
 
-**Owner direction:** 28 December 2026 ICT. **State: ACTIVE. First usage audit and matched CI receipt comparison recorded 29 December 2026 ICT (UTC+7).** This is the next cross-track focus in the [integrated roadmap](../../ROADMAP.md#cross-track-direction--28-december-2026) and [portfolio](../operational/PORTFOLIO.md#cross-track-direction--28-december-2026). Continue the accepted v1.2 resource optimization work instead of restarting it or creating a new engine.
+**Owner direction:** 28 December 2026 ICT. **State: ACTIVE. First usage audit, matched CI receipt comparison and [independent Claude check](#independent-claude-check--29-december-2026) recorded 29 December 2026 ICT (UTC+7).** This is the next cross-track focus in the [integrated roadmap](../../ROADMAP.md#cross-track-direction--28-december-2026) and [portfolio](../operational/PORTFOLIO.md#cross-track-direction--28-december-2026). Continue the accepted v1.2 resource optimization work instead of restarting it or creating a new engine.
 
 ## Objective
 
@@ -26,7 +26,7 @@ Baseline source: [PR #108](https://github.com/khoa412729/Fundamentals/pull/108),
 |---|---|---|
 | ChatGPT and Codex Cloud | Local Codex App Server `account/read` returned account type `chatgpt`. `account/rateLimits/read` returned RPC error `-32603`. No session files at the configured or default Codex session root in this checkout environment. | ChatGPT allowance, Codex Cloud allowance/reset windows, model requests, and input/output/cache use of this cloud session remain unavailable. App Server probes made no model turn. |
 | POCO Harness 6.0, Codex native | Four local session log files, 11 events with token-usage snapshots. At 03:12:22 UTC the latest cumulative snapshot reported 37,810 input, including 34,266 cached input (90.6%), plus 146 output, 0 reasoning output and 37,956 total tokens. | One session snapshot. Cached input is a subset of input. Repeated cumulative events were neither summed nor counted as model requests. Cache attribution to specific context sources, allowance and session quality were unavailable. |
-| Claude and Claude Code | Native POCO Claude had one project log with no counted assistant usage records. The POCO Android bridge answered a computing status query, but the Debian metadata command exited with `EHOSTUNREACH`. | No token total or request count inferred from an empty log. Debian was unavailable in the initial pass and later [rechecked successfully](#poco-debian-recheck--29-december-2026-1415-ict). Claude.ai cloud token and allowance data remain unavailable. |
+| Claude and Claude Code | Native POCO Claude had one project log with no counted assistant usage records. The POCO Android bridge answered a computing status query, but the Debian metadata command exited with `EHOSTUNREACH`. | No token total or request count inferred from an empty log. Debian was unavailable in the initial pass and later [rechecked successfully](#poco-debian-recheck--29-december-2026-1415-ict). Cloud token and allowance data were unavailable in this pass and later [read from session events and `/usage`](#independent-claude-check--29-december-2026). |
 | Desktop Commander on POCO | Reported 8,726 calls over 13 days of use and 136 sessions, including 8,707 successful, 19 failed, 5,919 process starts and 2,622 output reads. Process starts and output reads together account for 97.9% of calls. Output reads alone account for 30.0%. | Connector counters and ratios. Calendar bounds and per-task attribution are unavailable. Process output reads include necessary result retrieval. In this audit, the first Debian probe returned two empty output reads, and a second command returned the connection failure after about 64 seconds. Each subsequent status or retry needs fresh evidence that it can advance the task. |
 | POCO jobs and session continuity | The [phase 4 receipt](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-4-Persistent-Execution-Survey.md#result) records one 45-minute job with 2,700 ordered output lines, final exit 7 and one execution through network interruption. A [targeted Remote Control disconnect trial](../operational/RDC-INDEPENDENCE-RESEARCH.md#provider-remote-control-socket-interruption--28-december) verified one tool execution and same-turn completion after reconnect. [App Server client recovery](../operational/RDC-INDEPENDENCE-RESEARCH.md#local-app-server-reconnect--follow-up-experiment-27-december) also passed on POCO Debian and Zenny. | Historical execution and recovery evidence. Current Debian receipts were unavailable through the failed route. Usage-limit handoff and full inference outage need separate evidence. |
 | Zenny Universal Agent | Desktop Commander listed Zenny offline during the survey. The [accepted Zenny record](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md#zenny-windows) includes one verified send call and two verified coexistence deliveries. | Historical execution evidence. The [later online audit](#zenny-windows-audit--29-december-2026) adds Windows CLI and connector counters. Per-job polling and retry attribution remain open. |
@@ -76,13 +76,51 @@ Desktop Commander listed Zenny online and a read-only Windows shell command comp
 
 | Surface | Observed | Scope |
 |---|---|---|
-| Claude Code | 78,657 input tokens, comprising 4 ordinary input, 15,290 cache creation and 63,363 cache reads (80.56% of input), plus 681 output tokens. | Two logs dated 19 December ICT, two distinct assistant messages with all four fields after removing two repeated usage rows. This is a small historical sample. Current Claude allowance was unavailable. |
+| Claude Code | 78,657 input tokens, comprising 4 ordinary input, 15,290 cache creation and 63,363 cache reads (80.56% of input), plus 681 output tokens. | Two logs. The one from 19 December ICT holds two distinct assistant messages with all four fields after removing two repeated usage rows. The other, from 09:48 ICT on 29 December, records an expired sign-in and no usage. This is a small historical sample. Claude allowance was unavailable until the owner [signed in again](#independent-claude-check--29-december-2026). |
 | Codex | Latest snapshot at 09:49:41 ICT on 29 December reported 67,437 input tokens, including 56,825 cached input (84.26%), and 236 output tokens, for 67,673 total. | Three local session files with eight usage snapshots. The shown values are cumulative for one session and snapshots were kept separate. |
 | Codex subscription allowance | The Windows App Server returned live 5-hour and 7-day usage windows with used percentages and reset times. The read used `account/read` and `account/rateLimits/read` without starting a model turn. | One account snapshot. The account-specific meter values were reported privately. Account identity and allowance overlap with ChatGPT, Codex Cloud or another host were not verified. |
 | Desktop Commander | 7,496 calls over 20 days of use and 43 sessions: 7,474 successful and 22 failed. Reported 3,855 starts and 1,658 output reads (22.1% of all calls), plus 931 file reads, 706 file writes and 138 multiple-file reads. | Aggregate lifetime-style counters exposed by this client. Calendar bounds, per-task attribution and the number of unnecessary output reads were unavailable. |
 | Zenny Universal Agent | Located the installed runtime. The scoped runtime and operational directory search returned two JSON receipt objects without a job identifier, step list or status counter and no candidate job database. | No live job count or retry rate derived from the file inventory. Reuse the existing [accepted execution results](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md#zenny-windows). No job or UI action was dispatched in this survey. |
 
 Zenny and POCO both show a meaningful share of process-output retrieval in their connector histories. Read the terminal result in one call when available and preserve the existing job or call ID for a longer wait. Validate avoidable retrieval on a matched task before estimating savings from these aggregate shares.
+
+## Independent Claude check — 29 December 2026
+
+Claude continued from [`c26f1c6`](https://github.com/khoa412729/Fundamentals/commit/c26f1c63518c9b0ccf362ff3f6d7c93d6a210b34) (PR #112) in a Claude Duet cloud session, 14:35 to 14:46 ICT. `main` advanced to `ff0a5bb` during the check with a POCO-only change. The live Codex meter on Zenny was below its limits, so this counts as a continuation test from a checkpoint. A switch caused by a usage limit is still to be observed. Account meter values were reported to the owner in chat.
+
+| Checked | Result | Source and scope |
+|---|---|---|
+| POCO Debian token totals | A separately written script returned the same four counters, 443 messages, 921 duplicate rows and one invalid line as the [Debian recheck](#poco-debian-recheck--29-december-2026-1415-ict). Every final row carries a stop reason, so its output count is complete. | Local Claude Code logs, recipe below. |
+| About 340k tokens per call, 27 December | 4,432,067 input tokens over 13 calls, or 340,928 per call. | One turn of the three-day cloud session, ended 18:03 ICT. It is not an average of the session. |
+| Claude allowance readout | Available. `claude -p "/usage"` on a signed-in client prints the plan windows, used percentages and reset times, and reported zero tokens and zero turns. Signed out, it prints session cost only. | Claude Code 2.1.353 on Zenny, after the owner signed in at 14:45 ICT. |
+| Shared allowance | On 27 December a Claude Code cloud session (18:15 ICT) and a Claude Duet task (18:25 ICT) reported the same utilization and reset time in both windows, and both were refused. On 29 December Claude Code on Zenny reported the same weekly reading and reset as that cloud session. | Server rate-limit events and `/usage`. Direct evidence for these surfaces at these times. Since 02:07 ICT on 28 December, Duet sessions have reported only a 5-hour window that stays unused while they work. Claude Chat was not read. |
+| Start of a new Duet channel session | 327,740 input tokens in the first call: 2 ordinary input, 213,686 cache creation and 114,052 cache reads. | Session events. The streamed output counter is provisional, so no output figure is given. |
+
+Corrections to the readings above:
+
+- **Cache share is a token share.** Cache reads are 97.51% of the Debian input tokens. Weighted by [API list prices](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) for Opus 5.5 and 5.6 (cache read 0.05x, one-hour cache write 2x and output 5x the input price), the same sample is about 41% cache reads, 41% cache writes and 18% output. Sonnet rows, 0.9% of the input, use the same ratios. How the subscription weighs each counter is unknown.
+- **Waking an idle session rewrites its cache.** The cloud session that resumed at 18:15 ICT on 27 December, after almost three hours idle, wrote 155,431 cache tokens in that turn. Count cache creation next to cache reads in later comparisons.
+- **The Debian sample is concentrated.** 19 December alone holds 61,584,106 of the 83,398,083 input tokens (73.8%) and 334 of the 443 messages. Do not use the total as a weekly baseline.
+- **A new session is not always light.** The advice to start a new session for the next piece fits clients that start with a small context. A new Duet channel session already carries about 328k tokens.
+
+The checkpoint was enough to identify finished work, open work and the next step without asking the owner. Three things had to be found or made again: the Claude sign-in state on both devices, the counting script, and a selected next task with acceptance criteria. This recipe replaces the script. It keeps the latest usage row per assistant message and prints counts only.
+
+```sh
+python3 - <<'PY'
+import glob, json, os
+m = {}
+for f in glob.glob(os.path.expanduser('~/.claude/projects/**/*.jsonl'), recursive=True):
+    for line in open(f, encoding='utf-8', errors='replace'):
+        try:
+            r = json.loads(line); a = r['message']; u = a['usage']
+        except (ValueError, KeyError, TypeError):
+            continue
+        if r.get('type') == 'assistant' and a.get('model') != '<synthetic>':
+            m[a['id']] = u
+keys = ('input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens', 'output_tokens')
+print(len(m), {k: sum(u[k] for u in m.values()) for k in keys})
+PY
+```
 
 ## Baseline survey reference
 
@@ -146,4 +184,6 @@ Use these three references together when continuing this checkpoint. In a reacha
 
 The first audit, CI receipt comparison, and [POCO Debian handoff comparison](#poco-debian-resume-comparison--29-december-2026) are recorded above. Reuse the exact run, head and output digest or job receipt where applicable. For interrupted work, continue from [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol), including staged and unstaged state when available, and preserve the owner's manual switch between Codex and Claude.
 
-Next, extend the comparison to a live task with provider counters or a real manual peer continuation. Check result quality and completion, repeat reads, requests, retrieval calls, waits and any retries. Collect a fresh scoped provider snapshot when available. Use the Debian and Zenny device-log baselines and the Windows Codex allowance readout for later comparable observations. The repeated-conversation context cost, account-meter attribution, model/tool behavior during a real usage-limit handoff and cross-client workload savings are still open.
+The [independent Claude check](#independent-claude-check--29-december-2026) continued from this record and corrected four readings. Claude Code is signed in on Zenny. Claude Code on POCO Debian was signed out at 14:42 ICT on 29 December and needs the owner's sign-in before a Claude continuation there.
+
+Next, once the Claude weekly window resets, give one small read-only repository task to Claude Code and to Claude Duet from the same commit. Accept the comparison when both return the same verified result, and record the four token counters, requests, tool calls and retries for each. A real manual peer continuation remains useful whenever one occurs. Check result quality and completion, repeat reads, requests, retrieval calls, waits and any retries. Collect a fresh scoped provider snapshot when available. Use the Debian and Zenny device-log baselines, the Windows Codex allowance readout and `claude -p "/usage"` for later comparable observations. The repeated-conversation context cost, account-meter attribution, model/tool behavior during a real usage-limit handoff and cross-client workload savings are still open.
