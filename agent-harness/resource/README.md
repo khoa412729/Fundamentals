@@ -196,3 +196,43 @@ else {
 ```
 
 Closed is not synonymous with merged. On the observed closed-but-unmerged PRs, the lightweight response omitted `merged_at`; this cannot establish unmerged rather than missing evidence. The conservative fallback read full PR data and correctly distinguished both. Do not use this path when you already require full head/merge SHA, changed files, review or patch; take the direct source required by the question. An ordinary issue URL, absent or contradictory identity/timestamp or unsupported response shape is inconclusive. This is an optional routing of a specific read, not a blanket tool restriction, cache, scheduler or permission change. Inspect actual connector schemas for other clients. [Measured real comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--lightweight-pr-status-source-read-29-december-2026) includes the fallback overhead and the narrower merged-only group.
+
+## Pinned connector line-range reads
+
+When a prior verified source receipt already retains the exact repository, immutable commit, blob, heading and line range for the text actually needed, a GitHub connector can return just those lines using `fetch_file(start_line,end_line)`. This is distinct from the native Git context CLI, which resolves sections on a checkout, and from projecting a full connector response inside Code Mode. Do not guess offsets from a prior mutable revision or limit required instructions to a section. On a new or changed blob, resolve actual headings from the current source using the existing Git/context route or a full read. If only a few lines are needed from a verified pin, use the optional checked projection below (tested on GitHub.com repository paths as shown):
+
+```js
+function pinnedSection(response,spec){
+ const x=response?.structuredContent;
+ if(response?.isError||!x||x.encoding!=="utf-8"||typeof x.content!=="string")return {ok:false,reason:"incomplete source response"};
+ if(!/^[a-f0-9]{40}$/.test(spec.ref??"")||!/^[a-f0-9]{40}$/.test(spec.blob??"")||x.sha!==spec.blob)return {ok:false,reason:"source pin/blob mismatch"};
+ const url=`https://github.com/${spec.repo}/blob/${spec.ref}/${spec.path}`;
+ if(x.display_url!==url)return {ok:false,reason:"source URL mismatch"};
+ if(!Number.isInteger(spec.start_line)||!Number.isInteger(spec.end_line)||spec.start_line<1||spec.end_line<spec.start_line)return {ok:false,reason:"invalid range"};
+ const lines=x.content.split("\n");
+ if(lines.length!==spec.end_line-spec.start_line+1||lines[0]!==spec.heading)return {ok:false,reason:"range/heading mismatch"};
+ return {ok:true,repo:spec.repo,path:spec.path,ref:spec.ref,blob:x.sha,start_line:spec.start_line,end_line:spec.end_line,heading:spec.heading,content:x.content};
+}
+```
+
+Example from the actual [immutable checkpoint](https://github.com/khoa412729/Fundamentals/commit/e69257cfd8ec1e016bcf56d0d4349cfeeef5990c), with the previously verified exact source spec:
+
+```js
+const spec = {
+  "path": "agent-harness/resource/USAGE-ECONOMY.md",
+  "start_line": 566,
+  "end_line": 572,
+  "repo": "khoa412729/Fundamentals",
+  "ref": "e69257cfd8ec1e016bcf56d0d4349cfeeef5990c",
+  "blob": "63d509063141443952dc2fbac9ded747ece37a8c",
+  "heading": "## Handoff"
+};
+const result = await tools.mcp__codex_apps__github_fetch_file({
+  repository_full_name:spec.repo,path:spec.path,ref:spec.ref,
+  start_line:spec.start_line,end_line:spec.end_line
+});
+const receipt = pinnedSection(result,spec);
+text(receipt);
+```
+
+This check validates the exact stated GitHub URL, blob identity, range length and heading on the observed response shape; it is not independently hashing the whole file from a fragment. When the receipt is not OK, use the appropriate full or current source, and inspect any uncertainty; do not treat the absence of a receipt as a blocker. For calls without a retained pin/heading/line range, do not add source reads merely to create one. For multiple disjoint ranges, balance connector calls and returned bytes, and always include the necessary context. Never treat a frozen past checkpoint as proof of current main. This optimization is not a new permission, context cap, cache, runtime, or policy. [Actual paired source comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-04--ue-05--pinned-connector-line-range-reads-29-december-2026) verified all selected lines against complete immutable files and reproduced an actual stale-offset case.
