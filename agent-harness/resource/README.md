@@ -236,3 +236,17 @@ text(receipt);
 ```
 
 This check validates the exact stated GitHub URL, blob identity, range length and heading on the observed response shape; it is not independently hashing the whole file from a fragment. When the receipt is not OK, use the appropriate full or current source, and inspect any uncertainty; do not treat the absence of a receipt as a blocker. For calls without a retained pin/heading/line range, do not add source reads merely to create one. For multiple disjoint ranges, balance connector calls and returned bytes, and always include the necessary context. Never treat a frozen past checkpoint as proof of current main. This optimization is not a new permission, context cap, cache, runtime, or policy. [Actual paired source comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-04--ue-05--pinned-connector-line-range-reads-29-december-2026) verified all selected lines against complete immutable files and reproduced an actual stale-offset case.
+
+## Recoverable observation receipt
+
+For an existing authorized raw log or other line-oriented artifact whose contents may be needed later, `observation-receipt.py` is an optional read-only helper. Retain the actual artifact using the existing task's storage/retention (or immutable source reference); no new archive, service, index, retention policy or automatic history edit. Use a logical source label without sensitive paths or secrets. The caller supplies exit status only if independently recorded; `null` means unknown. Literal matches are locations, not an interpretation of success/failure.
+
+```sh
+python3 -B agent-harness/resource/observation-receipt.py inspect "$LOG" \
+  --source "existing-job:verified-id" --literal "error:" --literal "test result"
+# Once the receipt SHA-256 and relevant line ranges are known:
+python3 -B agent-harness/resource/observation-receipt.py retrieve "$LOG" \
+  --source "existing-job:verified-id" --sha256 "$SHA256" --range 27:31 --range 80
+```
+
+The numbers above are example ranges, not preset limits. Retrieval is exact UTF-8 or base64 with inclusive physical LF line numbers, zero-based byte start/exclusive end, per-excerpt digest and whole-source digest; wrong digest or invalid range fails with no partial JSON. An authorized full reading or current source is appropriate when the source changed, expired, selected excerpts are insufficient, or the output is already short. The full raw artifact remains the authority; do not expose excerpts containing private data or publish raw logs. This is not a general compression ratio or a required approval gate. Use the existing command's actual exit/success evidence; never infer absence of errors from one literal. Test with `python3 -B agent-harness/resource/observation-receipt-test.py`. See the [actual CI log experiment](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--recoverable-ci-observations-29-december-2026) for scoped measured bytes, exact recovery and limitations.
