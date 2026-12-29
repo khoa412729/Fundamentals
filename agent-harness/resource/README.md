@@ -20,3 +20,17 @@ Invoke explicitly: RTO optimize khoa412729/Fundamentals. Follow v0.7 PROTOCOL, v
 ## Reproduce
 
 Run node agent-harness/resource/self-test.mjs from repository root (Node ESM; no dependencies); acceptance executed the pinned pure JS in Code Mode, not Node CLI. For benchmark use the exact request list and source pins in benchmark.json, a real GitHub read callback, then matched(a,b). Verify required context fields on the historical receipt using the stated 4096-byte budget. The three logical requests include one intentionally repeated immutable read; baseline is a deliberately unoptimized control, not measured default Chat or v1.1 usage. Shared source setup was three reads; both arms were run in one eight-call batch. A wider workload could have no duplicates and no reduction. Do not extrapolate.
+
+## On-demand Git context receipt
+
+For a local Git checkout, use the existing resource utility when specific sections or lines are enough for a task. Resolve the current source ref and expand the required context as needed; this does not replace loading applicable instructions or reconciling actual mutable state.
+
+```sh
+node agent-harness/resource/git-context.mjs HEAD \
+  AGENTS.md '## Usage economy (owner, 27 December 2026)' \
+  agent-harness/operational/PORTFOLIO.md '## 5. Handover / resume protocol'
+```
+
+Each path/selector pair returns the exact commit and verified blob, inclusive line numbers and exact line strings. Selectors are literal ATX heading lines (section ends before the next equal or higher textual heading), one-based ranges such as `L12-L28`, or the quoted wildcard `*` for all lines. Heading/range selectors can be repeated for a path without rereading its object. The utility reads committed UTF-8 blobs from Git; it does not inspect pending worktree changes or act on remote state. For mutable state or whole-source analysis, use the normal Git route or expand the selection. A missing/ambiguous heading or invalid range is reported, not silently truncated. Pin line numbers to the commit they were validated against. This is a local shell convenience, not a mandatory context restriction.
+
+Run `node --test agent-harness/resource/git-context-test.mjs` for the focused checks. The [real checkout comparison](USAGE-ECONOMY.md#ue-01--ue-02--reusable-pinned-git-context-receipts-29-december-2026) records output equivalence, subprocesses, measured bytes and latency; it does not measure subscription usage.

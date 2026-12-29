@@ -175,12 +175,12 @@ Owner approved recording this detailed roadmap on 29 December 2026 ICT. It is th
 
 | Workstream | Current disposition | Intended outcome |
 |---|---|---|
-| UE-00 — Usage Audit | ACTIVE; first audits and matched evidence recorded | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
-| UE-01 — Context Economy | HIGH PRIORITY; v1.2 and focused-receipt experiments available | Lower unnecessary context per useful task while preserving required information and equivalent results. |
-| UE-02 — Execution Economy | ACTIVE; Local-first deployed, limited live verification | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
+| UE-00 — Usage Audit | ACTIVE; first audits, checkpoint CI and matched Git context evidence recorded | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
+| UE-01 — Context Economy | ACTIVE; focused receipts and reusable pinned Git context utility | Lower unnecessary context per useful task while preserving required information and equivalent results. |
+| UE-02 — Execution Economy | ACTIVE; Local-first deployed, pinned Git read batching verified | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
 | UE-03 — Model & Reasoning Economy | PLANNED | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
 | UE-04 — Session & Cache Economy | EARLY EVIDENCE; further comparisons planned | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
-| UE-05 — Integrated Adoption | SCOPED ADOPTION already underway; broader adoption planned | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
+| UE-05 — Integrated Adoption | SCOPED ADOPTION; Git context utility in existing resource module | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
 
 #### UE-00 — Usage Audit
 
@@ -286,6 +286,35 @@ Chip continued the owner-approved roadmap on the same three-question [pinned rea
 The serialization used `{ref,path,blob,content}` for the full document and `{ref,path,blob,selected:[{line,text},...]}` for the projection, with compact JSON and no added whitespace. The exact selected 1-based lines were 37, 39, 45, 48, 87, 89, 158, 165, 167, 169 and 171; compare verbatim against the immutable revision. The retained facts are: CI receipt reduction 2,693 bytes with exact job/step IDs, names/status/conclusions, head SHA and timestamps and five successful commands per run; Debian handoff reduction two connector calls and 1,832 bytes with 13 exact lines; Claude continued from the checkpoint but a real usage-limit switch remained untested. All three assertions matched the source.
 
 This is a 27,030-byte (90.80%) reduction in the *defined serialized payload*, not a live full-output versus focused model-turn A/B: the full payload was reconstructed in code and not returned to the model. The first read included exploratory selector output; that overhead is outside the byte comparison, as are outer tool wrappers, prompt, inference and result delivery. Actual Dot model call, token and allowance deltas were unavailable. Do not compare these bytes to Duet token counters or infer subscription savings. The practical reusable pattern is to keep full authorized source inside the existing code execution block, project evidence with exact source pins and selector verification, and expand only when the task requires it. Reuse selectors only with the same immutable revision; no new runtime or policy.
+
+## UE-01 / UE-02 — Reusable pinned Git context receipts (29 December 2026)
+
+Implemented [git-context.mjs](git-context.mjs) in the existing resource utility: resolve a commit once, read unique paths in one Git batch, verify Git blob hashes, and return requested exact lines or a textual Markdown heading range with source identity. Multiple selectors on the same path reuse one checked object. This is on-demand native execution, not middleware, a model call, a new runtime, or a fixed context budget. The complete source remains accessible; use the full current AGENTS and additional context when needed. No mutable worktree reads or side effects are coalesced.
+
+Actual read-only comparison on the GitHub checkout at [5863ca0](https://github.com/khoa412729/Fundamentals/commit/5863ca00edab0b15537277839b03fed60feb1f39), after PRs #115 and #116. The task was reconstructing current Usage Economy direction, relevant economy guidance, portfolio cross-track ownership and handover, and measurement definitions. Baseline resolved the current commit once and ran git rev-parse and git show for each of four unique paths; candidate resolved once and used git cat-file --batch. Independently compared all six receipts with exact source lines and blob IDs.
+
+| Metric | Separate full source reads | Batched selected receipt |
+|---|---:|---:|
+| Git subprocesses (including source resolution) | 9 | 2 |
+| Unique source paths | 4 | 4 |
+| Serialized UTF-8 JSON payload, including final newline | 95,712 | 13,140 |
+| Required exact source lines retained | 71/71 | 71/71 |
+| One local timing sample, including candidate Node launch | 56 ms | 190 ms |
+
+The candidate removed 82,572 bytes (86.3%) and seven Git subprocesses (77.8%), but was slower in this one local sample. The full baseline payload was assembled in the comparison code; neither arm was a full provider-turn A/B. Checkout, script development, tests and comparison orchestration are outside these scoped counters. The comparison code made no provider calls; model tokens and allowance delta were not observed. This complements, rather than repeats, the previous Dot projection trial: the implemented reusable route operates on a real Git checkout and groups different selectors on the same pinned blob.
+
+Reproduce at the pinned commit using the current script and the following selected ranges (one-based inclusive; pin these ranges to this commit):
+
+| Path | Required ranges | Git blob |
+|---|---|---|
+| AGENTS.md | 52–63 | a869d78808bd3a43f7034a1ab879ca8086584196 |
+| ROADMAP.md | 15–27 | aa5c9d82d62759281f36f91e63c2b777777746bd |
+| agent-harness/operational/PORTFOLIO.md | 28–40; 135–143 | 340b6798aca6f23614e8e506d6149a264fdee8d3 |
+| agent-harness/resource/USAGE-ECONOMY.md | 172–183; 229–240 | 8e78d65a5ef666d5ea084bc233596cf721acfa09 |
+
+The [Node tests](git-context-test.mjs) cover repeated path selection, actual Git hashes, exact Unicode and CRLF lines, empty and large blobs, changed worktree ignored, missing/non-UTF-8 inputs, missing/ambiguous heading, and invalid range. Full reads are available via the explicit wildcard selector; no POC 8-call or 4,096-byte cap is inherited. Adoption is optional in the current [resource README](README.md#on-demand-git-context-receipt) and shared instructions; CI exercises the utility.
+
+**UE-00 continuation:** #115 and #116 were merged, and both pull-request and main-push workflows completed successfully: [115 PR](https://github.com/khoa412729/Fundamentals/actions/runs/52480159436), [115 main](https://github.com/khoa412729/Fundamentals/actions/runs/52480243636), [116 PR](https://github.com/khoa412729/Fundamentals/actions/runs/52480391236), [116 main](https://github.com/khoa412729/Fundamentals/actions/runs/52480552206). The current cloud checkout had zero local Codex JSONL session files in the default session directory when queried; current turn model calls, cache/input/output and allowance remain unknown. Desktop Commander reported POCO online and Zenny offline. This does not establish the status of an individual device CLI or provider session. Do not restart the closed projects or re-run the earlier telemetry baselines merely to fill these gaps.
 
 ## Handoff
 
