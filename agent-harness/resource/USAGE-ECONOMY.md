@@ -176,11 +176,11 @@ Owner approved recording this detailed roadmap on 29 December 2026 ICT. It is th
 | Workstream | Current disposition | Intended outcome |
 |---|---|---|
 | UE-00 — Usage Audit | ACTIVE; reusable session audit and actual controlled Codex turn counters | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
-| UE-01 — Context Economy | ACTIVE; Git receipts and actual matched focused fresh token comparison | Lower unnecessary context per useful task while preserving required information and equivalent results. |
+| UE-01 — Context Economy | ACTIVE; Git receipts, actual matched focused fresh tokens, retained-context delta | Lower unnecessary context per useful task while preserving required information and equivalent results. |
 | UE-02 — Execution Economy | ACTIVE; deterministic pinned source prep and zero agent tool items in matched focused trial | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
 | UE-03 — Model & Reasoning Economy | EARLY EVIDENCE; same-task cross-client observation; owner-selected model/effort comparisons open | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
-| UE-04 — Session & Cache Economy | ACTIVE; actual same-config fresh/resumed repeat measured; broader matched scopes open | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
-| UE-05 — Integrated Adoption | SCOPED ADOPTION; Git receipts verified with actual inference and session audit live on POCO Debian | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
+| UE-04 — Session & Cache Economy | ACTIVE; same-config repeat measured and retained-context delta verified; broader matched scopes open | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
+| UE-05 — Integrated Adoption | SCOPED ADOPTION; Git receipts, retained-context delta and session audit verified on POCO Debian | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
 
 #### UE-00 — Usage Audit
 
@@ -426,10 +426,40 @@ Facts were checked independently against the immutable source: CI receipt remove
 
 **Adoption:** use a verified focused source receipt when the task can be answered from selected immutable evidence, expanding whenever required. Do not omit applicable instructions, assume cached context is cheaper, or automatically reset/switch sessions. For known repeated questions, distinguish reduced tool/elapsed overhead from increased model input. This is actual turn-level evidence for the existing context utility, not a new routing policy or context cap. Real quota-triggered handoff, other workload classes, model/effort-controlled comparisons and attributable subscription-allowance savings are still open.
 
+## UE-01 / UE-04 / UE-05 — Retained context delta across real checkpoints (29 December 2026)
+
+Extend the existing [Git context utility](README.md#reuse-a-retained-prior-receipt) with optional `--prior receipt.json`. The current commit and blobs are still read and verified. For each requested path/selector, exact current line strings are compared with a caller-retained previous full receipt. Unchanged selections carry current source identity/range, the retained prior identity/range, and a selected-line SHA-256; changed/new/unavailable selections carry full current text. The existing full-receipt command is unchanged. `materializeContext` reconstructs the ordinary verified current receipt from the delta and the prior receipt, checking range, identity and digest. Missing/malformed prior data yields full text; missing/tampered retained lines at reconstruction require a full current read, not guessed content. There is no new cache daemon, authorization layer, mandatory context limit, or automatic session reset.
+
+**Actual paired Git checkpoint task.** Reconcile the already-completed Usage Economy handoff between [5417658 (#119)](https://github.com/khoa412729/Fundamentals/commit/541765892284994da68f5f94cb8eece459335987) and [987137d (#120)](https://github.com/khoa412729/Fundamentals/commit/987137d099ef93194d70ea31d5a1e081daddcfca). Use seven task-specific selections across four files:
+
+| Source | Selector at both pins | Delta |
+|---|---|---|
+| AGENTS.md | Usage economy heading | reuse (same blob) |
+| ROADMAP.md | Cross-track direction heading | full (changed) |
+| operational/PORTFOLIO.md | Cross-track direction heading | full (changed) |
+| operational/PORTFOLIO.md | L135–143 (handover protocol) | reuse (changed containing blob; equal selected lines) |
+| resource/USAGE-ECONOMY.md | L172–183 (workstream status) | full (changed) |
+| resource/USAGE-ECONOMY.md | Measurement for the comparison heading | reuse (changed containing blob; equal selected lines) |
+| resource/USAGE-ECONOMY.md | Handoff heading | full (changed) |
+
+The full current control and the delta candidate used the same current pin and selectors. The prior full receipt was prepared once for the controlled comparison, retained in a temporary directory, then the current delta was materialized and deep-equality checked against the ordinary full current receipt. Identical reconstructed source commits, blob IDs, ranges, request ordering and 78/78 lines. Three selections (33 exact lines) were reused; four were included in full.
+
+| Metric | Full current | Current delta with prior retained |
+|---|---:|---:|
+| UTF-8 JSON bytes including stdout newline | 16,777 | 11,273 |
+| Git subprocesses | 2 | 2 |
+| Required selected lines available after reconstruction | 78 | 78 |
+| Local cloud CLI wall time (one sample) | 159 ms | 200 ms |
+| POCO Debian CLI wall time (one sample) | 304 ms | 337 ms |
+
+The delta removed 5,504 bytes, 32.8%, from the already-focused current payload, on both environments. Reconstructing took 3.43 ms on cloud and 18.39 ms on POCO in the measured samples. The previous receipt cost 16,009 bytes to prepare (236 ms cloud, 3,864 ms POCO). If it must be recreated/emitted just for this comparison, previous-plus-delta is 27,282 bytes, 62.6% more than the ordinary full current receipt. Thus use the option only when the exact earlier source selection is actually retained and useful; otherwise ordinary focused reads are the direct route. All timings are samples including CLI startup; no latency gain is asserted. No provider inference was dispatched for the comparison; the receipt bytes are not provider tokens or subscription savings.
+
+**Live verification:** the device remained on clean main at 987137d; the candidate [c581a2d](https://github.com/khoa412729/Fundamentals/commit/c581a2d8e3ac96cf67d1b1eb5e1e90fd56a561f4) was fetched without changing the checkout and extracted to a temporary directory. All three Node tests passed on the cloud checkout and on POCO Debian (including changed/shifted headings, tampered prior, unavailable prior, exact reconstruction, and existing source checks). The device reproduced the exact byte counts and line equivalence, then removed temporary files, exit 0. The device's existing Claude CLI read-only auth status returned logged_in=false, exit 1, so the fresh Claude Code comparison remains unavailable there; Zenny was offline. No sign-in, model/account change, device UI task or runtime change was made.
+
 ## Handoff
 
-The first audit, CI receipt comparison, and [POCO Debian handoff comparison](#poco-debian-resume-comparison--29-december-2026) are recorded above. Reuse the exact run, head and output digest or job receipt where applicable. For interrupted work, continue from [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol), including staged and unstaged state when available, and preserve the owner's manual switch between Codex and Claude.
+Current work: Usage Economy active; [UE-00–UE-05 workstreams](#master-roadmap--ue-00-to-ue-05). Reuse the verified [Git receipt and retained delta](README.md#on-demand-git-context-receipt), [session audit](README.md#on-demand-session-usage-audit), [actual Codex same-config comparison](#ue-01--ue-02--ue-03--ue-04--ue-05--actual-same-config-codex-read-only-comparison-29-december-2026) and [current delta evidence](#ue-01--ue-04--ue-05--retained-context-delta-across-real-checkpoints-29-december-2026). Do not repeat completed trials solely to recover context.
 
-The [independent Claude check](#independent-claude-check--29-december-2026) continued from this record and corrected four readings. Claude Code is signed in on Zenny. Claude Code on POCO Debian was signed out at 14:42 ICT on 29 December and needs the owner's sign-in before a Claude continuation there.
-
-The [actual same-config Codex repeat and focused fresh comparison](#ue-01--ue-02--ue-03--ue-04--ue-05--actual-same-config-codex-read-only-comparison-29-december-2026) is now complete; do not repeat it merely to reconstruct the checkpoint. Run the [same read-only task](#same-task-for-the-claude-code-comparison) in a fresh Claude Code session when it is available within the owner-selected model/account. Reuse the recorded Duet run and compare the three verified answers, four token counters, model and tool calls, and retries. A real manual peer continuation remains useful whenever one occurs. Check result quality and completion, repeat reads, requests, retrieval calls, waits and any retries. Collect a fresh scoped provider snapshot when available. Use the Debian and Zenny device-log baselines, the Windows Codex allowance readout and `claude -p "/usage"` for later comparable observations. The repeated-conversation context cost, account-meter attribution, model/tool behavior during a real usage-limit handoff and cross-client workload savings are still open.
+- Resume from actual GitHub HEAD, checked source pins and existing job/effect receipts; reconcile checkout and interrupted state per [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Preserve manual peer/model/account choice.
+- Open: owner-selected model/effort and [fresh Claude Code pinned comparison](#same-task-for-the-claude-code-comparison) when legitimately available; POCO Claude currently signed out, Zenny offline. Reuse the Duet comparison evidence, check 3/3 answers and provider counters.
+- Open: broader matched workload classes, real quota-triggered manual handoff, attributable allowance delta and repeated-conversation/cache behavior beyond the completed repeat. Observe existing provider meters and local logs (including the prior Debian/Zenny baselines and Claude `/usage`) when relevant; do not force a limit or create monitoring infrastructure. Actual work remains the objective.

@@ -35,6 +35,20 @@ Each path/selector pair returns the exact commit and verified blob, inclusive li
 
 Run `node --test agent-harness/resource/git-context-test.mjs` for the focused checks. The [real checkout comparison](USAGE-ECONOMY.md#ue-01--ue-02--reusable-pinned-git-context-receipts-29-december-2026) records output equivalence, subprocesses, measured bytes and latency; it does not measure subscription usage. The later [same-config Codex trial](USAGE-ECONOMY.md#ue-01--ue-02--ue-03--ue-04--ue-05--actual-same-config-codex-read-only-comparison-29-december-2026) measured actual CLI input/output counters and equivalent verified answers for ordinary fresh, resumed and receipt-assisted fresh turns; the focused run still had more noncached input than ordinary fresh. Use the receipt where it supplies the required evidence, not as a compulsory context or session limit.
 
+### Reuse a retained prior receipt
+
+When the caller already possesses a verified full receipt from the earlier checkpoint, optionally compare it with a new source selection:
+
+```sh
+node agent-harness/resource/git-context.mjs --prior prior-receipt.json HEAD \
+  AGENTS.md '## Usage economy (owner, 27 December 2026)' \
+  agent-harness/operational/PORTFOLIO.md '## Cross-track direction — 28 December 2026'
+```
+
+The current Git source is still resolved, read and blob-verified exactly as before. A selection is marked `reuse` only if every selected line equals the retained prior receipt for the same path and selector; current blob/range, prior blob/range and a SHA-256 of the exact selected-line JSON are provided. This also works when a section moves or its containing file changes without changing the selected lines. New, changed, missing-prior or incompatible selections carry full current text. An unreadable/malformed prior receipt falls back to full selections. The prior receipt remains the caller's retained evidence; no persistent cache or new runtime is created. The ordinary full receipt route remains unchanged.
+
+Call `materializeContext(delta, prior)` from this module to reconstruct the normal current receipt; it verifies the retained source identity, line digest and ranges. If reconstruction fails or the prior lines are no longer available, read the full current selection. Do not generate a prior receipt merely to reduce a later payload, discard instructions already needed for the task, or treat a changed file as unchanged without comparing its selected content. Keep retained evidence private if it contains private source material.
+
 ## Focused tool discovery in Code Mode
 
 When a tool catalog is available inside the current Code Mode execution block, filter names first if the operation is unknown, then retrieve the full descriptors for the operations actually needed. For a known operation, select its exact name directly. Keep descriptor selection in the block rather than emitting the entire plugin inventory to the model. Inspect all needed operation schemas and broaden the selection when ambiguous; never guess parameters or bypass the actual connector permissions.
