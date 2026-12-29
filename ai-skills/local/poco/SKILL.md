@@ -61,6 +61,7 @@ node "$POCO" exec "$A do $P 'tap \"Tìm kiếm\"' 'type - \"cách pha cà phê p
 
 In Debian run `$RUN python3 $R/app_session.py open PACKAGE` as a background command and call `python3 $R/app_session.py do PACKAGE …` directly. `do` waits up to 30 s for a session that is still opening. For one short errand `run PACKAGE STEP …` opens, works and closes.
 
+- For a known label, `look WORD` filters visible items on the device. Expand to `look` or the current tree if ambiguous or missing. For known navigation sequences, use [verified page-specific postconditions](https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/resource/README.md#focused-gui-observation-and-verified-batching-on-poco) when a persistent tab label alone would also match before a tap.
 - `look` lists the page in a few short lines: id, position, text, `press`, `field`, `on`. Then `tap`, `type`, `chain`, `scroll`, `go URL`, `text all`, `ocr`, `shot`, `key`, `wait`, `close`. `python3 $R/app_session.py` alone explains each.
 - Send every step you already know in one `do`. It stops at the first failure and says why. Look again there; do not repeat blindly.
 - A link is the shortest way in: `go https://…`, `go "market://details?id=…"`. Known presses: `chain "Hẹn giờ => Bắt đầu"`.
