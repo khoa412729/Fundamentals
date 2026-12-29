@@ -273,6 +273,20 @@ Owner approved local native shell/runtime or Desktop Commander Local MCP as the 
 - Post-change natural read-only tests: Android Codex chose native `stat` on POCO and obtained 56 bytes, exit 0 (14.55s); Zenny Codex chose native PowerShell and obtained 848 bytes, exit 0 (18.34s). No remote tool invocation inside either agent turn. Previously explicit Local MCP call worked; unprompted file tests chose shell. Outer ChatGPT test orchestration used RDC Remote and no usage delta was measured. Model receipts Android input 34,804 / cached 26,682 / output 67; Windows input 44,650 / cached 34,404 / output 85. Local does not mean free model inference.
 - Existing nonblocking Chrome certificate and Windows unrecognized config setting warnings remain; no approvals, MCP servers, credentials, settings, APK or runtime changed.
 
+## UE-01 — Dot Code Mode projection trial (29 December 2026, 15:18 ICT)
+
+Chip continued the owner-approved roadmap on the same three-question [pinned read-only workload](#same-task-for-the-claude-code-comparison). No external coding agent, device command, provider API or additional subscription was used. Two GitHub connector reads of [the exact file at 157bc13](https://github.com/khoa412729/Fundamentals/blob/157bc1316fb4d2ee1a63a240e4c11f4839ac62b8/agent-harness/resource/USAGE-ECONOMY.md) returned identical text and blob `ea90487285665654f9e0ccaae8ad03e420d6eb80`. Code Mode held the full response in the native execution block and returned selected exact source lines with their line numbers and source identity.
+
+| Metric | Full payload equivalent | Projected receipt |
+|---|---:|---:|
+| UTF-8 bytes of serialized JSON | 29,770 | 2,740 |
+| Three required facts retained | 3/3 | 3/3 |
+| GitHub reads (actual, one per arm) | 1 | 1 |
+
+The serialization used `{ref,path,blob,content}` for the full document and `{ref,path,blob,selected:[{line,text},...]}` for the projection, with compact JSON and no added whitespace. The exact selected 1-based lines were 37, 39, 45, 48, 87, 89, 158, 165, 167, 169 and 171; compare verbatim against the immutable revision. The retained facts are: CI receipt reduction 2,693 bytes with exact job/step IDs, names/status/conclusions, head SHA and timestamps and five successful commands per run; Debian handoff reduction two connector calls and 1,832 bytes with 13 exact lines; Claude continued from the checkpoint but a real usage-limit switch remained untested. All three assertions matched the source.
+
+This is a 27,030-byte (90.80%) reduction in the *defined serialized payload*, not a live full-output versus focused model-turn A/B: the full payload was reconstructed in code and not returned to the model. The first read included exploratory selector output; that overhead is outside the byte comparison, as are outer tool wrappers, prompt, inference and result delivery. Actual Dot model call, token and allowance deltas were unavailable. Do not compare these bytes to Duet token counters or infer subscription savings. The practical reusable pattern is to keep full authorized source inside the existing code execution block, project evidence with exact source pins and selector verification, and expand only when the task requires it. Reuse selectors only with the same immutable revision; no new runtime or policy.
+
 ## Handoff
 
 The first audit, CI receipt comparison, and [POCO Debian handoff comparison](#poco-debian-resume-comparison--29-december-2026) are recorded above. Reuse the exact run, head and output digest or job receipt where applicable. For interrupted work, continue from [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol), including staged and unstaged state when available, and preserve the owner's manual switch between Codex and Claude.
