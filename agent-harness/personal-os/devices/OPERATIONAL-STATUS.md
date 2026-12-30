@@ -2,7 +2,7 @@
 
 **POCO is no longer tracked here.** Its [plan](../../../agent-harness/operational/POCO-PRE-UXUI.md#current-state) has the installed version and what comes next. The POCO results below are from DroidPilot, the app that AI Connector replaced, and are kept as history. For ways into both devices see [peer access](../../../agent-harness/operational/PEER-CODING.md#actual-peer-handoff-on-19-december-2026).
 
-**Zenny:** unchanged since the acceptance below. It has been offline in Remote Desktop Commander since 21 December 2026 (read on 24 December).
+**Zenny:** [30 December live check and handoff](ZENNY.md). RDC online, parent pins verified, child stopped. Earlier acceptance below is historical.
 
 Date: 2026-12-15 ICT. Owner accepted provisional closure of foundational capability development for both devices and transition to operational use and demand-driven maintenance. Status: OPERATIONAL_LIMITED_SCOPE (both devices). This is historical acceptance evidence, not a live connectivity signal, a new runtime release or an authorization grant.
 

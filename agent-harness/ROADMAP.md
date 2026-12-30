@@ -93,4 +93,4 @@ ACC was retired and deleted by the owner on 25 December 2026. Reuse existing Per
 
 **30 December — [Security & Sovereignty](operational/SECURITY-SOVEREIGNTY.md) · FOUNDATION VERIFIED WITHIN TESTED SCOPE.** Zenny and POCO passed device acceptance. Maintain on demand. The integrations cover authority, log disclosure, pinned source recovery, connector delegation, upstream catalogs and POCO deployment and memory evidence. The [workstreams and handoff](operational/SECURITY-SOVEREIGNTY.md#handoff) distinguish tested behavior from device and provider coverage.
 
-Zenny Harness remains an investigation topic. Public Internet Agent remains a long-term concept. Native device execution with hosted inference continues. Offline POCO phase 5 and active POCO development remain closed.
+[Zenny Harness](personal-os/devices/ZENNY.md) is active. Public Internet Agent remains a long-term concept. Native device execution with hosted inference continues. Offline POCO phase 5 and active POCO development remain closed.

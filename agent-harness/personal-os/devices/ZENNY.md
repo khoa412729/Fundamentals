@@ -1,0 +1,49 @@
+﻿# Zenny Harness | Windows execution and handoff
+
+30 December 2026. Active development, limited operational scope. Base main c57a2cf (#164). Read the merged PR and its checks for delivery, then compare current main with the device. Historical December acceptance remains scoped to its original session.
+
+## Run locally
+
+From Fundamentals in PowerShell, set $agent to the installed agent.py path.
+
+    $d = 'agent-harness/personal-os/devices'
+    python $agent skill-context
+    python -B "$d/zenny_status.py" $agent
+    python -B "$d/zenny_status_test.py"
+    python -B "$d/zenny_smoke.py"
+    node "$d/self-test.mjs"
+
+The status command projects only selected fields. Exit success means the projection ran. Check parent_verified, child_query_verified and worker separately. LIVE_READY_REPORTED describes a report, not authorization, target identity, isolation or successful input. Missing status data stays unverified. The smoke test needs Windows PowerShell, Edge in the usual x86 Program Files location and a Windows OCR language. It uses a disposable browser profile, a local HTML page, a rendered image and a synthetic COM dictionary. No real desktop capture, clipboard content, user browser profile or GUI input. Endpoint equality cannot exclude transient changes. If a probe fails, use independent native operations that still work.
+
+## Current observations and design
+
+- Windows 11 Home Single Language build 26300, Core Ultra 5 225H, 14 logical processors, Arc 130T, 15.37 GiB visible RAM (4.25 GiB free), 73/242 GiB free on C/D, one adapter up. Snapshot only. Keep GPU and CPU choices workload-specific. No acceleration or sustained-load claim.
+- Existing AI workspace has Runtime, Repositories, Sandbox, Logs, Artifacts and Checkpoints. Fundamentals main was clean and sparse. Use a separate Git worktree for development so sparse omissions, user edits and checkout switches do not affect the operational copy. Leave prior manifests, backups, local workers, databases and peer bridge intact. Versioned copies are recovery candidates, not evidence of active duplicates. Old universal-hci sparse selection remains a checkout pattern only.
+- Windows PowerShell, Python 3.15.2, Git 2.56.1, gh, Node 24.23, .NET command, Codex 0.179 and Claude Code 2.1.358 discovered. PIL and cv2 import specs present. Playwright, pywinauto, win32com and psutil not found in that Python. No need to install these for the tested paths. Two Codex MCP entries, twelve plugin config entries, one global Claude MCP entry and four directories across peer skill roots. Configuration does not establish service availability.
+- RDC 0.3.9 reached Windows. Codex-configured Desktop Commander Local 0.3.9 started over stdio and listed 25 tools. read_file matched a fixture source line. This diagnostic ran from a cloud-initiated Windows command, not a Codex or Claude turn. Prefer direct native tools on host. From cloud, send a complete local operation and return its result. Reconcile delayed tool calls by call ID or PID and inspect artifacts before repeating.
+- Parent status 32.0-candidate verified 25 pins. Child status query verified, live false, health STOPPED (IDENTITY_OR_ACTIVITY_LOST), host READY. Historical session identifiers do not bind a new job. No restart. Keep parent status, manifest counts and worker liveness distinct. Existing child_backend exposes workflow start/status/resume and interaction status. No evidence for safe resumption of an old live job.
+- Keep Universal Agent and its local manifests in place. Reuse POCO runtime/checkpoint.cjs principle of keeping values out of journals, and its separation of navigation from execution. Android input and transport are device-specific. Reuse existing Git receipts, workflow IDs and peer handoff. No second worker, scheduler, login, or always-on UI. DesktopCommanderMCP fork is a fallback source if a concrete upstream issue arises. MeshCentral and its MCP fork duplicate transport for this task. Context-mode and rtk are optional output tools, not required to read a compact projection.
+
+## Delivery and next evidence
+
+| Track | Evidence | Next executable work and acceptance |
+|---|---|---|
+| ZH-00 PARTIAL | Live inventory above | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
+| ZH-01 PARTIAL | Status and interaction queries succeeded despite stopped worker | Repeat live app and isolation checks only in an already available suitable session. |
+| ZH-02 VERIFIED for design | Native shell plus existing adapters and receipts | Revisit transport only if a measured job needs it. |
+| ZH-03 VERIFIED for tested paths | Git worktree, Python, Node, PowerShell, file creation, process completion, compact diagnostics | Exercise app-specific build and debug tools on the next matching workload. |
+| ZH-04 PARTIAL | UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
+| ZH-05 PARTIAL | Headless fixture completed with matching foreground endpoints and clipboard sequence | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
+| ZH-06 PARTIAL | Recovered delayed process outcomes from local files and Git state | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
+| ZH-07 PARTIAL | Cloud to RDC, local MCP and GitHub CLI exercised | Direct peer turns, other connectors and cross-device jobs unverified. No automatic peer switch. |
+| ZH-08 PARTIAL | One compact command exposes the stale-session distinction | No observed need for a resident dashboard. Reassess on recurring manual recovery work. |
+| ZH-09 PARTIAL | Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
+| ZH-10 PARTIAL | Local Windows fixtures and portable status tests | Verify merged source and device readback. Full adoption awaits real concurrent use and recovery evidence. |
+
+## Technical references
+
+- [Windows stations](https://learn.microsoft.com/en-us/windows/win32/winstation/window-stations) own clipboard and desktop resources. A virtual desktop switch alone does not demonstrate input isolation. [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput) is subject to UIPI. Distinguish that from a stale worker.
+- [UIA threading](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-threading) informs separate-process observation. Consider [FlaUI](https://github.com/FlaUI/FlaUI) for richer controls if direct UIA fails. [Playwright contexts](https://playwright.dev/docs/browser-contexts) isolate browser state for multi-step tests. Current fixture uses installed Edge.
+- [MCP transports](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports), [Codex](https://developers.openai.com/codex/mcp/), [Claude Code](https://code.claude.com/docs/en/mcp), [Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP). Keep local stdio for local clients and existing cloud bridge for remote work.
+
+Rollback via a scoped Git revert and fast-forward the operational checkout. No installed agent binaries or session lifecycle changes to reverse.

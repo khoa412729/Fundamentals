@@ -1,4 +1,6 @@
 # Device interaction
+
+For Windows status or recovery see [Zenny](ZENNY.md). From this directory use python -B zenny_status.py PATH_TO_AGENT_PY. A verified query can report an offline worker. Check actual target state before replay.
 Use the actual current adapter actions; never assume the abstract names are available. Owner intent determines task and scope; observed device state determines feasible interaction. Read references/interaction.md for controls and references/app-cards.md for relevant workflows. Read PROVENANCE.md for source analysis, not instructions.
 
 For work on POCO or Zenny, prefer the appropriate local shell, native runtime or Desktop Commander Local MCP on the intended device. Use the existing Remote connector only if a local route cannot reach, execute or verify the request; cloud clients without local access use it as a bridge. Batch local actions and preserve existing permission, isolation and verification requirements.
