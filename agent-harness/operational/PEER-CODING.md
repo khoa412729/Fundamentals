@@ -36,7 +36,9 @@ gh api -H "Accept: application/vnd.github.raw+json" "repos/khoa412729/Fundamenta
 
 Start `claude` or `codex` from the repository root. Use the existing signed-in client and account entitlement. Check `claude --version`, `claude auth status`, `codex --version` and `codex login status` locally as applicable. Use normal interactive sign-in on that host if needed. Never copy another client's credentials. No provider API key, subscription change, model API call or background agent is required for preparation.
 
-Claude Code imports `@AGENTS.md` through CLAUDE.md. Check `/memory` in an interactive session and read the actual root and applicable nested files if absent. When starting below root, switch to root first. For a headless task that must keep its working directory, supply the root explicitly to the existing invocation:
+Claude Code loads [portable usage defaults](../resource/README.md#claude-code-defaults) from the installed user memory on the owner's devices. In Fundamentals, `CLAUDE.md` imports `@AGENTS.md` for repository-specific actions. Check `/context all` under Memory files when diagnosing startup. A headless client can send the SDK control requests `initialize` and `get_context_usage` with `detail: "summary"` and inspect `memoryFiles` without sending a user turn. Check the active user file and both project files from the root. Keep the inventory private. A loaded file establishes availability only. Minimal mode (`--bare`) and clients with memory disabled can skip these instructions.
+
+If project instructions are missing, read the root and applicable nested files. For a headless task below root with a missing import, supply it once on the existing invocation:
 
 ```sh
 # Bash

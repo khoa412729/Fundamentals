@@ -5,7 +5,26 @@ Accepted POC scope: on-demand, Chat-first pure optimizer and matched read-only G
 - [Design](DESIGN.md) · [Engine](engine.mjs) · [Tests](self-test.mjs)
 - [Matched live benchmark](benchmark.json) · [Regression evidence](regression-evidence.json) · [Acceptance](acceptance-v1.2.0.json) · [Development checkpoint](checkpoint.json)
 
-**Current continuation:** [Usage Economy audit and matched receipt comparison](USAGE-ECONOMY.md#usage-audit--29-december-2026). The procedure below documents the historical v1.2 POC, not a mandatory system-wide runtime policy.
+**Current continuation:** [Usage Economy audit and matched receipt comparison](USAGE-ECONOMY.md#usage-audit--29-december-2026). The Bootstrap section documents the historical v1.2 POC.
+
+## Claude Code defaults
+
+The root [CLAUDE.md](../../CLAUDE.md) imports [AGENTS.md](../../AGENTS.md) at project startup. Use its shared instructions immediately. Read only the relevant recipes below. The historical optimizer setup is independent.
+
+For the owner’s Claude Code profiles on POCO and Zenny, the text between and including the two markers below is the portable part of the existing user memory. Deploy only this reviewed block to the active Claude configuration directory’s `CLAUDE.md`. Preserve all other bytes and avoid duplicate markers. To roll back remove just this block and its added separator. Do not import a whole repository into unrelated projects. [Startup verification](../operational/PEER-CODING.md#clients-and-host-access).
+
+```markdown
+<!-- personal-ai-os:usage-economy:start -->
+## Usage Economy
+
+Apply these defaults from the first turn, including delegated work. Preserve scope, permissions, quality and the user’s model and effort.
+- Start with applicable instructions and the current task record. Reuse verified context. Read changed or missing sections first and expand when necessary. Keep reusable instructions stable.
+- Batch independent checks. Process large results locally, return relevant facts and errors, and retain exact sources. Omit repeated evidence only if the recipient can recover it. Give each agent a distinct outcome and shared source references.
+- Test affected behavior and verify the final effect. Use one wait for long jobs. Reconcile jobs by ID before retrying. Continue feasible work through completion.
+- At handoff or before compaction when possible, save decisions, open work and the next action in the existing task record. Tie critical values to a commit or run and a path, range or digest. On resume or after compaction, recheck live state and recover missing facts from that source.
+- Use the relevant section of Fundamentals/agent-harness/resource/README.md when available. Keep usage audits on demand. Never infer Claude cache lifetime or quota from another client.
+<!-- personal-ai-os:usage-economy:end -->
+```
 
 ## Bootstrap and workflow
 
@@ -94,10 +113,11 @@ Use the existing local logs, without starting a model session, when provider cou
 
 ```sh
 python3 -B agent-harness/resource/session-usage.py
+python3 -B agent-harness/resource/session-usage.py --claude-only
 python3 -B agent-harness/resource/session-usage.py --since 2026-12-19T00:00:00+07:00 --until 2026-12-27T00:00:00+07:00
 ```
 
-The optional bounds are inclusive start and exclusive end, applied to recorded timestamps. The default roots are the current user's Codex sessions and Claude projects directories; `--codex-root` and `--claude-root` accept alternate authorized local roots. Output contains aggregate counters and time scope only, not prompt text, session/message IDs, local paths, account metadata or rate-limit values.
+Use `--claude-only` to skip the Codex directory. For a nonstandard Claude configuration supply `--claude-root` pointing at its projects directory. The optional bounds are inclusive start and exclusive end, applied to recorded timestamps. The default roots are the current user's Codex sessions and Claude projects directories; `--codex-root` and `--claude-root` accept alternate authorized local roots. Output contains aggregate counters and time scope only, not prompt text, session/message IDs, local paths, account metadata or rate-limit values.
 
 - **Codex:** group recorded sessions, count token-count events and distinct cumulative snapshots separately, and report the latest cumulative snapshot (never a sum of repeated cumulative counters or a time-window delta). Retain the optional provider cache-write counter when observed; do not assume that it is independent of other input fields. Use first/last provider-reported last-usage fields only for sessions with at least two distinct snapshots.
 - **Claude:** deduplicate streamed usage rows by assistant message ID, retaining the latest observed row before applying the window. Count complete messages only when all four counters and a stop reason are present, distinguish provisional/incomplete rows, and report paired earliest/latest completed messages in the same recorded session.
