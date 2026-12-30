@@ -1,6 +1,27 @@
-﻿# Zenny Harness | Windows execution and handoff
+﻿# Zenny Harness | Unified Windows application
 
-30 December 2026. Active development, limited operational scope. Base main c57a2cf (#164). Read the merged PR and its checks for delivery, then compare current main with the device. Historical December acceptance remains scoped to its original session.
+30 December 2026. Owner direction replaces the diagnostics-only UI plan. Deliver one Windows application analogous to POCO Harness, with Windows-native implementation and independent versioning. One product and installation, with shared operations for GUI, CLI and eventually MCP. A single product may still use separate processes for isolation, installed developer tools and long tasks.
+
+## Application roadmap
+
+| Stage | Tracks | Deliverable and evidence |
+|---|---|---|
+| 0.1 Foundation | ZH-00/01/02/03/08 | WinForms EXE, dashboard, optional tray, CLI, native verified copy, embedded status and receipt readers. Verify on Windows with and without agent integration. |
+| 0.2 Native work | ZH-03/06 | Integrate shell, process, environment and file operations with live status, cancellation and durable outcomes. Reuse current process and receipt mechanisms. Reconcile after caller loss using the actual destination. Test a long job and restart the client. |
+| 0.3 Computer use | ZH-04/05 | Move UIA, COM, browser, OCR and window targeting into shared operations. Exercise Unicode, DPI, real app state, headless concurrency, clipboard and focus. Bind an already available isolated session when appropriate. Do not start a stopped child. |
+| 0.4 Connectivity | ZH-07 | Expose shared operations to MCP clients. Test local Codex and Claude Code separately, remote access and device handoff without automatic peer turns or new grants. |
+| 0.5 Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
+| 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
+
+## 0.1 implementation and handoff
+
+[Source and commands](zenny/README.md). The device already offered Framework C# tooling and no dotnet SDK. Use that toolchain for this slice. Build locally from reviewed source. CI runs the executable on Windows. The app owns native copy, dashboard and CLI. It embeds the existing Python diagnostic readers and delegates to the installed agent for legacy state. A missing interpreter or agent does not prevent native copy. Historical v28 verified_file_copy is a pinned fixture and its missing dependencies remain unresolved. Use the new copy operation for ordinary file work. A CLI receipt is returned to the caller, not added to legacy job history.
+
+Windows evidence on the development build: dashboard rendered offscreen, Unicode path and 1 MiB digest passed, equal destination preserved, different destination unchanged, empty file and two competing writers passed. Agent integration reported 25 pins, offline worker and four historical receipts. Visible GUI, tray interaction, DPI and installer lifecycle need separate evidence. No automatic startup or session changes.
+
+
+
+## Prior device evidence
 
 ## Run locally
 
@@ -22,7 +43,7 @@ The status command projects only selected fields. Exit success means the project
 - Windows PowerShell, Python 3.15.2, Git 2.56.1, gh, Node 24.23, .NET command, Codex 0.179 and Claude Code 2.1.358 discovered. PIL and cv2 import specs present. Playwright, pywinauto, win32com and psutil not found in that Python. No need to install these for the tested paths. Two Codex MCP entries, twelve plugin config entries, one global Claude MCP entry and four directories across peer skill roots. Configuration does not establish service availability.
 - RDC 0.3.9 reached Windows. Codex-configured Desktop Commander Local 0.3.9 started over stdio and listed 25 tools. read_file matched a fixture source line. This diagnostic ran from a cloud-initiated Windows command, not a Codex or Claude turn. Prefer direct native tools on host. From cloud, send a complete local operation and return its result. Reconcile delayed tool calls by call ID or PID and inspect artifacts before repeating.
 - Parent status 32.0-candidate verified 25 pins. Child status query verified, live false, health STOPPED (IDENTITY_OR_ACTIVITY_LOST), host READY. Historical session identifiers do not bind a new job. No restart. Keep parent status, manifest counts and worker liveness distinct. Existing child_backend exposes workflow start/status/resume and interaction status. No evidence for safe resumption of an old live job.
-- Keep Universal Agent and its local manifests in place. Reuse POCO runtime/checkpoint.cjs principle of keeping values out of journals, and its separation of navigation from execution. Android input and transport are device-specific. Reuse existing Git receipts, workflow IDs and peer handoff. No second worker, scheduler, login, or always-on UI. DesktopCommanderMCP fork is a fallback source if a concrete upstream issue arises. MeshCentral and its MCP fork duplicate transport for this task. Context-mode and rtk are optional output tools, not required to read a compact projection.
+- Keep Universal Agent and its local manifests in place. Reuse POCO runtime/checkpoint.cjs principle of keeping values out of journals, and its separation of navigation from execution. Android input and transport are device-specific. Reuse existing Git receipts, workflow IDs and peer handoff. Tray mode is optional. DesktopCommanderMCP fork is a fallback source if a concrete upstream issue arises. MeshCentral and its MCP fork duplicate transport for this task. Context-mode and rtk are optional output tools, not required to read a compact projection.
 
 ## Delivery and next evidence
 
@@ -36,7 +57,7 @@ The status command projects only selected fields. Exit success means the project
 | ZH-05 PARTIAL | Headless fixture completed with matching foreground endpoints and clipboard sequence | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
 | ZH-06 PARTIAL | Recovered delayed process outcomes from local files and Git state | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
 | ZH-07 PARTIAL | Cloud to RDC, local MCP and GitHub CLI exercised | Direct peer turns, other connectors and cross-device jobs unverified. No automatic peer switch. |
-| ZH-08 PARTIAL | One compact command exposes the stale-session distinction | No observed need for a resident dashboard. Reassess on recurring manual recovery work. |
+| ZH-08 PARTIAL | One compact command exposes the stale-session distinction | Use the unified app roadmap above for the current UI plan. |
 | ZH-09 PARTIAL | Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
 | ZH-10 PARTIAL | Local Windows fixtures and portable status tests | Verify merged source and device readback. Full adoption awaits real concurrent use and recovery evidence. |
 
