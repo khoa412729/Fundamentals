@@ -59,7 +59,7 @@ def inspect(root, row, algorithm):
         # The explicitly supplied root may be a link; do not traverse a linked
         # descendant directory while reconciling the repository-relative paths.
         parent = root
-        for part in Path(name).parts[:-1]:
+        for part in path.relative_to(root).parts[:-1]:
             parent = parent / part
             info = parent.lstat()
             if stat.S_ISLNK(info.st_mode):
