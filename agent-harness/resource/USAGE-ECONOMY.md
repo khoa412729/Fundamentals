@@ -6,7 +6,7 @@
 
 Increase useful, verified completed work per existing AI subscription allowance, with comparable quality and actual outcomes. Reduce model/context waste, unnecessary calls, long-session rereads, redundant work and repeated handovers. Preserve completion-driven execution, required security, real task verification, the owner's choice of model/effort and manual peer switching. Efficiency is not a reason to truncate work, refuse tasks or add fixed limits.
 
-Current baseline: Personal AI OS v3.2; POCO Harness 6.0 build 143, hosted inference with native/device execution and existing Debian fallback; Zenny Universal Agent. POCO development and its offline phase 5 are closed, ACC/OCI retired. No dependency on local inference, additional paid APIs, new infrastructure or new product versions.
+Current baseline: Personal AI OS v3.2; POCO Harness 6.0.2 build 145, hosted inference with native/device execution and existing Debian fallback; Zenny Universal Agent. POCO development and its offline phase 5 are closed, ACC/OCI retired. No dependency on local inference, additional paid APIs, new infrastructure or new product versions.
 
 ## Existing evidence
 
@@ -180,7 +180,7 @@ The owner approved these workstreams on 29 December 2026 ICT. The table reflects
 | UE-02 — Execution Economy | VERIFIED in scope. Use local execution, [batching and focused observations](README.md#handoff-across-pinned-observations). | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
 | UE-03 — Model & Reasoning Economy | VERIFIED for the [four tested configurations](#cloud-quality-and-observation-handoff). [Claude measurements](#claude-code-measurements-31-december-2026-ict) recorded on 31 December, one sample each. | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
 | UE-04 — Session & Cache Economy | PARTIAL. Verified [controlled compaction](#automatic-compaction-and-cache-stability), [two-hour gaps](#two-hour-cache-observations) and [manual continuation after exhaustion](#natural-usage-limits-and-continuation). Default trigger unverified. | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
-| UE-05 — Integrated Adoption | VERIFIED for deployment. Shared instructions and [Claude Code startup](#claude-code-startup) checked. [Claude task costs](#claude-code-measurements-31-december-2026-ict) measured on 31 December. The effect of the guidance itself remains unmeasured. | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
+| UE-05 — Integrated Adoption | VERIFIED for deployment. Shared instructions and [Claude Code startup](#claude-code-startup) checked. [Claude task costs](#claude-code-measurements-31-december-2026-ict) measured on 31 December. See the [controlled comparison](#guidance-comparison-and-coding). | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
 
 #### UE-00 — Usage Audit
 
@@ -1356,3 +1356,33 @@ Same short prompt, fresh sessions in the order shown. Effort requested by flag, 
 | Opus 5.6 | high | 2 | 2630 | 4148 | 315 | 3392 |
 
 Low-effort follow-ups both returned [24179,8179]. Sonnet resumed with 4/477/7123/9, Opus with 4/265/6774/10 in the same counter order. Sonnet manual /compact produced a compact_boundary marker, then the identical question returned the same pair with 2/5248/3168/24. Slash command counters were zero, so the full cost of compaction remains unknown. No forced quota exhaustion or default threshold change.
+
+## Claude follow-up on 31 December 2026
+
+### Guidance comparison and coding
+
+Zenny Claude Code 2.1.358, fresh sessions, low effort requested. The same read-only research question used three Markdown exports at 5a4d096. Both conditions ran in CLI safe mode with Read, Grep and Glob. Only the guided sessions received the deployed Usage Economy block through append-system-prompt. A marker from the block appeared only in their session records. Order as shown, one observation per condition. No change to user settings.
+
+| Model 5.6 | Guidance | Ordinary | Creation | Cache read | Total input | Output | Tools | CLI ms | Words |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Sonnet | Off | 8 | 86448 | 80287 | 166743 | 1472 | 5 | 14204 | 211 |
+| Sonnet | On | 8 | 86811 | 81451 | 168270 | 1446 | 5 | 13333 | 215 |
+| Opus | On | 8 | 17960 | 32335 | 50303 | 1522 | 6 | 20845 | 232 |
+| Opus | Off | 8 | 23517 | 42262 | 65787 | 1626 | 8 | 17989 | 233 |
+
+All four recovered the three percentage reductions, both 9/9 results, 472 versus 7,868 noncached tokens, source recovery and a UI postcondition. Both Opus replies exceeded the requested 220-word ceiling by whitespace count. Guided Opus used 23.54% less input but took longer. Sonnet used 0.92% more input. Sonnet read broad sections in both conditions, while Opus used targeted searches. No universal gain or model ranking follows from this sample.
+
+In separate guided trials both models edited the same three Python fixtures for cumulative usage deltas, report output and unit tests. Independent checks passed every combination of four integer counters from -1 to 8 inclusive (10,000 tuples per model, checking both functions), including invalid inputs and counter reversals. Opus added three passing tests and used 15,869 input, 1,518 output and 16,863 ms. Sonnet added two passing tests and used 16,736 input, 1,274 output and 8,989 ms. Test time excluded. The shared allowance display moved from 72% to 79% in the five-hour window and 8% to 9% weekly during concurrent activity. These are account readings only.
+
+### Interrupted audit and automatic compaction
+
+A controlled stop terminated a Sonnet CLI process after the first successful tool response, before a final answer. The summary lacked counts. With a continuation instruction and no added evidence, the same session recovered the six CI logs, identified the incorrect draft ID 52725505857 and returned strict JSON. Independent SHA-256 and group-based checks confirmed all 36 cells. The operator verified file integrity, Claude compared mappings and recovered the counts. Resumed invocation counters were 12 ordinary, 11,923 creation, 32,097 read and 1,028 output. This demonstrates same-session recovery after interruption, not resumption of an in-flight inference or a real allowance-driven peer switch.
+
+POCO Debian metadata had four automatic boundary records representing two unique event UUIDs. Each appeared twice. The following values are Claude event metadata, separate from Codex observations.
+
+| Date ICT | Model | Context before | Context after | Duration ms |
+|---|---|---:|---:|---:|
+| 19 Dec | Opus 5.5 | 368243 | 18752 | 78442 |
+| 26 Dec | Opus 5.6 | 368621 | 38653 | 39001 |
+
+Both have subsequent assistant records. Automatic triggers do not establish the exact default threshold, full summarization cost or quota delta. The scanned Windows sample had one manual marker and native Android had none. No new evidence of actual cross-client exhaustion was found.
