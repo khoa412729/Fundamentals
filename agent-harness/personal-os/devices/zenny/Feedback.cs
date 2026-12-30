@@ -83,6 +83,92 @@ static partial class Feedback
             return new { status = "OBSERVED", controls = rows, missing };
         }
 
+        delegate void EventProc(IntPtr hook, uint kind, IntPtr hwnd, int obj, int child, uint tid, uint time);
+        [DllImport("user32.dll")]
+        static extern IntPtr SetWinEventHook(uint first, uint last, IntPtr module, EventProc callback,
+            uint process, uint threadId, uint flags);
+        [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr hook);
+        [DllImport("user32.dll")]
+        static extern uint MsgWaitForMultipleObjectsEx(uint count, IntPtr handles, uint timeout, uint mask, uint flags);
+        [StructLayout(LayoutKind.Sequential)]
+        struct Message
+        {
+            public IntPtr hwnd;
+            public uint id;
+            public UIntPtr wParam;
+            public IntPtr lParam;
+            public uint time;
+            public int x, y;
+            public uint extra;
+        }
+        [DllImport("user32.dll", EntryPoint = "PeekMessageW")]
+        static extern bool PeekMessage(out Message message, IntPtr hwnd, uint first, uint last, uint flags);
+
+        internal Dictionary<string, object> WaitForToggle(long id, string desired, int budget)
+        {
+            if (budget < 0 || (desired != "On" && desired != "Off")) throw new ArgumentException();
+            var clock = Stopwatch.StartNew();
+            var json = new System.Web.Script.Serialization.JavaScriptSerializer();
+            var target = new IntPtr(id);
+            int reads = 0, events = 0;
+            IntPtr hook = IntPtr.Zero;
+            // Out-of-context callbacks run on this worker. They only invalidate the
+            // observation; every success still requires a fresh bound UIA read.
+            EventProc notify = delegate(IntPtr source, uint kind, IntPtr hwnd, int obj, int child, uint tid, uint time) {
+                if (hwnd == target) events++;
+            };
+            try
+            {
+                while (true)
+                {
+                    int prior = events;
+                    var row = json.Deserialize<Dictionary<string, object>>(Zenny.Json(Execute("read " + id)));
+                    row["reads"] = ++reads;
+                    row["waitElapsedMs"] = clock.ElapsedMilliseconds;
+                    row["stateEvents"] = events;
+                    row["hookActive"] = hook != IntPtr.Zero;
+                    if (!"OBSERVED".Equals(row["status"]) || desired.Equals(row["after"])) return row;
+                    long remaining = budget - clock.ElapsedMilliseconds;
+                    if (remaining <= 0)
+                    {
+                        row["status"] = "TIMEOUT";
+                        return row;
+                    }
+                    if (reads == 1 && pid != 0 && Bound(target))
+                    {
+                        // EVENT_OBJECT_STATECHANGE, process-scoped, WINEVENT_OUTOFCONTEXT.
+                        hook = SetWinEventHook(0x800A, 0x800A, IntPtr.Zero, notify, pid, 0, 0);
+                        if (hook != IntPtr.Zero) continue; // close read/subscribe race
+                    }
+                    if (hook == IntPtr.Zero)
+                    {
+                        Thread.Sleep((int)Math.Min(16L, remaining));
+                        continue;
+                    }
+                    // Drain pending callbacks without consuming application messages.
+                    // A periodic read covers providers that omit state notifications.
+                    long next = Math.Min(budget, clock.ElapsedMilliseconds + 64);
+                    while (events == prior)
+                    {
+                        Message message;
+                        PeekMessage(out message, IntPtr.Zero, 0, 0, 0);
+                        long delay = next - clock.ElapsedMilliseconds;
+                        if (events != prior || delay <= 0) break;
+                        if (MsgWaitForMultipleObjectsEx(0, IntPtr.Zero, (uint)delay, 0x04FF, 0) == uint.MaxValue)
+                        {
+                            Thread.Sleep((int)Math.Min(16L, delay));
+                            break;
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                if (hook != IntPtr.Zero) UnhookWinEvent(hook);
+                GC.KeepAlive(notify);
+            }
+        }
+
         internal object Execute(string line)
         {
             var clock = Stopwatch.StartNew();
@@ -103,6 +189,9 @@ static partial class Feedback
                 if (a.Length > 0 && (a[0] == "text" || a[0] == "matches")) return TextCommand(a);
                 long id;
                 int wait = 0;
+                if (a.Length == 4 && a[0] == "wait" && long.TryParse(a[1], out id) &&
+                    (a[2] == "On" || a[2] == "Off") && int.TryParse(a[3], out wait) && wait >= 0)
+                    return WaitForToggle(id, a[2], wait);
                 bool read = a.Length == 2 && a[0] == "read";
                 if (!read && !((a.Length == 4 || a.Length == 5) && a[0] == "ensure" &&
                     (a[2] == "On" || a[2] == "Off") && int.TryParse(a[3], out wait) && wait >= 0))

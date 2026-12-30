@@ -32,7 +32,7 @@ static class Mcp
     }
 
     static readonly object[] Tools = {
-        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
+        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), wait(selector) for enabled visible element, inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
             new { type = "object", properties = new { op = new { type = "string" } }, required = new[] { "op" }, additionalProperties = true }),
         BatchTool("batch", "Run ordered local steps with full zenny_ tool name and arguments. Stops on error. Use individual calls for image results and edge steps.",
             new { type = "object", properties = new { name = new { type = "string" }, arguments = new { type = "object" } }, required = new[] { "name", "arguments" }, additionalProperties = false }),
@@ -87,24 +87,8 @@ static class Mcp
     static object WaitForToggle(Feedback.Session session, long hwnd, string desired, int budget)
     {
         if (budget < 0 || (desired != "On" && desired != "Off")) throw new ArgumentException();
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        var json = new JavaScriptSerializer();
-        int reads = 0;
-        while (true)
-        {
-            var row = json.Deserialize<Map>(Zenny.Json(session.Execute("read " + hwnd)));
-            row["reads"] = ++reads;
-            row["waitElapsedMs"] = clock.ElapsedMilliseconds;
-            if (Field(row, "status") != "OBSERVED") return Result(row, true);
-            if (desired.Equals(row["after"])) return Result(row, false);
-            long remaining = budget - clock.ElapsedMilliseconds;
-            if (remaining <= 0)
-            {
-                row["status"] = "TIMEOUT";
-                return Result(row, true);
-            }
-            Thread.Sleep((int)Math.Min(16L, remaining));
-        }
+        var row = session.WaitForToggle(hwnd, desired, budget);
+        return Result(row, Field(row, "status") != "OBSERVED");
     }
 
     static System.Diagnostics.Process edge;

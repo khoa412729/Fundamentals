@@ -31,6 +31,11 @@ def main():
             <input type=checkbox id=box><button id=save>Save</button><button disabled>Other</button>
             <output id=state>""" + ("saved" if saved else "new") + """</output>
             <script>
+            document.querySelector('#box').onchange=()=>{
+              const button=document.createElement('button');
+              button.disabled=true; button.id='ready'; document.body.append(button);
+              setTimeout(()=>{ button.disabled=false; button.textContent='ready' }, 120)
+            }
             document.querySelector('#save').onclick=async()=>{
               await fetch('/',{method:'POST', body:document.querySelector('#name').value});
               document.querySelector('#state').textContent='saved'
@@ -85,6 +90,11 @@ def main():
         rows = batch([probe, change, change, probe],
                      ["OBSERVED", "VERIFIED", "ALREADY_MATCHES", "OBSERVED"])
         assert rows[0]["checked"] is False and rows[-1]["checked"] is True
+        ready = dict(op="wait", selector="#ready", waitMs=3000)
+        batch([ready, dict(op="check", verify="#ready", equals="ready", waitMs=0)],
+              ["VERIFIED", "VERIFIED"])
+        for selector in ("button", "button:disabled", "#absent"):
+            batch([dict(ready, selector=selector, waitMs=20), click], ["TIMEOUT"])
         assert not saved
         # Drop the caller without consuming the receipt after a confirmed write.
         send([click])
@@ -129,12 +139,12 @@ def main():
             return user.GetForegroundWindow(), user.GetClipboardSequenceNumber()
         before = endpoints()
         start = time.perf_counter()
-        rows = edge([navigate, fill, change, probe, click, check])
+        rows = edge([navigate, fill, change, probe, ready, click, check])
         elapsed = round((time.perf_counter() - start)*1000)
         after = endpoints()
         print("MCP roundtrip ms, foreground and clipboard endpoints equal", elapsed,
               before[0] == after[0], before[1] == after[1])
-        assert len(rows) == 6 and rows[3]["checked"] and saved == [value]
+        assert len(rows) == 7 and rows[3]["checked"] and saved == [value]
         assert edge([click])[0]["status"] == "ALREADY_MATCHES"
         assert len(edge([dict(fill, value="wrong"), click], "STALE")) == 1
         assert not rpc("tools/call", dict(name="zenny_edge_close", arguments={}))["isError"]

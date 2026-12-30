@@ -55,6 +55,16 @@ def main():
         held = request(client, "ensure " + box + " On 100 Off")
         assert held["status"] == "RECONCILE" and held["attempted"], held
         assert request(f, "release") == 0
+        instant = request(client, "wait " + box + " Off 0")
+        assert instant["status"] == "OBSERVED" and instant["reads"] == 1 and not instant["hookActive"]
+        timeout = request(client, "wait " + box + " On 180")
+        assert timeout["status"] == "TIMEOUT" and timeout["waitElapsedMs"] >= 180, timeout
+        assert not timeout["attempted"] and request(f, "count") == 0
+        observer = start(exe, "uia", root, pid)
+        assert request(observer, "read " + box)["after"] == "Off"
+        observer.stdin.write(("wait " + box + " On 3000\n").encode())
+        observer.stdin.flush()
+        time.sleep(.15)
         delays, effects = [], []
         seq = initial["seq"]
         focus = clipboard = intermediate = 0
@@ -68,6 +78,13 @@ def main():
                 print("event count", request(f, "count"), request(client, "read " + box), flush=True)
             assert result["status"] == "VERIFIED" and result["attempted"], result
             assert result["after"] == desired and result["before"] != desired
+            if i == 1:
+                observed = json.loads(observer.stdout.readline())
+                assert observed["status"] == "OBSERVED" and observed["after"] == "On", observed
+                assert not observed["attempted"] and observed["stateEvents"] >= 0
+                print("peer observation", observed, flush=True)
+                observer.stdin.close()
+                assert observer.wait(timeout=10) == 0
             focus += int(result["foregroundEndpointsEqual"])
             clipboard += int(result["clipboardSequenceEqual"])
             while True:
