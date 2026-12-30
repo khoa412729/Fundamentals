@@ -909,6 +909,12 @@ All four CLI device attempts issued the same five correct steps. None connected.
 
 Local evidence on POCO Debian: ~/AI-Workspace/Artifacts/ue-edit-d1beef0 (trial scripts, logs, fixtures, verify.py and audit.py). Zenny offline during this round. No new ChatGPT conversation verified.
 
+## Windows sync and scoped socket follow-up
+
+30 December 2026 ICT, 09:28. Zenny main fast-forwarded from 74f0f28 to 77b1a48. Audit 22/22 and interaction strategy 41/41 passed. On Windows, 4839 measured bytes minus 2354 largest gave 2485. Both guide references exist. The runtime guide blob matches Git. Desktop Commander read the Windows taskbar through UI Automation. The separate child backend reported STOPPED, IDENTITY_OR_ACTIVITY_LOST with admin state RESTORED. Its status query alone does not establish a live isolated desktop. Restart requires interactive Windows elevation and RDP sign-in.
+
+POCO Debian CLI 0.179.0: a temporary named profile extending :workspace with the network proxy and only the Settings socket allowlisted returned EPERM in codex sandbox. The exec command does not accept -P. An explicit workspace-write exec with proxy and profile settings also failed. Desktop Commander observed the original row on the same live virtual display 39, closed it and confirmed zero open app sessions. No permanent permission or proxy changes. These results apply to this tested setup only.
+
 ## Handoff
 
 Owner selection, 30 December 2026 ICT. Active matched roster: Sol 6.2 Low, Sol 6.2 High, Astra 6.3 Low and Astra 6.3 High. Low is the lowest supported Sol effort in this account. It replaces the pending Instant slot. Luna is historical only.
@@ -917,4 +923,4 @@ Sol Low follow-up on the same isolated d1beef0 fixtures and prompts, later cache
 
 [POCO #107](https://github.com/khoa412729/POCO/pull/107) installed on Debian (20b5eb7), 162/162 tests. CLI 0.179.0 workspace-write still returned EPERM with the single Settings socket configured in the network proxy. Sol Low reported denial accurately in 14 seconds (10181 noncached) instead of claiming the session was absent. Native Desktop Commander completed all five steps on display 38 and closed it. No open app sessions remained. No persistent sandbox changes. Direct CLI session control remains unresolved.
 
-Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Reuse the [resource recipes](README.md), [UE-00–05 roadmap](#master-roadmap--ue-00-to-ue-05) and [latest matched results](#ranked-tool-audit-and-live-trials). Preserve owner model/account choice. Claude remains deferred. See [current device routing](#device-routing-adoption-30-december-2026-ict) and [Windows audit](#zenny-windows-verification). Open work includes fresh ChatGPT routing, Zenny sync, direct CLI socket support, platform history masking, natural quota handoff and comparable complete-cycle productivity evidence. Do not force limits or repeat completed trials just to recover context.
+Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Reuse the [resource recipes](README.md), [UE-00–05 roadmap](#master-roadmap--ue-00-to-ue-05) and [latest matched results](#ranked-tool-audit-and-live-trials). Preserve owner model/account choice. Claude remains deferred. See [current device routing](#device-routing-adoption-30-december-2026-ict) and [Windows audit](#zenny-windows-verification). Open work includes fresh ChatGPT routing, direct CLI socket support, platform history masking, natural quota handoff and comparable complete-cycle productivity evidence. Do not force limits or repeat completed trials just to recover context.
