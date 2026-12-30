@@ -6,6 +6,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 path = Path(__file__).with_name("git-copy-receipt.py")
 spec = importlib.util.spec_from_file_location("git_copy_receipt", path)
@@ -61,6 +63,30 @@ class CopyTest(unittest.TestCase):
         self.assertNotIn("same", json.dumps(result))
         (self.repo / "source/a").write_bytes(b"changed worktree")
         self.assertEqual(module.compare(self.repo, "HEAD", "source", self.copy), result)
+
+    def test_edited_file_and_independent_change_detection(self):
+        target = self.copy / "a"
+        target.write_bytes(b"edited")
+        row = ("a", "100644", "blob", "0" * 40)
+        def inspect():
+            return module.inspect(self.copy, row, "sha1")[0]["status"]
+
+        self.assertEqual(inspect(), "different")
+        # A changed path or handle must still invalidate an observation.
+        for api, name in ((Path, "lstat"), (os, "fstat")):
+            original = getattr(api, name)
+            calls = []
+            def changed(*args):
+                info = original(*args)
+                calls.append(info)
+                if len(calls) == 1:
+                    return info
+                fields = {k: getattr(info, k) for k in dir(info) if k.startswith("st_")}
+                fields["st_ctime_ns"] += 1
+                return SimpleNamespace(**fields)
+
+            with self.subTest(api=name), patch.object(api, name, changed):
+                self.assertEqual(inspect(), "changed_during_read")
 
     def test_commit_uses_original_tree_even_with_local_replacement(self):
         original = module.compare(self.repo, "HEAD", "source", self.copy)

@@ -40,8 +40,13 @@ def blob_hash(algorithm, size):
     return h
 
 
-def file_stamp(s):
-    return (s.st_dev, s.st_ino, s.st_mode, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+def file_stamp(s, *, cross_api=False):
+    # Windows lstat and fstat can disagree on whether ctime means creation
+    # or metadata change. Keep ctime for both like-for-like comparisons.
+    stamp = (s.st_dev, s.st_ino, s.st_mode, s.st_size, s.st_mtime_ns)
+    if cross_api and os.name == "nt":
+        return stamp + (getattr(s, "st_birthtime_ns", None),)
+    return stamp + (s.st_ctime_ns,)
 
 
 def inspect(root, row, algorithm):
@@ -78,14 +83,15 @@ def inspect(root, row, algorithm):
             fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
             with os.fdopen(fd, "rb") as file:
                 initial = os.fstat(file.fileno())
-                if file_stamp(initial) != file_stamp(before):
+                if file_stamp(initial, cross_api=True) != file_stamp(before, cross_api=True):
                     return {**result, "status": "changed_during_read"}, 0
                 h = blob_hash(algorithm, initial.st_size)
                 for chunk in iter(lambda: file.read(1024 * 1024), b""):
                     count += len(chunk)
                     h.update(chunk)
-                after = os.fstat(file.fileno())
-            if count != initial.st_size or file_stamp(path.lstat()) != file_stamp(after):
+                final = os.fstat(file.fileno())
+            after = path.lstat()
+            if count != initial.st_size or file_stamp(initial) != file_stamp(final):
                 return {**result, "status": "changed_during_read"}, count
         if file_stamp(before) != file_stamp(after):
             return {**result, "status": "changed_during_read"}, count
