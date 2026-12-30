@@ -925,7 +925,7 @@ On POCO, the already installed Codex 0.180.0 binary was tested separately withou
 
 30 December 2026 ICT. All six tracks active. Compare matched tasks, inputs and acceptance criteria independently of subscription tier. Start with current GitHub HEAD, local changes and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Keep owner settings unchanged.
 
-- UE-01/02/05. [Batched observations](README.md#handoff-across-pinned-observations) verified on six CI logs. Mask only evidence already available to the receiver. [Recoverable Git spans](#matched-tasks-and-recoverable-handoff) support scattered edits. Expand from original pins on ambiguity.
+- UE-01/02/05. [Batched observations](README.md#handoff-across-pinned-observations) verified on six CI logs. Mask only evidence already available to the receiver. [Recoverable Git spans](#matched-tasks-and-recoverable-handoff) support scattered edits. If the prior receipt is lost, [recover from the target commit](#pinned-recovery-after-local-state-loss).
 - UE-03. Sol 6.2 Low/High and Astra 6.3 Low/High completed the [Vietnamese comparison](#cloud-quality-and-observation-handoff). Claude deferred, Luna historical. Next collect provider counters on an authenticated client. Reconcile the [420-character Sol Low excerpt](#code-trial-reply-audit-30-december-2026-ict) against the original POCO rollout.
 - UE-00/04. [Turn profiles](README.md#codex-turn-boundary-cache-attribution) separate cached, noncached and visible output. Open work includes real cache invalidation, compaction, ChatGPT history behavior and natural quota continuation. At a natural interruption reconcile effects and elapsed wait before resuming. No forced exhaustion.
 - Both devices last offline. Recheck connectivity and local changes before sync. Keep Zenny restored. Use [verified Android routing](#device-routing-adoption-30-december-2026-ict) and avoid repeating Unix socket EPERM without a technical change.
@@ -1037,3 +1037,14 @@ Sol High recorded the largest output count yet had the shortest of the three com
 | 6 |196372 / 70860|10733 / 3993|4477 / 1706|
 
 At six logs, one [handoff](README.md#handoff-across-pinned-observations) returned identical excerpts to six separate searches (11490 bytes / 4276 reference tokens), reducing stdout 6.59% and median local CLI time 412.25 → 70.85 ms over eight rotating runs. Concatenating full logs took 3.24 ms. Masking four known logs took 74.32 ms and saved 57.28% of reference tokens vs the cold focused packet. Recovering the oldest warning by hash and line cost another 664 bytes / 245 tokens and matched exactly. Without retained findings use the cold packet. Measurements exclude acquisition, digest preparation and tokenization, and include stdout newlines. These are local observations at different history depths. Provider context growth, cache invalidation, compaction and platform masking remain unverified.
+
+## Pinned recovery after local state loss
+
+UE-01/02/04/05, 30 December 2026 ICT. Built three existing delta formats from a4558d2 to f74f1a7, removed the prior receipt and confirmed the earlier commit was absent in a separate depth-one GitHub clone. [Recovery](README.md#reuse-a-retained-prior-receipt) in that clone matched the original full CLI stdout byte for byte for all six cases. The focused selection used full AGENTS, portfolio §5 and Handoff. The broader one used the six full files from the [matched replay](#matched-tasks-and-recoverable-handoff).
+
+| Selection | Prior / patch / spans delta bytes | Recovered bytes | Direct / recover median ms |
+|---|---:|---:|---:|
+| Focused | 2622 / 2637 / 2637 | 20316 | 117.6 / 122.0 |
+| Six files | 287692 / 38602 / 15737 | 303930 | 116.4 / 97.8 |
+
+Eight alternating samples per method for direct selection vs spans recovery, including CLI startup and output capture, excluding clone and delta preparation. Both use one invocation and two Git processes. Recovery removes manual selector reconstruction and verifies the expected results. It emits the full selection, with no established speed, model cache or quota benefit. This tests loss of local state, not a provider cache reset.
