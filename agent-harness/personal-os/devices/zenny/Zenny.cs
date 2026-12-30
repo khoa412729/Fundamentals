@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyVersion("0.3.1.0")]
 
 static class Zenny
 {
@@ -113,7 +113,7 @@ static class Zenny
                 }
             }
             else if (args.Length == 1 && args[0] == "status")
-                Print(new { version = "0.3.0", processors = Environment.ProcessorCount,
+                Print(new { version = "0.3.1", processors = Environment.ProcessorCount,
                             nativeCopy = true, agent = Probe() });
             else if (args.Length == 1 && args[0] == "receipts")
             {

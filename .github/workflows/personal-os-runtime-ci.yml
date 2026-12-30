@@ -47,3 +47,5 @@ jobs:
           python -B "$app/watch_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
           if ($LASTEXITCODE) { throw 'Stream tests failed' }
           python -B "$app/feedback_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
+          if ($LASTEXITCODE) { throw 'Feedback tests failed' }
+          python -B "$app/text_test.py" "$out/ZennyHarness.exe"
