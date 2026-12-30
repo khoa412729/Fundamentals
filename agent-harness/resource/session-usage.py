@@ -254,6 +254,26 @@ def _compact_usage(active, sid, ordinary):
     return result
 
 
+def _limit_window(limits, end):
+    """Report one exhausted Codex window only when the reset is still prospective."""
+    if not isinstance(limits, dict) or limits.get("limit_id") != "codex":
+        return {}
+    full = [w for w in (limits.get("primary"), limits.get("secondary"))
+            if isinstance(w, dict) and w.get("used_percent") == 100]
+    if len(full) != 1:
+        return {}
+    minutes, reset = full[0].get("window_minutes"), full[0].get("resets_at")
+    if type(minutes) is not int or minutes <= 0 or type(reset) is not int:
+        return {}
+    try:
+        remaining = datetime.fromtimestamp(reset, timezone.utc) - end
+    except (ValueError, OSError, OverflowError):
+        return {}
+    if not 0 <= remaining.total_seconds() <= 60 * minutes:
+        return {}
+    return {"window_minutes": minutes, "reported_reset_in_ms": remaining // timedelta(milliseconds=1)}
+
+
 def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None):
     """Optionally measure visible final text without exporting it. Unkeyed snapshots are
     associated only with a single open turn and a reconciled cumulative chain."""
@@ -261,6 +281,7 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
     ordinal, last_time = 0, None
     compactions = 0
     previous_end = previous_sample_marker = response_total = None
+    pending_limit = None
     tool_owners = {}
     for row in rows(file, counts):
         p = row.get("payload")
@@ -321,8 +342,17 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
                 active["issues"].add("invalid_start_boundary")
             if p.get("root_turn_id") not in (None, ident):
                 active["issues"].add("nested_or_unattributed_turn")
+            if pending_limit is not None:
+                # Observe the first subsequent start even if it never terminates.
+                # Do not bridge invalid boundaries or disclose a start beyond --until.
+                if (not active["issues"] and previous_end is not None and t >= previous_end
+                        and in_window(t, since, until)):
+                    pending_limit["next_start_gap_ms"] = (t - previous_end) // timedelta(milliseconds=1)
+                pending_limit = None
             continue
         if typ == "token_count":
+            if profile and active is not None and p.get("rate_limits") is not None:
+                active["limits"] = None if bad_time else p["rate_limits"]
             info = p.get("info")
             info = info if isinstance(info, dict) else {}
             total = usage(info.get("total_token_usage"), CODEX, CODEX_OPTIONAL)
@@ -379,7 +409,7 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
         if active is None:
             if typ in ("task_complete", "turn_aborted"):
                 counts["unmatched_terminal_boundaries"] += 1
-                previous_end = None
+                previous_end = pending_limit = None
             continue
         if typ == "turn_context":
             if p.get("turn_id") != active["id"] or bad_time:
@@ -435,6 +465,11 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
                 if trusted and previous_end is not None and active["start"] >= previous_end:
                     record["previous_turn_gap_ms"] = (active["start"] - previous_end) // timedelta(milliseconds=1)
                 previous_end = t if trusted else None
+                error = p.get("error")
+                if (trusted and typ == "task_complete" and isinstance(error, dict)
+                        and error.get("codex_error_info") == "usage_limit_exceeded"):
+                    pending_limit = {"next_start_gap_ms": None, **_limit_window(active.get("limits"), t)}
+                    record["usage_limit"] = pending_limit
                 record["input_samples"] = active["samples"] if delta is not None else None
                 # Compare adjacent turns, including a predecessor outside the window.
                 # A standalone marker with no usage sample cannot stand in for an input.
@@ -588,6 +623,11 @@ def codex_turn_summary(root, since=None, until=None, encoder=None, profile=False
             result[-1].update(answer_observations=len(answers),
                               observed_answer_sum=summed(answers, ("final_answer_tokens", "final_answer_chars")))
         if profile:
+            limits = [r["usage_limit"] for r in records if "usage_limit" in r]
+            if limits:
+                result[-1]["usage_limit_events"] = len(limits)
+                result[-1]["limits_with_next_start"] = sum(item["next_start_gap_ms"] is not None
+                                                          for item in limits)
             tools = [r["tool_totals"] for r in records if r["tool_totals"] is not None]
             result[-1].update(
                 cache_comparisons=_cache_comparisons(records, gap_seconds),
@@ -839,7 +879,7 @@ def main():
     parser.add_argument("--largest", type=int, default=0,
                         help="include N largest paired output sizes and request times with --codex-tools")
     parser.add_argument("--turn-profile", action="store_true",
-                        help="include paired tool bytes and compaction observations in turn reports")
+                        help="include tool bytes, cache, compaction and usage-limit observations in turn reports")
     parser.add_argument("--gap-seconds", type=int, nargs="+", default=(),
                         help="increasing interval boundaries for first input in profiled turn summaries")
     parser.add_argument("--answer-tokens", action="store_true",
