@@ -59,7 +59,7 @@ def extract(raw, source, expected, ranges):
     return {"source": source, "sha256": actual, "bytes": len(raw), "excerpts": excerpts}
 
 
-def search(raw, source, literals=(), patterns=(), context=0, exit_status=None):
+def search(raw, source, literals=(), patterns=(), context=0, exit_status=None, *, masked=False):
     """Locate and recover matching physical lines from the same immutable read.
 
     Regex operates on decoded single lines (without LF/CRLF); surrogateescape
@@ -86,6 +86,8 @@ def search(raw, source, literals=(), patterns=(), context=0, exit_status=None):
                 hits.append(i)
         info["matches"].append({"regex": pattern, "matching_lines": hits,
                                 "count": len(hits)})
+    if masked:
+        return {**info, "context": context}
     selected = sorted({i for match in info["matches"] for i in match["matching_lines"]})
     ranges = []
     for i in selected:
@@ -96,6 +98,36 @@ def search(raw, source, literals=(), patterns=(), context=0, exit_status=None):
             ranges.append((start, end))
     return {**info, "context": context,
             "excerpts": extract(raw, source, info["sha256"], ranges)["excerpts"]}
+
+
+def handoff(artifacts, literals=(), patterns=(), context=0, mask=()):
+    """Project a caller-selected sequence of pinned observations without rewriting history."""
+    labels = [label for label, _, _ in artifacts]
+    if not labels or not all(labels) or len(set(labels)) != len(labels):
+        raise ValueError("unique nonempty source labels required")
+    masked = set(mask)
+    if masked.difference(labels):
+        raise ValueError("unknown masked source")
+    if context < 0 or (context and not (literals or patterns)):
+        raise ValueError("context requires selectors and must be nonnegative")
+    observations = []
+    for label, path, expected in artifacts:
+        raw = Path(path).read_bytes()
+        if digest(raw) != expected.lower():
+            raise ValueError(f"source SHA-256 mismatch: {label}")
+        if literals or patterns:
+            info = search(raw, label, literals, patterns, context, masked=label in masked)
+            # Define selectors once for the batch. Preserve hit positions, even
+            # when the caller already has the evidence and only needs a pointer.
+            info["hits"] = [match["matching_lines"] for match in info.pop("matches")]
+            del info["context"]
+        else:
+            info = receipt(raw, label)
+            del info["matches"]
+        info["masked"] = label in masked or not (literals or patterns)
+        observations.append(info)
+    return {"literals": list(literals), "regex": list(patterns), "context": context,
+            "observations": observations}
 
 
 def encode_raw(raw):
@@ -221,19 +253,29 @@ def main(argv=None):
             item.add_argument("--format", required=True, choices=("node-tap", "python-unittest"))
             item.add_argument("--exit-status", type=int)
             item.add_argument("--verbose", action="store_true", help="include complete raw output")
+    batch = sub.add_parser("handoff", help="project verified observations in supplied order")
+    batch.add_argument("--artifact", nargs=3, metavar=("SOURCE", "PATH", "SHA256"),
+                       action="append", required=True)
+    batch.add_argument("--literal", action="append", default=[])
+    batch.add_argument("--regex", action="append", default=[])
+    batch.add_argument("--context", type=int, default=0)
+    batch.add_argument("--mask", action="append", default=[], help="omit excerpts for this source")
     args = parser.parse_args(argv)
     try:
-        raw = args.path.read_bytes()
-        if args.operation != "retrieve" and args.sha256 is not None and digest(raw) != args.sha256.lower():
-            raise ValueError("source SHA-256 mismatch; obtain the original or inspect current source")
-        if args.operation == "inspect":
-            value = receipt(raw, args.source, args.literal, args.exit_status)
-        elif args.operation == "search":
-            value = search(raw, args.source, args.literal, args.regex, args.context, args.exit_status)
-        elif args.operation == "retrieve":
-            value = extract(raw, args.source, args.sha256, args.range)
+        if args.operation == "handoff":
+            value = handoff(args.artifact, args.literal, args.regex, args.context, args.mask)
         else:
-            value = project_tests(raw, args.source, args.format, args.exit_status, args.verbose)
+            raw = args.path.read_bytes()
+            if args.operation != "retrieve" and args.sha256 is not None and digest(raw) != args.sha256.lower():
+                raise ValueError("source SHA-256 mismatch; obtain the original or inspect current source")
+            if args.operation == "inspect":
+                value = receipt(raw, args.source, args.literal, args.exit_status)
+            elif args.operation == "search":
+                value = search(raw, args.source, args.literal, args.regex, args.context, args.exit_status)
+            elif args.operation == "retrieve":
+                value = extract(raw, args.source, args.sha256, args.range)
+            else:
+                value = project_tests(raw, args.source, args.format, args.exit_status, args.verbose)
     except (OSError, ValueError) as exc:
         print(f"observation receipt: {exc}", file=sys.stderr)
         return 1

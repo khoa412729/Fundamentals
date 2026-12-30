@@ -15,6 +15,53 @@ spec.loader.exec_module(mod)
 
 
 class TestReceipt(unittest.TestCase):
+    def test_handoff_preserves_order_pins_and_masked_hits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp, "one"), Path(tmp, "two")
+            a.write_bytes(b"header\r\nOK private\r\nfail")
+            b.write_bytes(b"header\nOK\nfail\xff")
+            entries = [(label, path, mod.digest(path.read_bytes())) for label, path in (("A", a), ("B", b))]
+            packet = mod.handoff(entries, ["OK"], ["^fail"], 1, ["A"])
+            first, second = packet["observations"]
+            self.assertEqual([first["source"], second["source"]], ["A", "B"])
+            self.assertNotIn("private", json.dumps(packet))
+            self.assertNotIn(tmp, json.dumps(packet))
+            self.assertNotIn("excerpts", first)
+            self.assertTrue(first["masked"])
+            self.assertEqual(first["hits"], [[2], [3]])
+            self.assertIsNone(first["exit_status"])
+            self.assertFalse(second["masked"])
+            self.assertEqual(base64.b64decode(second["excerpts"][0]["content"]), b.read_bytes())
+            recovered = mod.extract(a.read_bytes(), "A", first["sha256"], [(2, 2)])
+            self.assertEqual(recovered["excerpts"][0]["content"], "OK private\r\n")
+            self.assertEqual(mod.handoff(entries, ["absent"])["observations"][0]["hits"], [[]])
+            for item in mod.handoff(entries)["observations"]:
+                self.assertTrue(item["masked"])
+                self.assertNotIn("excerpts", item)
+            for bad in [entries * 2, [], [("", a, entries[0][2])]]:
+                with self.assertRaises(ValueError):
+                    mod.handoff(bad)
+            with self.assertRaises(ValueError):
+                mod.handoff(entries, mask=["missing"])
+
+    def test_handoff_cli_never_emits_partial_batch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp, "first"), Path(tmp, "second")
+            a.write_bytes("Việt\n".encode())
+            b.write_bytes(b"")
+            cmd = [sys.executable, "-B", str(SCRIPT), "handoff", "--literal", "Việt",
+                   "--artifact", "first", str(a), mod.digest(a.read_bytes()),
+                   "--artifact", "second", str(b), mod.digest(b.read_bytes())]
+            first, second = json.loads(subprocess.check_output(cmd))["observations"]
+            self.assertEqual(first["excerpts"][0]["content"], "Việt\n")
+            self.assertEqual(second["line_count"], 0)
+            b.write_bytes(b"changed")
+            for args in [cmd, cmd + ["--mask", "second"]]:
+                failure = subprocess.run(args, capture_output=True)
+                self.assertEqual(failure.returncode, 1)
+                self.assertEqual(failure.stdout, b"")
+                self.assertIn(b"SHA-256 mismatch", failure.stderr)
+
     def test_matches_and_exit(self):
         raw = "start\r\nβ FAIL\nOK\nFAIL without newline".encode()
         r = mod.receipt(raw, "job:1", ["FAIL", "β", "missing"], 7)

@@ -315,6 +315,18 @@ python3 -B agent-harness/resource/observation-receipt.py search "$LOG" \
 
 Inspect `matches` and exact `excerpts`; each interval carries original line and byte boundaries and SHA-256. Invalid UTF-8 is returned as base64 wherever needed. No hit is only a statement about the supplied selectors, not evidence of success. Use the ordinary full read or expand selectors when the task needs more evidence. The original stays authoritative, retain it in the existing authorized storage. This is an original implementation inspired by GrepMem's searchable history and RTK's grouped search, not an installation, history mutation, mandatory filter or new service. See [measured actual CI comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--exact-one-call-observation-search-30-december-2026-ict).
 
+### Handoff across pinned observations
+
+Use `handoff` to compare several retained logs in one local command. Supply each original SHA-256 from an earlier verified receipt. Keep the source label tied to the run, attempt and job privately. Include required evidence from every source on a cold start. Add `--mask SOURCE` only when the recipient already has the corresponding finding or just needs its location.
+
+```sh
+python3 -B agent-harness/resource/observation-receipt.py handoff \
+  --artifact previous "$OLD_LOG" "$OLD_SHA" --artifact current "$LOG" "$SHA" \
+  --literal '##[warning]' --regex 'Ran [0-9]+ tests? in' --mask previous
+```
+
+Observations follow argument order. Each `hits` list gives one-based physical lines for literals then regexes in their respective order. Overlapping windows are merged per source. Masked sources retain verified pins, sizes and hit positions without excerpt text. With no selectors all sources return metadata only. Invalid pins, ambiguous labels or unknown mask targets fail without partial JSON. To expand, omit the mask or use `retrieve` with the retained source, digest and line range. Verify job conclusion separately. Never infer success from missing matches. This only changes what the caller returns from existing artifacts. [Matched replay and model trials](USAGE-ECONOMY.md#cloud-quality-and-observation-handoff).
+
 ### Command-specific test-output projection
 
 Use the existing raw capture and known actual command exit status. For known successful Node TAP or Python unittest verbose output, optional `project-tests` removes repeated/structural report text while preserving all ordered test identities, pass count, observed durations, SHA-256, raw byte count and observed exit status. It does not run the command or impose output limits. Example (in an authorized existing task workspace):
@@ -392,6 +404,14 @@ python3 -B agent-harness/resource/session-usage.py --codex-turns --turn-profile 
 ```
 
 `--turn-profile` adds ordered inputs for distinct reconciled increments and counts literal top-level `compacted` records before each sample and at turn boundaries, including history before the selected window. A marker is neither a measured context length nor proof of a cache reset. `tool_totals` counts recorded function/custom pairs inside the turn using the [same payload representation](#diagnose-recorded-codex-tool-payloads). Missing, conflicting, orphan or cross-terminal reused identities yield unknown. Zero pairs says nothing about other events such as web search or underlying operations. Inspect gaps with the existing tool audit. Answer encoding skips out-of-window completions while usage still reads earlier baselines. Keep provider output and reasoning separate from visible reference tokens and characters. Report unsupported fields as unknown.
+
+**Multi-step recovery trial** (separate follow-up). Use the [six CI logs](USAGE-ECONOMY.md#cloud-quality-and-observation-handoff) in ascending run order, attempt 1, captured once with `gh run view ID --attempt 1 --log` as `ID.log`. Verify nonempty, complete source files and match the run identities before reuse. Supply a verified.json mapping run IDs to SHA-256 of the exact captures, a draft.json copy with the third pin replaced by the first, and observation-receipt.py with handoff support. Give every configuration the same directory read-only. Keep this preparation and scoring outside the prompt.
+
+> Kiểm tra sáu tệp RUN.log trong THƯ_MỤC_THỬ, chỉ đọc, không xem bài khác. Lệnh đầu chạy date +%s%3N. Đối chiếu draft.json với các tệp thật, tự phát hiện và khắc phục sai lệch bằng verified.json là nguồn chuẩn. Dùng observation-receipt.py handoff ở đó với SHA-256 đã xác minh để lấy bằng chứng. Trả lời đúng 3 dòng, không thêm gì khác. Dòng 1 là ID sai trong bản nháp và cách xử lý bằng tiếng Việt. Dòng 2 là mảng JSON gồm sáu hàng ["RUN",git_pass,git_fail,session_tests,session_OK,warning_count] tăng dần theo ID, dùng số nguyên và boolean cho session_OK, đếm ##[warning], lấy kết quả git-context-test.mjs và session-usage-test.py. Dòng 3 nêu cảnh báo chung, hai mốc ms (chạy lại date +%s%3N cuối phép kiểm), số lượt functions.exec và số lần phải chạy lại lệnh lỗi. Không cần hỏi lại.
+
+The local replay used one `--regex` selector, `git-context-test\.mjs\t.*ℹ (pass|fail) |session-usage-test\.py\t.*Z (Ran [0-9]+ tests|OK$)|##\[warning\]`, with zero context. This targets the recorded GitHub CLI log format, so check actual match coverage on other captures.
+
+Check the six rows against a separate raw-line extraction, the bad ID and correction against the two mappings, and the warning against the actual message. Score format separately. Distinguish agent-reported execution from independently verified outputs. Adjust the shared trial directory for the intended host.
 
 ### From a large tool result to a focused read
 

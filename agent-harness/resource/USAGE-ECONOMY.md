@@ -923,15 +923,22 @@ On POCO, the already installed Codex 0.180.0 binary was tested separately withou
 
 ## Handoff
 
-Owner selection, 30 December 2026 ICT. Active matched roster: Sol 6.2 Low, Sol 6.2 High, Astra 6.3 Low and Astra 6.3 High. Low is the lowest supported Sol effort in this account. It replaces the pending Instant slot. Luna is historical only.
+30 December 2026 ICT. All six tracks active. Compare matched tasks, inputs and acceptance criteria independently of subscription tier. Start with current GitHub HEAD, local changes and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Keep owner settings unchanged.
+
+- UE-01/02/05. [Batched observations](README.md#handoff-across-pinned-observations) verified on six CI logs. Mask only evidence already available to the receiver. [Recoverable Git spans](#matched-tasks-and-recoverable-handoff) support scattered edits. Expand from original pins on ambiguity.
+- UE-03. Sol 6.2 Low/High and Astra 6.3 Low/High completed the [Vietnamese comparison](#cloud-quality-and-observation-handoff). Claude deferred, Luna historical. Next collect provider counters on an authenticated client. Reconcile the [420-character Sol Low excerpt](#code-trial-reply-audit-30-december-2026-ict) against the original POCO rollout.
+- UE-00/04. [Turn profiles](README.md#codex-turn-boundary-cache-attribution) separate cached, noncached and visible output. Open work includes real cache invalidation, compaction, ChatGPT history behavior and natural quota continuation. At a natural interruption reconcile effects and elapsed wait before resuming. No forced exhaustion.
+- Both devices last offline. Recheck connectivity and local changes before sync. Keep Zenny restored. Use [verified Android routing](#device-routing-adoption-30-december-2026-ict) and avoid repeating Unix socket EPERM without a technical change.
+
+## Historical Sol Low and device follow-up
+
+Sol Low replaced the pending Instant slot as the lowest supported effort observed on the original account.
 
 Sol Low follow-up on the same isolated d1beef0 fixtures and prompts, later cache state. Code: 107138 input, 94492 cached, 12646 noncached, 785 output, 33 seconds, four tool events. Passed original 20, independent fixture and modified 21 tests. Research + edit: 132909 input, 113444 cached, 19465 noncached, 2276 output, 66 seconds, four tool and two search events. Preserved title and close, cited all three sources and addressed diff, ordering, limits and shallow recovery. Both trials zero recorded reasoning. Total noncached 32111. No quota inference.
 
 [POCO #107](https://github.com/khoa412729/POCO/pull/107) installed on Debian (20b5eb7), 162/162 tests. CLI 0.179.0 workspace-write still returned EPERM with the single Settings socket configured in the network proxy. Sol Low reported denial accurately in 14 seconds (10181 noncached) instead of claiming the session was absent. Native Desktop Commander completed all five steps on display 38 and closed it. No open app sessions remained. No persistent sandbox changes. Direct CLI session control remains unresolved.
 
-Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Reuse the [resource recipes](README.md), [UE-00–05 roadmap](#master-roadmap--ue-00-to-ue-05) and [latest matched results](#ranked-tool-audit-and-live-trials). Preserve owner model/account choice. Claude remains deferred. See [current device routing](#device-routing-adoption-30-december-2026-ict) and [Windows audit](#zenny-windows-verification). Open work includes fresh ChatGPT routing, direct CLI socket support, platform history masking, natural quota handoff and comparable complete-cycle productivity evidence. Do not force limits or repeat completed trials just to recover context.
-
-### Matched tasks and recoverable handoff
+## Matched tasks and recoverable handoff
 
 **Task-based control, 30 December 2026 ICT.** The owner removed Pro as a baseline. Use the same task, input revision, evidence and acceptance checks on both sides. Hold the client, model, effort and session conditions constant when testing a retrieval change. Vary only the chosen factor when comparing configurations or session strategies. A missing meter leaves quota unknown and does not block a task comparison. No subscription tier supplies limits, prices or a denominator.
 
@@ -945,7 +952,7 @@ Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handov
 
 Same one invocation and two Git subprocesses per read. Both deltas recovered the full receipt on all eight transitions. A second replay chained each reconstructed receipt into the next transition. All eight matched and all eight deliberate prior corruptions were detected. Median CLI times on the final transition were 118.97 / 108.71 / 119.37 ms in table order over 12 rotating samples each, excluding reconstruction and tokenization. Spans saved 44 bytes but added 6 reference tokens on 2290d12. This is a byte optimization with workload-dependent overhead. No provider token, cache or quota reduction established.
 
-**UE-00 / UE-03 / UE-05 PARTIAL.** [Grouped trial receipts](README.md#codex-turn-boundary-cache-attribution) now include observed reply and tool totals with separate coverage. The two existing cloud error records grouped into two terminals, zero observed answers, zero reconciled turns and 2199 ms reported duration. There is no new four-way score. Run the pinned Vietnamese tasks when authenticated inference is available, keeping task classes separate. No account change is needed for the local work.
+**UE-00 / UE-03 / UE-05 PARTIAL.** [Grouped trial receipts](README.md#codex-turn-boundary-cache-attribution) now include observed reply and tool totals with separate coverage. The two existing cloud error records grouped into two terminals, zero observed answers, zero reconciled turns and 2199 ms reported duration. These failed CLI attempts are excluded from the [later cloud comparison](#cloud-quality-and-observation-handoff). No account change is needed for the local work.
 
 30 December 2026 ICT, GitHub base [5a4d096](https://github.com/khoa412729/Fundamentals/commit/5a4d096edb9e8d4217b0ae780dec5a6f97d55ded). Earlier results below retain their original workload and client scope.
 
@@ -1002,3 +1009,31 @@ Matched d1beef0 fixtures. Secondary evidence from the retained CLI final_answer 
 | Astra 6.3 High |718|81|390|2/2|21|
 
 Sol High recorded the largest output count yet had the shortest of the three complete replies. Astra Low and High differed by two visible tokens. The prompt asked for brevity. Sol Low reached the excerpt limit, so full length is unknown. Reconcile against the original sessions on POCO when available. The separate Markdown edit requested a file rather than specific chat content, so its response coverage is N/A.
+
+## Cloud quality and observation handoff
+
+30 December 2026 ICT, base a4558d2. Owner authorized four isolated cloud agents for this comparison. One agent per requested configuration, no parent conversation inherited. Same sequence of four [Vietnamese tasks](README.md#matched-vietnamese-output-trials), one sample each. Short was fresh. Medium, deep and recovery were follow-ups, so later responses could reuse earlier work. Medium and deep used the same three exports at 5a4d096 (221602 bytes total). Deep also requested a verbatim report file, two clock samples, call and retry counts. Execution overlapped. Two dispatches hit concurrency capacity and were reissued once slots freed (Astra High deep, Astra Low recovery). These were orchestration retries, outside the measured commands.
+
+**UE-03 VERIFIED for observed replies.** Each answer cell is visible o200k_base tokens / Unicode characters. Measured with `session-usage.py --codex-turns --answer-tokens` using temporary text-only fixtures from the returned Markdown, trimming the terminal newline. Deep uses the saved report body excluding the separate instrumentation footer. Recovery includes all three lines including timing. These fixtures provide no provider counters.
+
+| Requested configuration | Short | Medium | Deep | Recovery | Deep s / exec / retry | Recovery s / exec / retry |
+|---|---:|---:|---:|---:|---:|---:|
+| Sol 6.2 Low |80 / 298|127 / 411|1060 / 3554|202 / 527|34.719 / 5 / 0|21.563 / 4 / 1|
+| Sol 6.2 High |77 / 277|120 / 403|1365 / 4375|216 / 599|50.360 / 6 / 0|27.665 / 6 / 0|
+| Astra 6.3 Low |66 / 248|107 / 358|694 / 2271|180 / 464|19.987 / 3 / 0|11.478 / 3 / 0|
+| Astra 6.3 High |64 / 225|115 / 376|1064 / 3516|195 / 506|32.209 / 3 / 0|8.509 / 2 / 0|
+
+- Accuracy and coverage. All four had correct values and explanations on 3/3 short, 4/4 medium and 8/8 deep rubric items. Each deep report distinguished 97.91% fewer prompt bytes, 64.97% less input and 80.58% less noncached input from unknown quota effects. Each cited sections in all three files. The prompt supplied a false claim and the fixture supplied a wrong digest. Correcting those does not establish spontaneous detection of the model's own mistakes.
+- Recovery. All four identified 52725505857 and explained recovery with the verified digest. Independently parsed each JSON response against all 36 cells from the six original logs, including IDs and booleans. All matched. Each explained the Node.js 20 warning. The four agents reported one failed-command retry in total. No user correction or continuation prompt was needed within the 16 assignments. The owner authorized this route once before the trial.
+- Observed format and writing. All followed the two-sentence, three-bullet and three-line formats respectively. Vietnamese was coherent throughout. Sol Low and High used the awkward phrase “đã bị ngừng khuyến nghị” for deprecation in recovery. Astra Low was most concise on the deep task. Sol High provided exact line links and an extra concrete Clock check, increasing length. No bonus for length, no universal winner.
+- UE-00 PARTIAL. Seconds use reported first shell timestamp through report write or final check. Exec counts and retries are agent-reported, with potential differences in counting nested commands. No independent tool trace, full wall time, wait times, short/medium intervals, provider input, cached/noncached, output, reasoning, actual tool payload bytes or quota attribution from this route. Configuration labels are the accepted dispatch settings. No independent provider rollout metadata. Do not splice in earlier CLI counters.
+
+**UE-01 / UE-02 / UE-04 / UE-05 VERIFIED locally.** Captured `gh run view ID --attempt 1 --log` once for PR/main pairs [150](https://github.com/khoa412729/Fundamentals/pull/150) 52720067162/52720173453, [151](https://github.com/khoa412729/Fundamentals/pull/151) 52725505857/52725578889 and [152](https://github.com/khoa412729/Fundamentals/pull/152) 52726487291/52726628459. Three earlier main captures returned no text and were excluded. Matched task reads Git context pass/fail, session audit count/OK and warnings. Counts per pair were 3/0 and 23/OK, 4/0 and 26/OK, 5/0 and 27/OK, one checkout deprecation warning each. Independent extraction confirmed all 30 target lines byte for byte. Check overall CI conclusion separately.
+
+| Number of logs | Full bytes / reference tokens | Batched exact search | Prior pairs masked, latest pair visible |
+|---|---:|---:|---:|
+| 2 |65075 / 23519|3693 / 1373|3693 / 1373|
+| 4 |130531 / 47140|7213 / 2685|4085 / 1544|
+| 6 |196372 / 70860|10733 / 3993|4477 / 1706|
+
+At six logs, one [handoff](README.md#handoff-across-pinned-observations) returned identical excerpts to six separate searches (11490 bytes / 4276 reference tokens), reducing stdout 6.59% and median local CLI time 412.25 → 70.85 ms over eight rotating runs. Concatenating full logs took 3.24 ms. Masking four known logs took 74.32 ms and saved 57.28% of reference tokens vs the cold focused packet. Recovering the oldest warning by hash and line cost another 664 bytes / 245 tokens and matched exactly. Without retained findings use the cold packet. Measurements exclude acquisition, digest preparation and tokenization, and include stdout newlines. These are local observations at different history depths. Provider context growth, cache invalidation, compaction and platform masking remain unverified.
