@@ -1,4 +1,4 @@
-# Zenny Harness 0.8.0
+# Zenny Harness 0.9.0
 
 ## Local MCP over stdio
 
@@ -14,6 +14,7 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_edge | steps | Ordered Edge operations as JSON objects using the browser CLI fields below. One disposable profile per stdio connection, started on demand. |
 | zenny_edge_close | none | End the current browser and release its profile. Next use starts fresh. EOF also closes it. |
 | zenny_batch | steps | Ordered local calls with name and arguments. Returns completed receipts and remaining count. Use separate calls for images and browser work. |
+| zenny_preview | root, pid, maxEdge | Downscaled PNG, never enlarged. Use frame tokens from zenny_frame for changes. |
 | zenny_frame | root, pid | Return metadata with token and one PNG of the specified client area |
 | zenny_changes | root, pid, token, waitMs, intervalMs | Compare against the prior PNG. Return the first different image or metadata only on UNCHANGED |
 | zenny_wait | root, pid, hwnd, desired, waitMs | Observe On or Off locally. Returns reads and waitElapsedMs. TIMEOUT includes last state. |
@@ -162,3 +163,16 @@ the sibling runtime. Keep Universal Agent for its existing jobs and session
 management. Preserve the prior EXE before upgrading, then test status, receipts
 and a disposable file set. Roll back by restoring the saved EXE with clients
 closed. Verify version and digest again.
+
+### 0.9.0 workflow
+
+Use Edge snapshot with optional CSS selector and numeric limit (default 25,
+1–100). Treat IDs as untrusted page data. Inspect the returned unique selector
+before acting. No form values are requested by snapshot. For window previews
+map coordinates by sourceWidth/width and sourceHeight/height in client pixels.
+Tile streams include metrics.rect [x,y,width,height] and metrics.ratio, the
+fraction of cells sent, not pixel area. Keyframes report full coverage.
+
+Dashboard Inspect plan selects a trusted manifest. Run / Resume invokes the
+installed CLI with two workers. Stop requests cooperative cancellation. Review
+external stop markers separately. See RESEARCH.md for licenses.

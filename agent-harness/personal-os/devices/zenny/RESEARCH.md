@@ -29,3 +29,15 @@ MiniSkydive is a related implementation, not proof of the original SkyDive
 source. No code or dependency imported. WinEvent and DOM MutationObserver
 address local invalidation with the existing Windows and Edge stacks. No new
 GPU capture or audio claims.
+
+### 0.9.0 source adaptations
+
+Tiles.cs ports two functions at the revisions linked above. MiniSkydive
+FrameDiffEstimator.computeChangedMetrics uses our exact 128 px dirty cells,
+including the top row and clipped edges, instead of sampled luma. See
+MiniSkydive-LICENSE.txt. DeskDive src/models/motor/vision.rs image_url
+contributes longest-edge sizing and rounding. GDI+ renders PNG locally.
+See DeskDive-LICENSE-APACHE.txt, DeskDive-LICENSE-MIT.txt and DeskDive-NOTICE.txt.
+These adaptations use Apache-2.0. Ship notices and license texts with binaries.
+The browser snapshot is original DOM code. ZeroTap's Android AccessibilityService
+is not a DOM provider.

@@ -81,6 +81,48 @@ static partial class Realtime
     sealed partial class Session
     {
         internal bool tiles;
+        internal int maxEdge;
+
+        // Modified C# port of MiniSkydive FrameDiffEstimator.computeChangedMetrics
+        // (Apache-2.0, see RESEARCH.md). Exact dirty grid, partial edge cells included.
+        static object Metrics(List<Rectangle> cells, int width, int height, bool key)
+        {
+            if (key) return new { rect = new [] { 0, 0, width, height }, ratio = 1.0 };
+            int minX = width, minY = height, maxX = 0, maxY = 0;
+            foreach (var cell in cells)
+            {
+                minX = Math.Min(minX, cell.Left);
+                minY = Math.Min(minY, cell.Top);
+                maxX = Math.Max(maxX, cell.Right);
+                maxY = Math.Max(maxY, cell.Bottom);
+            }
+            int total = ((width + History.Edge - 1) / History.Edge) *
+                        ((height + History.Edge - 1) / History.Edge);
+            return new { rect = new [] { minX, minY, maxX - minX, maxY - minY },
+                         ratio = (double)cells.Count / total };
+        }
+
+        // Modified C# port of DeskDive vision.rs image_url, Apache-2.0.
+        // GDI+ bilinear resampling replaces imageops Triangle.
+        string Preview(Bitmap image, Frame frame)
+        {
+            int edge = Math.Max(image.Width, image.Height);
+            if (maxEdge == 0 || edge <= maxEdge) return Encode(image);
+            Func<int, int> scale = n => Math.Max(1, (int)Math.Round((double)n * maxEdge / edge,
+                MidpointRounding.AwayFromZero));
+            frame.outputWidth = scale(image.Width);
+            frame.outputHeight = scale(image.Height);
+            using (var output = new Bitmap(frame.outputWidth, frame.outputHeight, PixelFormat.Format24bppRgb))
+            using (var g = Graphics.FromImage(output))
+            using (var attrs = new ImageAttributes())
+            {
+                attrs.SetWrapMode(System.Drawing.Drawing2D.WrapMode.TileFlipXY);
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear;
+                g.DrawImage(image, new Rectangle(0, 0, output.Width, output.Height),
+                    0, 0, image.Width, image.Height, GraphicsUnit.Pixel, attrs);
+                return Encode(output);
+            }
+        }
         readonly History history = new History();
         void Publish(Bitmap image, long start)
         {
@@ -97,7 +139,9 @@ static partial class Realtime
                     dirty.Count == ((image.Width + History.Edge - 1) / History.Edge) *
                                    ((image.Height + History.Edge - 1) / History.Edge);
             }
-            var frame = new Frame { width = image.Width, height = image.Height, tick = start };
+            var frame = new Frame { width = image.Width, height = image.Height, tick = start,
+                outputWidth = image.Width, outputHeight = image.Height };
+            if (tiles) frame.metrics = Metrics(dirty, image.Width, image.Height, key);
             if (tiles && !key)
             {
                 var patches = new List<object>();
@@ -108,7 +152,7 @@ static partial class Realtime
                 }
                 frame.patches = patches;
             }
-            else if (pixels) frame.png = Encode(image);
+            else if (pixels) frame.png = Preview(image, frame);
             if (!Bound()) { End("TARGET_LOST"); return; }
             lock (gate)
             {

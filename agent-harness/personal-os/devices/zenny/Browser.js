@@ -98,13 +98,31 @@ function page(op, step, url) {
             if (!prior || prior.textContent !== step.expected) return 'STALE'
         }
     }
+    function describe(element) {
+        return {
+            tag:element.localName, enabled:!element.matches(':disabled'),
+            visible:element.getClientRects().length > 0,
+            checked:element.matches('input[type=checkbox],input[type=radio]') ? element.checked : null
+        }
+    }
+    if (op === 'snapshot') {
+        const {selector = 'input:not([type=hidden]),button,textarea,select,a[href],output,[role],[contenteditable]', limit = 25} = step
+        const nodes = document.querySelectorAll(selector)
+        const controls = []
+        for (let i = 0; i < Math.min(limit, nodes.length); i++) {
+            const node = nodes[i]
+            // Avoid unstable positional targets and never serialize form values,
+            // page text or link destinations. IDs are untrusted page metadata.
+            const id = node.id && node.id.length <= 80 ? '#' + CSS.escape(node.id) : null
+            controls.push({...describe(node),
+                type:node instanceof HTMLInputElement ? node.type : null,
+                selector:id && query(id) === node ? id : null})
+        }
+        return {status:'OBSERVED', controls, truncated:nodes.length > limit}
+    }
     const element = query(step.selector)
     if (!element) return 'NO_UNIQUE_TARGET'
-    if (op === 'inspect') return {
-        status:'OBSERVED', tag:element.localName, enabled:!element.matches(':disabled'),
-        visible:element.getClientRects().length > 0,
-        checked:element.matches('input[type=checkbox],input[type=radio]') ? element.checked : null
-    }
+    if (op === 'inspect') return {status:'OBSERVED', ...describe(element)}
     if (element.matches(':disabled')) return 'DISABLED'
     if (op === 'toggle') {
         if (!element.matches('input[type=checkbox]')) return 'UNSUPPORTED'
@@ -187,6 +205,12 @@ async function session(call, input) {
             }, waitMs)
         }
         if (!url) return 'OPEN_REQUIRED'
+        if (op === 'snapshot') {
+            const {limit = 25} = step
+            if (!Number.isInteger(limit) || limit < 1 || limit > 100 ||
+                ('selector' in step && typeof step.selector !== 'string')) return 'INVALID_REQUEST'
+            return evaluate(op, step)
+        }
         if (['inspect','wait'].includes(op) && typeof step.selector === 'string') return evaluate(op, step)
         if (op === 'toggle' && typeof step.selector === 'string' && typeof step.checked === 'boolean') {
             try { return await evaluate(op, step) } catch { return 'RECONCILE' }

@@ -110,6 +110,8 @@ def main():
             assert item["baseSeq"] == last and item["seq"] == last + 1
             last = item["seq"]
             assert item["png"] is None
+            assert item["metrics"]["rect"] == [0, 1024, 1920, 56]
+            assert abs(item["metrics"]["ratio"] - 2 / 135) < 1e-8
             patches = {(t["x"], t["y"]): t for t in item["tiles"]}
             assert set(patches) == {(0, 1024), (1792, 1024)}
             for x in (0, 1792):

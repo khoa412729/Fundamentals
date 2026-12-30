@@ -55,12 +55,15 @@ class Fixture : Form
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern void NotifyWinEvent(uint kind, IntPtr window, int obj, int child);
     [STAThread]
     static void Main(string[] args)
     {
         bool semantic = args.Length > 0 && args[0] == "uia";
         bool hd = args.Length > 0 && !semantic;
         if (hd) SetThreadDpiAwarenessContext(new IntPtr(-4));
+        using (var hints = new System.Windows.Forms.Timer { Interval = 20 })
         using (var f = new Fixture())
         {
             f.patch = hd;
@@ -76,6 +79,9 @@ class Fixture : Form
             if (semantic)
             {
                 f.Controls.Add(box);
+                // Deliberately emit hints without changing state. A notification
+                // must trigger observation but can never prove the requested effect.
+                hints.Tick += delegate { NotifyWinEvent(0x800A, box.Handle, -4, 0); };
                 box.CheckedChanged += delegate {
                     events++;
                     f.value = box.Checked ? 220 : 0;
@@ -96,6 +102,8 @@ class Fixture : Form
                         f.Invoke((Action)delegate {
                             if (line == "disable") box.Enabled = false;
                             if (line == "enable") box.Enabled = true;
+                            if (line == "hints") hints.Start();
+                            if (line == "silent") hints.Stop();
                             if (line == "hold") box.AutoCheck = false;
                             if (line == "release") box.AutoCheck = true;
                             Console.WriteLine(events);
