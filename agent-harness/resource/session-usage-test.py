@@ -424,6 +424,42 @@ class UsageTest(unittest.TestCase):
         self.assertEqual(later["reconciled_usage_sum"]["input_tokens"], 16)
         self.assertEqual(later["groups"][0]["position"], "later_recorded")
 
+    def test_profile_summary_separates_coverage_and_preserves_unknowns(self):
+        class Encoder:
+            name = "test"
+            encode_ordinary = staticmethod(str.split)
+
+        first = self.complete_turn(1, "x", 8, 8)
+        first[-1]["payload"]["last_agent_message"] = "Xin chào"
+        first[-1:-1] = [self.tool(3, "one", "é"), self.tool(3, "one", "😀", result=True),
+                        {"type": "compacted", "payload": {"message": "private"}}]
+        second = self.complete_turn(1, "y", 8, 8)
+        second[-1]["payload"]["last_agent_message"] = None
+        second.insert(-1, self.tool(3, "missing", "unknown"))
+        later = self.complete_turn(5, "z", 16, 8)
+        later[-1]["payload"]["last_agent_message"] = None
+        self.write_turns("one.jsonl", first + later, "one")
+        self.write_turns("two.jsonl", second, "two")
+        report = audit.codex_turn_summary(self.root, encoder=Encoder(), profile=True)
+        self.assertEqual(report["final_answer_encoding"], "test")
+        a, b = report["groups"]
+        self.assertEqual(a["terminal_turns"], 2)
+        self.assertEqual(a["answer_observations"], 1)
+        self.assertEqual(a["observed_answer_sum"], dict(final_answer_tokens=2, final_answer_chars=8))
+        self.assertEqual(a["tool_observations"], 1)
+        self.assertEqual(a["observed_tool_sum"], dict(calls=1, input_payload_bytes=2, output_payload_bytes=4))
+        self.assertEqual(a["turns_with_compacted_rows"], 1)
+        self.assertEqual(b["turns_with_compacted_rows"], 0)
+        self.assertIsNone(b["observed_answer_sum"])
+        self.assertEqual(b["observed_tool_sum"]["calls"], 0)
+        for field in ("private", "Xin", "input_samples", "start_utc"):
+            self.assertNotIn(field, json.dumps(report))
+        cmd = [sys.executable, "-B", str(Path(__file__).with_name("session-usage.py")),
+               "--codex-root", str(self.root), "--codex-turn-summary", "--turn-profile"]
+        group = json.loads(subprocess.check_output(cmd))["codex_turn_summary"]["groups"][0]
+        self.assertEqual(group["observed_tool_sum"], a["observed_tool_sum"])
+        self.assertNotIn("observed_answer_sum", group)
+
     def test_turn_summary_unresolved_and_cli(self):
         bad = self.complete_turn(5, "b", 16, 8)
         bad[1]["payload"]["turn_id"] = "wrong-id"

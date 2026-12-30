@@ -433,9 +433,11 @@ def codex_turns(root, since=None, until=None, encoder=None, profile=False):
             "model_calls": None, "subscription_allowance": None}
 
 
-def codex_turn_summary(root, since=None, until=None):
+def codex_turn_summary(root, since=None, until=None, encoder=None, profile=False):
     """Group the existing reconciled turn records; no second log scan."""
-    report = codex_turns(root, since, until)
+    report = codex_turns(root, since, until, encoder, profile)
+    if encoder is not None:
+        report["final_answer_encoding"] = encoder.name
     groups = defaultdict(list)
     for record in report.pop("turns"):
         # Context metadata with conflicting identities is not a model attribution.
@@ -465,6 +467,17 @@ def codex_turn_summary(root, since=None, until=None):
             "baseline_origins": dict(Counter(r["baseline_origin"] or "unknown" for r in records)),
             "issues": dict(Counter(issue for r in records for issue in r["issues"])),
         })
+        if encoder is not None:
+            answers = [r for r in records if r["final_answer_tokens"] is not None]
+            result[-1].update(answer_observations=len(answers),
+                              observed_answer_sum=summed(answers, ("final_answer_tokens", "final_answer_chars")))
+        if profile:
+            tools = [r["tool_totals"] for r in records if r["tool_totals"] is not None]
+            result[-1].update(
+                tool_observations=len(tools),
+                observed_tool_sum=summed(tools, ("calls", "input_payload_bytes", "output_payload_bytes")),
+                turns_with_compacted_rows=sum(r["compacted_rows_at_end"] > r["compacted_rows_at_start"]
+                                              for r in records))
     report["groups"] = result
     return report
 
@@ -707,16 +720,16 @@ def main():
     parser.add_argument("--largest", type=int, default=0,
                         help="include N largest paired output sizes and request times with --codex-tools")
     parser.add_argument("--turn-profile", action="store_true",
-                        help="include per-turn paired tool bytes and reconciled inputs around compacted rows")
+                        help="include paired tool bytes and compaction observations in turn reports")
     parser.add_argument("--answer-tokens", action="store_true",
-                        help="measure final replies with tiktoken o200k_base in --codex-turns")
+                        help="measure final replies with tiktoken o200k_base in turn reports")
     args = parser.parse_args()
     encoder = None
-    if args.turn_profile and not args.codex_turns:
-        parser.error("--turn-profile requires --codex-turns")
+    if args.turn_profile and not (args.codex_turns or args.codex_turn_summary):
+        parser.error("--turn-profile requires --codex-turns or --codex-turn-summary")
     if args.answer_tokens:
-        if not args.codex_turns:
-            parser.error("--answer-tokens requires --codex-turns")
+        if not (args.codex_turns or args.codex_turn_summary):
+            parser.error("--answer-tokens requires --codex-turns or --codex-turn-summary")
         try:
             import tiktoken
             encoder = tiktoken.get_encoding("o200k_base")
@@ -738,7 +751,7 @@ def main():
         if encoder is not None:
             report["codex_turns"]["final_answer_encoding"] = encoder.name
     elif args.codex_turn_summary:
-        report["codex_turn_summary"] = codex_turn_summary(args.codex_root, since, until)
+        report["codex_turn_summary"] = codex_turn_summary(args.codex_root, since, until, encoder, args.turn_profile)
     else:
         report["codex"] = codex(args.codex_root, since, until)
         report["claude"] = claude(args.claude_root, since, until)

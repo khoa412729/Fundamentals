@@ -84,6 +84,8 @@ test('delta retains current provenance and reuses only exact previous selected l
   assert.equal(stable.startsWith('{"receipts":'),true);
   const full=await gitContext('HEAD',[priorReq[2]],{cwd});
   assert.deepEqual(JSON.parse(stable),full);
+  const spans=JSON.parse(run('--spans',priorFile,'HEAD','stable.md','*'));
+  assert.deepEqual(materializeContext(spans,prior),full);
   const patch=JSON.parse(run('--patch',priorFile,'HEAD','stable.md','*'));
   assert.deepEqual(materializeContext(patch,prior),full);
   const fallback=execFileSync(process.execPath,[fileURLToPath(new URL('./git-context.mjs',import.meta.url)),'--prior',join(cwd,'missing.json'),'HEAD','stable.md','*'],{cwd,encoding:'utf8'});
@@ -118,5 +120,33 @@ test('optional changed selections recover exact edges, edits and empty spans',()
   const delta=contextDelta(current,old,{patch:true});
   assert.equal(delta.fullCount,1);
   assert.deepEqual(materializeContext(delta,old),current);
+ }
+});
+
+test('spans recover scattered edits, moved lines and duplicates without a larger entry',()=>{
+ const source=lines=>({commit:'a'.repeat(40),gitProcesses:2,uniquePathReads:1,
+  receipts:[{path:'notes',selector:'*',first:1,last:lines.length,blob:'b'.repeat(40),lines}]});
+ const a='Tiếng Việt 😀'.repeat(80),b='B'.repeat(600);
+ const prior=source(['start',a,'',b,'',a,'end']);
+ const current=source(['new',b,'',a,'x',a,'',b,'last']);
+ const delta=contextDelta(current,prior,{spans:true});
+ const r=delta.receipts[0];
+ assert.equal(r.status,'spans');
+ assert.equal(delta.patchCount,1);
+ assert.deepEqual(r.spans,['new',[3,3],'x',[1,3],'last']);
+ assert.deepEqual(materializeContext(JSON.parse(JSON.stringify(delta)),prior),current);
+ assert.throws(()=>materializeContext(delta,null),/prior receipt/);
+ assert.throws(()=>materializeContext(delta,source(['stale'])),/prior selection/);
+ for(const bad of [null,[0],[-1,2],[1,0],[6,2],[2,1.5],[0,7],[0,3],'bad']){
+  const edited=structuredClone(delta);
+  edited.receipts[0].spans[1]=bad;
+  assert.throws(()=>materializeContext(edited,prior),/span|mismatch/);
+ }
+ for(const lines of [[],['a','b'],['start',a,'',b,'',a,'end'],[a,'',b],['start',a,b,'end']]){
+  const full=source(lines);
+  const single=contextDelta(full,prior,{patch:true});
+  const best=contextDelta(full,prior,{spans:true});
+  assert.ok(Buffer.byteLength(JSON.stringify(best))<=Buffer.byteLength(JSON.stringify(single)));
+  assert.deepEqual(materializeContext(best,prior),full);
  }
 });
