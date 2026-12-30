@@ -98,6 +98,10 @@ class CopyTest(unittest.TestCase):
         status = {r["path"]: r["status"] for r in result["entries"]}
         self.assertEqual(status["sub/b"], "symlink_parent")
         self.assertEqual(status["a"], "type_mismatch")
+        # A missing path below the link must not hide the linked ancestor.
+        row = ("sub/absent/file", "100644", "blob", "unused")
+        nested, size = module.inspect(self.copy, row, "sha1")
+        self.assertEqual((nested["status"], size), ("symlink_parent", 0))
 
     def test_windows_file_identity_and_like_for_like_change_detection(self):
         def info(**changes):
