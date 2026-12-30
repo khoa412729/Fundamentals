@@ -534,6 +534,10 @@ def codex_tools(root, since=None, until=None, largest=0):
             "calls_with_output": c["calls_with_output"],
             "output_payload_bytes": c["output_payload_bytes"] if c["calls_with_output"] else None,
             "largest_output_payload_bytes": c["largest_output_payload_bytes"] if c["calls_with_output"] else None,
+            "output_bytes_without_largest": (
+                c["output_payload_bytes"] - c["largest_output_payload_bytes"]
+                if c["calls_with_output"] else None
+            ),
             "repeated_exact_input_calls": c["repeated_exact_input_calls"],
             "repeated_exact_input_output_calls": c["repeated_exact_input_output_calls"],
         }

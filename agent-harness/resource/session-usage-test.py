@@ -161,6 +161,20 @@ class UsageTest(unittest.TestCase):
         self.assertIsNone(d["provider_model_calls"])
         self.assertIsNone(d["underlying_tool_calls"])
 
+    def test_output_bytes_without_largest(self):
+        self.write("a.jsonl", self.tool(1, "a", "x"), self.tool(2, "a", "abc", result=True),
+                   self.tool(3, "b", "x"), self.tool(4, "b", "abc", result=True),
+                   self.tool(5, "c", "x", name="other"), self.tool(6, "c", "xy", result=True),
+                   self.tool(7, "d", "x", name="missing"))
+        report = audit.codex_tools(self.root)
+        self.assertEqual(report["totals"]["output_bytes_without_largest"], 5)
+        self.assertEqual({r["name"]: r["output_bytes_without_largest"] for r in report["tools"]},
+                         {"exec": 3, "other": 0, "missing": None})
+
+    def test_output_bytes_without_largest_unmeasured(self):
+        self.write("a.jsonl", self.tool(1, "a", "x"))
+        self.assertIsNone(audit.codex_tools(self.root)["totals"]["output_bytes_without_largest"])
+
     def test_tool_window_and_incomplete_pairs(self):
         self.write("a.jsonl", self.tool(1, "a", "x"), self.tool(3, "a", "y", result=True),
                    self.tool(2, "b", "z"), self.tool(2, "orphan", "x", result=True),
