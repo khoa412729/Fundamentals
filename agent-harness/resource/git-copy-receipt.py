@@ -54,7 +54,11 @@ def inspect(root, row, algorithm):
         # The explicitly supplied root may be a link; do not traverse a linked
         # descendant directory while reconciling the repository-relative paths.
         for parent in path.relative_to(root).parents:
-            if parent != Path(".") and (root / parent).is_symlink():
+            if parent == Path("."):
+                continue
+            info = (root / parent).lstat()
+            if stat.S_ISLNK(info.st_mode) or (os.name == "nt" and
+                    info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT):
                 return {**result, "status": "symlink_parent"}, 0
         before = path.lstat()
         if mode == "120000":
