@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.2.1.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
 
 static class Zenny
 {
@@ -101,6 +101,7 @@ static class Zenny
     {
         try
         {
+            if (args.Length > 0 && args[0] == "uia") return Feedback.Run(args);
             if (args.Length > 0 && args[0] == "watch") return Realtime.Run(args);
             if (args.Length == 0 || (args.Length == 1 && args[0] == "tray"))
             {
@@ -112,7 +113,7 @@ static class Zenny
                 }
             }
             else if (args.Length == 1 && args[0] == "status")
-                Print(new { version = "0.2.1", processors = Environment.ProcessorCount,
+                Print(new { version = "0.3.0", processors = Environment.ProcessorCount,
                             nativeCopy = true, agent = Probe() });
             else if (args.Length == 1 && args[0] == "receipts")
             {
@@ -132,7 +133,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }
