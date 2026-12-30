@@ -297,6 +297,29 @@ class UsageTest(unittest.TestCase):
                 turns = audit.codex_turns(self.root, profile=True)["turns"]
                 self.assertIsNone(turns[-1]["previous_turn_gap_ms"])
 
+    def test_profile_gap_zero_and_abort_do_not_require_usage(self):
+        abort = [self.boundary(4, "task_started", "b"), self.context(5, "b"),
+                 self.boundary(6, "turn_aborted", "b")]
+        self.write_turns("a.jsonl", self.complete_turn(1, "a", 8, 8) + abort
+                         + self.complete_turn(9, "c", 16, 8))
+        first, stopped, last = audit.codex_turns(self.root, profile=True)["turns"]
+        self.assertIsNone(first["previous_turn_gap_ms"])
+        self.assertEqual(stopped["previous_turn_gap_ms"], 0)
+        self.assertIsNone(stopped["usage_delta"])
+        self.assertEqual(last["previous_turn_gap_ms"], 3000)
+        self.assertEqual(last["usage_delta"]["input_tokens"], 8)
+
+    def test_gap_recovers_after_orphan_without_crossing_sessions(self):
+        self.write_turns("a.jsonl", self.complete_turn(1, "a", 8, 8) + [
+            self.boundary(6, "task_complete", "unmatched"),
+            *self.complete_turn(9, "b", 16, 8), *self.complete_turn(28, "c", 24, 8)])
+        self.write_turns("b.jsonl", self.complete_turn(40, "d", 8, 8), "other-session")
+        profile = audit.codex_turns(self.root, profile=True)
+        gaps = {r["start_utc"]: r["previous_turn_gap_ms"] for r in profile["turns"]}
+        self.assertEqual(gaps, {audit.timestamp(t(i)).isoformat(): gap
+                                for i, gap in [(1, None), (9, None), (28, 16000), (40, None)]})
+        self.assertNotIn("previous_turn_gap_ms", json.dumps(audit.codex_turn_summary(self.root, profile=True)))
+
     def test_manual_compaction_keeps_unknown_cost_and_next_baseline(self):
         # POCO app-server emitted a nonzero last total with unchanged cumulative
         # counters at the compact marker. Never charge it to the following turn.
