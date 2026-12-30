@@ -1,4 +1,19 @@
-# Zenny Harness 0.3.0
+# Zenny Harness 0.3.1
+
+## Unicode field feedback
+
+The existing uia session accepts the following lines over stdin. Use a known field handle, identified in the intended application. Text tokens use standard Base64 of strict UTF-8, or a single hyphen for the empty string. This is encoding only. Keep the pipe local, never log requests or send credentials. No text is echoed in the JSON response.
+
+| Line | Effect |
+|---|---|
+| matches HWND TOKEN [WAIT_MS] | Compare without modifying. MATCH or DIFFERENT. Default native read timeout 5000 ms. |
+| text HWND TOKEN WAIT_MS [EXPECTED_TOKEN] | Replace the entire field. Optional prior value detects stale requests. Matching current content returns ALREADY_MATCHES. |
+
+Preserve spaces, combining marks and line endings. Pass the actual CRLF for Windows multiline controls. Native EDIT uses WM_SETTEXT, with UIA ValuePattern or a length-checked native read for multiline controls. Other providers with ValuePattern use SetValue and require application-specific verification. Timeout is per native message or readback loop, not a bound on UIA provider calls. No simulated keys or clipboard writes. WM_SETTEXT may reset selection and undo history.
+
+VERIFIED requires exact fresh readback. It does not imply submission or persistence. Inspect the application before retrying RECONCILE, including after disconnect. After client loss use matches on a newly identified target. The prior-value check is not atomic with user edits. A different or normalized result must be reconciled rather than replayed. Password fields are excluded from this comparison path.
+
+Windows regression uses a separate offscreen Win32 process hosting standard EDIT controls. It checks native readback independently, stale state, disabled/read-only/password controls, clear, reconnect, long text, CRLF and decomposed Unicode. A development run with the app, stream and checkbox suites in parallel recorded a 2.725 ms warm median over 20 updates with native readback, p95 8.01 ms. Initial UIA-only single-line writes measured 2012 ms median on this fixture. These are not timings for Office, browsers or remote AI inference.
 
 ## Semantic control and feedback
 

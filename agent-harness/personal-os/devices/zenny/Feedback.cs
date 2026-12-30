@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Automation;
 
-static class Feedback
+static partial class Feedback
 {
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll")] static extern bool IsChild(IntPtr parent, IntPtr child);
@@ -34,7 +34,7 @@ static class Feedback
     [DllImport("user32.dll")]
     static extern bool EnumChildWindows(IntPtr root, Visit visit, IntPtr context);
 
-    sealed class Session
+    sealed partial class Session
     {
         internal IntPtr root;
         internal uint pid, thread;
@@ -100,6 +100,7 @@ static class Feedback
             {
                 string[] a = line.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                 if (a.Length == 1 && a[0] == "controls") return Controls();
+                if (a.Length > 0 && (a[0] == "text" || a[0] == "matches")) return TextCommand(a);
                 long id;
                 int wait = 0;
                 bool read = a.Length == 2 && a[0] == "read";

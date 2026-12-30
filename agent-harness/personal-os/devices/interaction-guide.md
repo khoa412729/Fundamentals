@@ -1,5 +1,7 @@
 # Device interaction
 
+For Windows text fields, use the [text and matches commands](zenny/README.md) when full-field replacement is intended. Verify exact content and check any separate save or send effect in the application.
+
 For Windows control state, use [uia](zenny/README.md) with the intended HWND and PID. Read before acting. Match the actual control and expected state, and reconcile any uncertain attempt against application state before retrying.
 
 For changing Windows content, the [watch command](zenny/README.md) observes one chosen HWND and PID through a local pipe. Use tiles for sparse visual changes if the consumer tracks baseSeq, or png for independent images. Prefer semantic state where sufficient. Confirm identity and current application state before action. A frame alone does not prove the intended effect.
