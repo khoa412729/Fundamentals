@@ -47,7 +47,7 @@ def main():
 
         client = None
         connect()
-        assert len(rpc("tools/list", {})["result"]["tools"]) == 14
+        assert len(rpc("tools/list", {})["result"]["tools"]) == 15
         assert tool("status", {})["nativeCopy"]
         assert rpc("tools/call", dict(name="missing"))["error"]["code"] == -32602
         client.stdin.write(b"{\n")
@@ -148,6 +148,10 @@ def main():
             return json.loads(info["text"])
         assert tool("frame", dict(area, pid="0"), True)["status"] == "TARGET_MISMATCH"
         first = image_call("frame", area, 0)
+        small = image_call("preview", dict(area, maxEdge="80"), 0)
+        assert (small["width"], small["height"]) == (80, 45), small
+        assert (small["sourceWidth"], small["sourceHeight"]) == (320, 180)
+        assert image_call("preview", dict(area, maxEdge="800"), 0)["token"] == first["token"]
         query = dict(area, token=first["token"], waitMs="90", intervalMs="15")
         same = rpc("tools/call", dict(name="zenny_changes", arguments=query))["result"]
         assert len(same["content"]) == 1 and not same["isError"]

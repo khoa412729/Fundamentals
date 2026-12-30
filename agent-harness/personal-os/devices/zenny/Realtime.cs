@@ -23,7 +23,8 @@ static partial class Realtime
         public int width, height;
         public long sequence, tick;
         public string png;
-        public object patches;
+        public object patches, metrics;
+        public int outputWidth, outputHeight;
     }
     sealed partial class Session
     {
@@ -149,7 +150,7 @@ static partial class Realtime
                 writer.WriteLine(Zenny.Json(new { type = "frame", seq = frame.sequence,
                     captureMs = frame.tick, emitMs = s.clock.ElapsedMilliseconds,
                     width = frame.width, height = frame.height,
-                    png = frame.png, tiles = frame.patches, baseSeq = frame.patches == null ? 0 : lastSent }));
+                    frame.metrics, png = frame.png, tiles = frame.patches, baseSeq = frame.patches == null ? 0 : lastSent }));
                 lastSent = frame.sequence;
                 if (frame.patches != null) patches++;
                 sent++;

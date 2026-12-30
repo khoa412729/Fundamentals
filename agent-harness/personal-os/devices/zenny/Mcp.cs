@@ -32,7 +32,7 @@ static class Mcp
     }
 
     static readonly object[] Tools = {
-        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), wait(selector) for enabled visible element, inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
+        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), snapshot(optional selector and limit) lists controls without values, wait(selector) for enabled visible element, inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
             new { type = "object", properties = new { op = new { type = "string" } }, required = new[] { "op" }, additionalProperties = true }),
         BatchTool("batch", "Run ordered local steps with full zenny_ tool name and arguments. Stops on error. Use individual calls for image results and edge steps.",
             new { type = "object", properties = new { name = new { type = "string" }, arguments = new { type = "object" } }, required = new[] { "name", "arguments" }, additionalProperties = false }),
@@ -42,6 +42,7 @@ static class Mcp
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
         Tool("controls", "List same-process native child handles, roles and toggle states. Decimal root HWND and PID.", true, "root", "pid"),
         Tool("read", "Read role and toggle state of a bound control. Decimal HWNDs and PID.", true, "root", "pid", "hwnd"),
+        Tool("preview", "Window PNG scaled down to decimal maxEdge pixels. Read source and output sizes before mapping coordinates.", true, "root", "pid", "maxEdge"),
         Tool("frame", "Capture the specified visible window client area as PNG. Decimal root HWND and PID. Sends pixels to client.", true, "root", "pid"),
         Tool("changes", "Supply prior frame token and same target. Return PNG only on visual change. Decimal waitMs and intervalMs. Synchronous sampling.", true,
              "root", "pid", "token", "waitMs", "intervalMs"),
@@ -150,7 +151,7 @@ static class Mcp
                 var step = item as Map;
                 if (step == null || !step.TryGetValue("arguments", out raw) || !(raw is Map)) throw new ArgumentException();
                 string op = Field(step, "name");
-                if (op == "zenny_frame" || op == "zenny_changes") throw new ArgumentException();
+                if (op == "zenny_preview" || op == "zenny_frame" || op == "zenny_changes") throw new ArgumentException();
                 var receipt = (Receipt)Single(op, (Map)raw);
                 results.Add(receipt.data);
                 failed = receipt.isError;
@@ -184,6 +185,12 @@ static class Mcp
         }
         long root = long.Parse(Field(args, "root"));
         uint pid = uint.Parse(Field(args, "pid"));
+        if (name == "zenny_preview" && args.Count == 3)
+        {
+            int edge = int.Parse(Field(args, "maxEdge"));
+            if (edge <= 0) throw new ArgumentException();
+            return Realtime.Observe(root, pid, null, 0, 0, edge);
+        }
         if (name == "zenny_frame" && args.Count == 2)
             return Realtime.Observe(root, pid, null, 0, 0);
         if (name == "zenny_changes" && args.Count == 5)
@@ -310,11 +317,11 @@ static class Mcp
 static partial class Realtime
 {
     // Capture only while a request is active. No retained window or image between calls.
-    internal static object Observe(long root, uint pid, string previous, int budget, int interval)
+    internal static object Observe(long root, uint pid, string previous, int budget, int interval, int maxEdge = 0)
     {
         if (budget < 0 || interval < 0) throw new ArgumentException();
         var s = new Session { hwnd = new IntPtr(root), pid = pid, pixels = true,
-                              interval = interval, budget = budget };
+                              maxEdge = maxEdge, interval = interval, budget = budget };
         using (s.stop)
         {
             uint owner;
@@ -338,6 +345,8 @@ static partial class Realtime
             if (s.reason != null && s.reason != "UNCHANGED")
                 return Mcp.Result(new { status = s.reason, s.samples }, true);
             var meta = new { status = frame == null ? "UNCHANGED" : "FRAME", token,
+                             sourceWidth = frame == null ? 0 : frame.width, sourceHeight = frame == null ? 0 : frame.height,
+                             width = frame == null ? 0 : frame.outputWidth, height = frame == null ? 0 : frame.outputHeight,
                              s.samples, s.unstable, elapsedMs = s.clock.ElapsedMilliseconds };
             if (frame == null) return Mcp.Result(meta, false);
             return new { isError = false, content = new object[] {

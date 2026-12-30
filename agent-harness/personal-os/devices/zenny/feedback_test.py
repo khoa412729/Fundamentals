@@ -60,6 +60,13 @@ def main():
         timeout = request(client, "wait " + box + " On 180")
         assert timeout["status"] == "TIMEOUT" and timeout["waitElapsedMs"] >= 180, timeout
         assert not timeout["attempted"] and request(f, "count") == 0
+        assert request(f, "hints") == 0
+        hinted = request(client, "wait " + box + " On 750")
+        assert request(f, "silent") == 0
+        assert hinted["hookActive"] and hinted["stateEvents"] > 0, hinted
+        assert hinted["status"] == "TIMEOUT" and hinted["after"] == "Off", hinted
+        assert not hinted["attempted"] and hinted["reads"] > 2, hinted
+        print("explicit WinEvent hints", hinted, flush=True)
         observer = start(exe, "uia", root, pid)
         assert request(observer, "read " + box)["after"] == "Off"
         observer.stdin.write(("wait " + box + " On 3000\n").encode())
@@ -81,7 +88,7 @@ def main():
             if i == 1:
                 observed = json.loads(observer.stdout.readline())
                 assert observed["status"] == "OBSERVED" and observed["after"] == "On", observed
-                assert not observed["attempted"] and observed["stateEvents"] >= 0
+                assert not observed["attempted"] and observed["reads"] >= 1
                 print("peer observation", observed, flush=True)
                 observer.stdin.close()
                 assert observer.wait(timeout=10) == 0

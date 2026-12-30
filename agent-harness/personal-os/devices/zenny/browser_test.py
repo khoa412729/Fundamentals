@@ -30,6 +30,7 @@ def main():
             self.wfile.write(("""<!doctype html><input id=name><input type=password>
             <input type=checkbox id=box><button id=save>Save</button><button disabled>Other</button>
             <output id=state>""" + ("saved" if saved else "new") + """</output>
+            <span id=dup></span><span id=dup></span><span id="a:b"></span>
             <script>
             document.querySelector('#box').onchange=()=>{
               const button=document.createElement('button');
@@ -79,6 +80,17 @@ def main():
         click = dict(op="click", selector="#save", verify="#state", equals="saved")
         client = launch()
         batch([navigate, fill, fill], ["VERIFIED", "VERIFIED", "ALREADY_MATCHES"])
+        snapshot = dict(op="snapshot")
+        row = batch([dict(snapshot, limit=2)], ["OBSERVED"])[0]
+        assert row["truncated"] and len(row["controls"]) == 2
+        assert row["controls"][0]["selector"] == "#name"
+        assert row["controls"][1]["type"] == "password"
+        assert all("value" not in x for x in row["controls"])
+        spans = batch([dict(snapshot, selector="span")], ["OBSERVED"])[0]
+        assert not spans["truncated"]
+        assert [x["selector"] for x in spans["controls"]] == [None, None, r"#a\:b"]
+        batch([dict(op="inspect", selector=spans["controls"][-1]["selector"])], ["OBSERVED"])
+        batch([dict(snapshot, limit=0), click], ["INVALID_REQUEST"])
         batch([dict(fill, value="wrong"), click], ["STALE"])
         batch([dict(fill, selector="input")], ["NO_UNIQUE_TARGET"])
         batch([dict(fill, selector="input[type=password]")], ["UNSUPPORTED"])
@@ -145,6 +157,8 @@ def main():
         print("MCP roundtrip ms, foreground and clipboard endpoints equal", elapsed,
               before[0] == after[0], before[1] == after[1])
         assert len(rows) == 7 and rows[3]["checked"] and saved == [value]
+        discovery = edge([snapshot])[0]
+        assert any(x["selector"] == "#box" and x["checked"] for x in discovery["controls"])
         assert edge([click])[0]["status"] == "ALREADY_MATCHES"
         assert len(edge([dict(fill, value="wrong"), click], "STALE")) == 1
         assert not rpc("tools/call", dict(name="zenny_edge_close", arguments={}))["isError"]
