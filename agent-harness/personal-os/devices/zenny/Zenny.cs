@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -11,11 +11,11 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
 
 static class Zenny
 {
-    internal static string Json(object o) { return new JavaScriptSerializer().Serialize(o); }
+    internal static string Json(object o) { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(o); }
     static string Hash(Stream s)
     {
         s.Position = 0;
@@ -101,6 +101,7 @@ static class Zenny
     {
         try
         {
+            if (args.Length > 0 && args[0] == "watch") return Realtime.Run(args);
             if (args.Length == 0 || (args.Length == 1 && args[0] == "tray"))
             {
                 Application.EnableVisualStyles();
@@ -111,7 +112,7 @@ static class Zenny
                 }
             }
             else if (args.Length == 1 && args[0] == "status")
-                Print(new { version = "0.1.0", processors = Environment.ProcessorCount,
+                Print(new { version = "0.2.0", processors = Environment.ProcessorCount,
                             nativeCopy = true, agent = Probe() });
             else if (args.Length == 1 && args[0] == "receipts")
             {
@@ -131,7 +132,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "status | receipts | copy SOURCE DEST | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "watch HWND PID INTERVAL_MS [png] | status | receipts | copy SOURCE DEST | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }

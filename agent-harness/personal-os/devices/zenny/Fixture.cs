@@ -1,0 +1,69 @@
+using System;
+using System.Drawing;
+using System.Threading;
+using System.Windows.Forms;
+
+// Offscreen tool window with no activation.
+class Fixture : Form
+{
+    protected override bool ShowWithoutActivation { get { return true; } }
+    // Fully paint the client in one pass. Avoid a separate gray background erase.
+    protected override void OnPaintBackground(PaintEventArgs e) {}
+    protected override void OnPaint(PaintEventArgs e) { PaintTest(e.Graphics); }
+    readonly Bitmap pattern = MakePattern();
+    static Bitmap MakePattern()
+    {
+        var bmp = new Bitmap(300, 170);
+        using (var g = Graphics.FromImage(bmp))
+            for (int i = 0; i < 2000; ++i)
+                using (var b = new SolidBrush(Color.FromArgb((i * 9719) & 0xffffff)))
+                    g.FillRectangle(b, i * 37 % 300, i * 59 % 170, 4, 4);
+        return bmp;
+    }
+    void PaintTest(Graphics g)
+    {
+        g.Clear(Color.FromArgb(value, 80, 100));
+        if (value > 10) g.DrawImageUnscaled(pattern, 0, 0);
+    }
+    int value;
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == 0x318 || m.Msg == 0x317)
+        {
+            using (var g = Graphics.FromHdc(m.WParam)) PaintTest(g);
+            m.Result = new IntPtr(1);
+            return;
+        }
+        base.WndProc(ref m);
+    }
+
+    [STAThread]
+    static void Main()
+    {
+        using (var f = new Fixture())
+        {
+            f.ShowInTaskbar = false;
+            f.StartPosition = FormStartPosition.Manual;
+            f.Location = new Point(-30000, -30000);
+            f.FormBorderStyle = FormBorderStyle.None;
+            f.ClientSize = new Size(320, 180);
+            f.Show();
+            f.Update();
+            Console.WriteLine(f.Handle.ToInt64());
+            var input = new Thread(delegate() {
+                string line;
+                while ((line = Console.ReadLine()) != null)
+                {
+                    int v = int.Parse(line);
+                    f.Invoke((Action)delegate { f.value = v; f.Invalidate(); f.Update(); });
+                    Console.WriteLine(v);
+                }
+                f.BeginInvoke((Action)delegate { Application.ExitThread(); });
+            });
+            input.IsBackground = true;
+            input.Start();
+            Application.Run();
+            f.pattern.Dispose();
+        }
+    }
+}

@@ -1,5 +1,7 @@
 # Device interaction
 
+For changing Windows content, the [watch command](zenny/README.md) observes one chosen HWND and PID through a local pipe. Prefer semantic state where sufficient. Confirm identity and current application state before action. A frame alone does not prove the intended effect.
+
 [Zenny Harness](zenny/README.md) provides Windows status, legacy receipt counts and verified file copy in one EXE. For an exact destination that should be created or already match, use its copy command and check the returned digest. Use native tools for other file semantics. See the [application roadmap](ZENNY.md).
 
 For Windows status or recovery see [Zenny](ZENNY.md). From this directory use python -B zenny_status.py PATH_TO_AGENT_PY. A verified query can report an offline worker. For interrupted Windows jobs use zenny_receipts.py as described in ZENNY.md and check actual target state before replay.
