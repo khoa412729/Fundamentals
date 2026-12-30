@@ -17,7 +17,7 @@ Kho tài liệu dành cho ngữ cảnh AI có thể chuyển giao, tri thức ng
 
 ## Roadmap
 
-**ACC đã ngừng và được xóa ngày 25/12/2026** theo quyết định của chủ dự án, vì không dùng đến. Mã nguồn và lịch sử còn trong [commit dcf4aa9](https://github.com/khoa412729/Fundamentals/tree/dcf4aa934b3737ad47db92dd113a492bac50a038/automation).
+[Lịch sử dự án](https://github.com/khoa412729/Fundamentals/blob/a8e930851773ac0743490fd3d6104a7c100e29de/README.md)
 
 [Integrated roadmap](ROADMAP.md) · [Personal AI OS](agent-harness/ROADMAP.md). Independent version tracks; future milestones are planning only.
 
