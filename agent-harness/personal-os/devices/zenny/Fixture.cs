@@ -58,7 +58,8 @@ class Fixture : Form
     [STAThread]
     static void Main(string[] args)
     {
-        bool hd = args.Length > 0;
+        bool semantic = args.Length > 0 && args[0] == "uia";
+        bool hd = args.Length > 0 && !semantic;
         if (hd) SetThreadDpiAwarenessContext(new IntPtr(-4));
         using (var f = new Fixture())
         {
@@ -69,13 +70,38 @@ class Fixture : Form
             f.FormBorderStyle = FormBorderStyle.None;
             if (hd) f.MaximumSize = new Size(1920, 1080);
             f.ClientSize = hd ? new Size(1920, 1080) : new Size(320, 180);
+            var box = new CheckBox { FlatStyle = FlatStyle.System, Location = new Point(50, 60),
+                                     Text = "Synthetic", TabStop = false };
+            int events = 0;
+            if (semantic)
+            {
+                f.Controls.Add(box);
+                box.CheckedChanged += delegate {
+                    events++;
+                    f.value = box.Checked ? 220 : 0;
+                    f.Invalidate();
+                    f.Update();
+                };
+            }
             f.Show();
             f.Update();
             Console.WriteLine(f.Handle.ToInt64());
+            if (semantic) Console.WriteLine(box.Handle.ToInt64());
             var input = new Thread(delegate() {
                 string line;
                 while ((line = Console.ReadLine()) != null)
                 {
+                    if (semantic)
+                    {
+                        f.Invoke((Action)delegate {
+                            if (line == "disable") box.Enabled = false;
+                            if (line == "enable") box.Enabled = true;
+                            if (line == "hold") box.AutoCheck = false;
+                            if (line == "release") box.AutoCheck = true;
+                            Console.WriteLine(events);
+                        });
+                        continue;
+                    }
                     int v = int.Parse(line);
                     f.Invoke((Action)delegate { f.value = v; if (f.patch && v == 50) f.ClientSize = new Size(641, 361); f.Invalidate(); f.Update(); });
                     Console.WriteLine(v);

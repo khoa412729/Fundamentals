@@ -45,3 +45,5 @@ jobs:
           & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$out\Fixture.exe" (Resolve-Path "$app/Fixture.cs").Path
           if ($LASTEXITCODE) { throw 'Fixture compilation failed' }
           python -B "$app/watch_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
+          if ($LASTEXITCODE) { throw 'Stream tests failed' }
+          python -B "$app/feedback_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"

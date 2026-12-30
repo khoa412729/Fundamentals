@@ -1,4 +1,21 @@
-# Zenny Harness 0.2.1
+# Zenny Harness 0.3.0
+
+## Semantic control and feedback
+
+Start ZennyHarness.exe uia HWND PID for one intended root window and its process. Redirect stdin and stdout. One request per line produces one JSON receipt. The session stays warm until stop or EOF. Decimal handles are local and short-lived. No automatic actions are read from window content.
+
+| Request | Effect |
+|---|---|
+| controls | Discover same-process descendant windows with handle, UIA role, enabled flag and toggle state. No text or titles. Missing counts refer to skipped descendants. |
+| read HANDLE | Query the root or one bound child again. A null state means there is no toggle information. |
+| ensure HANDLE On 1500 Off | Expect Off and request On. The final expected state is optional. Use On or Off as the desired state. The number is a caller-selected wait in ms for message delivery and again for readback. UIA provider calls themselves can block. |
+| stop | Exit the process. |
+
+Identify the intended control independently when several controls share a role. The client can run watch with the same root and PID alongside uia. Native checkboxes use BM_CLICK, other toggle providers use TogglePattern. Providers can have focus effects. A command attempts at most one transition, so tri-state controls may require reconciliation. No global keyboard or mouse calls. Background UIA Toggle on the test checkbox raised InvalidOperationException without changing state. The native route is chosen before acting, never as a blind second attempt.
+
+ALREADY_MATCHES means no action. STALE means the expected or rechecked state changed. VERIFIED means the requested state was read back on the same UIA identity. RECONCILE means an attempt was made but the resulting state is uncertain. Inspect current UI and app effects before any new action. On caller loss, query again. No persistent action journal is implied. HWND reuse inside a thread and changes between observation and dispatch remain possible.
+
+The executable reports semantic verification. For independent visual confirmation a client must read the target effect, not merely the next frame. See feedback_test.py for an example using a synthetic form, native checkbox, application event count and exact streamed RGB. An actual Zenny run alongside the app and 1080p suites passed 20 changes, 20 no-op repeats and ignored three intermediate images. Warm median semantic latency 22.765 ms, combined median 35.45 ms, nearest-rank p95 53.04 ms. Foreground endpoints and clipboard sequence matched 20/20. These observations cannot establish continuous isolation, unrelated app compatibility or model latency. The test also forces an unchanged checkbox after dispatch and checks RECONCILE, disabled, stale, wrong PID and closed targets.
 
 ## Local realtime observation
 
