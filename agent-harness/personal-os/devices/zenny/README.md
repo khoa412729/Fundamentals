@@ -11,10 +11,14 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_copy | source, target | Absolute paths. Digest readback. Existing unequal destination preserved. |
 | zenny_controls | root, pid | Bound native descendant handles, roles and toggle state |
 | zenny_read | root, pid, hwnd | Fresh bound control observation |
+| zenny_frame | root, pid | Return metadata with token and one PNG of the specified client area |
+| zenny_changes | root, pid, token, waitMs, intervalMs | Compare against the prior PNG. Return the first different image or metadata only on UNCHANGED |
 | zenny_wait | root, pid, hwnd, desired, waitMs | Observe On or Off locally. Returns reads and waitElapsedMs. TIMEOUT includes last state. |
 | zenny_matches | root, pid, hwnd, desired | Unicode comparison returns MATCH or DIFFERENT without echoing text |
 | zenny_text | root, pid, hwnd, desired, expected, waitMs | Replace known text and read back. Empty strings are valid. STALE leaves changed content alone. |
 | zenny_toggle | root, pid, hwnd, desired, expected, waitMs | One requested On/Off transition with prior state and decimal wait |
+
+Use the token from the last image of the same window, including after reconnect. The token is a PNG digest, not an authorization credential. Pixels go to the requesting client. Keep private windows out of unrelated tasks. No desktop fallback or capture between requests. A fresh call still captures and encodes the initial sample. PrintWindow may block or return incomplete content. The wait budget applies between samples. Use CLI watch for continuous delivery and tile deltas.
 
 Wait samples state locally between UIA calls with up to 16 ms sleep. It can miss brief transitions. The budget cannot interrupt a blocked provider. Use a separate connection for concurrent commands. Text arguments are visible to the calling client. Avoid secrets.
 

@@ -47,7 +47,7 @@ def main():
 
         client = None
         connect()
-        assert len(rpc("tools/list", {})["result"]["tools"]) == 9
+        assert len(rpc("tools/list", {})["result"]["tools"]) == 11
         assert tool("status", {})["nativeCopy"]
         assert rpc("tools/call", dict(name="missing"))["error"]["code"] == -32602
         client.stdin.write(b"{\n")
@@ -122,6 +122,42 @@ def main():
         buf = ctypes.create_unicode_buffer(128)
         ctypes.windll.user32.SendMessageW(ctypes.c_void_p(edit), 13, len(buf), buf)
         assert buf.value == field["desired"]
+        from watch_test import first_rgb
+        visual = start(fixture)
+        area = dict(root=visual.stdout.readline().decode().strip(), pid=str(visual.pid))
+        def image_call(name, args, red):
+            reply = rpc("tools/call", dict(name="zenny_"+name, arguments=args))["result"]
+            assert not reply["isError"]
+            info, image = reply["content"]
+            assert image["type"] == "image" and image["mimeType"] == "image/png"
+            assert first_rgb(dict(png=image["data"])) == bytes([red, 80, 100])
+            return json.loads(info["text"])
+        assert tool("frame", dict(area, pid="0"), True)["status"] == "TARGET_MISMATCH"
+        first = image_call("frame", area, 0)
+        query = dict(area, token=first["token"], waitMs="90", intervalMs="15")
+        same = rpc("tools/call", dict(name="zenny_changes", arguments=query))["result"]
+        assert len(same["content"]) == 1 and not same["isError"]
+        stable = json.loads(same["content"][0]["text"])
+        assert stable["status"] == "UNCHANGED" and stable["token"] == first["token"]
+        client.stdin.close()
+        assert client.wait(timeout=10) == 0
+        connect()
+        assert tool("changes", query)["status"] == "UNCHANGED"
+        from threading import Timer
+        def change():
+            visual.stdin.write(b"17\n")
+            visual.stdin.flush()
+        timer = Timer(.15, change)
+        timer.start()
+        query["waitMs"] = "3000"
+        changed = image_call("changes", query, 17)
+        timer.join()
+        assert changed["token"] != first["token"]
+        assert int(visual.stdout.readline()) == 17
+        print("visual samples, elapsedMs", changed["samples"], changed["elapsedMs"])
+        visual.stdin.close()
+        assert visual.wait(timeout=10) == 0
+        assert tool("frame", area, True)["status"] == "TARGET_MISMATCH"
         client.stdin.close()
         assert client.wait(timeout=10) == 0
         print("PASS stdio, no notification effects, reconnect, copy, checkbox, stale and lost target")
