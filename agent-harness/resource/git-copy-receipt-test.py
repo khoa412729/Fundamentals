@@ -6,6 +6,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 path = Path(__file__).with_name("git-copy-receipt.py")
 spec = importlib.util.spec_from_file_location("git_copy_receipt", path)
@@ -96,6 +98,30 @@ class CopyTest(unittest.TestCase):
         status = {r["path"]: r["status"] for r in result["entries"]}
         self.assertEqual(status["sub/b"], "symlink_parent")
         self.assertEqual(status["a"], "type_mismatch")
+
+    def test_windows_file_identity_and_like_for_like_change_detection(self):
+        def info(**changes):
+            fields = dict(st_dev=1, st_ino=2, st_mode=3, st_size=4,
+                          st_mtime_ns=5, st_ctime_ns=6, st_birthtime_ns=7)
+            return SimpleNamespace(**{**fields, **changes})
+
+        with patch.object(module.os, "name", "nt"):
+            self.assertTrue(module.opened_same_file(info(), info(st_ctime_ns=8)))
+            for field in ("st_dev", "st_ino", "st_mode", "st_size", "st_mtime_ns", "st_birthtime_ns"):
+                self.assertFalse(module.opened_same_file(info(), info(**{field: 100})))
+        self.assertNotEqual(module.file_stamp(info()), module.file_stamp(info(st_ctime_ns=8)))
+
+    def test_changed_descriptor_or_path_still_rejected(self):
+        _, algorithm, _, rows = module.source_manifest(self.repo, "HEAD", "source")
+        row, = [r for r in rows if r[0] == "a"]
+        before = (self.copy / "a").lstat()
+        fields = ("st_dev", "st_ino", "st_mode", "st_size", "st_mtime_ns", "st_ctime_ns")
+        changed = SimpleNamespace(**{k: getattr(before, k) for k in fields})
+        changed.st_ctime_ns += 1
+        for owner, method in ((module.os, "fstat"), (Path, "lstat")):
+            with self.subTest(method=method), patch.object(owner, method, side_effect=[before, changed]):
+                result, _ = module.inspect(self.copy, row, algorithm)
+                self.assertEqual(result["status"], "changed_during_read")
 
     def test_git_link_mode_rejects_regular_copy_even_with_matching_bytes(self):
         oid = self.git("rev-parse", "HEAD:source/link").strip().decode()
