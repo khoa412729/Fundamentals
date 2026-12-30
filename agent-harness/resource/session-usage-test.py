@@ -242,6 +242,61 @@ class UsageTest(unittest.TestCase):
         return [self.boundary(start, "task_started", ident), self.context(start+1, ident),
                 event(start+2, total, last), self.boundary(start+3, "task_complete", ident)]
 
+    def test_turn_profile_deltas_markers_and_private_tool_pairs(self):
+        first = self.complete_turn(1, "a", 8, 8)
+        marker = {"type": "compacted", "payload": {"message": "private"}}
+        call = self.tool(6, "private-id", "é", custom=False)
+        result = self.tool(6, "private-id", "😀", result=True, custom=False)
+        self.write_turns("a.jsonl", [*first, marker, self.boundary(5, "task_started", "b"),
+                         self.context(6, "b"), call, call, result, result,
+                         event(7, 24, 16), marker, event(8, 24, 16), event(9, 32, 8),
+                         self.boundary(10, "task_complete", "b")])
+        plain = audit.codex_turns(self.root)["turns"][0]
+        self.assertNotIn("input_samples", plain)
+        cmd = [sys.executable, "-B", str(Path(__file__).with_name("session-usage.py")),
+               "--codex-root", str(self.root), "--codex-turns", "--turn-profile", "--since", t(5)]
+        raw = subprocess.check_output(cmd)
+        self.assertNotIn(b"private", raw)
+        turn, = json.loads(raw)["codex_turns"]["turns"]
+        self.assertEqual(turn["tool_totals"], dict(calls=1, input_payload_bytes=2, output_payload_bytes=4))
+        self.assertEqual((turn["compacted_rows_at_start"], turn["compacted_rows_at_end"]), (1, 2))
+        self.assertEqual(turn["input_samples"], [
+            dict(compacted_rows_before=1, input_tokens=16, cached_input_tokens=8, noncached_input_tokens=8),
+            dict(compacted_rows_before=2, input_tokens=8, cached_input_tokens=4, noncached_input_tokens=4)])
+
+    def test_turn_profile_unknowns_and_reused_call_ids(self):
+        call = self.tool(3, "x", "a")
+        result = self.tool(3, "x", "b", result=True)
+        turns = []
+        for i, items in enumerate([[call, result], [call, result], [self.tool(11, "y", "a")],
+                                   [self.tool(15, "z", "a"), self.tool(15, "z", "b"),
+                                    self.tool(15, "z", "c", result=True)], []]):
+            turn = self.complete_turn(i*4+1, str(i), 8*(i+1), 8 if i != 4 else 16)
+            turn[-1:-1] = items
+            turns.extend(turn)
+        self.write_turns("a.jsonl", turns)
+        records = audit.codex_turns(self.root, profile=True)["turns"]
+        self.assertEqual([r["tool_totals"] for r in records], [None]*5)
+        self.assertIsNone(records[-1]["input_samples"])
+        self.assertEqual(records[0]["usage_delta"]["input_tokens"], 8)
+
+    def test_answer_window_skips_unselected_text_but_retains_baseline(self):
+        seen = []
+
+        class Encoder:
+            def encode_ordinary(self, text):
+                seen.append(text)
+                return text.split()
+
+        turns = self.complete_turn(1, "a", 8, 8) + self.complete_turn(5, "b", 24, 16)
+        turns[3]["payload"]["last_agent_message"] = "earlier"
+        self.write_turns("a.jsonl", turns)
+        record, = audit.codex_turns(self.root, since=audit.timestamp(t(5)),
+                                    encoder=Encoder(), profile=True)["turns"]
+        self.assertEqual(seen, ["private-answer"])
+        self.assertEqual(record["usage_delta"]["input_tokens"], 16)
+        self.assertEqual(record["tool_totals"]["calls"], 0)
+
     def test_final_answer_measurement(self):
         class Encoder:
             encode_ordinary = staticmethod(str.split)

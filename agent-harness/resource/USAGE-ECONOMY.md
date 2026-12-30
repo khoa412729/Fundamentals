@@ -931,6 +931,38 @@ Sol Low follow-up on the same isolated d1beef0 fixtures and prompts, later cache
 
 Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Reuse the [resource recipes](README.md), [UE-00–05 roadmap](#master-roadmap--ue-00-to-ue-05) and [latest matched results](#ranked-tool-audit-and-live-trials). Preserve owner model/account choice. Claude remains deferred. See [current device routing](#device-routing-adoption-30-december-2026-ict) and [Windows audit](#zenny-windows-verification). Open work includes fresh ChatGPT routing, direct CLI socket support, platform history masking, natural quota handoff and comparable complete-cycle productivity evidence. Do not force limits or repeat completed trials just to recover context.
 
+### Pro baseline and recoverable handoff
+
+30 December 2026 ICT, GitHub base [5a4d096](https://github.com/khoa412729/Fundamentals/commit/5a4d096edb9e8d4217b0ae780dec5a6f97d55ded). All six tracks remain active. Owner reports Pro. Start a separate series with observed plan, client, workload, windows and overlap. Do not import Plus limits.
+
+**UE-00 / UE-03 BLOCKED for new inference.** At 16:49–16:50, the cloud CLI reported ChatGPT login but could not refresh it on the short Sol Low task. One retry with isolated CLI 0.180.0 (both requested models in catalog, initial 0.172.0-alpha.2 lacked Astra 6.3) failed at the same boundary. Two error terminals, 1,285 and 914 ms reported, zero recorded function/custom calls, unknown tokens and no replies. Account plan returned unknown and rate-limit read errored. Exclude from model scores. No changes to owner settings. Both Desktop Commander devices offline. Defer POCO original rollout check below and verify actual checkout before any sync. Preserve restored Zenny and the verified Android route.
+
+**Historical comparator only.** Summed [two matched assignments](#matched-repository-and-document-edits) plus the Sol Low follow-up above, one code and one research/edit per configuration. Seconds sum individual wall times. Tool and web events are distinct. Sol Low ran later. No inference about subscription or general ranking.
+
+| Configuration | Input | Cached | Noncached | Output | Reasoning | Seconds | Tool / web | Code reply tokens / chars |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Sol Low |240047|207936|32111|3061|0|99|8 / 2|unknown / ≥420|
+| Sol High |431579|381683|49896|3897|514|121|12 / 3|76 / 345|
+| Astra Low |162503|142334|20169|1907|0|73|7 / 1|79 / 361|
+| Astra High |342568|306789|35779|2860|42|112|13 / 5|81 / 390|
+
+All four code responses covered both items, including the visible Sol Low excerpt. The document task had no requested chat items. Historical payload bytes, interventions and retry totals for these pairs are unknown. Use the [matched Vietnamese tasks](README.md#matched-vietnamese-output-trials) for new quality evidence.
+
+**UE-01 / UE-02 VERIFIED locally.** Replay ordinary, retained `--prior` and new `--patch` Git receipts at 77b1a48 → 82a8e3f → a6d3740 → 6c9989c → 5a4d096. Start each series with an ordinary read. Supply the immediately preceding full receipt locally on each subsequent retained read. One CLI invocation and two Git processes per checkpoint per arm. Each cell counts stdout UTF-8 bytes including newline / sum of separately encoded o200k_base packet lengths. No transport, prior disk reads or inference charges included.
+
+| Selection | Full | Prior | Patch | Bytes saved vs full / prior |
+|---|---:|---:|---:|---:|
+| Usage Economy `## Handoff` |17489 / 4267|14667 / 3836|8275 / 2490|52.68% / 43.58%|
+| Six complete files |1383091 / 313080|979167 / 227392|289865 / 67443|79.04% / 70.40%|
+
+Six-file order was AGENTS, root ROADMAP, operational PORTFOLIO, resource README, USAGE-ECONOMY and device interaction-guide. All 16 retained outputs materialized to the exact ordinary objects. Final transition median ms across 12 rotating runs per arm including process startup and local prior read, excluding reconstruction and tokenization, was 90.33 / 99.00 / 91.06 for Handoff and 125.03 / 140.43 / 149.66 for six files. Unchanged Handoff cost 534 bytes with patch vs 519 with prior. Prefer ordinary focused reads without retained evidence.
+
+**UE-04 PARTIAL.** Cold recovery at 5a4d096 with full AGENTS, portfolio §5 and Handoff verified all three selections against the six-file control, 23604 bytes / 5048 reference tokens. Missing prior returned three full selections (23956 / 5202). For those same ordered selections at each of the five commits, `--stable-prefix` moved the volatile pin last. Every adjacent pair shared 3844 leading reference tokens vs 3 ordinarily with equal byte size and decoded JSON. This measures local packet stability and recoverability only. Actual provider cache reuse, invalidation, platform masking, context growth and compaction effects under Pro remain UNVERIFIED.
+
+**UE-05 scoped adoption.** Use [retained reads](README.md#reuse-a-retained-prior-receipt) for recurring changed sections and [turn profiles](README.md#matched-vietnamese-output-trials) for benchmark receipts. Cloud checks passed 4 Git tests and 26 session tests including marker ordering, unknowns and windowed answer measurement. Live error logs confirmed unknown usage. Successful profiled Pro rollouts and device deployment remain open.
+
+**Resume.** Check GitHub and outstanding effects first. On a working owner login, collect a real meter before and after the matched tasks. For one fixed configuration compare the same follow-up after the short turn and in a fresh session with the supplied facts. Vary only the prefix placement in a separate comparison. Retain prompt bytes, idle intervals, actual cache fields, marker positions and per-turn reconciled inputs. Compare equivalent work either side of natural compaction. At natural exhaustion record accepted work, pending job identity privately, wait and recovery through verified completion. Count distinct accepted tasks per complete observed cycle and elapsed hour, separate waiting, retries and interventions. Shared window changes stay unattributed without isolation. Do not force exhaustion.
+
 ### UE-03 final answer length and completeness
 
 For matched Sol and Astra Low/High trials, run `python session-usage.py --codex-turns --answer-tokens` with the existing root and time window. Install optional tiktoken for this mode. Its first use may download the public o200k_base vocabulary. Text stays local. Record per trial:

@@ -77,7 +77,46 @@ test('delta retains current provenance and reuses only exact previous selected l
   const priorFile=join(cwd,'prior.json');writeFileSync(priorFile,JSON.stringify(prior));
   const cli=execFileSync(process.execPath,[fileURLToPath(new URL('./git-context.mjs',import.meta.url)),'--prior',priorFile,'HEAD','stable.md','*'],{cwd,encoding:'utf8'});
   assert.equal(JSON.parse(cli).reusedCount,1);
+  const run=(...args)=>execFileSync(process.execPath,
+   [fileURLToPath(new URL('./git-context.mjs',import.meta.url)),'--stable-prefix',...args],
+   {cwd,encoding:'utf8'});
+  const stable=run('HEAD','stable.md','*');
+  assert.equal(stable.startsWith('{"receipts":'),true);
+  const full=await gitContext('HEAD',[priorReq[2]],{cwd});
+  assert.deepEqual(JSON.parse(stable),full);
+  const patch=JSON.parse(run('--patch',priorFile,'HEAD','stable.md','*'));
+  assert.deepEqual(materializeContext(patch,prior),full);
   const fallback=execFileSync(process.execPath,[fileURLToPath(new URL('./git-context.mjs',import.meta.url)),'--prior',join(cwd,'missing.json'),'HEAD','stable.md','*'],{cwd,encoding:'utf8'});
   assert.equal(JSON.parse(fallback).fullCount,1);
  }finally{rmSync(cwd,{recursive:true,force:true});}
+});
+
+test('optional changed selections recover exact edges, edits and empty spans',()=>{
+ const receipt=lines=>({commit:'b'.repeat(40),gitProcesses:2,uniquePathReads:1,
+  receipts:[{path:'a',selector:'*',first:1,last:lines.length,blob:'a'.repeat(40),lines}]});
+ const a='Việt 😀'.repeat(100),b='B'.repeat(600);
+ for(const [before,after] of [
+  [[a,b],[a,'new',b]],[[a,'old',b],[a,b]],[[a,b],[a,'x']],[[a,b],['x',b]],
+  [[a,a,a],[a,a]],[[a],[a,a]],[[a,'old',b],[a,'new',b]]
+ ]){
+  const prior=receipt(before),current=receipt(after);
+  const delta=contextDelta(current,prior,{patch:true});
+  assert.equal(delta.patchCount,1);
+  assert.equal(delta.fullCount,0);
+  assert.deepEqual(materializeContext(JSON.parse(JSON.stringify(delta)),prior),current);
+  assert.equal(contextDelta(current,prior).fullCount,1);
+  const bad=structuredClone(delta);
+  bad.receipts[0].lines.push('tampered');
+  assert.throws(()=>materializeContext(bad,prior),/mismatch/);
+  bad.receipts[0].suffix=before.length+1;
+  assert.throws(()=>materializeContext(bad,prior),/invalid patch/);
+  const stale=receipt([...before]);stale.receipts[0].lines[0]='stale';
+  assert.throws(()=>materializeContext(delta,stale),/unavailable/);
+ }
+ for(const old of [null,receipt([]),receipt(['x','z'])]){
+  const current=receipt(['x','y']);
+  const delta=contextDelta(current,old,{patch:true});
+  assert.equal(delta.fullCount,1);
+  assert.deepEqual(materializeContext(delta,old),current);
+ }
 });

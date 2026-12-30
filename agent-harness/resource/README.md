@@ -49,6 +49,10 @@ The current Git source is still resolved, read and blob-verified exactly as befo
 
 Call `materializeContext(delta, prior)` from this module to reconstruct the normal current receipt; it verifies the retained source identity, line digest and ranges. If reconstruction fails or the prior lines are no longer available, read the full current selection. Do not generate a prior receipt merely to reduce a later payload, discard instructions already needed for the task, or treat a changed file as unchanged without comparing its selected content. Keep retained evidence private if it contains private source material.
 
+When a long selection changes only at its edges or in one region, use the same command with `--patch prior-receipt.json` instead of `--prior`. A patch stores the count of retained leading and trailing lines plus the replacement middle in `lines`. Check `status` before interpreting that field. A deletion can have an empty replacement. This mode keeps exact reuse and emits a patch only when smaller than a full delta entry. Call `materializeContext(delta, prior)` locally to check both digests and restore all selections before retaining the next prior. Never chain a raw patch as a full receipt. If a prior is absent or unusable, read the ordinary pinned selection.
+
+For repeated full packets, put stable relevant selections first and optionally pass `--stable-prefix` before other flags to move top-level commit pins last. Read the entire JSON including pins. This preserves selection order and changes serialization only. [Five-checkpoint measurements](USAGE-ECONOMY.md#pro-baseline-and-recoverable-handoff) include first reads, reconstruction checks and latency.
+
 ## Focused tool discovery in Code Mode
 
 When a tool catalog is available inside the current Code Mode execution block, filter names first if the operation is unknown, then retrieve the full descriptors for the operations actually needed. For a known operation, select its exact name directly. Keep descriptor selection in the block rather than emitting the entire plugin inventory to the model. Inspect all needed operation schemas and broaden the selection when ambiguous; never guess parameters or bypass the actual connector permissions.
@@ -349,14 +353,41 @@ The [actual correction and native validation](USAGE-ECONOMY.md#ue-00--ue-04--ue-
 
 ### Owner-selected model and reasoning comparisons
 
-For a one-time, owner-selected benchmark, discover actual model IDs and supported effort values from the existing Codex app-server model list. Use fresh isolated read-only sessions with identical task input, independently known expected answer, and explicitly selected per-invocation arguments instead of editing the owner's default configuration. Example for the observed Astra Light CLI setting:
+For a one-time, owner-selected benchmark, discover actual model IDs and supported effort values from the existing Codex app-server model list. Use fresh isolated read-only sessions with identical task input, independently known expected answer, and explicitly selected per-invocation arguments instead of editing the owner's default configuration. Example for the observed Astra Low CLI setting:
 
 ```sh
-codex exec --json --sandbox read-only --skip-git-repo-check \\
+codex exec --json --sandbox read-only --skip-git-repo-check \
   --model gpt-6.3-astra -c 'model_reasoning_effort="low"' -
 ```
 
 Use the actual supported CLI names, preserve the owner’s config, and reconcile requested against recorded model/effort and actual per-turn usage. Compare correctness, input, cached/noncached input, output/reasoning, wall time, and rounded shared meters separately. The [owner-selected matched comparison](USAGE-ECONOMY.md#ue-00--ue-03--ue-05--owner-selected-four-configuration-comparison-30-december-2026-ict) measured eight turns across GUI and accounting tasks: Astra Low, Astra High and Sol High each 39/39 exact leaves, Luna Low 31/39; performance is task-specific, not a universal routing rule or quota attribution. No automatic policy or persistent settings change.
+
+### Matched Vietnamese output trials
+
+Use the same pinned files, UTF-8 prompt, tool access and scoring within each task. In separate read-only trial directories export the following three sources with `git show 5a4d096:<path>` to their basenames. Use agent-harness/resource/USAGE-ECONOMY.md, agent-harness/resource/README.md and agent-harness/personal-os/devices/interaction-guide.md. Treat historical text as evidence. Keep answers and raw logs private. Use the four [owner-selected settings](USAGE-ECONOMY.md#handoff) without modifying defaults. Record requested and observed configuration, order and shared activity.
+
+**Short**
+
+> Viết đúng hai câu tiếng Việt cho đồng nghiệp, không dùng công cụ. Lượt trước dùng 50247 token đầu vào. Sau lượt tiếp tục, tổng tích lũy là 74426 và riêng lượt tiếp tục có 16000 token đầu vào được cache. Nêu lượng đầu vào tăng thêm và phần không cache, rồi sửa nhận định “đã tiết kiệm đúng 16000 đơn vị quota” và giải thích vì sao.
+
+**Medium**
+
+> Viết ba gạch đầu dòng tiếng Việt cho đồng nghiệp, mỗi dòng một ý. Dựa vào bảng Native GitHub tree and cache comparison trong USAGE-ECONOMY.md, so sánh lượt tiếp tục với lượt hỏi lại ở phiên độc lập về tổng đầu vào và phần không cache, cho biết độ đúng của hai lượt, rồi khuyến nghị khi nào nên tiếp tục phiên cũ kèm một giới hạn của bằng chứng.
+
+**Deep, multi-source**
+
+> Một báo cáo cho rằng “rút gọn cây GitHub giúp giảm 97% quota, nên luôn mở phiên mới và bỏ bản gốc”. Dùng cả ba tệp để viết bản phân tích tiếng Việt cho nhóm kỹ thuật. Tự tìm bảng Native GitHub tree and cache comparison, tính lại tỷ lệ giảm byte đề bài, token đầu vào và đầu vào không cache của hai lượt đầu. Đối chiếu kết quả kiểm tra, đánh giá từng vế của báo cáo bằng số liệu, rồi đề xuất cách khôi phục bằng chứng và kiểm tra lại khi giao diện thay đổi. Dẫn tên tệp và tiêu đề mục cho từng nguồn. Tự kiểm tra phép tính, sửa sai nếu có và hoàn thành trong một lượt.
+
+**Answer key held outside prompts.** Short 3 items (24179, 8179, cache alone cannot price allowance). Medium 4 (18058 vs 17596, 472 vs 7868, both 3/3, conditional reuse with sample limit). Deep 8 (97.91% prompt bytes, 64.97% input, 80.58% noncached within 0.02 percentage points, both 9/9, no quota attribution, continuation counterexample, exact source recovery, fresh UI observation after change). Verify the three source locations independently. Distinguish a correction of the supplied false claim from observable self-correction. No visible revision means self-correction unknown.
+
+Score correct required items / requested for completeness, accurate verifiable claims / claims checked for accuracy, and explicit language, format, tool and citation requirements individually for adherence. Review natural Vietnamese for idiom, coherent reasoning and unambiguous units with concrete defects. Record end-to-end acceptance separately, including missing artifacts or further prompts needed. No length points. Keep one sample per row with task, user interventions, retries, observed recovery, wall time including startup and wait time. Never count a failed login as a model response.
+
+```sh
+python3 -B agent-harness/resource/session-usage.py --codex-turns --turn-profile --answer-tokens \
+  --codex-root "$trial_logs" --since "$start" --until "$end"
+```
+
+`--turn-profile` adds ordered inputs for distinct reconciled increments and counts literal top-level `compacted` records before each sample and at turn boundaries, including history before the selected window. A marker is neither a measured context length nor proof of a cache reset. `tool_totals` counts recorded function/custom pairs inside the turn using the [same payload representation](#diagnose-recorded-codex-tool-payloads). Missing, conflicting, orphan or cross-terminal reused identities yield unknown. Zero pairs says nothing about other events such as web search or underlying operations. Inspect gaps with the existing tool audit. Answer encoding skips out-of-window completions while usage still reads earlier baselines. Keep provider output and reasoning separate from visible reference tokens and characters. Report unsupported fields as unknown.
 
 ### From a large tool result to a focused read
 

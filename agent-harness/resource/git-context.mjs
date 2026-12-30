@@ -87,19 +87,38 @@ function priorIndex(prior){
  }
  return index;
 }
-function contextDelta(current,prior){
+// A single contiguous replacement keeps the unchanged edges available by digest.
+// Use the full selection when the patch metadata costs more than the omitted text.
+function changedSelection(full,previous){
+ const before=previous.lines,after=full.lines;
+ const limit=Math.min(before.length,after.length);
+ let prefix=0,suffix=0;
+ while(prefix<limit&&before[prefix]===after[prefix])prefix++;
+ while(suffix<limit-prefix&&before.at(-1-suffix)===after.at(-1-suffix))suffix++;
+ if(!prefix&&!suffix)return full;
+ const {blob,first,last}=previous;
+ const patch={...full,status:'patch',prior:{blob,first,last,lineSha256:lineHash(before)},
+  prefix,suffix,lines:after.slice(prefix,after.length-suffix)};
+ return Buffer.byteLength(JSON.stringify(patch))<Buffer.byteLength(JSON.stringify(full))?patch:full;
+}
+function contextDelta(current,prior,{patch=false}={}){
  const old=priorIndex(prior);
  let reused=0;
  const receipts=current.receipts.map(r=>{
   const digest=lineHash(r.lines);
   const previous=old.get(receiptKey(r))?.find(x=>x.lines.length===r.lines.length&&x.lines.every((line,i)=>line===r.lines[i]));
-  if(!previous)return {...r,status:'full',lineSha256:digest};
+  if(!previous){
+   const full={...r,status:'full',lineSha256:digest};
+   const base=old.get(receiptKey(r))?.[0];
+   return patch&&base?changedSelection(full,base):full;
+  }
   const {lines,...identity}=r;
   reused++;
   return {...identity,status:'reuse',lineSha256:digest,prior:{blob:previous.blob,first:previous.first,last:previous.last}};
  });
- return {commit:current.commit,priorCommit:gitHash(prior?.commit)&&Array.isArray(prior.receipts)?prior.commit:null,
-  receipts,reusedCount:reused,fullCount:receipts.length-reused,gitProcesses:current.gitProcesses,uniquePathReads:current.uniquePathReads};
+ const patched=receipts.filter(r=>r.status==='patch').length;
+ return {...(patch?{patchCount:patched}:{}),commit:current.commit,priorCommit:gitHash(prior?.commit)&&Array.isArray(prior.receipts)?prior.commit:null,
+  receipts,reusedCount:reused,fullCount:receipts.length-reused-patched,gitProcesses:current.gitProcesses,uniquePathReads:current.uniquePathReads};
 }
 
 // Reconstruct exactly the ordinary current receipt; a missing/tampered retained source
@@ -107,14 +126,20 @@ function contextDelta(current,prior){
 function materializeContext(delta,prior){
  const old=priorIndex(prior);
  const receipts=delta.receipts.map(r=>{
-  const {status,lineSha256,prior:prev,...identity}=r;
+  const {status,lineSha256,prior:prev,prefix,suffix,...identity}=r;
   let lines;
   if(status==='full')lines=identity.lines;
-  else if(status==='reuse'){
+  else if(status==='reuse'||status==='patch'){
    if(!prior||prior.commit!==delta.priorCommit||!prev)throw Error('prior receipt unavailable; read full current source');
-   const match=old.get(receiptKey(r))?.find(x=>x.blob===prev.blob&&x.first===prev.first&&x.last===prev.last&&lineHash(x.lines)===lineSha256);
+   const expected=status==='patch'?prev.lineSha256:lineSha256;
+   const match=old.get(receiptKey(r))?.find(x=>x.blob===prev.blob&&x.first===prev.first&&x.last===prev.last&&lineHash(x.lines)===expected);
    if(!match)throw Error('prior selection unavailable or changed; read full current source: '+r.path);
    lines=match.lines;
+   if(status==='patch'){
+    if(!Number.isSafeInteger(prefix)||!Number.isSafeInteger(suffix)||prefix<0||suffix<0||
+       prefix+suffix>lines.length||!Array.isArray(identity.lines))throw Error('invalid patch; read full current source');
+    lines=lines.slice(0,prefix).concat(identity.lines,lines.slice(lines.length-suffix));
+   }
   }else throw Error('unknown delta receipt status');
   const full={...identity,lines};
   if(!validLines(full)||lineHash(lines)!==lineSha256)throw Error('selection digest/range mismatch; read full current source: '+r.path);
@@ -127,14 +152,22 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const argv=process.argv.slice(2);
  try{
   let prior=null,deltaMode=false;
-  if(argv[0]==='--prior'){
+  const stablePrefix=argv[0]==='--stable-prefix';
+  if(stablePrefix)argv.shift();
+  const patch=argv[0]==='--patch';
+  if(patch||argv[0]==='--prior'){
    deltaMode=true;const file=argv[1];argv.splice(0,2);
    if(file)try{prior=JSON.parse(await readFile(file,'utf8'));}catch{prior=null;}
   }
   const [ref,...args]=argv;
-  if(args.length%2||!args.length)throw Error('usage: node git-context.mjs [--prior receipt.json] <ref> <path> <selector> [<path> <selector> ...]');
+  if(args.length%2||!args.length)throw Error('usage: node git-context.mjs [--stable-prefix] [--prior receipt.json | --patch receipt.json] <ref> <path> <selector> [<path> <selector> ...]');
   const requests=[];for(let i=0;i<args.length;i+=2)requests.push({path:args[i],selector:args[i+1]});
   const current=await gitContext(ref,requests);
-  console.log(JSON.stringify(deltaMode?contextDelta(current,prior):current));
+  const packet=deltaMode?contextDelta(current,prior,{patch}):current;
+  // Keep the caller's selection order. Only move volatile top-level pins.
+  if(stablePrefix){
+   const {commit,priorCommit,...body}=packet;
+   console.log(JSON.stringify({...body,commit,priorCommit}));
+  }else console.log(JSON.stringify(packet));
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
