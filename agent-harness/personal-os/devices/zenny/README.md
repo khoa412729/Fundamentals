@@ -1,4 +1,23 @@
-# Zenny Harness 0.3.1
+# Zenny Harness 0.3.2
+
+## Isolated Edge batches
+
+Launch ZennyHarness.exe browser with redirected stdin and stdout. The EXE embeds Browser.js and starts the installed Program Files Node.js and Edge. The app owns a new headless profile and CDP pipes, with no debug listener. It does not inherit the user's logged-in browser. Use an existing authorized browser adapter for work requiring that session.
+
+Each UTF-8 line is one JSON array of ordered steps. Keep the pipes open across batches to reuse the tab. Read one response per batch. Stop with the line stop or close stdin and drain output. A batch stops on the first unmet condition. Results contain ordered status codes, timing and optional element metadata, without echoing page text, URLs or submitted values. Times start inside the adapter and exclude process launch. Interrupted batches are not transactions.
+
+| Operation | Fields and evidence |
+|---|---|
+| open | url, optional finalUrl for redirects. Bind the main document by loader, exact final URL and ready state. |
+| inspect | selector. Returns tag, enabled, geometry presence and checkbox/radio state where applicable. No page text. |
+| fill | selector, value, optional expected prior string. Dispatch input and change events and compare exact field content. Password and file inputs are unsupported. |
+| toggle | selector, checked boolean, optional expected prior state. Click a checkbox only if needed and read back. |
+| check | verify selector and equals string. Wait for a unique exact textContent match. |
+| click | selector, verify, equals and optional expected prior witness text. Skip if the requested result is already visible in the DOM. Otherwise dispatch once and check the effect. |
+
+Use CSS selectors in the top document. waitMs sets the polling budget for open and witness checks (default 10000), not a deadline for all browser operations. Use distinct, operation-specific witnesses. For example, a unique order reference is stronger than a generic success label. After RECONCILE or interruption, reopen and check authoritative state before any repeat. A false negative can cause duplicate writes. There is no automatic replay or guarantee of exactly-once delivery. DOM checks do not prove persistence, physical visibility or native input acceptance. Client disconnection does not revoke an already dispatched operation. Force-killing the entire process tree may leave temporary files.
+
+The loopback integration test uses synthetic data. It independently reads the submitted Unicode value on the server, kills the launcher after commit without reading its receipt, opens a fresh profile and verifies the same save is skipped. It also checks a normal acknowledged save in a separate scenario, duplicate selectors, disabled and stale actions, timeout, checkbox state, compact output and cleanup. No external accounts or sites are involved.
 
 ## Unicode field feedback
 

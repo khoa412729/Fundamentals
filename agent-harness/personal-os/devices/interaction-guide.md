@@ -1,5 +1,8 @@
 # Device interaction
 
+For isolated browser work, [Zenny browser batches](zenny/README.md) reuse a headless Edge tab over local pipes. Verify exact target and postcondition. Reconcile uncertain writes against durable state. Use the bound client for authenticated work.
+
+
 For Windows text fields, use the [text and matches commands](zenny/README.md) when full-field replacement is intended. Verify exact content and check any separate save or send effect in the application.
 
 For Windows control state, use [uia](zenny/README.md) with the intended HWND and PID. Read before acting. Match the actual control and expected state, and reconcile any uncertain attempt against application state before retrying.
