@@ -5,12 +5,10 @@ Updated: 30 December 2026 ICT (UTC+7), Usage Economy moved to operational monito
 | Track | Where it stands | Next |
 |---|---|---|
 | [POCO](agent-harness/operational/POCO-PRE-UXUI.md#current-state) | **OPERATIONAL / MAINTENANCE** — owner closed active development on 28 December; POCO Harness 6.0.0-poco/143 built, signed, merged and installed (28 December 16:09 ICT device-session report); subsequent live user-path verification recorded in the portfolio; phases 1–4 DONE, offline phase 5 CLOSED | Use for actual work; demand-driven fixes; evidence gaps in the linked record, no development phase queued |
-| [Rift Suite](https://github.com/khoa412729/Rift-suite) | One offline champion-select app since 25 December 2026, with four pages; Core, Laboratory and Yi Lab are retired | The owner's use of the app and fixes to it ([decisions](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md)) |
-| ACC | Retired on 25 December 2026: the owner did not use it, so it was paused and then deleted ([commit dcf4aa9](https://github.com/khoa412729/Fundamentals/tree/dcf4aa934b3737ad47db92dd113a492bac50a038/automation) is the last version) | None |
+| [Rift Suite](https://github.com/khoa412729/Rift-suite) | One offline champion-select app since 25 December 2026, with four pages | The owner's use of the app and fixes to it ([decisions](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md)) |
 | [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 Production Adoption, PASS_LIMITED_SCOPE | Practical use, Usage Economy monitoring and maintenance on demand |
 | [Zenny](agent-harness/personal-os/devices/OPERATIONAL-STATUS.md) | Accepted for practical use on 15 December 2026 | Windows tasks on demand |
 | [Sandbox](https://github.com/khoa412729/Sandbox) | Private; holds its own roadmaps | See that repository |
-| OCI | Retired on 21 December 2026 | None |
 
 ## Cross-track direction — 28 December 2026
 
@@ -23,7 +21,9 @@ The owner approved recording these directions in the integrated roadmap. Usage E
 | [Zenny Harness](agent-harness/personal-os/devices/ZENNY.md) | ACTIVE | Native execution and headless checks verified in scope. Child session stopped. |
 | Public Internet Agent | LONG-TERM — concept | Explore a public-facing agent that uses specifically authorized capabilities without exposing the private workspace, credentials or device authority to public input. No public deployment or external posting is authorized by this roadmap. |
 
-The current design is hosted model inference with distributed local execution on POCO and Zenny. Local offline inference phase 5 remains closed; the POCO 6.0 operational/maintenance disposition and the independent product/version tracks remain unchanged. ACC and OCI remain retired. No new scheduler, policy engine, runtime, paid provider, discretionary quota or blanket restriction is implied.
+The current design is hosted model inference with distributed local execution on POCO and Zenny. Local offline inference phase 5 remains closed; the POCO 6.0 operational/maintenance disposition and the independent product/version tracks remain unchanged. No new scheduler, policy engine, runtime, paid provider, discretionary quota or blanket restriction is implied.
+
+[Historical snapshot](https://github.com/khoa412729/Fundamentals/blob/a8e930851773ac0743490fd3d6104a7c100e29de/ROADMAP.md) · consult only for historical questions or relevant dependencies.
 
 ## Responsibility boundaries
 
