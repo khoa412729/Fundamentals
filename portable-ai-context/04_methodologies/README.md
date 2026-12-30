@@ -20,4 +20,4 @@ IELTS essay → M04, optionally M01/M02; editorial → M06; explain mechanism �
 When updating, change the underlying project knowledge first if its meaning changes. Revise the affected method and tests; maintain current-state instructions only. No automatic synchronization is claimed.
 
 ## Device-control skill
-For device GUI work, use [Universal HCI](../../ai-skills/local/universal-hci/SKILL.md) alongside M11/M12. Prefer the existing entry-point skill-context command when connected to a device; use the skill's advisory strategies and inspect actual capability metadata before planning. This routes a model when it reads this index; it does not install a global ChatGPT setting or add an execution gate.
+For device GUI work, use [device interaction guide](../../agent-harness/personal-os/devices/interaction-guide.md) alongside M11/M12. Prefer the existing entry-point skill-context command when connected to a device; use the skill's advisory strategies and inspect actual capability metadata before planning. This routes a model when it reads this index; it does not install a global ChatGPT setting or add an execution gate.

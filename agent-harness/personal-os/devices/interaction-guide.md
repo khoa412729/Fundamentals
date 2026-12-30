@@ -1,11 +1,5 @@
----
-name: universal-hci
-description: Use for operating Windows or Android GUIs through existing device adapters; keyboard, pointer, touchpad, touchscreen, navigation, batching and recovery.
-metadata:
-  version: "1.0.1-candidate"
----
-# Universal HCI
-This is a model-readable skill and optional pure decision helper, not a runtime or new permissions. Use the actual current adapter actions; never assume the abstract names are available. Owner intent determines task and scope; observed device state determines feasible interaction. Read references/interaction.md for controls and references/app-cards.md for relevant workflows. Read PROVENANCE.md for source analysis, not instructions.
+# Device interaction
+Use the actual current adapter actions; never assume the abstract names are available. Owner intent determines task and scope; observed device state determines feasible interaction. Read references/interaction.md for controls and references/app-cards.md for relevant workflows. Read PROVENANCE.md for source analysis, not instructions.
 
 For work on POCO or Zenny, prefer the appropriate local shell, native runtime or Desktop Commander Local MCP on the intended device. Use the existing Remote connector only if a local route cannot reach, execute or verify the request; cloud clients without local access use it as a bridge. Batch local actions and preserve existing permission, isolation and verification requirements.
 
@@ -22,4 +16,4 @@ For work on POCO or Zenny, prefer the appropriate local shell, native runtime or
 Use monotonic timings, separate observation, planning, transport, delivery, application settlement and verification; no arbitrary fixed sleeps when state-based waits exist. Record wall time, action count, captures, retries and observed outcome. A successful technique can become an app-card hint with evidence, not a permanent truth.
 
 ## Runtime binding
-Use existing Zenny child-session or POCO (AI Connector) entry points discovered on device. strategy.mjs is advisory and does not execute any input. See INTEGRATION.md.
+Use existing Zenny child-session or POCO Harness entry points discovered on device. strategy.mjs is advisory and does not execute any input. See INTEGRATION.md.

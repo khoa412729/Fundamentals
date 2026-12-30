@@ -1,3 +1,9 @@
+# Device context
+
+Zenny agent.py skill-context reads interaction-guide.md from the local Fundamentals checkout. POCO unified_runtime.py --skill-context reads the existing POCO entry guide. Each entry points to the interaction and application references here. Expand by task. Keep the device checkout current, including agent-harness/personal-os/devices and, for POCO, ai-skills/local/poco. Use the shared strategy.mjs exports for advisory input planning when useful. Run node self-test.mjs here to verify the strategy. Native actions remain with the actual device.
+
+## Historical binding (superseded)
+
 # UHCI device context binding — 2026-12-13
 
 Source package: a558a2f5c924262c6cde61598e18480dc8d3a7b1.
