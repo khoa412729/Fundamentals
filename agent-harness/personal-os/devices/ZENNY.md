@@ -17,7 +17,7 @@
 | 0.4.x Live clients | ZH-07/09 | Bind existing authorized clients to incremental events. Evaluate local shared memory, consented audio, interruption and WebRTC separately. Measure capture, transport, inference, action and verified effect individually. No automatic provider or grant changes. |
 | Native work (parallel) | ZH-03/06 | Integrate shell, process, environment and file operations with live status, cancellation and durable outcomes. Reuse current process and receipt mechanisms. Reconcile after caller loss using the actual destination. Test a long job and restart the client. |
 | 0.3 Computer use | ZH-04/05 | Move UIA, COM, browser, OCR and window targeting into shared operations. Exercise Unicode, DPI, real app state, headless concurrency, clipboard and focus. Bind an already available isolated session when appropriate. Do not start a stopped child. |
-| 0.4 Connectivity | ZH-07 | Expose shared operations to MCP clients. Test local Codex and Claude Code separately, remote access and device handoff without automatic peer turns or new grants. |
+| 0.4 Connectivity | ZH-07 | 0.4.0 delivers six local tools. Codex discovery and SDK verified in isolated tests. Claude live connection, client turns, remote access and device handoff remain unverified. No new grants. |
 | 0.5 Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 

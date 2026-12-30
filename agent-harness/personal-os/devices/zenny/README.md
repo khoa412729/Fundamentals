@@ -1,4 +1,23 @@
-# Zenny Harness 0.3.2
+# Zenny Harness 0.4.0
+
+## Local MCP over stdio
+
+Use the absolute installed executable as the server command with one argument, mcp. The adapter uses the existing file and UIA implementations, reads newline-delimited JSON-RPC on stdin and writes responses on stdout. It runs on demand and ends at EOF. No network listener or persistent client registration. Each call runs synchronously, so a blocked UIA provider can delay later calls. No in-flight cancellation or media streaming over this interface.
+
+| Tool | Required string arguments | Evidence |
+|---|---|---|
+| zenny_status | none | Application version, logical CPU count and optional agent projection |
+| zenny_receipts | none | Aggregate legacy job counts if available |
+| zenny_copy | source, target | Absolute paths. Digest readback. Existing unequal destination preserved. |
+| zenny_controls | root, pid | Bound native descendant handles, roles and toggle state |
+| zenny_read | root, pid, hwnd | Fresh bound control observation |
+| zenny_toggle | root, pid, hwnd, desired, expected, waitMs | One requested On/Off transition with prior state and decimal wait |
+
+Identify the target independently. On disconnect check actual state before replay. A successful transport response may contain isError. Read the operation result. Keep existing CLI pipes for Edge batches, text and watch. An MCP client with this server can access local file copy and control actions with the user's process authority. Only connect intended clients. Use the existing permissions and trusted working directory.
+
+Validation on Zenny used the installed MCP SDK client for initialization, ping, discovery and status. A separate temporary Codex app-server configuration discovered six tools without an inference turn. Claude Code recognized the temporary stdio definition but did not check connectivity because the temporary folder was untrusted. No trust changes or live account configuration edits. The Windows CI test invokes the executable from a synthetic client and verifies native effects independently.
+
+References: [MCP lifecycle](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) and [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
 
 ## Isolated Edge batches
 

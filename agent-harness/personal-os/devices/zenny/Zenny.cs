@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.3.2.0")]
+[assembly: AssemblyVersion("0.4.0.0")]
 
 static class Zenny
 {
@@ -90,6 +90,13 @@ static class Zenny
         try { return Agent(receipts); } catch (Exception) { return null; }
     }
 
+    internal const string Version = "0.4.0";
+    internal static object Status()
+    {
+        return new { version = Version, processors = Environment.ProcessorCount,
+                     nativeCopy = true, agent = Probe() };
+    }
+
     static void Print(object data)
     {
         using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)))
@@ -101,6 +108,7 @@ static class Zenny
     {
         try
         {
+            if (args.Length == 1 && args[0] == "mcp") return Mcp.Run();
             if (args.Length == 1 && args[0] == "browser") return Browser.Run();
             if (args.Length > 0 && args[0] == "uia") return Feedback.Run(args);
             if (args.Length > 0 && args[0] == "watch") return Realtime.Run(args);
@@ -114,8 +122,7 @@ static class Zenny
                 }
             }
             else if (args.Length == 1 && args[0] == "status")
-                Print(new { version = "0.3.2", processors = Environment.ProcessorCount,
-                            nativeCopy = true, agent = Probe() });
+                Print(Status());
             else if (args.Length == 1 && args[0] == "receipts")
             {
                 var data = Probe(true);
@@ -134,7 +141,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }

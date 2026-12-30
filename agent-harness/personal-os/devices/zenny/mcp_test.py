@@ -1,0 +1,99 @@
+"""Exercise actual stdio, native effects and reconnect without model calls."""
+from contextlib import ExitStack
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+
+def main():
+    exe, fixture = map(Path, sys.argv[1:])
+    with ExitStack() as cleanup:
+        def start(*args):
+            p = subprocess.Popen(args, stdin=-1, stdout=-1)
+            cleanup.callback(p.wait)
+            cleanup.callback(p.kill)
+            return p
+
+        def send(method, params, rid=None):
+            msg = dict(jsonrpc="2.0", method=method, params=params)
+            if rid is not None:
+                msg["id"] = rid
+            client.stdin.write((json.dumps(msg, ensure_ascii=False) + "\n").encode())
+            client.stdin.flush()
+
+        def rpc(method, params, rid="test"):
+            send(method, params, rid)
+            msg = json.loads(client.stdout.readline())
+            assert msg["id"] == rid and msg["jsonrpc"] == "2.0"
+            return msg
+
+        def connect():
+            nonlocal client
+            client = start(exe, "mcp")
+            assert rpc("tools/list", {})["error"]["code"] == -32600
+            init = rpc("initialize", dict(protocolVersion="2025-06-18", capabilities={},
+                       clientInfo=dict(name="test", version="1")), 0)["result"]
+            assert init["protocolVersion"] == "2025-06-18"
+            send("notifications/initialized", {})
+            assert rpc("ping", {})["result"] == {}
+
+        def tool(name, args, failed=False):
+            r = rpc("tools/call", dict(name="zenny_"+name, arguments=args))["result"]
+            assert r["isError"] == failed, r
+            return json.loads(r["content"][0]["text"])
+
+        client = None
+        connect()
+        assert len(rpc("tools/list", {})["result"]["tools"]) == 6
+        assert tool("status", {})["nativeCopy"]
+        assert rpc("tools/call", dict(name="missing"))["error"]["code"] == -32602
+        client.stdin.write(b"{\n")
+        client.stdin.flush()
+        assert json.loads(client.stdout.readline())["error"]["code"] == -32700
+        root = Path(cleanup.enter_context(tempfile.TemporaryDirectory()))
+        src, dst = root / "Ti\u1ebfng.txt", root / "Vi\u1ec7t.txt"
+        src.write_bytes(b"local synthetic evidence")
+        args = dict(source=str(src), target=str(dst))
+        # A notification is not a tool invocation.
+        send("tools/call", dict(name="zenny_copy", arguments=args))
+        rpc("ping", {})
+        assert not dst.exists()
+        send("tools/call", dict(name="zenny_copy", arguments=args), 1)
+        deadline = time.monotonic()+10
+        while not dst.exists() and time.monotonic() < deadline:
+            time.sleep(.01)
+        assert dst.read_bytes() == src.read_bytes()
+        client.kill()
+        client.wait()
+        connect()
+        assert tool("copy", args)["status"] == "ALREADY_MATCHES"
+        src.write_bytes(b"different")
+        assert tool("copy", args, True)["status"] == "UNVERIFIED"
+        assert dst.read_bytes() == b"local synthetic evidence"
+        f = start(fixture, "uia")
+        window, child = [str(int(f.stdout.readline())) for _ in range(2)]
+        target = dict(root=window, pid=str(f.pid))
+        controls = tool("controls", target)["controls"]
+        assert any(str(x["hwnd"]) == child for x in controls)
+        target["hwnd"] = child
+        assert tool("read", target)["after"] == "Off"
+        action = dict(target, expected="Off", desired="On", waitMs="1500")
+        assert tool("toggle", action)["status"] == "VERIFIED"
+        assert tool("toggle", action, True)["status"] == "STALE"
+        assert tool("read", target)["after"] == "On"
+        f.stdin.write(b"count\n")
+        f.stdin.flush()
+        assert int(f.stdout.readline()) == 1
+        f.stdin.close()
+        assert f.wait(timeout=10) == 0
+        assert tool("read", target, True)["status"] == "TARGET_MISMATCH"
+        client.stdin.close()
+        assert client.wait(timeout=10) == 0
+        print("PASS stdio, no notification effects, reconnect, copy, checkbox, stale and lost target")
+
+
+if __name__ == "__main__":
+    main()

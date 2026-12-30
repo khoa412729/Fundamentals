@@ -35,7 +35,7 @@ sealed class Dashboard : Form
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
         Line("Zenny Harness", 20, 46, 22);
-        Line("WINDOWS   /   0.3.2      " + Environment.ProcessorCount + " logical processors", 70, 26, 10);
+        Line("WINDOWS   /   0.4.0      " + Environment.ProcessorCount + " logical processors", 70, 26, 10);
         health = Line("Checking local agent...", 113, 84, 11);
         result = Line("Verified copy   /   Choose a source and destination.\nExisting files are preserved.", 207, 74, 10);
         copy = ActionButton("Copy file", 28, 121);
