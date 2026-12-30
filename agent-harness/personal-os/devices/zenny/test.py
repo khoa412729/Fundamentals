@@ -44,3 +44,34 @@ with tempfile.TemporaryDirectory() as t:
     assert len(list(root.iterdir())) == 2
     assert run("copy", root / "missing", dst, code=1)["status"] == "FAILED"
 print("PASS: dashboard render, Unicode, digest, repeat, conflict, empty, concurrent, missing")
+
+with tempfile.TemporaryDirectory() as t:
+    root = Path(t).resolve()
+    plan = root / "plan.json"
+    stop = root / "plan.json.stop"
+    entries = []
+    for i in range(8):
+        source = root / f"input-{i}"
+        source.write_bytes(f"Tiếng Việt {i}".encode())
+        entries.append(dict(source=str(source), target=str(root / f"output-{i}"),
+                            sha256=hashlib.sha256(source.read_bytes()).hexdigest()))
+    plan.write_text(json.dumps(entries))
+    stop.touch()
+    assert run("copy-plan", plan, "3", code=1)["verified"] == 0
+    stop.unlink()
+    first = Path(entries[0]["source"])
+    original = first.read_bytes()
+    first.write_bytes(b"changed")
+    assert run("copy-plan", plan, "3", code=1)["verified"] == 7
+    assert not Path(entries[0]["target"]).exists()
+    assert run("inspect-plan", plan, "2", code=1)["verified"] == 7
+    first.write_bytes(original)
+    resumed = run("copy-plan", plan, "3")
+    assert [r["status"] for r in resumed["results"]] == ["COPIED"] + ["ALREADY_MATCHES"] * 7
+    assert run("inspect-plan", plan, "2")["verified"] == 8
+    for item in entries:
+        assert Path(item["target"]).read_bytes() == Path(item["source"]).read_bytes()
+    Path(entries[0]["target"]).write_bytes(b"conflict")
+    assert run("inspect-plan", plan, "2", code=1)["results"][0]["status"] == "CONFLICT"
+    assert run("copy-plan", plan, "2", code=1)["verified"] == 7
+    assert Path(entries[0]["target"]).read_bytes() == b"conflict"

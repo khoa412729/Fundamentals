@@ -55,7 +55,41 @@ function page(op, step, url) {
         const node = query(step.verify)
         return !!node && node.textContent === step.equals
     }
-    if (op === 'check') return witness() ? 'VERIFIED' : 'PENDING'
+    if (op === 'check' || op === 'wait') {
+        // One CDP round trip even when a page replaces the entire subtree.
+        // CSS layout and history changes need a fallback without DOM mutations.
+        const {waitMs = 10000} = step
+        const end = performance.now() + waitMs
+        function sample() {
+            if (location.href !== url) return 'PAGE_CHANGED'
+            if (op === 'check') {
+                if (witness()) return 'VERIFIED'
+            } else {
+                const node = query(step.selector)
+                if (node && !node.matches(':disabled') && node.getClientRects().length)
+                    return 'VERIFIED'
+            }
+            return performance.now() >= end ? 'TIMEOUT' : 'PENDING'
+        }
+        const first = sample()
+        if (first !== 'PENDING') return first
+        return new Promise(resolve => {
+            let timer
+            const observer = new MutationObserver(update)
+            function update() {
+                clearTimeout(timer)
+                const state = sample()
+                if (state === 'PENDING') {
+                    timer = setTimeout(update, Math.min(100, end - performance.now()))
+                } else {
+                    observer.disconnect()
+                    resolve(state)
+                }
+            }
+            observer.observe(document, {subtree:true, childList:true, attributes:true, characterData:true})
+            update()
+        })
+    }
     if (op === 'click') {
         if (document.querySelectorAll(step.verify).length > 1) return 'NO_UNIQUE_WITNESS'
         if (witness()) return 'ALREADY_MATCHES'
@@ -113,7 +147,7 @@ async function session(call, input) {
             return 'PAGE_CHANGED'
         const expression = '(' + page.toString() + ')(...' + JSON.stringify([op, step, url]) + ')'
         const response = await send('Runtime.evaluate', {expression, contextId:executionContextId,
-                                                         returnByValue:true})
+                                                         awaitPromise:true, returnByValue:true})
         if (response.exceptionDetails) throw Error('EVALUATION_FAILED')
         return response.result.value
     }
@@ -153,7 +187,7 @@ async function session(call, input) {
             }, waitMs)
         }
         if (!url) return 'OPEN_REQUIRED'
-        if (op === 'inspect' && typeof step.selector === 'string') return evaluate(op, step)
+        if (['inspect','wait'].includes(op) && typeof step.selector === 'string') return evaluate(op, step)
         if (op === 'toggle' && typeof step.selector === 'string' && typeof step.checked === 'boolean') {
             try { return await evaluate(op, step) } catch { return 'RECONCILE' }
         }
@@ -168,11 +202,11 @@ async function session(call, input) {
             try {
                 const state = await evaluate('click', step)
                 if (state !== 'DISPATCHED') return state
-                const result = await waitFor(() => evaluate('check', step), waitMs)
+                const result = await evaluate('check', step)
                 return result === 'VERIFIED' ? result : 'RECONCILE'
             } catch { return 'RECONCILE' }
         }
-        return waitFor(() => evaluate('check', step), waitMs)
+        return evaluate('check', step)
     }
     for await (const line of input) {
         if (line === 'stop') break

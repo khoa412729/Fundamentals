@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.7.0.0")]
+[assembly: AssemblyVersion("0.8.0.0")]
 
 static class Zenny
 {
@@ -23,12 +23,14 @@ static class Zenny
             return BitConverter.ToString(h.ComputeHash(s)).Replace("-", "").ToLowerInvariant();
     }
 
-    internal static object Copy(string source, string target)
+    internal static object Copy(string source, string target, string expected = null)
     {
         string dest = Path.GetFullPath(target);
         using (var input = File.Open(source, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
             string digest = Hash(input);
+            if (expected != null && !String.Equals(expected, digest, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Source changed");
             bool created = false;
             if (!File.Exists(dest))
             {
@@ -56,6 +58,57 @@ static class Zenny
                 return new { status = created ? "COPIED" : "ALREADY_MATCHES", bytes = input.Length, sha256 = digest };
             }
         }
+    }
+
+    public sealed class Entry
+    {
+        public string source { get; set; }
+        public string target { get; set; }
+        public string sha256 { get; set; }
+    }
+
+    // The manifest pins intent. Reconcile against files even after a lost stdout pipe.
+    static int CopyPlan(string path, int workers, bool inspect)
+    {
+        var entries = new JavaScriptSerializer().Deserialize<Entry[]>(File.ReadAllText(path));
+        var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (entries.Length == 0 || workers < 1) throw new ArgumentException();
+        foreach (var item in entries)
+        {
+            if (Path.GetFullPath(item.source) != item.source || Path.GetFullPath(item.target) != item.target ||
+                !targets.Add(item.target) || !System.Text.RegularExpressions.Regex.IsMatch(item.sha256, @"\A[0-9a-fA-F]{64}\z"))
+                throw new ArgumentException();
+        }
+        foreach (var item in entries)
+            if (targets.Contains(item.source)) throw new ArgumentException();
+
+        var results = new object[entries.Length];
+        int verified = 0;
+        Parallel.For(0, entries.Length, new ParallelOptions { MaxDegreeOfParallelism = workers }, i =>
+        {
+            var item = entries[i];
+            try
+            {
+                if (inspect)
+                {
+                    bool match;
+                    using (var stream = File.OpenRead(item.target))
+                        match = String.Equals(Hash(stream), item.sha256,
+                            StringComparison.OrdinalIgnoreCase);
+                    results[i] = new { status = match ? "MATCH" : "CONFLICT" };
+                    if (!match) return;
+                }
+                else
+                {
+                    if (File.Exists(path + ".stop")) { results[i] = new { status = "STOPPED" }; return; }
+                    results[i] = Copy(item.source, item.target, item.sha256);
+                }
+                System.Threading.Interlocked.Increment(ref verified);
+            }
+            catch (Exception e) { results[i] = new { status = "FAILED", error = e.GetType().Name, code = e.HResult }; }
+        });
+        Print(new { verified, results });
+        return verified == entries.Length ? 0 : 1;
     }
 
     internal static Dictionary<string, object> Agent(bool receipts)
@@ -90,7 +143,7 @@ static class Zenny
         try { return Agent(receipts); } catch (Exception) { return null; }
     }
 
-    internal const string Version = "0.7.0";
+    internal const string Version = "0.8.0";
     internal static object Status()
     {
         return new { version = Version, processors = Environment.ProcessorCount,
@@ -108,6 +161,8 @@ static class Zenny
     {
         try
         {
+            if (args.Length == 3 && (args[0] == "copy-plan" || args[0] == "inspect-plan"))
+                return CopyPlan(args[1], int.Parse(args[2]), args[0] == "inspect-plan");
             if (args.Length == 1 && args[0] == "mcp") return Mcp.Run();
             if (args.Length == 1 && args[0] == "browser") return Browser.Run();
             if (args.Length > 0 && args[0] == "uia") return Feedback.Run(args);
@@ -141,7 +196,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }

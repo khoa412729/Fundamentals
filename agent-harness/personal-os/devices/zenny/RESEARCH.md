@@ -19,3 +19,13 @@ Static review of selected files at pinned commits. License identifiers are repos
 | [barry-ran/QuickDesk](https://github.com/barry-ran/QuickDesk/tree/d17035010160cb4ac9061926bcc81a28410d3a36) | MIT | [VideoFrameProvider.cpp](https://github.com/barry-ran/QuickDesk/blob/d17035010160cb4ac9061926bcc81a28410d3a36/QuickDesk/src/component/VideoFrameProvider.cpp) | Video sink and frame-rate instrumentation suggest separating the producer from consumers. Use local pipe and counters now. Evaluate shared memory for sustained local preview before any remote transport. |
 | [FunkusBangru/Mobile-Harness](https://github.com/FunkusBangru/Mobile-Harness/tree/69043f0376ce05a01ba8e8d217506acf69bd84f3) | MIT | [AgentDriver.kt](https://github.com/FunkusBangru/Mobile-Harness/blob/69043f0376ce05a01ba8e8d217506acf69bd84f3/app/src/main/java/com/jarves/mh/runtime/AgentDriver.kt) | Driver registry uses stable IDs. Reuse client capability discovery for future adapters instead of bundling Android terminal components. |
 | [wuhene/freefall-windows](https://github.com/wuhene/freefall-windows/tree/a43194b5eaf116c5cff2f49af93f2d7764d1d64e) | MIT | [freefall-session.rs](https://github.com/wuhene/freefall-windows/blob/a43194b5eaf116c5cff2f49af93f2d7764d1d64e/native/freefall-session.rs) | WPF lifetime adapter delegates media and control to upstream. Keep UI lifecycle separate from capture. Check transitive licenses and transport grants before importing any client. |
+
+### 0.8.0 review
+
+Rechecked pinned MiniSkydive ScreenCaptureEngine (Swift, ScreenCaptureKit,
+changed rectangles), ZeroTap AccessibilityScreenReader (Android accessibility)
+and DeskDive realtime material. GitHub marked all three repositories unarchived.
+MiniSkydive is a related implementation, not proof of the original SkyDive
+source. No code or dependency imported. WinEvent and DOM MutationObserver
+address local invalidation with the existing Windows and Edge stacks. No new
+GPU capture or audio claims.
