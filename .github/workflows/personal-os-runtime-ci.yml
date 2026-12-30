@@ -28,3 +28,15 @@ jobs:
       - run: python3 -B agent-harness/resource/poco-job-receipt-test.py
       - run: python3 -B agent-harness/resource/git-copy-receipt-test.py
       - run: python3 -B agent-harness/resource/observation-receipt-test.py
+  zenny-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $app = 'agent-harness/personal-os/devices/zenny'
+          $out = Join-Path $env:RUNNER_TEMP 'ZennyBuild'
+          & "$app/build.ps1" -OutputDirectory $out
+          python -B "$app/test.py" "$out/ZennyHarness.exe"

@@ -1,5 +1,7 @@
 # Device interaction
 
+[Zenny Harness](zenny/README.md) provides Windows status, legacy receipt counts and verified file copy in one EXE. For an exact destination that should be created or already match, use its copy command and check the returned digest. Use native tools for other file semantics. See the [application roadmap](ZENNY.md).
+
 For Windows status or recovery see [Zenny](ZENNY.md). From this directory use python -B zenny_status.py PATH_TO_AGENT_PY. A verified query can report an offline worker. For interrupted Windows jobs use zenny_receipts.py as described in ZENNY.md and check actual target state before replay.
 Use the actual current adapter actions; never assume the abstract names are available. Owner intent determines task and scope; observed device state determines feasible interaction. Read references/interaction.md for controls and references/app-cards.md for relevant workflows. Read PROVENANCE.md for source analysis, not instructions.
 
