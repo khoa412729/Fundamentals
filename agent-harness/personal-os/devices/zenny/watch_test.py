@@ -1,4 +1,4 @@
-﻿"""Cross-process synthetic Windows capture. Never target a personal window."""
+"""Cross-process synthetic Windows capture. Never target a personal window."""
 import base64
 import zlib
 import json
@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from threading import Timer
 from contextlib import ExitStack
 from statistics import median
 
@@ -93,6 +94,69 @@ def main():
         assert lost["reason"] in ("TARGET_LOST", "TARGET_UNAVAILABLE", "CAPTURE_FAILED"), lost
         assert q.wait() == 1
         print("PASS metadata, EOF, binding, target loss", lost["reason"])
+
+
+        # Use physical pixels for an odd-sized bottom edge and two far-apart changes.
+        f = start(fixture, "hd")
+        hwnd = int(f.stdout.readline())
+        p = watch("tiles")
+        first = read(p)
+        assert first["png"] and first["baseSeq"] == 0
+        assert (first["width"], first["height"]) == (1920, 1080)
+        last = first["seq"]
+        for i in range(1, 7):
+            set_value(i)
+            item = read(p)
+            assert item["baseSeq"] == last and item["seq"] == last + 1
+            last = item["seq"]
+            assert item["png"] is None
+            patches = {(t["x"], t["y"]): t for t in item["tiles"]}
+            assert set(patches) == {(0, 1024), (1792, 1024)}
+            for x in (0, 1792):
+                tile = patches[x, 1024]
+                raw = base64.b64decode(tile["png"])
+                assert raw[16:24] == bytes.fromhex("0000008000000038")
+                assert first_rgb(tile) == bytes([0, 0, 128])
+                if x == (0 if i % 2 else 1792):
+                    assert tile["png"] != patches[1792-x, 1024]["png"]
+        # Stall the reader. A sequence gap must be followed by a standalone PNG.
+        for i in range(20, 36):
+            set_value(i)
+            time.sleep(.08)
+        time.sleep(.25)
+        # Drain the pending keyframe before requesting stop.
+        Timer(1.0, p.stdin.close).start()
+        gaps = 0
+        while True:
+            item = read(p)
+            if item["type"] == "end":
+                break
+            assert item["seq"] > last
+            if item["seq"] > last + 1:
+                gaps += 1
+                assert item["png"] and item["baseSeq"] == 0
+            if not item["png"]:
+                assert item["baseSeq"] == last
+            last = item["seq"]
+        assert p.wait() == 0 and item["patchFrames"] >= 6
+        assert item["replaced"] > 0 and gaps > 0, item
+        print("tiles", item, "observed gaps", gaps)
+        p = watch("tiles")
+        assert read(p)["png"]
+        set_value(50)
+        while True:
+            resized = read(p)
+            if resized["width"] != 1920:
+                break
+        assert resized["width"] == 641 and resized["height"] == 361
+        assert resized["png"] and resized["baseSeq"] == 0
+        p.stdin.close()
+        while read(p)["type"] != "end":
+            pass
+        assert p.wait() == 0
+        f.stdin.close()
+        assert f.wait() == 0
+        print("PASS 1080p edge tiles, delayed reader and resize")
 
 
 if __name__ == "__main__":

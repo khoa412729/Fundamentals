@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading;
 
 // One explicitly chosen client area. No desktop fallback, input or transport service.
-static class Realtime
+static partial class Realtime
 {
     [StructLayout(LayoutKind.Sequential)]
     struct Rect { public int left, top, right, bottom; }
@@ -22,9 +22,10 @@ static class Realtime
     {
         public int width, height;
         public long sequence, tick;
-        public byte[] png;
+        public string png;
+        public object patches;
     }
-    sealed class Session
+    sealed partial class Session
     {
         internal IntPtr hwnd;
         internal uint pid, tid;
@@ -50,18 +51,11 @@ static class Realtime
             uint owner;
             return tid != 0 && GetWindowThreadProcessId(hwnd, out owner) == tid && owner == pid;
         }
-        static bool Equal(byte[] a, byte[] b)
-        {
-            if (a == null || a.Length != b.Length) return false;
-            for (int i = 0; i < a.Length; ++i) if (a[i] != b[i]) return false;
-            return true;
-        }
         internal void Capture()
         {
             try
             {
                 SetThreadDpiAwarenessContext(new IntPtr(-4));
-                byte[] prior = null;
                 while (!stop.WaitOne(0))
                 {
                     long start = clock.ElapsedMilliseconds;
@@ -83,23 +77,7 @@ static class Realtime
                         if (!Bound()) { End("TARGET_LOST"); return; }
                         if (!GetClientRect(hwnd, out after) || after.right != r.right ||
                             after.bottom != r.bottom || !IsWindowVisible(hwnd) || IsIconic(hwnd)) Interlocked.Increment(ref unstable);
-                        else using (var buf = new MemoryStream())
-                        {
-                            image.Save(buf, ImageFormat.Png);
-                            byte[] png = buf.ToArray();
-                            lock (gate)
-                            {
-                                samples++;
-                                if (!Equal(prior, png))
-                                {
-                                    prior = png;
-                                    if (latest != null) replaced++;
-                                    latest = new Frame { width = r.right, height = r.bottom,
-                                        sequence = ++changes, tick = start, png = png };
-                                    Monitor.PulseAll(gate);
-                                }
-                            }
-                        }
+                        else Publish(image, start);
                     }
                     long wait = interval - (clock.ElapsedMilliseconds - start);
                     if (wait > 0) stop.WaitOne((int)wait);
@@ -112,10 +90,10 @@ static class Realtime
 
     public static int Run(string[] args)
     {
-        if (args.Length < 4 || args.Length > 5 || (args.Length == 5 && args[4] != "png"))
+        if (args.Length < 4 || args.Length > 5 || (args.Length == 5 && args[4] != "png" && args[4] != "tiles"))
             throw new ArgumentException();
         var s = new Session { hwnd = new IntPtr(long.Parse(args[1])), pid = uint.Parse(args[2]),
-                              interval = int.Parse(args[3]), pixels = args.Length == 5 };
+                              interval = int.Parse(args[3]), pixels = args.Length == 5, tiles = args.Length == 5 && args[4] == "tiles" };
         if (s.interval < 0) throw new ArgumentException();
         uint owner;
         s.tid = GetWindowThreadProcessId(s.hwnd, out owner);
@@ -142,7 +120,7 @@ static class Realtime
             var capture = new Thread(s.Capture);
             capture.IsBackground = true;
             capture.Start();
-            long sent = 0;
+            long sent = 0, lastSent = 0, patches = 0;
             while (true)
             {
                 Frame frame;
@@ -154,16 +132,20 @@ static class Realtime
                     s.latest = null;
                 }
                 if (!s.Bound()) { s.End("TARGET_LOST"); break; }
+                if (frame.patches != null && lastSent != frame.sequence - 1)
+                { s.End("BASE_MISMATCH"); break; }
                 writer.WriteLine(Zenny.Json(new { type = "frame", seq = frame.sequence,
                     captureMs = frame.tick, emitMs = s.clock.ElapsedMilliseconds,
                     width = frame.width, height = frame.height,
-                    png = s.pixels ? Convert.ToBase64String(frame.png) : null }));
+                    png = frame.png, tiles = frame.patches, baseSeq = frame.patches == null ? 0 : lastSent }));
+                lastSent = frame.sequence;
+                if (frame.patches != null) patches++;
                 sent++;
             }
             lock (s.gate)
                 writer.WriteLine(Zenny.Json(new { type = "end", reason = s.reason,
                     samples = s.samples, changes = s.changes, sent = sent, replaced = s.replaced,
-                    unstable = s.unstable, elapsedMs = s.clock.ElapsedMilliseconds }));
+                    patchFrames = patches, unstable = s.unstable, elapsedMs = s.clock.ElapsedMilliseconds }));
             return s.reason == "STOPPED" ? 0 : 1;
         }
     }

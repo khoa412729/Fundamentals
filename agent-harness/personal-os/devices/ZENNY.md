@@ -8,6 +8,7 @@
 |---|---|---|
 | 0.1 Foundation | ZH-00/01/02/03/08 | WinForms EXE, dashboard, optional tray, CLI, native verified copy, embedded status and receipt readers. Verify on Windows with and without agent integration. |
 | 0.2 Realtime observation | ZH-04/05/09 | Delivered a local process per explicit watch. [Evidence and protocol](zenny/README.md), [15 pinned upstream reviews](zenny/RESEARCH.md). |
+| 0.2.1 Changed regions | ZH-04/09 | Local 1080p lossless patches, gap recovery, resize and process CPU measured. [Protocol and measurements](zenny/README.md). |
 | 0.2.x Capture | ZH-04/09 | Compare WGC and PrintWindow for GPU surfaces, blank frames, DPI changes and minimized targets. Profile CPU, bytes and p50/p95, dirty tiles and latest-frame age at 1080p. |
 | 0.3.x Feedback | ZH-04/05/06 | Combine UIA events with targeted frame changes, stable target coordinates and post-action checks. Drop stale plans on user intervention. Verify with a controlled application before real concurrent input. |
 | 0.4.x Live clients | ZH-07/09 | Bind existing authorized clients to incremental events. Evaluate local shared memory, consented audio, interruption and WebRTC separately. Measure capture, transport, inference, action and verified effect individually. No automatic provider or grant changes. |
