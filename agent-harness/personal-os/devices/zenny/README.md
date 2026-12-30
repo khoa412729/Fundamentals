@@ -11,6 +11,9 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_copy | source, target | Absolute paths. Digest readback. Existing unequal destination preserved. |
 | zenny_controls | root, pid | Bound native descendant handles, roles and toggle state |
 | zenny_read | root, pid, hwnd | Fresh bound control observation |
+| zenny_edge | steps | Ordered Edge operations as JSON objects using the browser CLI fields below. One disposable profile per stdio connection, started on demand. |
+| zenny_edge_close | none | End the current browser and release its profile. Next use starts fresh. EOF also closes it. |
+| zenny_batch | steps | Ordered local calls with name and arguments. Returns completed receipts and remaining count. Use separate calls for images and browser work. |
 | zenny_frame | root, pid | Return metadata with token and one PNG of the specified client area |
 | zenny_changes | root, pid, token, waitMs, intervalMs | Compare against the prior PNG. Return the first different image or metadata only on UNCHANGED |
 | zenny_wait | root, pid, hwnd, desired, waitMs | Observe On or Off locally. Returns reads and waitElapsedMs. TIMEOUT includes last state. |
@@ -22,7 +25,7 @@ Use the token from the last image of the same window, including after reconnect.
 
 Wait samples state locally between UIA calls with up to 16 ms sleep. It can miss brief transitions. The budget cannot interrupt a blocked provider. Use a separate connection for concurrent commands. Text arguments are visible to the calling client. Avoid secrets.
 
-Identify the target independently. On disconnect check actual state before replay. A successful transport response may contain isError. Read the operation result. Keep existing CLI pipes for Edge batches and visual watch. An MCP client with this server can access local file copy and control actions with the user's process authority. Only connect intended clients. Use the existing permissions and trusted working directory.
+Identify the target independently. On disconnect check actual state before replay. A successful transport response may contain isError. Read the operation result. A batch stops at the first tool error. Earlier effects remain. DIFFERENT is an observation, so use expected for conditional edits. Never replay the entire batch blindly. Edge can submit data to websites and keeps state across calls on the same connection. Close it between unrelated sessions. CLI pipes remain available for Edge and continuous watch. An MCP client with this server can access local file copy and control actions with the user's process authority. Only connect intended clients. Use the existing permissions and trusted working directory.
 
 Validation on Zenny used the installed MCP SDK client for initialization, ping, discovery and status. A separate temporary Codex app-server configuration discovered six tools without an inference turn. Claude Code connected to 0.4.0 in the trusted AI-Workspace with a temporary local registration, then the registration was removed. Trust settings stayed unchanged. The Windows CI test invokes the executable from a synthetic client and verifies native effects independently.
 

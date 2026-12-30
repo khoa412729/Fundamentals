@@ -49,8 +49,8 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         stack.callback(server.shutdown)
         url = "http://127.0.0.1:%d/" % server.server_port
-        def launch():
-            p = subprocess.Popen([exe, "browser"], stdin=-1, stdout=-1, env=dict(os.environ, TEMP=str(profiles), TMP=str(profiles)))
+        def launch(mode="browser"):
+            p = subprocess.Popen([exe, mode], stdin=-1, stdout=-1, env=dict(os.environ, TEMP=str(profiles), TMP=str(profiles)))
             stack.callback(p.wait)
             stack.callback(p.kill)
             return p
@@ -100,6 +100,46 @@ def main():
         batch([navigate, fill, dict(click, expected="new"), click],
               ["VERIFIED", "VERIFIED", "VERIFIED", "ALREADY_MATCHES"])
         assert saved == [value]
+        client.stdin.close()
+        assert client.wait(timeout=20) == 0 and saved == [value]
+        saved.clear()
+        prior = set(profiles.glob("ZennyBrowser-*"))
+        client = launch("mcp")
+        def rpc(method, params):
+            send(dict(jsonrpc="2.0", id=1, method=method, params=params))
+            raw = client.stdout.readline()
+            assert value.encode() not in raw and url.encode() not in raw
+            return json.loads(raw)["result"]
+
+        rpc("initialize", dict(protocolVersion="2025-06-18", capabilities={},
+                               clientInfo=dict(name="edge-test", version="1")))
+        send(dict(jsonrpc="2.0", method="notifications/initialized"))
+        def edge(steps, expected="VERIFIED"):
+            reply = rpc("tools/call", dict(name="zenny_edge", arguments=dict(steps=steps)))
+            row = json.loads(reply["content"][0]["text"])
+            assert row["status"] == expected and reply["isError"] == (expected != "VERIFIED"), row
+            print("edge MCP", row["ms"], [x["status"] for x in row["results"]], flush=True)
+            return row["results"]
+
+        check = dict(op="check", verify="#state", equals="saved")
+        import ctypes
+        user = ctypes.windll.user32
+        user.GetForegroundWindow.restype = ctypes.c_void_p
+        def endpoints():
+            return user.GetForegroundWindow(), user.GetClipboardSequenceNumber()
+        before = endpoints()
+        start = time.perf_counter()
+        rows = edge([navigate, fill, change, probe, click, check])
+        elapsed = round((time.perf_counter() - start)*1000)
+        after = endpoints()
+        print("MCP roundtrip ms, foreground and clipboard endpoints equal", elapsed,
+              before[0] == after[0], before[1] == after[1])
+        assert len(rows) == 6 and rows[3]["checked"] and saved == [value]
+        assert edge([click])[0]["status"] == "ALREADY_MATCHES"
+        assert len(edge([dict(fill, value="wrong"), click], "STALE")) == 1
+        assert not rpc("tools/call", dict(name="zenny_edge_close", arguments={}))["isError"]
+        assert not set(profiles.glob("ZennyBrowser-*")) - prior
+        assert edge([navigate, click, check])[1]["status"] == "ALREADY_MATCHES"
         client.stdin.close()
         assert client.wait(timeout=20) == 0 and saved == [value]
         deadline = time.monotonic() + 15
