@@ -10,6 +10,8 @@ The caller verifies window identity. PID and thread checks reduce accidental ret
 
 The Windows regression builds a separate offscreen nonactivating form and checks decoded pixels. A Zenny run at 640 by 360 and a 16 ms requested interval observed ten commanded changes with 19.18 ms median and 46.92 ms maximum command-to-PNG time via local pipes, excluding decode. Over 1513 ms including deliberate backpressure, 68 samples produced 29 changed images, 14 sent and 15 replaced. EOF, stop, target closure and incorrect PID tested. This is not model latency. See [source review](RESEARCH.md).
 
+A repeat caught a real intermediate gray background erase in the test form. The fixture now paints in one pass. Four independent repeats on Zenny verified 40/40 requested pixel values. Pooled median 25.105 ms, nearest-rank p95 38.35 ms, max 44.94 ms. Each run replaced 15 queued changes under deliberate backpressure. Intermediate frames remain possible in real apps. Always verify the intended effect, not just any change.
+
 ## Build and basic use
 
 Build from the repository root on Windows with the .NET Framework 4.x C# compiler. Use an output directory outside the checkout.

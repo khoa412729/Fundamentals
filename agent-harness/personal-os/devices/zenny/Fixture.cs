@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
@@ -7,6 +7,8 @@ using System.Windows.Forms;
 class Fixture : Form
 {
     protected override bool ShowWithoutActivation { get { return true; } }
+    // Fully paint the client in one pass. Avoid a separate gray background erase.
+    protected override void OnPaintBackground(PaintEventArgs e) {}
     protected override void OnPaint(PaintEventArgs e) { PaintTest(e.Graphics); }
     readonly Bitmap pattern = MakePattern();
     static Bitmap MakePattern()
@@ -46,6 +48,7 @@ class Fixture : Form
             f.FormBorderStyle = FormBorderStyle.None;
             f.ClientSize = new Size(320, 180);
             f.Show();
+            f.Update();
             Console.WriteLine(f.Handle.ToInt64());
             var input = new Thread(delegate() {
                 string line;
