@@ -264,6 +264,39 @@ class UsageTest(unittest.TestCase):
             dict(compacted_rows_before=1, input_tokens=16, cached_input_tokens=8, noncached_input_tokens=8),
             dict(compacted_rows_before=2, input_tokens=8, cached_input_tokens=4, noncached_input_tokens=4)])
 
+    def test_profile_gap_uses_previous_terminal_even_outside_window(self):
+        first = self.complete_turn(1, "a", 8, 8)
+        first[-1]["timestamp"] = "2026-12-27T07:00:04.999999+07:00"
+        # The earlier turn must also precede its rewritten end.
+        for row in first[:-1]:
+            row["timestamp"] = row["timestamp"].replace("12-29", "12-27")
+        second = self.complete_turn(5, "b", 16, 8)
+        second[0]["timestamp"] = "2026-12-29T00:00:05.001Z"
+        self.write_turns("a.jsonl", first + second)
+        turns = audit.codex_turns(self.root, profile=True)["turns"]
+        self.assertIsNone(turns[0]["previous_turn_gap_ms"])
+        self.assertEqual(turns[1]["previous_turn_gap_ms"], 172800001)
+        selected, = audit.codex_turns(self.root, since=audit.timestamp(t(5)), profile=True)["turns"]
+        self.assertEqual(selected, turns[1])
+        self.assertNotIn("previous_turn_gap_ms", audit.codex_turns(self.root)["turns"][1])
+
+    def test_profile_gap_never_bridges_broken_boundaries(self):
+        for kind in ("orphan", "overlap", "reversed", "wrong_id"):
+            with self.subTest(kind=kind):
+                first = self.complete_turn(1, "a", 8, 8)
+                second = self.complete_turn(6, "b", 16, 8)
+                if kind == "orphan":
+                    first.append(self.boundary(5, "task_complete", "other"))
+                elif kind == "overlap":
+                    first.append(self.boundary(5, "task_started", "other"))
+                elif kind == "reversed":
+                    second[0]["timestamp"] = t(3)
+                else:
+                    first[-1]["payload"]["turn_id"] = "other"
+                self.write_turns("a.jsonl", first + second)
+                turns = audit.codex_turns(self.root, profile=True)["turns"]
+                self.assertIsNone(turns[-1]["previous_turn_gap_ms"])
+
     def test_manual_compaction_keeps_unknown_cost_and_next_baseline(self):
         # POCO app-server emitted a nonzero last total with unchanged cumulative
         # counters at the compact marker. Never charge it to the following turn.

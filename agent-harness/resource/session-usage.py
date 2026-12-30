@@ -4,7 +4,7 @@ import argparse
 import hashlib
 import heapq
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 
@@ -221,6 +221,7 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
     sid, latest, active, records = None, None, None, []
     ordinal, last_time = 0, None
     compactions = 0
+    previous_end = None
     tool_owners = {}
     for row in rows(file, counts):
         p = row.get("payload")
@@ -329,6 +330,7 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
         if active is None:
             if typ in ("task_complete", "turn_aborted"):
                 counts["unmatched_terminal_boundaries"] += 1
+                previous_end = None
             continue
         if typ == "turn_context":
             if p.get("turn_id") != active["id"] or bad_time:
@@ -372,6 +374,16 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
                             "issues": sorted(active["issues"]), "usage_delta": delta})
             if profile:
                 record = records[-1]
+                # Measure adjacent recorded boundaries before filtering the window.
+                # A time interval alone cannot establish whether a cache expired.
+                boundary_errors = {"invalid_start_boundary", "invalid_terminal_boundary",
+                                   "overlapping_turn", "nested_or_unattributed_turn",
+                                   "context_boundary_mismatch", "missing_turn_context"}
+                trusted = not active["issues"].intersection(boundary_errors)
+                record["previous_turn_gap_ms"] = None
+                if trusted and previous_end is not None and active["start"] >= previous_end:
+                    record["previous_turn_gap_ms"] = (active["start"] - previous_end) // timedelta(milliseconds=1)
+                previous_end = t if trusted else None
                 record["input_samples"] = active["samples"] if delta is not None else None
                 record["compacted_rows_at_start"] = active["start_markers"]
                 record["compacted_rows_at_end"] = compactions
