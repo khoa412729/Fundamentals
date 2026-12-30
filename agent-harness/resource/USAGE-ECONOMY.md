@@ -884,6 +884,31 @@ POCO --skill-context stdout measured with wc -c went from 25,582 to 10,282 bytes
 
 **Host cleanup verified 30 December 2026 ICT (Chip).** With the owner's explicit approval, permanently deleted the two separately owned plugins (Universal HCI 1.0.3 and Personal AI OS 1.0.0) in the ChatGPT plugin UI. Reloaded the catalog and independently confirmed the owned-personal-plugin inventory was empty. In the private project Sắp xếp tổ chức 2, replaced only the retired `ai-skills/local/universal-hci/SKILL.md` reference with `agent-harness/personal-os/devices/interaction-guide.md`; reopened Project settings and compared the entire saved instruction text to the intended revision, confirming all other text unchanged. No global instructions or device runtimes were changed. Fresh-chat automatic skill discovery remains unverified.
 
+## Matched repository and document edits
+
+30 December 2026 ICT, POCO Debian, base d1beef0. Separate local Git directories, identical input per task, Codex CLI 0.179.0 workspace-write. Each trial used a new conversation. Runs within each task were sequential in table order. Different task groups overlapped. One sample each. CLI turn.completed token counters, wall seconds including startup, completed tool_call and web_search events (not provider requests).
+
+| Task | Model | Input | Cached | Noncached | Output | Reasoning | Seconds | Tool | Web |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Code | Luna low |138614|126970|11644|479|0|24|6|0|
+| Code | Sol high |176896|159631|17265|1155|64|43|6|0|
+| Code | Astra low |90613|80684|9929|654|0|30|4|0|
+| Code | Astra high |104979|90481|14498|718|7|30|4|0|
+| Research + edit | Luna low |124098|100975|23123|1032|0|36|4|2|
+| Research + edit | Sol high |254683|222052|32631|2742|450|78|6|3|
+| Research + edit | Astra low |71890|61650|10240|1253|0|43|3|1|
+| Research + edit | Astra high |237589|216308|21281|2142|35|82|9|5|
+
+Code task used session-usage.py and its test file. Subtract exactly one largest measured output per tool and overall, null if unmeasured. All four changed code, executed tests and independently passed the original 20 tests. Separate fixture A=[é,abcd,1234], B=[empty string], C=[missing], D=[zz] returned 6,0,null,0 and total 8 with largest=1. Luna omitted requested regression tests. Sol and Astra high each added one, Astra low added two. Adopted Astra low after review. Live UTC 01:58:00–02:00:07 audit window (overlapping activity): 179314 measured bytes minus 32370 = 146944. This window is not an isolated model cost.
+
+Document task corrected the same inaccurate Vietnamese Markdown note in place using live web search. Reviewed endpoint vs merge-base diffs, multiple bases, order, unpaged commit limit, first-page file cap and local recovery with shallow history. All four preserved both boundary lines and linked [diff](https://git-scm.com/docs/git-diff), [merge-base](https://git-scm.com/docs/git-merge-base) and [Compare](https://docs.github.com/en/rest/commits/commits#compare-two-commits). A source link does not prove every page was retrieved. This does not evaluate rich document formatting.
+
+POCO native entry returned 10282 bytes. Shared strategy 41/41. On the same virtual Settings session, look, open Lock screen, inspect the long-press explanation, back, verify original row. Full reads 3809 bytes vs targeted reads 576 (-84.88%). Both found the same inner text and outer row twice. Save complete output before trimming it. Closing a live pipe early interrupted an exploratory session. Restarted and confirmed a complete run with cleanup.
+
+All four CLI device attempts issued the same five correct steps. None connected. The session was live through Desktop Commander. A separate codex sandbox workspace-write probe saw the Unix socket but connect_ex returned EPERM (1). The app client catches OSError and reports no session. Do not infer absence from that message alone. No permission changes. Final direct read verified the original row, display 37 closed, no open app sessions. Failed attempts in table order used 7640, 10824, 7740, 3444 noncached tokens and 42, 46, 46, 83 seconds. No device quality ranking. Shared last-turn meter snapshots ranged from 11 to 36 percent primary and 2 to 6 percent secondary. Overlapping activity and partial windows preclude quota attribution.
+
+Local evidence on POCO Debian: ~/AI-Workspace/Artifacts/ue-edit-d1beef0 (trial scripts, logs, fixtures, verify.py and audit.py). Zenny offline during this round. No new ChatGPT conversation verified.
+
 ## Handoff
 
-Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Reuse the [resource recipes](README.md), [UE-00–05 roadmap](#master-roadmap--ue-00-to-ue-05) and [latest matched results](#ranked-tool-audit-and-live-trials). Preserve owner model/account choice. Claude remains deferred. See [current device routing](#device-routing-adoption-30-december-2026-ict) and [Windows audit](#zenny-windows-verification). Open work includes autonomous repository edits with tests, deeper multi-source research, document editing, matched multi-step device control, platform history masking, natural quota handoff and comparable complete-cycle productivity evidence. Do not force limits or repeat completed trials just to recover context.
+Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Reuse the [resource recipes](README.md), [UE-00–05 roadmap](#master-roadmap--ue-00-to-ue-05) and [latest matched results](#ranked-tool-audit-and-live-trials). Preserve owner model/account choice. Claude remains deferred. See [current device routing](#device-routing-adoption-30-december-2026-ict) and [Windows audit](#zenny-windows-verification). Open work includes fresh ChatGPT routing, Zenny sync, multi-step CLI device execution where supported, platform history masking, natural quota handoff and comparable complete-cycle productivity evidence. Do not force limits or repeat completed trials just to recover context.
