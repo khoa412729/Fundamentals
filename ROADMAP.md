@@ -1,6 +1,6 @@
 # Fundamentals — Integrated Roadmap
 
-Updated: 30 December 2026 ICT (UTC+7), Usage Economy ranked tool audit and matched debugging and live web trials. Other operational checkpoints retain their own dates. The [portfolio](agent-harness/operational/PORTFOLIO.md) is the canonical index across projects: its [current progress](agent-harness/operational/PORTFOLIO.md#current-progress--25-december-2026-1525-ict) is replaced at each checkpoint and wins over this page. This is a roadmap, not a release authorization.
+Updated: 30 December 2026 ICT (UTC+7), Usage Economy ranked tool audit, matched debugging and live web trials, Windows adoption. Other operational checkpoints retain their own dates. The [portfolio](agent-harness/operational/PORTFOLIO.md) is the canonical index across projects: its [current progress](agent-harness/operational/PORTFOLIO.md#current-progress--25-december-2026-1525-ict) is replaced at each checkpoint and wins over this page. This is a roadmap, not a release authorization.
 
 | Track | Where it stands | Next |
 |---|---|---|
