@@ -11,11 +11,16 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_copy | source, target | Absolute paths. Digest readback. Existing unequal destination preserved. |
 | zenny_controls | root, pid | Bound native descendant handles, roles and toggle state |
 | zenny_read | root, pid, hwnd | Fresh bound control observation |
+| zenny_wait | root, pid, hwnd, desired, waitMs | Observe On or Off locally. Returns reads and waitElapsedMs. TIMEOUT includes last state. |
+| zenny_matches | root, pid, hwnd, desired | Unicode comparison returns MATCH or DIFFERENT without echoing text |
+| zenny_text | root, pid, hwnd, desired, expected, waitMs | Replace known text and read back. Empty strings are valid. STALE leaves changed content alone. |
 | zenny_toggle | root, pid, hwnd, desired, expected, waitMs | One requested On/Off transition with prior state and decimal wait |
 
-Identify the target independently. On disconnect check actual state before replay. A successful transport response may contain isError. Read the operation result. Keep existing CLI pipes for Edge batches, text and watch. An MCP client with this server can access local file copy and control actions with the user's process authority. Only connect intended clients. Use the existing permissions and trusted working directory.
+Wait samples state locally between UIA calls with up to 16 ms sleep. It can miss brief transitions. The budget cannot interrupt a blocked provider. Use a separate connection for concurrent commands. Text arguments are visible to the calling client. Avoid secrets.
 
-Validation on Zenny used the installed MCP SDK client for initialization, ping, discovery and status. A separate temporary Codex app-server configuration discovered six tools without an inference turn. Claude Code recognized the temporary stdio definition but did not check connectivity because the temporary folder was untrusted. No trust changes or live account configuration edits. The Windows CI test invokes the executable from a synthetic client and verifies native effects independently.
+Identify the target independently. On disconnect check actual state before replay. A successful transport response may contain isError. Read the operation result. Keep existing CLI pipes for Edge batches and visual watch. An MCP client with this server can access local file copy and control actions with the user's process authority. Only connect intended clients. Use the existing permissions and trusted working directory.
+
+Validation on Zenny used the installed MCP SDK client for initialization, ping, discovery and status. A separate temporary Codex app-server configuration discovered six tools without an inference turn. Claude Code connected to 0.4.0 in the trusted AI-Workspace with a temporary local registration, then the registration was removed. Trust settings stayed unchanged. The Windows CI test invokes the executable from a synthetic client and verifies native effects independently.
 
 References: [MCP lifecycle](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) and [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
 

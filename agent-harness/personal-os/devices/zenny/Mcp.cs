@@ -26,6 +26,12 @@ static class Mcp
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
         Tool("controls", "List same-process native child handles, roles and toggle states. Decimal root HWND and PID.", true, "root", "pid"),
         Tool("read", "Read role and toggle state of a bound control. Decimal HWNDs and PID.", true, "root", "pid", "hwnd"),
+        Tool("wait", "Observe a checkbox locally until desired On or Off. Decimal waitMs budget between reads. Synchronous, no input.", true,
+             "root", "pid", "hwnd", "desired", "waitMs"),
+        Tool("matches", "Compare Unicode text with desired without returning the value.", true,
+             "root", "pid", "hwnd", "desired"),
+        Tool("text", "Replace expected Unicode text with desired and verify. Decimal waitMs. Reconcile before retry.", false,
+             "root", "pid", "hwnd", "desired", "expected", "waitMs"),
         Tool("toggle", "Request one transition on a known checkbox. expected and desired are On or Off. waitMs is a decimal string. Reconcile uncertain effects before retry.", false,
              "root", "pid", "hwnd", "desired", "waitMs", "expected")
     };
@@ -45,6 +51,34 @@ static class Mcp
         object v;
         if (!args.TryGetValue(key, out v) || !(v is string)) throw new ArgumentException();
         return (string)v;
+    }
+
+    static string Token(string text)
+    {
+        return text.Length == 0 ? "-" : Convert.ToBase64String(new UTF8Encoding(false, true).GetBytes(text));
+    }
+
+    static object WaitForToggle(Feedback.Session session, long hwnd, string desired, int budget)
+    {
+        if (budget < 0 || (desired != "On" && desired != "Off")) throw new ArgumentException();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var json = new JavaScriptSerializer();
+        int reads = 0;
+        while (true)
+        {
+            var row = json.Deserialize<Map>(Zenny.Json(session.Execute("read " + hwnd)));
+            row["reads"] = ++reads;
+            row["waitElapsedMs"] = clock.ElapsedMilliseconds;
+            if (Field(row, "status") != "OBSERVED") return Result(row, true);
+            if (desired.Equals(row["after"])) return Result(row, false);
+            long remaining = budget - clock.ElapsedMilliseconds;
+            if (remaining <= 0)
+            {
+                row["status"] = "TIMEOUT";
+                return Result(row, true);
+            }
+            Thread.Sleep((int)Math.Min(16L, remaining));
+        }
     }
 
     static object Call(string name, Map args)
@@ -71,6 +105,16 @@ static class Mcp
         {
             long hwnd = long.Parse(Field(args, "hwnd"));
             if (name == "zenny_read" && args.Count == 3) command = "read " + hwnd;
+            else if (name == "zenny_wait" && args.Count == 5)
+                return WaitForToggle(Feedback.Bind(root, pid), hwnd, Field(args, "desired"), int.Parse(Field(args, "waitMs")));
+            else if (name == "zenny_matches" && args.Count == 4)
+                command = "matches " + hwnd + " " + Token(Field(args, "desired"));
+            else if (name == "zenny_text" && args.Count == 6)
+            {
+                int wait = int.Parse(Field(args, "waitMs"));
+                if (wait < 0) throw new ArgumentException();
+                command = "text " + hwnd + " " + Token(Field(args, "desired")) + " " + wait + " " + Token(Field(args, "expected"));
+            }
             else if (name == "zenny_toggle" && args.Count == 6)
             {
                 string desired = Field(args, "desired"), expected = Field(args, "expected");
@@ -84,7 +128,7 @@ static class Mcp
         var value = Feedback.Bind(root, pid).Execute(command);
         var row = new JavaScriptSerializer().Deserialize<Map>(Zenny.Json(value));
         string status = Field(row, "status");
-        return Result(value, status != "VERIFIED" && status != "OBSERVED" && status != "ALREADY_MATCHES");
+        return Result(value, status != "MATCH" && status != "DIFFERENT" && status != "VERIFIED" && status != "OBSERVED" && status != "ALREADY_MATCHES");
     }
 
     static bool Absolute(string path)

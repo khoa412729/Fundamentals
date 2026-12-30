@@ -47,7 +47,7 @@ def main():
 
         client = None
         connect()
-        assert len(rpc("tools/list", {})["result"]["tools"]) == 6
+        assert len(rpc("tools/list", {})["result"]["tools"]) == 9
         assert tool("status", {})["nativeCopy"]
         assert rpc("tools/call", dict(name="missing"))["error"]["code"] == -32602
         client.stdin.write(b"{\n")
@@ -80,8 +80,24 @@ def main():
         assert any(str(x["hwnd"]) == child for x in controls)
         target["hwnd"] = child
         assert tool("read", target)["after"] == "Off"
+        wait = dict(target, desired="On", waitMs="35")
+        timeout = tool("wait", wait, True)
+        assert timeout["status"] == "TIMEOUT" and timeout["after"] == "Off"
+        wait["waitMs"] = "1500"
+        send("tools/call", dict(name="zenny_wait", arguments=wait), 72)
+        time.sleep(.10)
         action = dict(target, expected="Off", desired="On", waitMs="1500")
+        observer = client
+        connect()
         assert tool("toggle", action)["status"] == "VERIFIED"
+        peer, client = client, observer
+        observed = json.loads(client.stdout.readline())
+        assert observed["id"] == 72 and not observed["result"]["isError"]
+        state = json.loads(observed["result"]["content"][0]["text"])
+        assert state["after"] == "On" and not state["attempted"]
+        print("wait", state["reads"], state["waitElapsedMs"])
+        peer.stdin.close()
+        assert peer.wait(timeout=10) == 0
         assert tool("toggle", action, True)["status"] == "STALE"
         assert tool("read", target)["after"] == "On"
         f.stdin.write(b"count\n")
@@ -90,6 +106,22 @@ def main():
         f.stdin.close()
         assert f.wait(timeout=10) == 0
         assert tool("read", target, True)["status"] == "TARGET_MISMATCH"
+        assert tool("wait", wait, True)["status"] == "TARGET_MISMATCH"
+        import ctypes
+        host = start(sys.executable, "-B", Path(__file__).with_name("text_test.py"), "--host")
+        root, edit, locked, secret, *_ = json.loads(host.stdout.readline())
+        field = dict(root=str(root), pid=str(host.pid), hwnd=str(edit), desired="Ti\u1ebfng Vi\u1ec7t \U0001f331")
+        write = dict(field, expected="", waitMs="1000")
+        assert tool("matches", field)["status"] == "DIFFERENT"
+        result = tool("text", write)
+        assert result["status"] == "VERIFIED" and field["desired"] not in str(result)
+        assert tool("matches", field)["status"] == "MATCH"
+        assert tool("text", dict(write, desired="other"), True)["status"] == "STALE"
+        assert tool("text", dict(write, hwnd=str(locked)), True)["status"] == "READ_ONLY"
+        assert tool("matches", dict(field, hwnd=str(secret)), True)["status"] == "PASSWORD_FIELD"
+        buf = ctypes.create_unicode_buffer(128)
+        ctypes.windll.user32.SendMessageW(ctypes.c_void_p(edit), 13, len(buf), buf)
+        assert buf.value == field["desired"]
         client.stdin.close()
         assert client.wait(timeout=10) == 0
         print("PASS stdio, no notification effects, reconnect, copy, checkbox, stale and lost target")
