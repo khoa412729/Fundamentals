@@ -179,7 +179,7 @@ The owner approved these workstreams on 29 December 2026 ICT. The table reflects
 | UE-01 — Context Economy | VERIFIED in scope. Reuse [pinned selections](#matched-tasks-and-recoverable-handoff) and recover missing evidence from source. | Lower unnecessary context per useful task while preserving required information and equivalent results. |
 | UE-02 — Execution Economy | VERIFIED in scope. Use local execution, [batching and focused observations](README.md#handoff-across-pinned-observations). | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
 | UE-03 — Model & Reasoning Economy | VERIFIED for the [four tested configurations](#cloud-quality-and-observation-handoff). Claude benchmarks deferred. | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
-| UE-04 — Session & Cache Economy | PARTIAL. [Repeated gaps and controlled compaction](#automatic-compaction-and-cache-stability) verified. Monitor natural events. | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
+| UE-04 — Session & Cache Economy | PARTIAL. Verified [controlled compaction](#automatic-compaction-and-cache-stability), [two-hour gaps](#two-hour-cache-observations) and [manual continuation after exhaustion](#natural-usage-limits-and-continuation). Default trigger unverified. | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
 | UE-05 — Integrated Adoption | VERIFIED for deployment. Shared instructions and [Claude Code startup](#claude-code-startup) checked. Claude behavior remains unmeasured. | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
 
 #### UE-00 — Usage Audit
@@ -923,13 +923,13 @@ On POCO, the already installed Codex 0.180.0 binary was tested separately withou
 
 ## Handoff
 
-**MONITORING · 30 December 2026 ICT.** The current implementation cycle ended at [#158](https://github.com/khoa412729/Fundamentals/pull/158) (`53eeed5`). CI passed and 41 session tests passed on cloud, POCO Debian and Zenny Windows. Continue the assigned task with the deployed practices. No benchmark queue, scheduled polling or background agent. Use [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol) for interruptions.
+**MONITORING · 30 December 2026 ICT.** The current implementation cycle ended at [#158](https://github.com/khoa412729/Fundamentals/pull/158) (`53eeed5`). On-demand maintenance from 9ad9a76 added [cache observations](#two-hour-cache-observations), [natural limit and continuation evidence](#natural-usage-limits-and-continuation) and Windows copy verification. Continue the assigned task with the deployed practices. No benchmark queue, scheduled polling or background agent. Use [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol) for interruptions.
 
 **Observe during normal work.** Use existing authorized records when relevant. Record new evidence here with the task, source revision or run, outcome and limitations. Leave unavailable measurements unknown.
 
-- For 1–8 hour gaps compare the first reconciled input on comparable histories. Separate entries crossing a compaction marker.
+- The 1–8 hour band now has eight entries. Reuse them unless a new workload or change warrants comparison. Keep entries crossing a compaction marker separate.
 - For automatic compaction at the default threshold, verify the trigger and record separate compact usage, adjacent inputs, elapsed time, retained facts and recovery. Leave client defaults unchanged.
-- When quota runs out naturally, reconcile prior effects before continuing. Record actual wait, rework, interventions and verified completions per hour or quota cycle where attributable. Never exhaust quota for evidence, infer it from tokens or assign shared meter changes to one task. Use matched tasks independently of subscription tier.
+- For future interruptions reconcile prior effects before continuing. The first new start can itself be interrupted. Record actual wait, rework, interventions and verified completions per hour or quota cycle where attributable. Never exhaust quota for evidence, infer it from tokens or assign shared meter changes to one task. Use matched tasks independently of subscription tier.
 
 **Reusable evidence.**
 
@@ -1254,3 +1254,48 @@ Both evidence turns returned all six values at d79c295. Expected `[32,55153,3000
 **VERIFIED on device.** Appended one marked block to existing Claude Code user memory on POCO native Android and Debian (2.1.357) and Zenny Windows (2.1.358). Prior bytes remained intact. The normalized block SHA-256 prefix was `7c872d991f06` on all three. Fresh [control-only startup checks](../operational/PEER-CODING.md#clients-and-host-access) before and after deployment reported the user file in all three clients and both project files at the Fundamentals root on Debian and Windows. Local summary estimates for the user file increased by 389–390 tokens. These estimates describe startup overhead only. No user prompt, benchmark, background agent, hook, model switch, permission change or account-wide deployment.
 
 **Scope.** New ordinary sessions in those profiles can use the defaults immediately. Different installations need their own user memory or the repository instructions. The project import has a fallback for nested starts. Guidance does not force behavior, change platform history, or establish savings on Claude. Use `session-usage.py --claude-only` only for requested audits of authorized local Claude records. Codex turn profiles, compaction costs, model comparisons and measured cache intervals remain client-specific.
+
+## Two-hour cache observations
+
+30 December 2026 ICT, maintenance from 9ad9a76. Repeated the [five-field JSON question](#after-nine-hours-on-poco) once per existing thread on POCO Debian CLI 0.179.0. Kept the recorded model, effort, workspace and sandbox. Original histories had six previous turns. Handoff histories had one previous turn supplied with the original answer and question. Both arms resumed existing histories. Rows are in execution order. Gaps use native terminal and start timestamps. Wall time includes CLI startup.
+
+| Configuration | History | Gap s | Input | Cached | Noncached | Output | Reasoning | Wall s |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Sol High | original |8145.637|29287|29056|231|18|0|7.136|
+| Astra Low | handoff |10186.866|16949|16768|181|18|0|7.509|
+| Astra High | original |8144.250|24631|9344|15287|18|0|7.233|
+| Sol Low | handoff |10216.218|18894|11264|7630|18|0|6.376|
+| Sol High | handoff |10202.012|18899|11264|7635|18|0|6.774|
+| Astra Low | original |8171.687|20040|9344|10696|18|0|7.158|
+| Astra High | handoff |10229.690|16968|16768|200|35|15|7.977|
+| Sol Low | original |8174.383|24691|11264|13427|18|0|7.070|
+
+**VERIFIED.** Eight single increments reconciled to CLI and native counters without crossing compaction. All eight returned the exact array, 5/5 fields, 14 visible o200k_base tokens and 45 characters each via `--answer-tokens`. Zero tool calls, payload bytes, errors, retries or interventions. These are diagnostic repeats. Exclude them from useful task counts.
+
+[Earlier 30-minute entries](#repeated-cache-observations-on-poco) each had 116 noncached input tokens. At about 2 h 16 min, original histories ranged from 231 to 15287. At about 2 h 50 min, handoff histories ranged from 181 to 7635. Even the direction varied within configuration across histories. Gaps, prefix contents and order differ, with one sample per cell. No universal expiry, model ranking or quota savings follow. Keep a verified handoff available and measure the first input when resuming.
+
+## Natural usage limits and continuation
+
+**UE-00 / UE-04, retrospective POCO Debian audit.** Three valid terminals reported `usage_limit_exceeded`. The [turn profile](README.md#codex-turn-boundary-cache-attribution) tracks the last Codex window independently of other meters. All times below are UTC in December 2026. The two 300-minute windows showed 100% before the terminal. The reset is a projection at the time of the event. No subscription baseline or isolated task charge.
+
+| Terminal | Reported duration s | Reported reset in s | Next start gap s | Observed result |
+|---|---:|---:|---:|---|
+| 19 Dec 09:25:01.004 |1.760|unknown|1333.893|Next turn completed. Task continuity unverified.|
+| 26 Dec 06:24:20.638 |20.276|14420.362|unknown|No subsequent start in that log.|
+| 26 Dec 19:34:51.145 |116.807|4348.855|59433.451|First continuation lost transport. Second reached the merged result.|
+
+**VERIFIED manual continuation.** In the last case the [POCO job and recovery record](../operational/RDC-INDEPENDENCE-RESEARCH.md#rdc-off-task-and-remote-control-recovery-on-poco) confirms the original job ran once and the bridge recovered. On 27 December the first user continuation at 12:05:24.596 had no terminal. The second at 12:29:40.342 reconciled the existing work. [PR #97](https://github.com/khoa412729/Fundamentals/pull/97) passed verification and merged at 12:32:17 (`1310369`) before the 12:32:49.169 terminal. Two user requests, one transport interruption and 1644.573 seconds from first restart to completion including the gap. Neither the 59433.451-second pause nor the projected reset establishes actual user wait. No automatic replay of the interrupted inference was verified.
+
+| Phase | Input | Cached | Noncached | Output | Reasoning | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| 26 Dec first limited turn |106148|85295|20853|586|0|106734|
+| 26 Dec second limited turn |1437396|1420834|16562|3491|566|1440887|
+| First continuation, 2 responses |278373|145231|133142|381|0|278754|
+| Second continuation, 15 responses |2330327|2307994|22333|6333|710|2336660|
+| Continuations only |2608700|2453225|155475|6714|710|2615414|
+
+The two limited turns on 26 December had respectively 4 and 10 calls, 1723 and 8665 request bytes, 62049 and 29643 result bytes. The continuation rows use a separate on-device reconciliation of all 92 unique responses in the latter thread against 93 cumulative snapshots, checking thread, session, root and turn identities and all five counters. The regular turn audit still leaves the overlapping turn delta unknown. These figures include the work to finish the task. The avoidable cost of the interruption alone is unknown.
+
+**Remaining observations.** Rechecked POCO Debian, native Android and Zenny Windows. The six Debian and six Windows markers were the [known controlled and manual trials](#automatic-compaction-and-cache-stability). Native Android had none. No new default-threshold event could be verified from client records. Cloud records available for this audit lacked the marker and token counters needed to measure a platform compaction. Leave defaults unchanged. Observe actual wait, isolated productivity per quota cycle and default compaction only as real work exposes them.
+
+**Windows copy verification.** Zenny Python 3.15.2 showed different path and descriptor change timestamps for 7 of 300 freshly written files. Comparing each interface before and after the read removed the false change reports while retaining file identity checks. The focused tests use ordinary Windows rights, include a descendant junction and verify Git symlink mode independently. POSIX retains newline and symlink fixtures.
