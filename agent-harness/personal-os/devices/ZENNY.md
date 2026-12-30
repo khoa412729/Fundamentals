@@ -1,4 +1,4 @@
-﻿# Zenny Harness | Unified Windows application
+# Zenny Harness | Unified Windows application
 
 30 December 2026. Owner direction replaces the diagnostics-only UI plan. Deliver one Windows application analogous to POCO Harness, with Windows-native implementation and independent versioning. One product and installation, with shared operations for GUI, CLI and eventually MCP. A single product may still use separate processes for isolation, installed developer tools and long tasks.
 
@@ -7,7 +7,11 @@
 | Stage | Tracks | Deliverable and evidence |
 |---|---|---|
 | 0.1 Foundation | ZH-00/01/02/03/08 | WinForms EXE, dashboard, optional tray, CLI, native verified copy, embedded status and receipt readers. Verify on Windows with and without agent integration. |
-| 0.2 Native work | ZH-03/06 | Integrate shell, process, environment and file operations with live status, cancellation and durable outcomes. Reuse current process and receipt mechanisms. Reconcile after caller loss using the actual destination. Test a long job and restart the client. |
+| 0.2 Realtime observation | ZH-04/05/09 | Delivered a local process per explicit watch. [Evidence and protocol](zenny/README.md), [15 pinned upstream reviews](zenny/RESEARCH.md). |
+| 0.2.x Capture | ZH-04/09 | Compare WGC and PrintWindow for GPU surfaces, blank frames, DPI changes and minimized targets. Profile CPU, bytes and p50/p95, dirty tiles and latest-frame age at 1080p. |
+| 0.3.x Feedback | ZH-04/05/06 | Combine UIA events with targeted frame changes, stable target coordinates and post-action checks. Drop stale plans on user intervention. Verify with a controlled application before real concurrent input. |
+| 0.4.x Live clients | ZH-07/09 | Bind existing authorized clients to incremental events. Evaluate local shared memory, consented audio, interruption and WebRTC separately. Measure capture, transport, inference, action and verified effect individually. No automatic provider or grant changes. |
+| Native work (parallel) | ZH-03/06 | Integrate shell, process, environment and file operations with live status, cancellation and durable outcomes. Reuse current process and receipt mechanisms. Reconcile after caller loss using the actual destination. Test a long job and restart the client. |
 | 0.3 Computer use | ZH-04/05 | Move UIA, COM, browser, OCR and window targeting into shared operations. Exercise Unicode, DPI, real app state, headless concurrency, clipboard and focus. Bind an already available isolated session when appropriate. Do not start a stopped child. |
 | 0.4 Connectivity | ZH-07 | Expose shared operations to MCP clients. Test local Codex and Claude Code separately, remote access and device handoff without automatic peer turns or new grants. |
 | 0.5 Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |

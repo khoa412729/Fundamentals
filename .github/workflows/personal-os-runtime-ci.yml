@@ -29,6 +29,7 @@ jobs:
       - run: python3 -B agent-harness/resource/git-copy-receipt-test.py
       - run: python3 -B agent-harness/resource/observation-receipt-test.py
   zenny-windows:
+    timeout-minutes: 5
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -40,3 +41,7 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'ZennyBuild'
           & "$app/build.ps1" -OutputDirectory $out
           python -B "$app/test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'App tests failed' }
+          & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$out\Fixture.exe" "$app/Fixture.cs"
+          if ($LASTEXITCODE) { throw 'Fixture compilation failed' }
+          python -B "$app/watch_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"

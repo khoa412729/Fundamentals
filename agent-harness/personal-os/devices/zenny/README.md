@@ -1,4 +1,16 @@
-﻿# Zenny Harness 0.1.0
+# Zenny Harness 0.2.0
+
+## Local realtime observation
+
+Launch ZennyHarness.exe watch HWND PID INTERVAL_MS [png] with redirected stdin and stdout. Use decimal handles for a chosen window and its owning process. Interval is the desired minimum time between sample starts in milliseconds. The initial frame and changed frames are emitted as JSON lines. Metadata only by default. The optional png argument includes base64 client-area pixels, potentially sensitive. Keep pipes local and do not log images. No listener, microphone, desktop fallback, input injection or model calls.
+
+Keep stdin open. Send stop followed by a newline or close stdin and drain stdout until the end record. Sequence numbers refer to changed samples within this process. captureMs and emitMs use its monotonic clock, before encoding for transmission. A writer can block on a full pipe. One pending sample is replaceable, bytes already in flight cannot be recalled. Drain continuously. A wedged target may block PrintWindow in the background capture thread. The client can terminate its own watch process. Exit 1 reports binding or capture failure.
+
+The caller verifies window identity. PID and thread checks reduce accidental retargeting but cannot exclude handle reuse within a thread. No silent fallback to a wider region. Hidden or minimized targets are unavailable. Unsupported GPU surfaces can return blank or stale pixels. An unchanged stream is not proof of application success. Every sample still incurs PNG encoding. No desktop-scale FPS guarantee.
+
+The Windows regression builds a separate offscreen nonactivating form and checks decoded pixels. A Zenny run at 640 by 360 and a 16 ms requested interval observed ten commanded changes with 19.18 ms median and 46.92 ms maximum command-to-PNG time via local pipes, excluding decode. Over 1513 ms including deliberate backpressure, 68 samples produced 29 changed images, 14 sent and 15 replaced. EOF, stop, target closure and incorrect PID tested. This is not model latency. See [source review](RESEARCH.md).
+
+## Build and basic use
 
 Build from the repository root on Windows with the .NET Framework 4.x C# compiler. Use an output directory outside the checkout.
 
