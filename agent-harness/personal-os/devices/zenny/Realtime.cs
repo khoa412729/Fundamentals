@@ -31,6 +31,8 @@ static partial class Realtime
         internal uint pid, tid;
         internal int interval;
         internal bool pixels;
+        internal Func<Frame, bool> deliver;
+        internal int budget;
         internal readonly Stopwatch clock = Stopwatch.StartNew();
         internal readonly object gate = new object();
         internal readonly ManualResetEvent stop = new ManualResetEvent(false);
@@ -79,7 +81,17 @@ static partial class Realtime
                             after.bottom != r.bottom || !IsWindowVisible(hwnd) || IsIconic(hwnd)) Interlocked.Increment(ref unstable);
                         else Publish(image, start);
                     }
+                    if (deliver != null)
+                    {
+                        if (latest != null)
+                        {
+                            if (deliver(latest)) return;
+                            latest = null;
+                        }
+                        if (clock.ElapsedMilliseconds >= budget) { End("UNCHANGED"); return; }
+                    }
                     long wait = interval - (clock.ElapsedMilliseconds - start);
+                    if (deliver != null) wait = Math.Min(wait, budget - clock.ElapsedMilliseconds);
                     if (wait > 0) stop.WaitOne((int)wait);
                     else Thread.Yield();
                 }

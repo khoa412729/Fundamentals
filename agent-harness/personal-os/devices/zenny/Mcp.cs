@@ -26,6 +26,9 @@ static class Mcp
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
         Tool("controls", "List same-process native child handles, roles and toggle states. Decimal root HWND and PID.", true, "root", "pid"),
         Tool("read", "Read role and toggle state of a bound control. Decimal HWNDs and PID.", true, "root", "pid", "hwnd"),
+        Tool("frame", "Capture the specified visible window client area as PNG. Decimal root HWND and PID. Sends pixels to client.", true, "root", "pid"),
+        Tool("changes", "Supply prior frame token and same target. Return PNG only on visual change. Decimal waitMs and intervalMs. Synchronous sampling.", true,
+             "root", "pid", "token", "waitMs", "intervalMs"),
         Tool("wait", "Observe a checkbox locally until desired On or Off. Decimal waitMs budget between reads. Synchronous, no input.", true,
              "root", "pid", "hwnd", "desired", "waitMs"),
         Tool("matches", "Compare Unicode text with desired without returning the value.", true,
@@ -41,7 +44,7 @@ static class Mcp
         return new { jsonrpc = "2.0", id, error = new { code, message } };
     }
 
-    static object Result(object value, bool failed)
+    internal static object Result(object value, bool failed)
     {
         return new { content = new[] { new { type = "text", text = Zenny.Json(value) } }, isError = failed };
     }
@@ -99,6 +102,10 @@ static class Mcp
         }
         long root = long.Parse(Field(args, "root"));
         uint pid = uint.Parse(Field(args, "pid"));
+        if (name == "zenny_frame" && args.Count == 2)
+            return Realtime.Observe(root, pid, null, 0, 0);
+        if (name == "zenny_changes" && args.Count == 5)
+            return Realtime.Observe(root, pid, Field(args, "token"), int.Parse(Field(args, "waitMs")), int.Parse(Field(args, "intervalMs")));
         string command;
         if (name == "zenny_controls" && args.Count == 2) command = "controls";
         else
@@ -214,5 +221,46 @@ static class Mcp
         worker.Start();
         worker.Join();
         return code;
+    }
+}
+
+static partial class Realtime
+{
+    // Capture only while a request is active. No retained window or image between calls.
+    internal static object Observe(long root, uint pid, string previous, int budget, int interval)
+    {
+        if (budget < 0 || interval < 0) throw new ArgumentException();
+        var s = new Session { hwnd = new IntPtr(root), pid = pid, pixels = true,
+                              interval = interval, budget = budget };
+        using (s.stop)
+        {
+            uint owner;
+            s.tid = GetWindowThreadProcessId(s.hwnd, out owner);
+            string token = null;
+            s.deliver = delegate(Frame candidate) {
+                using (var sha = System.Security.Cryptography.SHA256.Create())
+                    token = Convert.ToBase64String(sha.ComputeHash(Convert.FromBase64String(candidate.png)));
+                return previous != token;
+            };
+            if (owner != pid || s.tid == 0) s.End("TARGET_MISMATCH");
+            else
+            {
+                IntPtr prior = SetThreadDpiAwarenessContext(new IntPtr(-4));
+                try { s.Capture(); }
+                finally { if (prior != IntPtr.Zero) SetThreadDpiAwarenessContext(prior); }
+            }
+            var frame = s.latest;
+            if (s.reason == "UNCHANGED" && token == null) s.reason = "UNSTABLE";
+            if ((s.reason == null || s.reason == "UNCHANGED") && !s.Bound()) s.reason = "TARGET_LOST";
+            if (s.reason != null && s.reason != "UNCHANGED")
+                return Mcp.Result(new { status = s.reason, s.samples }, true);
+            var meta = new { status = frame == null ? "UNCHANGED" : "FRAME", token,
+                             s.samples, s.unstable, elapsedMs = s.clock.ElapsedMilliseconds };
+            if (frame == null) return Mcp.Result(meta, false);
+            return new { isError = false, content = new object[] {
+                new { type = "text", text = Zenny.Json(meta) },
+                new { type = "image", mimeType = "image/png", data = frame.png }
+            }};
+        }
     }
 }
