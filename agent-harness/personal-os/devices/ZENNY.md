@@ -47,3 +47,18 @@ The status command projects only selected fields. Exit success means the project
 - [MCP transports](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports), [Codex](https://developers.openai.com/codex/mcp/), [Claude Code](https://code.claude.com/docs/en/mcp), [Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP). Keep local stdio for local clients and existing cloud bridge for remote work.
 
 Rollback via a scoped Git revert and fast-forward the operational checkout. No installed agent binaries or session lifecycle changes to reverse.
+
+## Interrupted jobs | 30 December, follow-up from 51511c4
+
+Run locally with the trusted jobs directory next to agent.py. The optional copy jobs directory is the separate backend jobs root. Supply the SHA-256 from an independent trusted source for a known copy.
+
+    python -B "$d/zenny_receipts.py" $jobs
+    python -B "$d/zenny_receipts.py" $jobs --id $rid --operation verified_file_copy --copy-jobs $copies --expected-sha256 $sha
+    python -B "$d/zenny_receipts_test.py"
+    python -B "$d/zenny_recovery_test.py"
+
+The reader emits counts and never executes an operation. A successful process exit only means a report was returned. REQUEST_ONLY can still be in flight. RECONCILE, MISMATCH, INVALID_ID, UNAVAILABLE and UNVERIFIED require inspecting existing state. RECEIPT_ONLY means internally consistent historical records. COPY_MATCHES_RECEIPT additionally checks current bytes and length. EXPECTED_COPY_MATCH binds that comparison to the independent digest. Neither an aggregate nor a matching receipt authenticates its writer. Use trusted roots, a specific job ID and intended operation for decisions. For external effects check the target application before any repeat.
+
+ZH-03/06 evidence on Zenny. Two existing jobs produced one receipt-only result and one matching copy. Two new synthetic file-copy attempts under different interpreters produced RECONCILE with BACKEND_RECEIPT_MISSING and no corresponding backend job directories. Both interpreters failed importing probe_desktop_lifecycle_v14 before dispatch. Both helper files are absent from the expected v28 layout. The default interpreter also lacks win32process. Parent pins still pass. Do not infer backend health from them. No backup restored, no GUI or login changes. Use native file operations for file work. The static layout fields are diagnostic hints for this deployment only.
+
+A separate native Git export at 51511c4 exited deliberately with code 37 after five files. A fresh process used the existing Git copy receipt, wrote only the missing 27 in exclusive mode and verified 32 matches in 3689 ms. The next pass preserved all files and reported 32 matches in 765 ms. The regression uses the current commit and a disposable directory. This proves recovery of a partial export, not a Windows reboot, background worker continuity or replay safety for arbitrary writes. Next evidence is a real interrupted workload with independent output readback. No change to installed runtime manifests.

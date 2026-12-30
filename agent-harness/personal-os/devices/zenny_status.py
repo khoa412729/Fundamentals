@@ -1,6 +1,7 @@
 ﻿"""Compact read-only evidence for the existing Windows agent. No input or restart."""
 import argparse
 import json
+import importlib.util
 from pathlib import Path
 import shutil
 import subprocess
@@ -47,6 +48,16 @@ def main():
     args = parser.parse_args()
     start = time.monotonic()
     result = summary(probe(args.agent, "status"), probe(args.agent, "child", "status"))
+    # Static layout hints only. Do not import or launch the backend.
+    sandbox = args.agent.resolve().parent.parent.parent / "Sandbox"
+    legacy = sandbox / "zalo-cloud-v11"
+    result["v28_layout"] = {
+        "runtime_file": (sandbox / "zenny-universal-runtime-candidate-v28" / "runtime.py").is_file(),
+        "desktop_probe_file": (legacy / "probe_desktop_lifecycle_v14.py").is_file(),
+        "continuity_file": (legacy / "zalo_worker_continuity_v14.py").is_file(),
+        "win32_modules_found": all(importlib.util.find_spec(name) is not None
+                                   for name in ("win32process", "win32event", "win32con")),
+    }
     result["commands_found"] = [name for name in
                                 ("git", "gh", "node", "python", "powershell", "pwsh",
                                  "dotnet", "codex", "claude", "cmake", "adb")
