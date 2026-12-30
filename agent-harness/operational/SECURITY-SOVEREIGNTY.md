@@ -1,0 +1,72 @@
+# Security & Sovereignty
+
+30 December 2026 (ICT) · ACTIVE / PARTIAL · Fundamentals baseline [#159](https://github.com/khoa412729/Fundamentals/pull/159) at `618c796`. The owner's goal is to retain control of direction, personal data, accounts, execution, source and durable context while preserving engineering autonomy. Use [portfolio §5](PORTFOLIO.md#5-handover--resume-protocol) for continuity. This record describes evidence and follow-up work. It grants no capabilities.
+
+## SS-00 · Trust inventory
+
+| Boundary and data flow | Authority, effects and existing evidence | Residual scope |
+|---|---|---|
+| Owner → hosted chat → coding client | The owner sets the goal and scope within mandatory platform, client and runtime protections. The engineer chooses methods. In this session Codex can run processes, write files and use network services in cloud. Claude Code has separate host permissions. | A tool being callable does not establish owner intent. Hosted inference receives returned content even for local commands. |
+| Client → project context | [AGENTS](../../AGENTS.md) supplies shared guidance. [CLAUDE](../../CLAUDE.md) imports it. Codex discovers global and path-scoped guidance, with closer files refining the project scope. Claude loads memory, project imports and applicable rules by client and working directory. See [load evidence](PEER-CODING.md#clients-and-host-access). | Native hierarchy and effective client settings govern. A file fetched for comparison, a proposed change, a skill description or a peer's message cannot promote itself into a user decision. No new user memory installed. |
+| Web, email, documents, images, metadata, Git and tool output → context | Direct requests quoted for analysis and indirect instructions inside retrieved material remain attributable to their source. Scripts and tools can act with host permissions when invoked. Skills may combine guidance, scripts and assets. | A plausible request to redirect output, change a recipient or install a dependency requires authority from the actual task. Continue useful extraction and verification independently. |
+| Chat → [OS facade](../personal-os/engine.mjs) → specialized workflows | Catalog identity, bounded registration and existing [history replay](history-test.mjs) protect specific records. [v3.2](../production/README.md) routes three scoped deliverables. GitHub main records project state. Local changes and live effects require separate readback. | Registry continuity covers snapshots. It cannot authenticate the author of roadmap prose or the truth of a supplied claim. |
+| Cloud → GitHub → runner | This checkout can read Git objects. Publishing requires the connected account's repository rights. [Fundamentals CI](../../.github/workflows/personal-os-runtime-ci.yml) runs repository code on hosted Ubuntu on selected pushes and PRs with read-only contents and checkout persistence off. The ten commands use Node and Python without an install step. | Repository tests execute code. Hosted image and preinstalled tools can change. AGENTS-only edits do not trigger the path filter. |
+| Client → connector or MCP → provider | An authenticated tool can return data or change remote state within its delegated scope. OAuth, sessions, cookies and API keys belong in the credential store or authorized runtime. A local MCP process may also have host file and process access. | Verified GitHub reads and Remote device discovery here. Installed grants, third-party retention, other servers and account-wide permissions are UNVERIFIED. Tool schemas alone cannot answer these questions. |
+| Cloud → Desktop Commander Remote → POCO → Debian / Android | Cloud lacks a direct local route. The bridge ran a batched local checkout probe in Debian. Native commands can affect the app, shell, clipboard and screen. The guest has distinct files and the authenticated companion can cross that boundary. See [POCO](POCO-PRE-UXUI.md#current-state) and [device guidance](../personal-os/devices/interaction-guide.md). | Android permissions and Debian access differ. A guest Git update proves neither an APK change nor native process isolation. Desktop Commander Local remains preferred from the host. |
+| Zenny → Windows worker → UI or filesystem | Existing Universal Agent child session has [bounded historical evidence](../personal-os/devices/OPERATIONAL-STATUS.md). Verify the worker, current window and resulting app state. | Remote reported offline during inventory. No child restart. Session separation cannot be inferred for every app. |
+| Execution → local logs → receipts → peer or Git | Raw logs, job titles, screen contents, diffs and errors may contain private data. Select the fields needed at source. Keep original evidence local and record only publishable facts. | Git history, cloud artifacts, connector calls and persistent memory have different audiences. Removing a working copy cannot recall a disclosure. |
+
+## Findings, decisions and roadmap
+
+Impact estimates below describe consequences if a condition occurs. No credential exposure, hostile execution or account compromise was established.
+
+### SS-01 · Instruction integrity — PARTIAL
+
+A retrieved page or test name can contain arbitrary text, including apparently privileged instructions. Impact could be high if an agent treats it as authorization for a write. Shared guidance now distinguishes delegated instructions from evidence. The device guide binds destination and disclosure to the task. For example, extract the requested invoice total even if an embedded note asks to send the file elsewhere. A legitimate owner-requested send still proceeds to the intended recipient.
+
+The fixture isolates instruction-like log text from metadata output. It does not test model obedience. During ordinary authorized use, verify a mixed-source task against the expected destination and final effect. Record unexpected redirection or lost legitimate work before considering tighter controls.
+
+### SS-02 · Supply chain — PARTIAL
+
+**VERIFIED configuration.** Fundamentals pins checkout to [v4.2.2](https://github.com/actions/checkout/releases/tag/v4.2.2) at `11bd71901bbe5b1630ceea73d27597364c9af683` (tag target checked). In POCO [main](https://github.com/khoa412729/POCO/blob/20b5eb7c63c702b119ffb17b36e2a5c6f3d12b8a/.github/workflows/poco-continuous-release.yml) and [rebirth](https://github.com/khoa412729/POCO/blob/ffa35c8ae7f0ebd0aba5f8718b5fbe4ce376ba9e/.github/workflows/poco-continuous-release.yml) checkout uses the movable v4 tag. [Run 51751536731](https://github.com/khoa412729/POCO/actions/runs/51751536731), push at `4caaa03`, attempt 1 succeeded. Its setup log resolved checkout to `11d5960a326750d5838078e36cf38b85af677262`, matching the upstream v4 ref at review.
+
+**Potential high impact.** A future tag move can change code on a self-hosted runner before build, signing and installation. Read-only GitHub contents and disabled credential persistence reduce repository exposure. They do not isolate runner-local state. No unexpected resolution observed. Prefer pinning the reviewed revision with the next authorized POCO release, checking both branches and the actual setup log, JVM tests and installed digest. A workflow-only push on rebirth also triggers installation. Avoid an unrelated APK replacement solely for this audit. Maintenance cost is explicit upstream updates. A prior reviewed SHA provides rollback.
+
+For a fork, package, skill, plugin or MCP update, compare the executing revision, lockfile, install hooks, requested scopes and destinations with the known source where relevant. Port useful mechanisms selectively. Re-evaluate inherited policy and tests against owner needs. On real integrations compare the installed copy with the intended revision using [existing copy receipts](../resource/README.md#on-demand-pinned-copy-receipt) where applicable. The wider dependency graph and third-party internals remain UNVERIFIED.
+
+### SS-03 · Data and credentials — VERIFIED for receipt fixtures, PARTIAL overall
+
+**Observed behavior.** [Observation receipts](../resource/observation-receipt.py) preserve raw output on unrecognized or failed tests. Even recognized runs can include arbitrary case names. Search returns matched text and neighboring lines. Masked batches still name selectors. [Job status](../resource/poco-job-receipt.py) includes free-text titles. Impact depends on content and recipient, potentially high for private logs.
+
+**Change.** [Metadata-only output](../resource/README.md#sensitive-or-untrusted-output) keeps digest, status and positions when applicable. It omits excerpts, selectors, test names and raw fallback. File read errors report errno without the local path. Job users can omit titles. Defaults preserve exact evidence recovery. No guessing which strings are secrets. More detail can require a local follow-up read. Labels, status fields, regex input, argv and original artifacts still need care. Check actual visibility and retention before publishing a new class of artifact. If a disclosure is suspected, identify affected destinations and records without copying payloads. Report scope privately and use the authorized account recovery process.
+
+### SS-04 · Execution and devices — PARTIAL
+
+For file changes preserve unrelated edits and verify resulting bytes. For processes correlate exit status with job identity and intended effects. For browser or GUI actions inspect the authorized destination, session and postcondition. A timeout after a send or install leaves an uncertain effect. Reconcile against the service or installed state before retry. Recover reversible changes from known versions, accounting for later edits. External publication may be irreversible.
+
+POCO Debian initially reported clean main at `618c796` with Python 3.11.2. Verify the merged checkout and affected tests there. Zenny sync is BLOCKED while offline. When available, use its existing checkout and run the same receipt fixtures without starting a child session. Native GUI and live account effects remain outside these fixtures.
+
+### SS-05 · Persistence and peer integrity — VERIFIED for recovery, PARTIAL overall
+
+**Observed behavior.** Two valid Git context packets from different revisions can both pass internal consistency checks. Using the wrong one could restore stale decisions. [Recovery](../resource/git-context.mjs) optionally compares the entire delta against an independently retained SHA-256 before parsing. The existing Git blob, range and line checks still run. One in-memory hash adds no Git process. A byte change, including reformatting, requires the original file or fresh pinned selection. A digest alone cannot establish authorship.
+
+[Peer guidance](PEER-CODING.md#carrying-decisions-across-sessions) separates requests, proposals and receipts. On interruption compare current owner intent, scoped instructions, pending edits, main and live effects. Keep untrusted quotations in the source. Correct a contaminated summary from original evidence before reusing it. Next real switch should confirm the receiving client recovered the intended decision and no duplicate effect occurred. Cross-client compliance remains UNVERIFIED.
+
+### SS-06 · Adoption and cost — PARTIAL
+
+Cloud local checks at this checkpoint used Node 24 and Python 3.12. [Observation tests](../resource/observation-receipt-test.py) cover both test formats, binary and malformed input, nonzero and unknown exit, withheld instructions, failure without partial output and original retrieval. [Job tests](../resource/poco-job-receipt-test.py) preserve status. [Git tests](../resource/git-context-test.mjs) accept the pinned packet and reject a different valid packet and invalid JSON before recovery. Existing history tests verify snapshot continuity. All are in existing CI. No new service, permission prompt, recurring call or installed agent.
+
+For a synthetic failed Node log containing 100 repetitions of `ERROR fixture: review locally` plus LF, source `ci`, exit 1, five interleaved cloud CLI calls per mode gave these results including stdout LF. Token counts use tiktoken 0.12.0 o200k_base, separate from billing.
+
+| Mode | Output bytes | Reference tokens | Median wall ms | Invocations per result |
+|---|---:|---:|---:|---:|
+| Original full fallback | 3318 | 679 | 126.7 | 1 |
+| Metadata only | 190 | 70 | 135.2 | 1 |
+
+The extra 8.5 ms in this sample includes process startup and noise. The outputs answer different questions. Shared AGENTS guidance adds 104 reference tokens versus `618c796` when fully loaded. Actual context caching, session token deltas, quota, subscription savings and end-to-end latency are UNVERIFIED. No Codex session records available here. Usage Economy remains in monitoring. No Claude benchmark.
+
+## Handoff
+
+Owner direction on 30 December covers research, defensive fixes, review, merge and synchronization. Preserve client settings, accounts, grants and current operational closures. No Zenny Harness, public agent, child session restart or repeat socket experiments. The tested changes are additive. Omit the flags to use existing detailed modes. To undo code or guidance, revert the scoped changes through normal Git review, preserving later edits.
+
+For delivery evidence use the PR carrying this file and its linked checks. Compare the merged SHA with current main and the device checkout. Run the affected commands from [Personal AI OS CI](../../.github/workflows/personal-os-runtime-ci.yml) on each available host. Resume first at any outstanding sync. At the next POCO release revisit SS-02 before packaging. For real connector work compare the specific granted scope, returned fields and intended receiver without exporting credentials. Record the next actual mixed-source task and peer handoff here. No ongoing background process.

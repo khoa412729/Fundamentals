@@ -39,6 +39,12 @@ class ReceiptTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.receipt(invalid)
 
+    def test_omit_title(self):
+        output = subprocess.check_output([sys.executable, "-B", str(path), "--omit-title", "a"],
+                                         input=b'{"id":"a","state":"done","title":"CANARY"}')
+        self.assertEqual(json.loads(output), {"jobs": [{"id": "a", "state": "done"}],
+                                              "missing_ids": []})
+
     def test_cli(self):
         result = subprocess.run([sys.executable, "-B", str(path), "a"],
                                 input='{"id":"a","state":"failed","exit_code":null}\n',

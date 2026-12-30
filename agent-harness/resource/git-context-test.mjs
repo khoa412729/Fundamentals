@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -156,8 +157,8 @@ test('spans recover scattered edits, moved lines and duplicates without a larger
 test('recover from a delta alone after HEAD moves, rejecting stale pins and partial batches',async()=>{
  const cwd=mkdtempSync(join(tmpdir(),'git-context-recover-'));
  const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
- const cli=file=>execFileSync(process.execPath,[fileURLToPath(new URL('./git-context.mjs',import.meta.url)),
-  '--recover',file],{cwd,encoding:'utf8',stdio:'pipe'});
+ const cli=(file,...args)=>execFileSync(process.execPath,[fileURLToPath(new URL('./git-context.mjs',import.meta.url)),
+  '--recover',file,...args],{cwd,encoding:'utf8',stdio:'pipe'});
  try{
   git('init','-q');git('config','user.name','test');git('config','user.email','test@example.invalid');
   const body='Việt 😀'.repeat(100);
@@ -176,6 +177,17 @@ test('recover from a delta alone after HEAD moves, rejecting stale pins and part
   const file=join(cwd,'delta.json');
   writeFileSync(file,JSON.stringify(delta));
   assert.deepEqual(JSON.parse(cli(file)),current);
+  const pin=createHash('sha256').update(JSON.stringify(delta)).digest('hex');
+  assert.deepEqual(JSON.parse(cli(file,'--sha256',pin)),current);
+  // A different valid packet can be internally consistent, yet belong to a later turn.
+  const later=await gitContext('HEAD',[{path:'a.md',selector:'*'}],{cwd});
+  writeFileSync(file,JSON.stringify(contextDelta(later,current)));
+  assert.deepEqual(JSON.parse(cli(file)),later);
+  assert.throws(()=>cli(file,'--sha256',pin),
+   e=>e.status===1&&e.stdout===''&&e.stderr.includes('SHA-256 mismatch'));
+  writeFileSync(file,'invalid JSON');
+  assert.throws(()=>cli(file,'--sha256',pin),
+   e=>e.status===1&&e.stdout===''&&e.stderr.includes('SHA-256 mismatch'));
   for(const change of [d=>d.commit='HEAD',d=>d.receipts.pop(),d=>d.receipts[2].blob='a'.repeat(40),
                        d=>d.receipts[1].first++,d=>d.receipts[3].lineSha256='0'.repeat(64)]){
    const bad=structuredClone(delta);change(bad);

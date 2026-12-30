@@ -27,12 +27,12 @@ Replace this table at each portfolio checkpoint instead of adding another; each 
 
 ## Cross-track direction — 28 December 2026
 
-On 28 December the owner directed integration of these directions into the roadmap. Usage Economy started with the first audit on 29 December. On 30 December the owner moved it to operational monitoring.
+On 28 December the owner directed integration of these directions into the roadmap. Usage Economy started with the first audit on 29 December. On 30 December the owner moved it to operational monitoring and started Security & Sovereignty.
 
 | Direction | State | Next |
 | --- | --- | --- |
 | [Usage Economy](../resource/USAGE-ECONOMY.md) | MONITORING — [UE-00–UE-05](../resource/USAGE-ECONOMY.md#master-roadmap--ue-00-to-ue-05) | Use [resource recipes](../resource/README.md) and [Claude Code defaults](../resource/USAGE-ECONOMY.md#claude-code-startup). Maintain on demand. Record [remaining observations](../resource/USAGE-ECONOMY.md#handoff) during real work. Claude benchmarks remain deferred. |
-| Security & Sovereignty | ROADMAP — investigation not started | Inventory actual external-input, dependency and authority boundaries; distinguish demonstrated vulnerabilities, mandatory security and inherited discretionary blockers. Scope repairs to findings; no blanket runtime restrictions or duplicate policy layer. |
+| [Security & Sovereignty](SECURITY-SOVEREIGNTY.md) | ACTIVE · PARTIAL — SS-00 through SS-06 | Use the scoped instruction guidance, minimal log receipts and pinned handoff recovery. [Resume](SECURITY-SOVEREIGNTY.md#handoff) with device evidence and release provenance. |
 | Zenny Harness | ROADMAP — exploratory, development not started | Survey existing Windows capabilities and reusable POCO Harness mechanisms; preserve accepted Zenny routes and independent Windows version track. |
 | Public Internet Agent | LONG-TERM — concept | Examine a deliberately scoped public-facing execution context, separated from private data and device authority; no deployment in this work. |
 

@@ -224,8 +224,13 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(stablePrefix)argv.shift();
   let packet;
   if(argv[0]==='--recover'){
-   if(argv.length!==2)throw Error('usage: node git-context.mjs --recover delta.json');
-   packet=await recoverContext(JSON.parse(await readFile(argv[1],'utf8')));
+   if(argv.length!==2&&!(argv.length===4&&argv[2]==='--sha256'))
+    throw Error('usage: node git-context.mjs --recover delta.json [--sha256 HEX]');
+   const raw=await readFile(argv[1]);
+   // Bind the entire handoff, including its choice of revision and selections.
+   if(argv.length===4&&createHash('sha256').update(raw).digest('hex')!==argv[3].toLowerCase())
+    throw Error('handoff SHA-256 mismatch');
+   packet=await recoverContext(JSON.parse(raw.toString('utf8')));
   }else{
    const spans=argv[0]==='--spans';
    const patch=spans||argv[0]==='--patch';

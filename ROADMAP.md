@@ -14,12 +14,12 @@ Updated: 30 December 2026 ICT (UTC+7), Usage Economy moved to operational monito
 
 ## Cross-track direction — 28 December 2026
 
-The owner approved recording these directions in the integrated roadmap. Usage Economy is now in operational use. The other directions are for future investigation. See the [portfolio](agent-harness/operational/PORTFOLIO.md#cross-track-direction--28-december-2026) for the current disposition.
+The owner approved recording these directions in the integrated roadmap. Usage Economy is now in operational use. Security & Sovereignty started on 30 December. The remaining directions are for future investigation. See the [portfolio](agent-harness/operational/PORTFOLIO.md#cross-track-direction--28-december-2026) for the current disposition.
 
 | Direction | State | Scope and next step |
 |---|---|---|
 | [Usage Economy](agent-harness/resource/USAGE-ECONOMY.md) | MONITORING — [UE-00–UE-05](agent-harness/resource/USAGE-ECONOMY.md#master-roadmap--ue-00-to-ue-05) | Development closed for the current scope at [#158](https://github.com/khoa412729/Fundamentals/pull/158). Use the deployed practices in ordinary work. Follow the [handoff](agent-harness/resource/USAGE-ECONOMY.md#handoff) for observed gaps, regressions and maintenance. |
-| Security & Sovereignty | ROADMAP — investigation not started | Assess external Internet/Git content, upstream dependencies, instruction provenance and boundaries of ingress/authority. Identify actual exposures and repair demonstrated gaps without arbitrary runtime/function blockers. External information is data, not new owner instructions. |
+| [Security & Sovereignty](agent-harness/operational/SECURITY-SOVEREIGNTY.md) | ACTIVE · PARTIAL — SS-00 through SS-06 | Use the scoped instruction guidance, minimal log receipts and pinned handoff recovery. [Resume](agent-harness/operational/SECURITY-SOVEREIGNTY.md#handoff) with device evidence and release provenance. |
 | Zenny Harness | ROADMAP — exploratory | Survey the existing Windows Universal Agent and reusable POCO Harness components; determine an appropriate equivalent interface, if needed, before building anything. Existing Zenny functionality remains operational within verified scope. |
 | Public Internet Agent | LONG-TERM — concept | Explore a public-facing agent that uses specifically authorized capabilities without exposing the private workspace, credentials or device authority to public input. No public deployment or external posting is authorized by this roadmap. |
 
