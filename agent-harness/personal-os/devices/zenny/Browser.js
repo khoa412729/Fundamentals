@@ -1,0 +1,235 @@
+'use strict'
+// One locally owned Edge instance. No debugger listener or personal profile.
+const {spawn} = require('node:child_process')
+const fs = require('node:fs')
+const path = require('node:path')
+const os = require('node:os')
+const readline = require('node:readline')
+const {once} = require('node:events')
+const {setTimeout: delay} = require('node:timers/promises')
+const {performance} = require('node:perf_hooks')
+
+function connect(edge) {
+    const tx = edge.stdio[3], rx = edge.stdio[4]
+    const pending = new Map()
+    let id = 0, buffer = '', closed = false
+    function disconnect() {
+        closed = true
+        for (const pair of pending.values()) pair.reject(Error('DISCONNECTED'))
+        pending.clear()
+    }
+    edge.on('exit', disconnect)
+    edge.on('error', disconnect)
+    tx.on('error', disconnect)
+    rx.on('error', disconnect)
+    rx.on('end', disconnect)
+    rx.setEncoding('utf8')
+    rx.on('data', chunk => {
+        buffer += chunk
+        let index
+        while ((index = buffer.indexOf('\0')) !== -1) {
+            const packet = JSON.parse(buffer.slice(0, index))
+            buffer = buffer.slice(index + 1)
+            const pair = pending.get(packet.id)
+            if (!pair) continue
+            pending.delete(packet.id)
+            if (packet.error) pair.reject(Error('PROTOCOL_ERROR'))
+            else pair.resolve(packet.result)
+        }
+    })
+    return (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+        if (closed) return reject(Error('DISCONNECTED'))
+        pending.set(++id, {resolve, reject})
+        tx.write(JSON.stringify({id, method, params, sessionId}) + '\0')
+    })
+}
+
+// Runs in a fresh isolated JS world. No page-provided operations or scripts.
+function page(op, step, url) {
+    if (location.href !== url) return 'PAGE_CHANGED'
+    const query = s => {
+        const nodes = document.querySelectorAll(s)
+        return nodes.length === 1 ? nodes[0] : null
+    }
+    function witness() {
+        const node = query(step.verify)
+        return !!node && node.textContent === step.equals
+    }
+    if (op === 'check') return witness() ? 'VERIFIED' : 'PENDING'
+    if (op === 'click') {
+        if (document.querySelectorAll(step.verify).length > 1) return 'NO_UNIQUE_WITNESS'
+        if (witness()) return 'ALREADY_MATCHES'
+        if ('expected' in step) {
+            const prior = query(step.verify)
+            if (!prior || prior.textContent !== step.expected) return 'STALE'
+        }
+    }
+    const element = query(step.selector)
+    if (!element) return 'NO_UNIQUE_TARGET'
+    if (op === 'inspect') return {
+        status:'OBSERVED', tag:element.localName, enabled:!element.matches(':disabled'),
+        visible:element.getClientRects().length > 0,
+        checked:element.matches('input[type=checkbox],input[type=radio]') ? element.checked : null
+    }
+    if (element.matches(':disabled')) return 'DISABLED'
+    if (op === 'toggle') {
+        if (!element.matches('input[type=checkbox]')) return 'UNSUPPORTED'
+        if (element.checked === step.checked) return 'ALREADY_MATCHES'
+        if ('expected' in step && element.checked !== step.expected) return 'STALE'
+        element.click()
+        const fresh = query(step.selector)
+        return fresh && fresh.checked === step.checked ? 'VERIFIED' : 'RECONCILE'
+    }
+    if (op === 'click') {
+        if (typeof element.click !== 'function') return 'UNSUPPORTED'
+        element.click()
+        return 'DISPATCHED'
+    }
+    if (!(element instanceof HTMLInputElement || element instanceof HTMLTextArea) ||
+        element.type === 'password' || element.type === 'file') return 'UNSUPPORTED'
+    if (element instanceof HTMLInputElement && ['checkbox','radio','button','submit','reset','image'].includes(element.type))
+        return 'UNSUPPORTED'
+    if (element.value === step.value) return 'ALREADY_MATCHES'
+    if (element.readOnly) return 'READ_ONLY'
+    if ('expected' in step && step.expected !== element.value) return 'STALE'
+    element.value = step.value
+    element.dispatchEvent(new Event('input', {bubbles:true}))
+    element.dispatchEvent(new Event('change', {bubbles:true}))
+    const fresh = query(step.selector)
+    return fresh && fresh.value === step.value ? 'VERIFIED' : 'RECONCILE'
+}
+
+async function session(call, input) {
+    const {targetId} = await call('Target.createTarget', {url:'about:blank'})
+    const {sessionId} = await call('Target.attachToTarget', {targetId, flatten:true})
+    const send = (method, params) => call(method, params, sessionId)
+    let url, loader
+    async function evaluate(op, step) {
+        const {frameTree} = await send('Page.getFrameTree')
+        if (frameTree.frame.loaderId !== loader) return 'PAGE_CHANGED'
+        const {executionContextId} = await send('Page.createIsolatedWorld',
+            {frameId:frameTree.frame.id, worldName:'ZennyHarness'})
+        if (frameTree.frame.loaderId !== (await send('Page.getFrameTree')).frameTree.frame.loaderId)
+            return 'PAGE_CHANGED'
+        const expression = '(' + page.toString() + ')(...' + JSON.stringify([op, step, url]) + ')'
+        const response = await send('Runtime.evaluate', {expression, contextId:executionContextId,
+                                                         returnByValue:true})
+        if (response.exceptionDetails) throw Error('EVALUATION_FAILED')
+        return response.result.value
+    }
+    async function waitFor(check, ms) {
+        const end = performance.now() + ms
+        let pause = 1
+        for (;;) {
+            const state = await check()
+            if (state !== 'PENDING') return state
+            const left = end - performance.now()
+            if (left <= 0) return 'TIMEOUT'
+            await delay(Math.min(left, pause))
+            pause = Math.min(50, pause * 2)
+        }
+    }
+
+    async function run(step) {
+        const {op, waitMs = 10000} = step
+        if (!Number.isFinite(waitMs) || waitMs < 0) return 'INVALID_REQUEST'
+        if (op === 'open') {
+            url = null
+            if (typeof step.url !== 'string') return 'INVALID_REQUEST'
+            const destination = new URL(step.url)
+            const expected = step.finalUrl ? new URL(step.finalUrl).href : destination.href
+            const nav = await send('Page.navigate', {url:destination.href})
+            if (nav.errorText || nav.isDownload) return 'NAVIGATION_FAILED'
+            return waitFor(async () => {
+                const {frameTree:{frame}} = await send('Page.getFrameTree')
+                if (nav.loaderId && frame.loaderId !== nav.loaderId) return 'PENDING'
+                if (frame.url + (frame.urlFragment || '') !== expected) return 'PENDING'
+                const {result} = await send('Runtime.evaluate', {
+                    expression:'document.readyState', returnByValue:true})
+                if (result.value !== 'complete') return 'PENDING'
+                loader = frame.loaderId
+                url = expected
+                return 'VERIFIED'
+            }, waitMs)
+        }
+        if (!url) return 'OPEN_REQUIRED'
+        if (op === 'inspect' && typeof step.selector === 'string') return evaluate(op, step)
+        if (op === 'toggle' && typeof step.selector === 'string' && typeof step.checked === 'boolean') {
+            try { return await evaluate(op, step) } catch { return 'RECONCILE' }
+        }
+        if (op === 'fill' && typeof step.selector === 'string' && typeof step.value === 'string') {
+            try { return await evaluate('fill', step) }
+            catch { return 'RECONCILE' }
+        }
+        if (!['click','check'].includes(op) || typeof step.verify !== 'string' ||
+            typeof step.equals !== 'string') return 'INVALID_REQUEST'
+        if (op === 'click') {
+            if (typeof step.selector !== 'string') return 'INVALID_REQUEST'
+            try {
+                const state = await evaluate('click', step)
+                if (state !== 'DISPATCHED') return state
+                const result = await waitFor(() => evaluate('check', step), waitMs)
+                return result === 'VERIFIED' ? result : 'RECONCILE'
+            } catch { return 'RECONCILE' }
+        }
+        return waitFor(() => evaluate('check', step), waitMs)
+    }
+    for await (const line of input) {
+        if (line === 'stop') break
+        const begin = performance.now(), results = []
+        let status = 'INVALID_REQUEST'
+        try {
+            const steps = JSON.parse(line)
+            if (Array.isArray(steps) && steps.length) {
+                for (const step of steps) {
+                    const start = performance.now()
+                    try { status = await run(step) } catch { status = 'UNVERIFIED' }
+                    const ms = Math.round(performance.now() - start)
+                    if (status?.status === 'OBSERVED') {
+                        results.push({...status, ms})
+                        status = 'VERIFIED'
+                    } else results.push({status, ms})
+                    if (!['VERIFIED','ALREADY_MATCHES'].includes(status)) break
+                    status = 'VERIFIED'
+                }
+            }
+        } catch {}
+        process.stdout.write(JSON.stringify({status, results, ms:Math.round(performance.now()-begin)})+'\n')
+    }
+}
+
+async function main() {
+    const binary = [process.env['ProgramFiles(x86)'], process.env.ProgramFiles]
+        .filter(Boolean).map(p => path.join(p,'Microsoft/Edge/Application/msedge.exe')).find(p=>fs.existsSync(p))
+    if (!binary) throw Error('EDGE_UNAVAILABLE')
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ZennyBrowser-'))
+    const input = readline.createInterface({input:process.stdin, crlfDelay:Infinity})
+    const lines = input[Symbol.asyncIterator]()
+    const edge = spawn(binary, ['--headless','--no-first-run','--no-default-browser-check',
+        '--disable-background-networking','--user-data-dir='+dir,'--remote-debugging-pipe','about:blank'],
+        {stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true})
+    const exit = once(edge,'exit').catch(()=>{})
+    const call = connect(edge)
+    // A killed launcher can close the receipt channel before an outstanding
+    // action completes. Always release the owned browser and disposable profile.
+    function disconnected() {
+        input.close()
+        process.stdin.destroy()
+        call('Browser.close').catch(()=>{})
+    }
+    process.stdout.on('error', disconnected)
+    process.stdout.on('close', () => { if (!input.closed) disconnected() })
+    process.stdin.on('error', disconnected)
+    try { await session(call, lines) }
+    finally {
+        input.close()
+        if (edge.exitCode === null && edge.pid) {
+            call('Browser.close').catch(()=>{})
+            const timer = setTimeout(()=>edge.kill(), 5000)
+            await exit
+            clearTimeout(timer)
+        }
+        fs.rmSync(dir, {recursive:true, force:true, maxRetries:8})
+    }
+}
+main().catch(() => { process.exitCode = 1; process.stdin.destroy() })

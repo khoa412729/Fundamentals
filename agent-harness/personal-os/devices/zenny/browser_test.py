@@ -1,0 +1,113 @@
+"""Local Edge integration. The disposable loopback server is the independent witness."""
+import json
+import os
+import tempfile
+import time
+import subprocess
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from contextlib import ExitStack
+
+
+def main():
+    exe = Path(sys.argv[1]).resolve()
+    saved = []
+    committed = threading.Event()
+    value = "Ti\u1ebfng Vi\u1ec7t \U0001f680 \u0110\u1eb7ng"
+    class Page(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            if self.path != "/":
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(("""<!doctype html><input id=name><input type=password>
+            <input type=checkbox id=box><button id=save>Save</button><button disabled>Other</button>
+            <output id=state>""" + ("saved" if saved else "new") + """</output>
+            <script>
+            document.querySelector('#save').onclick=async()=>{
+              await fetch('/',{method:'POST', body:document.querySelector('#name').value});
+              document.querySelector('#state').textContent='saved'
+            }
+            </script>""").encode())
+
+        def do_POST(self):
+            saved.append(self.rfile.read(int(self.headers["Content-Length"])).decode())
+            committed.set()
+            self.send_response(204)
+            self.end_headers()
+
+    with ExitStack() as stack:
+        profiles = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+        server = stack.enter_context(ThreadingHTTPServer(("127.0.0.1", 0), Page))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        stack.callback(server.shutdown)
+        url = "http://127.0.0.1:%d/" % server.server_port
+        def launch():
+            p = subprocess.Popen([exe, "browser"], stdin=-1, stdout=-1, env=dict(os.environ, TEMP=str(profiles), TMP=str(profiles)))
+            stack.callback(p.wait)
+            stack.callback(p.kill)
+            return p
+
+        def send(steps):
+            client.stdin.write((json.dumps(steps, ensure_ascii=False)+"\n").encode())
+            client.stdin.flush()
+
+        def batch(steps, expected):
+            send(steps)
+            raw = client.stdout.readline()
+            assert value.encode() not in raw and url.encode() not in raw
+            response = json.loads(raw)
+            states = [r["status"] for r in response["results"]]
+            assert states == expected, response
+            print(response["ms"], states, flush=True)
+            return response["results"]
+
+        navigate = dict(op="open", url=url)
+        fill = dict(op="fill", selector="#name", value=value, expected="")
+        click = dict(op="click", selector="#save", verify="#state", equals="saved")
+        client = launch()
+        batch([navigate, fill, fill], ["VERIFIED", "VERIFIED", "ALREADY_MATCHES"])
+        batch([dict(fill, value="wrong"), click], ["STALE"])
+        batch([dict(fill, selector="input")], ["NO_UNIQUE_TARGET"])
+        batch([dict(fill, selector="input[type=password]")], ["UNSUPPORTED"])
+        batch([dict(click, selector="button:disabled")], ["DISABLED"])
+        batch([dict(click, expected="other")], ["STALE"])
+        batch([dict(click, verify="button")], ["NO_UNIQUE_WITNESS"])
+        probe = dict(op="inspect", selector="#box")
+        change = dict(op="toggle", selector="#box", checked=True)
+        rows = batch([probe, change, change, probe],
+                     ["OBSERVED", "VERIFIED", "ALREADY_MATCHES", "OBSERVED"])
+        assert rows[0]["checked"] is False and rows[-1]["checked"] is True
+        assert not saved
+        # Drop the caller without consuming the receipt after a confirmed write.
+        send([click])
+        assert committed.wait(10) and saved == [value]
+        client.kill()
+        client.wait()
+        client = launch()
+        batch([navigate, click, dict(op="check", verify="#state", equals="saved")],
+              ["VERIFIED", "ALREADY_MATCHES", "VERIFIED"])
+        batch([dict(op="check", verify="output", equals="missing", waitMs=20)], ["TIMEOUT"])
+        # Also verify an acknowledged asynchronous effect in a fresh document.
+        saved.clear()
+        batch([navigate, fill, dict(click, expected="new"), click],
+              ["VERIFIED", "VERIFIED", "VERIFIED", "ALREADY_MATCHES"])
+        assert saved == [value]
+        client.stdin.close()
+        assert client.wait(timeout=20) == 0 and saved == [value]
+        deadline = time.monotonic() + 15
+        while list(profiles.glob("ZennyBrowser-*")) and time.monotonic() < deadline:
+            time.sleep(.1)
+        assert not list(profiles.glob("ZennyBrowser-*"))
+        print("PASS one independent commit, reconnect, UTF-8 and compact receipts")
+
+
+if __name__ == "__main__":
+    main()

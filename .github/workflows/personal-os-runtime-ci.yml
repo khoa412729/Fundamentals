@@ -49,3 +49,5 @@ jobs:
           python -B "$app/feedback_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
           if ($LASTEXITCODE) { throw 'Feedback tests failed' }
           python -B "$app/text_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'Unicode tests failed' }
+          python -B "$app/browser_test.py" "$out/ZennyHarness.exe"
