@@ -187,8 +187,8 @@ def _same_required(a, b):
     return a is not None and b is not None and all(a[k] == b[k] for k in CODEX)
 
 
-def _turn_file(file, counts):
-    """Read only schema, boundary and usage metadata. Unkeyed snapshots are
+def _turn_file(file, counts, encoder=None):
+    """Optionally measure visible final text without exporting it. Unkeyed snapshots are
     associated only with a single open turn and a reconciled cumulative chain."""
     sid, latest, active, records = None, None, None, []
     ordinal, last_time = 0, None
@@ -204,6 +204,14 @@ def _turn_file(file, counts):
                     counts["conflicting_session_identity"] += 1
                 sid = identity
             continue
+        if (encoder is not None and active is not None and typ == "response_item"
+                and p.get("type") == "message" and p.get("role") == "assistant"
+                and p.get("phase") == "final_answer"):
+            parts = p.get("content")
+            if (isinstance(parts, list) and parts and all(
+                    isinstance(x, dict) and x.get("type") == "output_text"
+                    and isinstance(x.get("text"), str) for x in parts)):
+                active["answers"].add("".join(x["text"] for x in parts))
         if typ not in ("task_started", "turn_context", "token_count", "task_complete", "turn_aborted"):
             continue
         t = timestamp(row.get("timestamp"))
@@ -219,7 +227,7 @@ def _turn_file(file, counts):
             active = {"id": ident, "ordinal": ordinal, "start": t, "baseline": latest,
                       "cursor": latest, "origin": "observed_prior_cumulative" if latest is not None else None,
                       "context": None, "snapshots": 0, "repeated": 0, "optional": True,
-                      "issues": set()}
+                      "answers": set(), "issues": set()}
             if overlap:
                 active["issues"].add("overlapping_turn")
             if not isinstance(ident, str) or not ident or bad_time:
@@ -319,13 +327,25 @@ def _turn_file(file, counts):
                             "distinct_usage_snapshots": active["snapshots"],
                             "repeated_snapshots": active["repeated"],
                             "issues": sorted(active["issues"]), "usage_delta": delta})
+            if encoder is not None:
+                answers = active["answers"]
+                if isinstance(p.get("last_agent_message"), str) and p["last_agent_message"]:
+                    answers.add(p["last_agent_message"])
+                answer = next(iter(answers)) if len(answers) == 1 else None
+                if records[-1]["terminal"] != "completed" or active["issues"] & {
+                        "invalid_terminal_boundary", "invalid_start_boundary",
+                        "overlapping_turn", "nested_or_unattributed_turn", "context_boundary_mismatch"}:
+                    answer = None
+                records[-1].update(
+                    final_answer_tokens=len(encoder.encode_ordinary(answer)) if answer else None,
+                    final_answer_chars=len(answer) if answer else None)
             active = None
     if active is not None:
         counts["unterminated_turns"] += 1
     return sid, records
 
 
-def codex_turns(root, since=None, until=None):
+def codex_turns(root, since=None, until=None, encoder=None):
     """Optional turn-boundary audit, not a provider bill or proof of task success.
     A selected completion window still reads earlier metadata for its baseline.
     Duplicate session files and ambiguous/invalid boundaries fail open to unknown."""
@@ -333,7 +353,7 @@ def codex_turns(root, since=None, until=None):
     candidates, identities = [], Counter()
     for ordinal, file in enumerate(files(root, counts), 1):
         local = Counter()
-        sid, records = _turn_file(file, local)
+        sid, records = _turn_file(file, local, encoder)
         counts.update(local)
         if sid is not None:
             identities[sid] += 1
@@ -632,7 +652,18 @@ def main():
     parser.add_argument("--until", help="exclusive timestamp with timezone")
     parser.add_argument("--largest", type=int, default=0,
                         help="include N largest paired output sizes and request times with --codex-tools")
+    parser.add_argument("--answer-tokens", action="store_true",
+                        help="measure final replies with tiktoken o200k_base in --codex-turns")
     args = parser.parse_args()
+    encoder = None
+    if args.answer_tokens:
+        if not args.codex_turns:
+            parser.error("--answer-tokens requires --codex-turns")
+        try:
+            import tiktoken
+            encoder = tiktoken.get_encoding("o200k_base")
+        except (ImportError, OSError, ValueError):
+            parser.error("--answer-tokens needs tiktoken and the o200k_base vocabulary")
     if args.largest < 0 or (args.largest and not args.codex_tools):
         parser.error("--largest requires --codex-tools and a nonnegative count")
     since, until = timestamp(args.since), timestamp(args.until)
@@ -645,7 +676,9 @@ def main():
     if args.codex_tools:
         report["codex_tools"] = codex_tools(args.codex_root, since, until, args.largest)
     elif args.codex_turns:
-        report["codex_turns"] = codex_turns(args.codex_root, since, until)
+        report["codex_turns"] = codex_turns(args.codex_root, since, until, encoder)
+        if encoder is not None:
+            report["codex_turns"]["final_answer_encoding"] = encoder.name
     elif args.codex_turn_summary:
         report["codex_turn_summary"] = codex_turn_summary(args.codex_root, since, until)
     else:
