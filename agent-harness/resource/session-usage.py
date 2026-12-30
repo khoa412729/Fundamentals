@@ -351,8 +351,11 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
                 pending_limit = None
             continue
         if typ == "token_count":
-            if profile and active is not None and p.get("rate_limits") is not None:
-                active["limits"] = None if bad_time else p["rate_limits"]
+            if profile and active is not None:
+                # An independent meter may follow the last Codex snapshot.
+                meter = p.get("rate_limits")
+                if isinstance(meter, dict) and meter.get("limit_id") == "codex":
+                    active["limits"] = None if bad_time else meter
             info = p.get("info")
             info = info if isinstance(info, dict) else {}
             total = usage(info.get("total_token_usage"), CODEX, CODEX_OPTIONAL)

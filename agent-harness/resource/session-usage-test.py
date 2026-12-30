@@ -305,6 +305,19 @@ class UsageTest(unittest.TestCase):
         window, = audit.codex_turns(self.root, until=audit.timestamp(t(25)), profile=True)["turns"]
         self.assertIsNone(window["usage_limit"]["next_start_gap_ms"])
 
+    def test_limit_keeps_latest_codex_meter_separate(self):
+        for name in ("premium", "codex"):
+            with self.subTest(name=name):
+                rows = self.limit_turn()
+                rows.insert(-1, {"timestamp": t(3), "type": "event_msg", "payload": {
+                    "type": "token_count", "rate_limits": {"limit_id": name}}})
+                self.write_turns("a.jsonl", rows)
+                record, = audit.codex_turns(self.root, profile=True)["turns"]
+                expected = {"next_start_gap_ms": None}
+                if name == "premium":
+                    expected.update(window_minutes=300, reported_reset_in_ms=16000)
+                self.assertEqual(record["usage_limit"], expected)
+
     def test_limit_requires_explicit_code_and_valid_boundary(self):
         for kind in ("meter", "text", "wrong_id", "aborted"):
             with self.subTest(kind=kind):
