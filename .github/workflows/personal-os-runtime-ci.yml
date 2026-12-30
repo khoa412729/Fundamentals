@@ -16,6 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - run: node agent-harness/personal-os/regression.mjs
+      - run: python3 -B agent-harness/personal-os/devices/zenny_status_test.py
       - run: node agent-harness/operational/history-test.mjs
       - run: node agent-harness/production/verify.mjs
       - run: node agent-harness/self-test.mjs
