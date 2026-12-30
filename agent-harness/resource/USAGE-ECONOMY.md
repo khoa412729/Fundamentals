@@ -915,6 +915,12 @@ Local evidence on POCO Debian: ~/AI-Workspace/Artifacts/ue-edit-d1beef0 (trial s
 
 POCO Debian CLI 0.179.0: a temporary named profile extending :workspace with the network proxy and only the Settings socket allowlisted returned EPERM in codex sandbox. The exec command does not accept -P. An explicit workspace-write exec with proxy and profile settings also failed. Desktop Commander observed the original row on the same live virtual display 39, closed it and confirmed zero open app sessions. No permanent permission or proxy changes. These results apply to this tested setup only.
 
+## Child session recovery and Linux socket scope
+
+30 December 2026 ICT. Zenny session 4, parent 3: after interactive Windows sign-in the child transitioned READY to IDLE. The stock v35 isolated Explorer plan verified both directory creations, launch, discovery, UIA navigation and folder verification. The dispatch receipt reports COMPLETE, foreground stable and UIA_ONLY PASS (local job c82b827953d844e583ccec6cd20b4d4b). Reliability READY, identity matched, listener denied. This was a time-limited live session, not a permanent startup change.
+
+On POCO, the already installed Codex 0.180.0 binary was tested separately without replacing 0.179.0. Its sandbox with a :workspace-derived profile and the Settings socket allowlisted returned EPERM on live display 40. [Upstream network proxy documentation](https://github.com/openai/codex/blob/main/codex-rs/network-proxy/README.md) describes Unix socket proxying as macOS-only. A proxy entry does not authorize direct Linux AF_UNIX connections. The existing Desktop Commander route completed all five steps on that same display, verified the original row after Back and closed the display. No open app sessions remained. No permanent permission changes. Revisit direct CLI access if supported Linux controls change.
+
 ## Handoff
 
 Owner selection, 30 December 2026 ICT. Active matched roster: Sol 6.2 Low, Sol 6.2 High, Astra 6.3 Low and Astra 6.3 High. Low is the lowest supported Sol effort in this account. It replaces the pending Instant slot. Luna is historical only.
