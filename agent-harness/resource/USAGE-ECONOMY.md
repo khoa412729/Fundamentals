@@ -936,7 +936,7 @@ On POCO, the already installed Codex 0.180.0 binary was tested separately withou
 **Reusable evidence.**
 
 - UE-01/02/05. [Batched observations](README.md#handoff-across-pinned-observations) verified on six CI logs. Mask only evidence already available to the receiver. [Recoverable Git spans](#matched-tasks-and-recoverable-handoff) support scattered edits. If the prior receipt is lost, [recover from the target commit](#pinned-recovery-after-local-state-loss).
-- UE-03. Sol 6.2 Low/High and Astra 6.3 Low/High completed the [Vietnamese comparison](#cloud-quality-and-observation-handoff) and [POCO trials](#poco-matched-continuation-and-compaction). [Original Sol Low reply](#code-trial-reply-audit-30-december-2026-ict) verified at 93 visible tokens, 443 characters. Claude benchmarks deferred, Luna historical.
+- UE-03. Sol 6.2 Low/High and Astra 6.3 Low/High completed the [Vietnamese comparison](#cloud-quality-and-observation-handoff) and [POCO trials](#poco-matched-continuation-and-compaction). [Original Sol Low reply](#code-trial-reply-audit-30-december-2026-ict) verified at 93 visible tokens, 443 characters. Claude measurements follow in [the 31 December update](#claude-code-measurements-31-december-2026-ict), Luna historical.
 - UE-00/04. Reuse [turn profiles](README.md#codex-turn-boundary-cache-attribution). [After nine hours](#idle-resumption-and-working-context), a retained answer helped a narrow follow-up. [Long review compaction](#long-code-review-with-explicit-compaction) preserved the checkpoint but raised first-request noncached input. Keep counts paired with the reviewed commit. [Automatic compaction and repeated gaps](#automatic-compaction-and-cache-stability) verified with an isolated threshold. The profiled audit reports separate compact response usage.
 - UE-05. [Claude Code defaults](#claude-code-startup) installed in all three local profiles. Use shared practices from startup. Keep Claude benchmarks and model calls separate from instruction verification.
 - Both devices reached on 30 December. Verify current branches and local changes before sync. Keep Zenny child closed. Use [verified Android routing](#device-routing-adoption-30-december-2026-ict) and avoid repeating Unix socket EPERM without a technical change.
@@ -1301,3 +1301,33 @@ The two limited turns on 26 December had respectively 4 and 10 calls, 1723 and 8
 **Remaining observations.** Rechecked POCO Debian, native Android and Zenny Windows. The six Debian and six Windows markers were the [known controlled and manual trials](#automatic-compaction-and-cache-stability). Native Android had none. No new default-threshold event could be verified from client records. Cloud records available for this audit lacked the marker and token counters needed to measure a platform compaction. Leave defaults unchanged. Observe actual wait, isolated productivity per quota cycle and default compaction only as real work exposes them.
 
 **Windows copy verification.** Zenny Python 3.15.2 showed different path and descriptor change timestamps for 7 of 300 freshly written files. Comparing each interface before and after the read removed the false change reports while retaining file identity checks. The focused tests use ordinary Windows rights, include a descendant junction and verify Git symlink mode independently. POSIX retains newline and symlink fixtures.
+
+## Claude Code measurements, 31 December 2026 ICT
+
+Owner requested completion of deferred Claude work. Zenny Windows CLI 2.1.358, subscription, isolated sessions. The pinned [Duet comparison](#same-task-for-the-claude-code-comparison) used a fresh Opus 5.6 session and a read-only export from 157bc13, verified externally against blob ea90487285665654f9e0ccaae8ad03e420d6eb80. Claude lacked Git metadata in the export. All three substantive answers matched (2,693 bytes with verification retained, two calls and 1,832 bytes, recovery without actual exhaustion). The response exceeded 150 whitespace-separated words including its extra provenance caveat (160 before telemetry). Three distinct assistant message IDs, four tools, reported zero tool retries, CLI num_turns 5. API retries unknown. Input 6 ordinary + 16,015 creation + 25,733 cache reads = 41,754, output 1,265. The prior Duet report was 1,094,309 input and 4,380 output with a different initial context. No general savings ratio inferred.
+
+[Matched Vietnamese prompts](README.md#matched-vietnamese-output-trials), first three sequential on Opus 5.6, default effort, exports from 5a4d096. Answer key 3/3, 4/4 and 8/8. All three source locations verified. Full and selected evidence from the six CI runs in [the handoff](#cloud-quality-and-observation-handoff) were tested in separate sessions. Windows gh returned UNKNOWN STEP. The original selector retained warnings only and Claude returned null for missing counts. Codex verified original hashes and repeated extraction with group headers and result lines. Both corrected trials recovered 36/36 cells and flagged the wrong pin in the draft. Both wrapped the JSON in Markdown. This was assisted recovery, not a full autonomous rerun.
+
+| Trial | Ordinary | Creation | Cache read | Output | Wall s |
+|---|---:|---:|---:|---:|---:|
+| Short | 2 | 6113 | 649 | 248 | 5.2 |
+| Medium | 6 | 20246 | 34090 | 700 | 10.8 |
+| Deep | 10 | 21682 | 104679 | 4642 | 39.8 |
+| Missing evidence | 4 | 9625 | 9619 | 1166 | 12.9 |
+| Selected | 4 | 24990 | 11829 | 907 | 10.7 |
+| Full | 6 | 86964 | 64240 | 1137 | 14.4 |
+
+The selected trial used 36,823 input versus 151,210 in full. Shared five-hour and weekly usage moved from 12/2 to 25/3 percent across multiple operations before the pinned comparison. No trial-level allowance attribution.
+
+### Model, effort and continuation
+
+Same short prompt, fresh sessions in the order shown. Effort requested by flag, model observed from CLI result. All four covered the three required facts. Duration is CLI milliseconds. Each row has one sample.
+
+| Model | Requested | Ordinary | Creation | Cache read | Output | ms |
+|---|---|---:|---:|---:|---:|---:|
+| Sonnet 5.6 | low | 2 | 6474 | 649 | 431 | 3635 |
+| Sonnet 5.6 | high | 2 | 2631 | 4491 | 861 | 5989 |
+| Opus 5.6 | low | 2 | 6125 | 649 | 219 | 2626 |
+| Opus 5.6 | high | 2 | 2630 | 4148 | 315 | 3392 |
+
+Low-effort follow-ups both returned [24179,8179]. Sonnet resumed with 4/477/7123/9, Opus with 4/265/6774/10 in the same counter order. Sonnet manual /compact produced a compact_boundary marker, then the identical question returned the same pair with 2/5248/3168/24. Slash command counters were zero, so the full cost of compaction remains unknown. No forced quota exhaustion or default threshold change.
