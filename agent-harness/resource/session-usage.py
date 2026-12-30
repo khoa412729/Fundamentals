@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only local provider-log aggregation; prints metadata and numeric counters only."""
 import argparse
+from bisect import bisect_right
 import hashlib
 import heapq
 from collections import Counter, defaultdict
@@ -215,13 +216,51 @@ def _tool_totals(active):
             "output_payload_bytes": sum(pair["result"][0][1] for pair in pairs)}
 
 
+def _compact_usage(active, sid, ordinary):
+    """Reconcile separate compaction responses without changing the turn delta."""
+    markers = active["markers"]
+    if (not markers or not sid or ordinary is None or not (active["snapshots"] or active["repeated"])
+            or active["issues"] - {"no_distinct_usage_snapshot"}):
+        return None
+    # A compacted row embeds a copy of the preceding native response record.
+    # Count only the standalone record, checking identity and both counter streams.
+    compact, other = [], Counter()
+    seen = set()
+    previous = active["prior_response_total"]
+    for i, item in enumerate(active["responses"]):
+        key = item.get("response_id")
+        if (not isinstance(key, str) or not key or key in seen
+                or item.get("thread_id") != sid or item.get("session_id") != sid
+                or item.get("turn_id") != active["id"] or item.get("root_turn_id") != active["id"]):
+            return None
+        seen.add(key)
+        part = usage(item.get("usage"), CODEX)
+        total = usage(item.get("thread_token_usage"), CODEX)
+        if previous is None and active["ordinal"] == 1 and i == 0:
+            previous = dict.fromkeys(CODEX, 0)
+        if not _same_required(part, _counter_delta(previous, total)):
+            return None
+        previous = total
+        if i in markers:
+            if markers[i] != key:
+                return None
+            compact.append(part)
+        else:
+            other.update(part)
+    if len(compact) != len(markers) or any(other[k] != ordinary[k] for k in CODEX):
+        return None
+    result = summed(compact, CODEX)
+    result["noncached_input_tokens"] = result["input_tokens"] - result["cached_input_tokens"]
+    return result
+
+
 def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None):
     """Optionally measure visible final text without exporting it. Unkeyed snapshots are
     associated only with a single open turn and a reconciled cumulative chain."""
     sid, latest, active, records = None, None, None, []
     ordinal, last_time = 0, None
     compactions = 0
-    previous_end = None
+    previous_end = response_total = None
     tool_owners = {}
     for row in rows(file, counts):
         p = row.get("payload")
@@ -236,8 +275,17 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
                 sid = identity
             continue
         if profile:
+            if row.get("type") == "token_usage_record":
+                response_total = usage(p.get("thread_token_usage"), CODEX)
+                if active is not None:
+                    active["responses"].append(p)
             if row.get("type") == "compacted":
                 compactions += 1
+                if active is not None:
+                    i = len(active["responses"]) - 1
+                    matched = (i >= 0 and i not in active["markers"]
+                               and p.get("latest_token_usage_record") == active["responses"][i])
+                    active["markers"][i] = p.get("compaction_response_id") if matched else None
             if active is not None and typ == "response_item":
                 _record_turn_tool(active, p)
         if (encoder is not None and active is not None and typ == "response_item"
@@ -265,7 +313,8 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
                       "context": None, "snapshots": 0, "repeated": 0, "optional": True,
                       "answers": set(), "issues": set()}
             if profile:
-                active.update(tools={}, tool_issue=False, samples=[], start_markers=compactions)
+                active.update(tools={}, tool_issue=False, samples=[], start_markers=compactions,
+                              prior_response_total=response_total, responses=[], markers={})
             if overlap:
                 active["issues"].add("overlapping_turn")
             if not isinstance(ident, str) or not ident or bad_time:
@@ -350,6 +399,8 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
             if not active["snapshots"]:
                 active["issues"].add("no_distinct_usage_snapshot")
             delta = _counter_delta(active["baseline"], active["cursor"])
+            if profile:
+                compact_usage = _compact_usage(active, sid, delta)
             if delta is None:
                 active["issues"].add("unreconciled_turn_total")
             if active["issues"]:
@@ -387,6 +438,7 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
                 record["input_samples"] = active["samples"] if delta is not None else None
                 record["compacted_rows_at_start"] = active["start_markers"]
                 record["compacted_rows_at_end"] = compactions
+                record["compaction_usage"] = compact_usage
                 uncertain = active["issues"] - {"no_distinct_usage_snapshot", "unreconciled_turn_total"}
                 record["tool_totals"] = None if uncertain else _tool_totals(active)
                 for key in active["tools"]:
@@ -445,7 +497,49 @@ def codex_turns(root, since=None, until=None, encoder=None, profile=False):
             "model_calls": None, "subscription_allowance": None}
 
 
-def codex_turn_summary(root, since=None, until=None, encoder=None, profile=False):
+INPUT_FIELDS = ("input_tokens", "cached_input_tokens", "noncached_input_tokens")
+
+
+def _cache_comparisons(records, gap_seconds):
+    """Pair only consecutive reconciled samples around a single in-turn marker."""
+    before, after = [], []
+    markers = 0
+    buckets = defaultdict(list)
+    for record in records:
+        samples = record["input_samples"] or []
+        markers += record["compacted_rows_at_end"] - record["compacted_rows_at_start"]
+        for left, right in zip(samples, samples[1:]):
+            if right["compacted_rows_before"] == left["compacted_rows_before"] + 1:
+                before.append(left)
+                after.append(right)
+        gap = record["previous_turn_gap_ms"]
+        if samples and gap is not None and gap_seconds:
+            buckets[bisect_right(gap_seconds, gap // 1000)].append(samples[0])
+    priced = [r for r in records if r["compaction_usage"] is not None]
+    result = {
+        "markers_with_usage": sum(r["compacted_rows_at_end"] - r["compacted_rows_at_start"]
+                                  for r in priced),
+        "compaction_usage_sum": summed([r["compaction_usage"] for r in priced],
+                                       (*CODEX, "noncached_input_tokens")),
+        "in_turn_markers": markers,
+        "paired_markers": len(before),
+        "before_sum": summed(before, INPUT_FIELDS),
+        "after_sum": summed(after, INPUT_FIELDS),
+    }
+    if gap_seconds:
+        # Empty ranges have no observations. Keep missing coverage distinct from zero.
+        result["unbucketed_turns"] = len(records) - sum(map(len, buckets.values()))
+        result["entry_by_gap"] = [
+            {"min_seconds_inclusive": gap_seconds[i-1] if i else 0,
+             "max_seconds_exclusive": gap_seconds[i] if i < len(gap_seconds) else None,
+             "observations": len(entries), "first_input_sum": summed(entries, INPUT_FIELDS),
+             "min_noncached": min(e["noncached_input_tokens"] for e in entries),
+             "max_noncached": max(e["noncached_input_tokens"] for e in entries)}
+            for i, entries in sorted(buckets.items())]
+    return result
+
+
+def codex_turn_summary(root, since=None, until=None, encoder=None, profile=False, gap_seconds=()):
     """Group the existing reconciled turn records; no second log scan."""
     report = codex_turns(root, since, until, encoder, profile)
     if encoder is not None:
@@ -486,6 +580,7 @@ def codex_turn_summary(root, since=None, until=None, encoder=None, profile=False
         if profile:
             tools = [r["tool_totals"] for r in records if r["tool_totals"] is not None]
             result[-1].update(
+                cache_comparisons=_cache_comparisons(records, gap_seconds),
                 tool_observations=len(tools),
                 observed_tool_sum=summed(tools, ("calls", "input_payload_bytes", "output_payload_bytes")),
                 turns_with_compacted_rows=sum(r["compacted_rows_at_end"] > r["compacted_rows_at_start"]
@@ -733,12 +828,19 @@ def main():
                         help="include N largest paired output sizes and request times with --codex-tools")
     parser.add_argument("--turn-profile", action="store_true",
                         help="include paired tool bytes and compaction observations in turn reports")
+    parser.add_argument("--gap-seconds", type=int, nargs="+", default=(),
+                        help="increasing interval boundaries for first input in profiled turn summaries")
     parser.add_argument("--answer-tokens", action="store_true",
                         help="measure final replies with tiktoken o200k_base in turn reports")
     args = parser.parse_args()
     encoder = None
     if args.turn_profile and not (args.codex_turns or args.codex_turn_summary):
         parser.error("--turn-profile requires --codex-turns or --codex-turn-summary")
+    if args.gap_seconds:
+        if not (args.codex_turn_summary and args.turn_profile):
+            parser.error("--gap-seconds requires --codex-turn-summary --turn-profile")
+        if args.gap_seconds[0] <= 0 or args.gap_seconds != sorted(set(args.gap_seconds)):
+            parser.error("--gap-seconds needs strictly increasing positive integers")
     if args.answer_tokens:
         if not (args.codex_turns or args.codex_turn_summary):
             parser.error("--answer-tokens requires --codex-turns or --codex-turn-summary")
@@ -763,7 +865,8 @@ def main():
         if encoder is not None:
             report["codex_turns"]["final_answer_encoding"] = encoder.name
     elif args.codex_turn_summary:
-        report["codex_turn_summary"] = codex_turn_summary(args.codex_root, since, until, encoder, args.turn_profile)
+        report["codex_turn_summary"] = codex_turn_summary(
+            args.codex_root, since, until, encoder, args.turn_profile, args.gap_seconds)
     else:
         report["codex"] = codex(args.codex_root, since, until)
         report["claude"] = claude(args.claude_root, since, until)

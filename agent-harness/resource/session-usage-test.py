@@ -496,6 +496,137 @@ class UsageTest(unittest.TestCase):
         self.assertEqual(later["reconciled_usage_sum"]["input_tokens"], 16)
         self.assertEqual(later["groups"][0]["position"], "later_recorded")
 
+    @staticmethod
+    def response(ident, key, n, total):
+        return {"type": "token_usage_record", "payload": {
+            "thread_id": "private-session", "session_id": "private-session",
+            "turn_id": ident, "root_turn_id": ident, "response_id": key,
+            "usage": codex_usage(n), "thread_token_usage": codex_usage(total)}}
+
+    @staticmethod
+    def marker(response):
+        return {"type": "compacted", "payload": {
+            "compaction_response_id": response["payload"]["response_id"],
+            "latest_token_usage_record": dict(response["payload"]), "message": "private"}}
+
+    def test_inline_compaction_cost_is_separate_from_ordinary_deltas(self):
+        a = self.response("a", "private-1", 8, 8)
+        b = self.response("a", "private-2", 32, 40)
+        c = self.response("a", "private-3", 16, 56)
+        d = self.response("a", "private-4", 24, 80)
+        self.write_turns("a.jsonl", [self.boundary(1, "task_started", "a"), self.context(2, "a"),
+                         a, event(3, 8, 8), b, self.marker(b), event(4, 8, 0),
+                         c, event(5, 24, 16), d, self.marker(d), event(6, 24, 0),
+                         self.boundary(7, "task_complete", "a")])
+        r = audit.codex_turn_summary(self.root, profile=True)
+        data = r["groups"][0]["cache_comparisons"]
+        self.assertEqual((data["markers_with_usage"], data["paired_markers"]), (2, 1))
+        self.assertEqual(data["compaction_usage_sum"], dict(codex_usage(56), noncached_input_tokens=28))
+        self.assertEqual(r["reconciled_usage_sum"]["input_tokens"], 24)
+        self.assertNotIn("private", json.dumps(r))
+        self.assertNotIn("compaction_usage", json.dumps(audit.codex_turns(self.root)))
+
+    def test_manual_response_verified_without_charging_later_turn(self):
+        first = self.complete_turn(1, "a", 8, 8)
+        first.insert(2, self.response("a", "private-a", 8, 8))
+        compact = self.complete_turn(5, "b", 8, 0)
+        b = self.response("b", "private-b", 32, 40)
+        compact[2:2] = [b, self.marker(b)]
+        self.write_turns("a.jsonl", first + compact + self.complete_turn(9, "c", 24, 16))
+        turn, later = audit.codex_turns(self.root, since=audit.timestamp(t(5)), profile=True)["turns"]
+        self.assertIsNone(turn["usage_delta"])
+        self.assertEqual(turn["compaction_usage"]["input_tokens"], 32)
+        self.assertEqual(later["usage_delta"]["input_tokens"], 16)
+        self.assertIsNone(later["compaction_usage"])
+
+    def test_untrusted_compact_responses_stay_unknown(self):
+        for kind in ("duplicate", "marker", "turn", "session", "counter", "ordinary", "embedded",
+                     "duplicate_marker", "no_response"):
+            with self.subTest(kind=kind):
+                a = self.response("a", "one", 8, 8)
+                b = self.response("a", "two", 16, 24)
+                if kind == "duplicate":
+                    b["payload"]["response_id"] = "one"
+                elif kind in ("turn", "session"):
+                    b["payload"][kind + "_id"] = "other"
+                elif kind == "counter":
+                    b["payload"]["thread_token_usage"] = codex_usage(32)
+                marker = self.marker(b)
+                if kind == "marker":
+                    marker["payload"]["compaction_response_id"] = "one"
+                elif kind == "embedded":
+                    marker["payload"]["latest_token_usage_record"] = {}
+                n = 16 if kind == "ordinary" else 8
+                self.write_turns("a.jsonl", [self.boundary(1, "task_started", "a"), self.context(2, "a"),
+                                 a, event(3, n, n), *([] if kind == "no_response" else [b]),
+                                 marker, *([marker] if kind == "duplicate_marker" else []),
+                                 self.boundary(5, "task_complete", "a")])
+                turn, = audit.codex_turns(self.root, profile=True)["turns"]
+                self.assertIsNone(turn["compaction_usage"])
+
+    def test_summary_pairs_only_a_single_inline_marker(self):
+        marker = {"type": "compacted", "payload": {"message": "private"}}
+        self.write_turns("a.jsonl", [marker, self.boundary(1, "task_started", "a"),
+                         self.context(2, "a"), event(3, 8, 8), marker, event(4, 8, 0),
+                         event(5, 24, 16), marker, marker, event(6, 48, 24), marker,
+                         self.boundary(7, "task_complete", "a"), marker,
+                         *self.complete_turn(8, "b", 80, 32)])
+        report = audit.codex_turn_summary(self.root, profile=True)
+        first, later = [g["cache_comparisons"] for g in report["groups"]]
+        self.assertEqual((first["in_turn_markers"], first["paired_markers"]), (4, 1))
+        self.assertEqual(first["before_sum"], dict(input_tokens=8, cached_input_tokens=4,
+                                                  noncached_input_tokens=4))
+        self.assertEqual(first["after_sum"]["input_tokens"], 16)
+        self.assertEqual(later["in_turn_markers"], 0)
+        self.assertIsNone(later["before_sum"])
+        self.assertNotIn("entry_by_gap", first)
+        self.assertNotIn("private", json.dumps(report))
+
+    def test_summary_gap_buckets_first_input_only(self):
+        self.write_turns("a.jsonl", [*self.complete_turn(1, "a", 8, 8),
+                         self.boundary(4, "task_started", "b"), self.context(5, "b"),
+                         event(6, 24, 16), event(7, 48, 24), self.boundary(8, "task_complete", "b"),
+                         *self.complete_turn(10, "c", 56, 8), *self.complete_turn(16, "d", 88, 32),
+                         *self.complete_turn(24, "e", 128, 40)])
+        cmd = [sys.executable, "-B", str(Path(__file__).with_name("session-usage.py")),
+               "--codex-root", str(self.root), "--codex-turn-summary", "--turn-profile",
+               "--since", t(7), "--gap-seconds", "2", "5"]
+        group, = json.loads(subprocess.check_output(cmd))["codex_turn_summary"]["groups"]
+        data = group["cache_comparisons"]
+        self.assertEqual(data["unbucketed_turns"], 0)
+        buckets = data["entry_by_gap"]
+        self.assertEqual([(b["min_seconds_inclusive"], b["max_seconds_exclusive"],
+                           b["observations"], b["first_input_sum"]["input_tokens"],
+                           b["min_noncached"], b["max_noncached"]) for b in buckets],
+                         [(0, 2, 1, 16, 8, 8), (2, 5, 2, 40, 4, 16), (5, None, 1, 40, 20, 20)])
+        self.assertEqual(group["reconciled_usage_sum"]["input_tokens"], 120)
+
+    def test_summary_preserves_missing_gap_and_compact_cost(self):
+        compact = self.complete_turn(5, "compact", 8, 0)
+        compact.insert(2, {"type": "compacted", "payload": {}})
+        self.write_turns("a.jsonl", self.complete_turn(1, "a", 8, 8) + compact)
+        groups = audit.codex_turn_summary(self.root, profile=True, gap_seconds=[1])["groups"]
+        for g in groups:
+            data = g["cache_comparisons"]
+            self.assertEqual(data["unbucketed_turns"], 1)
+            self.assertEqual(data["entry_by_gap"], [])
+            self.assertIsNone(data["after_sum"])
+        self.assertEqual(groups[1]["cache_comparisons"]["in_turn_markers"], 1)
+        self.assertIsNone(groups[1]["reconciled_usage_sum"])
+
+    def test_gap_cli_checks_boundaries_and_mode(self):
+        cmd = [sys.executable, "-B", str(Path(__file__).with_name("session-usage.py")),
+               "--codex-root", str(self.root)]
+        for mode, bounds in [(["--codex-turns", "--turn-profile"], ["1"]),
+                             (["--codex-turn-summary"], ["1"]),
+                             (["--codex-turn-summary", "--turn-profile"], ["0"]),
+                             (["--codex-turn-summary", "--turn-profile"], ["2", "2"]),
+                             (["--codex-turn-summary", "--turn-profile"], ["2", "1"])]:
+            with self.subTest(bounds=bounds, mode=mode):
+                r = subprocess.run(cmd + mode + ["--gap-seconds"] + bounds, capture_output=True)
+                self.assertEqual(r.returncode, 2)
+                self.assertIn(b"error: --gap-seconds", r.stderr)
+
     def test_profile_summary_separates_coverage_and_preserves_unknowns(self):
         class Encoder:
             name = "test"
