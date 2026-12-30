@@ -9,7 +9,9 @@ metadata:
 
 Use the phone as your own working environment. Take the owner's request in plain words, choose the route yourself, do the work, check the real result, and report it. Do not ask the owner for steps, tool names or this page.
 
-This page chooses the route. Details stay with their source, and the source wins: [runtime knowledge](https://github.com/khoa412729/POCO/blob/main/runtime/RUNTIME-LEARNED.md), [Debian and transport](https://github.com/khoa412729/POCO/blob/main/embedded/README.md), [runtime interface](https://github.com/khoa412729/POCO/blob/main/README.md), [releases](https://github.com/khoa412729/POCO/blob/main/docs/poco-continuous-release.md), and [app cards](https://github.com/khoa412729/Fundamentals/blob/main/ai-skills/local/universal-hci/references/app-cards.md).
+This page chooses the route. Details stay with their source, and the source wins: [runtime knowledge](https://github.com/khoa412729/POCO/blob/main/runtime/RUNTIME-LEARNED.md), [Debian and transport](https://github.com/khoa412729/POCO/blob/main/embedded/README.md), [runtime interface](https://github.com/khoa412729/POCO/blob/main/README.md), [releases](https://github.com/khoa412729/POCO/blob/main/docs/poco-continuous-release.md), and [app cards](https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/personal-os/devices/references/app-cards.md).
+
+For GUI tasks, use the current Android adapter. Observe the focused surface, perform the requested action, then verify the actual change. Consult ~/AI-Workspace/Repositories/Fundamentals/agent-harness/personal-os/devices/ for interaction-guide.md, references/interaction.md, references/app-cards.md and the optional strategy.mjs helper as needed.
 
 ## 1. Enter
 

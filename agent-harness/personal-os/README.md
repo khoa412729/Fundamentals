@@ -15,4 +15,11 @@ In a new chat, explicitly request `Personal AI OS resume` for `khoa412729/Fundam
 [Acceptance](acceptance-v3.0.0.json), [checkpoint](checkpoint.json), [new tests](test-evidence-final.json), [affected regression](regression-final-affected.json), [domain receipt](evidence/domain-receipt.json), [matched control](evidence/domain-control.json), [integrity](integrity-final.json), [receipt integrity](receipt-integrity.json), [qualitative QA](semantic-review.md). Earlier candidate artifacts are historical, not the final receipt. Old runtime bundle is experimental, not the v3 executable source manifest; load and verify final release pins with required unchanged dependencies.
 
 ## Computer interaction knowledge
-For GUI device tasks, discover [Universal HCI](../../ai-skills/local/universal-hci/SKILL.md) through the repository context or the existing device entry point. This is an advisory skill, not a new runtime route. Do not infer global ChatGPT auto-loading from repository discovery.
+For GUI device tasks, discover [device interaction guide](../../agent-harness/personal-os/devices/interaction-guide.md) through the repository context or the existing device entry point. This is an advisory skill, not a new runtime route. Do not infer global ChatGPT auto-loading from repository discovery.
+
+
+## Native task routing
+
+Use the owner?s intended device and the live adapter. For repository checks inspect the current ref, PR and checks. For service-native tasks use the existing connector directly. For a status question read current state without launching a job. Before retrying ambiguous writes, compare the target and existing receipt. Check identity, actual outcome and any partial failure even if the envelope says DONE. ACC was deleted. No legacy queue, wake client, standalone routing plugin or separate HCI installation is needed.
+
+Check routing with ordinary requests: ?ki?m tra nh?nh tr?n Zenny? selects Windows Git, ?xem k?ch th??c m?n h?nh POCO? selects Android display state, and ?xem CI c?a PR? selects GitHub without waking a device.

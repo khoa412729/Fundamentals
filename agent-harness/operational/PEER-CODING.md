@@ -20,7 +20,7 @@ git log --oneline --left-right HEAD...origin/main
 git show origin/main:AGENTS.md
 ```
 
-Read full diffs locally and inspect relevant untracked content. Check `git status` for unfinished operations. If an older branch lacks the entry, read it from current main. Fetch main explicitly and read FETCH_HEAD if the clone tracks a single other branch. Inspect the matching versions of the [README](../../README.md), [portfolio](PORTFOLIO.md), [Autonomous Steering](../../ai-skills/local/autonomous-steering/SKILL.md) and the assigned project record. For POCO read the [plan](POCO-PRE-UXUI.md) and [device checkpoint](../../ai-skills/local/universal-hci/OPERATIONAL-STATUS.md). GitHub REST can read a missing local document, for example:
+Read full diffs locally and inspect relevant untracked content. Check `git status` for unfinished operations. If an older branch lacks the entry, read it from current main. Fetch main explicitly and read FETCH_HEAD if the clone tracks a single other branch. Inspect the matching versions of the [README](../../README.md), [portfolio](PORTFOLIO.md), [Autonomous Steering](../../ai-skills/local/autonomous-steering/SKILL.md) and the assigned project record. For POCO read the [plan](POCO-PRE-UXUI.md) and [device checkpoint](../../agent-harness/personal-os/devices/OPERATIONAL-STATUS.md). GitHub REST can read a missing local document, for example:
 
 ```sh
 gh api -H "Accept: application/vnd.github.raw+json" "repos/khoa412729/Fundamentals/contents/agent-harness/operational/POCO-PRE-UXUI.md?ref=main"
@@ -80,7 +80,7 @@ Get-Service -Name 'actions.runner.*' -ErrorAction SilentlyContinue
 
 If Claude Code is absent, use the [official Windows setup](https://code.claude.com/docs/en/setup) with Git for Windows as applicable. Check PATH again in a new shell. Local checkout access, GitHub CLI, provider login, Google OAuth and device access are independent. Keep private profiles outside Git. A service query only covers runners installed as services.
 
-For Zenny GUI work use the [HCI skill](../../ai-skills/local/universal-hci/SKILL.md), [binding](../../ai-skills/local/universal-hci/references/runtime-binding.md) and relevant app card. From the existing AI workspace use `python Runtime/ZennyUniversalAgent/agent.py skill-context` and inspect its help, current worker/session, manifest, capabilities and pending receipts. Reuse the bound child session for background work. Verify the target app and parent isolation. Preserve existing state and active jobs.
+For Zenny GUI work use the [device guide](../../agent-harness/personal-os/devices/interaction-guide.md), [binding](../../agent-harness/personal-os/devices/references/runtime-binding.md) and relevant app card. From the existing AI workspace use `python Runtime/ZennyUniversalAgent/agent.py skill-context` and inspect its help, current worker/session, manifest, capabilities and pending receipts. Reuse the bound child session for background work. Verify the target app and parent isolation. Preserve existing state and active jobs.
 
 ### What travels between clients
 
