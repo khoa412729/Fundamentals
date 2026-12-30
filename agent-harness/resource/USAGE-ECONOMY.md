@@ -876,11 +876,13 @@ Installed five current Universal HCI documents from the sparse checkout, preserv
 
 ## Device routing adoption, 30 December 2026 ICT
 
-Supersedes the separate HCI installation described above. Fundamentals #141 (7e9204d) and POCO #106 (9aab44f). Both devices used Fundamentals main. The ChatGPT uninstall operation returned not_installed for both private plugins. Owned releases still exist. The old plugin ACC wake procedure was intentionally excluded because ACC was deleted. [Routing and checks](../personal-os/README.md#native-task-routing) and [device binding](../personal-os/devices/references/runtime-binding.md) replace those plugin entry points.
+Supersedes the separate HCI installation described above. Fundamentals #141 (7e9204d) and POCO #106 (9aab44f). Both devices used Fundamentals main. At #142, the ChatGPT uninstall operation returned not_installed for both private plugins, and the owned releases still existed. The old plugin ACC wake procedure was intentionally excluded because ACC was deleted. [Routing and checks](../personal-os/README.md#native-task-routing) and [device binding](../personal-os/devices/references/runtime-binding.md) replace those plugin entry points.
 
 Windows agent.py now reads the shared guide and exposes local reference paths. Confirmed after moving the former installation into the device backup directory. This runtime is device-local, so verify the live binding again after replacement. Windows branch and SHA readback passed. Shared strategy tests 41/41 on each device. POCO main runtime suite 161/161 with Kotlin sources present, no PR checks reported. Debian installed runtime blob 10398adf0494400c4b061e7f8ac7d92a5fd89503, no standalone HCI link. Live Android display returned 1268x2756. No APK or rebirth deployment.
 
-POCO --skill-context stdout measured with wc -c went from 25,582 to 10,282 bytes. The entry remains available and detailed references are fetched on demand. This is a change in initial payload scope only. No measured token or quota savings. A fresh ChatGPT conversation and host settings were not verified.
+POCO --skill-context stdout measured with wc -c went from 25,582 to 10,282 bytes. The entry remains available and detailed references are fetched on demand. This is a change in initial payload scope only. No measured token or quota savings. A fresh ChatGPT conversation and host settings were not verified by #142.
+
+**Host cleanup verified 30 December 2026 ICT (Chip).** With the owner's explicit approval, permanently deleted the two separately owned plugins (Universal HCI 1.0.3 and Personal AI OS 1.0.0) in the ChatGPT plugin UI. Reloaded the catalog and independently confirmed the owned-personal-plugin inventory was empty. In the private project Sắp xếp tổ chức 2, replaced only the retired `ai-skills/local/universal-hci/SKILL.md` reference with `agent-harness/personal-os/devices/interaction-guide.md`; reopened Project settings and compared the entire saved instruction text to the intended revision, confirming all other text unchanged. No global instructions or device runtimes were changed. Fresh-chat automatic skill discovery remains unverified.
 
 ## Handoff
 
