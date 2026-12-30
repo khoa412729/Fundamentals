@@ -493,3 +493,24 @@ Check the six rows against a separate raw-line extraction, the bad ID and correc
 Use `--codex-tools --largest N` with the existing time window. Locate the request locally by UTC time and tool (ties may need local inspection). The ranking retains at most N metadata rows, with no new payload copies. Check whether the result was an image, tool discovery or a document before changing retrieval. For documents use the pinned heading recipe above when only a section is needed. Keep the original available for expansion.
 
 For PR file inventories, [Compare two commits](https://docs.github.com/en/rest/commits/commits#compare-two-commits) lists up to 300 files on page one. Additional commit pages do not restore missing files. At the cap or when the list is absent, resolve both commits and use [git diff --name-status -z A...B](https://git-scm.com/docs/git-diff) with the merge base available, or report incomplete coverage. This differs from single-commit pagination.
+
+## UE-06 attribution
+
+Run from this directory with Python 3.11+. Use the existing authenticated Codex CLI for live weekly snapshots. No model turn or configuration change. Store outputs privately outside all checkouts. Example in a POSIX shell:
+
+```sh
+umask 077
+d=$(mktemp -d)
+python3 attribution.py snapshot > "$d/start.json"
+# Carry out the actual task and verify the result.
+python3 attribution.py snapshot > "$d/end.json"
+python3 attribution.py compare "$d/start.json" "$d/end.json"
+python3 attribution.py report 2026-12-30T15:00:00+07:00 2026-12-30T16:00:00+07:00
+python3 -B test_attribution.py
+```
+
+Use python on Windows and distinct private files for each pair. For POCO Debian put the installed Codex CLI directory on PATH. Reports also work offline. Supply --root before the command to select a Codex home. Group rows by task, model and effort. Use --labels private.json before the command with a JSON object mapping printed thread or turn aliases to project / task names. Turn labels win. Unrecognized working directories fall under other. Aliases and labels are sensitive.
+
+The interval includes the start and excludes the end. Each standalone response contributes once, including compaction when logged. Ignore cumulative snapshots and embedded copies. Check diagnostics for invalid rows, conflicts and legacy logs. Compare against session-usage.py --codex-turns --turn-profile for detailed reconciliation. Missing records mean incomplete coverage. Cached input and reasoning are subsets. Never add them again. Avoid combining roots containing mirrored logs.
+
+shared_weekly_points measures account movement across the whole interval. It stays null for inconsistent plans, identities, resets or decreasing counters. Never add overlapping windows or distribute the movement by token share. For a controlled window record verified completions separately and divide by positive shared points only as an observed productivity ratio. Rounding, delayed reporting and unobserved cloud usage limit attribution. Keep per-turn quota unknown. Compare Desktop Analytics Top chats separately where available, keeping lifetime totals distinct from window deltas.

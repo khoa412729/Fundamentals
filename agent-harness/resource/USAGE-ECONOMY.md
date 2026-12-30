@@ -923,6 +923,8 @@ On POCO, the already installed Codex 0.180.0 binary was tested separately withou
 
 ## Handoff
 
+**UE-06 — Usage Attribution (30 December 2026).** Use the [private attribution commands](README.md#ue-06-attribution) for a requested breakdown. Reconciled standalone response totals on Windows and POCO Debian against the previous independent audit including compaction. Windows weekly snapshot verified. Keep labels, account samples and activity outside Git. Cloud allocation and isolated cost per verified result remain open. No scheduled polling.
+
 **MONITORING · 30 December 2026 ICT.** The current implementation cycle ended at [#158](https://github.com/khoa412729/Fundamentals/pull/158) (`53eeed5`). On-demand maintenance from 9ad9a76 added [cache observations](#two-hour-cache-observations), [natural limit and continuation evidence](#natural-usage-limits-and-continuation) and Windows copy verification. Continue the assigned task with the deployed practices. No benchmark queue, scheduled polling or background agent. Use [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol) for interruptions.
 
 **Observe during normal work.** Use existing authorized records when relevant. Record new evidence here with the task, source revision or run, outcome and limitations. Leave unavailable measurements unknown.
