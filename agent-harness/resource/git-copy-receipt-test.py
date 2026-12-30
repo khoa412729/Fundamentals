@@ -148,6 +148,19 @@ class CopyTest(unittest.TestCase):
         self.assertIn(b"Git source lookup failed", failed.stderr)
         self.assertNotIn(b"CANARY", failed.stderr)
 
+    def test_linked_root_allows_real_files_but_does_not_follow_nested_link(self):
+        root = Path(self.tmp.name) / "linked-root"
+        self.link_directory(root, self.copy)
+        (self.copy / "sub/b").unlink()
+        (self.copy / "sub").rmdir()
+        self.link_directory(self.copy / "sub", self.repo / "source/sub")
+        _, algorithm, _, rows = module.source_manifest(self.repo, "HEAD", "source")
+        files = {row[0]: row for row in rows}
+        for name, expected in (("a", ("match", 4)), ("sub/b", ("symlink_parent", 0))):
+            with self.subTest(name=name):
+                result, size = module.inspect(root, files[name], algorithm)
+                self.assertEqual((result["status"], size), expected)
+
     def test_cli_and_explicit_root_link(self):
         root = Path(self.tmp.name) / "linked-copy"
         self.link_directory(root, self.copy)
