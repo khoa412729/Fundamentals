@@ -150,3 +150,35 @@ test('spans recover scattered edits, moved lines and duplicates without a larger
   assert.deepEqual(materializeContext(best,prior),full);
  }
 });
+
+test('recover from a delta alone after HEAD moves, rejecting stale pins and partial batches',async()=>{
+ const cwd=mkdtempSync(join(tmpdir(),'git-context-recover-'));
+ const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
+ const cli=file=>execFileSync(process.execPath,[fileURLToPath(new URL('./git-context.mjs',import.meta.url)),
+  '--recover',file],{cwd,encoding:'utf8',stdio:'pipe'});
+ try{
+  git('init','-q');git('config','user.name','test');git('config','user.email','test@example.invalid');
+  const body='Việt 😀'.repeat(100);
+  const save=text=>{
+   writeFileSync(join(cwd,'a.md'),text);
+   git('add','a.md');git('commit','-qm','edit');
+  };
+  const req=['*','L2','L1','L2'].map(selector=>({path:'a.md',selector}));
+  save('first\n'+body+'\nlast\n');
+  const prior=await gitContext('HEAD',req,{cwd});
+  save('changed\n'+body+'\nend\n');
+  const current=await gitContext('HEAD',req,{cwd});
+  const delta=contextDelta(current,prior,{spans:true});
+  assert.deepEqual(delta.receipts.map(r=>r.status),['spans','reuse','full','reuse']);
+  save('later\n');
+  const file=join(cwd,'delta.json');
+  writeFileSync(file,JSON.stringify(delta));
+  assert.deepEqual(JSON.parse(cli(file)),current);
+  for(const change of [d=>d.commit='HEAD',d=>d.receipts.pop(),d=>d.receipts[2].blob='a'.repeat(40),
+                       d=>d.receipts[1].first++,d=>d.receipts[3].lineSha256='0'.repeat(64)]){
+   const bad=structuredClone(delta);change(bad);
+   writeFileSync(file,JSON.stringify(bad));
+   assert.throws(()=>cli(file),e=>e.status===1&&e.stdout==='');
+  }
+ }finally{rmSync(cwd,{recursive:true,force:true});}
+});

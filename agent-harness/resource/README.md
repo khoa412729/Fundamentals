@@ -53,6 +53,14 @@ When a long selection changes only at its edges or in one region, use the same c
 
 For edits in several places, substitute `--spans prior-receipt.json` for `--patch prior-receipt.json`. It can return the same formats plus `status: "spans"`. Each entry in `spans` is a literal new line or a pair of zero-based offset and count in the previous selection. The offset is relative to the selection, not the file. Use the current `materializeContext` with the retained full receipt. Both patch formats count toward `patchCount`. The utility keeps the simpler representation unless the span entry is smaller in UTF-8 bytes. [Measured effects](USAGE-ECONOMY.md#matched-tasks-and-recoverable-handoff) include a case where fewer bytes cost more reference tokens.
 
+If the retained prior was lost but its delta is still available, use the existing checkout containing the target commit. With a trusted delta from `--prior`, `--patch` or `--spans`, run this from the repository root and keep the full output local.
+
+```sh
+node agent-harness/resource/git-context.mjs --recover delta.json > recovered.json
+```
+
+Use the output only on success. This reads the recorded selections at the exact target commit in one Git batch, checks selection counts, blobs, ranges and line digests, and emits the ordinary full receipt. It ignores delta payload text and needs no earlier commit. Check the expected target against independent evidence. These checks do not authenticate the delta's origin or establish current HEAD. If the target object is absent, obtain the pinned revision through the normal Git route before retrying. With a valid prior prefer local reconstruction. [Cold recovery trial](USAGE-ECONOMY.md#pinned-recovery-after-local-state-loss).
+
 For repeated full packets, put stable relevant selections first and optionally pass `--stable-prefix` before other flags to move top-level commit pins last. Read the entire JSON including pins. This preserves selection order and changes serialization only. [Five-checkpoint measurements](USAGE-ECONOMY.md#matched-tasks-and-recoverable-handoff) include first reads, reconstruction checks and latency.
 
 ## Focused tool discovery in Code Mode

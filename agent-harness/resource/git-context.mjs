@@ -192,24 +192,53 @@ function materializeContext(delta,prior){
  });
  return {commit:delta.commit,receipts,gitProcesses:delta.gitProcesses,uniquePathReads:delta.uniquePathReads};
 }
-export {gitContext,select,contextDelta,materializeContext};
+// Lost prior: reread only the selected target blobs. The delta supplies the
+// pinned requests and expected identities, never source text or a mutable ref.
+async function recoverContext(delta,options){
+ if(!gitHash(delta?.commit)||!Array.isArray(delta.receipts)||!delta.receipts.length)
+  throw Error('pinned delta required');
+ const counts={full:0,reuse:0,patch:0};
+ for(const r of delta.receipts){
+  const kind=r?.status==='spans'?'patch':r?.status;
+  if(typeof kind!=='string'||!Object.hasOwn(counts,kind)||typeof r.path!=='string'||!gitHash(r.blob))
+   throw Error('invalid delta selection');
+  counts[kind]++;
+ }
+ if(counts.full!==delta.fullCount||counts.reuse!==delta.reusedCount||counts.patch!==(delta.patchCount??0))
+  throw Error('delta selection count mismatch');
+ const current=await gitContext(delta.commit,delta.receipts,options);
+ if(current.commit!==delta.commit)throw Error('resolved commit differs from pin');
+ for(const [i,row] of current.receipts.entries()){
+  const expected=delta.receipts[i];
+  if(row.blob!==expected.blob||row.first!==expected.first||row.last!==expected.last||
+     lineHash(row.lines)!==expected.lineSha256)throw Error('recovered selection mismatch: '+row.path);
+ }
+ return current;
+}
+export {gitContext,select,contextDelta,materializeContext,recoverContext};
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const argv=process.argv.slice(2);
  try{
   let prior=null,deltaMode=false;
   const stablePrefix=argv[0]==='--stable-prefix';
   if(stablePrefix)argv.shift();
-  const spans=argv[0]==='--spans';
-  const patch=spans||argv[0]==='--patch';
-  if(patch||argv[0]==='--prior'){
-   deltaMode=true;const file=argv[1];argv.splice(0,2);
-   if(file)try{prior=JSON.parse(await readFile(file,'utf8'));}catch{prior=null;}
+  let packet;
+  if(argv[0]==='--recover'){
+   if(argv.length!==2)throw Error('usage: node git-context.mjs --recover delta.json');
+   packet=await recoverContext(JSON.parse(await readFile(argv[1],'utf8')));
+  }else{
+   const spans=argv[0]==='--spans';
+   const patch=spans||argv[0]==='--patch';
+   if(patch||argv[0]==='--prior'){
+    deltaMode=true;const file=argv[1];argv.splice(0,2);
+    if(file)try{prior=JSON.parse(await readFile(file,'utf8'));}catch{prior=null;}
+   }
+   const [ref,...args]=argv;
+   if(args.length%2||!args.length)throw Error('usage: node git-context.mjs [--stable-prefix] [--prior receipt.json | --patch receipt.json | --spans receipt.json] <ref> <path> <selector> [<path> <selector> ...]');
+   const requests=[];for(let i=0;i<args.length;i+=2)requests.push({path:args[i],selector:args[i+1]});
+   const current=await gitContext(ref,requests);
+   packet=deltaMode?contextDelta(current,prior,{patch,spans}):current;
   }
-  const [ref,...args]=argv;
-  if(args.length%2||!args.length)throw Error('usage: node git-context.mjs [--stable-prefix] [--prior receipt.json | --patch receipt.json | --spans receipt.json] <ref> <path> <selector> [<path> <selector> ...]');
-  const requests=[];for(let i=0;i<args.length;i+=2)requests.push({path:args[i],selector:args[i+1]});
-  const current=await gitContext(ref,requests);
-  const packet=deltaMode?contextDelta(current,prior,{patch,spans}):current;
   // Keep the caller's selection order. Only move volatile top-level pins.
   if(stablePrefix){
    const {commit,priorCommit,...body}=packet;
