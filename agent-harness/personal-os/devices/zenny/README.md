@@ -1,4 +1,4 @@
-# Zenny Harness 0.4.0
+# Zenny Harness 0.8.0
 
 ## Local MCP over stdio
 
@@ -132,3 +132,33 @@ Copy takes a readable ordinary source file and an exact destination filename in 
 For the existing device layout place the EXE under Runtime/ZennyHarness alongside the ZennyUniversalAgent directory under Runtime. For legacy diagnostics only, python.path beside the EXE contains the absolute path to the trusted Python interpreter, UTF-8. Keep both the install directory and interpreter under owner control. Never distribute this local file. The packaged readers use isolated Python and return compact results. Without integration, status returns agent null and receipts is unavailable. The receipts view counts existing agent jobs, not the new GUI copies.
 
 To update, build and verify in staging, exit the previous app, preserve the prior binary and local binding and replace the executable. Restore the prior binary for rollback. For first-install removal exit the app and remove its shortcut and installation directory only. Keep the sibling runtime and jobs.
+
+## 0.8.0 operations and handoff
+
+For independent file sets use CLI `copy-plan manifest.json 3` (three workers)
+or read-only `inspect-plan manifest.json 2`. Supply a trusted UTF-8 JSON array
+of objects with source and target (canonical absolute Windows paths) and sha256
+(64 hex digits of expected content). Use existing parent directories and distinct
+files without link aliases. Keep the manifest unchanged across retries. Each
+result corresponds to the same array index. Exit 0 requires every entry to verify.
+Inspection hashes destinations without requiring sources. Missing files return
+FAILED with exception type, different content returns CONFLICT.
+
+Create manifest.json.stop to skip pending copies. Active copies finish.
+After a disconnect or restart inspect first, resolve conflicts, remove your
+stop marker and rerun the same plan. Matching files are rehashed and preserved.
+A hard kill can leave .zh- staging files. Review ownership before cleanup.
+No atomic group commit, persistent worker or automatic retry.
+
+Within uia use `wait HWND On 1500` or the existing zenny_wait call.
+hookActive and stateEvents describe WinEvent delivery. Success requires UIA
+readback even after an event. Silent providers still get periodic reads.
+Edge steps now accept {"op":"wait","selector":"#submit","waitMs":2000}
+before interacting. DOM mutations wake checks locally. Readiness alone does
+not prove click delivery or backend persistence.
+
+Dashboard process memory refers to this app only. Agent status depends on
+the sibling runtime. Keep Universal Agent for its existing jobs and session
+management. Preserve the prior EXE before upgrading, then test status, receipts
+and a disposable file set. Roll back by restoring the saved EXE with clients
+closed. Verify version and digest again.
