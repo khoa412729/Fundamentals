@@ -23,6 +23,7 @@
 | 0.7.0 Batch execution | ZH-03/04/05/06/07/09 | Fourteen MCP tools. One Edge request opens a page, enters Unicode, toggles, inspects, submits and verifies. Loopback server witnesses one POST through session reset. Native batches preserve prior receipts and skip remaining steps on error. Pending real workload adoption and interrupted multi-step recovery outside tested cases. |
 | 0.8.0 Local recovery | ZH-04/05/06/08/09 | Event-assisted waits, parallel copy plans with restart inspection, process metrics. Pending broader application and interruption evidence. |
 | 0.9.0 Observation and recovery | ZH-04/06/08/09 | Bounded PNG preview, dirty cell metrics, Edge snapshot and dashboard plan controls. |
+| 0.9 installation | ZH-10 | Staged build, status and hash verification, previous EXE swap. Test upgrade and rollback in disposable directory. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 

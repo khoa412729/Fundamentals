@@ -176,3 +176,14 @@ fraction of cells sent, not pixel area. Keyframes report full coverage.
 Dashboard Inspect plan selects a trusted manifest. Run / Resume invokes the
 installed CLI with two workers. Stop requests cooperative cancellation. Review
 external stop markers separately. See RESEARCH.md for licenses.
+
+### Installation from trusted source
+
+Run `./install.ps1 -Directory D:\AI-Workspace\Runtime\ZennyHarness` from this
+directory with clients closed. Use a dedicated trusted local directory. The
+installer builds in staging, verifies status, swaps the executable and checks
+SHA-256 and status again. Attribution is retained by build hash. One previous
+binary is kept. Add `-Rollback` to swap it back, including for an undo.
+Only roll back to a known trusted previous binary. A leftover .recovery file
+indicates interrupted replacement. Compare it with the live and previous builds
+before any further installation. No client settings or legacy runtime changes.
