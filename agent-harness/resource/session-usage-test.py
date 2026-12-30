@@ -538,6 +538,7 @@ class UsageTest(unittest.TestCase):
         self.assertEqual(turn["compaction_usage"]["input_tokens"], 32)
         self.assertEqual(later["usage_delta"]["input_tokens"], 16)
         self.assertIsNone(later["compaction_usage"])
+        self.assertIsNone(later["entry_crosses_compaction"])
 
     def test_untrusted_compact_responses_stay_unknown(self):
         for kind in ("duplicate", "marker", "turn", "session", "counter", "ordinary", "embedded",
@@ -600,6 +601,20 @@ class UsageTest(unittest.TestCase):
                            b["min_noncached"], b["max_noncached"]) for b in buckets],
                          [(0, 2, 1, 16, 8, 8), (2, 5, 2, 40, 4, 16), (5, None, 1, 40, 20, 20)])
         self.assertEqual(group["reconciled_usage_sum"]["input_tokens"], 120)
+
+    def test_gap_splits_intervening_markers_even_outside_window(self):
+        marker = {"type": "compacted", "payload": {}}
+        first = self.complete_turn(1, "a", 8, 8)
+        early = self.complete_turn(13, "d", 32, 8)
+        early.insert(2, marker)
+        self.write_turns("one.jsonl", first + [marker] + self.complete_turn(5, "b", 16, 8)
+                         + self.complete_turn(9, "c", 24, 8) + early)
+        g, = audit.codex_turn_summary(self.root, since=audit.timestamp(t(5)),
+                                      profile=True, gap_seconds=[2])["groups"]
+        buckets = g["cache_comparisons"]["entry_by_gap"]
+        self.assertEqual({b["entry_crosses_compaction"]: b["observations"] for b in buckets},
+                         {True: 2, False: 1})
+        self.assertEqual(g["cache_comparisons"]["paired_markers"], 0)
 
     def test_summary_preserves_missing_gap_and_compact_cost(self):
         compact = self.complete_turn(5, "compact", 8, 0)

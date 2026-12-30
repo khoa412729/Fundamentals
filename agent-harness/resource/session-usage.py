@@ -260,7 +260,7 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
     sid, latest, active, records = None, None, None, []
     ordinal, last_time = 0, None
     compactions = 0
-    previous_end = response_total = None
+    previous_end = previous_sample_marker = response_total = None
     tool_owners = {}
     for row in rows(file, counts):
         p = row.get("payload")
@@ -436,6 +436,14 @@ def _turn_file(file, counts, encoder=None, profile=False, since=None, until=None
                     record["previous_turn_gap_ms"] = (active["start"] - previous_end) // timedelta(milliseconds=1)
                 previous_end = t if trusted else None
                 record["input_samples"] = active["samples"] if delta is not None else None
+                # Compare adjacent turns, including a predecessor outside the window.
+                # A standalone marker with no usage sample cannot stand in for an input.
+                samples = record["input_samples"]
+                record["entry_crosses_compaction"] = None
+                if samples and previous_sample_marker is not None and record["previous_turn_gap_ms"] is not None:
+                    record["entry_crosses_compaction"] = (
+                        samples[0]["compacted_rows_before"] != previous_sample_marker)
+                previous_sample_marker = samples[-1]["compacted_rows_before"] if samples else None
                 record["compacted_rows_at_start"] = active["start_markers"]
                 record["compacted_rows_at_end"] = compactions
                 record["compaction_usage"] = compact_usage
@@ -514,7 +522,8 @@ def _cache_comparisons(records, gap_seconds):
                 after.append(right)
         gap = record["previous_turn_gap_ms"]
         if samples and gap is not None and gap_seconds:
-            buckets[bisect_right(gap_seconds, gap // 1000)].append(samples[0])
+            index = bisect_right(gap_seconds, gap // 1000)
+            buckets[index, record["entry_crosses_compaction"]].append(samples[0])
     priced = [r for r in records if r["compaction_usage"] is not None]
     result = {
         "markers_with_usage": sum(r["compacted_rows_at_end"] - r["compacted_rows_at_start"]
@@ -530,12 +539,13 @@ def _cache_comparisons(records, gap_seconds):
         # Empty ranges have no observations. Keep missing coverage distinct from zero.
         result["unbucketed_turns"] = len(records) - sum(map(len, buckets.values()))
         result["entry_by_gap"] = [
-            {"min_seconds_inclusive": gap_seconds[i-1] if i else 0,
+            {"entry_crosses_compaction": crossing,
+             "min_seconds_inclusive": gap_seconds[i-1] if i else 0,
              "max_seconds_exclusive": gap_seconds[i] if i < len(gap_seconds) else None,
              "observations": len(entries), "first_input_sum": summed(entries, INPUT_FIELDS),
              "min_noncached": min(e["noncached_input_tokens"] for e in entries),
              "max_noncached": max(e["noncached_input_tokens"] for e in entries)}
-            for i, entries in sorted(buckets.items())]
+            for (i, crossing), entries in sorted(buckets.items(), key=lambda pair: pair[0][0])]
     return result
 
 
