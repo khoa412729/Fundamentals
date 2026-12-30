@@ -242,6 +242,27 @@ class UsageTest(unittest.TestCase):
         return [self.boundary(start, "task_started", ident), self.context(start+1, ident),
                 event(start+2, total, last), self.boundary(start+3, "task_complete", ident)]
 
+    def test_final_answer_measurement(self):
+        class Encoder:
+            encode_ordinary = staticmethod(str.split)
+
+        turns = []
+        for i, terminal in enumerate(["Xin chào", None, "different", None]):
+            rows = self.complete_turn(1 + i*5, str(i), 8*(i+1), 8)
+            rows[-1]["payload"]["last_agent_message"] = terminal
+            for phase in (["commentary", "final_answer"] if i < 3 else ["commentary"]):
+                rows.insert(-1, {"type": "response_item", "payload": {
+                    "type": "message", "role": "assistant", "phase": phase,
+                    "content": [{"type": "output_text", "text":
+                                 "Xin chào" if phase == "final_answer" else "private note"}]}})
+            turns.extend(rows)
+        self.write_turns("a.jsonl", turns)
+        result = audit.codex_turns(self.root, encoder=Encoder())["turns"]
+        self.assertEqual([r["final_answer_tokens"] for r in result], [2, 2, None, None])
+        self.assertEqual(result[0]["final_answer_chars"], 8)
+        self.assertNotIn("Xin", json.dumps(result))
+        self.assertNotIn("final_answer_tokens", audit.codex_turns(self.root)["turns"][0])
+
     def test_turn_delta_not_cumulative_and_window(self):
         a, b = "private-turn-a", "private-turn-b"
         self.write_turns("a.jsonl", [
