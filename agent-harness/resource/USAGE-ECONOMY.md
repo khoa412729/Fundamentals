@@ -1,6 +1,6 @@
 # Usage Economy
 
-**Owner direction:** 28 December 2026 ICT. **State: ACTIVE. First usage audit, matched CI receipt comparison and [independent Claude check](#independent-claude-check--29-december-2026) recorded 29 December 2026 ICT (UTC+7).** This is the next cross-track focus in the [integrated roadmap](../../ROADMAP.md#cross-track-direction--28-december-2026) and [portfolio](../operational/PORTFOLIO.md#cross-track-direction--28-december-2026). Continue the accepted v1.2 resource optimization work instead of restarting it or creating a new engine.
+**MONITORING · 30 December 2026 ICT (UTC+7).** The owner closed active development for the current scope after [PR #158](https://github.com/khoa412729/Fundamentals/pull/158) at `53eeed5`. Operational use continues with [maintenance on demand](#handoff). See the [integrated roadmap](../../ROADMAP.md#cross-track-direction--28-december-2026) and [portfolio](../operational/PORTFOLIO.md#cross-track-direction--28-december-2026).
 
 ## Objective
 
@@ -171,16 +171,16 @@ Where an account meter or provider token field is unavailable, report unknown ra
 
 ### Master roadmap — UE-00 to UE-05
 
-Owner approved recording this detailed roadmap on 29 December 2026 ICT. It is the operational continuation of Usage Economy, not a separate product or runtime. Objective: increase completed, verified work per existing subscription allowance without reducing inference capability, output quality, reliable execution or the owner's control. Priorities are relative investigation priorities, not promised savings, dates, quotas, mandatory acceptance gates, or a serial dependency chain.
+The owner approved these workstreams on 29 December 2026 ICT. The table reflects the transition to monitoring on 30 December. The original research briefs and dated experiments below remain reference material. The [handoff](#handoff) governs current work.
 
 | Workstream | Current disposition | Intended outcome |
 |---|---|---|
-| UE-00 — Usage Audit | ACTIVE; reusable session/tool payload and grouped turn-boundary audits; real deployed POCO audits and observed shared meters | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
-| UE-01 — Context Economy | ACTIVE; Git receipts, actual matched focused fresh tokens, retained-context delta, compact copy receipts, actual tool output concentration and pinned ranges; recoverable log receipt and exact retrieval verified in a scoped CI workload; actual POCO GUI matched token comparison | Lower unnecessary context per useful task while preserving required information and equivalent results. |
-| UE-02 — Execution Economy | ACTIVE; deterministic pinned source prep, zero agent tool items in matched focused trial, live batched POCO job status, pinned copy checks and measured tool output concentration; recoverable log receipt and scoped successful-test projection verified; actual POCO GUI verified batch with distinct postconditions | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
-| UE-03 — Model & Reasoning Economy | MATCHED EVIDENCE; four owner-selected configurations, 16 cloud assignments and reconciled POCO trials | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
-| UE-04 — Session & Cache Economy | ACTIVE; repeated session gaps on POCO, manual and controlled automatic compaction on both devices, default-threshold and quota continuation open | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
-| UE-05 — Integrated Adoption | SCOPED ADOPTION; resource directory deployed on POCO Debian, actual GUI and provider/action comparison, Git receipts, session/tool audit, batched job status and pinned copy verification | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
+| UE-00 — Usage Audit | VERIFIED in scope. Use existing [audits](README.md#on-demand-session-usage-audit) on demand. Quota attribution remains open. | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
+| UE-01 — Context Economy | VERIFIED in scope. Reuse [pinned selections](#matched-tasks-and-recoverable-handoff) and recover missing evidence from source. | Lower unnecessary context per useful task while preserving required information and equivalent results. |
+| UE-02 — Execution Economy | VERIFIED in scope. Use local execution, [batching and focused observations](README.md#handoff-across-pinned-observations). | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
+| UE-03 — Model & Reasoning Economy | VERIFIED for the [four tested configurations](#cloud-quality-and-observation-handoff). Claude benchmarks deferred. | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
+| UE-04 — Session & Cache Economy | PARTIAL. [Repeated gaps and controlled compaction](#automatic-compaction-and-cache-stability) verified. Monitor natural events. | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
+| UE-05 — Integrated Adoption | VERIFIED for deployment. Shared instructions and [Claude Code startup](#claude-code-startup) checked. Claude behavior remains unmeasured. | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
 
 #### UE-00 — Usage Audit
 
@@ -230,7 +230,7 @@ Owner approved recording this detailed roadmap on 29 December 2026 ICT. It is th
 - Pilot recoverable raw-output references, selective retrieval and command-level projections in the existing resource module only after equivalence and recovery are demonstrated. Record actual task completion, provider counters where observable, latency, error recovery and intervention; reject savings that increase overall cost or reduce outcome quality. Keep full authorized evidence accessible without exposing private payloads.
 - Deliverable: verified real improvements with evidence, measured subscription usage when observable and limitations where not. Avoid unsubstantiated percentage targets or treating lower token counts alone as success.
 
-**Execution order:** continue UE-00 and prioritize UE-01 and UE-02 in parallel where feasible; UE-03 and UE-04 can proceed when comparable evidence becomes available, and UE-05 adopts useful verified results continuously. The pinned Claude Code comparison remains open while quota/sign-in limits apply, but does not block independent context/execution work. Preserve the user's manual switching, actual security/permissions, POCO operational closure and independent version tracks. This roadmap is not a release or an authorization to automatically change models, account settings, quotas, or deploy new infrastructure.
+**Maintenance.** Continue using verified techniques. Revisit the affected part when real work reveals a regression, new evidence changes a conclusion or the owner requests a change. Preserve the owner’s model, effort and account choices.
 
 ### External research integration and next experiments (29 December 2026)
 
@@ -245,7 +245,7 @@ The owner's token-reduction research is incorporated into the six existing works
 | [LLMLingua](https://github.com/microsoft/LLMLingua), [Awesome Agent Context Compression](https://github.com/YerbaPage/Awesome-Agent-Context-Compression) | UE-01/03 — lower priority: investigate lossy compression only for nonauthoritative public natural language if equivalent facts and full-source fallback can be validated. Author-reported compression ratios do not transfer to PAOS. Never compress required instructions, verbatim code, errors, identifiers or security boundaries lossily; no new model installation or paid API. |
 | [Minification study](https://arxiv.org/abs/2606.01326), [Token Reduction Is Not Cost Reduction](https://arxiv.org/abs/2607.12161), [Beyond Token Savings](https://arxiv.org/abs/2609.32961) | UE-00/05 — evaluation guardrail: studies report tradeoffs including reduced resolution, higher billed cost despite smaller raw tool outputs, and longer task execution. Measure task success and all observed resources rather than optimizing a proxy. |
 
-**Next execution sequence (within UE-00–UE-05, no new infrastructure):**
+**Original research sequence, 29 December 2026.**
 
 1. **Baseline and cache attribution (UE-00/04):** identify the next real verbose tool workload using the existing session/tool audits. Compare comparable stable-prefix, retained-context and fresh/handoff routes where supported. Record actual input/cache/output/effort counters, completed results, wall time, retries and rework; subscription delta only when defensibly attributable. Do not force quota exhaustion or rerun completed evidence merely to fill a table.
 2. **Recoverable observations (UE-01/02/04/05):** use existing authorized local job output or repository artifacts. Record a compact receipt with source/pin, hash, exit status, errors, relevant excerpt and recovery pointer; independently retrieve exact omitted evidence on demand. Compare complete raw output with selective retrieval and, if supported, recoverable masking; otherwise label the experiment a compact handoff. No hidden edits to platform history or destructive deletion.
@@ -923,11 +923,19 @@ On POCO, the already installed Codex 0.180.0 binary was tested separately withou
 
 ## Handoff
 
-30 December 2026 ICT. All six tracks active. Compare matched tasks, inputs and acceptance criteria independently of subscription tier. Start with current GitHub HEAD, local changes and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Keep owner settings unchanged.
+**MONITORING · 30 December 2026 ICT.** The current implementation cycle ended at [#158](https://github.com/khoa412729/Fundamentals/pull/158) (`53eeed5`). CI passed and 41 session tests passed on cloud, POCO Debian and Zenny Windows. Continue the assigned task with the deployed practices. No benchmark queue, scheduled polling or background agent. Use [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol) for interruptions.
+
+**Observe during normal work.** Use existing authorized records when relevant. Record new evidence here with the task, source revision or run, outcome and limitations. Leave unavailable measurements unknown.
+
+- For 1–8 hour gaps compare the first reconciled input on comparable histories. Separate entries crossing a compaction marker.
+- For automatic compaction at the default threshold, verify the trigger and record separate compact usage, adjacent inputs, elapsed time, retained facts and recovery. Leave client defaults unchanged.
+- When quota runs out naturally, reconcile prior effects before continuing. Record actual wait, rework, interventions and verified completions per hour or quota cycle where attributable. Never exhaust quota for evidence, infer it from tokens or assign shared meter changes to one task. Use matched tasks independently of subscription tier.
+
+**Reusable evidence.**
 
 - UE-01/02/05. [Batched observations](README.md#handoff-across-pinned-observations) verified on six CI logs. Mask only evidence already available to the receiver. [Recoverable Git spans](#matched-tasks-and-recoverable-handoff) support scattered edits. If the prior receipt is lost, [recover from the target commit](#pinned-recovery-after-local-state-loss).
 - UE-03. Sol 6.2 Low/High and Astra 6.3 Low/High completed the [Vietnamese comparison](#cloud-quality-and-observation-handoff) and [POCO trials](#poco-matched-continuation-and-compaction). [Original Sol Low reply](#code-trial-reply-audit-30-december-2026-ict) verified at 93 visible tokens, 443 characters. Claude benchmarks deferred, Luna historical.
-- UE-00/04. Reuse [turn profiles](README.md#codex-turn-boundary-cache-attribution). [After nine hours](#idle-resumption-and-working-context), a retained answer helped a narrow follow-up. [Long review compaction](#long-code-review-with-explicit-compaction) preserved the checkpoint but raised first-request noncached input. Keep counts paired with the reviewed commit. [Automatic compaction and repeated gaps](#automatic-compaction-and-cache-stability) verified with an isolated threshold. The profiled audit now reports separate compact response usage. Next capture default-threshold events during normal work, longer idle intervals on matched histories and natural quota continuation. Reconcile effects and actual wait before resuming. No forced exhaustion.
+- UE-00/04. Reuse [turn profiles](README.md#codex-turn-boundary-cache-attribution). [After nine hours](#idle-resumption-and-working-context), a retained answer helped a narrow follow-up. [Long review compaction](#long-code-review-with-explicit-compaction) preserved the checkpoint but raised first-request noncached input. Keep counts paired with the reviewed commit. [Automatic compaction and repeated gaps](#automatic-compaction-and-cache-stability) verified with an isolated threshold. The profiled audit reports separate compact response usage.
 - UE-05. [Claude Code defaults](#claude-code-startup) installed in all three local profiles. Use shared practices from startup. Keep Claude benchmarks and model calls separate from instruction verification.
 - Both devices reached on 30 December. Verify current branches and local changes before sync. Keep Zenny child closed. Use [verified Android routing](#device-routing-adoption-30-december-2026-ict) and avoid repeating Unix socket EPERM without a technical change.
 
