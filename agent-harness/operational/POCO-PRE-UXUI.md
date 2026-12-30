@@ -18,7 +18,7 @@ This page is the single entry for POCO. The code stays in its own repository for
 ## Current state
 
 - **31/12/2026, 06:42 ICT — Bảo trì POCO Harness 6.0.2-poco/145:** [release](https://github.com/khoa412729/POCO/actions/runs/52862001778) từ b56a277, thay 144 tại chỗ, 53 tác vụ Gradle, 228/228 JVM đạt, SHA-256 bản đã ký và cài trùng 8e8cb5b2f675d63f6320c1aed8a8cea124d251a11b92e4741a59207dc754f913, dịch vụ sẵn sàng, Debian trở về màn hình nền.
-- **Claude Android:** đã xác minh inference, Read và Local MCP trên bản 144, Bash 5.3.20 trên 145 chạy wc qua Claude và đếm đúng tệp thử 9 byte.
+- **Claude Android:** đã xác minh inference, Read và Local MCP trên bản 144, Bash 5.3.20 trên 145 chạy wc qua Claude và đếm đúng tệp thử 9 byte; đã sửa đường dẫn Local MCP của Claude và Codex sau khi runtime đổi thư mục, cả hai gọi get_file_info thành công trên bản 145 và trả đúng 56 byte, 2 dòng.
 - **Claude Debian:** chủ máy xác thực riêng trên điện thoại, Remote Control báo Connected tại AI-Workspace/Repositories/POCO-main, giữ cùng tiến trình sau khi cập nhật APK, lệnh claude-workspace trả đúng b56a277, chưa xác nhận một lượt từ ứng dụng Claude di động.
 - **Security và Usage Economy:** xem [nghiệm thu](SECURITY-SOVEREIGNTY.md#claude-follow-up-31-december-2026-ict) và [đo Claude](../resource/USAGE-ECONOMY.md#claude-code-measurements-31-december-2026-ict), chưa đo bàn giao lúc cạn hạn mức thật.
 - **Phạm vi:** giữ trạng thái bảo trì, giai đoạn 1–4 hoàn tất, giai đoạn offline 5 đóng, không đổi quyền hay lịch chạy, giữ [bằng chứng Codex 144](https://github.com/khoa412729/POCO/issues/3#issuecomment-8178626456) làm mốc lịch sử.
