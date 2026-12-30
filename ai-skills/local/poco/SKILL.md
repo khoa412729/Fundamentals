@@ -2,7 +2,7 @@
 name: poco
 description: Use whenever the owner asks for anything on their POCO Android phone or its Debian guest, in any wording and without naming tools - "mở app", "xem trên điện thoại", "tìm trên YouTube", "chụp màn hình", "chép tệp", "kiểm tra máy", Messenger, Wild Rift, Settings, long jobs, building or releasing POCO Harness (formerly AI Connector). Reached through Remote Desktop Commander (device "POCO"), Claude Remote Control, or Codex in Debian. Teaches how to choose a route, drive apps on a hidden display, verify and recover; it grants no permissions.
 metadata:
-  version: "2026-12-30.1"
+  version: "2026-12-30.2"
 ---
 
 # POCO
@@ -52,7 +52,7 @@ python3 ~/AI-Workspace/Runtime/POCO-Agent/unified_runtime.py --discover | python
 
 ## 3. Drive an app
 
-If the session socket reports permission denied, check the session from Desktop Commander. For an existing session, use its Debian route for the requested steps and verify the resulting screen. Do not infer a missing session from a denied connection.
+For app_session.py on POCO Debian, Codex workspace-write denied Unix socket access in the tested 0.179/0.180 setups. When that restriction applies, use the existing Desktop Commander Debian route directly if available. Check `app_session.py list` there and reuse the open session. EPERM does not mean the app is closed. Verify the screen after acting. Other device operations still use the normal route selection.
 
 `open` holds the hidden display, `do` sends steps from any later call. From Desktop Commander, both in one call:
 
