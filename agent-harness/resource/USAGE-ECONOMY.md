@@ -179,7 +179,7 @@ Owner approved recording this detailed roadmap on 29 December 2026 ICT. It is th
 | UE-01 — Context Economy | ACTIVE; Git receipts, actual matched focused fresh tokens, retained-context delta, compact copy receipts, actual tool output concentration and pinned ranges; recoverable log receipt and exact retrieval verified in a scoped CI workload; actual POCO GUI matched token comparison | Lower unnecessary context per useful task while preserving required information and equivalent results. |
 | UE-02 — Execution Economy | ACTIVE; deterministic pinned source prep, zero agent tool items in matched focused trial, live batched POCO job status, pinned copy checks and measured tool output concentration; recoverable log receipt and scoped successful-test projection verified; actual POCO GUI verified batch with distinct postconditions | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
 | UE-03 — Model & Reasoning Economy | MATCHED EVIDENCE; four owner-selected configurations, 16 cloud assignments and reconciled POCO trials | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
-| UE-04 — Session & Cache Economy | ACTIVE; delayed vs immediate and fresh measured on POCO, long review compaction on both devices, natural exhaustion open | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
+| UE-04 — Session & Cache Economy | ACTIVE; repeated session gaps on POCO, manual and controlled automatic compaction on both devices, default-threshold and quota continuation open | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
 | UE-05 — Integrated Adoption | SCOPED ADOPTION; resource directory deployed on POCO Debian, actual GUI and provider/action comparison, Git receipts, session/tool audit, batched job status and pinned copy verification | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
 
 #### UE-00 — Usage Audit
@@ -927,7 +927,7 @@ On POCO, the already installed Codex 0.180.0 binary was tested separately withou
 
 - UE-01/02/05. [Batched observations](README.md#handoff-across-pinned-observations) verified on six CI logs. Mask only evidence already available to the receiver. [Recoverable Git spans](#matched-tasks-and-recoverable-handoff) support scattered edits. If the prior receipt is lost, [recover from the target commit](#pinned-recovery-after-local-state-loss).
 - UE-03. Sol 6.2 Low/High and Astra 6.3 Low/High completed the [Vietnamese comparison](#cloud-quality-and-observation-handoff) and [POCO trials](#poco-matched-continuation-and-compaction). [Original Sol Low reply](#code-trial-reply-audit-30-december-2026-ict) verified at 93 visible tokens, 443 characters. Claude deferred, Luna historical.
-- UE-00/04. Reuse [turn profiles](README.md#codex-turn-boundary-cache-attribution). [After nine hours](#idle-resumption-and-working-context), a retained answer helped a narrow follow-up. [Long review compaction](#long-code-review-with-explicit-compaction) preserved the checkpoint but raised first-request noncached input. Keep counts paired with the reviewed commit. Next capture natural compaction and quota continuation during real work. Reconcile effects and actual wait before resuming. No forced exhaustion.
+- UE-00/04. Reuse [turn profiles](README.md#codex-turn-boundary-cache-attribution). [After nine hours](#idle-resumption-and-working-context), a retained answer helped a narrow follow-up. [Long review compaction](#long-code-review-with-explicit-compaction) preserved the checkpoint but raised first-request noncached input. Keep counts paired with the reviewed commit. [Automatic compaction and repeated gaps](#automatic-compaction-and-cache-stability) verified with an isolated threshold. The profiled audit now reports separate compact response usage. Next capture default-threshold events during normal work, longer idle intervals on matched histories and natural quota continuation. Reconcile effects and actual wait before resuming. No forced exhaustion.
 - Both devices reached on 30 December. Verify current branches and local changes before sync. Keep Zenny child closed. Use [verified Android routing](#device-routing-adoption-30-december-2026-ict) and avoid repeating Unix socket EPERM without a technical change.
 
 ## Historical Sol Low and device follow-up
@@ -1089,7 +1089,7 @@ For the four follow-ups, fresh → resumed totals were 69950 → 70826 input (+1
 | Compact |unknown|unknown|unknown|4.682|
 | After |19161|11520|7641|1.741|
 
-The native log recorded one compacted row. The compact event's reported last total was 20874 with no cumulative increase. The audit correctly returned `no_distinct_usage_snapshot`. Leave its usage unknown. Subsequent input fell 19.26% but noncached rose 49.24%. The compact operation plus the next turn took 6.423 s. Preserve needed facts outside history and check them after compaction. This single short trial gives no automatic reset threshold, cache invalidation cause or evidence of ChatGPT platform behavior.
+The native log recorded one compacted row. The compact event's reported last total was 20874 with no cumulative increase. The audit correctly returned `no_distinct_usage_snapshot`. The separate [response audit](#recovered-manual-compaction-usage) later recovered the token count. Subsequent input fell 19.26% but noncached rose 49.24%. The compact operation plus the next turn took 6.423 s. Preserve needed facts outside history and check them after compaction. This single short trial gives no automatic reset threshold, cache invalidation cause or evidence of ChatGPT platform behavior.
 
 **UE-01/04, prefix placement.** Four fresh Sol Low turns used the same 5621-byte prompt size, moving the variable question before or after the unchanged [six-log comparison](#cloud-quality-and-observation-handoff) at 72e8033. Asked for full, batched and masked bytes at two and four logs. Order and CLI wall seconds were late-2 5.973, early-2 6.349, early-4 6.175, late-4 6.465. All four recorded 19741 input, 11264 cached, 8477 noncached, 14 output, zero reasoning, 10 visible tokens, 17/18 characters for two/four logs respectively and zero tool calls. Both placements gave the same correct answers. No measurable cache gain from ordering here. The shared weekly meter read 9% after the compact trial and 10% after this batch. No isolated charge established.
 
@@ -1148,8 +1148,92 @@ The first three work turns accumulated 448703 input over 13 distinct usage incre
 | Zenny compact |unknown|unknown|unknown|unknown|unknown|29.765|
 | Zenny after |20387|13312|7075|117|84|3.694|
 
-Input dropped 64.76% and 69.96% respectively. First post-compaction noncached input rose to 9.44× and 7.68× the preceding probe. The compact events reported last totals of 22179 and 24622 without cumulative increases, so their cost stays unknown. Neither the shorter input nor the preserved answers establish net savings. Both probes had already exposed the answer before compaction. This measures retention of that checkpoint only.
+Input dropped 64.76% and 69.96% respectively. First post-compaction noncached input rose to 9.44× and 7.68× the preceding probe. The compact events reported last totals of 22179 and 24622 without cumulative increases, so these ordinary counters leave compact usage unknown. The [separate response audit](#recovered-manual-compaction-usage) later resolved both amounts. Neither the shorter input nor the preserved answers establish net savings. Both probes had already exposed the answer before compaction. This measures retention of that checkpoint only.
 
 In the next substantive turn both reviews rechecked evidence and provided implementation and regression recommendations. First request noncached input fell to 119 (POCO) and 205 (Zenny). Whole-turn noncached input including tools was 15500 and 8357, with three paired calls each and 42.644 / 43.188 seconds respectively. Request / result bytes were 3337 / 54170 on POCO and 1661 / 29983 on Zenny. Visible replies measured 430 tokens / 1800 characters and 423 / 1738 respectively. Reconciled measured turn sums against app-server cumulative counters. The new tests exercise adjacency, time reversal, missing or unmatched terminals, overlap, clean aborts, recovery, cross-file isolation, and predecessor evidence outside the window. Shared weekly meter samples on POCO went from 13% to 15% used across overlapping work. No task-level quota attribution, forced exhaustion or change to user settings.
 
 The recheck retained 9/9 on POCO. Zenny revised 28 to 27, giving 8/9 against the reviewed commit. The question said “at baseline” and the [older POCO sync](#poco-matched-continuation-and-compaction) really did report 27. The post-compaction probe had still been correct, so the cause of this later error is unresolved. A targeted follow-up specifying 83556f1 restored 9/9 on Zenny by discovering tests locally. A separate run of the archived 83556f1 suite confirmed 28 passes. The correction took 16.339 s, 68993 input, 63102 cached, 5891 noncached, 329 output, zero reasoning, 152 visible tokens / 465 characters and one tool call with 592 request and 280 result bytes. No user intervention. Carry the source commit with counts at handoff.
+
+## Automatic compaction and cache stability
+
+30 December 2026 ICT, GitHub baseline d79c295. Sol 6.2 and Astra 6.3 Low/High retained their recorded settings. No subscription baseline, global configuration change, Windows child session or deliberate quota exhaustion.
+
+### Repeated cache observations on POCO
+
+Reused the four [original code histories and identical JSON question](#after-nine-hours-on-poco) in Debian Codex 0.179.0. Order within each thread was the earlier nine-hour resume, immediate repeat, then the three new rounds below. Recorded gaps are terminal to next start. CLI wall seconds include startup. Each new answer was correct on all five items, 14 visible o200k_base tokens / 45 characters, 18 provider output tokens, zero reasoning, tool calls, tool bytes, error events, retries and user interventions. Exactly one input increment per turn, reconciled to CLI cumulative snapshots. Repeats measure cache stability on a known question only. Do not count them as useful work completed.
+
+| Model | Gap s | Input | Cached | Noncached | Wall s |
+|---|---:|---:|---:|---:|---:|
+| Sol Low |1789.786|24352|24236|116|6.325|
+| Sol High |1804.899|28948|28832|116|5.761|
+| Astra Low |1800.511|19701|19585|116|6.768|
+| Astra High |1794.224|24292|24176|116|7.670|
+| Sol Low |45.066|24465|24349|116|6.262|
+| Sol High |47.278|29061|28945|116|5.842|
+| Astra Low |45.994|19814|19698|116|6.596|
+| Astra High |45.199|24405|24289|116|6.414|
+| Sol Low |304.109|24578|24462|116|5.600|
+| Sol High |302.672|29174|29058|116|5.794|
+| Astra Low |302.554|19927|19811|116|7.126|
+| Astra High |303.351|24518|24402|116|6.918|
+
+Across all five intervals on the same histories, immediate repeats took 116–136 noncached, all 12 new repeats took 116 and the earlier nine-hour probes took 10131–17458. Each configuration has one observation per interval. Repeated prompts, prefix growth, earlier answers and concurrent device activity confound elapsed time. The [different CI question](#a-shorter-gap-on-different-threads) used 473–507 at similar half-hour gaps. No general expiry time, guaranteed hit rate, quota conversion or ChatGPT history effect follows.
+
+**UE-00/01/02.** Ran the new [profile summary](README.md#codex-turn-boundary-cache-attribution) on the same four logs, 24 terminal turns. Boundaries of 10, 120, 900 and 3600 seconds yielded one observation per later group per configuration. Confirmed all 20 first-input noncached values against individual records. No entry crossed a compaction marker. Full profiled JSON 23125 bytes, grouped 11854 bytes including newline (48.74% smaller). This measures serialized audit output. Use full profiles for chronology or exact recovery.
+
+### Recovered manual compaction usage
+
+The ordinary cumulative `token_count` stream stayed flat during each manual operation. The separate `token_usage_record` stream includes the compact response. At each marker the embedded record matched its standalone record and nonempty response ID. For each of the two previous long reviews, all distinct native response sums equaled the final thread counters. Subtracting ordinary usage yielded exactly the following compact response across input, cached input, output, reasoning and total. The short trial also reconciled against its adjacent response counters. No model reruns.
+
+| Manual trial | Input | Cached | Noncached | Output | Reasoning | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| POCO short |23760|23728|32|115|0|23875|
+| POCO long |57262|57208|54|1011|0|58273|
+| Zenny long |67968|67856|112|1321|0|69289|
+
+These are recorded token counts. Provider pricing and quota attribution remain unknown. Keep the original [ordinary turn result](#long-code-review-with-explicit-compaction) unresolved and show the independently reconciled compact usage separately.
+
+### Controlled automatic compaction
+
+Two isolated read-only Codex CLI 0.179.0 app-server threads on POCO Debian and Zenny Windows. Same Sol 6.2 High, four ordinary turn requests and four files from d79c295 (audit, test script, README and this record). Reviewed the implementation and tests, recomputed prior evidence, exercised log boundaries in memory and checked retention without tools. The profile implementation above uses the distinction between standalone and inline markers. Only the isolated thread requests set `model_auto_compact_token_limit=38000` to observe built-in [automatic compaction](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/protocol/src/openai_models.rs#L618-L628) during real work. No manual compaction request, padding, default configuration change or synthetic history. Both sessions reported a 475000 model context window. Default-threshold behavior remains unverified.
+
+For each event, matched the app-server `contextCompaction` start and completion inside a working turn to a native compacted row and separate response usage. Paired adjacent ordinary inputs only within that turn. These are different requests during actual tool use. Tool output and context vary. Compare within a device and avoid treating these observations as an equal-work control.
+
+| Device | Event | Before input | After input | Before noncached | After noncached | Compact seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| POCO |1|34544|16122|6678|2086|43.572|
+| POCO |2|35495|20097|4088|8577|26.412|
+| POCO |3|28669|21314|8088|9794|48.264|
+| POCO |4|36793|20937|5552|1936|42.094|
+| Zenny |1|31801|26175|7372|2421|50.416|
+| Zenny |2|36444|26044|12690|2290|48.375|
+| Zenny |3|35166|25296|2319|11728|29.881|
+| Zenny |4|32743|26820|3991|26820|58.005|
+| Zenny |5|34763|25984|4407|1979|42.264|
+
+Across four POCO pairs input fell 135501 → 78470 (42.09%) and noncached fell 24406 → 22393 (8.25%). Across five Zenny pairs input fell 170917 → 130319 (23.75%) and noncached rose 30779 → 45238 (46.98%). The fourth Zenny post-marker request had zero cached input. All nine pairs combined had 31.86% less input but 22.55% more noncached input. Four of nine individual noncached counts increased. The compact responses themselves consumed the following additional tokens. Time is already included in turn duration.
+
+| Device | Responses | Input | Cached | Noncached | Output | Reasoning | Total | Seconds |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| POCO |4|154759|135489|19270|7528|0|162287|160.342|
+| Zenny |5|208194|170902|37292|10888|0|219082|228.941|
+
+**Ordinary usage and retained facts.** App-server cumulative deltas reconciled to the ordinary log counters. Including compact responses, 23 unique POCO responses totaled 643556 tokens and 26 on Zenny totaled 833990 through recall. Visible text measured separately with the existing o200k_base answer audit. Calls and bytes count native function/custom pairs. A tool can run multiple shell commands. Windows Git archive converted LF to CRLF, so the same four sources differed in line endings. In the read-only reviews the baseline tests used in-memory fixtures. Zenny reported recovering from a temporary-directory failure. The host verification ran the actual suite separately.
+
+| Device / turn | Seconds | Input | Cached | Noncached | Output | Reasoning | Visible tokens / chars | Calls | Request / result bytes |
+|---|---:|---:|---:|---:|---:|---:|---|---:|---|
+| POCO review |105.439|176344|140005|36339|2223|177|394 / 1714|7|5533 / 129726|
+| POCO evidence |62.219|117736|98905|18831|1445|108|364 / 1263|3|3111 / 23933|
+| POCO fixtures |147.664|159541|120228|39313|2408|36|499 / 2259|5|6303 / 139608|
+| POCO recall |1.979|21547|19001|2546|25|0|21 / 37|0|0 / 0|
+| Zenny review |198.768|252869|208734|44135|2403|55|446 / 2058|8|6017 / 167057|
+| Zenny evidence |90.991|147713|128825|18888|1683|68|482 / 1768|4|3691 / 30147|
+| Zenny fixtures |207.074|179424|135195|44229|3976|21|687 / 3132|5|11261 / 96746|
+| Zenny recall |3.866|26744|24005|2739|96|82|8 / 30|0|0 / 0|
+| Zenny recovery |6.498|27991|26741|1250|85|63|16 / 32|0|0 / 0|
+
+Both evidence turns returned all six values at d79c295. Expected `[32,55153,30003,8640,7075,false]` for session test count, delayed and fresh noncached sums, POCO and Zenny first post-manual noncached counts and whether that revision established the compact token cost. Two more automatic compactions occurred on each device in the fixture turn. Without tools POCO retained 6/6. Zenny returned `[32,null,null,null,null,false]`, 2/6. Both adhered to the array format. A single run cannot establish causation or a device ranking.
+
+**Exact recovery.** The first local hash check on Windows detected the line endings before sending anything. Normalizing CRLF to LF reproduced the Git SHA-256 of the reviewed file. Selected the two headers, eight delayed and fresh rows, two post-compact rows and two explanatory lines from the pinned idle section. Sent just 1856 of 203570 source bytes (99.09% less source text) with the question. Zenny recovered 6/6 in a single follow-up, with no user intervention. The recovery row reports model turn time excluding preparation. This demonstrates a recoverable handoff, not a measured saving against a full-document model request.
+
+**Decision.** Keep source revision, expected fields and exact retrieval instructions outside a long history. Recheck critical fields after compaction and retrieve missing evidence from the pinned source. Keep the default trigger unchanged. These samples lack a no-compaction control and do not justify lowering it. The shared weekly meter showed 19% to 20% during overlapping work. No isolated quota charge, forced exhaustion or model change. Capture default-threshold compaction and genuine quota continuation when they occur.
