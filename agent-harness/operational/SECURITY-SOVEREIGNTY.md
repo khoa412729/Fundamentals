@@ -2,6 +2,8 @@
 
 30 December 2026 (ICT) · ACTIVE / PARTIAL · Fundamentals baseline [#159](https://github.com/khoa412729/Fundamentals/pull/159) at `618c796`. The owner's goal is to retain control of direction, personal data, accounts, execution, source and durable context while preserving engineering autonomy. Use [portfolio §5](PORTFOLIO.md#5-handover--resume-protocol) for continuity. This record describes evidence and follow-up work. It grants no capabilities.
 
+[First integration #160](https://github.com/khoa412729/Fundamentals/pull/160) merged at `a2718f9`. [PR CI](https://github.com/khoa412729/Fundamentals/actions/runs/52762816840) and [main CI](https://github.com/khoa412729/Fundamentals/actions/runs/52762906290) passed. Cloud and POCO Debian matched the merge tree. The 37 affected tests passed on POCO. The follow-up below uses this base.
+
 ## SS-00 · Trust inventory
 
 | Boundary and data flow | Authority, effects and existing evidence | Residual scope |
@@ -34,6 +36,20 @@ The fixture isolates instruction-like log text from metadata output. It does not
 
 For a fork, package, skill, plugin or MCP update, compare the executing revision, lockfile, install hooks, requested scopes and destinations with the known source where relevant. Port useful mechanisms selectively. Re-evaluate inherited policy and tests against owner needs. On real integrations compare the installed copy with the intended revision using [existing copy receipts](../resource/README.md#on-demand-pinned-copy-receipt) where applicable. The wider dependency graph and third-party internals remain UNVERIFIED.
 
+#### Pinned sources and execution paths at a2718f9
+
+The three [gitlinks](../../ai-skills/README.md) matched commits in the declared upstream repositories. All three GitHub recursive trees were complete. Counts below are tracked blobs and exact filename counts, including templates. The cloud checkout had no initialized submodules.
+
+| Pinned tree | Blobs | SKILL.md | plugin.json | .mcp.json |
+|---|---:|---:|---:|---:|
+| [Anthropic](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0) | 469 | 20 including one template | 0 | 0 |
+| [OpenAI legacy](https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431) | 783 | 44 | 0 | 0 |
+| [OpenAI plugins](https://github.com/openai/plugins/tree/981b02c0c44058b595f3b4180002c3ae3c806d40) | 5459 | 541 | 64 | 31 |
+
+Fetched the 31 MCP blobs by object ID, verified size and Git blob identity and parsed JSON without invoking servers. Each declared one server. 26 specified HTTPS URLs and five specified local commands. For a remote integration consider the destination, data returned and actual delegation. For a command inspect the executable source, working directory and inherited environment. Example files confer no account rights. No example was installed or activated here.
+
+On POCO [main](https://github.com/khoa412729/POCO/tree/20b5eb7c63c702b119ffb17b36e2a5c6f3d12b8a) and [rebirth](https://github.com/khoa412729/POCO/tree/ffa35c8ae7f0ebd0aba5f8718b5fbe4ce376ba9e), each embedded npm lock contains 671 non-root packages and each runtime lock contains one. The direct dependency declarations match each root lock entry. Every package entry has an integrity field and an npm registry HTTPS URL. Five embedded entries declare install scripts. Both [main](https://github.com/khoa412729/POCO/blob/20b5eb7c63c702b119ffb17b36e2a5c6f3d12b8a/embedded/prepare.py#L158-L185) and [rebirth](https://github.com/khoa412729/POCO/blob/ffa35c8ae7f0ebd0aba5f8718b5fbe4ce376ba9e/embedded/prepare.py#L125-L152) already check package metadata and use `npm ci --ignore-scripts` for that assembly step. No additional installation restriction. Tarball contents, optional selections, other install paths and runtime behavior remain outside this static check.
+
 ### SS-03 · Data and credentials — VERIFIED for receipt fixtures, PARTIAL overall
 
 **Observed behavior.** [Observation receipts](../resource/observation-receipt.py) preserve raw output on unrecognized or failed tests. Even recognized runs can include arbitrary case names. Search returns matched text and neighboring lines. Masked batches still name selectors. [Job status](../resource/poco-job-receipt.py) includes free-text titles. Impact depends on content and recipient, potentially high for private logs.
@@ -44,13 +60,17 @@ For a fork, package, skill, plugin or MCP update, compare the executing revision
 
 For file changes preserve unrelated edits and verify resulting bytes. For processes correlate exit status with job identity and intended effects. For browser or GUI actions inspect the authorized destination, session and postcondition. A timeout after a send or install leaves an uncertain effect. Reconcile against the service or installed state before retry. Recover reversible changes from known versions, accounting for later edits. External publication may be irreversible.
 
-POCO Debian initially reported clean main at `618c796` with Python 3.11.2. Verify the merged checkout and affected tests there. Zenny sync is BLOCKED while offline. When available, use its existing checkout and run the same receipt fixtures without starting a child session. Native GUI and live account effects remain outside these fixtures.
+**VERIFIED live readback at a2718f9.** POCO Debian was clean. All three [local skill links](../../ai-skills/local/poco/references/loading.md) for the knowledge folder, Claude Code and Codex resolved to the intended directory. The two files through each matched the committed blobs. This does not establish account plugin freshness or client loading. In the existing deployed POCO runtime, 40 immediate files, one recipe and one workflow matched POCO main `20b5eb7` using pinned copy receipts (319,943 bytes). The separate clean rebirth checkout at `a56c6ad` was 244 commits behind GitHub rebirth. It was already at that revision in the [earlier comparison](../resource/USAGE-ECONOMY.md#ue-01--ue-02--ue-05--pinned-copy-receipt-on-live-poco-29-december-2026). Leave that independent worktree intact. No runtime replacement indicated by this sample. Tests, extra files, permissions, private state and the APK were outside the comparison.
+
+Zenny sync is BLOCKED while offline. When available, use its existing checkout and run the same receipt fixtures without starting a child session. Native GUI and live account effects remain outside these fixtures.
 
 ### SS-05 · Persistence and peer integrity — VERIFIED for recovery, PARTIAL overall
 
 **Observed behavior.** Two valid Git context packets from different revisions can both pass internal consistency checks. Using the wrong one could restore stale decisions. [Recovery](../resource/git-context.mjs) optionally compares the entire delta against an independently retained SHA-256 before parsing. The existing Git blob, range and line checks still run. One in-memory hash adds no Git process. A byte change, including reformatting, requires the original file or fresh pinned selection. A digest alone cannot establish authorship.
 
 [Peer guidance](PEER-CODING.md#carrying-decisions-across-sessions) separates requests, proposals and receipts. On interruption compare current owner intent, scoped instructions, pending edits, main and live effects. Keep untrusted quotations in the source. Correct a contaminated summary from original evidence before reusing it. Next real switch should confirm the receiving client recovered the intended decision and no duplicate effect occurred. Cross-client compliance remains UNVERIFIED.
+
+**VERIFIED local Git overlay correction.** A controlled two-commit fixture reproduced a wrong source attribution. With a local replacement ref, the original utilities reported the earlier commit but read the later guide and classified the later copy as a match. This could invalidate an acceptance decision. No such refs were found in the cloud working repository. Both [Git context](../resource/git-context.mjs) and [copy receipts](../resource/git-copy-receipt.py) now use `--no-replace-objects` only on their own Git commands. Both regression cases failed before the change and passed afterwards. The later copy is different, the earlier text is recovered and ordinary Git still sees the intended overlay. No config change or new Git invocation. The earlier handoff digest check covers a separate question of packet identity.
 
 ### SS-06 · Adoption and cost — PARTIAL
 
@@ -64,6 +84,8 @@ For a synthetic failed Node log containing 100 repetitions of `ERROR fixture: re
 | Metadata only | 190 | 70 | 135.2 | 1 |
 
 The extra 8.5 ms in this sample includes process startup and noise. The outputs answer different questions. Shared AGENTS guidance adds 104 reference tokens versus `618c796` when fully loaded. Actual context caching, session token deltas, quota, subscription savings and end-to-end latency are UNVERIFIED. No Codex session records available here. Usage Economy remains in monitoring. No Claude benchmark.
+
+**Follow-up cost.** A comparison of the 12 local skill files at `a2718f9` produced byte-identical default receipts before and after the correction. Median cloud wall time over five interleaved invocations per mode was 191.2 ms before, 202.4 ms after and 178.9 ms with [optional summary](../resource/README.md#on-demand-pinned-copy-receipt). Summary omits paths and entry metadata, including on Git lookup failure. All 12 matched. Output was 323 bytes / 116 reference tokens by default and 273 / 105 in summary, one CLI call per result. This small timing sample includes startup noise. No added shared prompt or quota measurement.
 
 ## Handoff
 
