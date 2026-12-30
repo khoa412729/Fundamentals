@@ -264,6 +264,22 @@ class UsageTest(unittest.TestCase):
             dict(compacted_rows_before=1, input_tokens=16, cached_input_tokens=8, noncached_input_tokens=8),
             dict(compacted_rows_before=2, input_tokens=8, cached_input_tokens=4, noncached_input_tokens=4)])
 
+    def test_manual_compaction_keeps_unknown_cost_and_next_baseline(self):
+        # POCO app-server emitted a nonzero last total with unchanged cumulative
+        # counters at the compact marker. Never charge it to the following turn.
+        compact = self.complete_turn(5, "compact", 8, 0)
+        compact[2]["payload"]["info"]["last_token_usage"]["total_tokens"] = 20874
+        compact.insert(2, {"type": "compacted", "payload": {}})
+        self.write_turns("a.jsonl", self.complete_turn(1, "before", 8, 8)
+                         + compact + self.complete_turn(9, "after", 24, 16))
+        report = audit.codex_turns(self.root, profile=True)
+        _, marker, following = report["turns"]
+        self.assertIsNone(marker["usage_delta"])
+        self.assertIn("no_distinct_usage_snapshot", marker["issues"])
+        self.assertEqual(following["input_samples"][0]["compacted_rows_before"], 1)
+        self.assertEqual(following["usage_delta"]["input_tokens"], 16)
+        self.assertEqual(report["reconciled_usage_sum"]["total_tokens"], 30)
+
     def test_turn_profile_unknowns_and_reused_call_ids(self):
         call = self.tool(3, "x", "a")
         result = self.tool(3, "x", "b", result=True)

@@ -178,8 +178,8 @@ Owner approved recording this detailed roadmap on 29 December 2026 ICT. It is th
 | UE-00 — Usage Audit | ACTIVE; reusable session/tool payload and grouped turn-boundary audits; real deployed POCO audits and observed shared meters | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
 | UE-01 — Context Economy | ACTIVE; Git receipts, actual matched focused fresh tokens, retained-context delta, compact copy receipts, actual tool output concentration and pinned ranges; recoverable log receipt and exact retrieval verified in a scoped CI workload; actual POCO GUI matched token comparison | Lower unnecessary context per useful task while preserving required information and equivalent results. |
 | UE-02 — Execution Economy | ACTIVE; deterministic pinned source prep, zero agent tool items in matched focused trial, live batched POCO job status, pinned copy checks and measured tool output concentration; recoverable log receipt and scoped successful-test projection verified; actual POCO GUI verified batch with distinct postconditions | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
-| UE-03 — Model & Reasoning Economy | MATCHED EVIDENCE; four owner-selected configurations, two actual task classes, 8/8 reconciled; broader roles open | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
-| UE-04 — Session & Cache Economy | ACTIVE; same-config repeat measured with corrected per-turn counter attribution; broader cache-aware handoffs and matched scopes open | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
+| UE-03 — Model & Reasoning Economy | MATCHED EVIDENCE; four owner-selected configurations, 16 cloud assignments and reconciled POCO trials | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
+| UE-04 — Session & Cache Economy | ACTIVE; matched fresh/resumed, explicit compaction and prefix order measured on POCO, natural exhaustion open | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
 | UE-05 — Integrated Adoption | SCOPED ADOPTION; resource directory deployed on POCO Debian, actual GUI and provider/action comparison, Git receipts, session/tool audit, batched job status and pinned copy verification | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
 
 #### UE-00 — Usage Audit
@@ -926,9 +926,9 @@ On POCO, the already installed Codex 0.180.0 binary was tested separately withou
 30 December 2026 ICT. All six tracks active. Compare matched tasks, inputs and acceptance criteria independently of subscription tier. Start with current GitHub HEAD, local changes and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Keep owner settings unchanged.
 
 - UE-01/02/05. [Batched observations](README.md#handoff-across-pinned-observations) verified on six CI logs. Mask only evidence already available to the receiver. [Recoverable Git spans](#matched-tasks-and-recoverable-handoff) support scattered edits. If the prior receipt is lost, [recover from the target commit](#pinned-recovery-after-local-state-loss).
-- UE-03. Sol 6.2 Low/High and Astra 6.3 Low/High completed the [Vietnamese comparison](#cloud-quality-and-observation-handoff). Claude deferred, Luna historical. Next collect provider counters on an authenticated client. Reconcile the [420-character Sol Low excerpt](#code-trial-reply-audit-30-december-2026-ict) against the original POCO rollout.
-- UE-00/04. [Turn profiles](README.md#codex-turn-boundary-cache-attribution) separate cached, noncached and visible output. Open work includes real cache invalidation, compaction, ChatGPT history behavior and natural quota continuation. At a natural interruption reconcile effects and elapsed wait before resuming. No forced exhaustion.
-- Both devices last offline. Recheck connectivity and local changes before sync. Keep Zenny restored. Use [verified Android routing](#device-routing-adoption-30-december-2026-ict) and avoid repeating Unix socket EPERM without a technical change.
+- UE-03. Sol 6.2 Low/High and Astra 6.3 Low/High completed the [Vietnamese comparison](#cloud-quality-and-observation-handoff) and [POCO trials](#poco-matched-continuation-and-compaction). [Original Sol Low reply](#code-trial-reply-audit-30-december-2026-ict) verified at 93 visible tokens, 443 characters. Claude deferred, Luna historical.
+- UE-00/04. Reuse [turn profiles](README.md#codex-turn-boundary-cache-attribution). Matched continuation reduced noncached input. Short-thread compaction increased it. Next study real long-running tasks, idle-cache behavior and natural quota continuation. Reconcile effects and actual wait before resuming. No forced exhaustion.
+- Both devices reached on 30 December. Verify current branches and local changes before sync. Keep Zenny child closed. Use [verified Android routing](#device-routing-adoption-30-december-2026-ict) and avoid repeating Unix socket EPERM without a technical change.
 
 ## Historical Sol Low and device follow-up
 
@@ -962,12 +962,12 @@ Same one invocation and two Git subprocesses per read. Both deltas recovered the
 
 | Configuration | Input | Cached | Noncached | Output | Reasoning | Seconds | Tool / web | Code reply tokens / chars |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Sol Low |240047|207936|32111|3061|0|99|8 / 2|unknown / ≥420|
+| Sol Low |240047|207936|32111|3061|0|99|8 / 2|93 / 443|
 | Sol High |431579|381683|49896|3897|514|121|12 / 3|76 / 345|
 | Astra Low |162503|142334|20169|1907|0|73|7 / 1|79 / 361|
 | Astra High |342568|306789|35779|2860|42|112|13 / 5|81 / 390|
 
-All four code responses covered both items, including the visible Sol Low excerpt. The document task had no requested chat items. Historical payload bytes, interventions and retry totals for these pairs are unknown. Use the [matched Vietnamese tasks](README.md#matched-vietnamese-output-trials) for new quality evidence.
+All four code responses covered both items, including the recovered Sol Low reply. The document task had no requested chat items. See [paired payloads](#code-trial-reply-audit-30-december-2026-ict). Intervention and retry totals remain unknown. Use the [matched Vietnamese tasks](README.md#matched-vietnamese-output-trials) for new quality evidence.
 
 **UE-01 / UE-02 VERIFIED locally.** Replay ordinary, retained `--prior` and new `--patch` Git receipts at 77b1a48 → 82a8e3f → a6d3740 → 6c9989c → 5a4d096. Start each series with an ordinary read. Supply the immediately preceding full receipt locally on each subsequent retained read. One CLI invocation and two Git processes per checkpoint per arm. Each cell counts stdout UTF-8 bytes including newline / sum of separately encoded o200k_base packet lengths. No transport, prior disk reads or inference charges included.
 
@@ -999,16 +999,23 @@ Verified locally with 23 tests and a synthetic CLI receipt (Xin chào, 8 charact
 
 #### Code trial reply audit (30 December 2026 ICT)
 
-Matched d1beef0 fixtures. Secondary evidence from the retained CLI final_answer excerpts (420-character display limit), measured with tiktoken 0.14.0 o200k_base. Output column uses the original CLI turn.completed counters pending local rollout reconciliation. For “Report result briefly”, score one point for the implemented change and one for a correct test result against the independent reruns. No inference about general verbosity.
+The original display stopped at character 420. Reconciled the four d1beef0 code trials and four research edits on POCO Debian using the native rollout for each CLI thread, the existing `--codex-turns --turn-profile --answer-tokens` audit and o200k_base. For all eight, exact final text matched the terminal message and all CLI counters matched reconciled deltas. No reruns. For “Report result briefly”, one point for the change and one for an accurate test result against independent verification. Research requested a file, so chat coverage is N/A.
 
-| Model | Output | Visible tokens | Characters | Coverage | Verified tests |
+| Code model | Provider output | Visible tokens | Characters | Coverage | Verified tests | Calls | Request / result bytes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Sol 6.2 Low |785|93|443|2/2|21|4|2306 / 20101|
+| Sol 6.2 High |1155|76|345|2/2|21|6|3456 / 38233|
+| Astra 6.3 Low |654|79|361|2/2|22|4|1791 / 8607|
+| Astra 6.3 High |718|81|390|2/2|21|4|2023 / 27079|
+
+| Research + edit | Provider output | Visible tokens | Characters | Calls | Request / result bytes |
 |---|---:|---:|---:|---:|---:|
-| Sol 6.2 Low |785|unknown|≥420|2/2 in excerpt|21|
-| Sol 6.2 High |1155|76|345|2/2|21|
-| Astra 6.3 Low |654|79|361|2/2|22|
-| Astra 6.3 High |718|81|390|2/2|21|
+| Sol 6.2 Low |2276|174|603|4|7874 / 41075|
+| Sol 6.2 High |2742|142|502|6|7443 / 88463|
+| Astra 6.3 Low |1253|74|264|3|4201 / 6092|
+| Astra 6.3 High |2142|82|309|9|6527 / 45040|
 
-Sol High recorded the largest output count yet had the shortest of the three complete replies. Astra Low and High differed by two visible tokens. The prompt asked for brevity. Sol Low reached the excerpt limit, so full length is unknown. Reconcile against the original sessions on POCO when available. The separate Markdown edit requested a file rather than specific chat content, so its response coverage is N/A.
+Calls and bytes cover logged function/custom pairs only, excluding separate web events. Sol Low's code answer was 23 characters longer than its displayed excerpt. Sol High had the largest provider output and shortest visible code answer. See [original trial conditions](#matched-repository-and-document-edits) and [Sol Low follow-up](#historical-sol-low-and-device-follow-up).
 
 ## Cloud quality and observation handoff
 
@@ -1048,3 +1055,40 @@ UE-01/02/04/05, 30 December 2026 ICT. Built three existing delta formats from a4
 | Six files | 287692 / 38602 / 15737 | 303930 | 116.4 / 97.8 |
 
 Eight alternating samples per method for direct selection vs spans recovery, including CLI startup and output capture, excluding clone and delta preparation. Both use one invocation and two Git processes. Recovery removes manual selector reconstruction and verifies the expected results. It emits the full selection, with no established speed, model cache or quota benefit. This tests loss of local state, not a provider cache reset.
+
+## POCO matched continuation and compaction
+
+30 December 2026 ICT. GitHub base 72e8033. POCO Debian and Zenny were both clean on main 6c9989c before fast-forward. POCO passed 27 session, 23 observation and 6 context tests. On Zenny the 50 Python tests passed. Git's Windows autocrlf normalized the test's intentional CRLF sample on add. Reproduced on Linux with autocrlf enabled. Marking just that test file as binary for line-ending purposes in the temporary fixture (-text) preserved exact bytes. The candidate at aa5b497 passed 6/6 on Zenny with user settings unchanged. No Windows child session started. [Eight original answers and provider receipts reconciled](#code-trial-reply-audit-30-december-2026-ict).
+
+**UE-00/03/04, 12 verified POCO turns.** Codex CLI 0.179.0, isolated directory, read-only, same account. Each configuration received the same Vietnamese table of PR / Git passes / session passes / warnings (150/3/23/1, 151/4/26/1, 152/5/27/1), counting each PR/main pair once. First ask for PR count, latest combined passes, total warnings and whether other tests are proven successful. Follow-up asks for first-to-last increases for Git and session, sum of combined passes, and whether quota percentage can be inferred. Identical self-contained follow-up bytes for resume and fresh including data. All returned exactly `[3,32,3,false]` then `[2,4,88,false]` twice. No retries, user interventions, recorded tool calls or tool bytes. Each final answer was 8 reference tokens / 14 characters. All cache-write fields reported zero.
+
+| Configuration | Turn | Input | Cached | Noncached | Output | Reasoning | Wall s |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Sol Low | initial |18452|11264|7188|12|0|5.720|
+| Sol Low | resume |18614|18449|165|12|0|5.637|
+| Sol Low | fresh |18457|11264|7193|12|0|6.748|
+| Astra High | initial |16513|9344|7169|36|22|6.700|
+| Astra High | fresh |16518|9344|7174|43|29|9.447|
+| Astra High | resume |16699|16510|189|38|24|7.591|
+| Sol High | initial |18452|11264|7188|32|18|6.606|
+| Sol High | resume |18634|18449|185|31|17|5.723|
+| Sol High | fresh |18457|11264|7193|46|32|8.222|
+| Astra Low | initial |16513|9344|7169|12|0|6.379|
+| Astra Low | fresh |16518|9344|7174|25|11|8.021|
+| Astra Low | resume |16879|16510|369|12|0|7.655|
+
+Table order is execution order. Wall time includes CLI startup. Each row used the [turn profile](README.md#codex-turn-boundary-cache-attribution), with native model, effort and terminal text verified. All four resumed CLI completions matched cumulative counters. For example, Sol Low's 37066 included the first 18452. Use the 18614 increment. Eight first turns matched CLI counters directly.
+
+For the four follow-ups, fresh → resumed totals were 69950 → 70826 input (+1.25%), 28734 → 908 noncached (−96.84%) and 32.438 → 26.606 seconds (−17.98%). Every fresh turn also had cache hits. One pair per configuration and order confounded with model family. Shared 10080-minute meter moved from 8% to 9% used, unchanged reset, no secondary meter returned. No per-task quota allocation or assumption of a full cycle.
+
+**UE-04, explicit compaction in an isolated test thread.** Resumed only the Sol Low trial through the existing app-server. Asked the same question before and after one manual compact operation, without resending the table. Both correctly recalled session passes for PR 151 and total Git passes, `[26,12]` (5 visible tokens, 7 characters, 9 output, zero reasoning). The CLI → app-server boundary changes context, so only compare the two app-server turns.
+
+| Stage | Input | Cached | Noncached | Request to terminal s |
+|---|---:|---:|---:|---:|
+| Before |23731|18611|5120|3.924|
+| Compact |unknown|unknown|unknown|4.682|
+| After |19161|11520|7641|1.741|
+
+The native log recorded one compacted row. The compact event's reported last total was 20874 with no cumulative increase. The audit correctly returned `no_distinct_usage_snapshot`. Leave its usage unknown. Subsequent input fell 19.26% but noncached rose 49.24%. The compact operation plus the next turn took 6.423 s. Preserve needed facts outside history and check them after compaction. This single short trial gives no automatic reset threshold, cache invalidation cause or evidence of ChatGPT platform behavior.
+
+**UE-01/04, prefix placement.** Four fresh Sol Low turns used the same 5621-byte prompt size, moving the variable question before or after the unchanged [six-log comparison](#cloud-quality-and-observation-handoff) at 72e8033. Asked for full, batched and masked bytes at two and four logs. Order and CLI wall seconds were late-2 5.973, early-2 6.349, early-4 6.175, late-4 6.465. All four recorded 19741 input, 11264 cached, 8477 noncached, 14 output, zero reasoning, 10 visible tokens, 17/18 characters for two/four logs respectively and zero tool calls. Both placements gave the same correct answers. No measurable cache gain from ordering here. The shared weekly meter read 9% after the compact trial and 10% after this batch. No isolated charge established.

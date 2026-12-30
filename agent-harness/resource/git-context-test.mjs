@@ -12,6 +12,8 @@ test('batched pinned reads preserve exact source, ordering, duplicate selectors 
  const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
  try{
   git('init','-q');git('config','user.name','test');git('config','user.email','test@example.invalid');
+  // Preserve the fixture's CRLF bytes even when the user enables autocrlf.
+  writeFileSync(join(cwd,'.gitattributes'),'"b space.md" -text\n');
   const a='# T\nViệt 😀\n## A\nfirst\n### Child\nchild\n## B\nlast\n';
   const b='Unrelated\r\nexact\r\n';writeFileSync(join(cwd,'a.md'),a);writeFileSync(join(cwd,'b space.md'),b);
   writeFileSync(join(cwd,'empty'),'');writeFileSync(join(cwd,'binary'),Buffer.from([0xff]));
