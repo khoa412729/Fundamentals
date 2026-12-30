@@ -53,9 +53,15 @@ def inspect(root, row, algorithm):
     try:
         # The explicitly supplied root may be a link; do not traverse a linked
         # descendant directory while reconciling the repository-relative paths.
-        for parent in path.relative_to(root).parents:
-            if parent != Path(".") and (root / parent).is_symlink():
+        parent = root
+        for part in Path(name).parts[:-1]:
+            parent = parent / part
+            info = parent.lstat()
+            if stat.S_ISLNK(info.st_mode):
                 return {**result, "status": "symlink_parent"}, 0
+            # Windows junctions redirect directory traversal without S_IFLNK.
+            if os.name == "nt" and info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT:
+                return {**result, "status": "junction_parent"}, 0
         before = path.lstat()
         if mode == "120000":
             if not stat.S_ISLNK(before.st_mode):

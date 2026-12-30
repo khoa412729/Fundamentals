@@ -13,6 +13,19 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 
+# Windows forbids LF in filenames. Keep the NUL-delimited Git case on POSIX.
+ODD_NAME = "new line name" if os.name == "nt" else "new line\nname"
+
+
+def link_directory(link, target):
+    if os.name == "nt":
+        # Native directory junctions do not require symlink privileges.
+        subprocess.run(["cmd", "/d", "/c", "mklink", "/J", link.name, str(target)],
+                       cwd=link.parent, check=True, capture_output=True)
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
 class CopyTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -27,26 +40,24 @@ class CopyTest(unittest.TestCase):
         src = self.repo / "source"
         src.mkdir()
         (src / "sub").mkdir()
-        for name, data in (("a", b"same"), ("new line\nname", b"original"), ("gone", b"x"), ("sub/b", b"child")):
+        for name, data in (("a", b"same"), (ODD_NAME, b"original"), ("gone", b"x"), ("sub/b", b"child")):
             (src / name).write_bytes(data)
-        (src / "link").symlink_to("a")
         self.git("add", "source")
         self.git("commit", "-qm", "fixture")
         (self.copy / "a").write_bytes(b"same")
-        (self.copy / "new line\nname").write_bytes(b"other")
+        (self.copy / ODD_NAME).write_bytes(b"other")
         (self.copy / "sub").mkdir()
         (self.copy / "sub/b").write_bytes(b"child")
-        (self.copy / "link").symlink_to("a")
 
     def git(self, *args):
         return subprocess.check_output(["git", "-C", str(self.repo), *args])
 
     def test_exact_pinned_bytes_and_missing_difference(self):
         result = module.compare(self.repo, "HEAD", "source", self.copy)
-        self.assertEqual(result["counts"], {"match": 3, "different": 1, "missing": 1})
-        self.assertEqual({r["path"] for r in result["entries"]}, {"new line\nname", "gone"})
+        self.assertEqual(result["counts"], {"match": 2, "different": 1, "missing": 1})
+        self.assertEqual({r["path"] for r in result["entries"]}, {ODD_NAME, "gone"})
         self.assertEqual(result["source_commit"], self.git("rev-parse", "HEAD").decode().strip())
-        self.assertEqual(result["checked"], 5)
+        self.assertEqual(result["checked"], 4)
         self.assertNotIn("same", json.dumps(result))
         (self.repo / "source/a").write_bytes(b"changed worktree")
         self.assertEqual(module.compare(self.repo, "HEAD", "source", self.copy), result)
@@ -63,19 +74,40 @@ class CopyTest(unittest.TestCase):
 
     def test_flat_and_expanded_details(self):
         result = module.compare(self.repo, "HEAD", "source", self.copy, flat=True, details=True)
-        self.assertEqual(result["checked"], 4)
-        self.assertEqual(len(result["entries"]), 4)
+        self.assertEqual(result["checked"], 3)
+        self.assertEqual(len(result["entries"]), 3)
         self.assertFalse(result["recursive"])
+
+    def test_link_text(self):
+        # On hosts without symlink privileges, the Git entry is still a link.
+        oid = subprocess.check_output(
+            ["git", "-C", str(self.repo), "hash-object", "-w", "--stdin"], input=b"a").decode().strip()
+        self.git("update-index", "--add", "--cacheinfo", f"120000,{oid},source/link")
+        self.git("commit", "-qm", "tracked link")
+        link = self.copy / "link"
+        try:
+            link.symlink_to("a")
+        except OSError as exc:
+            if getattr(exc, "winerror", None) != 1314:
+                raise
+            link.write_bytes(b"a")
+        result = module.compare(self.repo, "HEAD", "source", self.copy, details=True)
+        status = next(r["status"] for r in result["entries"] if r["path"] == "link")
+        self.assertEqual(status, "match" if link.is_symlink() else "type_mismatch")
 
     def test_descendant_link_and_type_mismatch(self):
         (self.copy / "sub/b").unlink()
         (self.copy / "sub").rmdir()
-        (self.copy / "sub").symlink_to(self.repo / "source/sub")
+        link_directory(self.copy / "sub", self.repo / "source/sub")
         (self.copy / "a").unlink()
-        (self.copy / "a").symlink_to(self.repo / "source/a")
+        if os.name == "nt":
+            (self.copy / "a").mkdir()
+        else:
+            (self.copy / "a").symlink_to(self.repo / "source/a")
         result = module.compare(self.repo, "HEAD", "source", self.copy, details=True)
         status = {r["path"]: r["status"] for r in result["entries"]}
-        self.assertEqual(status["sub/b"], "symlink_parent")
+        self.assertEqual(status["sub/b"], "junction_parent" if os.name == "nt" else "symlink_parent")
+        self.assertEqual(result["target_bytes_read"], len(b"other"))
         self.assertEqual(status["a"], "type_mismatch")
 
     def test_summary_preserves_all_counts_and_omits_paths_even_on_git_error(self):
@@ -92,7 +124,7 @@ class CopyTest(unittest.TestCase):
 
     def test_cli_and_explicit_root_link(self):
         root = Path(self.tmp.name) / "linked-copy"
-        root.symlink_to(self.copy)
+        link_directory(root, self.copy)
         output = subprocess.check_output([sys.executable, "-B", str(path), str(self.repo),
                                           "HEAD", "source", str(root), "--flat"])
         self.assertEqual(json.loads(output), module.compare(self.repo, "HEAD", "source", self.copy, flat=True))
