@@ -51,15 +51,13 @@ For general planning, troubleshooting and implementation, apply [Autonomous Stee
 
 ## Usage economy (owner, 27 December 2026)
 
-Long sessions can process accumulated context repeatedly. A 27 December observation reported about 97% context rereads for Claude Code on POCO Debian and about 340k tokens per call in one three-day cloud session. See [Usage Audit](agent-harness/resource/USAGE-ECONOMY.md#usage-audit--29-december-2026) for newer observations and the scope of each metric.
+Apply these defaults from the first turn. Use the relevant [resource recipe](agent-harness/resource/README.md) as needed. Keep full quality and finish the authorized outcome.
 
-- **Hand off, then stop.** When a piece of work is finished, record its decisions in the project record or roadmap on GitHub, then suggest that the owner start a new session for the next piece instead of continuing a long one.
-- **Watch pull requests only while waiting.** Subscribe to PR activity only while a review or check is pending; after the merge, stop, so GitHub events do not wake a long session.
-- **Run long waits in the background.** Run tests, builds and device jobs through poco-job or a single wait command and read the final result. For a device job already sent, retain the job ID or process handle and reconcile its result before retrying.
-- **Batch and trim.** Combine related commands. Return the fields needed to verify the result, retaining original evidence for expansion. Use [focused CI receipts](agent-harness/resource/USAGE-ECONOMY.md#matched-ci-receipt-comparison-and-adoption) for the exact run and head. [On-demand recipes](agent-harness/resource/README.md) cover tool discovery, pinned Git/tree/range and copy checks, PR status and merge evidence, GUI batching, log search and usage audits. Closed does not establish merged. Use reconciled per-turn deltas for usage, never sum cumulative snapshots.
-- **Test what changed.** For a small change, run the tests that cover it and let CI run the full suite, since CI minutes cost no Claude usage.
-
-These are working habits, not limits: they never justify leaving work unfinished or lowering quality, as Peer communication's No added limits says.
+- **Read once and expand on demand.** Use the current portfolio entry and task handoff. Reuse already loaded instructions and verified evidence. Check changed sources and live state. For committed sections use `git-context.mjs` with headings or ranges, `--prior`, `--patch` or `--spans` for retained evidence and `--recover` if only the delta remains. Inspect local changes separately.
+- **Batch and trim.** Process large inputs locally. Return relevant findings, errors and exact source references. For logs use `observation-receipt.py` search, handoff or retrieve. Mask only evidence the recipient has verified and can recover. Expand on missing, stale or conflicting results. Give parallel workers distinct outputs and the same source revisions.
+- **Wait and verify.** Run long jobs in the background via poco-job or a single wait. Reconcile by job ID before retrying. Test affected behavior, let CI run the full suite where available and verify the final effect. Use [focused CI receipts](agent-harness/resource/USAGE-ECONOMY.md#matched-ci-receipt-comparison-and-adoption) for the exact PR head, run and attempt. Watch only while waiting and stop after merge. Closed alone does not establish merged.
+- **Preserve continuity.** Before compaction when practical and at handoff, record [§5](agent-harness/operational/PORTFOLIO.md#5-handover--resume-protocol) evidence with commit, run or digest and source ranges for critical values. After compaction or interruption check those values and outstanding effects before continuing. Finish the current piece, record decisions on GitHub and suggest a fresh session for the next piece.
+- **Measure on demand.** Preserve model, reasoning effort and session settings. Use `session-usage.py --claude-only` for Claude Code logs or `--codex-turns` for Codex deltas. Keep cache reads, writes, output and quota distinct. Never sum cumulative snapshots or transfer cache thresholds between clients.
 
 ## Upstream constraint inheritance
 

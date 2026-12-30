@@ -87,6 +87,20 @@ class UsageTest(unittest.TestCase):
         self.assertNotIn("private", json.dumps(result))
         self.assertIsNone(result["model_calls"])
 
+    def test_claude_only_skips_codex_and_preserves_window(self):
+        from unittest.mock import patch
+        import io
+        self.write("a.jsonl", message(1, "a", 3), message(2, "a", 5), message(3, "b", 7))
+        args = ["session-usage.py", "--claude-only", "--claude-root", str(self.root),
+                "--since", t(2), "--until", t(3)]
+        with patch.object(sys, "argv", args), patch.object(sys, "stdout", io.StringIO()) as output, \
+                patch.object(audit, "codex", side_effect=AssertionError("unexpected Codex scan")):
+            audit.main()
+        result = json.loads(output.getvalue())
+        self.assertEqual(set(result), {"scope", "claude"})
+        self.assertEqual(result["claude"]["completed_usage_totals"], claude_usage(5))
+        self.assertNotIn("private", output.getvalue())
+
     def test_claude_window_after_dedup(self):
         self.write("a.jsonl", message(1, "a", 1), message(3, "a", 3), message(2, "b", 2))
         result = audit.claude(self.root, None, audit.timestamp(t(3)))

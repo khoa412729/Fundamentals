@@ -826,6 +826,8 @@ def main():
     parser.add_argument("--codex-root", type=Path, default=Path.home()/".codex/sessions")
     parser.add_argument("--claude-root", type=Path, default=Path.home()/".claude/projects")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--claude-only", action="store_true",
+                      help="aggregate Claude messages only, without reading Codex logs")
     mode.add_argument("--codex-tools", action="store_true",
                       help="audit Codex tool records only; do not read Claude logs")
     mode.add_argument("--codex-turns", action="store_true",
@@ -868,7 +870,9 @@ def main():
         parser.error("until must be later than since")
     report = {"scope": {"since_utc": since.isoformat() if since else None,
                         "until_utc": until.isoformat() if until else None}}
-    if args.codex_tools:
+    if args.claude_only:
+        report["claude"] = claude(args.claude_root, since, until)
+    elif args.codex_tools:
         report["codex_tools"] = codex_tools(args.codex_root, since, until, args.largest)
     elif args.codex_turns:
         report["codex_turns"] = codex_turns(args.codex_root, since, until, encoder, args.turn_profile)
