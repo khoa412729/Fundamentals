@@ -75,3 +75,31 @@ with tempfile.TemporaryDirectory() as t:
     assert run("inspect-plan", plan, "2", code=1)["results"][0]["status"] == "CONFLICT"
     assert run("copy-plan", plan, "2", code=1)["verified"] == 7
     assert Path(entries[0]["target"]).read_bytes() == b"conflict"
+
+# Kill only our worker. A final destination is the independent publish witness.
+with tempfile.TemporaryDirectory() as t:
+    import time
+    root = Path(t).resolve()
+    plan = root / "restart.json"
+    source = root / "input"
+    source.write_bytes(bytes(512 * 1024))
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    entries = [dict(source=str(source), target=str(root / str(i)), sha256=digest)
+               for i in range(64)]
+    plan.write_text(json.dumps(entries))
+    with subprocess.Popen([exe, "copy-plan", plan, "1"], stdout=subprocess.PIPE) as worker:
+        try:
+            deadline = time.monotonic() + 20
+            while not (root / "2").exists() and worker.poll() is None:
+                assert time.monotonic() < deadline
+                time.sleep(.002)
+        finally:
+            worker.kill()
+            worker.wait(timeout=10)
+    partial = run("inspect-plan", plan, "3", code=1)["verified"]
+    assert 3 <= partial < 64
+    resumed = run("copy-plan", plan, "3")
+    assert sum(r["status"] == "ALREADY_MATCHES" for r in resumed["results"]) == partial
+    assert run("inspect-plan", plan, "3")["verified"] == 64
+    assert all(hashlib.sha256(Path(x["target"]).read_bytes()).hexdigest() == digest for x in entries)
+    print("PASS process kill", partial, "to 64")

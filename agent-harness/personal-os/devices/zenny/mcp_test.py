@@ -1,5 +1,7 @@
 """Exercise actual stdio, native effects and reconnect without model calls."""
 from contextlib import ExitStack
+import base64
+import struct
 import json
 from pathlib import Path
 import subprocess
@@ -145,13 +147,18 @@ def main():
             info, image = reply["content"]
             assert image["type"] == "image" and image["mimeType"] == "image/png"
             assert first_rgb(dict(png=image["data"])) == bytes([red, 80, 100])
-            return json.loads(info["text"])
+            meta = json.loads(info["text"])
+            png = base64.b64decode(image["data"])
+            assert struct.unpack(">II", png[16:24]) == (meta["width"], meta["height"])
+            meta["pngBytes"] = len(png)
+            return meta
         assert tool("frame", dict(area, pid="0"), True)["status"] == "TARGET_MISMATCH"
         first = image_call("frame", area, 0)
         small = image_call("preview", dict(area, maxEdge="80"), 0)
         assert (small["width"], small["height"]) == (80, 45), small
-        assert (small["sourceWidth"], small["sourceHeight"]) == (320, 180)
-        assert image_call("preview", dict(area, maxEdge="800"), 0)["token"] == first["token"]
+        assert (small["sourceWidth"], small["sourceHeight"]) == (first["width"], first["height"])
+        print("preview", small["sourceWidth"], small["sourceHeight"], first["pngBytes"], small["pngBytes"])
+        assert image_call("preview", dict(area, maxEdge=str(max(first["width"], first["height"]) + 1)), 0)["token"] == first["token"]
         query = dict(area, token=first["token"], waitMs="90", intervalMs="15")
         same = rpc("tools/call", dict(name="zenny_changes", arguments=query))["result"]
         assert len(same["content"]) == 1 and not same["isError"]
