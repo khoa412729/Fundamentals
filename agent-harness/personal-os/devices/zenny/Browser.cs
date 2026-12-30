@@ -7,16 +7,11 @@ using System.Threading;
 
 static class Browser
 {
-    public static int Run()
+    internal static Process Start()
     {
         string node = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
                                    @"nodejs\node.exe");
-        if (!File.Exists(node))
-        {
-            using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)))
-                output.WriteLine("{\"status\":\"NODE_UNAVAILABLE\"}");
-            return 1;
-        }
+        if (!File.Exists(node)) return null;
         string code;
         using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Browser.js"))
         using (var reader = new StreamReader(stream)) code = reader.ReadToEnd();
@@ -25,9 +20,20 @@ static class Browser
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
             RedirectStandardOutput = true, WorkingDirectory = Path.GetDirectoryName(node)
         };
-        using (var child = Process.Start(start))
+        return Process.Start(start);
+    }
+
+    public static int Run()
+    {
+        using (var child = Start())
         using (var output = Console.OpenStandardOutput())
         {
+            if (child == null)
+            {
+                using (var writer = new StreamWriter(output, new UTF8Encoding(false)))
+                    writer.WriteLine("{\"status\":\"NODE_UNAVAILABLE\"}");
+                return 1;
+            }
             var pump = new Thread(delegate() {
                 try
                 {

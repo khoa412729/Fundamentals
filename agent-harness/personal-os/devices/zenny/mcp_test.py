@@ -47,7 +47,7 @@ def main():
 
         client = None
         connect()
-        assert len(rpc("tools/list", {})["result"]["tools"]) == 11
+        assert len(rpc("tools/list", {})["result"]["tools"]) == 14
         assert tool("status", {})["nativeCopy"]
         assert rpc("tools/call", dict(name="missing"))["error"]["code"] == -32602
         client.stdin.write(b"{\n")
@@ -63,7 +63,12 @@ def main():
         assert not dst.exists()
         send("tools/call", dict(name="zenny_copy", arguments=args), 1)
         deadline = time.monotonic()+10
-        while not dst.exists() and time.monotonic() < deadline:
+        while time.monotonic() < deadline:
+            try:
+                if dst.read_bytes() == src.read_bytes():
+                    break
+            except (FileNotFoundError, PermissionError):
+                pass
             time.sleep(.01)
         assert dst.read_bytes() == src.read_bytes()
         client.kill()
@@ -122,6 +127,15 @@ def main():
         buf = ctypes.create_unicode_buffer(128)
         ctypes.windll.user32.SendMessageW(ctypes.c_void_p(edit), 13, len(buf), buf)
         assert buf.value == field["desired"]
+        restore = dict(write, expected=field["desired"], desired="")
+        steps = [dict(name="zenny_text", arguments=restore),
+                 dict(name="zenny_matches", arguments=dict(field, desired="")),
+                 dict(name="zenny_text", arguments=write)]
+        done = tool("batch", dict(steps=steps))
+        assert [x["status"] for x in done["results"]] == ["VERIFIED", "MATCH", "VERIFIED"]
+        stopped = tool("batch", dict(steps=[steps[0], steps[0], steps[2]]), True)
+        assert stopped["remaining"] == 1 and stopped["results"][1]["status"] == "STALE"
+        assert tool("matches", dict(field, desired=""))["status"] == "MATCH"
         from watch_test import first_rgb
         visual = start(fixture)
         area = dict(root=visual.stdout.readline().decode().strip(), pid=str(visual.pid))

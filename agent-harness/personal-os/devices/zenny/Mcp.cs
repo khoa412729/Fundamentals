@@ -20,7 +20,23 @@ static class Mcp
             annotations = new { readOnlyHint = read, openWorldHint = false }
         };
     }
+    static object BatchTool(string name, string description, object item)
+    {
+        return new {
+            name = "zenny_" + name, description,
+            inputSchema = new { type = "object", properties = new {
+                steps = new { type = "array", minItems = 1, items = item }
+            }, required = new[] { "steps" }, additionalProperties = false },
+            annotations = new { readOnlyHint = false, openWorldHint = true }
+        };
+    }
+
     static readonly object[] Tools = {
+        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
+            new { type = "object", properties = new { op = new { type = "string" } }, required = new[] { "op" }, additionalProperties = true }),
+        BatchTool("batch", "Run ordered local steps with full zenny_ tool name and arguments. Stops on error. Use individual calls for image results and edge steps.",
+            new { type = "object", properties = new { name = new { type = "string" }, arguments = new { type = "object" } }, required = new[] { "name", "arguments" }, additionalProperties = false }),
+        Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
         Tool("status", "Read app version, CPU count and optional agent health.", true),
         Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
@@ -44,9 +60,16 @@ static class Mcp
         return new { jsonrpc = "2.0", id, error = new { code, message } };
     }
 
+    sealed class Receipt
+    {
+        public object[] content;
+        public bool isError;
+        [ScriptIgnore] public object data;
+    }
+
     internal static object Result(object value, bool failed)
     {
-        return new { content = new[] { new { type = "text", text = Zenny.Json(value) } }, isError = failed };
+        return new Receipt { data = value, content = new[] { new { type = "text", text = Zenny.Json(value) } }, isError = failed };
     }
 
     static string Field(Map args, string key)
@@ -84,7 +107,82 @@ static class Mcp
         }
     }
 
+    static System.Diagnostics.Process edge;
+
+    static bool CloseEdge()
+    {
+        var child = edge;
+        edge = null;
+        if (child == null) return true;
+        using (child)
+        {
+            try { child.StandardInput.Close(); }
+            catch (IOException) {}
+            child.WaitForExit();
+            return child.ExitCode == 0;
+        }
+    }
+
+    static object EdgeBatch(System.Collections.IList steps)
+    {
+        if (edge == null) edge = Browser.Start();
+        if (edge == null) return Result(new { status = "NODE_UNAVAILABLE" }, true);
+        try
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(Zenny.Json(steps) + "\n");
+            var pipe = edge.StandardInput.BaseStream;
+            pipe.Write(bytes, 0, bytes.Length);
+            pipe.Flush();
+            string line = edge.StandardOutput.ReadLine();
+            if (line != null)
+            {
+                var row = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Map>(line);
+                return Result(row, Field(row, "status") != "VERIFIED");
+            }
+        }
+        catch (IOException) {}
+        CloseEdge();
+        return Result(new { status = "RECONCILE" }, true);
+    }
+
     static object Call(string name, Map args)
+    {
+        if (name == "zenny_edge_close" && args.Count == 0)
+        {
+            bool ok = CloseEdge();
+            return Result(new { status = ok ? "CLOSED" : "UNVERIFIED" }, !ok);
+        }
+        if (name != "zenny_batch" && name != "zenny_edge") return Single(name, args);
+        object raw;
+        var steps = args.Count == 1 && args.TryGetValue("steps", out raw) ? raw as System.Collections.IList : null;
+        if (steps == null || steps.Count == 0) throw new ArgumentException();
+        if (name == "zenny_edge") return EdgeBatch(steps);
+        var results = new System.Collections.Generic.List<object>();
+        bool failed = false;
+        foreach (object item in steps)
+        {
+            try
+            {
+                var step = item as Map;
+                if (step == null || !step.TryGetValue("arguments", out raw) || !(raw is Map)) throw new ArgumentException();
+                string op = Field(step, "name");
+                if (op == "zenny_frame" || op == "zenny_changes") throw new ArgumentException();
+                var receipt = (Receipt)Single(op, (Map)raw);
+                results.Add(receipt.data);
+                failed = receipt.isError;
+            }
+            catch (Exception e)
+            {
+                failed = true;
+                bool invalid = e is ArgumentException || e is FormatException || e is OverflowException;
+                results.Add(new { status = invalid ? "INVALID_REQUEST" : "RECONCILE" });
+            }
+            if (failed) break;
+        }
+        return Result(new { results, remaining = steps.Count - results.Count }, failed);
+    }
+
+    static object Single(string name, Map args)
     {
         if (name == "zenny_status" && args.Count == 0)
             return Result(Zenny.Status(), false);
@@ -216,6 +314,7 @@ static class Mcp
                 }
             }
             catch (IOException) { code = 1; }
+            finally { if (!CloseEdge()) code = 1; }
         });
         worker.SetApartmentState(ApartmentState.MTA);
         worker.Start();
