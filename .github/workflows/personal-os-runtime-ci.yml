@@ -51,3 +51,5 @@ jobs:
           python -B "$app/text_test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'Unicode tests failed' }
           python -B "$app/browser_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'Browser tests failed' }
+          python -B "$app/mcp_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"

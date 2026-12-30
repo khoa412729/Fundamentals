@@ -34,7 +34,7 @@ static partial class Feedback
     [DllImport("user32.dll")]
     static extern bool EnumChildWindows(IntPtr root, Visit visit, IntPtr context);
 
-    sealed partial class Session
+    internal sealed partial class Session
     {
         internal IntPtr root;
         internal uint pid, thread;
@@ -155,13 +155,19 @@ static partial class Feedback
         }
     }
 
-    internal static int Run(string[] args)
+    internal static Session Bind(long root, uint pid)
     {
-        if (args.Length != 3) throw new ArgumentException();
-        var session = new Session { root = new IntPtr(long.Parse(args[1])), pid = uint.Parse(args[2]) };
+        var session = new Session { root = new IntPtr(root), pid = pid };
         uint owner;
         session.thread = GetWindowThreadProcessId(session.root, out owner);
         if (owner != session.pid) session.thread = 0;
+        return session;
+    }
+
+    internal static int Run(string[] args)
+    {
+        if (args.Length != 3) throw new ArgumentException();
+        var session = Bind(long.Parse(args[1]), uint.Parse(args[2]));
         int code = 0;
         var worker = new Thread(delegate() {
             try

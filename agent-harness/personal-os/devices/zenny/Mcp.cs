@@ -1,0 +1,174 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+using Map = System.Collections.Generic.Dictionary<string, object>;
+
+// One local stdio connection. Delegate to the same native operations as the CLI.
+static class Mcp
+{
+    const string Protocol = "2025-11-25";
+    static object Tool(string name, string description, bool read, params string[] keys)
+    {
+        var fields = new Map();
+        foreach (var key in keys)
+            fields[key] = new { type = "string" };
+        return new {
+            name = "zenny_" + name, description,
+            inputSchema = new { type = "object", properties = fields, required = keys, additionalProperties = false },
+            annotations = new { readOnlyHint = read, openWorldHint = false }
+        };
+    }
+    static readonly object[] Tools = {
+        Tool("status", "Read app version, CPU count and optional agent health.", true),
+        Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
+        Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
+        Tool("controls", "List same-process native child handles, roles and toggle states. Decimal root HWND and PID.", true, "root", "pid"),
+        Tool("read", "Read role and toggle state of a bound control. Decimal HWNDs and PID.", true, "root", "pid", "hwnd"),
+        Tool("toggle", "Request one transition on a known checkbox. expected and desired are On or Off. waitMs is a decimal string. Reconcile uncertain effects before retry.", false,
+             "root", "pid", "hwnd", "desired", "waitMs", "expected")
+    };
+
+    static object Error(object id, int code, string message)
+    {
+        return new { jsonrpc = "2.0", id, error = new { code, message } };
+    }
+
+    static object Result(object value, bool failed)
+    {
+        return new { content = new[] { new { type = "text", text = Zenny.Json(value) } }, isError = failed };
+    }
+
+    static string Field(Map args, string key)
+    {
+        object v;
+        if (!args.TryGetValue(key, out v) || !(v is string)) throw new ArgumentException();
+        return (string)v;
+    }
+
+    static object Call(string name, Map args)
+    {
+        if (name == "zenny_status" && args.Count == 0)
+            return Result(Zenny.Status(), false);
+        if (name == "zenny_receipts" && args.Count == 0)
+        {
+            var data = Zenny.Probe(true);
+            if (data == null) return Result(new { status = "UNAVAILABLE" }, true);
+            return Result(data, false);
+        }
+        if (name == "zenny_copy" && args.Count == 2)
+        {
+            string src = Field(args, "source"), dst = Field(args, "target");
+            if (!Absolute(src) || !Absolute(dst)) throw new ArgumentException();
+            return Result(Zenny.Copy(src, dst), false);
+        }
+        long root = long.Parse(Field(args, "root"));
+        uint pid = uint.Parse(Field(args, "pid"));
+        string command;
+        if (name == "zenny_controls" && args.Count == 2) command = "controls";
+        else
+        {
+            long hwnd = long.Parse(Field(args, "hwnd"));
+            if (name == "zenny_read" && args.Count == 3) command = "read " + hwnd;
+            else if (name == "zenny_toggle" && args.Count == 6)
+            {
+                string desired = Field(args, "desired"), expected = Field(args, "expected");
+                int wait = int.Parse(Field(args, "waitMs"));
+                if ((desired != "On" && desired != "Off") || (expected != "On" && expected != "Off") || wait < 0)
+                    throw new ArgumentException();
+                command = "ensure " + hwnd + " " + desired + " " + wait + " " + expected;
+            }
+            else throw new ArgumentException();
+        }
+        var value = Feedback.Bind(root, pid).Execute(command);
+        var row = new JavaScriptSerializer().Deserialize<Map>(Zenny.Json(value));
+        string status = Field(row, "status");
+        return Result(value, status != "VERIFIED" && status != "OBSERVED" && status != "ALREADY_MATCHES");
+    }
+
+    static bool Absolute(string path)
+    {
+        string root = Path.GetPathRoot(path);
+        return root != null && root.Length >= 3;
+    }
+
+    static object Dispatch(string line, ref bool initialized)
+    {
+        Map req;
+        try { req = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Map>(line); }
+        catch { return Error(null, -32700, "Parse error"); }
+        object id, method, version, raw;
+        if (req == null || !req.TryGetValue("jsonrpc", out version) || version as string != "2.0" ||
+            !req.TryGetValue("method", out method) || !(method is string))
+            return Error(null, -32600, "Invalid request");
+        if (!req.TryGetValue("id", out id)) return null;
+        if (!(id is string || id is int || id is long)) return Error(null, -32600, "Invalid ID");
+        var args = req.TryGetValue("params", out raw) ? raw as Map : new Map();
+        if (args == null) return Error(id, -32602, "Invalid params");
+        object result;
+        switch ((string)method)
+        {
+            case "initialize":
+                if (!args.ContainsKey("protocolVersion")) return Error(id, -32602, "Missing version");
+                string requested = args["protocolVersion"] as string;
+                var supported = new[] { Protocol, "2025-06-18", "2025-03-26", "2024-11-05" };
+                result = new {
+                    protocolVersion = Array.IndexOf(supported, requested) < 0 ? Protocol : requested,
+                    capabilities = new { tools = new { listChanged = false } },
+                    serverInfo = new { name = "zenny-harness", version = Zenny.Version }
+                };
+                initialized = true;
+                break;
+            case "ping": result = new Map(); break;
+            case "tools/list":
+                if (!initialized) return Error(id, -32600, "Initialize first");
+                result = new { tools = Tools };
+                break;
+            case "tools/call":
+                if (!initialized) return Error(id, -32600, "Initialize first");
+                try
+                {
+                    var fields = args.TryGetValue("arguments", out raw) ? raw as Map : new Map();
+                    if (fields == null) throw new ArgumentException();
+                    result = Call(Field(args, "name"), fields);
+                }
+                catch (Exception e)
+                {
+                    if (e is ArgumentException || e is FormatException || e is OverflowException)
+                        return Error(id, -32602, "Unknown tool or invalid arguments");
+                    result = Result(new { status = "UNVERIFIED", error = e.GetType().Name }, true);
+                }
+                break;
+            default: return Error(id, -32601, "Method not found");
+        }
+        return new { jsonrpc = "2.0", id, result };
+    }
+
+    internal static int Run()
+    {
+        int code = 0;
+        var worker = new Thread(delegate() {
+            try
+            {
+                using (var input = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8))
+                using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)))
+                {
+                    bool initialized = false;
+                    output.AutoFlush = true;
+                    string line;
+                    while ((line = input.ReadLine()) != null)
+                    {
+                        object reply = Dispatch(line, ref initialized);
+                        if (reply != null) output.WriteLine(Zenny.Json(reply));
+                    }
+                }
+            }
+            catch (IOException) { code = 1; }
+        });
+        worker.SetApartmentState(ApartmentState.MTA);
+        worker.Start();
+        worker.Join();
+        return code;
+    }
+}
