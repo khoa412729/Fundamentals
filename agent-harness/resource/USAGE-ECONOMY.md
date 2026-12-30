@@ -124,7 +124,7 @@ PY
 
 ## Fresh Claude Duet task baseline — 29 December 2026
 
-The owner supplied Duet's answer and usage report for a read-only task pinned to [`157bc13`](https://github.com/khoa412729/Fundamentals/commit/157bc1316fb4d2ee1a63a240e4c11f4839ac62b8). Duet reported 3/3 correct in 142 words in the fresh task. Codex checked the three answers supplied in chat against the pinned audit: the CI receipt kept the verification fields and reduced output by 2,693 bytes, the Debian resume route saved two connector calls and 1,832 bytes, and the peer continued from the checkpoint while Codex still had allowance. The counters below come from the supplied Duet report. Codex did not query the session log independently.
+The owner supplied Duet's answer and usage report for a read-only task pinned to [`157bc13`](https://github.com/khoa412729/Fundamentals/commit/157bc1316fb4d2ee1a63a240e4c11f4839ac62b8). Duet reported 3/3 correct in 142 words in the fresh task. Codex checked the three answers supplied in chat against the pinned audit: the CI receipt kept the verification fields and reduced output by 2,693 bytes, the Debian resume route saved two connector calls and 1,832 bytes, and the peer continued from the checkpoint while Codex still had allowance. The counters below come from the supplied Duet report. Codex did not query the session log independently. A [later read of that log](#cloud-session-on-the-pinned-task) found the same counters.
 
 | Metric | Fresh Duet task |
 |---|---:|
@@ -178,9 +178,9 @@ The owner approved these workstreams on 29 December 2026 ICT. The table reflects
 | UE-00 — Usage Audit | VERIFIED in scope. Use existing [audits](README.md#on-demand-session-usage-audit) on demand. Quota attribution remains open. | Attribute actual provider usage where visible, context/cache, tool calls, waits, retries and completed work. |
 | UE-01 — Context Economy | VERIFIED in scope. Reuse [pinned selections](#matched-tasks-and-recoverable-handoff) and recover missing evidence from source. | Lower unnecessary context per useful task while preserving required information and equivalent results. |
 | UE-02 — Execution Economy | VERIFIED in scope. Use local execution, [batching and focused observations](README.md#handoff-across-pinned-observations). | Reduce unnecessary model turns through deterministic computation, Code Mode, batching and existing device execution. |
-| UE-03 — Model & Reasoning Economy | VERIFIED for the [four tested configurations](#cloud-quality-and-observation-handoff). Claude benchmarks deferred. | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
+| UE-03 — Model & Reasoning Economy | VERIFIED for the [four tested configurations](#cloud-quality-and-observation-handoff). [Claude measurements](#claude-code-measurements-31-december-2026-ict) recorded on 31 December, one sample each. | Compare appropriate model/effort choices for actual workload classes, within the owner's chosen subscriptions and capabilities. |
 | UE-04 — Session & Cache Economy | PARTIAL. Verified [controlled compaction](#automatic-compaction-and-cache-stability), [two-hour gaps](#two-hour-cache-observations) and [manual continuation after exhaustion](#natural-usage-limits-and-continuation). Default trigger unverified. | Optimize context lifetime, cache creation/read, resume, handoff and useful peer consultation. |
-| UE-05 — Integrated Adoption | VERIFIED for deployment. Shared instructions and [Claude Code startup](#claude-code-startup) checked. Claude behavior remains unmeasured. | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
+| UE-05 — Integrated Adoption | VERIFIED for deployment. Shared instructions and [Claude Code startup](#claude-code-startup) checked. [Claude task costs](#claude-code-measurements-31-december-2026-ict) measured on 31 December. The effect of the guidance itself remains unmeasured. | Apply proven improvements in real recurring work, measure and consolidate evidence without adding infrastructure. |
 
 #### UE-00 — Usage Audit
 
@@ -1318,6 +1318,31 @@ Owner requested completion of deferred Claude work. Zenny Windows CLI 2.1.358, s
 | Full | 6 | 86964 | 64240 | 1137 | 14.4 |
 
 The selected trial used 36,823 input versus 151,210 in full. Shared five-hour and weekly usage moved from 12/2 to 25/3 percent across multiple operations before the pinned comparison. No trial-level allowance attribution.
+
+### Cloud session on the pinned task
+
+31 December 2026, 06:42 ICT, four minutes before the Zenny record above reached main. At the owner's request a fresh Claude Code 2.1.358 cloud session with only this repository attached received the [pinned prompt](#same-task-for-the-claude-code-comparison) verbatim. The Duet and cloud columns were counted from the sessions' own event logs, and the Duet log matches the supplied report in every counter. The Zenny column repeats the record above. Same model in all three.
+
+| Metric | Fresh Duet | Claude Code cloud | Claude Code Zenny, isolated |
+|---|---:|---:|---:|
+| Correct answers | 3/3 | 3/3 | 3/3 |
+| Words before telemetry, limit 150 | 142 | 123 | 160 |
+| Ordinary input | 8 | 10 | 6 |
+| Cache creation | 202,854 | 54,031 | 16,015 |
+| Cache read | 891,447 | 476,899 | 25,733 |
+| Total input | 1,094,309 | 530,940 | 41,754 |
+| First call input | 255,769 | 97,265 | not recorded |
+| Output | 4,380 | 2,522 | 1,265 |
+| Reasoning within output | 2,670 | 196 | not recorded |
+| Model calls | 4 | 5 | 3 |
+| Tool calls | 7 | 5 | 4 |
+
+- **Starting context dominates.** The cloud run used 51.5% less input than Duet with one more model call, because it began 158,504 tokens lighter and every call rereads the start. The isolated Zenny run averaged 13,918 input tokens per call. The cloud session opened with 20 plugins, 23 MCP servers, 229 skills and 318 tools listed. The share of each in the 97,265 tokens was not measured.
+- **Work differed at the edges.** The cloud run fetched the commit, counted its own telemetry and reported to the session that started it. Its answer needed two shell calls. Duet left telemetry to its channel session, outside these counters. Zenny read a prepared export.
+- **Effort differed or is unknown.** Duet ran at xhigh. The cloud session exposed no effort level. Do not read the output and reasoning gap as a client difference.
+- **Limits.** One run per arm. Other sessions shared the allowance, so no allowance change is attributed. This covers one small read-only repository task.
+
+For a small repository question, prefer a session with few plugins and connectors. Measure the share of plugins and connectors only if the owner wants the cloud start reduced.
 
 ### Model, effort and continuation
 
