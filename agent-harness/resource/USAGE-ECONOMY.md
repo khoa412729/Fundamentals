@@ -924,3 +924,16 @@ Sol Low follow-up on the same isolated d1beef0 fixtures and prompts, later cache
 [POCO #107](https://github.com/khoa412729/POCO/pull/107) installed on Debian (20b5eb7), 162/162 tests. CLI 0.179.0 workspace-write still returned EPERM with the single Settings socket configured in the network proxy. Sol Low reported denial accurately in 14 seconds (10181 noncached) instead of claiming the session was absent. Native Desktop Commander completed all five steps on display 38 and closed it. No open app sessions remained. No persistent sandbox changes. Direct CLI session control remains unresolved.
 
 Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Reuse the [resource recipes](README.md), [UE-00–05 roadmap](#master-roadmap--ue-00-to-ue-05) and [latest matched results](#ranked-tool-audit-and-live-trials). Preserve owner model/account choice. Claude remains deferred. See [current device routing](#device-routing-adoption-30-december-2026-ict) and [Windows audit](#zenny-windows-verification). Open work includes fresh ChatGPT routing, direct CLI socket support, platform history masking, natural quota handoff and comparable complete-cycle productivity evidence. Do not force limits or repeat completed trials just to recover context.
+
+### UE-03 final answer length and completeness
+
+For matched Sol and Astra Low/High trials, run `python session-usage.py --codex-turns --answer-tokens` with the existing root and time window. Install optional tiktoken for this mode. Its first use may download the public o200k_base vocabulary. Text stays local. Record per trial:
+
+| Task | Model | Effort | Output tokens | Final answer tokens | Final chars | Correctly covered / requested | Missing or incorrect items |
+| --- | --- | --- | ---: | ---: | ---: | --- | --- |
+
+Use `usage_delta.output_tokens` for the provider counter and `final_answer_tokens` for the shared o200k_base length of the visible Markdown including inline code. Do not subtract the two or infer quota. Count the completion's last_agent_message or explicit assistant final_answer once. Missing, conflicting or aborted replies are unknown. Historical aggregate output alone cannot supply these fields.
+
+Review the final reply against the same explicit response requirements for all models before comparing lengths. Award one point per correctly covered item verified against evidence. Report the fraction and omissions separately from artifact quality and test results. For example, if the prompt requests changes and test results, a concise reply covering both earns 2/2. Use N/A for no requested response items and unknown for unavailable text. Compare within task. Never award points for verbosity.
+
+Verified locally with 23 tests and a synthetic CLI receipt (Xin chào, 8 characters, 3 reference tokens). No historical scores inferred.
