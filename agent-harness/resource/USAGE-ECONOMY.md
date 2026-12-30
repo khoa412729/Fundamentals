@@ -943,3 +943,16 @@ Use `usage_delta.output_tokens` for the provider counter and `final_answer_token
 Review the final reply against the same explicit response requirements for all models before comparing lengths. Award one point per correctly covered item verified against evidence. Report the fraction and omissions separately from artifact quality and test results. For example, if the prompt requests changes and test results, a concise reply covering both earns 2/2. Use N/A for no requested response items and unknown for unavailable text. Compare within task. Never award points for verbosity.
 
 Verified locally with 23 tests and a synthetic CLI receipt (Xin chào, 8 characters, 3 reference tokens). No historical scores inferred.
+
+#### Code trial reply audit (30 December 2026 ICT)
+
+Matched d1beef0 fixtures. Secondary evidence from the retained CLI final_answer excerpts (420-character display limit), measured with tiktoken 0.14.0 o200k_base. Output column uses the original CLI turn.completed counters pending local rollout reconciliation. For “Report result briefly”, score one point for the implemented change and one for a correct test result against the independent reruns. No inference about general verbosity.
+
+| Model | Output | Visible tokens | Characters | Coverage | Verified tests |
+|---|---:|---:|---:|---:|---:|
+| Sol 6.2 Low |785|unknown|≥420|2/2 in excerpt|21|
+| Sol 6.2 High |1155|76|345|2/2|21|
+| Astra 6.3 Low |654|79|361|2/2|22|
+| Astra 6.3 High |718|81|390|2/2|21|
+
+Sol High recorded the largest output count yet had the shortest of the three complete replies. Astra Low and High differed by two visible tokens. The prompt asked for brevity. Sol Low reached the excerpt limit, so full length is unknown. Reconcile against the original sessions on POCO when available. The separate Markdown edit requested a file rather than specific chat content, so its response coverage is N/A.
