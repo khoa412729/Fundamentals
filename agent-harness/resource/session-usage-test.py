@@ -278,6 +278,82 @@ class UsageTest(unittest.TestCase):
             dict(compacted_rows_before=1, input_tokens=16, cached_input_tokens=8, noncached_input_tokens=8),
             dict(compacted_rows_before=2, input_tokens=8, cached_input_tokens=4, noncached_input_tokens=4)])
 
+    def limit_turn(self):
+        rows = self.complete_turn(1, "a", 8, 8)
+        rows[2]["payload"]["rate_limits"] = {
+            "limit_id": "codex", "primary": {"window_minutes": 300, "used_percent": 100.0,
+                                             "resets_at": int(audit.timestamp(t(20)).timestamp())}}
+        rows[-1]["payload"]["error"] = {"codex_error_info": "usage_limit_exceeded",
+                                        "message": "private error"}
+        return rows
+
+    def test_limit_reports_first_restart_even_if_interrupted(self):
+        failed = self.limit_turn()
+        self.write_turns("a.jsonl", failed + [self.boundary(25, "task_started", "b"),
+                         self.context(26, "b"), *self.complete_turn(30, "c", 16, 8)])
+        first, later = audit.codex_turns(self.root, profile=True)["turns"]
+        self.assertEqual(first["usage_limit"], dict(window_minutes=300, reported_reset_in_ms=16000,
+                                                    next_start_gap_ms=21000))
+        self.assertIn("overlapping_turn", later["issues"])
+        self.assertIsNone(later["usage_delta"])
+        self.assertNotIn("private", json.dumps(first))
+        self.assertNotIn("usage_limit", audit.codex_turns(self.root)["turns"][0])
+        group = next(g for g in audit.codex_turn_summary(self.root, profile=True)["groups"]
+                     if g["terminal"] == "error_reported")
+        self.assertEqual((group["usage_limit_events"], group["limits_with_next_start"]), (1, 1))
+        self.assertNotIn("next_start_gap_ms", group)
+        window, = audit.codex_turns(self.root, until=audit.timestamp(t(25)), profile=True)["turns"]
+        self.assertIsNone(window["usage_limit"]["next_start_gap_ms"])
+
+    def test_limit_keeps_latest_codex_meter_separate(self):
+        for name in ("premium", "codex"):
+            with self.subTest(name=name):
+                rows = self.limit_turn()
+                rows.insert(-1, {"timestamp": t(3), "type": "event_msg", "payload": {
+                    "type": "token_count", "rate_limits": {"limit_id": name}}})
+                self.write_turns("a.jsonl", rows)
+                record, = audit.codex_turns(self.root, profile=True)["turns"]
+                expected = {"next_start_gap_ms": None}
+                if name == "premium":
+                    expected.update(window_minutes=300, reported_reset_in_ms=16000)
+                self.assertEqual(record["usage_limit"], expected)
+
+    def test_limit_requires_explicit_code_and_valid_boundary(self):
+        for kind in ("meter", "text", "wrong_id", "aborted"):
+            with self.subTest(kind=kind):
+                rows = self.limit_turn()
+                p = rows[-1]["payload"]
+                if kind == "meter":
+                    del p["error"]
+                elif kind == "text":
+                    p["error"] = {"message": "usage_limit_exceeded"}
+                elif kind == "wrong_id":
+                    p["turn_id"] = "unrelated"
+                else:
+                    p["type"] = "turn_aborted"
+                self.write_turns("a.jsonl", rows)
+                self.assertNotIn("usage_limit", audit.codex_turns(self.root, profile=True)["turns"][0])
+
+    def test_limit_ambiguous_meter_and_broken_restart_stay_unknown(self):
+        for kind in ("two", "foreign", "expired", "invalid", "missing"):
+            with self.subTest(kind=kind):
+                failed = self.limit_turn()
+                meter = failed[2]["payload"]["rate_limits"]
+                if kind == "two":
+                    meter["secondary"] = meter["primary"]
+                elif kind == "foreign":
+                    meter["limit_id"] = "other"
+                elif kind == "expired":
+                    meter["primary"]["resets_at"] = 1
+                elif kind == "invalid":
+                    meter["primary"]["resets_at"] = 10**40
+                else:
+                    meter.clear()
+                self.write_turns("a.jsonl", failed + [self.boundary(5, "task_complete", "lost"),
+                                 *self.complete_turn(6, "b", 16, 8)])
+                first = audit.codex_turns(self.root, profile=True)["turns"][0]
+                self.assertEqual(first["usage_limit"], {"next_start_gap_ms": None})
+
     def test_profile_gap_uses_previous_terminal_even_outside_window(self):
         first = self.complete_turn(1, "a", 8, 8)
         first[-1]["timestamp"] = "2026-12-27T07:00:04.999999+07:00"

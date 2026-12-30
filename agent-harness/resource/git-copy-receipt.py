@@ -44,6 +44,15 @@ def file_stamp(s):
     return (s.st_dev, s.st_ino, s.st_mode, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
 
 
+def opened_same_file(before, opened):
+    # Windows lstat and fstat can disagree about ctime for the same file.
+    # Compare ctime across like observations below, preserving both checks.
+    if os.name == "nt":
+        return (file_stamp(before)[:-1] == file_stamp(opened)[:-1]
+                and getattr(before, "st_birthtime_ns", None) == getattr(opened, "st_birthtime_ns", None))
+    return file_stamp(before) == file_stamp(opened)
+
+
 def inspect(root, row, algorithm):
     name, mode, kind, expected = row
     result = {"path": name, "source_mode": mode, "expected_oid": expected}
@@ -53,8 +62,12 @@ def inspect(root, row, algorithm):
     try:
         # The explicitly supplied root may be a link; do not traverse a linked
         # descendant directory while reconciling the repository-relative paths.
-        for parent in path.relative_to(root).parents:
-            if parent != Path(".") and (root / parent).is_symlink():
+        for parent in reversed(path.relative_to(root).parents):
+            if parent == Path("."):
+                continue
+            info = (root / parent).lstat()
+            if stat.S_ISLNK(info.st_mode) or (os.name == "nt" and
+                    info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT):
                 return {**result, "status": "symlink_parent"}, 0
         before = path.lstat()
         if mode == "120000":
@@ -72,14 +85,15 @@ def inspect(root, row, algorithm):
             fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
             with os.fdopen(fd, "rb") as file:
                 initial = os.fstat(file.fileno())
-                if file_stamp(initial) != file_stamp(before):
+                if not opened_same_file(before, initial):
                     return {**result, "status": "changed_during_read"}, 0
                 h = blob_hash(algorithm, initial.st_size)
                 for chunk in iter(lambda: file.read(1024 * 1024), b""):
                     count += len(chunk)
                     h.update(chunk)
-                after = os.fstat(file.fileno())
-            if count != initial.st_size or file_stamp(path.lstat()) != file_stamp(after):
+                finished = os.fstat(file.fileno())
+            after = path.lstat()
+            if count != initial.st_size or file_stamp(initial) != file_stamp(finished):
                 return {**result, "status": "changed_during_read"}, count
         if file_stamp(before) != file_stamp(after):
             return {**result, "status": "changed_during_read"}, count
