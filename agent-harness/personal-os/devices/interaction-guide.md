@@ -1,6 +1,6 @@
 # Device interaction
 
-For changing Windows content, the [watch command](zenny/README.md) observes one chosen HWND and PID through a local pipe. Prefer semantic state where sufficient. Confirm identity and current application state before action. A frame alone does not prove the intended effect.
+For changing Windows content, the [watch command](zenny/README.md) observes one chosen HWND and PID through a local pipe. Use tiles for sparse visual changes if the consumer tracks baseSeq, or png for independent images. Prefer semantic state where sufficient. Confirm identity and current application state before action. A frame alone does not prove the intended effect.
 
 [Zenny Harness](zenny/README.md) provides Windows status, legacy receipt counts and verified file copy in one EXE. For an exact destination that should be created or already match, use its copy command and check the returned digest. Use native tools for other file semantics. See the [application roadmap](ZENNY.md).
 

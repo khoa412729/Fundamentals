@@ -1,16 +1,32 @@
-# Zenny Harness 0.2.0
+# Zenny Harness 0.2.1
 
 ## Local realtime observation
 
-Launch ZennyHarness.exe watch HWND PID INTERVAL_MS [png] with redirected stdin and stdout. Use decimal handles for a chosen window and its owning process. Interval is the desired minimum time between sample starts in milliseconds. The initial frame and changed frames are emitted as JSON lines. Metadata only by default. The optional png argument includes base64 client-area pixels, potentially sensitive. Keep pipes local and do not log images. No listener, microphone, desktop fallback, input injection or model calls.
+Launch ZennyHarness.exe watch HWND PID INTERVAL_MS [png|tiles] with redirected stdin and stdout. Use decimal handles for a chosen window and its owning process. Interval is the desired minimum time between sample starts in milliseconds. The initial frame and changed frames are emitted as JSON lines. Metadata only by default. The optional png argument includes base64 client-area pixels, potentially sensitive. Keep pipes local and do not log images. No listener, microphone, desktop fallback, input injection or model calls.
 
 Keep stdin open. Send stop followed by a newline or close stdin and drain stdout until the end record. Sequence numbers refer to changed samples within this process. captureMs and emitMs use its monotonic clock, before encoding for transmission. A writer can block on a full pipe. One pending sample is replaceable, bytes already in flight cannot be recalled. Drain continuously. A wedged target may block PrintWindow in the background capture thread. The client can terminate its own watch process. Exit 1 reports binding or capture failure.
 
-The caller verifies window identity. PID and thread checks reduce accidental retargeting but cannot exclude handle reuse within a thread. No silent fallback to a wider region. Hidden or minimized targets are unavailable. Unsupported GPU surfaces can return blank or stale pixels. An unchanged stream is not proof of application success. Every sample still incurs PNG encoding. No desktop-scale FPS guarantee.
+The caller verifies window identity. PID and thread checks reduce accidental retargeting but cannot exclude handle reuse within a thread. No silent fallback to a wider region. Hidden or minimized targets are unavailable. Unsupported GPU surfaces can return blank or stale pixels. An unchanged stream is not proof of application success. The producer compares exact BGR rows before encoding. Metadata-only sessions do not encode PNGs. No desktop-scale FPS guarantee.
 
 The Windows regression builds a separate offscreen nonactivating form and checks decoded pixels. A Zenny run at 640 by 360 and a 16 ms requested interval observed ten commanded changes with 19.18 ms median and 46.92 ms maximum command-to-PNG time via local pipes, excluding decode. Over 1513 ms including deliberate backpressure, 68 samples produced 29 changed images, 14 sent and 15 replaced. EOF, stop, target closure and incorrect PID tested. This is not model latency. See [source review](RESEARCH.md).
 
 A repeat caught a real intermediate gray background erase in the test form. The fixture now paints in one pass. Four independent repeats on Zenny verified 40/40 requested pixel values. Pooled median 25.105 ms, nearest-rank p95 38.35 ms, max 44.94 ms. Each run replaced 15 queued changes under deliberate backpressure. Intermediate frames remain possible in real apps. Always verify the intended effect, not just any change.
+
+## Changed regions (0.2.1)
+
+Use watch HWND PID INTERVAL_MS tiles to request lossless partial updates. As with png this exposes the chosen window contents to the local reader. Begin with a full PNG and keep one canvas per stream. A full frame has baseSeq zero and replaces the canvas. For a delta, require baseSeq equal to the last applied seq and identical canvas dimensions. Paste each tiles entry at its physical x,y using its PNG dimensions. Edge tiles can be smaller than 128 by 128. Advance seq only after applying the entire update. Restart the stream for a new full image if the reader loses its base. Do not discard intermediate deltas independently.
+
+When the producer replaces a pending update, resizes, or changes every tile it sends a full frame. The writer also checks base continuity. PrintWindow still renders the entire surface. High-motion content may see little benefit. This mode is opt-in. Ordinary png readers keep receiving full images.
+
+Windows acceptance at 1920x1080. The offscreen fixture moves a 19x19 block between opposite edges. The optional measure.py uses Pillow locally to reconstruct every image and compare all RGB bytes. Run python measure.py APP_EXE FIXTURE_EXE tiles or png with the fixture compiled as in Windows CI. No additional app dependencies. Each run includes an initial image, a half-second idle period and twelve changes. Latency is from sending a change to receiving the JSON line, excluding decoding. Byte totals exclude the initial image and end record. CPU is cumulative process time for the watcher only, including startup, measured with GetProcessTimes.
+
+| Version and mode | Median ms | Update bytes | CPU ms | Samples |
+|---|---:|---:|---:|---:|
+| 0.2.0 png | 77.75 | 132632 | 1703 | 36 |
+| 0.2.1 png | 62.98 | 132929 | 1359 | 59 |
+| 0.2.1 tiles | 18.72 | 11605 | 891 | 52 |
+
+Single runs on Zenny with a 16 ms requested interval. All 13 images per run matched. The separate slow-reader test observed 11 replacements and a full frame after the gap. Resize to 641x361 also produced a full image. No GPU, network or model latency claim.
 
 ## Build and basic use
 

@@ -22,10 +22,19 @@ class Fixture : Form
     }
     void PaintTest(Graphics g)
     {
+        if (patch)
+        {
+            g.Clear(Color.Navy);
+            if (value >= 20) g.DrawImageUnscaled(pattern, 0, 0);
+            using (var brush = new SolidBrush(Color.FromArgb(value, 80, 100)))
+                g.FillRectangle(brush, value % 2 == 0 ? 1901 : 50, 1061, 19, 19);
+            return;
+        }
         g.Clear(Color.FromArgb(value, 80, 100));
         if (value > 10) g.DrawImageUnscaled(pattern, 0, 0);
     }
     int value;
+    bool patch;
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == 0x318 || m.Msg == 0x317)
@@ -35,18 +44,31 @@ class Fixture : Form
             return;
         }
         base.WndProc(ref m);
+        // The hosted desktop can be smaller than the synthetic surface.
+        // WM_GETMINMAXINFO: ptMaxTrackSize follows four POINT structures.
+        if (patch && m.Msg == 0x24)
+        {
+            System.Runtime.InteropServices.Marshal.WriteInt32(m.LParam, 32, 1920);
+            System.Runtime.InteropServices.Marshal.WriteInt32(m.LParam, 36, 1080);
+        }
     }
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
     [STAThread]
-    static void Main()
+    static void Main(string[] args)
     {
+        bool hd = args.Length > 0;
+        if (hd) SetThreadDpiAwarenessContext(new IntPtr(-4));
         using (var f = new Fixture())
         {
+            f.patch = hd;
             f.ShowInTaskbar = false;
             f.StartPosition = FormStartPosition.Manual;
             f.Location = new Point(-30000, -30000);
             f.FormBorderStyle = FormBorderStyle.None;
-            f.ClientSize = new Size(320, 180);
+            if (hd) f.MaximumSize = new Size(1920, 1080);
+            f.ClientSize = hd ? new Size(1920, 1080) : new Size(320, 180);
             f.Show();
             f.Update();
             Console.WriteLine(f.Handle.ToInt64());
@@ -55,7 +77,7 @@ class Fixture : Form
                 while ((line = Console.ReadLine()) != null)
                 {
                     int v = int.Parse(line);
-                    f.Invoke((Action)delegate { f.value = v; f.Invalidate(); f.Update(); });
+                    f.Invoke((Action)delegate { f.value = v; if (f.patch && v == 50) f.ClientSize = new Size(641, 361); f.Invalidate(); f.Update(); });
                     Console.WriteLine(v);
                 }
                 f.BeginInvoke((Action)delegate { Application.ExitThread(); });
