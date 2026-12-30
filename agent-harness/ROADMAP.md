@@ -23,8 +23,7 @@ Updated 30 December 2026 ICT. v3.2 remains the latest version; no new version is
 | v2.2 | Continuous Learning | Accepted — limited-scope POC | Verified operational observations, controlled experiments and staged advice |
 | v2.3 | Autonomous Operations | Accepted — limited-scope POC | Bounded user-activated recovery and blocker classification |
 | v3.0 | Personal AI Operating System | Accepted — limited-scope POC | Unified bounded cross-domain facade, two live connectors, common ledger |
-| v3.1 | Runtime Integration | Retired with ACC on 25 December 2026 | Submitted work to the ACC queue |
-| v3.2 | Production Adoption | Accepted — limited scope | Three scoped production artifacts; the fourth, an ACC health report, was removed with ACC |
+| v3.2 | Production Adoption | Accepted — limited scope | Three scoped production artifacts |
 
 ## Proposed acceptance gates (to refine before implementation)
 
@@ -55,7 +54,7 @@ Chat remains the primary cognitive and coordination environment. Work, Codex, pa
 
 ## Development policy
 
-Advance versions after evidence-based acceptance, not simply because the version is on the roadmap. Record limitations, actual failures, corrections and measured metrics separately from estimates. Future milestones have no committed dates; proposed gates and sequencing may change after real use. v0.8 is accepted within its [documented POC scope](persistent-goals/acceptance-v0.8.0.json), including a real user-activated new-conversation continuation with explicit user attestation. v0.9 is accepted within the [cooperative serial POC scope](orchestration/acceptance-v0.9.0.json); independent and dependent goals, shared path arbitration, stale CAS and predecessor replay verified. v1.0 is accepted within the [documented two-domain scope](unified/acceptance-v1.0.0.json); unified routing, seeded QA repair, real bounded ACC reads and GitHub checkpoint replay verified. v1.1 is accepted within the [documented scope](improvement/acceptance-v1.1.0.json): pinned incidents, matched model fixtures, actual bounded read-only replay and gated staged improvement. Production adoption remains unapproved. v1.2 is accepted within the [limited POC scope](resource/acceptance-v1.2.0.json): matched live immutable reads, exact-field context projection and regression checks. Provider token use and broader operational savings remain unverified; opt-in utility, no production policy change.
+Advance versions after evidence-based acceptance, not simply because the version is on the roadmap. Record limitations, actual failures, corrections and measured metrics separately from estimates. Future milestones have no committed dates; proposed gates and sequencing may change after real use. v0.8 is accepted within its [documented POC scope](persistent-goals/acceptance-v0.8.0.json), including a real user-activated new-conversation continuation with explicit user attestation. v0.9 is accepted within the [cooperative serial POC scope](orchestration/acceptance-v0.9.0.json); independent and dependent goals, shared path arbitration, stale CAS and predecessor replay verified. v1.0 is accepted within the [documented two-domain scope](unified/acceptance-v1.0.0.json); unified routing, seeded QA repair, bounded reads and GitHub checkpoint replay verified. v1.1 is accepted within the [documented scope](improvement/acceptance-v1.1.0.json): pinned incidents, matched model fixtures, actual bounded read-only replay and gated staged improvement. Production adoption remains unapproved. v1.2 is accepted within the [limited POC scope](resource/acceptance-v1.2.0.json): matched live immutable reads, exact-field context projection and regression checks. Provider token use and broader operational savings remain unverified; opt-in utility, no production policy change.
 
 
 v1.3 Experience Reuse: [acceptance](experience/acceptance-v1.3.0.json). Opt-in, three pinned patterns; trusted adapter required.
@@ -77,17 +76,15 @@ v2.3 accepted within [bounded recovery POC](autonomous/acceptance-v2.3.0.json). 
 
 [Acceptance](personal-os/acceptance-v3.0.0.json): 400 checks, two completed actual jobs, five source-review domains, two connectors. General workflow/skill orchestration, broader administrative outcomes, fresh-chat v3 test, native activation and end-to-end resource measurements remain open. No automatic authorization or policy change.
 
-## v3.1 — Runtime Integration
-
-Retired with ACC on 25 December 2026. It submitted bounded work to the ACC queue; the code and its [acceptance](https://github.com/khoa412729/Fundamentals/blob/dcf4aa934b3737ad47db92dd113a492bac50a038/agent-harness/runtime/acceptance-v3.1.0.json) are in the last version that held them.
-
 ## v3.2 — Production Adoption
 
-PASS_LIMITED_SCOPE: three scoped production artifacts, 265 pinned baseline blobs and 13 local methods, 34 historical plan rows. The acceptance also counts an ACC health workflow, which was removed with ACC. [Acceptance](production/acceptance-v3.2.0.json). No classroom pilot, external administrative signoff, upstream skill installation, new engine or automatic activation. Next: use artifacts and measure actual outcomes; no speculative version growth.
+PASS_LIMITED_SCOPE: three scoped production artifacts, 265 pinned baseline blobs and 13 local methods, 34 historical plan rows. [Acceptance](production/acceptance-v3.2.0.json). No classroom pilot, external administrative signoff, upstream skill installation, new engine or automatic activation. Next: use artifacts and measure actual outcomes; no speculative version growth.
 
 ## Cross-track direction
 
-ACC was retired and deleted by the owner on 25 December 2026. Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md#cross-track-direction--28-december-2026).
+Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md#cross-track-direction--28-december-2026).
+
+[Version history](https://github.com/khoa412729/Fundamentals/blob/a8e930851773ac0743490fd3d6104a7c100e29de/agent-harness/ROADMAP.md)
 
 **30 December — Usage Economy · MONITORING.** The current development phase is closed. Use the [adopted practices](resource/README.md) in everyday work. Record new evidence when it arises and maintain the tools on demand. The [current handoff](resource/USAGE-ECONOMY.md#handoff) covers open observations and the scope of [Claude Code adoption](resource/USAGE-ECONOMY.md#claude-code-startup). Subscription savings remain unverified.
 

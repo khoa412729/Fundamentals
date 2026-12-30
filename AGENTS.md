@@ -4,11 +4,13 @@ Codex and Claude Code are peer engineers with equal technical autonomy within th
 
 ## Start or resume
 
-Read the current [portfolio](agent-harness/operational/PORTFOLIO.md) and follow the relevant project record. For a switch or abrupt stop use [§5](agent-harness/operational/PORTFOLIO.md#5-handover--resume-protocol). Compare GitHub, staged, unstaged and untracked work, live effects and receipts before continuing. Chat, local memory and past acceptance are insufficient. Keep evidence current in the existing record as work proceeds. Never publish secrets, private paths, payloads or personal records.
+**Current state first.** For status, architecture and roadmap requests (including “all”), report only current work, operational capabilities, monitoring and live plans. Prefer the latest owner decisions and verified state over stale memory, summaries and historical records. Leave deleted, retired, deprecated, abandoned and superseded items out of default context, examples, suggestions and routing. Do not resume them without explicit owner direction. Mention them only on request or when necessary to explain a current issue or a verified dependency. Preserve historical evidence for targeted retrieval.
+
+Read the relevant current sections of the [portfolio](agent-harness/operational/PORTFOLIO.md) and follow the relevant project record. For a switch or abrupt stop use [§5](agent-harness/operational/PORTFOLIO.md#5-handover--resume-protocol). Compare GitHub, staged, unstaged and untracked work, live effects and receipts before continuing. Chat, local memory and past acceptance are insufficient. Keep evidence current in the existing record as work proceeds. Never publish secrets, private paths, payloads or personal records.
 
 - [Peer setup and recovery](agent-harness/operational/PEER-CODING.md) covers Windows, Debian, clients, APIs, CI and deployment. [README](README.md) maps the repository. Read applicable nested AGENTS.md files for the paths you touch. CLAUDE.md imports this file.
-- [Personal AI OS](agent-harness/production/README.md) coordinates existing workflows. ACC was retired and deleted by the owner on 25 December 2026; do not restore it or route work through it. For Zenny and POCO check [device status](agent-harness/personal-os/devices/OPERATIONAL-STATUS.md) and current connectivity.
-- [Rift Suite](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md) work resumed on 24 December 2026 at the owner's word. It is one offline champion-select app since 25 December; Core, Laboratory and Yi Lab are retired. [Sandbox](https://github.com/khoa412729/Sandbox/blob/main/AGENTS.md) owns experiments. OCI is retired (owner-confirmed 2026-12-21); its history stays in the portfolio. Reference forks supply evidence and reusable mechanisms only.
+- [Personal AI OS](agent-harness/production/README.md) coordinates existing workflows. For Zenny and POCO check [device status](agent-harness/personal-os/devices/OPERATIONAL-STATUS.md) and current connectivity.
+- [Rift Suite](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md) work resumed on 24 December 2026 at the owner's word. It is one offline champion-select app since 25 December. [Sandbox](https://github.com/khoa412729/Sandbox/blob/main/AGENTS.md) owns experiments. Reference forks supply evidence and reusable mechanisms only.
 
 ## Execution
 
