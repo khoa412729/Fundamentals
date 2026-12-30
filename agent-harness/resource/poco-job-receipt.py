@@ -9,7 +9,8 @@ STATUS_FIELDS = ("id", "title", "state", "created", "ended", "exit_code",
                  "signal", "repeat", "runs")
 
 
-def receipt(lines, ids=()):
+def receipt(lines, ids=(), *, omit_title=False):
+    fields = tuple(k for k in STATUS_FIELDS if not omit_title or k != "title")
     rows = {}
     for number, line in enumerate(lines, 1):
         if not line.strip():
@@ -23,7 +24,7 @@ def receipt(lines, ids=()):
         ident = row["id"]
         if ident in rows:
             raise ValueError(f"duplicate job identity on line {number}")
-        rows[ident] = {key: row[key] for key in STATUS_FIELDS if key in row}
+        rows[ident] = {key: row[key] for key in fields if key in row}
     requested = list(dict.fromkeys(ids)) if ids else list(rows)
     return {
         "jobs": [rows[ident] for ident in requested if ident in rows],
@@ -34,9 +35,10 @@ def receipt(lines, ids=()):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ids", nargs="*", help="specific job IDs; default: all listed jobs")
+    parser.add_argument("--omit-title", action="store_true", help="exclude free-text job titles")
     args = parser.parse_args()
     try:
-        result = receipt(sys.stdin, args.ids)
+        result = receipt(sys.stdin, args.ids, omit_title=args.omit_title)
     except ValueError as exc:
         parser.exit(1, f"poco-job-receipt: {exc}\n")
     print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))

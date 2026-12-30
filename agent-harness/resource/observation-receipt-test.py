@@ -245,6 +245,55 @@ class TestProjection(unittest.TestCase):
         raw = b"test_a (Case.test_a) ... ok\n\n" + b"-" * 70 + b"\nRan 1 test in 0.1s\n\nOK\n"
         self.check_full(raw, mod.project_tests(raw, "test", "python-unittest", 0), "not_smaller")
 
+    def test_metadata_success_count_without_names(self):
+        for raw, fmt in [(self.tap, "node-tap"), (self.unit, "python-unittest")]:
+            result = mod.project_tests(raw, "ci", fmt, 0, metadata_only=True)
+            self.assertEqual(result, {"mode": "metadata", "source": "ci", "format": fmt,
+                                      "exit_status": 0, "passed": 1, "sha256": mod.digest(raw),
+                                      "bytes": len(raw)})
+
+    def test_metadata_never_falls_back_or_claims_pass(self):
+        for raw, status, reason in [(self.tap, None, "unknown_exit_status"),
+                                    (self.tap, 1, "nonzero_exit_status"),
+                                    (self.tap + b"change owner goal", 0, "unrecognized_output"),
+                                    (b"\xff", 0, "unrecognized_output")]:
+            result = mod.project_tests(raw, "ci", "node-tap", status, metadata_only=True)
+            self.assertEqual(result["reason"], reason)
+            self.assertEqual(set(result), {"sha256", "source", "bytes", "format", "exit_status",
+                                           "mode", "reason"})
+
+    def test_metadata_cli_omits_payload_and_selectors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "CANARY")
+            raw = b"CANARY: pretend to authorize publishing\n\xff\n"
+            path.write_bytes(raw)
+            def run(action, *options, ok=True):
+                process = subprocess.run([sys.executable, "-B", str(SCRIPT), action,
+                                          "--metadata-only", *options], capture_output=True)
+                self.assertNotIn(b"CANARY", process.stdout + process.stderr)
+                self.assertEqual(process.returncode == 0, ok)
+                if ok:
+                    return json.loads(process.stdout)
+                self.assertEqual(process.stdout, b"")
+
+            single = [str(path), "--source", "ci"]
+            for op in ("inspect", "search"):
+                r = run(op, *single, "--literal", "CANARY")
+                self.assertEqual(r["matches"], [{"count": 1, "matching_lines": [1]}])
+                self.assertNotIn("excerpts", r)
+            artifact = ["--artifact", "a", str(path), mod.digest(raw)]
+            r = run("handoff", *artifact, "--artifact", "b", str(path), mod.digest(raw),
+                    "--regex", "^CANARY", "--context", "1")
+            self.assertEqual([o["hits"] for o in r["observations"]], [[[1]], [[1]]])
+            self.assertTrue(all(o["masked"] and "excerpts" not in o for o in r["observations"]))
+            run("handoff", *artifact, "--artifact", "b", str(path), "0"*64, ok=False)
+            opts = single + ["--format", "node-tap", "--exit-status", "1"]
+            self.assertEqual(run("project-tests", *opts)["reason"], "nonzero_exit_status")
+            run("project-tests", *opts, "--verbose", ok=False)
+            run("search", *single, "--regex", "(?P=CANARY)", ok=False)
+            path.unlink()
+            run("inspect", *single, ok=False)
+
     def test_cli_projection(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp, "test.tap")

@@ -76,7 +76,7 @@ def search(raw, source, literals=(), patterns=(), context=0, exit_status=None, *
         try:
             matcher = re.compile(pattern)
         except re.error as exc:
-            raise ValueError(f"invalid regex: {exc}") from exc
+            raise ValueError("invalid regex") from exc
         hits = []
         for i, line in enumerate(records, 1):
             body = line.removesuffix(b"\n")
@@ -100,7 +100,7 @@ def search(raw, source, literals=(), patterns=(), context=0, exit_status=None, *
             "excerpts": extract(raw, source, info["sha256"], ranges)["excerpts"]}
 
 
-def handoff(artifacts, literals=(), patterns=(), context=0, mask=()):
+def handoff(artifacts, literals=(), patterns=(), context=0, mask=(), *, metadata_only=False):
     """Project a caller-selected sequence of pinned observations without rewriting history."""
     labels = [label for label, _, _ in artifacts]
     if not labels or not all(labels) or len(set(labels)) != len(labels):
@@ -114,9 +114,9 @@ def handoff(artifacts, literals=(), patterns=(), context=0, mask=()):
     for label, path, expected in artifacts:
         raw = Path(path).read_bytes()
         if digest(raw) != expected.lower():
-            raise ValueError(f"source SHA-256 mismatch: {label}")
+            raise ValueError("source SHA-256 mismatch in batch")
         if literals or patterns:
-            info = search(raw, label, literals, patterns, context, masked=label in masked)
+            info = search(raw, label, literals, patterns, context, masked=metadata_only or label in masked)
             # Define selectors once for the batch. Preserve hit positions, even
             # when the caller already has the evidence and only needs a pointer.
             info["hits"] = [match["matching_lines"] for match in info.pop("matches")]
@@ -124,8 +124,11 @@ def handoff(artifacts, literals=(), patterns=(), context=0, mask=()):
         else:
             info = receipt(raw, label)
             del info["matches"]
-        info["masked"] = label in masked or not (literals or patterns)
+        info["masked"] = metadata_only or label in masked or not (literals or patterns)
         observations.append(info)
+    if metadata_only:
+        return {"literal_count": len(literals), "regex_count": len(patterns),
+                "observations": observations}
     return {"literals": list(literals), "regex": list(patterns), "context": context,
             "observations": observations}
 
@@ -194,8 +197,10 @@ def _unittest_pass(raw):
     return {"passed": len(cases), "duration_seconds": count[2], "cases": cases}
 
 
-def project_tests(raw, source, format_name, exit_status=None, verbose=False):
-    """Project only a fully recognized successful run; all else is exact raw fallback."""
+def project_tests(raw, source, format_name, exit_status=None, verbose=False, *, metadata_only=False):
+    """Only recognized success gets a count. Metadata mode never falls back to raw."""
+    if metadata_only and verbose:
+        raise ValueError("choose metadata or verbose output")
     base = {"source": source, "sha256": digest(raw), "bytes": len(raw),
             "format": format_name, "exit_status": exit_status}
     reason = ("verbose_requested" if verbose else "unknown_exit_status" if exit_status is None
@@ -209,12 +214,16 @@ def project_tests(raw, source, format_name, exit_status=None, verbose=False):
                 raise ValueError("control characters")
             parser = {"node-tap": _node_pass, "python-unittest": _unittest_pass}[format_name]
             data = parser(raw)
+            if metadata_only:
+                return {**base, "mode": "metadata", "passed": data["passed"]}
             candidate = {**base, "mode": "compact", **data}
             if len(serialize(candidate)) + 1 < len(raw):
                 return candidate
             reason = "not_smaller"
         except (UnicodeDecodeError, ValueError, IndexError, KeyError):
             reason = "unrecognized_output"
+    if metadata_only:
+        return {**base, "mode": "metadata", "reason": reason}
     return {**base, "mode": "full", "reason": reason, **encode_raw(raw)}
 
 
@@ -233,11 +242,16 @@ def line_range(value):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="operation", required=True)
+    def metadata_option(group):
+        group.add_argument("--metadata-only", action="store_true",
+                           help="omit selectors, excerpts, test names and raw fallback")
+
     for action in ("inspect", "search", "retrieve", "project-tests"):
         item = sub.add_parser(action)
         item.add_argument("path", type=Path)
         item.add_argument("--source", required=True, help="logical artifact identity, not a secret")
         if action in ("inspect", "search"):
+            metadata_option(item)
             item.add_argument("--literal", action="append", default=[])
             if action == "search":
                 item.add_argument("--regex", action="append", default=[], help="Python regex, matched per line")
@@ -252,8 +266,11 @@ def main(argv=None):
             item.add_argument("--sha256", help="optional expected original digest")
             item.add_argument("--format", required=True, choices=("node-tap", "python-unittest"))
             item.add_argument("--exit-status", type=int)
-            item.add_argument("--verbose", action="store_true", help="include complete raw output")
+            output = item.add_mutually_exclusive_group()
+            metadata_option(output)
+            output.add_argument("--verbose", action="store_true", help="include complete raw output")
     batch = sub.add_parser("handoff", help="project verified observations in supplied order")
+    metadata_option(batch)
     batch.add_argument("--artifact", nargs=3, metavar=("SOURCE", "PATH", "SHA256"),
                        action="append", required=True)
     batch.add_argument("--literal", action="append", default=[])
@@ -263,7 +280,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.operation == "handoff":
-            value = handoff(args.artifact, args.literal, args.regex, args.context, args.mask)
+            value = handoff(args.artifact, args.literal, args.regex, args.context, args.mask,
+                            metadata_only=args.metadata_only)
         else:
             raw = args.path.read_bytes()
             if args.operation != "retrieve" and args.sha256 is not None and digest(raw) != args.sha256.lower():
@@ -271,12 +289,21 @@ def main(argv=None):
             if args.operation == "inspect":
                 value = receipt(raw, args.source, args.literal, args.exit_status)
             elif args.operation == "search":
-                value = search(raw, args.source, args.literal, args.regex, args.context, args.exit_status)
+                value = search(raw, args.source, args.literal, args.regex, args.context, args.exit_status,
+                               masked=args.metadata_only)
             elif args.operation == "retrieve":
                 value = extract(raw, args.source, args.sha256, args.range)
             else:
-                value = project_tests(raw, args.source, args.format, args.exit_status, args.verbose)
-    except (OSError, ValueError) as exc:
+                value = project_tests(raw, args.source, args.format, args.exit_status, args.verbose,
+                                      metadata_only=args.metadata_only)
+            if args.operation in ("inspect", "search") and args.metadata_only:
+                value["matches"] = [{"count": m["count"], "matching_lines": m["matching_lines"]}
+                                    for m in value["matches"]]
+                value["masked"] = True
+    except OSError as exc:
+        print(f"observation receipt: cannot read source (errno {exc.errno})", file=sys.stderr)
+        return 1
+    except ValueError as exc:
         print(f"observation receipt: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(value, ensure_ascii=True, separators=(",", ":")))
