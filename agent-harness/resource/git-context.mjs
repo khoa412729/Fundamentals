@@ -166,36 +166,9 @@ function contextDelta(current,prior,{patch=false,spans=false}={}){
   receipts,reusedCount:reused,fullCount:receipts.length-reused-patched,gitProcesses:current.gitProcesses,uniquePathReads:current.uniquePathReads};
 }
 
-// Reconstruct exactly the ordinary current receipt; a missing/tampered retained source
-// is an explicit instruction to fetch the full current selection instead of guessing.
-function materializeContext(delta,prior){
- const old=priorIndex(prior);
- const receipts=delta.receipts.map(r=>{
-  const {status,lineSha256,prior:prev,prefix,suffix,spans,...identity}=r;
-  let lines;
-  if(status==='full')lines=identity.lines;
-  else if(status==='reuse'||status==='patch'||status==='spans'){
-   if(!prior||prior.commit!==delta.priorCommit||!prev)throw Error('prior receipt unavailable; read full current source');
-   const expected=status==='reuse'?lineSha256:prev.lineSha256;
-   const match=old.get(receiptKey(r))?.find(x=>x.blob===prev.blob&&x.first===prev.first&&x.last===prev.last&&lineHash(x.lines)===expected);
-   if(!match)throw Error('prior selection unavailable or changed; read full current source: '+r.path);
-   lines=match.lines;
-   if(status==='spans')lines=expandSpans(spans,lines,r.last-r.first+1);
-   if(status==='patch'){
-    if(!Number.isSafeInteger(prefix)||!Number.isSafeInteger(suffix)||prefix<0||suffix<0||
-       prefix+suffix>lines.length||!Array.isArray(identity.lines))throw Error('invalid patch; read full current source');
-    lines=lines.slice(0,prefix).concat(identity.lines,lines.slice(lines.length-suffix));
-   }
-  }else throw Error('unknown delta receipt status');
-  const full={...identity,lines};
-  if(!validLines(full)||lineHash(lines)!==lineSha256)throw Error('selection digest/range mismatch; read full current source: '+r.path);
-  return full;
- });
- return {commit:delta.commit,receipts,gitProcesses:delta.gitProcesses,uniquePathReads:delta.uniquePathReads};
-}
-// Lost prior: reread only the selected target blobs. The delta supplies the
-// pinned requests and expected identities, never source text or a mutable ref.
-async function recoverContext(delta,options){
+// Retained and Git-backed recovery use the same packet shape and counts.
+// These checks detect accidental loss. Only a trusted source can establish intent.
+function validateDelta(delta){
  if(!gitHash(delta?.commit)||!Array.isArray(delta.receipts)||!delta.receipts.length)
   throw Error('pinned delta required');
  const counts={full:0,reuse:0,patch:0};
@@ -207,6 +180,43 @@ async function recoverContext(delta,options){
  }
  if(counts.full!==delta.fullCount||counts.reuse!==delta.reusedCount||counts.patch!==(delta.patchCount??0))
   throw Error('delta selection count mismatch');
+}
+
+// Reconstruct exactly the ordinary current receipt; a missing/tampered retained source
+// is an explicit instruction to fetch the full current selection instead of guessing.
+function materializeContext(delta,prior){
+ validateDelta(delta);
+ const old=priorIndex(prior);
+ const receipts=delta.receipts.map(r=>{
+  const {status,lineSha256,prior:prev,prefix,suffix,spans,path,blob,selector,first,last}=r;
+  let lines;
+  if(status==='full')lines=r.lines;
+  else if(status==='reuse'||status==='patch'||status==='spans'){
+   if(!prior||prior.commit!==delta.priorCommit||!prev)throw Error('prior receipt unavailable; read full current source');
+   const expected=status==='reuse'?lineSha256:prev.lineSha256;
+   const match=old.get(receiptKey(r))?.find(x=>x.blob===prev.blob&&x.first===prev.first&&x.last===prev.last&&lineHash(x.lines)===expected);
+   if(!match)throw Error('prior selection unavailable or changed; read full current source: '+r.path);
+   lines=match.lines;
+   if(status==='spans')lines=expandSpans(spans,lines,r.last-r.first+1);
+   if(status==='patch'){
+    if(!Number.isSafeInteger(prefix)||!Number.isSafeInteger(suffix)||prefix<0||suffix<0||
+       prefix+suffix>lines.length||!Array.isArray(r.lines))throw Error('invalid patch; read full current source');
+    lines=lines.slice(0,prefix).concat(r.lines,lines.slice(lines.length-suffix));
+   }
+  }else throw Error('unknown delta receipt status');
+  // Keep only source fields. A consumer may edit its own copy of reused lines.
+  const full={path,blob,selector,first,last,lines};
+  if(!validLines(full)||lineHash(lines)!==lineSha256)throw Error('selection digest/range mismatch; read full current source: '+r.path);
+  if(status==='full'||status==='reuse')full.lines=lines.slice();
+  return full;
+ });
+ const gitProcesses=Number.isSafeInteger(delta.gitProcesses)&&delta.gitProcesses>=0?delta.gitProcesses:null;
+ return {commit:delta.commit,receipts,gitProcesses,uniquePathReads:new Set(receipts.map(r=>r.path)).size};
+}
+// Lost prior: reread only the selected target blobs. The delta supplies the
+// pinned requests and expected identities, never source text or a mutable ref.
+async function recoverContext(delta,options){
+ validateDelta(delta);
  const current=await gitContext(delta.commit,delta.receipts,options);
  if(current.commit!==delta.commit)throw Error('resolved commit differs from pin');
  for(const [i,row] of current.receipts.entries()){
