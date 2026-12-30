@@ -37,6 +37,26 @@ test('batched pinned reads preserve exact source, ordering, duplicate selectors 
  }finally{rmSync(cwd,{recursive:true,force:true});}
 });
 
+test('a local replacement cannot change the committed instructions in a receipt',async()=>{
+ const cwd=mkdtempSync(join(tmpdir(),'git-context-pin-'));
+ const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
+ try{
+  git('init','-q');git('config','user.name','test');git('config','user.email','test@example.invalid');
+  const save=body=>{
+   writeFileSync(join(cwd,'AGENTS.md'),body);
+   git('add','AGENTS.md');git('commit','-qm','fixture');
+   return git('rev-parse','HEAD');
+  };
+  const first=save('original guidance'),later=save('later guidance');
+  const req=[{path:'AGENTS.md',selector:'*'}];
+  const original=await gitContext(first,req,{cwd});
+  git('replace',first,later);
+  assert.deepEqual(await gitContext(first,req,{cwd}),original);
+  assert.deepEqual((await gitContext('HEAD',req,{cwd})).receipts[0].lines,['later guidance']);
+  assert.equal(git('show',first+':AGENTS.md'),'later guidance');
+ }finally{rmSync(cwd,{recursive:true,force:true});}
+});
+
 test('selection has explicit boundaries, no silent truncation and no arbitrary size cap',()=>{
  const s='# A\n## B\nword\n# C\nlast\n';
  assert.deepEqual(select(s,'# A').lines,['# A','## B','word']);

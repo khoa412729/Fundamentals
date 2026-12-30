@@ -7,7 +7,8 @@ import {readFile} from 'node:fs/promises';
 
 function git(cwd,args,input){
  return new Promise((resolve,reject)=>{
-  const child=spawn('git',args,{cwd,stdio:['pipe','pipe','pipe']});
+  // Pin the real tree even if this clone has a local history overlay.
+  const child=spawn('git',['--no-replace-objects',...args],{cwd,stdio:['pipe','pipe','pipe']});
   const stdout=[],stderr=[];
   child.stdout.on('data',b=>stdout.push(b));child.stderr.on('data',b=>stderr.push(b));
   child.on('error',reject);

@@ -51,6 +51,16 @@ class CopyTest(unittest.TestCase):
         (self.repo / "source/a").write_bytes(b"changed worktree")
         self.assertEqual(module.compare(self.repo, "HEAD", "source", self.copy), result)
 
+    def test_commit_uses_original_tree_even_with_local_replacement(self):
+        original = module.compare(self.repo, "HEAD", "source", self.copy)
+        first = original["source_commit"]
+        (self.repo / "source/a").write_bytes(b"later")
+        self.git("commit", "-qam", "later")
+        self.git("replace", first, "HEAD")
+        self.assertEqual(module.compare(self.repo, first, "source", self.copy), original)
+        self.assertEqual(module.compare(self.repo, "HEAD", "source", self.copy)["counts"]["different"], 2)
+        self.assertEqual(self.git("show", first + ":source/a"), b"later")
+
     def test_flat_and_expanded_details(self):
         result = module.compare(self.repo, "HEAD", "source", self.copy, flat=True, details=True)
         self.assertEqual(result["checked"], 4)
@@ -67,6 +77,18 @@ class CopyTest(unittest.TestCase):
         status = {r["path"]: r["status"] for r in result["entries"]}
         self.assertEqual(status["sub/b"], "symlink_parent")
         self.assertEqual(status["a"], "type_mismatch")
+
+    def test_summary_preserves_all_counts_and_omits_paths_even_on_git_error(self):
+        args = [sys.executable, "-B", str(path), str(self.repo), "HEAD", "source", str(self.copy)]
+        expected = json.loads(subprocess.check_output(args))
+        del expected["source_directory"], expected["entries"]
+        self.assertEqual(json.loads(subprocess.check_output(args + ["--summary"])), expected)
+        args[5] = "CANARY"
+        failed = subprocess.run(args + ["--summary"], capture_output=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(failed.stdout, b"")
+        self.assertIn(b"Git source lookup failed", failed.stderr)
+        self.assertNotIn(b"CANARY", failed.stderr)
 
     def test_cli_and_explicit_root_link(self):
         root = Path(self.tmp.name) / "linked-copy"

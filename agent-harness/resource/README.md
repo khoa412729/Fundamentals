@@ -42,6 +42,8 @@ Run node agent-harness/resource/self-test.mjs from repository root (Node ESM; no
 
 ## On-demand Git context receipt
 
+Both Git context and copy receipts read original objects with [Git's per-command option](https://git-scm.com/docs/git-replace). Local replacement refs may intentionally present a different view in ordinary Git. Use normal Git to inspect that view. For cross-agent evidence, compare the resolved commit to an independently obtained GitHub pin.
+
 For a local Git checkout, use the existing resource utility when specific sections or lines are enough for a task. Resolve the current source ref and expand the required context as needed; this does not replace loading applicable instructions or reconciling actual mutable state.
 
 ```sh
@@ -200,6 +202,8 @@ Use the optional `git-copy-receipt.py` for a local, already-deployed copy outsid
 ```sh
 python3 -B agent-harness/resource/git-copy-receipt.py SOURCE_REPO PIN SOURCE_DIRECTORY TARGET_DIRECTORY
 ```
+
+For a counts-only review, add `--summary`. It retains commit and manifest identity, byte totals, scope and every status count. It omits directory and entry names and suppresses Git diagnostics that can include paths. Check the expected file count and status distribution. Command success alone means the comparison ran. Omit the flag for local investigation of differences. Paths can still appear in process arguments.
 
 Use the actual verified reference/pin and explicit target. Recursive source rows are selected by default; `--flat` checks only immediate source files. The receipt includes source pin, manifest digest, number and status counts, and nonmatching entries; `--details` includes matching entries as well. For a sparse Fundamentals checkout:
 

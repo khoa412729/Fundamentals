@@ -11,17 +11,17 @@ import stat
 import subprocess
 
 
-def git(repo, *args):
-    return subprocess.check_output(["git", "-C", os.fspath(repo), *args])
+def source_manifest(repo, ref, source, flat=False, *, summary=False):
+    def git(*args):
+        cmd = ["git", "--no-replace-objects", "-C", os.fspath(repo), *args]
+        return subprocess.check_output(cmd, stderr=subprocess.DEVNULL if summary else None)
 
-
-def source_manifest(repo, ref, source, flat=False):
-    commit = git(repo, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
-    algorithm = git(repo, "rev-parse", "--show-object-format").decode().strip()
+    commit = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
+    algorithm = git("rev-parse", "--show-object-format").decode().strip()
     args = ["ls-tree", "-z"]
     if not flat:
         args.append("-r")
-    raw = git(repo, *args, commit + ":" + source)
+    raw = git(*args, commit + ":" + source)
     rows = []
     for entry in raw.split(b"\0"):
         if not entry:
@@ -91,20 +91,23 @@ def inspect(root, row, algorithm):
     return {**result, "actual_oid": actual, "status": "match" if actual == expected else "different"}, count
 
 
-def compare(repo, ref, source, target, flat=False, details=False):
-    commit, algorithm, raw, rows = source_manifest(repo, ref, source, flat)
+def compare(repo, ref, source, target, flat=False, details=False, *, summary=False):
+    commit, algorithm, raw, rows = source_manifest(repo, ref, source, flat, summary=summary)
     results, target_bytes = [], 0
     for row in rows:
         result, count = inspect(Path(target), row, algorithm)
         results.append(result)
         target_bytes += count
-    return {
+    result = {
         "source_commit": commit, "source_directory": source, "recursive": not flat,
         "object_format": algorithm, "manifest_sha256": hashlib.sha256(raw).hexdigest(),
         "checked": len(results), "counts": dict(collections.Counter(r["status"] for r in results)),
         "git_manifest_bytes": len(raw), "target_bytes_read": target_bytes,
         "entries": results if details else [r for r in results if r["status"] != "match"],
     }
+    if summary:
+        del result["source_directory"], result["entries"]
+    return result
 
 
 def main():
@@ -114,10 +117,15 @@ def main():
     p.add_argument("source", help="committed source directory, e.g. runtime")
     p.add_argument("target", help="existing destination directory")
     p.add_argument("--flat", action="store_true", help="only immediate source files")
-    p.add_argument("--details", action="store_true", help="include matching entries too")
+    output = p.add_mutually_exclusive_group()
+    output.add_argument("--summary", action="store_true", help="omit paths and per-entry metadata")
+    output.add_argument("--details", action="store_true", help="include matching entries too")
     args = p.parse_args()
-    print(json.dumps(compare(args.repo, args.ref, args.source, args.target, args.flat, args.details),
-                     separators=(",", ":")))
+    try:
+        result = compare(args.repo, args.ref, args.source, args.target, args.flat, args.details, summary=args.summary)
+    except subprocess.CalledProcessError as exc:
+        p.exit(1, f"Git source lookup failed (exit {exc.returncode})\n")
+    print(json.dumps(result, separators=(",", ":")))
 
 
 if __name__ == "__main__":
