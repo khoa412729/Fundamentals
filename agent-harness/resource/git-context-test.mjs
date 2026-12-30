@@ -6,7 +6,7 @@ import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {gitContext,select,contextDelta,materializeContext} from './git-context.mjs';
+import {gitContext,select,contextDelta,materializeContext,recoverContext} from './git-context.mjs';
 
 test('batched pinned reads preserve exact source, ordering, duplicate selectors and ignore worktree changes',async()=>{
  const cwd=mkdtempSync(join(tmpdir(),'git-context-'));
@@ -215,4 +215,36 @@ test('recover from a delta alone after HEAD moves, rejecting stale pins and part
    assert.throws(()=>cli(file),e=>e.status===1&&e.stdout==='');
   }
  }finally{rmSync(cwd,{recursive:true,force:true});}
+});
+
+test('retained context rejects the same missing selections and mutable target as Git recovery',async()=>{
+ const current={commit:'a'.repeat(40),gitProcesses:2,uniquePathReads:2,
+  receipts:['AGENTS.md','ROADMAP.md'].map(path=>({path,selector:'*',first:1,last:1,blob:'b'.repeat(40),lines:['fixture']}))};
+ const prior={...current,commit:'c'.repeat(40),receipts:current.receipts.slice(0,1)};
+ const delta=contextDelta(current,prior);
+ assert.deepEqual(materializeContext(delta,prior),current);
+ for(const edit of [d=>d.receipts.pop(),d=>d.receipts.shift(),d=>d.commit='HEAD',
+                    d=>d.patchCount=1,d=>d.receipts[1].blob='invalid']){
+  const partial=structuredClone(delta);
+  edit(partial);
+  assert.throws(()=>materializeContext(partial,prior),/pinned delta|invalid delta|selection count/);
+  await assert.rejects(recoverContext(partial),/pinned delta|invalid delta|selection count/);
+ }
+});
+
+test('restored source rows omit unrelated claims and keep retained lines independent',()=>{
+ const row={path:'AGENTS.md',selector:'*',first:1,last:1,blob:'a'.repeat(40),lines:['original']};
+ const prior={commit:'b'.repeat(40),gitProcesses:2,uniquePathReads:1,receipts:[row]};
+ const current={...prior,receipts:[row,row,{...row,lines:['updated'],path:'notes.md'}],uniquePathReads:2};
+ const delta=contextDelta(current,prior);
+ for(const item of delta.receipts)item.ownerDecision='fixture claim';
+ const restored=materializeContext(delta,prior);
+ assert.deepEqual(restored,current);
+ const malformedStats={...delta,gitProcesses:{ownerDecision:'claim'},uniquePathReads:'claim'};
+ assert.deepEqual(materializeContext(malformedStats,prior),{...current,gitProcesses:null});
+ restored.receipts[0].lines[0]='edited locally';
+ restored.receipts[2].lines[0]='edited locally';
+ assert.equal(prior.receipts[0].lines[0],'original');
+ assert.equal(restored.receipts[1].lines[0],'original');
+ assert.equal(delta.receipts[2].lines[0],'updated');
 });
