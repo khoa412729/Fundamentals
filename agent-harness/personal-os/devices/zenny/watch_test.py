@@ -102,7 +102,7 @@ def main():
         p = watch("tiles")
         first = read(p)
         assert first["png"] and first["baseSeq"] == 0
-        assert (first["width"], first["height"]) == (1920, 1080)
+        assert (first["width"], first["height"]) == (1920, 1080), (first["width"], first["height"])
         last = first["seq"]
         for i in range(1, 7):
             set_value(i)

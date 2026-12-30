@@ -44,6 +44,13 @@ class Fixture : Form
             return;
         }
         base.WndProc(ref m);
+        // The hosted desktop can be smaller than the synthetic surface.
+        // WM_GETMINMAXINFO: ptMaxTrackSize follows four POINT structures.
+        if (patch && m.Msg == 0x24)
+        {
+            System.Runtime.InteropServices.Marshal.WriteInt32(m.LParam, 32, 1920);
+            System.Runtime.InteropServices.Marshal.WriteInt32(m.LParam, 36, 1080);
+        }
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -60,6 +67,7 @@ class Fixture : Form
             f.StartPosition = FormStartPosition.Manual;
             f.Location = new Point(-30000, -30000);
             f.FormBorderStyle = FormBorderStyle.None;
+            if (hd) f.MaximumSize = new Size(1920, 1080);
             f.ClientSize = hd ? new Size(1920, 1080) : new Size(320, 180);
             f.Show();
             f.Update();
