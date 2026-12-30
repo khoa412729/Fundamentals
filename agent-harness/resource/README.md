@@ -5,7 +5,7 @@ Accepted POC scope: on-demand, Chat-first pure optimizer and matched read-only G
 - [Design](DESIGN.md) · [Engine](engine.mjs) · [Tests](self-test.mjs)
 - [Matched live benchmark](benchmark.json) · [Regression evidence](regression-evidence.json) · [Acceptance](acceptance-v1.2.0.json) · [Development checkpoint](checkpoint.json)
 
-**Current continuation:** [Usage Economy audit and matched receipt comparison](USAGE-ECONOMY.md#usage-audit--29-december-2026). The Bootstrap section documents the historical v1.2 POC.
+**MONITORING.** Use these recipes during normal work. See the [Usage Economy handoff](USAGE-ECONOMY.md#handoff) for evidence gaps and maintenance. The Bootstrap section documents the historical v1.2 POC.
 
 ## Claude Code defaults
 

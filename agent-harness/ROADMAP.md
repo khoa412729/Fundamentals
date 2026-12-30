@@ -1,6 +1,6 @@
 # Chat-first Personal Agent Harness — Roadmap
 
-Updated: 29 December 2026. v3.2 remains the latest version; no new version is scheduled. See the [portfolio](operational/PORTFOLIO.md) for operational work and owner-directed cross-track planning. This is a planning document, not a release announcement or authorization to implement every future milestone.
+Updated 30 December 2026 ICT. v3.2 remains the latest version; no new version is scheduled. See the [portfolio](operational/PORTFOLIO.md) for operational work and owner-directed cross-track planning. This is a planning document, not a release announcement or authorization to implement every future milestone.
 
 ## Baseline
 
@@ -89,4 +89,6 @@ PASS_LIMITED_SCOPE: three scoped production artifacts, 265 pinned baseline blobs
 
 ACC was retired and deleted by the owner on 25 December 2026. Reuse existing Personal AI OS v3.2 and specialized systems through authorized adapters; no speculative OS version increment or duplicate engines. See [integrated roadmap](../ROADMAP.md#cross-track-direction--28-december-2026).
 
-**28–29 December — Usage Economy:** [Usage Economy](resource/USAGE-ECONOMY.md) is active. The [first audit and CI receipt trial](resource/USAGE-ECONOMY.md#usage-audit--29-december-2026) extend v1.2 evidence and working habits to real workloads. The [integrated research sequence](resource/USAGE-ECONOMY.md#external-research-integration-and-next-experiments-29-december-2026) prioritizes cache attribution, recoverable observations, deterministic command projections and evidence-backed adoption in UE-00–UE-05; it is not a new implementation or infrastructure. The [30 December actual CI-observation comparison](resource/USAGE-ECONOMY.md#ue-00--ue-01--ue-02--ue-04--ue-05--actual-fresh-ci-observation-token-comparison-30-december-2026-ict) measured 20.51% less input and 33.74% less noncached input with 11/11 exact fields in both fresh Codex turns; broader workload and subscription evidence remain open. Security & Sovereignty, a possible Zenny Harness and a future public-facing agent are recorded on the portfolio roadmap as investigation/concept directions only. Native device execution with hosted inference is the current baseline; offline POCO phase 5 and active POCO development remain closed. No new version or infrastructure is required merely to prepare these directions.
+**30 December — Usage Economy · MONITORING.** The current development phase is closed. Use the [adopted practices](resource/README.md) in everyday work. Record new evidence when it arises and maintain the tools on demand. The [current handoff](resource/USAGE-ECONOMY.md#handoff) covers open observations and the scope of [Claude Code adoption](resource/USAGE-ECONOMY.md#claude-code-startup). Subscription savings remain unverified.
+
+Security & Sovereignty and Zenny Harness remain investigation topics. Public Internet Agent remains a long-term concept. Native device execution with hosted inference continues. Offline POCO phase 5 and active POCO development remain closed.
