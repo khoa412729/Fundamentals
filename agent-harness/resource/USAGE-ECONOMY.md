@@ -1342,7 +1342,7 @@ The selected trial used 36,823 input versus 151,210 in full. Shared five-hour an
 - **Effort differed or is unknown.** Duet ran at xhigh. The cloud session exposed no effort level. Do not read the output and reasoning gap as a client difference.
 - **Limits.** One run per arm. Other sessions shared the allowance, so no allowance change is attributed. This covers one small read-only repository task.
 
-For a small repository question, prefer a session with few plugins and connectors. Measure the share of plugins and connectors only if the owner wants the cloud start reduced.
+**Plugin share, 31 December 2026, 06:55 ICT.** The owner asked to turn unused plugins off. Eleven account plugins are now off through [.claude/settings.json](../../.claude/settings.json) in this repository, POCO and Rift Suite. `poco` and `superpowers` stay on. A fresh cloud session on that change, with a one-line prompt, listed 9 plugins instead of 20, 61 skills instead of 229 and 12 MCP servers instead of 23. Its first call read 93,522 input tokens against 97,265 before, or 3.8% less, and part of that is the shorter prompt. Unused plugins were therefore a small part of the cloud start. The remaining tokens were not broken down. The setting covers sessions opened in these repositories. The plugins stay on the account, so Duet and Claude chat are unchanged.
 
 ### Model, effort and continuation
 
