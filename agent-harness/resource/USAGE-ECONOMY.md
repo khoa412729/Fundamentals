@@ -911,4 +911,8 @@ Local evidence on POCO Debian: ~/AI-Workspace/Artifacts/ue-edit-d1beef0 (trial s
 
 ## Handoff
 
+Owner selection, 30 December 2026 ICT, supersedes prior trial rosters. Run Sol 6.2 High, Astra 6.3 Low and Astra 6.3 High. Reserve the fourth slot for Sol 6.2 Instant. Exclude Luna from new trials and keep historical evidence. POCO Debian Codex CLI 0.179.0 with ChatGPT rejected gpt-6.2-sol-instant, effort instant and effort none on gpt-6.2-sol. Instant is pending support. Do not label Low or fast service as Instant.
+
+For POCO Settings, the verified Desktop Commander route remains available. A workspace-write socket failure with EPERM is distinct from a missing session. Check the existing session from the device side before reopening it. No sandbox permissions were changed.
+
 Resume from GitHub HEAD and [portfolio §5](../operational/PORTFOLIO.md#5-handover--resume-protocol). Reuse the [resource recipes](README.md), [UE-00–05 roadmap](#master-roadmap--ue-00-to-ue-05) and [latest matched results](#ranked-tool-audit-and-live-trials). Preserve owner model/account choice. Claude remains deferred. See [current device routing](#device-routing-adoption-30-december-2026-ict) and [Windows audit](#zenny-windows-verification). Open work includes fresh ChatGPT routing, Zenny sync, multi-step CLI device execution where supported, platform history masking, natural quota handoff and comparable complete-cycle productivity evidence. Do not force limits or repeat completed trials just to recover context.
