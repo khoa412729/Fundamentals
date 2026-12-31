@@ -27,6 +27,34 @@ def run(*args, code=0):
     return result
 
 
+def bound_report(args, expected):
+    # Exercise the actual process. The client cannot change the binding or
+    # dispatch other tools directly, even before tools/list.
+    def call(name, **fields):
+        return ("tools/call", dict(name="zenny_" + name, arguments=fields))
+
+    requests = [
+        ("initialize", dict(protocolVersion="2025-06-18")),
+        call("status"), call("batch", steps=[]), call("bundle", **dict(zip(
+            ("source", "directory", "sha256", "format"), map(str, args)))),
+        call("inspect_bundle", directory="elsewhere"),
+        ("tools/list", {}), call("inspect_bundle"),
+    ]
+    data = b"".join((json.dumps(dict(id=i, jsonrpc="2.0", method=m, params=p)) + "\n").encode()
+                    for i, (m, p) in enumerate(requests))
+    result = subprocess.run([exe, "mcp-report", *args], input=data, capture_output=True,
+                            timeout=30, check=True)
+    rows = list(map(json.loads, result.stdout.splitlines()))
+    assert [row["id"] for row in rows] == list(range(len(requests)))
+    assert all(row["error"]["code"] == -32602 for row in rows[1:5])
+    tool, = rows[5]["result"]["tools"]
+    assert tool["name"] == "zenny_inspect_bundle" and tool["annotations"]["readOnlyHint"]
+    assert not tool["inputSchema"]["properties"]
+    receipt = rows[6]["result"]
+    assert receipt["isError"] == (expected["status"] != "VERIFIED")
+    assert json.loads(receipt["content"][0]["text"]) == expected
+
+
 # No Office or browser should start. A stop marker lets valid preflight
 # reach HTML, but cannot hide an invalid source or permit partial exports.
 with tempfile.TemporaryDirectory(prefix="Zenny preflight ") as temp:
@@ -58,7 +86,10 @@ with tempfile.TemporaryDirectory(prefix="Zenny preflight ") as temp:
     alias.write_bytes(src.read_bytes())
     legacy = [alias, job, digest, "office"]
     assert run("bundle", *legacy, code=1)["status"] == "STOPPED"
-    assert run("inspect-bundle", *legacy, code=1)["xlsx"] == "MISSING"
+    missing = run("inspect-bundle", *legacy, code=1)
+    assert missing["xlsx"] == "MISSING"
+    bound_report(legacy, missing)
+    assert not (job / "report.pdf").exists()
     both = root / "both"
     both.mkdir()
     (both / "stop").touch()
@@ -78,6 +109,7 @@ with tempfile.TemporaryDirectory(prefix="Zenny preflight ") as temp:
         (job / ("report." + ext + ".sha256")).write_text(hashlib.sha256(b"historic").hexdigest())
     assert run("bundle", *legacy)["status"] == "VERIFIED"
     assert run("inspect-bundle", csv, job, digest, "office")["status"] == "VERIFIED"
+    bound_report(legacy, run("inspect-bundle", *legacy))
     print("PASS Office TSV input preflight, limits, stale pin and legacy recovery")
 
 
