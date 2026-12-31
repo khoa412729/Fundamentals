@@ -78,29 +78,40 @@ static partial class Realtime
         }
     }
 
+    // Modified C# port of MiniSkydive FrameDiffEstimator.computeChangedMetrics
+    // (Apache-2.0, see RESEARCH.md). Exact dirty grid, partial edge cells included.
+    internal static object Metrics(List<Rectangle> cells, int width, int height, bool key)
+    {
+        if (key) return new { rect = new [] { 0, 0, width, height }, ratio = 1.0 };
+        int minX = width, minY = height, maxX = 0, maxY = 0;
+        foreach (var cell in cells)
+        {
+            minX = Math.Min(minX, cell.Left);
+            minY = Math.Min(minY, cell.Top);
+            maxX = Math.Max(maxX, cell.Right);
+            maxY = Math.Max(maxY, cell.Bottom);
+        }
+        int total = ((width + History.Edge - 1) / History.Edge) *
+                    ((height + History.Edge - 1) / History.Edge);
+        return new { rect = new [] { minX, minY, maxX - minX, maxY - minY },
+                     ratio = (double)cells.Count / total };
+    }
+
+    internal static List<object> Patches(Bitmap image, List<Rectangle> dirty)
+    {
+        var patches = new List<object>();
+        foreach (var rect in dirty)
+        {
+            using (var crop = image.Clone(rect, PixelFormat.Format24bppRgb))
+                patches.Add(new { x = rect.X, y = rect.Y, png = Encode(crop) });
+        }
+        return patches;
+    }
+
     sealed partial class Session
     {
         internal bool tiles;
         internal int maxEdge;
-
-        // Modified C# port of MiniSkydive FrameDiffEstimator.computeChangedMetrics
-        // (Apache-2.0, see RESEARCH.md). Exact dirty grid, partial edge cells included.
-        static object Metrics(List<Rectangle> cells, int width, int height, bool key)
-        {
-            if (key) return new { rect = new [] { 0, 0, width, height }, ratio = 1.0 };
-            int minX = width, minY = height, maxX = 0, maxY = 0;
-            foreach (var cell in cells)
-            {
-                minX = Math.Min(minX, cell.Left);
-                minY = Math.Min(minY, cell.Top);
-                maxX = Math.Max(maxX, cell.Right);
-                maxY = Math.Max(maxY, cell.Bottom);
-            }
-            int total = ((width + History.Edge - 1) / History.Edge) *
-                        ((height + History.Edge - 1) / History.Edge);
-            return new { rect = new [] { minX, minY, maxX - minX, maxY - minY },
-                         ratio = (double)cells.Count / total };
-        }
 
         // Modified C# port of DeskDive vision.rs image_url, Apache-2.0.
         // GDI+ bilinear resampling replaces imageops Triangle.
@@ -144,13 +155,7 @@ static partial class Realtime
             if (tiles) frame.metrics = Metrics(dirty, image.Width, image.Height, key);
             if (tiles && !key)
             {
-                var patches = new List<object>();
-                foreach (var rect in dirty)
-                {
-                    using (var crop = image.Clone(rect, PixelFormat.Format24bppRgb))
-                        patches.Add(new { x = rect.X, y = rect.Y, png = Encode(crop) });
-                }
-                frame.patches = patches;
+                frame.patches = Patches(image, dirty);
             }
             else if (pixels) frame.png = Preview(image, frame);
             if (!Bound()) { End("TARGET_LOST"); return; }

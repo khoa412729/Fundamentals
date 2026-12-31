@@ -10,7 +10,7 @@ from watch_test import first_rgb
 
 def main():
     exe, fixture = sys.argv[1:3]
-    with subprocess.Popen([fixture], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as f:
+    with subprocess.Popen([fixture, "gpu"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as f:
         try:
             hwnd = str(int(f.stdout.readline()))
 
@@ -18,7 +18,7 @@ def main():
             # our tiny fixture, bottom of Z order, SWP_NOACTIVATE.
             user = ctypes.windll.user32
             user.SetThreadDpiAwarenessContext(-4)
-            assert user.SetWindowPos(int(hwnd), 1, 0, 0, 64, 40, 16)
+            assert user.SetWindowPos(int(hwnd), 1, 0, 0, 320, 180, 16)
 
             def capture(pid):
                 p = subprocess.run([exe, "gpu", hwnd, str(pid)], stdout=subprocess.PIPE, timeout=15)
@@ -69,6 +69,27 @@ def main():
             assert json.loads(meta["text"])["status"] == "CAPTURED"
             assert first_rgb(dict(png=image["data"])) == bytes([9, 80, 100])
             print("PASS hardware MCP pixels")
+            f.stdin.write(b"100\n")
+            f.stdin.flush()
+            assert int(f.stdout.readline()) == 100
+            time.sleep(.15)
+            with subprocess.Popen([exe, "gpu", hwnd, str(f.pid), "3", "tiles"],
+                                  stdout=subprocess.PIPE) as live:
+                full = json.loads(live.stdout.readline())
+                assert full["baseSeq"] == 0 and first_rgb(full) == bytes([100, 80, 100])
+                for seq in (2, 3):
+                    red = 99 + seq
+                    f.stdin.write(("%d\n" % red).encode())
+                    f.stdin.flush()
+                    assert int(f.stdout.readline()) == red
+                    patch = json.loads(live.stdout.readline())
+                    assert patch["seq"] == seq and patch["baseSeq"] == seq - 1
+                    assert patch["png"] is None and patch["metrics"]["rect"] == [0, 0, 128, 128]
+                    tile, = patch["tiles"]
+                    assert tile["x"] == tile["y"] == 0 and first_rgb(tile) == bytes([red, 80, 100])
+                    print("GPU tile base64 chars", len(full["png"]), len(tile["png"]),
+                          "compare/encode ms", patch["compareMs"], patch["encodeMs"])
+                assert live.wait(timeout=10) == 0
         finally:
             f.stdin.close()
             if f.wait(timeout=5) != 0:

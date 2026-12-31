@@ -193,7 +193,7 @@ before any further installation. No client settings or legacy runtime changes.
 
 ### 0.10.0 hardware and report workflows
 
-Run `gpu HWND PID [CHANGES]` for a single PNG or a bounded sequence of
+Run `gpu HWND PID [CHANGES [tiles]]` for a single PNG or a bounded sequence of
 distinct PNGs. WGC uses hardware D3D11 and a free-threaded frame pool.
 Size changes require rebinding. No new frame for three seconds ends the
 sequence with TIMEOUT. On a slow reader the frame pool can drop changes.
@@ -221,3 +221,10 @@ matching receipts are promoted. Unreceipted pending files are preserved
 for review before regenerating local exports. Published files without a
 receipt require reconciliation. Never replay external sends using this model.
 Run bundle_test.py EXE --word on a machine with Word, or omit --word for PDF.
+
+With `gpu HWND PID 5 tiles` the first record is a full PNG, then sparse
+changes use the same 128 px tiles and metrics as watch. Apply patches only to
+baseSeq in the current stream. A missing base or resize requires a fresh call.
+A full frame has baseSeq zero. Patches have no standalone image token. One
+D3D11 staging texture is reused at constant size. Readback still transfers
+the full texture. The savings are in PNG encoding and client traffic.
