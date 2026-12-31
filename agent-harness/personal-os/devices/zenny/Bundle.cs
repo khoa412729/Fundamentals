@@ -85,7 +85,80 @@ static class Bundle
         return Digest(file) == expected ? "PUBLISHED" : "CONFLICT";
     }
 
-    internal static Map Run(string source, string dir, string sha256, string format, bool inspect)
+    static string Job(string dir, string id)
+    {
+        Guid parsed;
+        if (!Guid.TryParseExact(id, "N", out parsed) || Path.GetFullPath(dir) != dir)
+            throw new ArgumentException();
+        return Path.Combine(dir, "zh-" + parsed.ToString("N"));
+    }
+
+    // The calling client may exit immediately. No inherited MCP stdio or resident scheduler.
+    internal static object Start(string source, string dir, string hash, string format)
+    {
+        string id = Guid.NewGuid().ToString("N");
+        Job(dir, id);
+        if (!Directory.Exists(dir) || !File.Exists(source) || Path.GetFullPath(source) != source ||
+            (format != "pdf" && format != "both" && format != "office") ||
+            !System.Text.RegularExpressions.Regex.IsMatch(hash, @"\A[a-f0-9]{64}\z"))
+            throw new ArgumentException();
+        string folder = dir.TrimEnd('\\', '/');
+        if (folder.Length <= 2 || folder.IndexOf('"') >= 0 || source.IndexOf('"') >= 0)
+            throw new ArgumentException();
+        var start = new System.Diagnostics.ProcessStartInfo {
+            FileName = typeof(Bundle).Assembly.Location,
+            Arguments = "bundle-worker \"" + source + "\" \"" + folder + "\" " + hash + " " + format + " " + id,
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
+            RedirectStandardOutput = true, RedirectStandardError = true
+        };
+        using (var child = System.Diagnostics.Process.Start(start))
+        {
+            if (child == null) throw new IOException();
+            return new { status = "STARTED", job = id, pid = child.Id };
+        }
+    }
+
+    internal static int Worker(string source, string dir, string hash, string format, string id)
+    {
+        string prefix = Job(dir, id);
+        using (var active = new FileStream(prefix + ".run", FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+            var result = Run(source, dir, hash, format, false, prefix + ".stop");
+            WriteOnce(prefix + ".json", Zenny.Json(result));
+            return "VERIFIED".Equals(result["status"]) ? 0 : 1;
+        }
+    }
+
+    internal static Map Status(string dir, string id, bool stop)
+    {
+        string prefix = Job(dir, id);
+        string receipt = prefix + ".json";
+        var row = new Map { {"job", id}, {"status", "UNKNOWN"} };
+        if (!File.Exists(receipt) && File.Exists(prefix + ".run"))
+        {
+            try
+            {
+                using (File.OpenRead(prefix + ".run")) row["status"] = "RECONCILE";
+            }
+            catch (IOException e)
+            {
+                if ((e.HResult & 65535) != 32) throw;
+                if (stop) WriteOnce(prefix + ".stop", id);
+                row["status"] = File.Exists(prefix + ".stop") ? "STOP_REQUESTED" : "RUNNING";
+            }
+        }
+        if (File.Exists(receipt))
+        {
+            // Project only known result fields. Current state still needs inspect-bundle.
+            if (new FileInfo(receipt).Length > 8192) throw new InvalidDataException();
+            var result = new JavaScriptSerializer().Deserialize<Map>(File.ReadAllText(receipt, Utf8));
+            foreach (var field in new [] { "status", "html", "docx", "xlsx", "pdf", "phase", "error" })
+                if (result.ContainsKey(field) && result[field] is string) row[field] = result[field];
+        }
+        return row;
+    }
+
+    internal static Map Run(string source, string dir, string sha256, string format, bool inspect, string stopPath = null)
     {
         if (format != "pdf" && format != "both" && format != "office") throw new ArgumentException();
         if (Path.GetFullPath(source) != source || Path.GetFullPath(dir) != dir) throw new ArgumentException();
@@ -121,7 +194,7 @@ static class Bundle
                         foreach (string ext in format == "office" ? new [] {"pdf","docx","xlsx"} : format == "both" ? new [] {"pdf","docx"} : new [] {"pdf"})
                         {
                             phase = ext;
-                            if (!inspect && File.Exists(Path.Combine(dir,"stop"))) { row["status"] = "STOPPED"; return row; }
+                            if (!inspect && (File.Exists(Path.Combine(dir,"stop")) || (stopPath != null && File.Exists(stopPath)))) { row["status"] = "STOPPED"; return row; }
                             string result = Publish(dir, "report." + ext, inspect, row, delegate(string stage) {
                                 if (ext == "pdf") return Render(html, stage, text);
                                 Office.Document(source, stage, false);

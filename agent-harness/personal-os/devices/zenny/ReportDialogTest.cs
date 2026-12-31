@@ -14,6 +14,11 @@ class ReportDialogTest
     {
         return (Control)dialog.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(dialog);
     }
+    static void Call(string method, string value)
+    {
+        dialog.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)
+            .Invoke(dialog, new object[] { value });
+    }
     static void Click(string button)
     {
         typeof(Button).GetMethod("OnClick", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -34,9 +39,10 @@ class ReportDialogTest
     static void Main(string[] args)
     {
         Application.EnableVisualStyles();
-        string dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "Report UI " + Guid.NewGuid())).FullName;
+        string parent = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "Report UI " + Guid.NewGuid())).FullName;
         try
         {
+            string dir = Directory.CreateDirectory(Path.Combine(parent, "PDF job")).FullName;
             var assembly = Assembly.LoadFrom(args[0]);
             using (dialog = (Form)Activator.CreateInstance(assembly.GetType("Dashboard+ReportDialog", true)))
             {
@@ -65,9 +71,38 @@ class ReportDialogTest
                 WaitFor("MATCH");
                 Click("run");
                 WaitFor("MATCH");
+                string digest = Field("pin").Text;
+                string office = Directory.CreateDirectory(Path.Combine(parent, "Office job")).FullName;
+                File.WriteAllText(Path.Combine(office, "intent.txt"), "v1 office " + digest);
+                string bad = Directory.CreateDirectory(Path.Combine(parent, "Bad")).FullName;
+                File.WriteAllText(Path.Combine(bad, "intent.txt"), "v1 pdf invalid");
+                string nested = Directory.CreateDirectory(Path.Combine(bad, "Nested")).FullName;
+                File.WriteAllText(Path.Combine(nested, "intent.txt"), "v1 both " + digest);
+                Call("LoadJobs", parent);
+                WaitFor("2 readable jobs");
+                var history = (ComboBox)Field("history");
+                if (history.Items.Count != 2) throw new Exception("History scope");
+                int pdfIndex = history.Items[0].ToString().Contains("PDF job") ? 0 : 1;
+                history.SelectedIndex = 1 - pdfIndex;
+                if (Field("destination").Text != office || ((ComboBox)Field("format")).SelectedIndex != 2 ||
+                    !Field("output").Text.Contains("Unverified   0/3")) throw new Exception("Office history");
+                history.SelectedIndex = pdfIndex;
+                if (Field("destination").Text != dir || Field("run").Enabled || Field("pin").Text != digest ||
+                    !Field("output").Text.Contains("Unverified   1/1")) throw new Exception("PDF history");
+                File.AppendAllText(src, "changed");
+                Call("BindSource", src);
+                WaitFor("Source changed");
+                if (Field("run").Enabled || Field("pin").Text != digest) throw new Exception("Pin mismatch");
+                File.WriteAllText(src, "Report from UI");
+                Call("BindSource", src);
+                WaitFor("Unverified");
+                if (!Field("check").Enabled) throw new Exception("Inspect unavailable");
+                Click("check");
+                WaitFor("MATCH");
+                Console.WriteLine("PASS history scope, metadata, source digest binding and inspection");
                 Console.WriteLine("PASS hidden report dialog handlers, pin, stop marker, resume, inspect, repeat");
             }
         }
-        finally { Directory.Delete(dir,true); }
+        finally { Directory.Delete(parent,true); }
     }
 }
