@@ -91,8 +91,54 @@ static class OfficeTimeoutTest
         }
     }
 
+    static void EditParentLoss(string path)
+    {
+        string stage = path + ".pdf";
+        File.WriteAllText(path, "pinned");
+        string exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
+        try
+        {
+            using (var launcher = Process.Start(new ProcessStartInfo(exe, "edit-launch \"" + path + "\"") {
+                UseShellExecute = false
+            }))
+            {
+                var elapsed = Stopwatch.StartNew();
+                while (!File.Exists(stage) && !launcher.HasExited && elapsed.ElapsedMilliseconds < 8000)
+                    Thread.Sleep(10);
+                if (!File.Exists(stage)) throw new Exception("Edit did not receive its JSON input");
+                using (var worker = Process.GetProcessById(int.Parse(File.ReadAllText(stage))))
+                {
+                    launcher.Kill();
+                    if (!launcher.WaitForExit(3000) || worker.HasExited) throw new Exception("Expected orphan edit");
+                    ExpectSharingViolation(path, FileAccess.Write);
+                    if (!worker.WaitForExit(11000) || worker.ExitCode == 0)
+                        throw new Exception("Edit worker deadline missed");
+                }
+            }
+            File.WriteAllText(path, "released");
+            Console.WriteLine("PASS orphan edit worker deadline and source release");
+        }
+        finally { File.Delete(path); File.Delete(stage); File.Delete(stage + ".tmp"); }
+    }
+
     static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "edit-launch")
+        {
+            Office.Document(args[1], args[1] + ".pdf", false, 3500, "{\"sha256\":\"pin\"}");
+            return 0;
+        }
+        if (args.Length == 4 && args[0] == "office-worker" && args[3] == "edit")
+        {
+            using (var watchdog = Office.EditWatchdog())
+            using (var reader = new StreamReader(Console.OpenStandardInput()))
+            using (var input = File.OpenRead(args[1]))
+            {
+                if (reader.ReadToEnd() != "{\"sha256\":\"pin\"}") return 4;
+                Word.Document(args[1], args[2], false);
+                return 0;
+            }
+        }
         if (args.Length == 2 && args[0] == "launch")
         {
             using (var lease = File.Open(args[1] + ".intent", FileMode.Open, FileAccess.Read, FileShare.None))
@@ -138,6 +184,7 @@ static class OfficeTimeoutTest
             }
             Console.WriteLine("PASS Office worker routing, failure and timeout");
             ParentLoss(path + "-handoff");
+            EditParentLoss(path + "-edit.docx");
             return 0;
         }
         finally { File.Delete(doc); }

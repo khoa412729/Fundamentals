@@ -163,6 +163,7 @@ static class Zenny
         {
             if (args.Length == 4 && args[0] == "office-worker" && args[3] == "edit")
             {
+                using (var watchdog = Office.EditWatchdog())
                 using (var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false, true)))
                 {
                     var edit = new JavaScriptSerializer().Deserialize<Dictionary<string,string>>(input.ReadToEnd());
