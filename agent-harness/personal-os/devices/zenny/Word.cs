@@ -164,30 +164,19 @@ internal static class Word
         {
             if (!hash.Equals(Zenny.Hash(input), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Source changed");
-            int pages;
-            object app = Activator.CreateInstance(Type.GetTypeFromProgID("Word.Application", true));
-            try
-            {
-                Invoke(app, "Visible", BindingFlags.SetProperty, false);
-                Invoke(app, "DisplayAlerts", BindingFlags.SetProperty, 0);
-                Invoke(app, "AutomationSecurity", BindingFlags.SetProperty, 3);
-                object docs = Invoke(app, "Documents", BindingFlags.GetProperty);
+            int pages = WithDocuments<int>(delegate(object docs) {
+                object doc = Open(docs, source);
                 try
                 {
-                    object doc = Open(docs, source);
-                    try
-                    {
-                        Invoke(doc, "Repaginate", BindingFlags.InvokeMethod);
-                        pages = (int)Invoke(doc, "ComputeStatistics", BindingFlags.InvokeMethod, 2);
-                        // wdExportFormatPDF, no viewer, all pages, document content, no document properties.
-                        Invoke(doc, "ExportAsFixedFormat", BindingFlags.InvokeMethod,
-                            stage, 17, false, 0, 0, 1, 1, 0, false);
-                    }
-                    finally { Close(doc, "Close"); }
+                    Invoke(doc, "Repaginate", BindingFlags.InvokeMethod);
+                    int count = (int)Invoke(doc, "ComputeStatistics", BindingFlags.InvokeMethod, 2);
+                    // wdExportFormatPDF, no viewer, all pages, document content, no document properties.
+                    Invoke(doc, "ExportAsFixedFormat", BindingFlags.InvokeMethod,
+                        stage, 17, false, 0, 0, 1, 1, 0, false);
+                    return count;
                 }
-                finally { Marshal.FinalReleaseComObject(docs); }
-            }
-            finally { Close(app, "Quit"); }
+                finally { Close(doc, "Close"); }
+            });
             using (var pdf = File.OpenRead(stage))
             {
                 if (pages < 1 || PdfPages(stage) != pages) throw new InvalidDataException("PDF page count differs");
@@ -230,6 +219,25 @@ internal static class Word
     {
         string stage = Path.Combine(Path.GetDirectoryName(target),
             ".zh-" + Guid.NewGuid().ToString("N") + ".docx");
+        return WithDocuments<object>(delegate(object docs) {
+            if (!inspect)
+            {
+                try
+                {
+                    if (expected == null) Write(docs, stage, text);
+                    else text = Edit(docs, source, stage, expected, desired);
+                    Verify(docs, stage, text);
+                    File.Move(stage, target);
+                }
+                finally { if (File.Exists(stage)) File.Delete(stage); }
+            }
+            Verify(docs, target, text);
+            return new { status = "VERIFIED", characters = text.Length, inspect };
+        });
+    }
+
+    static T WithDocuments<T>(Func<object, T> operation)
+    {
         object app = Activator.CreateInstance(Type.GetTypeFromProgID("Word.Application", true));
         try
         {
@@ -237,22 +245,7 @@ internal static class Word
             Invoke(app, "DisplayAlerts", BindingFlags.SetProperty, 0);
             Invoke(app, "AutomationSecurity", BindingFlags.SetProperty, 3);
             object docs = Invoke(app, "Documents", BindingFlags.GetProperty);
-            try
-            {
-                if (!inspect)
-                {
-                    try
-                    {
-                        if (expected == null) Write(docs, stage, text);
-                        else text = Edit(docs, source, stage, expected, desired);
-                        Verify(docs, stage, text);
-                        File.Move(stage, target);
-                    }
-                    finally { if (File.Exists(stage)) File.Delete(stage); }
-                }
-                Verify(docs, target, text);
-                return new { status = "VERIFIED", characters = text.Length, inspect };
-            }
+            try { return operation(docs); }
             finally { Marshal.FinalReleaseComObject(docs); }
         }
         finally { Close(app, "Quit"); }
