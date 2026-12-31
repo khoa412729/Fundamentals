@@ -77,6 +77,8 @@ jobs:
           if ($LASTEXITCODE) { throw 'Desktop PDF tests failed' }
           python -B "$app/desktop_browser_test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'Browser desktop tests failed' }
+          python -B "$app/readback_test.py" "$out/ZennyHarness.exe" --kill-worker
+          if ($LASTEXITCODE) { throw 'Worker cleanup tests failed' }
           foreach ($test in 'dialog','readback','upload') {
             python -B "$app/$($test)_test.py" "$out/ZennyHarness.exe"
             if ($LASTEXITCODE) { throw "$test failed" }

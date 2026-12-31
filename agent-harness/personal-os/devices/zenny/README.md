@@ -1,4 +1,4 @@
-# Zenny Harness 0.15.0
+# Zenny Harness 0.15.1
 
 ## Local MCP over stdio
 
@@ -400,3 +400,10 @@ receipt stays unchanged. Avoid automatic resubmission. A single click can
 cause multiple HTTP attempts after connection loss. Use service-supported
 idempotency keys where available. The loopback test models this server
 behavior and verifies request counts before and after readback.
+
+### 0.15.1 interrupted desktop workers
+
+A dedicated browser driver observes worker pipe closure even during a pending
+page check. Run readback_test.py EXE --kill-worker on Windows to terminate
+the owned worker after the loopback POST and check profile removal, partial
+progress and fresh readback. Ordinary CLI batches still drain after EOF.
