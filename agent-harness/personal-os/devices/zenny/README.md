@@ -50,6 +50,28 @@ Identify the target independently. On disconnect check actual state before repla
 
 Validation on Zenny used the installed MCP SDK client for initialization, ping, discovery and status. A separate temporary Codex app-server configuration discovered six tools without an inference turn. Claude Code connected to 0.4.0 in the trusted AI-Workspace with a temporary local registration, then the registration was removed. Trust settings stayed unchanged. The Windows CI test invokes the executable from a synthetic client and verifies native effects independently.
 
+#### Codex CLI readback on Windows
+
+For a trusted, previously exported Office bundle, run this optional local
+check with Python 3.11+, a trusted Codex CLI on PATH and lowercase SHA-256
+pins from your handoff. Use a trusted checkout. Do not run on untrusted
+input, jobs or binaries.
+
+    python -B codex_report_test.py EXE EXE_SHA256 SOURCE SOURCE_SHA256 DIRECTORY
+
+This uses the experimental app-server protocol over stdio in a temporary
+Codex home. One ephemeral thread binds the supplied EXE, discovers tools,
+calls zenny_status and zenny_inspect_bundle, then exits. It requests no
+model turn or persistent registration. Status may query the local agent.
+Python separately hashes the current PDF, Word and Excel outputs against
+their local receipts. The check does not authenticate the receipt writer,
+validate the page layout or exercise a configured interactive client.
+
+On 31 December, Codex CLI 0.179.0 discovered 35 tools in 0.18.1 and
+verified an actual release report. An earlier temporary session also
+retrieved the separate Edge print job receipt. Discovery alone does not
+establish adoption by a signed-in model or the desktop app.
+
 References: [MCP lifecycle](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) and [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
 
 ## Isolated Edge batches
