@@ -48,8 +48,11 @@ internal static class Office
         using (var watchdog = new System.Threading.Timer(delegate { Process.GetCurrentProcess().Kill(); },
             null, int.Parse(deadline), System.Threading.Timeout.Infinite))
         {
-            // A broken pipe before both handles arrive must never start COM.
-            if (Console.OpenStandardInput().ReadByte() != 1) throw new EndOfStreamException();
+            // Process.StandardInput may emit an encoding preamble on launch.
+            // Require a complete line after both handle transfers, never a
+            // raw first byte or an empty pipe left by a lost parent.
+            using (var signal = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8, true))
+                if (signal.ReadLine() != "begin") throw new EndOfStreamException();
             return Export(source, target, inspect);
         }
     }
@@ -112,11 +115,11 @@ internal static class Office
                 Task<string> output = child.StandardOutput.ReadToEndAsync();
                 if (intent != null)
                 {
-                    using (var signal = child.StandardInput.BaseStream)
+                    using (var signal = child.StandardInput)
                     {
                         HoldUntilExit(child, intent);
                         HoldUntilExit(child, pinnedSource);
-                        signal.WriteByte(1);
+                        signal.WriteLine("begin");
                     }
                 }
                 if (edit != null)
