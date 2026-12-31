@@ -33,7 +33,7 @@ static class Bundle
         if (File.ReadAllText(path, Utf8) != value) throw new InvalidDataException();
     }
 
-    static string Render(string html, string output, string content)
+    static string Render(string html, string output, string content, string desktop, Map evidence)
     {
         using (var child = Browser.Start())
         {
@@ -45,14 +45,24 @@ static class Bundle
             };
             byte[] data = Utf8.GetBytes(Zenny.Json(steps) + "\n");
             child.StandardInput.BaseStream.Write(data, 0, data.Length);
-            child.StandardInput.Close();
-            var line = child.StandardOutput.ReadLine();
+            child.StandardInput.BaseStream.Flush();
+            string hash;
+            try
+            {
+                var line = child.StandardOutput.ReadLine();
+                if (line == null) throw new IOException();
+                var row = new JavaScriptSerializer().Deserialize<Map>(line);
+                if (!"VERIFIED".Equals(row["status"])) throw new IOException();
+                var results = (System.Collections.IList)row["results"];
+                var pdf = (Map)results[2];
+                if (desktop != null)
+                    evidence["edgeThreads"] = Desktop.Witness((int)pdf["browserPid"], desktop);
+                hash = (string)pdf["sha256"];
+            }
+            finally { child.StandardInput.Close(); }
             child.WaitForExit();
-            if (child.ExitCode != 0 || line == null) throw new IOException();
-            var row = new JavaScriptSerializer().Deserialize<Map>(line);
-            if (!"VERIFIED".Equals(row["status"])) throw new IOException();
-            var results = (System.Collections.IList)row["results"];
-            return (string)((Map)results[2])["sha256"];
+            if (child.ExitCode != 0) throw new IOException();
+            return hash;
         }
     }
 
@@ -118,7 +128,7 @@ static class Bundle
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
 
     // The calling client may exit immediately. No inherited MCP stdio or resident scheduler.
-    internal static object Start(string source, string dir, string hash, string format)
+    internal static object Start(string source, string dir, string hash, string format, bool separate = false)
     {
         string id = Guid.NewGuid().ToString("N");
         Job(dir, id);
@@ -134,22 +144,50 @@ static class Bundle
         string exe = typeof(Bundle).Assembly.Location;
         var command = new StringBuilder("\"" + exe + "\" bundle-worker \"" + source +
             "\" \"" + folder + "\" " + hash + " " + format + " " + id);
+        string name = separate ? "Zenny-" + id : null;
         var startup = new Startup { size = Marshal.SizeOf(typeof(Startup)) };
-        ProcessInfo info;
-        if (!CreateProcessW(exe, command, IntPtr.Zero, IntPtr.Zero, false, 0x08000000,
-            IntPtr.Zero, null, ref startup, out info))
-            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
-        CloseHandle(info.thread);
-        CloseHandle(info.process);
-        return new { status = "STARTED", job = id, pid = info.pid };
+        IntPtr handle = separate ? Desktop.Create(name) : IntPtr.Zero;
+        try
+        {
+            if (separate)
+            {
+                command.Append(" separate");
+                startup.desktop = Marshal.StringToHGlobalUni(name);
+            }
+            ProcessInfo info;
+            if (!CreateProcessW(exe, command, IntPtr.Zero, IntPtr.Zero, false, 0x08000000,
+                IntPtr.Zero, null, ref startup, out info))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+            try
+            {
+                // Keep the newly created object alive until the worker owns a binding.
+                if (separate)
+                {
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    while (!Desktop.Bound(info.tid, name))
+                    {
+                        if (File.Exists(Job(dir, id) + ".run")) break;
+                        if (watch.ElapsedMilliseconds >= 5000)
+                            return new { status = "RECONCILE", job = id, pid = info.pid };
+                        System.Threading.Thread.Sleep(10);
+                    }
+                }
+                return new { status = "STARTED", job = id, pid = info.pid, desktop = name };
+            }
+            finally { CloseHandle(info.thread); CloseHandle(info.process); }
+        }
+        finally { Marshal.FreeHGlobal(startup.desktop); Desktop.Release(handle); }
     }
 
-    internal static int Worker(string source, string dir, string hash, string format, string id)
+    internal static int Worker(string source, string dir, string hash, string format, string id, bool separate = false)
     {
         string prefix = Job(dir, id);
         using (var active = new FileStream(prefix + ".run", FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
-            var result = Run(source, dir, hash, format, false, prefix + ".stop");
+            string name = separate ? "Zenny-" + id : null;
+            var result = separate && !Desktop.Current(name) ? new Map { {"status","DESKTOP_MISMATCH"} } :
+                Run(source, dir, hash, format, false, prefix + ".stop", name);
+            if (separate) result["desktop"] = name;
             WriteOnce(prefix + ".json", Zenny.Json(result));
             return "VERIFIED".Equals(result["status"]) ? 0 : 1;
         }
@@ -178,13 +216,15 @@ static class Bundle
             // Project only known result fields. Current state still needs inspect-bundle.
             if (new FileInfo(receipt).Length > 8192) throw new InvalidDataException();
             var result = new JavaScriptSerializer().Deserialize<Map>(File.ReadAllText(receipt, Utf8));
-            foreach (var field in new [] { "status", "html", "docx", "xlsx", "pdf", "phase", "error" })
+            if (result.ContainsKey("edgeThreads") && result["edgeThreads"] is int)
+                row["edgeThreads"] = result["edgeThreads"];
+            foreach (var field in new [] { "desktop", "status", "html", "docx", "xlsx", "pdf", "phase", "error" })
                 if (result.ContainsKey(field) && result[field] is string) row[field] = result[field];
         }
         return row;
     }
 
-    internal static Map Run(string source, string dir, string sha256, string format, bool inspect, string stopPath = null)
+    internal static Map Run(string source, string dir, string sha256, string format, bool inspect, string stopPath = null, string desktop = null)
     {
         if (format != "pdf" && format != "both" && format != "office") throw new ArgumentException();
         if (Path.GetFullPath(source) != source || Path.GetFullPath(dir) != dir) throw new ArgumentException();
@@ -222,7 +262,7 @@ static class Bundle
                             phase = ext;
                             if (!inspect && (File.Exists(Path.Combine(dir,"stop")) || (stopPath != null && File.Exists(stopPath)))) { row["status"] = "STOPPED"; return row; }
                             string result = Publish(dir, "report." + ext, inspect, row, delegate(string stage) {
-                                if (ext == "pdf") return Render(html, stage, text);
+                                if (ext == "pdf") return Render(html, stage, text, desktop, row);
                                 Office.Document(source, stage, false);
                                 return Digest(stage);
                             });

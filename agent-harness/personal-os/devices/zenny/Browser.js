@@ -181,7 +181,7 @@ function page(op, step, url) {
     return fresh && fresh.value === step.value ? 'VERIFIED' : 'RECONCILE'
 }
 
-async function session(call, input) {
+async function session(call, input, browserPid) {
     const {targetId} = await call('Target.createTarget', {url:'about:blank'})
     const {sessionId} = await call('Target.attachToTarget', {targetId, flatten:true})
     const send = (method, params) => call(method, params, sessionId)
@@ -237,7 +237,7 @@ async function session(call, input) {
             fs.writeFileSync(target, bytes, {flag:'wx'})
             const stored = fs.readFileSync(target)
             if (!stored.equals(bytes)) return 'RECONCILE'
-            return {status:'VERIFIED', bytes:stored.length,
+            return {status:'VERIFIED', bytes:stored.length, browserPid,
                 sha256:createHash('sha256').update(stored).digest('hex')}
         } catch (error) {
             return error.code === 'EEXIST' ? 'TARGET_EXISTS' : 'RECONCILE'
@@ -344,7 +344,7 @@ async function main() {
     process.stdout.on('error', disconnected)
     process.stdout.on('close', () => { if (!input.closed) disconnected() })
     process.stdin.on('error', disconnected)
-    try { await session(call, lines) }
+    try { await session(call, lines, edge.pid) }
     finally {
         input.close()
         if (edge.exitCode === null && edge.pid) {

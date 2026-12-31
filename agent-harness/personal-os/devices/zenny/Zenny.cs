@@ -189,8 +189,13 @@ static class Zenny
                 Print(Office.Document(args[1], args[2], args[0].StartsWith("inspect-")));
                 return 0;
             }
-            if (args.Length == 6 && args[0] == "bundle-worker")
-                return Bundle.Worker(args[1], args[2], args[3], args[4], args[5]);
+            if ((args.Length == 6 || (args.Length == 7 && args[6] == "separate")) && args[0] == "bundle-worker")
+                return Bundle.Worker(args[1], args[2], args[3], args[4], args[5], args.Length == 7);
+            if (args.Length == 4 && args[0] == "desktop-pdf")
+            {
+                Print(Bundle.Start(args[1], args[2], args[3], "pdf", true));
+                return 0;
+            }
             if (args.Length == 5 && args[0] == "bundle-start")
             {
                 Print(Bundle.Start(args[1], args[2], args[3], args[4]));
@@ -242,7 +247,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "desktop charmap | gpu HWND PID [CHANGES-or-live [tiles]] | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "desktop charmap | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }
