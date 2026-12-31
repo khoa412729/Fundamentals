@@ -280,9 +280,29 @@ sys.exit(73)
             if (clock.ElapsedMilliseconds > 15000)
             {
                 using (var log = new StreamWriter(Console.OpenStandardError()))
+                {
+                    EnumDesktopWindows(desktop, delegate(IntPtr h, IntPtr unused) {
+                        if (Owned(h,child) && IsWindowVisible(h)) {
+                            var cls = new StringBuilder(128);
+                            GetClassName(h,cls,128);
+                            var owner = new StringBuilder(128);
+                            GetClassName(GetWindow(h,4),owner,128);
+                            log.WriteLine("window {0} owner {1} enabled {2}",cls,owner,IsWindowEnabled(h));
+                            EnumChildWindows(h,delegate(IntPtr c, IntPtr ignore) {
+                                if (Owned(c,child) && IsWindowVisible(c)) {
+                                    GetClassName(c,cls,128);
+                                    GetClassName(GetParent(c),owner,128);
+                                    log.WriteLine("child {0} parent {1} enabled {2}",cls,owner,IsWindowEnabled(c));
+                                }
+                                return true;
+                            },IntPtr.Zero);
+                        }
+                        return true;
+                    },IntPtr.Zero);
                     log.WriteLine("IDLE dialog timeout: matches={0} member={1} descendant={2} active={3}",
                         edit != IntPtr.Zero, StillOwned(desktop, child, name, dialog, edit),
                         IsChild(dialog, edit), Current(name));
+                }
                 throw new TimeoutException("Editor dialog");
             }
             IntPtr priorDialog = dialog, priorEdit = edit;
