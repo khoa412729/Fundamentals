@@ -1,4 +1,4 @@
-# Zenny Harness 0.18.0
+# Zenny Harness 0.18.1
 
 ## Local MCP over stdio
 
@@ -286,6 +286,13 @@ workbook use excel SOURCE.txt TARGET.xlsx or inspect-excel with the same
 arguments. Tabs delimit columns and newlines delimit rows. Data is literal
 text, including leading zeros and formula-like strings. No quoting dialect.
 Excel reopens and compares the output. Use trusted workbooks only.
+
+Starting in 0.18.1, empty fields produce genuinely blank cells. Spaces
+remain literal. An empty desired value in zenny_excel_replace clears the
+cell in the new copy. Old workbooks may contain zero-length strings that
+Excel counts as values. Inspect trusted source data with inspect-excel
+before relying on nonblank counts. Export to a new destination if needed.
+A matching bundle receipt only verifies the original bytes.
 
 Direct Word and Excel commands and `both` and `office` exports
 accept UTF-8 `.txt` and `.tsv` files. For example, run

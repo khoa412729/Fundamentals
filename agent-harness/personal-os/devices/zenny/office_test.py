@@ -24,13 +24,37 @@ def call(*args, code=0):
 
 def read_sheet(path):
     with zipfile.ZipFile(path) as z:
-        strings = ET.fromstring(z.read("xl/sharedStrings.xml"))
-        values = ["".join(t.text or "" for t in x.findall(".//{*}t"))
-                  for x in strings.findall("{*}si")]
+        values = []
+        if "xl/sharedStrings.xml" in z.namelist():
+            strings = ET.fromstring(z.read("xl/sharedStrings.xml"))
+            values = ["".join(t.text or "" for t in x.findall(".//{*}t"))
+                      for x in strings.findall("{*}si")]
         sheet = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
         assert sheet.find(".//{*}f") is None
-        return {cell.attrib["r"]: values[int(cell.find("{*}v").text)]
-                for cell in sheet.findall(".//{*}c") if cell.get("t") == "s"}
+        stored = {}
+        for cell in sheet.findall(".//{*}c"):
+            # Formatting alone is OK. Even a shared string resolving to ""
+            # stores a value and must not appear at a blank address.
+            assert cell.find("{*}is") is None
+            value = cell.find("{*}v")
+            if value is not None:
+                assert cell.get("t") == "s" and value.text is not None
+                stored[cell.attrib["r"]] = values[int(value.text)]
+        return stored
+
+
+def clear_cell(source, target):
+    fields = dict(source=str(source), target=str(target), row="2", column="2",
+                  expected="Tiếng Việt", desired="")
+    messages = [
+        dict(id=1, method="initialize", params=dict(protocolVersion="2025-06-18",
+             capabilities={}, clientInfo=dict(name="blank", version="1"))),
+        dict(method="notifications/initialized"),
+        dict(id=2, method="tools/call", params=dict(name="zenny_excel_replace", arguments=fields))]
+    wire = "".join(json.dumps(dict(jsonrpc="2.0", **m)) + "\n" for m in messages)
+    data = subprocess.check_output([exe, "mcp"], input=wire.encode(), timeout=110)
+    result = json.loads(data.splitlines()[-1])["result"]
+    assert not result["isError"] and json.loads(result["content"][0]["text"])["status"] == "VERIFIED"
 
 
 def endpoints():
@@ -41,6 +65,7 @@ with tempfile.TemporaryDirectory(prefix="Zenny Office ") as temp:
     root = Path(temp).resolve()
     source = root / "Bảng dữ liệu.tsv"
     table = "Mã\tTên\tGhi chú\n0012\tTiếng Việt\t=1+2\n0007\tĐà Nẵng\t+42"
+    table += "\n0008\t\t\tX\t\t\n0009\t \t\t"
     source.write_bytes(table.encode())
     args = [source, root, hashlib.sha256(source.read_bytes()).hexdigest(), "office"]
     xlsx = root / "report.xlsx"
@@ -69,8 +94,20 @@ with tempfile.TemporaryDirectory(prefix="Zenny Office ") as temp:
         call(app, csv, target, code=1)
         assert not target.exists()
     expected = {chr(65+j) + str(i+1): value for i, line in enumerate(table.splitlines())
-                for j, value in enumerate(line.split("\t"))}
+                for j, value in enumerate(line.split("\t")) if value}
     assert read_sheet(xlsx) == expected
+    cleared = root / "cleared.xlsx"
+    clear_cell(xlsx, cleared)
+    assert read_sheet(cleared) == {k: v for k, v in expected.items() if k != "B2"}
+    assert read_sheet(xlsx) == expected
+    blank = root / "blank.tsv"
+    blank.write_bytes(b"")
+    single = root / "single.xlsx"
+    assert call("excel", blank, single)["status"] == "VERIFIED"
+    check = call("inspect-excel", blank, single)
+    assert check["status"] == "VERIFIED" and check["rows"] == check["columns"] == 1
+    assert read_sheet(single) == {}
+    print("PASS blank fields, literal whitespace, scalar blank and cleared copy")
     call("excel", source, xlsx, code=1)
     source.write_bytes(b"changed")
     call("inspect-excel", source, xlsx, code=1)
