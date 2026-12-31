@@ -169,6 +169,80 @@ static partial class Feedback
             }
         }
 
+        [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr hwnd);
+
+        const uint GetCount = 0x18B, GetSelection = 0x188, GetTop = 0x18E;
+        const uint SetSelection = 0x186, SetTop = 0x197;
+
+        int ListMessage(IntPtr hwnd, uint message, int index = 0)
+        {
+            UIntPtr result;
+            if (!Bound(hwnd) || SendMessageTimeout(hwnd, message, new IntPtr(index),
+                IntPtr.Zero, 0x22, 1000, out result) == IntPtr.Zero)
+                throw new InvalidOperationException();
+            return unchecked((int)result.ToUInt64());
+        }
+
+        // LB_SETCURSEL changes control state but does not send LBN_SELCHANGE.
+        // Verify the control only. No interaction with the parent's command handler.
+        object ListCommand(string[] args)
+        {
+            var clock = Stopwatch.StartNew();
+            var fg = GetForegroundWindow();
+            uint clipboard = GetClipboardSequenceNumber();
+            int? count = null, selected = null, top = null;
+            bool attempted = false;
+            Func<string, object> report = status => new {
+                status, count, selected, top, attempted, elapsedMs = clock.ElapsedMilliseconds,
+                foregroundEndpointsEqual = fg == GetForegroundWindow(),
+                clipboardSequenceEqual = clipboard == GetClipboardSequenceNumber()
+            };
+            try
+            {
+                bool read = args[0] == "list", select = args[0] == "select";
+                long id;
+                int expected = 0, desired = 0;
+                if (args.Length != (read ? 2 : 4) || !long.TryParse(args[1], out id) ||
+                    (!read && (!int.TryParse(args[2], out expected) || !int.TryParse(args[3], out desired)
+                        || expected < (select ? -1 : 0) || desired < 0)))
+                    return report("INVALID_REQUEST");
+                var hwnd = new IntPtr(id);
+                if (!Bound(hwnd)) return report("TARGET_MISMATCH");
+                var name = new StringBuilder(256);
+                GetClassName(hwnd, name, name.Capacity);
+                var cls = name.ToString();
+                const int unsupported = 0x8 | 0x800 | 0x4000; // MULTIPLESEL, EXTENDEDSEL, NOSEL
+                if ((!cls.Equals("ListBox", StringComparison.OrdinalIgnoreCase) &&
+                    !cls.StartsWith("WindowsForms10.LISTBOX.", StringComparison.OrdinalIgnoreCase)) ||
+                    (Style(hwnd, -16) & unsupported) != 0)
+                    return report("UNSUPPORTED");
+                Action observe = delegate {
+                    count = ListMessage(hwnd, GetCount);
+                    selected = ListMessage(hwnd, GetSelection);
+                    top = ListMessage(hwnd, GetTop);
+                    if (count < 0 || selected < -1 || selected >= count || top < 0 || !Bound(hwnd))
+                        throw new InvalidOperationException();
+                };
+                observe();
+                if (read) return report("OBSERVED");
+                if ((select ? selected : top) != expected) return report("STALE");
+                if (desired >= count) return report("INVALID_REQUEST");
+                if (desired == expected) return report("ALREADY_MATCHES");
+                if (!IsWindowEnabled(hwnd)) return report("DISABLED");
+                if (ListMessage(hwnd, GetCount) != count ||
+                    ListMessage(hwnd, select ? GetSelection : GetTop) != expected)
+                    return report("STALE");
+                int? initialCount = count;
+                count = selected = top = null;
+                attempted = true;
+                int result = ListMessage(hwnd, select ? SetSelection : SetTop, desired);
+                observe();
+                return report(result != -1 && count == initialCount &&
+                    (select ? selected : top) == desired ? "VERIFIED" : "RECONCILE");
+            }
+            catch (Exception) { return report(attempted ? "RECONCILE" : "UNVERIFIED"); }
+        }
+
         internal object Execute(string line)
         {
             var clock = Stopwatch.StartNew();
@@ -186,6 +260,8 @@ static partial class Feedback
             {
                 string[] a = line.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                 if (a.Length == 1 && a[0] == "controls") return Controls();
+                if (a.Length > 0 && (a[0] == "list" || a[0] == "select" || a[0] == "scroll"))
+                    return ListCommand(a);
                 if (a.Length > 0 && (a[0] == "text" || a[0] == "matches")) return TextCommand(a);
                 long id;
                 int wait = 0;

@@ -123,6 +123,35 @@ function page(op, step, url) {
     }
     const element = query(step.selector)
     if (!element) return 'NO_UNIQUE_TARGET'
+    if (op === 'scroll') {
+        // Hit testing includes nested clipping and overlapping page elements.
+        // This verifies a center point, not visibility of the entire box.
+        function center() {
+            const rect = element.getBoundingClientRect()
+            if (!(rect.width > 0 && rect.height > 0)) return null
+            const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2
+            const hit = document.elementFromPoint(x, y)
+            return hit && element.contains(hit) ? {x, y} : null
+        }
+        if (!element.getClientRects().length) return 'NOT_RENDERED'
+        if (center()) return 'ALREADY_MATCHES'
+        const focus = document.activeElement
+        element.scrollIntoView({behavior:'instant', block:'center', inline:'center'})
+        // Allow scroll handlers to run before rechecking document and identity.
+        return new Promise(resolve => {
+            const frame = requestAnimationFrame(() => {
+                clearTimeout(timer)
+                const point = center()
+                if (location.href !== url || query(step.selector) !== element ||
+                    document.activeElement !== focus || !point) resolve('RECONCILE')
+                else resolve({status:'VERIFIED', ...point})
+            })
+            const timer = setTimeout(() => {
+                cancelAnimationFrame(frame)
+                resolve('RECONCILE')
+            }, step.waitMs ?? 10000)
+        })
+    }
     if (op === 'inspect') return {status:'OBSERVED', ...describe(element)}
     if (element.matches(':disabled')) return 'DISABLED'
     if (op === 'toggle') {
@@ -246,6 +275,9 @@ async function session(call, input) {
             return evaluate(op, step)
         }
         if (['inspect','wait'].includes(op) && typeof step.selector === 'string') return evaluate(op, step)
+        if (op === 'scroll' && typeof step.selector === 'string') {
+            try { return await evaluate(op, step) } catch { return 'RECONCILE' }
+        }
         if (op === 'toggle' && typeof step.selector === 'string' && typeof step.checked === 'boolean') {
             try { return await evaluate(op, step) } catch { return 'RECONCILE' }
         }

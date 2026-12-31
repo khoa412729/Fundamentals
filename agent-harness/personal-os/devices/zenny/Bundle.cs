@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Web.Script.Serialization;
 using Map = System.Collections.Generic.Dictionary<string, object>;
@@ -85,7 +86,105 @@ static class Bundle
         return Digest(file) == expected ? "PUBLISHED" : "CONFLICT";
     }
 
-    internal static Map Run(string source, string dir, string sha256, string format, bool inspect)
+    static string Job(string dir, string id)
+    {
+        Guid parsed;
+        if (!Guid.TryParseExact(id, "N", out parsed) || Path.GetFullPath(dir) != dir)
+            throw new ArgumentException();
+        return Path.Combine(dir, "zh-" + parsed.ToString("N"));
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct Startup
+    {
+        public int size;
+        public IntPtr reserved, desktop, title;
+        public int x, y, width, height, cols, rows, fill, flags;
+        public short show, reservedSize;
+        public IntPtr reservedBytes, stdin, stdout, stderr;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct ProcessInfo
+    {
+        public IntPtr process, thread;
+        public uint pid, tid;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool CreateProcessW(string application, StringBuilder command, IntPtr processAttributes,
+        IntPtr threadAttributes, bool inheritHandles, uint flags, IntPtr environment, string cwd,
+        ref Startup startup, out ProcessInfo info);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+
+    // The calling client may exit immediately. No inherited MCP stdio or resident scheduler.
+    internal static object Start(string source, string dir, string hash, string format)
+    {
+        string id = Guid.NewGuid().ToString("N");
+        Job(dir, id);
+        if (!Directory.Exists(dir) || !File.Exists(source) || Path.GetFullPath(source) != source ||
+            (format != "pdf" && format != "both" && format != "office") ||
+            !System.Text.RegularExpressions.Regex.IsMatch(hash, @"\A[a-f0-9]{64}\z"))
+            throw new ArgumentException();
+        string folder = dir.TrimEnd('\\', '/');
+        if (folder.Length <= 2 || folder.IndexOf('"') >= 0 || source.IndexOf('"') >= 0)
+            throw new ArgumentException();
+        // ProcessStartInfo on .NET Framework inherits unrelated pipe handles
+        // even when stdin/out/err are redirected. Disable inheritance at creation.
+        string exe = typeof(Bundle).Assembly.Location;
+        var command = new StringBuilder("\"" + exe + "\" bundle-worker \"" + source +
+            "\" \"" + folder + "\" " + hash + " " + format + " " + id);
+        var startup = new Startup { size = Marshal.SizeOf(typeof(Startup)) };
+        ProcessInfo info;
+        if (!CreateProcessW(exe, command, IntPtr.Zero, IntPtr.Zero, false, 0x08000000,
+            IntPtr.Zero, null, ref startup, out info))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        CloseHandle(info.thread);
+        CloseHandle(info.process);
+        return new { status = "STARTED", job = id, pid = info.pid };
+    }
+
+    internal static int Worker(string source, string dir, string hash, string format, string id)
+    {
+        string prefix = Job(dir, id);
+        using (var active = new FileStream(prefix + ".run", FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+            var result = Run(source, dir, hash, format, false, prefix + ".stop");
+            WriteOnce(prefix + ".json", Zenny.Json(result));
+            return "VERIFIED".Equals(result["status"]) ? 0 : 1;
+        }
+    }
+
+    internal static Map Status(string dir, string id, bool stop)
+    {
+        string prefix = Job(dir, id);
+        string receipt = prefix + ".json";
+        var row = new Map { {"job", id}, {"status", "UNKNOWN"} };
+        if (!File.Exists(receipt) && File.Exists(prefix + ".run"))
+        {
+            try
+            {
+                using (File.OpenRead(prefix + ".run")) row["status"] = "RECONCILE";
+            }
+            catch (IOException e)
+            {
+                if ((e.HResult & 65535) != 32) throw;
+                if (stop) WriteOnce(prefix + ".stop", id);
+                row["status"] = File.Exists(prefix + ".stop") ? "STOP_REQUESTED" : "RUNNING";
+            }
+        }
+        if (File.Exists(receipt))
+        {
+            // Project only known result fields. Current state still needs inspect-bundle.
+            if (new FileInfo(receipt).Length > 8192) throw new InvalidDataException();
+            var result = new JavaScriptSerializer().Deserialize<Map>(File.ReadAllText(receipt, Utf8));
+            foreach (var field in new [] { "status", "html", "docx", "xlsx", "pdf", "phase", "error" })
+                if (result.ContainsKey(field) && result[field] is string) row[field] = result[field];
+        }
+        return row;
+    }
+
+    internal static Map Run(string source, string dir, string sha256, string format, bool inspect, string stopPath = null)
     {
         if (format != "pdf" && format != "both" && format != "office") throw new ArgumentException();
         if (Path.GetFullPath(source) != source || Path.GetFullPath(dir) != dir) throw new ArgumentException();
@@ -121,7 +220,7 @@ static class Bundle
                         foreach (string ext in format == "office" ? new [] {"pdf","docx","xlsx"} : format == "both" ? new [] {"pdf","docx"} : new [] {"pdf"})
                         {
                             phase = ext;
-                            if (!inspect && File.Exists(Path.Combine(dir,"stop"))) { row["status"] = "STOPPED"; return row; }
+                            if (!inspect && (File.Exists(Path.Combine(dir,"stop")) || (stopPath != null && File.Exists(stopPath)))) { row["status"] = "STOPPED"; return row; }
                             string result = Publish(dir, "report." + ext, inspect, row, delegate(string stage) {
                                 if (ext == "pdf") return Render(html, stage, text);
                                 Office.Document(source, stage, false);

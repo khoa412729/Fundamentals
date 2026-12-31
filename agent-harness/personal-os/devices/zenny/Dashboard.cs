@@ -156,6 +156,8 @@ sealed class Dashboard : Form
     }
     sealed class ReportDialog : Form
     {
+        readonly Button browse = new Button { Text = "Job history..." };
+        readonly ComboBox history = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         readonly Button source = new Button { Text = "Select text..." };
         readonly Button folder = new Button { Text = "Job folder..." };
         readonly TextBox path = new TextBox { ReadOnly = true };
@@ -179,7 +181,7 @@ sealed class Dashboard : Form
         {
             Text = "Export reports";
             Font = new Font("Segoe UI", 10);
-            ClientSize = new Size(660, 480);
+            ClientSize = new Size(660, 530);
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = MinimizeBox = false;
@@ -199,6 +201,23 @@ sealed class Dashboard : Form
             Place(stop, 535, 182, 105, 36);
             Place(output, 20, 236, 620, 175);
             Place(new Label { Text = "Stop takes effect between exports. Closing this dialog leaves the process running.\nTo recover, select the same file, folder and formats, then inspect or resume." }, 20, 420, 620, 58);
+            Place(browse, 20, 478, 135, 34);
+            Place(history, 165, 482, 475, 30);
+            history.DropDownWidth = 620;
+            browse.Click += delegate {
+                using (var picker = new FolderBrowserDialog { Description = "Choose the parent of your report folders", ShowNewFolderButton = false })
+                    if (picker.ShowDialog(this) == DialogResult.OK) LoadJobs(picker.SelectedPath);
+            };
+            history.SelectedIndexChanged += delegate {
+                var job = history.SelectedItem as ReportJob;
+                if (job == null) return;
+                destination.Text = job.Directory;
+                format.SelectedIndex = job.Index;
+                path.Clear();
+                pin.Text = job.Hash;
+                output.Text = job + "\r\nSelect the original source to verify its digest before continuing.";
+                Idle(true);
+            };
             source.Click += delegate { SelectSource(); };
             folder.Click += delegate {
                 using (var picker = new FolderBrowserDialog { Description = "Select a dedicated report folder" })
@@ -208,6 +227,12 @@ sealed class Dashboard : Form
                     {
                         output.Text = "Choose a dedicated subfolder.";
                         return;
+                    }
+                    if (history.SelectedItem != null)
+                    {
+                        history.SelectedIndex = -1;
+                        path.Clear();
+                        pin.Clear();
                     }
                     destination.Text = picker.SelectedPath;
                     output.Clear();
@@ -230,36 +255,115 @@ sealed class Dashboard : Form
             Idle(true);
         }
 
+        sealed class ReportJob
+        {
+            internal string Directory, Hash, Summary;
+            internal int Index;
+            internal DateTime Created;
+            public override string ToString() { return Summary; }
+        }
+
+        static List<ReportJob> Scan(string root)
+        {
+            var jobs = new List<ReportJob>();
+            foreach (string dir in Directory.EnumerateDirectories(root))
+            {
+                try
+                {
+                    var intent = new FileInfo(Path.Combine(dir, "intent.txt"));
+                    if ((File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0 ||
+                        !intent.Exists || (intent.Attributes & FileAttributes.ReparsePoint) != 0 ||
+                        intent.Length > 128) continue;
+                    var match = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(intent.FullName),
+                        @"\Av1 (pdf|both|office) ([a-f0-9]{64})\z");
+                    if (!match.Success) continue;
+                    string mode = match.Groups[1].Value;
+                    int index = Array.IndexOf(new [] { "pdf", "both", "office" }, mode);
+                    int found = 0;
+                    string[] extensions = { "pdf", "docx", "xlsx" };
+                    for (int i = 0; i <= index; ++i)
+                        if (File.Exists(Path.Combine(dir, "report." + extensions[i]))) ++found;
+                    jobs.Add(new ReportJob {
+                        Directory = dir, Hash = match.Groups[2].Value, Index = index,
+                        Created = intent.LastWriteTime,
+                        Summary = String.Format("Unverified   {0}/{1} files   {2}   {3:g}   {4}", found,
+                            index + 1, mode, intent.LastWriteTime, Path.GetFileName(dir))
+                    });
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+            jobs.Sort((a, b) => b.Created.CompareTo(a.Created));
+            return jobs;
+        }
+
+        async void LoadJobs(string root)
+        {
+            Idle(false);
+            if (history.SelectedItem != null)
+            {
+                destination.Clear();
+                path.Clear();
+                pin.Clear();
+            }
+            history.Items.Clear();
+            output.Text = "Reading direct job folders...";
+            try
+            {
+                var entries = await Task.Run(() => Scan(root));
+                if (IsDisposed) return;
+                foreach (var job in entries) history.Items.Add(job);
+                output.Text = entries.Count + " readable jobs in " + root +
+                    "\r\nUnverified file counts only. Select a job, then select its original text file and inspect.";
+            }
+            catch (Exception e) { if (!IsDisposed) output.Text = e.Message; }
+            finally { if (!IsDisposed) Idle(true); }
+        }
+
         string Mode { get { return new [] { "pdf", "both", "office" }[format.SelectedIndex]; } }
 
         void Idle(bool idle)
         {
-            source.Enabled = folder.Enabled = format.Enabled = idle;
-            check.Enabled = run.Enabled = idle && pin.TextLength != 0 && destination.TextLength != 0;
+            source.Enabled = folder.Enabled = browse.Enabled = idle;
+            history.Enabled = idle && history.Items.Count > 0;
+            format.Enabled = idle && history.SelectedItem == null;
+            check.Enabled = run.Enabled = idle && path.TextLength != 0 && pin.TextLength != 0 && destination.TextLength != 0;
             stop.Enabled = false;
         }
 
-        async void SelectSource()
+        void SelectSource()
         {
             using (var picker = new OpenFileDialog { Filter = "UTF-8 text|*.txt" })
             {
                 if (picker.ShowDialog(this) != DialogResult.OK) return;
-                Idle(false);
-                string selected = path.Text = picker.FileName;
-                pin.Clear();
-                output.Text = "Hashing source...";
-                try
-                {
-                    string hash = await Task.Run(() => {
-                        using (var stream = File.OpenRead(selected)) return Zenny.Hash(stream);
-                    });
-                    if (IsDisposed) return;
-                    pin.Text = hash;
-                    output.Clear();
-                }
-                catch (Exception e) { if (!IsDisposed) output.Text = e.Message; }
-                finally { if (!IsDisposed) Idle(true); }
+                BindSource(picker.FileName);
             }
+        }
+
+        async void BindSource(string selected)
+        {
+            Idle(false);
+            var job = history.SelectedItem as ReportJob;
+            path.Clear();
+            if (job == null) pin.Clear();
+            output.Text = "Hashing source...";
+            try
+            {
+                string hash = await Task.Run(() => {
+                    using (var stream = File.OpenRead(selected)) return Zenny.Hash(stream);
+                });
+                if (IsDisposed) return;
+                if (job != null && job.Hash != hash)
+                {
+                    output.Text = "Source changed. Select a file matching the original digest.";
+                    return;
+                }
+                path.Text = selected;
+                pin.Text = hash;
+                output.Text = job == null ? "" : job.ToString();
+            }
+            catch (Exception e) { if (!IsDisposed) output.Text = e.Message; }
+            finally { if (!IsDisposed) Idle(true); }
         }
 
         async void Execute(bool inspectOnly)

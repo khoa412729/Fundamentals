@@ -32,13 +32,19 @@ static class Mcp
     }
 
     static readonly object[] Tools = {
-        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), pdf(target) to new absolute PDF path, snapshot(optional selector and limit) lists controls without values, wait(selector) for enabled visible element, inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
+        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), pdf(target) to new absolute PDF path, scroll(selector) with viewport hit test, snapshot(optional selector and limit) lists controls without values, wait(selector) for enabled visible element, inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
             new { type = "object", properties = new { op = new { type = "string" } }, required = new[] { "op" }, additionalProperties = true }),
         BatchTool("batch", "Run ordered local steps with full zenny_ tool name and arguments. Stops on error. Use individual calls for image results and edge steps.",
             new { type = "object", properties = new { name = new { type = "string" }, arguments = new { type = "object" } }, required = new[] { "name", "arguments" }, additionalProperties = false }),
         Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
         Tool("status", "Read app version, CPU count and optional agent health.", true),
         Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
+        Tool("bundle_start", "Start independent local report export. Save job ID and directory. Inspect before retrying.", false, "source", "directory", "sha256", "format"),
+        Tool("bundle_status", "Read recorded job outcome or live writer state. Inspect bundle for current file verification.", true, "directory", "job"),
+        Tool("bundle_stop", "Request stop between remaining exports for this job only.", false, "directory", "job"),
+        Tool("list", "Observe a single-select native ListBox. Indexes are zero based.", true, "root", "pid", "hwnd"),
+        Tool("select", "Change native ListBox selection if expected index still matches. No parent notification.", false, "root", "pid", "hwnd", "expected", "desired"),
+        Tool("scroll", "Set native ListBox top index if expected still matches.", false, "root", "pid", "hwnd", "expected", "desired"),
         Tool("bundle", "Create or resume a trusted UTF-8 report in an existing dedicated folder. Lowercase source sha256. format pdf, both (PDF + Word), or office (PDF + Word + Excel from tab-separated lines).", false, "source", "directory", "sha256", "format"),
         Tool("inspect_bundle", "Verify bundle artifacts against intent and local receipts without launching apps.", true, "source", "directory", "sha256", "format"),
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
@@ -225,6 +231,10 @@ static class Mcp
             if (data == null) return Result(new { status = "UNAVAILABLE" }, true);
             return Result(data, false);
         }
+        if (name == "zenny_bundle_start" && args.Count == 4)
+            return Result(Bundle.Start(Field(args,"source"), Field(args,"directory"), Field(args,"sha256"), Field(args,"format")), false);
+        if ((name == "zenny_bundle_status" || name == "zenny_bundle_stop") && args.Count == 2)
+            return Result(Bundle.Status(Field(args,"directory"), Field(args,"job"), name == "zenny_bundle_stop"), false);
         if ((name == "zenny_bundle" || name == "zenny_inspect_bundle") && args.Count == 4)
         {
             var report = Bundle.Run(Field(args,"source"), Field(args,"directory"), Field(args,"sha256"),
@@ -262,6 +272,9 @@ static class Mcp
         {
             long hwnd = long.Parse(Field(args, "hwnd"));
             if (name == "zenny_read" && args.Count == 3) command = "read " + hwnd;
+            else if (name == "zenny_list" && args.Count == 3) command = "list " + hwnd;
+            else if ((name == "zenny_select" || name == "zenny_scroll") && args.Count == 5)
+                command = name.Substring(6) + " " + hwnd + " " + int.Parse(Field(args,"expected")) + " " + int.Parse(Field(args,"desired"));
             else if (name == "zenny_wait" && args.Count == 5)
                 return WaitForToggle(Feedback.Bind(root, pid), hwnd, Field(args, "desired"), int.Parse(Field(args, "waitMs")));
             else if (name == "zenny_matches" && args.Count == 4)

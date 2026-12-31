@@ -1,4 +1,4 @@
-# Zenny Harness 0.11.1
+# Zenny Harness 0.12.0
 
 ## Local MCP over stdio
 
@@ -18,6 +18,12 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_gpu_open | root, pid | Subscribe to continuous hardware capture and return first PNG |
 | zenny_gpu_next | root, pid, token, waitMs | Read the latest full image or metadata only when unchanged |
 | zenny_gpu_close | none | End subscription and release the image |
+| zenny_bundle_start | source, directory, sha256, format | Launch independent export. Save job ID. |
+| zenny_bundle_status | directory, job | Check writer or recorded result |
+| zenny_bundle_stop | directory, job | Request cancellation before remaining exports |
+| zenny_list | root, pid, hwnd | Read native single-select ListBox indexes |
+| zenny_select | root, pid, hwnd, expected, desired | Set selected index after checking old value |
+| zenny_scroll | root, pid, hwnd, expected, desired | Set top visible index after checking old value |
 | zenny_bundle | source, directory, sha256, format | Publish local report, resume matching intent |
 | zenny_inspect_bundle | source, directory, sha256, format | Compare published files with receipts |
 | zenny_preview | root, pid, maxEdge | Downscaled PNG, never enlarged. Use frame tokens from zenny_frame for changes. |
@@ -273,3 +279,28 @@ original image may produce UNCHANGED. On resize or target loss rebind.
 Close when done. Opening a new target replaces this connection's previous
 capture. EOF cleans up after the current synchronous call returns. Use finite
 wait budgets as the connection processes one request at a time.
+
+### 0.12.0 disconnected reports and list interaction
+
+Use bundle-start with the same arguments as bundle. It starts a separate
+invocation of the installed EXE. Keep directory and job from STARTED. Use
+bundle-status DIRECTORY JOB from another client. UNKNOWN means no local
+evidence yet, including the race before startup. A locked zh-ID.run indicates
+RUNNING. An abandoned marker without zh-ID.json needs reconciliation. A
+terminal receipt is historical. Use inspect-bundle for current hashes.
+The folder must be trusted. Keep the small run and result files for handoff.
+A disconnected client does not cancel the job. Host shutdown or a parent job
+object can still terminate it. No automatic restart. Use bundle-stop DIRECTORY
+JOB during execution. STOP_REQUESTED allows the current export to finish,
+so the job may still complete. Run bundle again after inspection to resume.
+The stop request only targets that ID. Job history in Export reports scans
+immediate subfolders of an explicitly chosen directory. Counts are unverified
+until inspection. Select the original text file to match the saved digest.
+
+In a bound uia session use list HWND, scroll HWND EXPECTED DESIRED or
+select HWND EXPECTED DESIRED. Indexes are zero based and -1 is no selection.
+ListBox selection does not dispatch a parent change notification. Verify the
+application separately. In Edge batches use scroll(selector) for nested
+containers. The browser checks layout, identity, viewport hit and focus.
+This operation does not click. Test with list_test.py EXE FIXTURE,
+job_test.py EXE and browser_test.py EXE.

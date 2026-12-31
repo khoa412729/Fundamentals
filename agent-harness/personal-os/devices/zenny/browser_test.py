@@ -32,7 +32,21 @@ def main():
             <input type=checkbox id=box><button id=save>Save</button><button disabled>Other</button>
             <output id=state>""" + ("saved" if saved else "new") + """</output>
             <span id=dup></span><span id=dup></span><span id="a:b"></span>
+            <div id=outer style="height:100px;overflow:auto">
+              <div style="height:400px"></div>
+              <div id=inner style="height:70px;overflow:auto">
+                <div style="height:400px"></div>
+                <a id=deep href="#clicked">Nested link</a>
+              </div>
+            </div>
+            <div hidden id=hidden></div><div id=position></div>
             <script>
+            const outerBox=document.querySelector('#outer'), innerBox=document.querySelector('#inner')
+            const originalFocus=document.activeElement
+            innerBox.onscroll=outerBox.onscroll=()=>{
+              if (innerBox.scrollTop && outerBox.scrollTop && document.activeElement===originalFocus)
+                document.querySelector('#position').textContent='scrolled'
+            }
             window.onbeforeprint=()=>{
               if (location.hash === '#redirect') history.replaceState(null, '', '#changed')
             }
@@ -109,6 +123,12 @@ def main():
         assert [x["selector"] for x in spans["controls"]] == [None, None, r"#a\:b"]
         batch([dict(op="inspect", selector=spans["controls"][-1]["selector"])], ["OBSERVED"])
         batch([dict(snapshot, limit=0), click], ["INVALID_REQUEST"])
+        scroll = dict(op="scroll", selector="#deep")
+        scrolled = dict(op="check", verify="#position", equals="scrolled", waitMs=2000)
+        batch([dict(scroll, selector="#hidden"), click], ["NOT_RENDERED"])
+        batch([dict(scroll, selector="#dup"), click], ["NO_UNIQUE_TARGET"])
+        moved = batch([scroll, scrolled, scroll], ["VERIFIED", "VERIFIED", "ALREADY_MATCHES"])
+        assert moved[0]["x"] > 0 and moved[0]["y"] > 0
         batch([dict(fill, value="wrong"), click], ["STALE"])
         batch([dict(fill, selector="input")], ["NO_UNIQUE_TARGET"])
         batch([dict(fill, selector="input[type=password]")], ["UNSUPPORTED"])
@@ -181,6 +201,7 @@ def main():
         assert len(rows) == 7 and rows[3]["checked"] and saved == [value]
         report = profiles / "report.pdf"
         verify_pdf(edge([dict(export, target=str(report)), check])[0], report)
+        assert edge([scroll, scrolled])[0]["status"] == "VERIFIED"
         discovery = edge([snapshot])[0]
         assert any(x["selector"] == "#box" and x["checked"] for x in discovery["controls"])
         assert edge([click])[0]["status"] == "ALREADY_MATCHES"

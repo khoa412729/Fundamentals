@@ -67,3 +67,6 @@ jobs:
           if ($LASTEXITCODE) { throw 'Report dialog test compilation failed' }
           & "$out/ReportDialogTest.exe" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'Report dialog tests failed' }
+          python -B "$app/list_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
+          if ($LASTEXITCODE) { throw 'ListBox tests failed' }
+          python -B "$app/job_test.py" "$out/ZennyHarness.exe"

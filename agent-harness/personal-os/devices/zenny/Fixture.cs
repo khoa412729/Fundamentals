@@ -70,7 +70,8 @@ class Fixture : Form
     {
         bool semantic = args.Length > 0 && args[0] == "uia";
         bool gpu = args.Length > 0 && args[0] == "gpu";
-        bool hd = args.Length > 0 && !semantic && !gpu;
+        bool lists = args.Length > 0 && args[0] == "list";
+        bool hd = args.Length > 0 && !semantic && !gpu && !lists;
         if (hd || gpu) SetThreadDpiAwarenessContext(new IntPtr(-4));
         using (var hints = new System.Windows.Forms.Timer { Interval = 20 })
         using (var f = new Fixture())
@@ -87,6 +88,15 @@ class Fixture : Form
             f.ClientSize = hd ? new Size(1920, 1080) : new Size(320, 180);
             var box = new CheckBox { FlatStyle = FlatStyle.System, Location = new Point(50, 60),
                                      Text = "Synthetic", TabStop = false };
+            ListBox list = null, multi = null;
+            if (lists)
+            {
+                list = new ListBox { Size = new Size(140, 100), TabStop = false };
+                multi = new ListBox { Left = 160, SelectionMode = SelectionMode.MultiExtended };
+                for (int i = 0; i < 200; i++) list.Items.Add("Item " + i);
+                f.Controls.Add(list);
+                f.Controls.Add(multi);
+            }
             int events = 0;
             if (semantic)
             {
@@ -102,13 +112,28 @@ class Fixture : Form
                 };
             }
             f.Show();
+            if (lists) { list.SelectedIndex = -1; list.TopIndex = 0; }
             f.Update();
             Console.WriteLine(f.Handle.ToInt64());
             if (semantic) Console.WriteLine(box.Handle.ToInt64());
+            if (lists)
+            {
+                Console.WriteLine(list.Handle.ToInt64());
+                Console.WriteLine(multi.Handle.ToInt64());
+            }
             var input = new Thread(delegate() {
                 string line;
                 while ((line = Console.ReadLine()) != null)
                 {
+                    if (lists)
+                    {
+                        f.Invoke((Action)delegate {
+                            if (line == "disable") list.Enabled = false;
+                            if (line == "enable") list.Enabled = true;
+                            Console.WriteLine("[{0},{1}]", list.SelectedIndex, list.TopIndex);
+                        });
+                        continue;
+                    }
                     if (semantic)
                     {
                         f.Invoke((Action)delegate {
