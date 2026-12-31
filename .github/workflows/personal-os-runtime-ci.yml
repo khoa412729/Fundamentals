@@ -55,6 +55,8 @@ jobs:
           if ($LASTEXITCODE) { throw 'Unicode tests failed' }
           python -B "$app/browser_test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'Browser tests failed' }
+          python -B "$app/bound_task_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'Bound MCP task failed' }
           python -B "$app/mcp_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
           if ($LASTEXITCODE) { throw 'MCP tests failed' }
           python -B "$app/word_pdf_test.py" "$out/ZennyHarness.exe"
@@ -66,7 +68,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'Document tests failed' }
           python -B "$app/gpu_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
           if ($LASTEXITCODE) { throw 'GPU tests failed' }
-          & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Web.Extensions.dll "/out:$out\OfficeTimeoutTest.exe" (Resolve-Path "$app/Office.cs").Path (Resolve-Path "$app/OfficeTimeoutTest.cs").Path
+          & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Web.Extensions.dll "/out:$out\OfficeTimeoutTest.exe" (Resolve-Path "$app/WorkerEnvironment.cs").Path (Resolve-Path "$app/Office.cs").Path (Resolve-Path "$app/OfficeTimeoutTest.cs").Path
           if ($LASTEXITCODE) { throw 'Office timeout compilation failed' }
           & "$out/OfficeTimeoutTest.exe"
           if ($LASTEXITCODE) { throw 'Office timeout test failed' }

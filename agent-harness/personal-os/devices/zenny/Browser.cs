@@ -9,7 +9,7 @@ using Map = System.Collections.Generic.Dictionary<string, object>;
 
 static class Browser
 {
-    internal static Process Start(bool dedicated = false)
+    internal static Process Start(bool dedicated = false, bool bound = false)
     {
         string node = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
                                    @"nodejs\node.exe");
@@ -23,6 +23,8 @@ static class Browser
             RedirectStandardOutput = true, WorkingDirectory = Path.GetDirectoryName(node)
         };
         if (dedicated) start.Arguments += " -- desktop-worker";
+        if (bound) start.Arguments += " -- bound-task";
+        WorkerEnvironment.Apply(start);
         return Process.Start(start);
     }
 

@@ -17,7 +17,7 @@ static class Mcp
         return new {
             name = "zenny_" + name, description,
             inputSchema = new { type = "object", properties = fields, required = keys, additionalProperties = false },
-            annotations = new { readOnlyHint = read, openWorldHint = name == "desktop_browser" || name == "desktop_readback" }
+            annotations = new { readOnlyHint = read, openWorldHint = name == "run_task" || name == "desktop_browser" || name == "desktop_readback" }
         };
     }
     static object BatchTool(string name, string description, object item)
@@ -353,7 +353,7 @@ static class Mcp
         return root != null && root.Length >= 3;
     }
 
-    static object Dispatch(string line, ref bool initialized, Map report)
+    static object Dispatch(string line, ref bool initialized, Map report, BoundTask task)
     {
         Map req;
         try { req = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Map>(line); }
@@ -383,7 +383,9 @@ static class Mcp
             case "ping": result = new Map(); break;
             case "tools/list":
                 if (!initialized) return Error(id, -32600, "Initialize first");
-                result = new { tools = report == null ? Tools : new object[] {
+                result = new { tools = task != null ? new object[] {
+                    Tool("run_task", "Execute the single operation bound by the launcher. Never replay after an uncertain result.", false)
+                } : report == null ? Tools : new object[] {
                     Tool("inspect_bundle", "Check the current files of the bound report against its pinned source and local receipts. No changes or file contents.", true)
                 }};
                 break;
@@ -398,7 +400,9 @@ static class Mcp
                     // batches and callers that skip discovery.
                     if (report != null && (name != "zenny_inspect_bundle" || fields.Count != 0))
                         throw new ArgumentException();
-                    result = Call(name, report ?? fields);
+                    if (task != null && (name != "zenny_run_task" || fields.Count != 0))
+                        throw new ArgumentException();
+                    result = task != null ? task.Execute() : Call(name, report ?? fields);
                 }
                 catch (Exception e)
                 {
@@ -412,7 +416,12 @@ static class Mcp
         return new { jsonrpc = "2.0", id, result };
     }
 
-    internal static int Run(Map report = null)
+    internal static int RunTask(string path, string digest)
+    {
+        return Run(null, new BoundTask(path, digest));
+    }
+
+    internal static int Run(Map report = null, BoundTask task = null)
     {
         int code = 0;
         var worker = new Thread(delegate() {
@@ -426,7 +435,7 @@ static class Mcp
                     string line;
                     while ((line = input.ReadLine()) != null)
                     {
-                        object reply = Dispatch(line, ref initialized, report);
+                        object reply = Dispatch(line, ref initialized, report, task);
                         if (reply != null) output.WriteLine(Zenny.Json(reply));
                     }
                 }
