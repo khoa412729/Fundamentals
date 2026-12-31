@@ -43,12 +43,32 @@
 
 ## 31 December 2026 local workflow acceptance
 
-**PARTIAL for production.** The deployed build is 0.18.1 at
-[a466844](https://github.com/khoa412729/Fundamentals/commit/a46684487957c2bd5167029806ff6579bda91eed).
-[Windows and Linux CI](https://github.com/khoa412729/Fundamentals/actions/runs/52896444355)
-passed. The previous binary on this device is 0.17.0. Keep independent
-installation hashes locally. Start a new check from current main, device
-status and actual artifacts. No automatic promotion to production.
+**PARTIAL for production.** The installed version is 0.19.0 from
+[a944e40](https://github.com/khoa412729/Fundamentals/commit/a944e40094e692948970e0d6c0d40bb53072a904).
+[Windows and Linux CI](https://github.com/khoa412729/Fundamentals/actions/runs/52902624759)
+passed. The rollback image is the prior 0.18.1 EXE. A fresh read-only audit
+matched the two pinned binaries, five notices, version and absence of a
+recovery marker. Keep installation hashes and file paths on the device.
+Recheck main, the live process and current inputs before resuming.
+
+### Four priority checks
+
+| Path | Zenny evidence | Remaining limits |
+|---|---|---|
+| Application effects | With the combined #207–210 build, hidden Word printed two existing one-page lesson DOCX files to new PDFs. Text matched each DOCX after NFKC and whitespace normalization. The 120 dpi renders matched the previously delivered PDFs pixel for pixel. IDLE opened a pinned copy of the release data in its own dialog. Excel output matched 32 cells. Edge PDF text matched the source. | Trusted inputs, initialized Office, separate editor process. No arbitrary attachments to user windows or signed-in sites. |
+| Concurrent use | In that batch the four requests overlapped for 3.51 s. IDLE and Edge used distinct desktop objects. Ten additional four-application runs on a repository notice passed with 3.10–3.77 s overlap each. No foreground events or clipboard update messages were observed. The raw sequence counter was unavailable. | No session input changes were sampled. Sustained use alongside a person is unverified. Office shares the ordinary desktop. Windows desktop objects share the account and clipboard. |
+| Client invocation | The #210 build exposed one bound read-only operation. In ephemeral signed-in sessions, Codex CLI and Claude Code selected it and returned all four release report states. Checked actual calls and replies, local inspection and independent file digests. Initial Claude invocation received a permission denial despite exit 0. An explicitly authorized process-scoped invocation passed. With #212 and a separate incomplete copy, Claude also reported a missing workbook and the need to reconcile after exactly one call. The copy remained unchanged. | These trials used one offered report operation. No persistent configuration, shared grants, unrestricted tool selection or cross-device handoff. |
+| Interrupted work | The combined #207–210 test terminated its own launcher while Word was staging the real release report. A new process observed the unreceipted DOCX. Resume preserved its bytes, reused PDF bytes and write time, then regenerated Word and completed Excel. Independent XML checks matched all 8 paragraphs and 32 cells. The #211 timeout test also confirmed source release after a synthetic edit worker lost its launcher. | Timing can miss the interruption. The watchdog limits the harness worker. Office servers may outlive a caller. On the #212 build a separate loopback test lost its Edge worker after one POST. Fresh readback detected the committed effect, duplicate witnesses and a changed plan without resubmission. Machine reboot and delivery to an external service remain unverified. |
+
+On the installed build, the concurrent batch took 7.99 s with 3.34 s
+overlap, 21 bound Edge threads and no observed foreground events or
+clipboard updates. Launcher loss recovery again matched all 8 paragraphs
+and 32 cells. The separate Codex app-server check found 36 tools and
+verified an existing report without a model turn.
+The original five handoff files were independently rechecked. Retain Universal
+Agent until the remaining live operations have demonstrated parity.
+
+### Earlier workflow evidence
 
 The following runs used the existing [adoption catalog](../../production/README.md)
 and actual repository release data. Output files, job IDs and local paths stay
@@ -106,17 +126,17 @@ The status command projects only selected fields. Exit success means the project
 
 | Track | Evidence | Next executable work and acceptance |
 |---|---|---|
-| ZH-00 PARTIAL | 0.18.1 and rollback audited. Parent verified 25 pins on the pre-upgrade check | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
+| ZH-00 PARTIAL | 0.19.0 and rollback audited. Parent verified 25 pins on the pre-upgrade check | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
 | ZH-01 PARTIAL | Parent queried the offline worker successfully. No secondary session started | Repeat live app and isolation checks only in an already available suitable session. |
 | ZH-02 VERIFIED for design | Native shell, existing adapters and receipts used by the local workflows | Revisit transport only if a measured job needs it. |
 | ZH-03 VERIFIED for tested paths | Git, GitHub CLI, worktrees, build, release audit and five-file handoff | Exercise app-specific build and debug tools on the next matching workload. |
-| ZH-04 PARTIAL | Word and Excel reopened real exports. The live issue with empty fields was resolved for new exports. Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
-| ZH-05 PARTIAL | No observed foreground events or clipboard sequence changes in the release recovery run. Headless fixture completed with matching foreground endpoints and clipboard sequence | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
-| ZH-06 PARTIAL | Real TSV report resumed after stop. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
-| ZH-07 PARTIAL | Cloud via RDC, local MCP reconnect, GitHub CLI and independent browser job. [Ephemeral Codex CLI](zenny/README.md#codex-cli-readback-on-windows) discovered 35 tools and invoked status and inspection on the release report | Model-selected invocation, persistent client adoption and cross-device jobs unverified. No automatic peer switch. |
-| ZH-08 PARTIAL | TSV picker and recovery controls delivered. Hidden handler tests and CLI evidence only | Use the unified app roadmap above for the current UI plan. |
-| ZH-09 PARTIAL | Release recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
-| ZH-10 PARTIAL | Three real local workflows and audited upgrade. Universal Agent retained | Measure repeated use, user acceptance, client invocation and application parity before migration. |
+| ZH-04 PARTIAL | Word and Excel reopened real exports. Word PDF print and external IDLE Open verified on pinned copies. The live issue with empty fields was resolved for new exports. Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
+| ZH-05 PARTIAL | Four overlapping application requests verified with independent output checks. No foreground events or clipboard update messages in the observed intervals | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
+| ZH-06 PARTIAL | Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
+| ZH-07 PARTIAL | Cloud via RDC, local MCP reconnect, GitHub CLI and independent browser job. [Bound report check](zenny/README.md#inspect-one-report-from-a-client) invoked by both signed-in clients | Persistent adoption and cross-device jobs unverified. No automatic peer switch. |
+| ZH-08 PARTIAL | TSV picker and recovery controls delivered. Hidden event handlers tested for pinned readback, stale plans, progress and detached job discovery. Visible user interaction unverified | Use the unified app roadmap above for the current UI plan. |
+| ZH-09 PARTIAL | Concurrent print and release checks took 7.74 s once. Cooperative recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
+| ZH-10 PARTIAL | Three real local workflows and audited upgrade. Universal Agent retained | Verify ordinary user adoption, sustained input coexistence and application parity before migration. |
 
 ## Technical references
 
