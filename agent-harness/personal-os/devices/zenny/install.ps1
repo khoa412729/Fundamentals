@@ -7,6 +7,22 @@ $previous = "$live.previous"
 $stage = Join-Path $root ([Guid]::NewGuid().ToString('N'))
 $next = Join-Path $stage 'ZennyHarness.exe'
 $save = "$live.recovery"
+# A just-exited status probe or scanner may still hold an image section.
+# Retry only sharing violations while the source and destination are intact.
+function Replace-HarnessFile([string]$Source, [string]$Destination, [string]$Backup) {
+    for ($attempt = 0; ; $attempt++) {
+        try {
+            [IO.File]::Replace($Source,$Destination,$Backup)
+            return
+        } catch {
+            $cause = $_.Exception.GetBaseException()
+            if (($cause.HResult -band 65535) -ne 32 -or $attempt -ge 5 -or
+                [IO.File]::Exists($Backup) -or ![IO.File]::Exists($Source) -or
+                ![IO.File]::Exists($Destination)) { throw }
+            Start-Sleep -Milliseconds (100 * ($attempt + 1))
+        }
+    }
+}
 function Test-HarnessBinary([string]$Path) {
     $info = [Diagnostics.ProcessStartInfo]::new($Path, 'status')
     $info.UseShellExecute = $false
@@ -48,14 +64,14 @@ try {
             Test-HarnessBinary $live
             return
         }
-        [IO.File]::Replace($next,$live,$save)
+        Replace-HarnessFile $next $live $save
     } else { [IO.File]::Move($next,$live) }
     $changed = $true
     if ((Get-FileHash $live).Hash -ne $digest -or (Test-HarnessBinary $live) -ne $version) {
         throw 'Installed verification failed'
     }
     if ([IO.File]::Exists($save)) {
-        if ([IO.File]::Exists($previous)) { [IO.File]::Replace($save,$previous,(Join-Path $stage 'expired.exe')) }
+        if ([IO.File]::Exists($previous)) { Replace-HarnessFile $save $previous (Join-Path $stage 'expired.exe') }
         else { [IO.File]::Move($save,$previous) }
     }
     $changed = $false
@@ -63,7 +79,7 @@ try {
 } finally {
     try {
     if ($changed) {
-        if ([IO.File]::Exists($save)) { [IO.File]::Replace($save,$live,(Join-Path $stage 'failed.exe')) }
+        if ([IO.File]::Exists($save)) { Replace-HarnessFile $save $live (Join-Path $stage 'failed.exe') }
         else { [IO.File]::Move($live,(Join-Path $stage 'failed.exe')) }
     }
     Remove-Item -LiteralPath $stage -Recurse -Force

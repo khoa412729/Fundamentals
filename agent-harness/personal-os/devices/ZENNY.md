@@ -24,6 +24,7 @@
 | 0.8.0 Local recovery | ZH-04/05/06/08/09 | Event-assisted waits, parallel copy plans with restart inspection, process metrics. Pending broader application and interruption evidence. |
 | 0.9.0 Observation and recovery | ZH-04/06/08/09 | Bounded PNG preview, dirty cell metrics, Edge snapshot and dashboard plan controls. |
 | 0.9 installation | ZH-10 | Staged build, status and hash verification, previous EXE swap. Test upgrade and rollback in disposable directory. |
+| 0.10.0 Windows workflows | ZH-04/05/06/07/09 | Hardware WGC window capture, hidden Word creation and reopen, Edge PDF, staged report recovery. Offscreen WGC can be black. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
@@ -67,9 +68,9 @@ The status command projects only selected fields. Exit success means the project
 | ZH-01 PARTIAL | Status and interaction queries succeeded despite stopped worker | Repeat live app and isolation checks only in an already available suitable session. |
 | ZH-02 VERIFIED for design | Native shell plus existing adapters and receipts | Revisit transport only if a measured job needs it. |
 | ZH-03 VERIFIED for tested paths | Git worktree, Python, Node, PowerShell, file creation, process completion, compact diagnostics | Exercise app-specific build and debug tools on the next matching workload. |
-| ZH-04 PARTIAL | UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
+| ZH-04 PARTIAL | Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
 | ZH-05 PARTIAL | Headless fixture completed with matching foreground endpoints and clipboard sequence | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
-| ZH-06 PARTIAL | Recovered delayed process outcomes from local files and Git state | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
+| ZH-06 PARTIAL | Edge PDF reused after stop before Word, unreceipted stage preserved. Recovered delayed process outcomes from local files and Git state | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
 | ZH-07 PARTIAL | Cloud to RDC, local MCP and GitHub CLI exercised | Direct peer turns, other connectors and cross-device jobs unverified. No automatic peer switch. |
 | ZH-08 PARTIAL | One compact command exposes the stale-session distinction | Use the unified app roadmap above for the current UI plan. |
 | ZH-09 PARTIAL | Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |

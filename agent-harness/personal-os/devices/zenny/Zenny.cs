@@ -11,12 +11,12 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.9.0.0")]
+[assembly: AssemblyVersion("0.10.0.0")]
 
 static class Zenny
 {
     internal static string Json(object o) { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(o); }
-    static string Hash(Stream s)
+    internal static string Hash(Stream s)
     {
         s.Position = 0;
         using (var h = SHA256.Create())
@@ -143,7 +143,7 @@ static class Zenny
         try { return Agent(receipts); } catch (Exception) { return null; }
     }
 
-    internal const string Version = "0.9.0";
+    internal const string Version = "0.10.0";
     internal static object Status()
     {
         return new { version = Version, processors = Environment.ProcessorCount,
@@ -161,6 +161,18 @@ static class Zenny
     {
         try
         {
+            if (args.Length > 0 && args[0] == "gpu") return Gpu.Run(args);
+            if (args.Length == 3 && (args[0] == "word" || args[0] == "inspect-word"))
+            {
+                Print(Word.Document(args[1], args[2], args[0] == "inspect-word"));
+                return 0;
+            }
+            if (args.Length == 5 && (args[0] == "bundle" || args[0] == "inspect-bundle"))
+            {
+                var row = Bundle.Run(args[1], args[2], args[3], args[4], args[0] == "inspect-bundle");
+                Print(row);
+                return "VERIFIED".Equals(row["status"]) ? 0 : 1;
+            }
             if (args.Length == 3 && (args[0] == "copy-plan" || args[0] == "inspect-plan"))
                 return CopyPlan(args[1], int.Parse(args[2]), args[0] == "inspect-plan");
             if (args.Length == 1 && args[0] == "mcp") return Mcp.Run();
@@ -196,7 +208,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "gpu HWND PID [CHANGES] | word/inspect-word SOURCE TARGET | bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }

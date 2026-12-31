@@ -1,4 +1,4 @@
-# Zenny Harness 0.9.0
+# Zenny Harness 0.10.0
 
 ## Local MCP over stdio
 
@@ -14,6 +14,9 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_edge | steps | Ordered Edge operations as JSON objects using the browser CLI fields below. One disposable profile per stdio connection, started on demand. |
 | zenny_edge_close | none | End the current browser and release its profile. Next use starts fresh. EOF also closes it. |
 | zenny_batch | steps | Ordered local calls with name and arguments. Returns completed receipts and remaining count. Use separate calls for images and browser work. |
+| zenny_gpu | root, pid | Hardware WGC whole-window image, including non-client pixels |
+| zenny_bundle | source, directory, sha256, format | Publish local report, resume matching intent |
+| zenny_inspect_bundle | source, directory, sha256, format | Compare published files with receipts |
 | zenny_preview | root, pid, maxEdge | Downscaled PNG, never enlarged. Use frame tokens from zenny_frame for changes. |
 | zenny_frame | root, pid | Return metadata with token and one PNG of the specified client area |
 | zenny_changes | root, pid, token, waitMs, intervalMs | Compare against the prior PNG. Return the first different image or metadata only on UNCHANGED |
@@ -187,3 +190,34 @@ binary is kept. Add `-Rollback` to swap it back, including for an undo.
 Only roll back to a known trusted previous binary. A leftover .recovery file
 indicates interrupted replacement. Compare it with the live and previous builds
 before any further installation. No client settings or legacy runtime changes.
+
+### 0.10.0 hardware and report workflows
+
+Run `gpu HWND PID [CHANGES]` for a single PNG or a bounded sequence of
+distinct PNGs. WGC uses hardware D3D11 and a free-threaded frame pool.
+Size changes require rebinding. No new frame for three seconds ends the
+sequence with TIMEOUT. On a slow reader the frame pool can drop changes.
+A capture is not proof of a UI effect. Fully offscreen Zenny windows
+returned black pixels during testing. Prefer watch or frame for these targets.
+Keep Windows capture indicators enabled. No desktop-wide fallback.
+Run gpu_test.py EXE FIXTURE --require for pixel checks on a hardware device.
+Times in ms refer to stages on the device, not model or IPC latency.
+
+`word SOURCE.txt TARGET.docx` uses a separate hidden Word COM instance to
+write a new document and verify paragraph text on reopen. Use
+`inspect-word SOURCE.txt TARGET.docx` only on trusted documents. Requires
+installed and initialized Word. Edge batches also accept pdf(target) for
+an absolute new PDF path. A print receipt verifies file bytes, not page layout.
+
+`bundle SOURCE.txt DIRECTORY SHA256 both` produces HTML, Edge PDF then Word
+DOCX. Use pdf instead of both without Office. Supply canonical absolute paths,
+a dedicated existing trusted folder, strict UTF-8 text and its lowercase
+SHA-256. Do not share this folder with untrusted writers. The intent and
+receipts are local recovery data, not authentication. Create an empty stop
+file there to stop before the next export. After interruption, run
+`inspect-bundle` with the same arguments, check conflicts, remove your stop
+marker and rerun bundle. Matching outputs are reused. Staged files with
+matching receipts are promoted. Unreceipted pending files are preserved
+for review before regenerating local exports. Published files without a
+receipt require reconciliation. Never replay external sends using this model.
+Run bundle_test.py EXE --word on a machine with Word, or omit --word for PDF.

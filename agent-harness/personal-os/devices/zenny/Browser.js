@@ -2,6 +2,7 @@
 // One locally owned Edge instance. No debugger listener or personal profile.
 const {spawn} = require('node:child_process')
 const fs = require('node:fs')
+const {createHash} = require('node:crypto')
 const path = require('node:path')
 const os = require('node:os')
 const readline = require('node:readline')
@@ -182,6 +183,38 @@ async function session(call, input) {
         }
     }
 
+    async function pdf(target) {
+        if (typeof target !== 'string' || !path.isAbsolute(target) ||
+            path.extname(target).toLowerCase() !== '.pdf') return 'INVALID_REQUEST'
+        // Windows also considers drive-relative roots absolute. Reject those,
+        // device namespaces and alternate streams.
+        if (process.platform === 'win32') {
+            const name = target.replaceAll('/', '\\')
+            if (!/^(?:[a-z]:\\|\\\\[^?.\\][^\\]*\\[^\\]+\\)/i.test(name) ||
+                name.slice(2).includes(':')) return 'INVALID_REQUEST'
+        }
+        async function bound() {
+            const {frameTree:{frame}} = await send('Page.getFrameTree')
+            return frame.loaderId === loader && frame.url + (frame.urlFragment || '') === url
+        }
+        if (!await bound()) return 'PAGE_CHANGED'
+        const {data} = await send('Page.printToPDF', {printBackground:true})
+        // beforeprint/afterprint handlers can navigate during printing.
+        if (!await bound()) return 'PAGE_CHANGED'
+        const bytes = Buffer.from(data, 'base64')
+        if (!bytes.subarray(0, 5).equals(Buffer.from('%PDF-')) ||
+            !bytes.subarray(-32).toString('ascii').trimEnd().endsWith('%%EOF')) return 'UNVERIFIED'
+        try {
+            fs.writeFileSync(target, bytes, {flag:'wx'})
+            const stored = fs.readFileSync(target)
+            if (!stored.equals(bytes)) return 'RECONCILE'
+            return {status:'VERIFIED', bytes:stored.length,
+                sha256:createHash('sha256').update(stored).digest('hex')}
+        } catch (error) {
+            return error.code === 'EEXIST' ? 'TARGET_EXISTS' : 'RECONCILE'
+        }
+    }
+
     async function run(step) {
         const {op, waitMs = 10000} = step
         if (!Number.isFinite(waitMs) || waitMs < 0) return 'INVALID_REQUEST'
@@ -205,6 +238,7 @@ async function session(call, input) {
             }, waitMs)
         }
         if (!url) return 'OPEN_REQUIRED'
+        if (op === 'pdf') return pdf(step.target)
         if (op === 'snapshot') {
             const {limit = 25} = step
             if (!Number.isInteger(limit) || limit < 1 || limit > 100 ||
@@ -243,7 +277,7 @@ async function session(call, input) {
                     const start = performance.now()
                     try { status = await run(step) } catch { status = 'UNVERIFIED' }
                     const ms = Math.round(performance.now() - start)
-                    if (status?.status === 'OBSERVED') {
+                    if (status?.status === 'OBSERVED' || status?.status === 'VERIFIED') {
                         results.push({...status, ms})
                         status = 'VERIFIED'
                     } else results.push({status, ms})

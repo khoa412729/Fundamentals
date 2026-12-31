@@ -41,3 +41,19 @@ See DeskDive-LICENSE-APACHE.txt, DeskDive-LICENSE-MIT.txt and DeskDive-NOTICE.tx
 These adaptations use Apache-2.0. Ship notices and license texts with binaries.
 The browser snapshot is original DOM code. ZeroTap's Android AccessibilityService
 is not a DOM provider.
+
+### Windows 0.10.0
+
+Gpu.cs directly calls Windows.Graphics.Capture through IGraphicsCaptureItemInterop,
+IDirect3D11CaptureFramePoolStatics2 and D3D11 device/context COM methods.
+See [Microsoft WGC interop](https://learn.microsoft.com/windows/win32/api/windows.graphics.capture.interop/nf-windows-graphics-capture-interop-igraphicscaptureiteminterop-createforwindow).
+Zenny has workspace-local Microsoft.Windows.SDK.CPP and .x64 packages
+10.0.26100.9457 under SDK/Windows-10.0.26100.9457. Both author signatures
+verified with NuGet. These provide reference headers, WinMD and import libraries.
+No SDK binaries bundled or required by build.ps1. No global SDK registration.
+
+The original offscreen test returned entirely black PNGs despite successful
+hardware setup. A small, nonactivating bottom window in the composed desktop
+produced independently verified RGB changes. Cold initialization on Zenny was
+over 200 ms. Use a shared pool for multiple changes and measure against the
+existing CPU route per workload. No general GPU speedup claim.
