@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory(prefix="Job handoff ") as temp:
             break
         time.sleep(.08)
     assert seen[-1] == "VERIFIED", seen
+    assert "RUNNING" in seen, "No overlap observed between disconnected client and worker"
     assert rpc("bundle_status", query)["pdf"] == "PUBLISHED"
     assert rpc("bundle_stop", query)["status"] == "VERIFIED"
     assert not (root / ("zh-" + job + ".stop")).exists()
