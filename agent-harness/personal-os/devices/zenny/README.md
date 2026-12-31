@@ -203,7 +203,10 @@ Run `./install.ps1 -Directory D:\AI-Workspace\Runtime\ZennyHarness` from this
 directory with clients closed. Use a dedicated trusted local directory. The
 installer builds in staging, verifies status, swaps the executable and checks
 SHA-256 and status again. Attribution is retained by build hash. One previous
-binary is kept. Add `-Rollback` to swap it back, including for an undo.
+binary is kept. A running dashboard can retain the old executable image.
+The installer promotes a verified copy to .previous. If Windows prevents
+deleting a .retired-* image, keep it until the old app exits. Restart the
+app to load the new build. Add `-Rollback` to swap it back, including for an undo.
 Only roll back to a known trusted previous binary. A leftover .recovery file
 indicates interrupted replacement. Compare it with the live and previous builds
 before any further installation. No client settings or legacy runtime changes.

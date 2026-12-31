@@ -71,8 +71,20 @@ try {
         throw 'Installed verification failed'
     }
     if ([IO.File]::Exists($save)) {
-        if ([IO.File]::Exists($previous)) { Replace-HarnessFile $save $previous (Join-Path $stage 'expired.exe') }
-        else { [IO.File]::Move($save,$previous) }
+        # A running dashboard can keep the old image mapped. ReplaceFile
+        # needs write access to its source, so promote a verified copy.
+        $copy = Join-Path $stage 'prior.exe'
+        [IO.File]::Copy($save,$copy)
+        if ((Get-FileHash $copy).Hash -ne (Get-FileHash $save).Hash) { throw 'Backup mismatch' }
+        if ([IO.File]::Exists($previous)) { Replace-HarnessFile $copy $previous (Join-Path $stage 'expired.exe') }
+        else { [IO.File]::Move($copy,$previous) }
+        # Both live and rollback are committed. Never undo them for cleanup.
+        $changed = $false
+        $retired = "$live.retired-" + [Guid]::NewGuid().ToString('N')
+        [IO.File]::Move($save,$retired)
+        try { [IO.File]::Delete($retired) }
+        catch [System.IO.IOException] { Write-Warning "Retained prior image until app exits: $retired" }
+        catch [System.UnauthorizedAccessException] { Write-Warning "Retained prior image: $retired" }
     }
     $changed = $false
     [pscustomobject]@{ version=$version; sha256=$digest; path=$live }
