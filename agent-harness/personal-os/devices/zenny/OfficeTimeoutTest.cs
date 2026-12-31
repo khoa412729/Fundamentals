@@ -111,7 +111,9 @@ static class OfficeTimeoutTest
                     launcher.Kill();
                     if (!launcher.WaitForExit(3000) || worker.HasExited) throw new Exception("Expected orphan edit");
                     ExpectSharingViolation(path, FileAccess.Write);
-                    if (!worker.WaitForExit(11000) || worker.ExitCode == 0)
+                    // A process looked up by PID does not own a queryable ExitCode.
+                    // The fake export sleeps 15s, so exiting by 11s proves it was interrupted.
+                    if (!worker.WaitForExit(11000))
                         throw new Exception("Edit worker deadline missed");
                 }
             }
