@@ -201,10 +201,11 @@ static class Bundle
         }
     }
 
-    internal static void Progress(string prefix, int completed, int steps, string planHash)
+    internal static void Progress(string prefix, int completed, int steps, string planHash, string parentJob, int checkedStep)
     {
         string path = prefix + ".progress";
-        byte[] data = Utf8.GetBytes(Zenny.Json(new { completed, steps, planHash }));
+        byte[] data = Utf8.GetBytes(Zenny.Json(parentJob == null ? (object)new { completed, steps, planHash } :
+            new { completed, steps, parentJob, checkedStep }));
         using (var f = new FileStream(path + ".tmp", FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
             f.Write(data, 0, data.Length);
@@ -242,7 +243,15 @@ static class Bundle
                 var progress = new JavaScriptSerializer().Deserialize<Map>(reader.ReadToEnd());
                 row["steps"] = (int)progress["steps"];
                 row["completed"] = (int)progress["completed"];
-                if (progress.ContainsKey("planHash")) row["planHash"] = (string)progress["planHash"];
+                if (progress.ContainsKey("parentJob"))
+                {
+                    string parent = (string)progress["parentJob"];
+                    Job(dir, parent);
+                    row["parentJob"] = parent;
+                    row["checkedStep"] = (int)progress["checkedStep"];
+                    if ("RECONCILE".Equals(row["status"])) row["effect"] = "UNCONFIRMED";
+                }
+                else if (progress.ContainsKey("planHash")) row["planHash"] = (string)progress["planHash"];
             }
         }
         if (File.Exists(receipt))

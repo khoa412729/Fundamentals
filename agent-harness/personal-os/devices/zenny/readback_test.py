@@ -112,6 +112,17 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
     assert check["parentJob"] == job and check["desktop"] != started["desktop"]
     assert check["checkedStep"] == 2 and check["effect"] == "MATCH" and check["status"] == "VERIFIED"
     assert token not in json.dumps(check) and url not in json.dumps(check)
+    # Model a lost child receipt using the real persisted progress.
+    prefix = root / ("zh-" + check["job"])
+    receipt = prefix.with_suffix(".json")
+    saved = receipt.rename(prefix.with_suffix(".saved"))
+    try:
+        interrupted = call("bundle-status", root, check["job"])
+        assert interrupted["status"] == "RECONCILE" and interrupted["effect"] == "UNCONFIRMED"
+        assert interrupted["parentJob"] == job and interrupted["checkedStep"] == 2
+        assert "planHash" not in interrupted
+    finally:
+        saved.rename(receipt)
     duplicate = True
     ambiguous = wait(call("desktop-readback", source, root, digest, job)["job"])
     assert ambiguous["status"] == "DUPLICATE_WITNESS" and ambiguous["effect"] == "AMBIGUOUS"

@@ -35,6 +35,7 @@ static class Browser
         try
         {
             if (desktop == null || !Desktop.Current(desktop)) throw new InvalidOperationException();
+            if (parent != null) row["parentJob"] = parent;
             byte[] bytes = File.ReadAllBytes(source);
             using (var stream = new MemoryStream(bytes))
                 if (Zenny.Hash(stream) != hash) { row["status"] = "STALE"; return row; }
@@ -46,7 +47,6 @@ static class Browser
                 if (!(item is Map) || !((Map)item).ContainsKey("op")) throw new InvalidDataException();
             if (parent != null)
             {
-                row["parentJob"] = parent;
                 // Derive a fresh observation from the pinned original plan.
                 // Never send the original action or arbitrary extra steps.
                 var prior = Bundle.Status(dir, parent, false);
@@ -87,7 +87,8 @@ static class Browser
                         row["edgeThreads"] = Desktop.Witness(pid, desktop);
                         // Publish only a verified prefix. After a crash the next step
                         // might already have taken effect. Never replay automatically.
-                        Bundle.Progress(prefix, completed, steps.Count, parent == null ? hash : null);
+                        Bundle.Progress(prefix, completed, steps.Count, parent == null ? hash : null,
+                            parent, parent == null ? 0 : (int)row["checkedStep"]);
                         if (File.Exists(prefix + ".stop")) { status = "STOPPED"; break; }
                         byte[] data = encoding.GetBytes(Zenny.Json(new object[] { step }) + "\n");
                         pipe.Write(data, 0, data.Length);

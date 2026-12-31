@@ -143,7 +143,36 @@ class ReportDialogTest
                 File.WriteAllText(prefix + ".json", "{\"status\":\"STOPPED\",\"completed\":2,\"steps\":4}");
                 Click("reload");
                 WaitFor("STOPPED");
-                if (Field("stop").Enabled) throw new Exception("Terminal job");
+                if (Field("stop").Enabled || Field("readback").Enabled) throw new Exception("Terminal job");
+                string plan = Path.Combine(parent, "original.json");
+                const string original = @"[{""op"":""click""}]"; // No witness: fail before opening Edge.
+                File.WriteAllText(plan, original);
+                string hash;
+                using (var sha = SHA256.Create())
+                    hash = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(plan))).Replace("-", "").ToLowerInvariant();
+                string receipt = @"{""status"":""RECONCILE"",""completed"":0,""steps"":1,""planHash"":""" + hash + @"""}";
+                File.WriteAllText(prefix + ".json", receipt);
+                Click("reload");
+                WaitFor("RECONCILE");
+                if (!Field("readback").Enabled) throw new Exception("Missing readback");
+                File.AppendAllText(plan, " ");
+                Call("CheckReceipt", plan);
+                WaitFor("Source changed");
+                var list = (ComboBox)Field("jobs");
+                if (list.Items.Count != 1 || !Field("readback").Enabled) throw new Exception("Stale launch");
+                File.WriteAllText(plan, original);
+                Call("CheckReceipt", plan);
+                var clock = Stopwatch.StartNew();
+                while (!Field("output").Text.Contains("UNCONFIRMED") && clock.ElapsedMilliseconds < 15000)
+                {
+                    Application.DoEvents();
+                    Thread.Sleep(20);
+                }
+                WaitFor("UNCONFIRMED");
+                if (list.Items.Count != 2 || (string)list.SelectedItem == id || Field("readback").Enabled ||
+                    !Field("output").Text.Contains(id) || File.ReadAllText(prefix + ".json") != receipt)
+                    throw new Exception("Child readback or parent preservation");
+                Console.WriteLine("PASS pinned readback, stale plan, missing witness, child tracking and parent preservation");
                 Console.WriteLine("PASS detached job discovery, progress, stop request, terminal receipt fixture");
             }
         }
