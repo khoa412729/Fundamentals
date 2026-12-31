@@ -1,4 +1,33 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "enabledPlugins": {}
+  "enabledPlugins": {
+    "architecture-built-environment-academy@synced": false,
+    "design-drift@synced": false,
+    "engineering@synced": false,
+    "github-cli-health-check@synced": false,
+    "github@synced": false,
+    "huggingface-skills@synced": false,
+    "mcp-server-dev@synced": false,
+    "mcp-tunnels@synced": false,
+    "omniout@synced": false,
+    "outputai@synced": false,
+    "tinyfish@synced": false
+  },
+  "permissions": {
+    "deny": [
+      "mcp__claude-code-remote__create_environment",
+      "mcp__claude-code-remote__update_environment",
+      "mcp__claude-code-remote__switch_environment",
+      "mcp__claude-code-remote__request_credential",
+      "mcp__claude-code-remote__confirm_repository_trust",
+      "mcp__claude-code-remote__request_computer_folder",
+      "mcp__claude-code-remote__list_computer_folders",
+      "mcp__claude-code-remote__watch_url",
+      "mcp__claude-code-remote__unwatch_url",
+      "mcp__claude-code-remote__resolve_project_session",
+      "mcp__claude-code-remote__set_session_tags",
+      "mcp__claude-code-remote__unarchive_session",
+      "mcp__claude-code-remote__offer_new_repository"
+    ]
+  }
 }
