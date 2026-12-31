@@ -89,7 +89,11 @@ tokens as proof of authorization. Roll forward reviewed changes without a
 new owner prompt. A changed source is a reason to review the delta, not to
 pause unrelated work.
 
-**Clients.** For Codex verify the active [sandbox and permissions](https://developers.openai.com/codex/permissions)
+**Clients.** An isolated [Linux client smoke check](../personal-os/devices/codex_sandbox_test.py)
+on Codex CLI 0.172.0-alpha.2 observed EROFS on a workspace file in read-only
+mode and the expected file contents under workspace-write. The repeatable
+test uses a disposable home, with no model turn or provider token. It does
+not test protected reads, MCP or Windows. For Codex verify the active [sandbox and permissions](https://developers.openai.com/codex/permissions)
 and [Windows backend](https://developers.openai.com/codex/windows) with disposable
 fixtures on the installed version. For Claude Code check [tool permissions](https://code.claude.com/docs/en/permissions)
 and [sandbox coverage](https://code.claude.com/docs/en/sandboxing). Its Bash sandbox
