@@ -213,6 +213,12 @@ before any further installation. No client settings or legacy runtime changes.
 
 ### 0.10.0 hardware and report workflows
 
+Run `python -B gpu_feedback_test.py EXE FIXTURE` with hardware capture on a
+composed Windows desktop. One persistent MCP session checks each UIA
+transition against a subsequent frame, rejects stale repeat requests and
+checks the actual event count. Timings cover the local action through pixel
+verification. A matching synthetic pixel does not establish a remote effect.
+
 Run `gpu HWND PID [CHANGES-or-live [tiles]]` for a single PNG or a bounded sequence of
 distinct PNGs. WGC uses hardware D3D11 and a free-threaded frame pool.
 Size changes require rebinding. No new frame for three seconds ends the
