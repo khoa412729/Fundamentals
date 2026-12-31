@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.14.0.0")]
+[assembly: AssemblyVersion("0.15.0.0")]
 
 static class Zenny
 {
@@ -143,7 +143,7 @@ static class Zenny
         try { return Agent(receipts); } catch (Exception) { return null; }
     }
 
-    internal const string Version = "0.14.0";
+    internal const string Version = "0.15.0";
     internal static object Status()
     {
         return new { version = Version, processors = Environment.ProcessorCount,
@@ -191,6 +191,16 @@ static class Zenny
             }
             if ((args.Length == 6 || (args.Length == 7 && args[6] == "separate")) && args[0] == "bundle-worker")
                 return Bundle.Worker(args[1], args[2], args[3], args[4], args[5], args.Length == 7);
+            if (args.Length == 3 && (args[0] == "dialog" || args[0] == "dialog-worker"))
+            {
+                Print(args[0] == "dialog" ? Dialog.Execute(args[1],args[2]) : Dialog.Worker(args[1],args[2]));
+                return 0;
+            }
+            if (args.Length == 5 && args[0] == "desktop-readback")
+            {
+                Print(Bundle.Start(args[1], args[2], args[3], "readback-" + args[4], true));
+                return 0;
+            }
             if (args.Length == 4 && (args[0] == "desktop-pdf" || args[0] == "desktop-browser"))
             {
                 Print(Bundle.Start(args[1], args[2], args[3], args[0] == "desktop-pdf" ? "pdf" : "browser", true));
@@ -247,7 +257,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }

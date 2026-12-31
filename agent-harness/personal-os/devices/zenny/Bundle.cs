@@ -132,8 +132,14 @@ static class Bundle
     {
         string id = Guid.NewGuid().ToString("N");
         Job(dir, id);
+        bool readback = separate && format.StartsWith("readback-", StringComparison.Ordinal);
+        if (readback)
+        {
+            if (format.Length != 41) throw new ArgumentException();
+            Job(dir, format.Substring(9));
+        }
         if (!Directory.Exists(dir) || !File.Exists(source) || Path.GetFullPath(source) != source ||
-            (format != "pdf" && format != "both" && format != "office" && !(separate && format == "browser")) ||
+            (format != "pdf" && format != "both" && format != "office" && !readback && !(separate && format == "browser")) ||
             !System.Text.RegularExpressions.Regex.IsMatch(hash, @"\A[a-f0-9]{64}\z"))
             throw new ArgumentException();
         string folder = dir.TrimEnd('\\', '/');
@@ -186,7 +192,8 @@ static class Bundle
         {
             string name = separate ? "Zenny-" + id : null;
             var result = separate && !Desktop.Current(name) ? new Map { {"status","DESKTOP_MISMATCH"} } :
-                separate && format == "browser" ? Browser.DesktopBatch(source, hash, name, prefix) :
+                separate && (format == "browser" || format.StartsWith("readback-", StringComparison.Ordinal)) ?
+                    Browser.DesktopBatch(source, hash, name, prefix, dir, format == "browser" ? null : format.Substring(9)) :
                 Run(source, dir, hash, format, false, prefix + ".stop", name);
             if (separate) result["desktop"] = name;
             WriteOnce(prefix + ".json", Zenny.Json(result));
@@ -194,10 +201,10 @@ static class Bundle
         }
     }
 
-    internal static void Progress(string prefix, int completed, int steps)
+    internal static void Progress(string prefix, int completed, int steps, string planHash)
     {
         string path = prefix + ".progress";
-        byte[] data = Utf8.GetBytes(Zenny.Json(new { completed, steps }));
+        byte[] data = Utf8.GetBytes(Zenny.Json(new { completed, steps, planHash }));
         using (var f = new FileStream(path + ".tmp", FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
             f.Write(data, 0, data.Length);
@@ -235,6 +242,7 @@ static class Bundle
                 var progress = new JavaScriptSerializer().Deserialize<Map>(reader.ReadToEnd());
                 row["steps"] = (int)progress["steps"];
                 row["completed"] = (int)progress["completed"];
+                if (progress.ContainsKey("planHash")) row["planHash"] = (string)progress["planHash"];
             }
         }
         if (File.Exists(receipt))
@@ -242,10 +250,10 @@ static class Bundle
             // Project only known result fields. Current state still needs inspect-bundle.
             if (new FileInfo(receipt).Length > 8192) throw new InvalidDataException();
             var result = new JavaScriptSerializer().Deserialize<Map>(File.ReadAllText(receipt, Utf8));
-            foreach (var field in new [] { "edgeThreads", "completed", "steps", "ms" })
+            foreach (var field in new [] { "edgeThreads", "completed", "steps", "ms", "checkedStep" })
                 if (result.ContainsKey(field) && (result[field] is int || result[field] is long))
                     row[field] = result[field];
-            foreach (var field in new [] { "desktop", "status", "html", "docx", "xlsx", "pdf", "phase", "error" })
+            foreach (var field in new [] { "desktop", "status", "planHash", "parentJob", "effect", "html", "docx", "xlsx", "pdf", "phase", "error" })
                 if (result.ContainsKey(field) && result[field] is string) row[field] = result[field];
         }
         return row;

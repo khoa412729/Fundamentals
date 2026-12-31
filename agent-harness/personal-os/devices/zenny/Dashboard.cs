@@ -49,6 +49,12 @@ sealed class Dashboard : Form
         bundles.Click += delegate {
             using (var dialog = new ReportDialog()) dialog.ShowDialog(this);
         };
+        var detached = ActionButton("Browser jobs...", 385, 167);
+        detached.Top = 126;
+        detached.BringToFront();
+        detached.Click += delegate {
+            using (var dialog = new DetachedDialog()) dialog.ShowDialog(this);
+        };
         Line("Universal Agent", 133, 32, 14);
         health = Line("Checking local agent...", 170, 82, 10);
         result = new TextBox {
@@ -154,6 +160,113 @@ sealed class Dashboard : Form
         catch (Exception e) { if (!IsDisposed) result.Text = e.Message; }
         finally { if (!IsDisposed) SetIdle(true); }
     }
+    sealed class DetachedDialog : Form
+    {
+        readonly Button source = new Button { Text = "Job folder..." };
+        readonly Button reload = new Button { Text = "Rescan", Enabled = false };
+        readonly Button stop = new Button { Text = "Request stop", Enabled = false };
+        readonly ComboBox jobs = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        readonly TextBox folder = new TextBox { ReadOnly = true };
+        readonly TextBox output = new TextBox {
+            Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White
+        };
+        readonly Timer poll = new Timer { Interval = 1000 };
+        bool busy;
+
+        public DetachedDialog()
+        {
+            Text = "Detached browser and report jobs";
+            Font = new Font("Segoe UI", 10);
+            ClientSize = new Size(625, 367);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            StartPosition = FormStartPosition.CenterParent;
+            var hint = new Label { Text = "Choose a trusted job folder. Select an ID to read progress or the saved receipt." };
+            hint.SetBounds(20, 18, 585, 28);
+            source.SetBounds(20, 51, 116, 34);
+            folder.SetBounds(146, 55, 459, 26);
+            jobs.SetBounds(20, 103, 325, 28);
+            reload.SetBounds(355, 99, 100, 34);
+            stop.SetBounds(465, 99, 140, 34);
+            output.SetBounds(20, 148, 585, 135);
+            var note = new Label { Text = "Stop is cooperative. A step in progress can finish. Closing this view leaves jobs running. Verify external effects before retrying. This view never replays actions." };
+            note.SetBounds(20, 299, 585, 60);
+            Controls.AddRange(new Control[] { hint, source, folder, jobs, reload, stop, output, note });
+            source.Click += delegate {
+                using (var picker = new FolderBrowserDialog { ShowNewFolderButton = false })
+                    if (picker.ShowDialog(this) == DialogResult.OK) Discover(picker.SelectedPath);
+            };
+            reload.Click += delegate { Discover(folder.Text); };
+            jobs.SelectedIndexChanged += delegate { ReadStatus(false); };
+            stop.Click += delegate { ReadStatus(true); };
+            poll.Tick += delegate { ReadStatus(false); };
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) poll.Dispose();
+            base.Dispose(disposing);
+        }
+
+        void Busy(bool value)
+        {
+            busy = value;
+            source.Enabled = !value;
+            jobs.Enabled = !value && jobs.Items.Count > 0;
+            reload.Enabled = !value && folder.TextLength > 0;
+            if (value) { poll.Stop(); stop.Enabled = false; }
+        }
+
+        async void Discover(string dir)
+        {
+            if (busy) return;
+            Busy(true);
+            string previous = dir == folder.Text ? jobs.SelectedItem as string : null;
+            folder.Text = dir;
+            jobs.Items.Clear();
+            output.Text = "Scanning job IDs...";
+            try
+            {
+                var ids = await Task.Run(() => {
+                    var found = new HashSet<string>();
+                    foreach (string file in Directory.EnumerateFiles(dir, "zh-*"))
+                    {
+                        var match = System.Text.RegularExpressions.Regex.Match(Path.GetFileName(file),
+                            @"\Azh-([0-9a-f]{32})\.(run|json|progress)\z");
+                        if (match.Success) found.Add(match.Groups[1].Value);
+                    }
+                    var sorted = new List<string>(found);
+                    sorted.Sort(StringComparer.Ordinal);
+                    return sorted;
+                });
+                if (IsDisposed) return;
+                foreach (string id in ids) jobs.Items.Add(id);
+                output.Text = ids.Count + (ids.Count == 1 ? " job found." : " jobs found.") + " Select a job ID.";
+            }
+            catch (Exception e) { if (!IsDisposed) output.Text = e.Message; }
+            finally { if (!IsDisposed) Busy(false); }
+            if (!IsDisposed && previous != null && jobs.Items.Contains(previous)) jobs.SelectedItem = previous;
+        }
+
+        async void ReadStatus(bool cancel)
+        {
+            var id = jobs.SelectedItem as string;
+            if (busy || id == null) return;
+            string dir = folder.Text;
+            Busy(true);
+            try
+            {
+                var row = await Task.Run(() => Bundle.Status(dir, id, cancel));
+                if (IsDisposed) return;
+                output.Text = Zenny.Json(row);
+                stop.Enabled = "RUNNING".Equals(row["status"]);
+                if (stop.Enabled || "STOP_REQUESTED".Equals(row["status"])) poll.Start();
+            }
+            catch (Exception e) { if (!IsDisposed) output.Text = e.Message; }
+            finally { if (!IsDisposed) Busy(false); }
+        }
+    }
+
     sealed class ReportDialog : Form
     {
         readonly CheckBox separate = new CheckBox { Text = "PDF on a separate desktop object" };

@@ -64,6 +64,9 @@ function page(op, step, url) {
         function sample() {
             if (location.href !== url) return 'PAGE_CHANGED'
             if (op === 'check') {
+                if (step.detectDuplicates === true &&
+                    Array.from(document.querySelectorAll(step.verify)).filter(n => n.textContent === step.equals).length > 1)
+                    return 'DUPLICATE_WITNESS'
                 if (witness()) return 'VERIFIED'
             } else {
                 const node = query(step.selector)
@@ -123,6 +126,12 @@ function page(op, step, url) {
     }
     const element = query(step.selector)
     if (!element) return 'NO_UNIQUE_TARGET'
+    if (op === 'upload') {
+        if (!(element instanceof HTMLInputElement) || element.type !== 'file' ||
+            element.multiple || element.webkitdirectory || !crypto.subtle) return 'UNSUPPORTED'
+        if (element.matches(':disabled')) return 'DISABLED'
+        return element.files.length ? 'STALE' : element
+    }
     if (op === 'scroll') {
         // Hit testing includes nested clipping and overlapping page elements.
         // This verifies a center point, not visibility of the entire box.
@@ -181,7 +190,19 @@ function page(op, step, url) {
     return fresh && fresh.value === step.value ? 'VERIFIED' : 'RECONCILE'
 }
 
-async function session(call, input, browserPid) {
+// Execute against the same isolated-world object, even if a change listener
+// replaces the input. A failed readback cannot rule out a page-side upload.
+async function verifyUpload(selector, url, expected) {
+    const file = this.files?.[0]
+    if (!file) return false
+    const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+    const hex = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,'0')).join('')
+    const nodes = document.querySelectorAll(selector)
+    return location.href === url && nodes.length === 1 && nodes[0] === this &&
+        this.files.length === 1 && this.files[0] === file && hex === expected
+}
+
+async function session(call, input, browserPid, dir) {
     const {targetId} = await call('Target.createTarget', {url:'about:blank'})
     const {sessionId} = await call('Target.attachToTarget', {targetId, flatten:true})
     const send = (method, params) => call(method, params, sessionId)
@@ -195,9 +216,9 @@ async function session(call, input, browserPid) {
             return 'PAGE_CHANGED'
         const expression = '(' + page.toString() + ')(...' + JSON.stringify([op, step, url]) + ')'
         const response = await send('Runtime.evaluate', {expression, contextId:executionContextId,
-                                                         awaitPromise:true, returnByValue:true})
+                                                         awaitPromise:true, returnByValue:op !== 'upload'})
         if (response.exceptionDetails) throw Error('EVALUATION_FAILED')
-        return response.result.value
+        return response.result.objectId ? {objectId:response.result.objectId} : response.result.value
     }
     async function waitFor(check, ms) {
         const end = performance.now() + ms
@@ -212,20 +233,44 @@ async function session(call, input, browserPid) {
         }
     }
 
+    function absoluteFile(target) {
+        if (typeof target !== 'string' || !path.isAbsolute(target)) return false
+        if (process.platform !== 'win32') return true
+        // Drive-rooted or UNC, without device namespaces or alternate streams.
+        const name = target.replaceAll('/', '\\')
+        return /^(?:[a-z]:\\|\\\\[^?.\\][^\\]*\\[^\\]+\\)/i.test(name) && !name.slice(2).includes(':')
+    }
+    async function bound() {
+        const {frameTree:{frame}} = await send('Page.getFrameTree')
+        return frame.loaderId === loader && frame.url + (frame.urlFragment || '') === url
+    }
+    async function upload({selector, source, sha256}) {
+        if (typeof selector !== 'string' || !absoluteFile(source) ||
+            typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256)) return 'INVALID_REQUEST'
+        if (!fs.statSync(source).isFile()) return 'INVALID_REQUEST'
+        // Pin the exact bytes in this disposable session. The page can read
+        // them immediately on selection, even without a separate submit step.
+        const bytes = fs.readFileSync(source)
+        if (createHash('sha256').update(bytes).digest('hex') !== sha256) return 'STALE'
+        const staged = path.join(fs.mkdtempSync(path.join(dir, 'attach-')), path.basename(source))
+        fs.writeFileSync(staged, bytes, {flag:'wx'})
+        const element = await evaluate('upload', {selector})
+        if (!element.objectId) return element
+        const {objectId} = element
+        try {
+            if (!await bound()) return 'PAGE_CHANGED'
+            await send('DOM.setFileInputFiles', {objectId, files:[staged]})
+            const response = await send('Runtime.callFunctionOn', {objectId,
+                functionDeclaration:verifyUpload.toString(), awaitPromise:true, returnByValue:true,
+                arguments:[selector, url, sha256].map(value => ({value}))})
+            if (response.result.value !== true || !await bound()) return 'RECONCILE'
+            return {status:'VERIFIED', bytes:bytes.length, sha256}
+        } catch { return 'RECONCILE' }
+        finally { await send('Runtime.releaseObject', {objectId}).catch(()=>{}) }
+    }
+
     async function pdf(target) {
-        if (typeof target !== 'string' || !path.isAbsolute(target) ||
-            path.extname(target).toLowerCase() !== '.pdf') return 'INVALID_REQUEST'
-        // Windows also considers drive-relative roots absolute. Reject those,
-        // device namespaces and alternate streams.
-        if (process.platform === 'win32') {
-            const name = target.replaceAll('/', '\\')
-            if (!/^(?:[a-z]:\\|\\\\[^?.\\][^\\]*\\[^\\]+\\)/i.test(name) ||
-                name.slice(2).includes(':')) return 'INVALID_REQUEST'
-        }
-        async function bound() {
-            const {frameTree:{frame}} = await send('Page.getFrameTree')
-            return frame.loaderId === loader && frame.url + (frame.urlFragment || '') === url
-        }
+        if (!absoluteFile(target) || path.extname(target).toLowerCase() !== '.pdf') return 'INVALID_REQUEST'
         if (!await bound()) return 'PAGE_CHANGED'
         const {data} = await send('Page.printToPDF', {printBackground:true})
         // beforeprint/afterprint handlers can navigate during printing.
@@ -268,6 +313,7 @@ async function session(call, input, browserPid) {
         }
         if (!url) return 'OPEN_REQUIRED'
         if (op === 'pdf') return pdf(step.target)
+        if (op === 'upload') return upload(step)
         if (op === 'snapshot') {
             const {limit = 25} = step
             if (!Number.isInteger(limit) || limit < 1 || limit > 100 ||
@@ -349,7 +395,7 @@ async function main() {
     process.stdout.on('error', disconnected)
     process.stdout.on('close', () => { if (!input.closed) disconnected() })
     process.stdin.on('error', disconnected)
-    try { await session(call, lines, edge.pid) }
+    try { await session(call, lines, edge.pid, dir) }
     finally {
         input.close()
         if (edge.exitCode === null && edge.pid) {
