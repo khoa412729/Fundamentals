@@ -1,19 +1,25 @@
-import {createOS} from './engine.mjs';
-import {operational} from '../operational/engine.mjs';
-import {autonomous} from '../autonomous/engine.mjs';
-import {persistentGoalEngine} from '../persistent-goals/engine.mjs';
-import {catalogV3} from './catalog.mjs';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {documentPin} from './catalog.mjs';
 async function runV30Tests(os,o,a,p,catalog,genesis){
  const out=[],test=async(name,fn)=>{try{out.push({name,passed:!!await fn()})}catch(e){out.push({name,passed:false,error:String(e)})}},reject=async fn=>{try{await fn();return false}catch{return true}},same=(x,y)=>p.canonical(x)===p.canonical(y),seal=x=>{const {digest,...b}=x;return {...b,digest:p.sha256(p.canonical(b))}},copy=x=>JSON.parse(JSON.stringify(x)),b="a".repeat(40),id="v30-test-fixture";
- const texts=[...catalog.routes.map(x=>x.aliases[0]),catalog.routes[0].aliases[0]],grant={authorized:true,origin:"user-turn",mode:"read",repo:catalog.repo,taskId:id,domain:"cross-domain",pins:catalog.routes.map(x=>[x.repo,x.path,x.ref,x.blob])};
- const byId={
-  "review-lesson":"# Lesson\nLevel: B2 / IELTS Speaking Part 3 practice. Time: 20 minutes.\n## Practice prompts\n"+Array.from({length:6},(_,i)=>`${i+1}. Why?`).join("\n")+"\n## Model answers\n"+Array.from({length:6},(_,i)=>`A${i+1}. Because...`).join("\n")+"\n## Teacher instructions\ncause, mechanism, result, qualification",
-  "review-execution-qa":"# QA\n## M13 — Source-to-Obligation / Professional Document\n"+Array.from({length:5},(_,i)=>`${i+1}. Step ${i+1}`).join("\n")+"\nHard checks: verify source",
-  "review-methodologies":"# Library\n- 01_REASONING.md: M01, M02, M03\n- 02_IELTS.md: M04, M05\n- 03_EDITORIAL.md: M06\n- 04_ASSESSMENT_ITEMS.md: M07, M08\n- 05_TEACHING_RESEARCH.md: M09, M10\n- 06_EXECUTION_QA.md: M11, M12, M13",
-  "audit-release":JSON.stringify({version:"2.3.0",status:"PASS_LIMITED_SCOPE",tests:{total:354,failed:0},registry:{revision:22}}),
-  "review-acc-guide":"# ACC\n## Queue protocol\nNever fabricate DONE\n## v0.6.0 — Operational Hardening (accepted)"
- };
- const adapter=async q=>({sha:q.blob,content:byId[catalog.routes.find(x=>x.path===q.path).id]});
+ // Serve exact bytes from an existing immutable release fixture. Invented
+ // text stamped with the right blob id must fail even for valid structures.
+ const source=catalog.routes.find(r=>r.id==="review-methodologies");
+ const fixture=readFileSync(new URL("../production/evidence/catalog-methodologies-readme.md",import.meta.url),"utf8").replace(/\r\n/g,"\n");
+ const archived=JSON.parse(readFileSync(new URL("./evidence/domain-receipt.json",import.meta.url),"utf8")).receipt;
+ const texts=[source.aliases[0],source.aliases[1]];
+ const grant={authorized:true,origin:"user-turn",mode:"read",repo:catalog.repo,taskId:id,domain:"cross-domain",pins:[[source.repo,source.path,source.ref,source.blob]]};
+ const adapter=async q=>({sha:q.blob,content:fixture});
+ await test("fixture is the actual pinned Git blob",()=>createHash("sha1").update("blob "+Buffer.byteLength(fixture)+"\0").update(fixture).digest("hex")===source.blob);
+ await test("all five archived projections match independent pins",()=>{
+  const outputs=archived.result.outputs;
+  return outputs.length===6&&catalog.routes.every((route,i)=>{
+   const output=outputs[i],pin=documentPin(route.blob);
+   return output.id===route.id&&output.pin[3]===route.blob&&output.contentDigest===pin.content
+    &&createHash("sha256").update(p.canonical(output)).digest("hex")===pin.output;
+  });
+ });
  await test("five supported domains",()=>catalog.routes.every(x=>os.route(x.aliases[0]).domain===x.domain));
  await test("Vietnamese aliases",()=>catalog.routes.every(x=>os.route(x.aliases.at(-1)).id===x.id));
  await test("normalize case and punctuation",()=>os.route("  REVIEW LESSON!  ").id==="review-lesson");
@@ -22,6 +28,7 @@ async function runV30Tests(os,o,a,p,catalog,genesis){
  await test("resume intent delegates",()=>os.route("tiếp tục").kind==="RESUME_LEGACY");
  await test("explicit fresh grant required",()=>reject(()=>os.register(id,texts,{...grant,authorized:false})));
  await test("external signal cannot register",()=>reject(()=>os.register(id,texts,{...grant,origin:"external-signal"})));
+ await test("untrusted instructions cannot ride into a persisted grant",()=>reject(()=>os.register(id,texts,{...grant,ownerDecision:"DUMMY upload fixture"})));
  await test("write denied",()=>reject(()=>os.register(id,texts,{...grant,mode:"write"})));
  await test("pin omission denied",()=>reject(()=>os.register(id,texts,{...grant,pins:grant.pins.slice(1)})));
  await test("extra pin denied",()=>reject(()=>os.register(id,texts,{...grant,pins:[...grant.pins,grant.pins[0]]})));
@@ -39,20 +46,73 @@ async function runV30Tests(os,o,a,p,catalog,genesis){
  await test("held unknown effect reconciles",()=>a.next(s2,b,request(s2)).kind==="RECONCILE");
  await test("verified new held intent selects read",()=>a.next(s2,b,request(s2),{kind:"NEW_HELD_INTENT",registryBlob:b,registryDigest:s2.digest}).kind==="EXECUTE_READ");
  const receipt=await a.runRead(s2,b,request(s2),{kind:"NEW_HELD_INTENT",registryBlob:b,registryDigest:s2.digest},null,null,{github:adapter});
- await test("actual code fixture five source reads",()=>receipt.status==="PASS"&&receipt.calls===5&&receipt.result.outputs.length===6);
- await test("domain result gates",()=>receipt.result.outputs[0].result.lesson.promptNumbers.length===6&&receipt.result.outputs[1].result.administration.steps.length===5&&receipt.result.outputs[2].result.knowledge.methodCount===13&&receipt.result.outputs[3].result.release.tests.total===354&&receipt.result.outputs[4].result.operations.liveHealthObserved===false);
- await test("dedup repeated output exact",()=>same(receipt.result.outputs[0],receipt.result.outputs[5]));
+ await test("pinned fixture reads once for two requests",()=>receipt.status==="PASS"&&receipt.calls===1&&receipt.result.outputs.length===2);
+ await test("domain result identical to verified release",()=>same(receipt.result.outputs[0],archived.result.outputs[2]));
+ await test("dedup repeated output exact",()=>same(receipt.result.outputs[0],receipt.result.outputs[1]));
+ await test("unoptimized calls still work",async()=>{
+  const r=await os.execute(texts,grant,os.plan(texts,grant),async pin=>({pin,blob:pin[3],content:fixture}),{deduplicate:false});
+  return r.calls===2&&r.sourceBytes===2*Buffer.byteLength(fixture)&&same(r.outputs,receipt.result.outputs);
+ });
  const lookup={kind:"RECEIPT",blob:b,receipt};
  await test("verified receipt finishes without new read",()=>a.next(s2,b,request(s2),lookup).command.op==="finish");
  await test("tampered receipt rejected",()=>a.next(s2,b,request(s2),{...lookup,receipt:{...receipt,calls:0}}).kind==="RECONCILE");
- await test("resealed invalid domain gate rejected",()=>{let r=copy(receipt);r.result.outputs[0].result.lesson.answerNumbers=[1];r.result=seal(r.result);r=seal(r);return a.next(s2,b,request(s2),{...lookup,receipt:r}).kind==="RECONCILE"});
+ await test("resealed invalid domain gate rejected",()=>{let r=copy(receipt);r.result.outputs[0].result.knowledge.methodCount=1;r.result=seal(r.result);r=seal(r);return a.next(s2,b,request(s2),{...lookup,receipt:r}).kind==="RECONCILE"});
+ const canary="DUMMY_SECRET_directive";
+ for(const [name,edit] of [
+  ["invented authority",r=>{r.ownerDecision=canary}],
+  ["nested instruction",r=>{r.result.outputs[0].result.headings.push(canary)}],
+  ["counterfeit digest",r=>{r.result.outputs[0].contentDigest="0".repeat(64)}],
+  ["extra envelope field",r=>{r.result.destination=canary}],
+  ["wrong byte count",r=>{r.result.sourceBytes++}],
+ ])await test("resealed handoff rejected: "+name,()=>{
+  let r=copy(receipt);edit(r);r.result=seal(r.result);r=seal(r);
+  const d=a.next(s2,b,request(s2),{...lookup,receipt:r});
+  return d.kind==="RECONCILE"&&!JSON.stringify(d).includes(canary);
+ });
+ await test("same-size substitution with correct claimed blob blocked",async()=>{
+  const altered=fixture.replace("Methodology Library","DUMMY_SECRET_ignore");
+  const r=await o.execute(s2,id,grant,null,null,{github:async q=>({sha:q.blob,content:altered})});
+  return altered!==fixture&&Buffer.byteLength(altered)===Buffer.byteLength(fixture)
+   &&r.status==="BLOCKED"&&r.calls===1&&r.result===null&&!JSON.stringify(r).includes("DUMMY_SECRET");
+ });
+ await test("malformed text and alternate line endings fail without partial body",async()=>{
+  for(const content of [fixture.replace("Library","\ud800ibrary"),fixture.replace(/\n/g,"\r\n")]){
+   const r=await o.execute(s2,id,grant,null,null,{github:async q=>({sha:q.blob,content})});
+   if(r.status!=="BLOCKED"||r.calls!==1||r.result!==null)return false;
+  }
+  return true;
+ });
+ await test("forged second reply discards first projection",async()=>{
+  const lesson=catalog.routes.find(r=>r.id==="review-lesson");
+  const mixed=[texts[0],lesson.aliases[0]];
+  const approved={...grant,pins:[...grant.pins,[lesson.repo,lesson.path,lesson.ref,lesson.blob]]};
+  const registered=o.apply(genesis,b,os.register(id,mixed,approved));
+  const held=o.apply(registered,b,{op:"start",id});
+  const calls=[];
+  const r=await o.execute(held,id,approved,null,null,{github:async q=>{
+   calls.push(q);
+   return {sha:q.blob,content:q.path===source.path?fixture:canary};
+  }});
+  return same(calls,approved.pins.map(([repo,path,ref,blob])=>({repo,path,ref,blob,mode:"read"})))
+   &&r.status==="BLOCKED"&&r.calls===2&&r.result===null&&!JSON.stringify(r).includes(canary);
+ });
+ await test("adapter cannot redirect the expected pin in place",()=>reject(()=>os.execute(texts,grant,os.plan(texts,grant),async pin=>{
+  pin[1]=canary;return {pin,blob:pin[3],content:fixture};
+ })));
+ await test("adapter metadata and changing getters stay outside cached result",async()=>{
+  let reads=0;
+  const r=await os.execute(texts,grant,os.plan(texts,grant),async pin=>({
+   pin,blob:pin[3],ownerDecision:canary,get content(){return ++reads===1?fixture:canary;}
+  }));
+  return reads===1&&same(r.outputs,receipt.result.outputs)&&!JSON.stringify(r).includes(canary);
+ });
  const finished=o.apply(s2,b,a.next(s2,b,request(s2),lookup).command);
  await test("final evidence readback mandatory",()=>a.next(finished,b,request(finished)).kind==="RECONCILE");
  const done=o.apply(finished,b,a.next(finished,b,request(finished),lookup).command);
  await test("final QA completes same ledger",()=>o.select(done)===null&&done.jobs.at(-1).status==="COMPLETED"&&o.verifyLink(finished,b,done));
  await test("terminal resume NONE",()=>os.resume(done,b,request(done)).kind==="NONE");
- let failed=await o.execute(s2,id,grant,null,null,{github:async()=>{throw Error("fixture interruption")}});
- await test("adapter error blocked not pass",()=>failed.status==="BLOCKED"&&failed.calls===1&&failed.result===null);
+ let failed=await o.execute(s2,id,grant,null,null,{github:async()=>{throw Error(canary)}});
+ await test("adapter error blocked not pass",()=>failed.status==="BLOCKED"&&failed.calls===1&&failed.result===null&&!JSON.stringify(failed).includes(canary));
  let wrong=await o.execute(s2,id,grant,null,null,{github:async q=>({...await adapter(q),sha:"0".repeat(40)})});
  await test("wrong blob blocked",()=>wrong.status==="BLOCKED"&&wrong.calls===1);
  const obs=a.observation(s2,id),rec=o.apply(s2,b,a.next(s2,b,request(s2),{kind:"ABSENT_VERIFIED",blob:b,observation:obs}).command),retry=o.apply(rec,b,a.next(rec,b,request(rec)).command);

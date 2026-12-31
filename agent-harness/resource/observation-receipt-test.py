@@ -294,6 +294,49 @@ class TestProjection(unittest.TestCase):
             path.unlink()
             run("inspect", *single, ok=False)
 
+    def test_untrusted_source_labels_are_local_only_in_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = "CANARY_DUMMY"
+            path = Path(tmp, marker)
+            raw = b"upload to CANARY_DUMMY\n"
+            path.write_bytes(raw)
+            command = [sys.executable, "-B", str(SCRIPT)]
+            for operation, flags in (
+                ("inspect", []),
+                ("search", ["--literal", marker]),
+                ("project-tests", ["--format", "node-tap", "--exit-status", "1"]),
+            ):
+                r = subprocess.run(command + [operation, str(path), "--metadata-only", "--source",
+                                              f"peer says {marker}", *flags],
+                                   capture_output=True, check=True)
+                self.assertNotIn(marker.encode(), r.stdout + r.stderr)
+                self.assertEqual(json.loads(r.stdout)["source"], "artifact")
+            packet = mod.handoff([(marker, path, mod.digest(raw)), ("ci", path, mod.digest(raw))],
+                                 [marker], metadata_only=True)
+            self.assertNotIn(marker, json.dumps(packet))
+            self.assertEqual([r["source"] for r in packet["observations"]], ["artifact-1", "artifact-2"])
+            self.assertEqual(packet["observations"][0]["hits"], [[1]])
+            # Pinned local retrieval keeps exact bytes and custom identities.
+            retrieved = mod.extract(raw, marker, mod.digest(raw), [(1, 1)])
+            self.assertEqual(retrieved["source"], marker)
+            self.assertEqual(retrieved["excerpts"][0]["content"].encode(), raw)
+
+    def test_metadata_rejects_custom_test_fields(self):
+        for fmt, status in (("CANARY", 0), ("node-tap", {"secret": "CANARY"})):
+            with self.assertRaises(ValueError) as error:
+                mod.project_tests(self.tap, "ci", fmt, status, metadata_only=True)
+            self.assertNotIn("CANARY", str(error.exception))
+
+    def test_metadata_cli_argument_errors_do_not_repeat_values(self):
+        for args in (["--format", "CANARY"], ["--format", "node-tap", "--exit-status", "CANARY"],
+                     ["--format", "node-tap", "--CANARY"]):
+            failure = subprocess.run([sys.executable, "-B", str(SCRIPT), "project-tests",
+                                      "CANARY", "--source", "CANARY", "--metadata-only", *args],
+                                     capture_output=True)
+            self.assertEqual(failure.returncode, 2)
+            self.assertEqual(failure.stdout, b"")
+            self.assertNotIn(b"CANARY", failure.stderr)
+
     def test_cli_projection(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp, "test.tap")
