@@ -50,7 +50,7 @@ internal static class Dialog
     [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr window);
     [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr window, int id);
 
-    static string Validate(string path, string sha256)
+    internal static string Validate(string path, string sha256)
     {
         string full = Path.GetFullPath(path);
         if (!String.Equals(full, path, StringComparison.Ordinal) || full.StartsWith(@"\\") ||
