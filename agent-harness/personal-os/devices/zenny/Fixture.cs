@@ -77,6 +77,8 @@ class Fixture : Form
         {
             f.patch = hd;
             f.gpu = gpu;
+            // Present a complete patch atomically, not the intermediate navy clear.
+            if (gpu) f.DoubleBuffered = true;
             f.ShowInTaskbar = false;
             f.StartPosition = FormStartPosition.Manual;
             f.Location = new Point(-30000, -30000);
