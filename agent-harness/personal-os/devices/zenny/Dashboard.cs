@@ -174,7 +174,7 @@ sealed class Dashboard : Form
         readonly TextBox output = new TextBox {
             Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White
         };
-        readonly Timer poll = new Timer { Interval = 1000 };
+        int revision;
         bool busy;
 
         public DetachedDialog()
@@ -210,13 +210,13 @@ sealed class Dashboard : Form
             reload.Click += delegate { Discover(folder.Text); };
             jobs.SelectedIndexChanged += delegate { ReadStatus(false); };
             stop.Click += delegate { ReadStatus(true); };
-            poll.Tick += delegate { ReadStatus(false); };
         }
 
-        protected override void Dispose(bool disposing)
+        async void PollLater()
         {
-            if (disposing) poll.Dispose();
-            base.Dispose(disposing);
+            int current = revision;
+            await Task.Delay(1000);
+            if (!IsDisposed && current == revision) ReadStatus(false);
         }
 
         void Busy(bool value)
@@ -225,7 +225,7 @@ sealed class Dashboard : Form
             source.Enabled = !value;
             jobs.Enabled = !value && jobs.Items.Count > 0;
             reload.Enabled = !value && folder.TextLength > 0;
-            if (value) { poll.Stop(); stop.Enabled = readback.Enabled = false; planHash = null; }
+            if (value) { revision++; stop.Enabled = readback.Enabled = false; planHash = null; }
         }
 
         async void Discover(string dir)
@@ -304,7 +304,7 @@ sealed class Dashboard : Form
                 output.Text = Zenny.Json(row);
                 if (id == startingJob && "UNKNOWN".Equals(row["status"]))
                 {
-                    if (startup.ElapsedMilliseconds < 5000) poll.Start();
+                    if (startup.ElapsedMilliseconds < 5000) PollLater();
                     else output.AppendText("\r\nWorker unconfirmed. Rescan to inspect this job.");
                 }
                 else startingJob = null;
@@ -320,7 +320,7 @@ sealed class Dashboard : Form
                     }
                 }
                 stop.Enabled = "RUNNING".Equals(row["status"]);
-                if (stop.Enabled || "STOP_REQUESTED".Equals(row["status"])) poll.Start();
+                if (stop.Enabled || "STOP_REQUESTED".Equals(row["status"])) PollLater();
             }
             catch (Exception e) { if (!IsDisposed) output.Text = e.Message; }
             finally { if (!IsDisposed) Busy(false); }
