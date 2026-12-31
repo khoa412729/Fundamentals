@@ -1,4 +1,4 @@
-# Zenny Harness 0.18.1
+# Zenny Harness 0.19.0
 
 ## Local MCP over stdio
 
@@ -9,6 +9,7 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_status | none | Application version, logical CPU count and optional agent projection |
 | zenny_receipts | none | Aggregate legacy job counts if available |
 | zenny_copy | source, target | Absolute paths. Digest readback. Existing unequal destination preserved. |
+| zenny_word_pdf | source, target, sha256 | Export a trusted DOCX using hidden Word. New PDF only. Compare page counts and file digests. |
 | zenny_word_replace | source, target, expected, desired | Replace one unique literal in a trusted DOCX main story. New target only. |
 | zenny_excel_replace | source, target, row, column, expected, desired | Replace a text cell in the first worksheet of a trusted data XLSX. One-based decimal strings. New target only. |
 | zenny_controls | root, pid | Bound native descendant handles, roles and toggle state |
@@ -49,6 +50,28 @@ Wait samples state locally between UIA calls with up to 16 ms sleep. It can miss
 Identify the target independently. On disconnect check actual state before replay. A successful transport response may contain isError. Read the operation result. A batch stops at the first tool error. Earlier effects remain. DIFFERENT is an observation, so use expected for conditional edits. Never replay the entire batch blindly. Edge can submit data to websites and keeps state across calls on the same connection. Close it between unrelated sessions. CLI pipes remain available for Edge and continuous watch. An MCP client with this server can access local file copy and control actions with the user's process authority. Only connect intended clients. Use the existing permissions and trusted working directory.
 
 Validation on Zenny used the installed MCP SDK client for initialization, ping, discovery and status. A separate temporary Codex app-server configuration discovered six tools without an inference turn. Claude Code connected to 0.4.0 in the trusted AI-Workspace with a temporary local registration, then the registration was removed. Trust settings stayed unchanged. The Windows CI test invokes the executable from a synthetic client and verifies native effects independently.
+
+### Inspect one report from a client
+
+Use the trusted EXE as a temporary stdio server with these arguments
+when a client only needs a decision on a specific existing report.
+
+    mcp-report SOURCE DIRECTORY SHA256 pdf|both|office
+
+Supply absolute paths, the pinned lowercase source digest and one format.
+This process exposes only `zenny_inspect_bundle` with an empty argument
+object. Other calls, including batches and attempts to override the source
+or destination, are rejected at dispatch. The response contains file states
+and error codes without document content. Paths and the digest remain in
+the local command line. Use trusted inputs and directories. This limits
+only this server, leaving the client's other tools and permissions intact.
+
+For a signed-in check, use a temporary configuration in an authorized
+client. Ask the model to check the bound report and return the current file
+states. Check the actual tool call, response, permission outcome and final
+answer. Compare a fresh `inspect-bundle` result and hash the files locally
+against their receipts. A client can exit successfully after a denied call.
+Keep any explicit approval scoped to that invocation.
 
 #### Codex CLI readback on Windows
 
@@ -500,6 +523,46 @@ A dedicated browser driver observes worker pipe closure even during a pending
 page check. Run readback_test.py EXE --kill-worker on Windows to terminate
 the owned worker after the loopback POST and check profile removal, partial
 progress and fresh readback. Ordinary CLI batches still drain after EOF.
+
+### Print an existing Word document
+
+    word-pdf SOURCE.docx NEW_TARGET.pdf SHA256
+
+Use trusted files and absolute local paths. Supply the SHA-256 of the DOCX.
+Word opens it read-only with macro automation disabled. The worker compares
+the repaginated Word page count with the Windows PDF reader. Only the
+launcher can move the staged output to a new final name. It checks the
+digest before and after that move. Files with different formatting may
+have equal page counts. Check layout, text and any sensitive metadata before
+sharing. The source pin does not cover linked content, templates or add-ins.
+
+After a lost connection, inspect the final path and any private `.zh-*.pdf`
+stages. An interrupted run can leave a finished PDF or a temporary file.
+Never automatically replace an existing destination. Run
+`python -B word_pdf_test.py EXE --word` on a configured Office machine.
+CI omits `--word` and tests stale inputs, conflicts and MCP validation.
+
+### Interruptions and concurrent requests
+
+The Office worker for a bundle retains the original intent lock and source
+handle. It must receive both before starting COM. Another writer must wait
+until the last holder exits. Recovery preserves a pending file with no
+receipt and can regenerate a local export from verified input. Check
+`inspect-bundle` first. The backup timeout for a lost launcher applies
+to the harness worker. COM servers or a late external effect can outlive it.
+
+    python -B office_recovery_test.py EXE --kill-parent
+    python -B isolation_test.py EXE EXE_SHA256
+
+The first opt-in check terminates its own launcher once Word has staged a
+file. Timing can miss the intended interruption. The second runs IDLE and
+Edge on separate desktops alongside hidden Word and Excel on the usual
+desktop. It checks outputs, foreground events, clipboard notifications and
+sequence numbers, plus last-input time changes. No clipboard data or input
+payloads are read. An unavailable counter remains null. A listener can
+observe changes independently. Overlap is between requests. An input time
+change cannot identify a person. Zero observations cannot prove isolation
+for other sessions or workloads.
 
 ### Open text in a disposable IDLE editor
 
