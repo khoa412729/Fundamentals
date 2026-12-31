@@ -156,6 +156,8 @@ sealed class Dashboard : Form
     }
     sealed class ReportDialog : Form
     {
+        readonly CheckBox separate = new CheckBox { Text = "PDF on a separate desktop object" };
+        bool desktopActive, requestStop;
         readonly Button browse = new Button { Text = "Job history..." };
         readonly ComboBox history = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         readonly Button source = new Button { Text = "Select text..." };
@@ -199,7 +201,9 @@ sealed class Dashboard : Form
             Place(check, 245, 182, 105, 36);
             Place(run, 360, 182, 165, 36);
             Place(stop, 535, 182, 105, 36);
-            Place(output, 20, 236, 620, 175);
+            Place(separate, 20, 226, 620, 26);
+            Place(new Label { Text = "Same Windows session. Clipboard, files and credentials remain shared.\nNew renders check Edge binding. Existing files may be reused." }, 20, 253, 620, 46);
+            Place(output, 20, 303, 620, 108);
             Place(new Label { Text = "Stop takes effect between exports. Closing this dialog leaves the process running.\nTo recover, select the same file, folder and formats, then inspect or resume." }, 20, 420, 620, 58);
             Place(browse, 20, 478, 135, 34);
             Place(history, 165, 482, 475, 30);
@@ -239,10 +243,21 @@ sealed class Dashboard : Form
                     Idle(true);
                 }
             };
-            format.SelectedIndexChanged += delegate { output.Clear(); };
+            format.SelectedIndexChanged += delegate {
+                separate.Enabled = Mode == "pdf";
+                if (!separate.Enabled) separate.Checked = false;
+                output.Clear();
+            };
             check.Click += delegate { Execute(true); };
             run.Click += delegate { Execute(false); };
             stop.Click += delegate {
+                if (desktopActive)
+                {
+                    requestStop = true;
+                    stop.Enabled = false;
+                    output.AppendText("\r\nRequesting stop before render. Active exports can finish.");
+                    return;
+                }
                 try
                 {
                     using (var file = new FileStream(Path.Combine(destination.Text, "stop"), FileMode.CreateNew, FileAccess.Write))
@@ -327,6 +342,7 @@ sealed class Dashboard : Form
             source.Enabled = folder.Enabled = browse.Enabled = idle;
             history.Enabled = idle && history.Items.Count > 0;
             format.Enabled = idle && history.SelectedItem == null;
+            separate.Enabled = idle && Mode == "pdf";
             check.Enabled = run.Enabled = idle && path.TextLength != 0 && pin.TextLength != 0 && destination.TextLength != 0;
             stop.Enabled = false;
         }
@@ -366,6 +382,60 @@ sealed class Dashboard : Form
             finally { if (!IsDisposed) Idle(true); }
         }
 
+        static void ResumeMarker(string input, string dir, string expected, string mode)
+        {
+            string marker = Path.Combine(dir, "stop");
+            if (!File.Exists(marker)) return;
+            if (new FileInfo(marker).Length > 128 || File.ReadAllText(marker) != StopTag + " " + expected + " " + mode)
+                throw new IOException("Review the external stop marker before resuming.");
+            using (var stream = File.OpenRead(input))
+            {
+                if (Zenny.Hash(stream) != expected) throw new IOException("Source changed since selection.");
+                File.Delete(marker);
+            }
+        }
+
+        async Task SeparatePdf(string input, string dir, string expected)
+        {
+            if (Mode != "pdf") throw new ArgumentException("Separate desktop requires PDF only.");
+            desktopActive = true;
+            requestStop = false;
+            try
+            {
+                string launch = await Task.Run(() => {
+                    using (var stream = File.OpenRead(input))
+                    {
+                        if (Zenny.Hash(stream) != expected) throw new IOException("Source changed since selection.");
+                        ResumeMarker(input, dir, expected, "pdf");
+                        return Zenny.Json(Bundle.Start(input, dir, expected, "pdf", true));
+                    }
+                });
+                if (IsDisposed) return;
+                output.Text = launch;
+                var data = new System.Web.Script.Serialization.JavaScriptSerializer()
+                    .Deserialize<Dictionary<string, object>>(launch);
+                string id = (string)data["job"];
+                var watch = Stopwatch.StartNew();
+                while (!IsDisposed)
+                {
+                    bool cancel = requestStop;
+                    var row = await Task.Run(() => Bundle.Status(dir, id, cancel));
+                    if (IsDisposed) return;
+                    output.Text = Zenny.Json(row);
+                    string state = (string)row["status"];
+                    if (state != "UNKNOWN" && state != "RUNNING" && state != "STOP_REQUESTED") break;
+                    stop.Enabled = !requestStop;
+                    if (state == "UNKNOWN" && watch.ElapsedMilliseconds > 5000)
+                    {
+                        output.AppendText("\r\nWorker unconfirmed. Check bundle-status with this job ID.");
+                        break;
+                    }
+                    await Task.Delay(300);
+                }
+            }
+            finally { desktopActive = false; }
+        }
+
         async void Execute(bool inspectOnly)
         {
             Idle(false);
@@ -379,18 +449,13 @@ sealed class Dashboard : Form
             };
             try
             {
+                if (!inspectOnly && separate.Checked)
+                {
+                    await SeparatePdf(input, dir, expected);
+                    return;
+                }
                 using (var process = await Task.Run(() => {
-                    string marker = Path.Combine(dir, "stop");
-                    if (!inspectOnly && File.Exists(marker))
-                    {
-                        using (var stream = File.OpenRead(input))
-                        {
-                            if (Zenny.Hash(stream) != expected) throw new IOException("Source changed since selection.");
-                            if (new FileInfo(marker).Length > 128 || File.ReadAllText(marker) != StopTag + " " + expected + " " + mode)
-                                throw new IOException("Review the external stop marker before resuming.");
-                            File.Delete(marker);
-                        }
-                    }
+                    if (!inspectOnly) ResumeMarker(input, dir, expected, mode);
                     return Process.Start(start);
                 }))
                 {

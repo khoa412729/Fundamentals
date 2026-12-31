@@ -167,7 +167,7 @@ function page(op, step, url) {
         element.click()
         return 'DISPATCHED'
     }
-    if (!(element instanceof HTMLInputElement || element instanceof HTMLTextArea) ||
+    if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) ||
         element.type === 'password' || element.type === 'file') return 'UNSUPPORTED'
     if (element instanceof HTMLInputElement && ['checkbox','radio','button','submit','reset','image'].includes(element.type))
         return 'UNSUPPORTED'
@@ -300,6 +300,11 @@ async function session(call, input, browserPid) {
     }
     for await (const line of input) {
         if (line === 'stop') break
+        // Private driver handshake, available after the blank target is attached.
+        if (line === 'witness') {
+            process.stdout.write(String(browserPid)+'\n')
+            continue
+        }
         const begin = performance.now(), results = []
         let status = 'INVALID_REQUEST'
         try {

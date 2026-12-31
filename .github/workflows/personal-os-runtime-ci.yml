@@ -74,3 +74,5 @@ jobs:
           python -B "$app/desktop_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
           if ($LASTEXITCODE) { throw 'Native desktop tests failed' }
           python -B "$app/desktop_pdf_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'Desktop PDF tests failed' }
+          python -B "$app/desktop_browser_test.py" "$out/ZennyHarness.exe"

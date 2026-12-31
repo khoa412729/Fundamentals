@@ -1,4 +1,4 @@
-# Zenny Harness 0.13.1
+# Zenny Harness 0.14.0
 
 ## Local MCP over stdio
 
@@ -20,6 +20,9 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_gpu_open | root, pid | Subscribe to continuous hardware capture and return first PNG |
 | zenny_gpu_next | root, pid, token, waitMs | Read the latest full image or metadata only when unchanged |
 | zenny_gpu_close | none | End subscription and release the image |
+| zenny_desktop_browser | source, directory, sha256 | Start a pinned Edge batch on a dedicated desktop. |
+| zenny_desktop_fonts | none | Enumerate a temporary Character Map font selector. |
+| zenny_desktop_font | font | Set and read back an exact selector label. |
 | zenny_desktop_pdf | source, directory, sha256 | Start an isolated desktop PDF job. Keep the job ID. |
 | zenny_bundle_start | source, directory, sha256, format | Launch independent export. Save job ID. |
 | zenny_bundle_status | directory, job | Check writer or recorded result |
@@ -346,3 +349,23 @@ This separates UI surfaces, not Windows sessions, profiles, network access,
 clipboard or credentials. Edge still uses a disposable profile. No switch to
 the new desktop. No requirement to start another Windows login session.
 desktop_pdf_test.py EXE launches two disposable jobs through CLI and MCP.
+
+### 0.14.0 desktop actions
+
+Use desktop-browser SOURCE DIRECTORY SHA256 with absolute paths, a trusted
+UTF-8 JSON array of Edge steps and its lowercase SHA256. Use a local NTFS
+job directory for atomic progress updates. The worker checks Edge thread
+binding before each step. Use bundle-status DIRECTORY JOB after disconnect,
+or bundle-stop DIRECTORY JOB to stop between steps. A live completed count
+is a lower bound. After worker loss, RECONCILE requires independent readback
+of the next effect before submitting any more work. Resubmission starts a
+fresh profile and can duplicate effects. Receipts omit form values and URLs.
+See desktop_browser_test.py for a loopback example with cancellation.
+
+Use desktop fonts and desktop font "Arial" for the actual Character Map
+combo on a temporary desktop. Selection is local to that control. No glyph
+is copied. The dashboard offers a separate desktop for PDF-only reports.
+All of these share the account, filesystem and station clipboard.
+Office automation still uses hidden COM on the ordinary desktop.
+Run office_recovery_test.py EXE on an initialized Office device to exercise
+a conflicting workbook, preserve it, resume, and read both OOXML outputs.

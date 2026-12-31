@@ -30,6 +30,7 @@
 | 0.12.0 Interaction and handoff | ZH-04/06/07/08 | Native list selection and scroll, Edge nested scroll, report jobs independent of MCP, history and scoped stop. |
 | 0.13.0 Windows application edits | ZH-04/05/06 | Concurrent hidden Word and Excel copy edits, native Character Map readback on a separate desktop object. |
 | 0.13.1 Desktop reports | ZH-05/06/07 | Independent PDF workers on dedicated desktop objects. Check Edge thread binding and output separately. |
+| 0.14.0 Desktop actions | ZH-04/05/06/07 | Edge batch progress and cooperative cancellation, Character Map font selection, separate PDF option in dashboard. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
