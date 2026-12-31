@@ -938,6 +938,7 @@ On POCO, the already installed Codex 0.180.0 binary was tested separately withou
 - UE-01/02/05. [Batched observations](README.md#handoff-across-pinned-observations) verified on six CI logs. Mask only evidence already available to the receiver. [Recoverable Git spans](#matched-tasks-and-recoverable-handoff) support scattered edits. If the prior receipt is lost, [recover from the target commit](#pinned-recovery-after-local-state-loss).
 - UE-03. Sol 6.2 Low/High and Astra 6.3 Low/High completed the [Vietnamese comparison](#cloud-quality-and-observation-handoff) and [POCO trials](#poco-matched-continuation-and-compaction). [Original Sol Low reply](#code-trial-reply-audit-30-december-2026-ict) verified at 93 visible tokens, 443 characters. Claude measurements follow in [the 31 December update](#claude-code-measurements-31-december-2026-ict), Luna historical.
 - UE-00/04. Reuse [turn profiles](README.md#codex-turn-boundary-cache-attribution). [After nine hours](#idle-resumption-and-working-context), a retained answer helped a narrow follow-up. [Long review compaction](#long-code-review-with-explicit-compaction) preserved the checkpoint but raised first-request noncached input. Keep counts paired with the reviewed commit. [Automatic compaction and repeated gaps](#automatic-compaction-and-cache-stability) verified with an isolated threshold. The profiled audit reports separate compact response usage.
+- UE-00/01. [Cloud start attribution](#where-the-cloud-start-goes) explains the small plugin saving. The [controlled comparison](#controlled-start-comparison) is ready with its prompt and has not been run.
 - UE-05. [Claude Code defaults](#claude-code-startup) installed in all three local profiles. Use shared practices from startup. Keep Claude benchmarks and model calls separate from instruction verification.
 - Both devices reached on 30 December. Verify current branches and local changes before sync. Keep Zenny child closed. Use [verified Android routing](#device-routing-adoption-30-december-2026-ict) and avoid repeating Unix socket EPERM without a technical change.
 
@@ -1342,7 +1343,122 @@ The selected trial used 36,823 input versus 151,210 in full. Shared five-hour an
 - **Effort differed or is unknown.** Duet ran at xhigh. The cloud session exposed no effort level. Do not read the output and reasoning gap as a client difference.
 - **Limits.** One run per arm. Other sessions shared the allowance, so no allowance change is attributed. This covers one small read-only repository task.
 
-**Plugin share, 31 December 2026, 06:55 ICT.** The owner asked to turn unused plugins off. Eleven account plugins are now off through [.claude/settings.json](../../.claude/settings.json) in this repository, POCO and Rift Suite. `poco` and `superpowers` stay on. A fresh cloud session on that change, with a one-line prompt, listed 9 plugins instead of 20, 61 skills instead of 229 and 12 MCP servers instead of 23. Its first call read 93,522 input tokens against 97,265 before, or 3.8% less, and part of that is the shorter prompt. Unused plugins were therefore a small part of the cloud start. The remaining tokens were not broken down. The setting covers sessions opened in these repositories. The plugins stay on the account, so Duet and Claude chat are unchanged.
+**Plugin share, 31 December 2026, 06:55 ICT.** The owner asked to turn unused plugins off. Eleven account plugins are now off through [.claude/settings.json](../../.claude/settings.json) in this repository, POCO and Rift Suite. `poco` and `superpowers` stay on. A fresh cloud session on that change, with a one-line prompt, listed 9 plugins instead of 20, 61 skills instead of 229 and 12 MCP servers instead of 23. Its first call read 93,522 input tokens against 97,265 before, or 3.8% less, and part of that is the shorter prompt. Unused plugins were therefore a small part of the cloud start. The remaining tokens were not broken down. The setting covers sessions opened with one of these repositories. It [did not hold](#where-the-cloud-start-goes) in a session with all three. The plugins stay on the account, so Duet and Claude chat are unchanged.
+
+### Where the cloud start goes
+
+31 December 2026, 19:27 to 19:36 ICT, base f248b89. Sources: the `init` and `result` events of the two cloud sessions above, the transcript of a third cloud session opened with all three repositories, and an isolated Claude Code 2.1.358 with no sign-in and no network. No model turn was spent on measurement. The live arms below have **not** been run.
+
+**Why 11 plugins saved only 3,743 tokens.**
+
+| Finding | Evidence | Status |
+|---|---|---|
+| The skill list has a ceiling | The list is capped at [1% of the context window](https://code.claude.com/docs/en/skills), 10,000 tokens here, and long descriptions are cut to fit. Offline replica: 226 skills 9,916, 56 skills 8,365, so 1,551 saved. With the cap lifted the same lists are 24,335 and 8,365, or 15,970 apart. | VERIFIED offline |
+| One plugin at a time shows nothing | With all plugins on, removing the largest (73 skills) moved the list from 9,937 to 9,954. Added alone to the two kept plugins it costs 5,242. | VERIFIED offline |
+| Plugin MCP servers added no tools | 318 tools and 68 tool definitions built, both before and after. In the third session nine plugin servers were pending, then needed sign-in or failed, and no tool name came from a plugin. | VERIFIED in events |
+| Agents and one hook made up the rest | Agent list 419, `outputai` start hook 939. | VERIFIED offline |
+| The prompts differed | 720 characters against 117. The recorded 3,743 is not a plugin-only figure. | VERIFIED |
+
+The three offline parts add up to 2,909. The other 834 cover the longer prompt, plugin server names and estimator error, and were not separated.
+
+**What was never in reach.** The first call after the change read 61,714 tokens from a cache written by earlier sessions, all of which had the plugins on. Turning them off therefore left that prefix unchanged. It is 66% of 93,522. Tool definitions come first in a request and fill most of it. The earlier session read only 56,606 because less of the prefix was warm. Compare the sum of the three input counters, never cache reads alone.
+
+**Sizes in the three-repository session.** First call 117,465 tokens (2 ordinary, 56,073 written, 61,390 read). Characters, not tokens. The tool list was recorded with the second request.
+
+| Part | Characters | Share |
+|---|---:|---:|
+| 71 tool definitions loaded up front | 253,036 | 60.5% |
+| of which `claude-code-remote`, 38 tools | 142,036 | 34.0% |
+| of which built in, 18 tools | 69,741 | 16.7% |
+| Instruction files, 32,803 of them in Rift Suite's AGENTS.md | 54,416 | 13.0% |
+| System prompt | 46,934 | 11.2% |
+| Skill list | 29,038 | 6.9% |
+| MCP server instructions and deferred tool names | 19,699 | 4.7% |
+| Agent list, hooks, memory index | 15,232 | 3.6% |
+
+- **The opt-out did not hold with three repositories.** All three checkouts carried the `false` entries before the skill list was built, yet 225 skills loaded, including every disabled plugin that has skills. [The settings page](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions) says such a session reads only the plugin keys and ignores `permissions`, `hooks` and `env`. Why `false` had no effect is unknown.
+- **The local estimate counts characters.** `get_context_usage` without sign-in returns about one token per three characters for every part. It gave 85,588 for the 71 tools, more than the whole cached prefix. Use it for differences in text and for the ceiling, not for tool totals.
+- **Tokens and list price disagree.** List weights (written 2x, read 0.05x, output 5x) reproduce the `costUSD` of both sessions exactly. On them 95% of the later start is the 31,806 tokens written, not the 61,714 read. A change to the tool list also makes a new prefix, which has to be written once. Neither figure says how the subscription counts.
+
+#### Controlled start comparison
+
+One variable per arm, the same prompt bytes, one repository, one client version, model and effort. Predictions were fixed before any run.
+
+| Arm | Change from A0 | Isolates | Predicted difference in first-call input |
+|---|---|---|---:|
+| A0, A0r | none, run first and last | noise | below 100 |
+| A1 | drop the 11 `false` entries | plugins, without the prompt difference | +2,300 to +3,700 |
+| A2, A2r | deny 13 `claude-code-remote` tools | definitions loaded up front, cold then warm prefix | -13,000 to -20,500 |
+| A3 | drop the `@AGENTS.md` import | instruction text | -4,300 to -5,300 |
+
+A2 denies `create_environment`, `update_environment`, `switch_environment`, `request_credential`, `confirm_repository_trust`, `request_computer_folder`, `list_computer_folders`, `watch_url`, `unwatch_url`, `resolve_project_session`, `set_session_tags`, `unarchive_session` and `offer_new_repository`: 61,508 characters. Offline a deny rule removed exactly those 13 of 71 definitions. It takes the feature away and does not defer it, so adoption is the owner's decision.
+
+A2 and A3 also give characters per token for definitions and for text. Apply both to the sizes of A0 and compare with its measured total. Report a remainder above 10% as unallocated.
+
+Sizes of a session, counts only, run inside it after its first answer:
+
+```sh
+python3 -I - <<'PY'
+import collections, glob, json, os
+f = max(glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')), key=os.path.getmtime)
+n = lambda o: len(o if isinstance(o, str) else json.dumps(o, ensure_ascii=False, separators=(',', ':')))
+rows = [json.loads(l) for l in open(f, encoding='utf-8')]
+size = {}; tools = collections.Counter()
+for a in (r['attachment'] for r in rows if r.get('type') == 'attachment'):
+    k = a['type']
+    if k == 'prompt_snapshot':
+        size['system_prompt'] = sum(map(n, a['systemPrompt']))
+        if 'tools' in a and not tools:
+            for t in a['tools']:
+                tools[t['name'].split('__')[1] if t['name'].startswith('mcp__') else 'builtin'] += n(t)
+    elif k == 'instructions':
+        size.setdefault(k, sum(n(x['content']) for x in a['files']))
+    else:
+        body = next((a[x] for x in ('content', 'addedLines', 'addedBlocks') if a.get(x)), None)
+        if body: size.setdefault(k, n(body))
+use = next(r['message']['usage'] for r in rows if r.get('type') == 'assistant')
+print({k: use[k] for k in ('input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens')})
+print(size, dict(tools), sum(tools.values()))
+PY
+```
+
+#### Prompt for the comparison
+
+```text
+Tác vụ: chạy phép thử đối chứng chi phí khởi động Claude Code cloud.
+
+Nguồn: khoa412729/Fundamentals, main mới nhất, agent-harness/resource/USAGE-ECONOMY.md, mục “Where the cloud start goes” và “Controlled start comparison”. Không đo lại những gì mục đó đã ghi VERIFIED, trừ khi phiên bản Claude Code đã khác 2.1.358.
+
+Kết quả cần có: mức chênh của từng nhánh so với A0, bảng phân bổ token của A0 kèm phần chưa phân bổ, và một đề xuất cho tôi quyết định.
+
+1. Chuẩn bị. Ghi SHA của main làm mốc P. Tạo một nhánh duy nhất claude/start-cost-arms từ P, tôi cho phép push nhánh này. Mỗi nhánh thử là một commit có nội dung bằng P cộng đúng một thay đổi:
+   - A1: bỏ 11 dòng false trong .claude/settings.json.
+   - A2: thêm permissions.deny với 13 công cụ đã liệt kê, dạng mcp__claude-code-remote__<tên>.
+   - A3: bỏ dòng @AGENTS.md trong CLAUDE.md.
+   Kiểm tra git diff P..<sha> của từng commit. Không mở pull request và không gộp nhánh này.
+
+2. Chạy. Cần create_session và list_events, tức một phiên Claude Code cloud. Codex hoặc client không có hai công cụ này thì dừng sau bước 1, trả tôi SHA của các nhánh và một tin nhắn ngắn để tôi dán vào Claude Code cloud.
+   Mở lần lượt từng phiên, chờ xong mới mở phiên kế: A0, A1, A2, A3, A2r, A0r. Mỗi phiên dùng source_url của Fundamentals, source_revision là SHA đầy đủ, cùng model, cùng effort, không thêm append_system_prompt. A2r phải mở trong vòng 1 giờ sau A2. Prompt giống nhau từng byte:
+   Phép đo dung lượng nạp sẵn khi mở phiên. Không gọi công cụ nào, không đọc hay sửa tệp. Chỉ trả lời đúng một chữ: xong
+
+3. Đọc telemetry có sẵn bằng list_events, kinds ["system","result"]. Ghi cho từng phiên: first_request_input_tokens, first_request_cache_read_input_tokens, cache_creation_input_tokens, output_tokens, costUSD, claude_code_version, model, tool_schema_build_detail.tools, và số plugin, skill, MCP server, tool trong init. Trường nào không có thì ghi “không có dữ liệu”.
+   Phiên chỉ hợp lệ khi lượt đầu có đúng một lượt gọi model và phiên bản, model, số MCP server, số tool khớp A0, trừ phần nhánh đó cố ý đổi. Phiên không hợp lệ thì chạy lại một lần và ghi lý do.
+
+4. Phân bổ. Ngay sau khi A0 trả lời xong, gửi cho phiên đó một tin nhắn yêu cầu chạy đoạn script đếm kích thước trong mục trên, chỉ in số đếm. Tính:
+   - nhiễu = |A0 − A0r|; chênh lệch không lớn hơn nhiễu thì ghi “không phân biệt được”
+   - ký tự/token của schema = 61.508 / (A0 − A2); của văn bản = số ký tự AGENTS.md / (A0 − A3)
+   - áp hai tỉ lệ vào kích thước từng phần của A0, cộng lại, so với tổng đo được
+   So từng kết quả với khoảng dự đoán. Dự đoán sai thì nói rõ sai ở đâu, không sửa dự đoán.
+
+5. Kiểm tra năng lực trên phiên A2, chỉ đọc: danh sách tool mất đúng 13 tên; list_sessions và list_triggers với limit 1 chạy được; ToolSearch tìm thấy công cụ Google Drive, Notion và Desktop Commander; skill poco và superpowers còn trong danh sách; tác vụ ghim ở mục “Same task for the Claude Code comparison” đúng 3/3.
+
+6. Kết luận. Tách bốn bộ đếm token, không gộp thành một con số “tiết kiệm”. costUSD là giá niêm yết, chỉ để so các nhánh. Không quy token hay costUSD ra quota; nếu đọc /usage thì chỉ ghi là số của cả tài khoản. So A2 với A2r để biết đổi danh sách công cụ có làm mất cache dùng sẵn không, và mất bao nhiêu lượt gọi mới bù lại.
+   Không đổi cấu hình trên main. Danh sách deny làm mất tính năng nên để tôi quyết định.
+
+7. Ghi kết quả ngắn gọn vào ngay dưới mục giao thức, mở pull request và gộp khi kiểm tra đạt. Lưu trữ sáu phiên thử. Xóa nhánh claude/start-cost-arms; nếu không xóa được thì báo tôi. Không đưa nội dung transcript, schema hay ID phiên lên GitHub.
+
+Báo cáo cho tôi bằng tiếng Việt, giờ Việt Nam: kết luận trước, một bảng số, phần chưa biết, và việc cần tôi quyết định.
+```
 
 ### Model, effort and continuation
 
