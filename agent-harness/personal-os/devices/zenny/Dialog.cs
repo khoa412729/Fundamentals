@@ -75,8 +75,8 @@ internal static class Dialog
                 int code = Marshal.ReadInt32(l, 2 * IntPtr.Size);
                 // Wait until the shell has populated the directory and finished
                 // updating its file name field. Reset on CDN_FOLDERCHANGE.
-                if ((code == -601 || code == -603) && !submitted)
-                    SetTimer(child, new IntPtr(73), 350, IntPtr.Zero);
+                if (code == -603 && !submitted)
+                    SetTimer(child, new IntPtr(73), 500, IntPtr.Zero);
                 if (code == -606 && submitted) { accepted = true; KillTimer(child, new IntPtr(73)); } // CDN_FILEOK
             }
             if (msg == 0x113 && w.ToInt32() == 73 && !accepted)
