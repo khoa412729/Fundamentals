@@ -38,13 +38,32 @@
 | 0.18.0 Office reports | ZH-03/04/06/08 | Accept .tsv directly from CLI and dashboard. Check Office input format and worksheet limits before partial publication. |
 | 0.18.1 Excel blanks | ZH-04/06 | Preserve empty TSV fields as blank cells when exporting or clearing a value in a copy. |
 | 0.19.0 Local reports | ZH-03/04/05/06/07/09/10 | Word PDF export, bounded workers, report-only client mode and concurrent application checks. |
-| 0.20.0 Runtime safeguards | ZH-03/05/06/07/08/10 | [Scoped task invocation](zenny/README.md#launch-a-single-task-from-codex-or-claude-code), worker environment, diagnostic and rollback pins. Candidate only pending deployment and live acceptance. |
+| 0.20.0 Runtime safeguards | ZH-03/05/06/07/08/10 | [Scoped task invocation](zenny/README.md#launch-a-single-task-from-codex-or-claude-code), worker environment, diagnostic and rollback pins. Installed. [Device checks and remaining limits](#runtime-acceptance). |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
+## Runtime acceptance
+
+**31 December 2026 ICT · 0.20.0 installed · PARTIAL for production.** The
+[reviewed source](https://github.com/khoa412729/Fundamentals/tree/c66e1d19b2b34f5f30517349f8af01cce690b8d2/agent-harness/personal-os/devices/zenny)
+matched 60 files including two diagnostic readers after CRLF normalization
+in a separate staging directory. Before installation the operational
+checkout was clean, no harness process was open, the Python installation
+matched its registered interpreter and publisher signature, and all 25
+parent manifest pins matched. The parent launcher is outside those 25
+pins. Reviewed its status paths separately and checked the child backend
+against its manifest. Kept installation digests and recovery copies locally.
+
+- The first concurrent staging run failed Excel validation with one unattributed foreground event. The isolated Excel retry verified all 134 rows. The next concurrent run passed all four applications. Cause unresolved. Monitor recurrence and inspect the workbook before attributing a failure to a worker.
+- Disposable installer tests passed upgrade with a mapped worker, rollback, restore and diagnostic drift. The live deployment audit verified the installed image, previous 0.19.0 image, notices, version and absence of a recovery marker. The diagnostic returned 25 verified parent pins and the child still stopped. No live rollback or child restart.
+- On the installed binary, the [bound task test](zenny/bound_task_test.py) passed the file and loopback browser cases. IDLE, Edge, Word and Excel passed concurrently with 1.38 s of request overlap in 2.28 s. No foreground events or clipboard update messages were observed in that interval. The raw clipboard sequence was unavailable. The Office recovery fixture preserved prior PDF and DOCX bytes and recovered the workbook.
+- Codex app-server with a disposable home saw only `zenny_run_task`. It verified the synthetic copy and returned `RECONCILE` on replay. Target bytes and write time remained unchanged. Claude Code 2.1.358 in an isolated process connected to one server, found exactly the same single tool and left the output absent during discovery. No model turn or persistent registration. Claude execution, independent shells and external recipients remain unverified by this check.
+
+Keep the independent pre-upgrade 0.19.0 digest and use the [installer rollback procedure](zenny/README.md#installation-from-trusted-source) only after checking active work and the previous image. Do not overwrite later changes.
+
 ## 31 December 2026 local workflow acceptance
 
-**PARTIAL for production.** The installed version is 0.19.0 from
+**Earlier baseline.** The installed version at this checkpoint was 0.19.0 from
 [a944e40](https://github.com/khoa412729/Fundamentals/commit/a944e40094e692948970e0d6c0d40bb53072a904).
 [Windows and Linux CI](https://github.com/khoa412729/Fundamentals/actions/runs/52902624759)
 passed. The rollback image is the prior 0.18.1 EXE. A fresh read-only audit
@@ -127,7 +146,7 @@ The status command projects only selected fields. Exit success means the project
 
 | Track | Evidence | Next executable work and acceptance |
 |---|---|---|
-| ZH-00 PARTIAL | 0.19.0 and rollback audited. Parent verified 25 pins on the pre-upgrade check | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
+| ZH-00 PARTIAL | 0.20.0 and rollback audited. Parent verified 25 pins after upgrade | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
 | ZH-01 PARTIAL | Parent queried the offline worker successfully. No secondary session started | Repeat live app and isolation checks only in an already available suitable session. |
 | ZH-02 VERIFIED for design | Native shell, existing adapters and receipts used by the local workflows | Revisit transport only if a measured job needs it. |
 | ZH-03 VERIFIED for tested paths | Git, GitHub CLI, worktrees, build, release audit and five-file handoff | Exercise app-specific build and debug tools on the next matching workload. |
