@@ -1,4 +1,4 @@
-# Zenny Harness 0.10.0
+# Zenny Harness 0.11.0
 
 ## Local MCP over stdio
 
@@ -236,3 +236,25 @@ repaint. Verify the effect separately. A key request cannot force an idle
 provider to produce a new frame. Write stop or close stdin to finish with
 STOPPED and counters. Drain pending records before closing stdout. On resize
 or target loss, rediscover and rebind. Every new process starts at a keyframe.
+
+### 0.11.0 Excel and report controls
+
+Select Export reports in the dashboard. Choose a trusted UTF-8 .txt file,
+an existing dedicated subfolder, and PDF, PDF + Word or PDF + Word + Excel.
+The source digest is pinned at selection. Inspect and resume using the same
+input, folder and format. Stop is cooperative between exports. Closing the
+dialog does not kill active work. External stop markers require separate review.
+
+For CLI bundle and MCP zenny_bundle use format office to include report.xlsx
+after the PDF and DOCX. Both existing modes remain supported. For a single
+workbook use excel SOURCE.txt TARGET.xlsx or inspect-excel with the same
+arguments. Tabs delimit columns and newlines delimit rows. Data is literal
+text, including leading zeros and formula-like strings. No quoting dialect.
+Excel reopens and compares the output. Use trusted workbooks only.
+
+Office operations use a separate invocation of the same EXE with a 90 second
+budget per call. On timeout only that worker is terminated. An Office process
+may remain. Inspect the job folder and actual application state before retrying.
+Do not terminate Office instances by name. Run office_test.py EXE on Windows
+with initialized Excel, Word, Node and Edge. CI tests timeout with a synthetic
+worker, and runs hidden report dialog event handlers with the PDF route.

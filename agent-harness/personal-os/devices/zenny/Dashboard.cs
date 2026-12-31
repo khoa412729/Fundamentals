@@ -122,7 +122,7 @@ sealed class Dashboard : Form
         try
         {
             var path = manifest;
-            var start = new ProcessStartInfo(Application.ExecutablePath,
+            var start = new ProcessStartInfo(typeof(Dashboard).Assembly.Location,
                 (inspectOnly ? "inspect-plan" : "copy-plan") + " \"" + path + "\" 2") {
                 UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true,
                 StandardOutputEncoding = System.Text.Encoding.UTF8
@@ -268,7 +268,7 @@ sealed class Dashboard : Form
             output.Text = "Checking input...";
             string input = path.Text, dir = destination.Text, expected = pin.Text;
             string mode = Mode;
-            var start = new ProcessStartInfo(Application.ExecutablePath,
+            var start = new ProcessStartInfo(typeof(Dashboard).Assembly.Location,
                 (inspectOnly ? "inspect-bundle" : "bundle") + " \"" + input + "\" \"" + dir + "\" " + expected + " " + mode) {
                 UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true,
                 StandardOutputEncoding = System.Text.Encoding.UTF8
