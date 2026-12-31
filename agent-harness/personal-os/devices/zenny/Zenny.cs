@@ -173,6 +173,7 @@ static class Zenny
                 }
                 return 0;
             }
+            if (args.Length > 0 && args[0] == "desktop") return Desktop.Run(args);
             if (args.Length > 0 && args[0] == "gpu") return Gpu.Run(args);
             if (args.Length == 4 && args[0] == "office-worker" && (args[3] == "inspect" || args[3] == "write"))
             {
@@ -241,7 +242,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "gpu HWND PID [CHANGES-or-live [tiles]] | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "desktop charmap | gpu HWND PID [CHANGES-or-live [tiles]] | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }
