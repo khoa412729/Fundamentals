@@ -186,12 +186,25 @@ static class Bundle
         {
             string name = separate ? "Zenny-" + id : null;
             var result = separate && !Desktop.Current(name) ? new Map { {"status","DESKTOP_MISMATCH"} } :
-                separate && format == "browser" ? Browser.DesktopBatch(source, hash, name, prefix + ".stop") :
+                separate && format == "browser" ? Browser.DesktopBatch(source, hash, name, prefix) :
                 Run(source, dir, hash, format, false, prefix + ".stop", name);
             if (separate) result["desktop"] = name;
             WriteOnce(prefix + ".json", Zenny.Json(result));
             return "VERIFIED".Equals(result["status"]) ? 0 : 1;
         }
+    }
+
+    internal static void Progress(string prefix, int completed, int steps)
+    {
+        string path = prefix + ".progress";
+        byte[] data = Utf8.GetBytes(Zenny.Json(new { completed, steps }));
+        using (var f = new FileStream(path + ".tmp", FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+            f.Write(data, 0, data.Length);
+            f.Flush(true);
+        }
+        if (completed == 0) File.Move(path + ".tmp", path);
+        else File.Replace(path + ".tmp", path, null);
     }
 
     internal static Map Status(string dir, string id, bool stop)
@@ -210,6 +223,18 @@ static class Bundle
                 if ((e.HResult & 65535) != 32) throw;
                 if (stop) WriteOnce(prefix + ".stop", id);
                 row["status"] = File.Exists(prefix + ".stop") ? "STOP_REQUESTED" : "RUNNING";
+            }
+        }
+        if (!File.Exists(receipt) && File.Exists(prefix + ".progress"))
+        {
+            using (var f = File.Open(prefix + ".progress", FileMode.Open, FileAccess.Read,
+                FileShare.ReadWrite | FileShare.Delete))
+            using (var reader = new StreamReader(f, Utf8))
+            {
+                if (f.Length > 256) throw new InvalidDataException();
+                var progress = new JavaScriptSerializer().Deserialize<Map>(reader.ReadToEnd());
+                row["steps"] = (int)progress["steps"];
+                row["completed"] = (int)progress["completed"];
             }
         }
         if (File.Exists(receipt))

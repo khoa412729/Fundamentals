@@ -27,7 +27,7 @@ static class Browser
 
     // A separate desktop job runs one trusted, pinned array in one profile.
     // Recheck ownership and cooperative stop between steps, retain no DOM data.
-    internal static Map DesktopBatch(string source, string hash, string desktop, string stop)
+    internal static Map DesktopBatch(string source, string hash, string desktop, string prefix)
     {
         var row = new Map { {"status", "RECONCILE"}, {"completed", 0} };
         var watch = Stopwatch.StartNew();
@@ -59,7 +59,10 @@ static class Browser
                     foreach (var step in steps)
                     {
                         row["edgeThreads"] = Desktop.Witness(pid, desktop);
-                        if (File.Exists(stop)) { status = "STOPPED"; break; }
+                        // Publish only a verified prefix. After a crash the next step
+                        // might already have taken effect. Never replay automatically.
+                        Bundle.Progress(prefix, completed, steps.Count);
+                        if (File.Exists(prefix + ".stop")) { status = "STOPPED"; break; }
                         byte[] data = encoding.GetBytes(Zenny.Json(new object[] { step }) + "\n");
                         pipe.Write(data, 0, data.Length);
                         pipe.Flush();

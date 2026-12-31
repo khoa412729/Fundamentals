@@ -11,6 +11,7 @@ import time
 
 exe = Path(sys.argv[1]).resolve()
 writes = []
+slow, release = threading.Event(), threading.Event()
 
 
 class Page(BaseHTTPRequestHandler):
@@ -18,6 +19,9 @@ class Page(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
+        if self.path == "/slow":
+            slow.set()
+            release.wait(8)
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
@@ -38,7 +42,7 @@ def call(*args):
     return json.loads(subprocess.check_output([exe, *args], timeout=30))
 
 
-def run(steps, expected, stale=False, mcp=False):
+def run(steps, expected, stale=False, mcp=False, cancel=False):
     source = root / "batch.json"
     source.write_bytes(json.dumps(steps, ensure_ascii=False, indent=2).encode())
     digest = "0"*64 if stale else hashlib.sha256(source.read_bytes()).hexdigest()
@@ -59,7 +63,11 @@ def run(steps, expected, stale=False, mcp=False):
     deadline = time.monotonic() + 75
     while time.monotonic() < deadline:
         row = call("bundle-status", root, started["job"])
-        if row["status"] not in ("RUNNING", "UNKNOWN"):
+        if cancel and slow.is_set() and row.get("completed") == 0 and row["status"] == "RUNNING":
+            assert call("bundle-stop", root, started["job"])["status"] == "STOP_REQUESTED"
+            release.set()
+            cancel = False
+        if row["status"] not in ("RUNNING", "UNKNOWN", "STOP_REQUESTED"):
             break
         time.sleep(.1)
     print(row, flush=True)
@@ -81,6 +89,8 @@ with tempfile.TemporaryDirectory(prefix="Desktop browser ") as folder, Threading
              dict(op="check", verify="output", equals="saved")]
     assert run(steps, "STALE", stale=True) == 0
     assert run([steps[0], dict(steps[1], expected="wrong"), steps[2]], "STALE") == 1
+    # Hold navigation at a loopback endpoint until the stop is acknowledged.
+    assert run([dict(steps[0], url=url + "slow"), *steps[1:]], "STOPPED", cancel=True) == 1
     assert not writes
     assert run(steps, "VERIFIED", mcp=True) == len(steps)
     assert writes == [value]
