@@ -44,6 +44,9 @@ static class Mcp
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
         Tool("controls", "List same-process native child handles, roles and toggle states. Decimal root HWND and PID.", true, "root", "pid"),
         Tool("read", "Read role and toggle state of a bound control. Decimal HWNDs and PID.", true, "root", "pid", "hwnd"),
+        Tool("gpu_open", "Start continuous WGC capture until close or EOF. Replaces this connection's previous GPU subscription. Returns first window PNG.", false, "root", "pid"),
+        Tool("gpu_next", "Latest full PNG if different from token, else wait up to decimal waitMs. Empty token resynchronizes.", true, "root", "pid", "token", "waitMs"),
+        Tool("gpu_close", "End this connection's continuous GPU capture and release cached image.", false),
         Tool("gpu", "One hardware WGC window PNG including non-client area. Use visible composed windows. No fallback.", true, "root", "pid"),
         Tool("preview", "Window PNG scaled down to decimal maxEdge pixels. Read source and output sizes before mapping coordinates.", true, "root", "pid", "maxEdge"),
         Tool("frame", "Capture the specified visible window client area as PNG. Decimal root HWND and PID. Sends pixels to client.", true, "root", "pid"),
@@ -133,8 +136,50 @@ static class Mcp
         return Result(new { status = "RECONCILE" }, true);
     }
 
+    internal static object GpuImage(object raw, long age, long skipped)
+    {
+    var meta = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Map>(Zenny.Json(raw));
+        string png = Field(meta, "png");
+        meta.Remove("png");
+        meta["ageMs"] = age;
+        meta["skipped"] = skipped;
+        return new { isError = false, content = new object[] {
+            new { type = "text", text = Zenny.Json(meta) },
+            new { type = "image", mimeType = "image/png", data = png }
+            }};
+    }
+
+    static Gpu.Subscription subscription;
+    static bool CloseGpu()
+    {
+        if (subscription != null && !subscription.Close()) return false;
+        subscription = null;
+        return true;
+    }
+
     static object Call(string name, Map args)
     {
+        if (name == "zenny_gpu_close" && args.Count == 0)
+        {
+            bool closed = CloseGpu();
+            return Result(new { status = closed ? "CLOSED" : "CLOSING" }, !closed);
+        }
+        if (name == "zenny_gpu_open" && args.Count == 2)
+        {
+            long root = long.Parse(Field(args, "root"));
+            uint pid = uint.Parse(Field(args, "pid"));
+            if (!CloseGpu()) return Result(new { status = "CLOSING" }, true);
+            subscription = new Gpu.Subscription(root, pid);
+            object first = subscription.Read(root, pid, null, 10000);
+            if (first is Receipt) CloseGpu();
+            return first;
+        }
+        if (name == "zenny_gpu_next" && args.Count == 4)
+        {
+            if (subscription == null) return Result(new { status = "OPEN_REQUIRED" }, true);
+            return subscription.Read(long.Parse(Field(args, "root")), uint.Parse(Field(args, "pid")),
+                Field(args, "token"), int.Parse(Field(args, "waitMs")));
+        }
         if (name == "zenny_edge_close" && args.Count == 0)
         {
             bool ok = CloseEdge();
@@ -199,13 +244,7 @@ static class Mcp
             bool ok;
             object raw = Gpu.Request(new IntPtr(root), pid, 1, null, out ok);
             if (!ok) return Result(raw, true);
-            var meta = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Map>(Zenny.Json(raw));
-            string png = Field(meta, "png");
-            meta.Remove("png");
-            return new { isError = false, content = new object[] {
-                new { type = "text", text = Zenny.Json(meta) },
-                new { type = "image", mimeType = "image/png", data = png }
-            }};
+            return GpuImage(raw, 0, 0);
         }
         if (name == "zenny_preview" && args.Count == 3)
         {
@@ -327,7 +366,7 @@ static class Mcp
                 }
             }
             catch (IOException) { code = 1; }
-            finally { if (!CloseEdge()) code = 1; }
+            finally { if (!CloseGpu()) code = 1; if (!CloseEdge()) code = 1; }
         });
         worker.SetApartmentState(ApartmentState.MTA);
         worker.Start();

@@ -88,6 +88,91 @@ sealed class Gpu : IDisposable
     bool captured;
     bool tiles;
     volatile bool stop;
+    Action<object, string> publish;
+
+    // One explicit live subscription per MCP connection. Never queue frames.
+    internal sealed class Subscription
+    {
+        readonly IntPtr window;
+        readonly uint owner, thread;
+        readonly object gate = new object();
+        readonly Gpu gpu = new Gpu();
+        readonly Thread worker;
+        object latest, terminal;
+        string token;
+        long version, delivered;
+        readonly Stopwatch clock = Stopwatch.StartNew();
+        long observed;
+
+        internal Subscription(long root, uint pid)
+        {
+            window = new IntPtr(root);
+            owner = pid;
+            uint actual;
+            thread = GetWindowThreadProcessId(window, out actual);
+            if (!Bound(window, owner, thread)) { terminal = new { status = "TARGET_MISMATCH" }; return; }
+            gpu.publish = delegate(object row, string digest) {
+                lock (gate)
+                {
+                    latest = row;
+                    token = digest;
+                    observed = clock.ElapsedMilliseconds;
+                    version++;
+                    Monitor.PulseAll(gate);
+                }
+            };
+            worker = new Thread(Run) { IsBackground = true };
+            worker.SetApartmentState(ApartmentState.MTA);
+            worker.Start();
+        }
+
+        void Run()
+        {
+            object end;
+            try { using (gpu) end = gpu.Capture(window, owner, 0, null); }
+            catch (Exception e) { end = new { status = "FAILED", gpu.stage, code = e.HResult }; }
+            lock (gate)
+            {
+                terminal = end;
+                latest = null;
+                Monitor.PulseAll(gate);
+            }
+        }
+
+        internal bool Close()
+        {
+            gpu.stop = true;
+            return worker == null || worker.Join(5000);
+        }
+
+        internal object Read(long root, uint pid, string previous, int wait)
+        {
+            if (wait < 0) throw new ArgumentException();
+            if (root != window.ToInt64() || pid != owner)
+                return Mcp.Result(new { status = "TARGET_MISMATCH" }, true);
+            long start = clock.ElapsedMilliseconds;
+            object frame;
+            long skipped, age;
+            lock (gate)
+            {
+                while (terminal == null && (latest == null || token == previous))
+                {
+                    long remaining = wait - (clock.ElapsedMilliseconds - start);
+                    if (remaining <= 0) break;
+                    Monitor.Wait(gate, (int)remaining);
+                }
+                if (terminal != null) return Mcp.Result(terminal, true);
+                if (!Bound(window, owner, thread)) return Mcp.Result(new { status = "TARGET_MISMATCH" }, true);
+                if (latest == null) return Mcp.Result(new { status = "TIMEOUT" }, true);
+                age = clock.ElapsedMilliseconds - observed;
+                if (token == previous) return Mcp.Result(new { status = "UNCHANGED", token, ageMs = age }, false);
+                frame = latest;
+                skipped = Math.Max(0L, version - delivered - 1);
+                delivered = version;
+            }
+            return Mcp.GpuImage(frame, age, skipped);
+        }
+    }
     int keyRequested;
 
     void Commands()
@@ -160,7 +245,7 @@ sealed class Gpu : IDisposable
         Own(staging);
         int permanent = cleanup.Count;
         bool live = count == 0;
-        if (live) new Thread(Commands) { IsBackground = true }.Start();
+        if (live && publish == null) new Thread(Commands) { IsBackground = true }.Start();
         var history = live || count > 1 || tiles ? new Realtime.History() : null;
         int sent = 0;
         long duplicates = 0;
@@ -170,6 +255,7 @@ sealed class Gpu : IDisposable
         {
             if (!live && clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT", sent, duplicates, duplicateCompareMs };
             object row;
+            string digest;
             try
             {
                 stage = "capture";
@@ -236,7 +322,7 @@ sealed class Gpu : IDisposable
                         if (key) rgb.Save(stream, ImageFormat.Png);
                         double encoded = clock.Elapsed.TotalMilliseconds;
                         if (!Bound(window, pid, thread)) return new { status = "TARGET_MISMATCH" };
-                        string token = key ? Zenny.Hash(stream) : null;
+                        string token = digest = key ? Zenny.Hash(stream) : null;
                         row = new { status = "CAPTURED", size.width, size.height, seq = ++sent, token,
                             setupMs = sent == 1 ? setupMs : 0, captureMs = received - start,
                             readbackMs = mapped - received, convertMs = converted - mapped,
@@ -252,7 +338,8 @@ sealed class Gpu : IDisposable
             }
             finally { while (cleanup.Count > permanent) cleanup.Pop()(); }
             // A slow consumer must not hold the mapped resource or frame pool lease.
-            output.WriteLine(Zenny.Json(row));
+            if (publish != null) publish(row, digest);
+            else output.WriteLine(Zenny.Json(row));
             deadline = clock.Elapsed.TotalMilliseconds + 3000;
         }
     }

@@ -69,6 +69,44 @@ def main():
             assert json.loads(meta["text"])["status"] == "CAPTURED"
             assert first_rgb(dict(png=image["data"])) == bytes([9, 80, 100])
             print("PASS hardware MCP pixels")
+            with subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as client:
+                def send(message):
+                    client.stdin.write((json.dumps(dict(jsonrpc="2.0", **message)) + "\n").encode())
+                    client.stdin.flush()
+
+                def call(name, fields, error=False):
+                    send(dict(id=3, method="tools/call", params=dict(name="zenny_gpu_" + name, arguments=fields)))
+                    result = json.loads(client.stdout.readline())["result"]
+                    assert result["isError"] == error
+                    info, *images = result["content"]
+                    return json.loads(info["text"]), images
+
+                send(messages[0])
+                assert "result" in json.loads(client.stdout.readline())
+                send(messages[1])
+                target = dict(root=hwnd, pid=str(f.pid))
+                first, images = call("open", target)
+                assert first_rgb(dict(png=images[0]["data"])) == bytes([9, 80, 100])
+                query = dict(target, token=first["token"], waitMs="90")
+                same, images = call("next", query)
+                assert same["status"] == "UNCHANGED" and not images
+                assert call("next", dict(query, pid="0"), True)[0]["status"] == "TARGET_MISMATCH"
+                started = time.perf_counter()
+                f.stdin.write(b"5\n")
+                f.stdin.flush()
+                assert int(f.stdout.readline()) == 5
+                changed, images = call("next", dict(query, waitMs="2500"))
+                elapsed = (time.perf_counter() - started) * 1000
+                assert first_rgb(dict(png=images[0]["data"])) == bytes([5, 80, 100])
+                assert changed["setupMs"] == 0 and changed["token"] != first["token"]
+                latest, images = call("next", dict(query, token="", waitMs="0"))
+                assert latest["token"] == changed["token"] and len(images) == 1
+                assert call("close", {})[0]["status"] == "CLOSED"
+                assert call("next", query, True)[0]["status"] == "OPEN_REQUIRED"
+                call("open", target)
+                client.stdin.close()
+                assert client.wait(timeout=10) == 0
+                print("PASS GPU MCP warm change ms", round(elapsed, 2), "age", changed["ageMs"], flush=True)
             f.stdin.write(b"100\n")
             f.stdin.flush()
             assert int(f.stdout.readline()) == 100

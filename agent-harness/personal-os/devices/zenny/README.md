@@ -1,4 +1,4 @@
-# Zenny Harness 0.11.0
+# Zenny Harness 0.11.1
 
 ## Local MCP over stdio
 
@@ -15,6 +15,9 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_edge_close | none | End the current browser and release its profile. Next use starts fresh. EOF also closes it. |
 | zenny_batch | steps | Ordered local calls with name and arguments. Returns completed receipts and remaining count. Use separate calls for images and browser work. |
 | zenny_gpu | root, pid | Hardware WGC whole-window image, including non-client pixels |
+| zenny_gpu_open | root, pid | Subscribe to continuous hardware capture and return first PNG |
+| zenny_gpu_next | root, pid, token, waitMs | Read the latest full image or metadata only when unchanged |
+| zenny_gpu_close | none | End subscription and release the image |
 | zenny_bundle | source, directory, sha256, format | Publish local report, resume matching intent |
 | zenny_inspect_bundle | source, directory, sha256, format | Compare published files with receipts |
 | zenny_preview | root, pid, maxEdge | Downscaled PNG, never enlarged. Use frame tokens from zenny_frame for changes. |
@@ -258,3 +261,15 @@ may remain. Inspect the job folder and actual application state before retrying.
 Do not terminate Office instances by name. Run office_test.py EXE on Windows
 with initialized Excel, Word, Node and Edge. CI tests timeout with a synthetic
 worker, and runs hidden report dialog event handlers with the PDF route.
+
+### 0.11.1 MCP hardware subscription
+
+Explicitly open a visible composed target. WGC stays active across calls,
+retaining only its latest changed PNG in memory. Next compares the last token
+with that PNG. An empty token requests the latest full frame. ageMs measures
+time since the retained image was published, not input latency. skipped counts
+changed samples superseded before delivery. A change that returned to the
+original image may produce UNCHANGED. On resize or target loss rebind.
+Close when done. Opening a new target replaces this connection's previous
+capture. EOF cleans up after the current synchronous call returns. Use finite
+wait budgets as the connection processes one request at a time.
