@@ -40,6 +40,8 @@ jobs:
           $app = 'agent-harness/personal-os/devices/zenny'
           $out = Join-Path $env:RUNNER_TEMP 'ZennyBuild'
           & "$app/build.ps1" -OutputDirectory $out
+          python -B "$app/idle_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'IDLE test failed' }
           python -B "$app/test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'App tests failed' }
           & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$out\Fixture.exe" (Resolve-Path "$app/Fixture.cs").Path
@@ -79,7 +81,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'Browser desktop tests failed' }
           python -B "$app/readback_test.py" "$out/ZennyHarness.exe" --kill-worker
           if ($LASTEXITCODE) { throw 'Worker cleanup tests failed' }
-          foreach ($test in 'dialog','idle','readback','upload') {
+          foreach ($test in 'dialog','readback','upload') {
             python -B "$app/$($test)_test.py" "$out/ZennyHarness.exe"
             if ($LASTEXITCODE) { throw "$test failed" }
           }

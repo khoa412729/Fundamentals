@@ -262,10 +262,10 @@ sys.exit(73)
     static bool StillOwned(IntPtr desktop, Child child, string name, IntPtr dialog, IntPtr edit)
     {
         bool found = false;
-        if (!EnumDesktopWindows(desktop, delegate(IntPtr h, IntPtr unused) {
+        EnumDesktopWindows(desktop, delegate(IntPtr h, IntPtr unused) {
             if (h == dialog && EditorDialog(child, name, h)) found = true;
             return true;
-        }, IntPtr.Zero)) return false;
+        }, IntPtr.Zero);
         return found && IsChild(dialog, edit) && Target(child, edit, name, "Edit") &&
             IsWindowVisible(edit) && IsWindowEnabled(edit) && Target(child, GetParent(edit), name, "ComboBox");
     }
@@ -277,7 +277,14 @@ sys.exit(73)
         while (true)
         {
             if (WaitForSingleObject(child.process, 50) != 258) throw new IOException("Editor exited");
-            if (clock.ElapsedMilliseconds > 15000) throw new TimeoutException("Editor dialog");
+            if (clock.ElapsedMilliseconds > 15000)
+            {
+                using (var log = new StreamWriter(Console.OpenStandardError()))
+                    log.WriteLine("IDLE dialog timeout: matches={0} member={1} descendant={2} active={3}",
+                        edit != IntPtr.Zero, StillOwned(desktop, child, name, dialog, edit),
+                        IsChild(dialog, edit), Current(name));
+                throw new TimeoutException("Editor dialog");
+            }
             IntPtr priorDialog = dialog, priorEdit = edit;
             dialog = edit = IntPtr.Zero;
             int matches = 0;
@@ -315,7 +322,7 @@ sys.exit(73)
             value.ToString() != path || !StillOwned(desktop, child, name, dialog, edit) ||
             !PostMessage(dialog, 0x111, new IntPtr(1), IntPtr.Zero)) throw new IOException("Filename check");
         uint code;
-        if (WaitForSingleObject(child.process, 10000) != 0) throw new TimeoutException("Editor readback");
+        if (WaitForSingleObject(child.process, 10000) != 0) throw new EndOfStreamException("Editor readback");
         if (!GetExitCodeProcess(child.process, out code) || code != 73) throw new InvalidDataException("Editor text");
         return new { desktop = name, child.pid, app = "IDLE", editorTextEqual = true, elapsedMs = clock.ElapsedMilliseconds };
     }
