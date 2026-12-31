@@ -18,6 +18,7 @@ internal static class Office
     }
 
     const string BundleDeadline = "ZENNY_BUNDLE_WORKER_TIMEOUT_MS";
+    const string EditDeadline = "ZENNY_EDIT_WORKER_TIMEOUT_MS";
 
     [DllImport("kernel32.dll")]
     static extern IntPtr GetCurrentProcess();
@@ -37,17 +38,28 @@ internal static class Office
             throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
     }
 
+    // Only arm inside the child. If its launcher disappears, limit this
+    // harness process without terminating Word, Excel or any user process.
+    static System.Threading.Timer Watchdog(string variable)
+    {
+        string deadline = Environment.GetEnvironmentVariable(variable);
+        if (deadline == null) return null;
+        Environment.SetEnvironmentVariable(variable, null);
+        return new System.Threading.Timer(delegate { Process.GetCurrentProcess().Kill(); },
+            null, int.Parse(deadline), System.Threading.Timeout.Infinite);
+    }
+
+    internal static System.Threading.Timer EditWatchdog()
+    {
+        return Watchdog(EditDeadline);
+    }
+
     // Only the office-worker CLI entry point calls this on its STA thread.
     internal static object Worker(string source, string target, bool inspect)
     {
-        string deadline = Environment.GetEnvironmentVariable(BundleDeadline);
-        if (deadline == null) return Export(source, target, inspect);
-        Environment.SetEnvironmentVariable(BundleDeadline, null);
-        // If the launcher disappears, bound only this harness process. Its
-        // normal parent-side timeout fires first while the launcher is alive.
-        using (var watchdog = new System.Threading.Timer(delegate { Process.GetCurrentProcess().Kill(); },
-            null, int.Parse(deadline), System.Threading.Timeout.Infinite))
+        using (var watchdog = Watchdog(BundleDeadline))
         {
+            if (watchdog == null) return Export(source, target, inspect);
             // Process.StandardInput may emit an encoding preamble on launch.
             // Require a complete line after both handle transfers, never a
             // raw first byte or an empty pipe left by a lost parent.
@@ -104,7 +116,10 @@ internal static class Office
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardInput = edit != null || intent != null, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8
         };
-        if (intent != null) start.EnvironmentVariables[BundleDeadline] = checked(timeoutMs + 5000).ToString();
+        // The edit protocol (including Word PDF) carries JSON on stdin, not
+        // the bundle handoff signal. Keep the two entry points independent.
+        if (intent != null || edit != null)
+            start.EnvironmentVariables[intent != null ? BundleDeadline : EditDeadline] = checked(timeoutMs + 5000).ToString();
         try
         {
             using (var child = Process.Start(start))
