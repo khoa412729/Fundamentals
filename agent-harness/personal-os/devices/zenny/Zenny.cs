@@ -23,7 +23,7 @@ static class Zenny
             return BitConverter.ToString(h.ComputeHash(s)).Replace("-", "").ToLowerInvariant();
     }
 
-    internal static object Copy(string source, string target, string expected = null)
+    internal static object Copy(string source, string target, string expected = null, BoundTask.LocalFiles guard = null)
     {
         string dest = Path.GetFullPath(target);
         using (var input = File.Open(source, FileMode.Open, FileAccess.Read, FileShare.Read))
@@ -51,6 +51,7 @@ static class Zenny
                 }
                 finally { if (ours && !created) File.Delete(temp); }
             }
+            if (guard != null) guard.Bind(dest, false);
             using (var check = File.OpenRead(dest))
             {
                 if (check.Length != input.Length || Hash(check) != digest)
@@ -111,8 +112,10 @@ static class Zenny
         return verified == entries.Length ? 0 : 1;
     }
 
+    [ThreadStatic] static string stage;
     static Dictionary<string, object> Agent(bool receipts)
     {
+        stage = "BINDING";
         var assembly = Assembly.GetExecutingAssembly();
         string[] pins;
         using (var binding = assembly.GetManifestResourceStream("diagnostics.pins"))
@@ -127,15 +130,18 @@ static class Zenny
         using (var guard = new BoundTask.LocalFiles())
         {
             string config = Path.Combine(root, "python.path");
+            stage = "CONFIG";
             guard.Bind(config, false);
             string py = File.ReadAllText(config).Trim();
             using (var bytes = new MemoryStream(Encoding.UTF8.GetBytes(py)))
                 if (Hash(bytes) != pins[0]) return null;
+            stage = "INTERPRETER";
             guard.Bind(py, false);
             using (var executable = File.OpenRead(py))
                 if (Hash(executable) != pins[1]) return null;
             if (!receipts)
             {
+                stage = "AGENT";
                 guard.Bind(agent, false);
                 using (var scriptFile = File.OpenRead(agent))
                     if (Hash(scriptFile) != pins[2]) return null;
@@ -148,6 +154,7 @@ static class Zenny
                 RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = root
             };
             WorkerEnvironment.Apply(start);
+            stage = "START";
             using (var p = Process.Start(start))
             using (var script = new StreamReader(assembly.GetManifestResourceStream(receipts ? "receipts.py" : "status.py")))
             {
@@ -155,11 +162,13 @@ static class Zenny
                 p.StandardError.BaseStream.CopyToAsync(Stream.Null);
                 p.StandardInput.Write(script.ReadToEnd());
                 p.StandardInput.Close();
+                stage = "WAIT";
                 if (!p.WaitForExit(30000))
                 {
                     try { p.Kill(); } catch (InvalidOperationException) { }
                     return null;
                 }
+                stage = "RESULT";
                 if (p.ExitCode != 0 || !output.Wait(1000)) return null;
                 return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(output.Result);
             }
@@ -175,7 +184,7 @@ static class Zenny
     internal static object Status(bool diagnostic = true)
     {
         return new { version = Version, processors = Environment.ProcessorCount,
-                     nativeCopy = true, agent = diagnostic ? Probe() : null };
+                     nativeCopy = true, agent = diagnostic ? Probe() : null, diagnosticStage = diagnostic ? stage : null };
     }
 
     static void Print(object data)

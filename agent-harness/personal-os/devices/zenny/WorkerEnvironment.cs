@@ -25,6 +25,8 @@ internal static class WorkerEnvironment
             if (!String.IsNullOrEmpty(value)) values.Add(name, value);
         }
         string system = Environment.SystemDirectory;
+        values["ProgramFiles"] = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        values["ProgramFiles(x86)"] = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
         values["ComSpec"] = system + @"\cmd.exe";
         values["PATH"] = system + ";" + Environment.GetFolderPath(Environment.SpecialFolder.Windows) +
                          ";" + system + @"\WindowsPowerShell\v1.0";

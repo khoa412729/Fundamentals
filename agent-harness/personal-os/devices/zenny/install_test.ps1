@@ -48,10 +48,11 @@ try {
 
 # Bind a synthetic agent in a disposable installation. Verify actual launch
 # via an independent marker and never print the caller environment.
-$root = Join-Path $env:TEMP ("Zenny pins " + [Guid]::NewGuid().ToString('N'))
+$canonicalTemp = python -I -c 'import tempfile,pathlib; print(pathlib.Path(tempfile.gettempdir()).resolve(strict=True))'
+$root = Join-Path $canonicalTemp ("Zenny pins " + [Guid]::NewGuid().ToString('N'))
 $dir = Join-Path $root 'ZennyHarness'
 $agent = Join-Path $root 'ZennyUniversalAgent\agent.py'
-$python = python -I -c 'import sys; print(sys.executable)'
+$python = python -I -c 'import sys,pathlib; print(pathlib.Path(sys.executable).resolve(strict=True))'
 $log = Join-Path $root 'ZennyUniversalAgent\observed'
 $live = Join-Path $dir 'ZennyHarness.exe'
 $sentinel = 'ZENNY_SYNTHETIC_CREDENTIAL'
@@ -82,7 +83,7 @@ print('{"status":"VERIFIED","verified_pins":2}')
         } finally { $p.Dispose() }
     }
     $row = Read-HarnessStatus
-    if (!$row.agent.parent_verified -or !(Test-Path -LiteralPath $log)) { throw 'Bound diagnostic did not run' }
+    if (!$row.agent.parent_verified -or !(Test-Path -LiteralPath $log)) { throw "Bound diagnostic did not run at $($row.diagnosticStage)" }
     [IO.File]::Delete($log)
     [IO.File]::AppendAllText($agent, "`n# changed")
     $row = Read-HarnessStatus

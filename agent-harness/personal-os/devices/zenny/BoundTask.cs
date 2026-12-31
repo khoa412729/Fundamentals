@@ -88,7 +88,7 @@ internal sealed class BoundTask
                 string source = Value(plan, "source"), target = Value(plan, "target");
                 guard.Bind(source, false);
                 guard.Bind(target, true);
-                Zenny.Copy(source, target, Value(plan, "sha256"));
+                Zenny.Copy(source, target, Value(plan, "sha256"), guard);
                 return Mcp.Result(new { status = "VERIFIED" }, false);
             }
             foreach (Map step in (IList)plan["steps"])
@@ -138,7 +138,7 @@ internal sealed class BoundTask
                     throw new ArgumentException();
                 current = Path.Combine(current, part);
                 // OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | OPEN_REPARSE_POINT.
-                var handle = CreateFile(current, 0x80, last ? 1u : 3u, IntPtr.Zero, 3, 0x02200000, IntPtr.Zero);
+                var handle = CreateFile(current, last ? 0x80000000u : 0x81u, last ? 1u : 3u, IntPtr.Zero, 3, 0x02200000, IntPtr.Zero);
                 if (handle.IsInvalid)
                 {
                     int err = Marshal.GetLastWin32Error();

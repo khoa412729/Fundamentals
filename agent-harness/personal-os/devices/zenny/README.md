@@ -297,14 +297,14 @@ The check compares the live and rollback files, version, absence of a recovery
 marker and the five bundled notices. It uses inspect-plan plus separate file
 hashing. Omit --previous for a first install only. An existing unpinned backup
 returns PARTIAL. The 0.20.0 audit invokes native-status without Python. A legacy image with
-a configured interpreter may give PARTIAL. No rollback is performed.
+a configured interpreter fails this audit with its version unverified. No rollback is performed.
 
 For an existing agent diagnostic, supply `-PythonPath PATH -PythonSha256 HASH
 -AgentSha256 HASH` at build or install. Compare the canonical interpreter
 path and both SHA-256 digests against trusted installation and manifest
 evidence before use. Keep python.path on device. A mismatch leaves the
 diagnostic unavailable. A change to the interpreter or agent requires
-refreshing the reviewed pins. Python imports and the OS account still need
+refreshing the reviewed pins. Tool discovery reflects the filtered worker environment. The secondary agent’s Python imports and the OS account still need
 their own protection. Child environment filtering limits inheritance, with
 no claim of same-account isolation.
 
