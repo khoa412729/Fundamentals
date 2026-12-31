@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Web.Script.Serialization;
@@ -99,7 +100,7 @@ static class Bundle
     static string Job(string dir, string id)
     {
         Guid parsed;
-        if (!Guid.TryParseExact(id, "N", out parsed) || Path.GetFullPath(dir) != dir)
+        if (id == null || id.Length != 32 || !Guid.TryParseExact(id, "N", out parsed) || Path.GetFullPath(dir) != dir)
             throw new ArgumentException();
         return Path.Combine(dir, "zh-" + parsed.ToString("N"));
     }
@@ -123,7 +124,7 @@ static class Bundle
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     static extern bool CreateProcessW(string application, StringBuilder command, IntPtr processAttributes,
-        IntPtr threadAttributes, bool inheritHandles, uint flags, IntPtr environment, string cwd,
+        IntPtr threadAttributes, bool inheritHandles, uint flags, [In] byte[] environment, string cwd,
         ref Startup startup, out ProcessInfo info);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
 
@@ -161,8 +162,8 @@ static class Bundle
                 startup.desktop = Marshal.StringToHGlobalUni(name);
             }
             ProcessInfo info;
-            if (!CreateProcessW(exe, command, IntPtr.Zero, IntPtr.Zero, false, 0x08000000,
-                IntPtr.Zero, null, ref startup, out info))
+            if (!CreateProcessW(exe, command, IntPtr.Zero, IntPtr.Zero, false, 0x08000000 | WorkerEnvironment.Unicode,
+                WorkerEnvironment.Block(), Path.GetDirectoryName(exe), ref startup, out info))
                 throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
             try
             {
@@ -215,6 +216,47 @@ static class Bundle
         else File.Replace(path + ".tmp", path, null);
     }
 
+    // A job file is an observation supplied by the directory, not an
+    // authority. Narrow both field names and values before returning to MCP.
+    // A successful historical receipt still requires independent inspection.
+    static readonly HashSet<string> Outcomes = new HashSet<string> {
+        "VERIFIED", "STALE", "RECONCILE", "DESKTOP_MISMATCH", "NODE_UNAVAILABLE", "STOPPED",
+        "INVALID_INPUT", "DISABLED", "DUPLICATE_WITNESS", "INVALID_REQUEST", "NAVIGATION_FAILED",
+        "NOT_RENDERED", "NO_UNIQUE_TARGET", "NO_UNIQUE_WITNESS", "OPEN_REQUIRED", "PAGE_CHANGED",
+        "READ_ONLY", "TARGET_EXISTS", "TIMEOUT", "UNSUPPORTED", "UNVERIFIED", "POLICY_DENIED"
+    };
+    static readonly HashSet<string> ArtifactStates = new HashSet<string> {
+        "RECONCILE", "UNRECEIPTED", "MISSING", "MATCH", "CONFLICT", "STAGED", "PUBLISHED"
+    };
+    static readonly HashSet<string> Errors = new HashSet<string> {
+        "OfficeRequiresTxtOrTsv", "ExcelRowLimit", "ExcelColumnLimit", "InvalidCell", "ExcelCellLimit",
+        "ArgumentException", "InvalidOperationException", "InvalidDataException", "FileNotFoundException",
+        "IOException", "UnauthorizedAccessException", "DirectoryNotFoundException", "Win32Exception",
+        "TimeoutException", "DecoderFallbackException", "EndOfStreamException", "COMException"
+    };
+
+    static bool ValidField(string field, string value, string id)
+    {
+        if (value == null) return false;
+        switch (field)
+        {
+            case "status": return Outcomes.Contains(value);
+            case "desktop": return String.Equals(value, "Zenny-" + id, StringComparison.OrdinalIgnoreCase);
+            case "planHash": return Regex.IsMatch(value, @"\A[a-f0-9]{64}\z");
+            case "parentJob": return Regex.IsMatch(value, @"\A[a-fA-F0-9]{32}\z");
+            case "effect": return value == "MATCH" || value == "AMBIGUOUS" || value == "UNCONFIRMED";
+            case "phase": return value == "source" || value == "intent" || value == "preflight" ||
+                                 value == "html" || value == "pdf" || value == "xlsx" || value == "docx";
+            case "error": return Errors.Contains(value);
+            default: return ArtifactStates.Contains(value);
+        }
+    }
+
+    static Map Unconfirmed(string id)
+    {
+        return new Map { {"job", id}, {"status", "RECONCILE"} };
+    }
+
     internal static Map Status(string dir, string id, bool stop)
     {
         string prefix = Job(dir, id);
@@ -243,27 +285,48 @@ static class Bundle
                 var progress = new JavaScriptSerializer().Deserialize<Map>(reader.ReadToEnd());
                 row["steps"] = (int)progress["steps"];
                 row["completed"] = (int)progress["completed"];
+                if ((int)row["completed"] < 0 || (int)row["completed"] > (int)row["steps"])
+                    return Unconfirmed(id);
                 if (progress.ContainsKey("parentJob"))
                 {
                     string parent = (string)progress["parentJob"];
-                    Job(dir, parent);
+                    if (!ValidField("parentJob", parent, id)) return Unconfirmed(id);
                     row["parentJob"] = parent;
                     row["checkedStep"] = (int)progress["checkedStep"];
                     if ("RECONCILE".Equals(row["status"])) row["effect"] = "UNCONFIRMED";
                 }
-                else if (progress.ContainsKey("planHash")) row["planHash"] = (string)progress["planHash"];
+                else if (progress.ContainsKey("planHash"))
+                {
+                    if (!ValidField("planHash", progress["planHash"] as string, id)) return Unconfirmed(id);
+                    row["planHash"] = progress["planHash"];
+                }
             }
         }
         if (File.Exists(receipt))
         {
-            // Project only known result fields. Current state still needs inspect-bundle.
-            if (new FileInfo(receipt).Length > 8192) throw new InvalidDataException();
-            var result = new JavaScriptSerializer().Deserialize<Map>(File.ReadAllText(receipt, Utf8));
+            Map result;
+            using (var f = File.OpenRead(receipt))
+            using (var reader = new StreamReader(f, Utf8))
+            {
+                if (f.Length > 8192) return Unconfirmed(id);
+                result = new JavaScriptSerializer().Deserialize<Map>(reader.ReadToEnd());
+            }
+            if (result == null || !result.ContainsKey("status")) return Unconfirmed(id);
             foreach (var field in new [] { "edgeThreads", "completed", "steps", "ms", "checkedStep" })
-                if (result.ContainsKey(field) && (result[field] is int || result[field] is long))
-                    row[field] = result[field];
+            {
+                object value;
+                if (!result.TryGetValue(field, out value)) continue;
+                if (!(value is int || (field == "ms" && value is long)) || Convert.ToInt64(value) < 0)
+                    return Unconfirmed(id);
+                row[field] = value;
+            }
             foreach (var field in new [] { "desktop", "status", "planHash", "parentJob", "effect", "html", "docx", "xlsx", "pdf", "phase", "error" })
-                if (result.ContainsKey(field) && result[field] is string) row[field] = result[field];
+            {
+                object value;
+                if (!result.TryGetValue(field, out value)) continue;
+                if (!ValidField(field, value as string, id)) return Unconfirmed(id);
+                row[field] = value;
+            }
         }
         return row;
     }

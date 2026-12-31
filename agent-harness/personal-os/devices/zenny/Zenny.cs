@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.19.0.0")]
+[assembly: AssemblyVersion("0.20.0.0")]
 
 static class Zenny
 {
@@ -111,30 +111,58 @@ static class Zenny
         return verified == entries.Length ? 0 : 1;
     }
 
-    internal static Dictionary<string, object> Agent(bool receipts)
+    static Dictionary<string, object> Agent(bool receipts)
     {
+        var assembly = Assembly.GetExecutingAssembly();
+        string[] pins;
+        using (var binding = assembly.GetManifestResourceStream("diagnostics.pins"))
+        {
+            if (binding == null) return null;
+            using (var reader = new StreamReader(binding)) pins = reader.ReadToEnd().Split(' ');
+            if (pins.Length != 3) return null;
+        }
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string agent = Path.GetFullPath(Path.Combine(root, @"..\ZennyUniversalAgent\agent.py"));
-        string config = Path.Combine(root, "python.path");
-        if (!File.Exists(agent) || !File.Exists(config)) return null;
-        var py = File.ReadAllText(config).Trim();
-        if (!Path.IsPathRooted(py) || !File.Exists(py)) return null;
-        var jobs = Path.Combine(Path.GetDirectoryName(agent), "jobs");
-        var copies = Path.GetFullPath(Path.Combine(root, @"..\..\Sandbox\zenny-universal-runtime-candidate-v28\jobs"));
-        var arguments = receipts ? "\"" + jobs + "\" --copy-jobs \"" + copies + "\"" : "\"" + agent + "\"";
-        var start = new ProcessStartInfo(py, "-I -B - " + arguments) {
-            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
-            RedirectStandardOutput = true, WorkingDirectory = root
-        };
-        using (var p = Process.Start(start))
-        using (var script = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(receipts ? "receipts.py" : "status.py")))
+        // Pin names and bytes and hold the checked components through exit.
+        using (var guard = new BoundTask.LocalFiles())
         {
-            p.StandardInput.Write(script.ReadToEnd());
-            p.StandardInput.Close();
-            string data = p.StandardOutput.ReadToEnd();
-            p.WaitForExit();
-            if (p.ExitCode != 0) return null;
-            return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(data);
+            string config = Path.Combine(root, "python.path");
+            guard.Bind(config, false);
+            string py = File.ReadAllText(config).Trim();
+            using (var bytes = new MemoryStream(Encoding.UTF8.GetBytes(py)))
+                if (Hash(bytes) != pins[0]) return null;
+            guard.Bind(py, false);
+            using (var executable = File.OpenRead(py))
+                if (Hash(executable) != pins[1]) return null;
+            if (!receipts)
+            {
+                guard.Bind(agent, false);
+                using (var scriptFile = File.OpenRead(agent))
+                    if (Hash(scriptFile) != pins[2]) return null;
+            }
+            var jobs = Path.Combine(Path.GetDirectoryName(agent), "jobs");
+            var copies = Path.GetFullPath(Path.Combine(root, @"..\..\Sandbox\zenny-universal-runtime-candidate-v28\jobs"));
+            var arguments = receipts ? "\"" + jobs + "\" --copy-jobs \"" + copies + "\"" : "\"" + agent + "\"";
+            var start = new ProcessStartInfo(py, "-I -B -S - " + arguments) {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
+                RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = root
+            };
+            WorkerEnvironment.Apply(start);
+            using (var p = Process.Start(start))
+            using (var script = new StreamReader(assembly.GetManifestResourceStream(receipts ? "receipts.py" : "status.py")))
+            {
+                var output = p.StandardOutput.ReadToEndAsync();
+                p.StandardError.BaseStream.CopyToAsync(Stream.Null);
+                p.StandardInput.Write(script.ReadToEnd());
+                p.StandardInput.Close();
+                if (!p.WaitForExit(30000))
+                {
+                    try { p.Kill(); } catch (InvalidOperationException) { }
+                    return null;
+                }
+                if (p.ExitCode != 0 || !output.Wait(1000)) return null;
+                return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(output.Result);
+            }
         }
     }
 
@@ -143,11 +171,11 @@ static class Zenny
         try { return Agent(receipts); } catch (Exception) { return null; }
     }
 
-    internal const string Version = "0.19.0";
-    internal static object Status()
+    internal const string Version = "0.20.0";
+    internal static object Status(bool diagnostic = true)
     {
         return new { version = Version, processors = Environment.ProcessorCount,
-                     nativeCopy = true, agent = Probe() };
+                     nativeCopy = true, agent = diagnostic ? Probe() : null };
     }
 
     static void Print(object data)
@@ -236,6 +264,7 @@ static class Zenny
                 return Mcp.Run(new Dictionary<string, object> {
                     {"source", args[1]}, {"directory", args[2]}, {"sha256", args[3]}, {"format", args[4]}
                 });
+            if (args.Length == 3 && args[0] == "mcp-task") return Mcp.RunTask(args[1], args[2]);
             if (args.Length == 1 && args[0] == "mcp") return Mcp.Run();
             if (args.Length == 1 && args[0] == "browser") return Browser.Run();
             if (args.Length > 0 && args[0] == "uia") return Feedback.Run(args);
@@ -249,6 +278,8 @@ static class Zenny
                     else { form.StartTray(); Application.Run(); }
                 }
             }
+            else if (args.Length == 1 && args[0] == "native-status")
+                Print(Status(false));
             else if (args.Length == 1 && args[0] == "status")
                 Print(Status());
             else if (args.Length == 1 && args[0] == "receipts")
@@ -269,7 +300,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word-pdf SOURCE.docx TARGET.pdf SHA256 | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | mcp-report SOURCE DIRECTORY SHA256 pdf|both|office | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word-pdf SOURCE.docx TARGET.pdf SHA256 | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | mcp-task PLAN SHA256 | mcp-report SOURCE DIRECTORY SHA256 pdf|both|office | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | native-status | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }

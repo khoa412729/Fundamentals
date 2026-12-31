@@ -1,8 +1,8 @@
 """Read-only audit of a trusted installation from its matching trusted checkout.
 
 Pin the install result and, for upgrades, the pre-install live SHA-256.
-Only the pinned live EXE runs. Its status command may query the configured
-local agent. This is a point-in-time check, not authentication or repair.
+Only the pinned live EXE runs. Use native-status on current builds.
+The checks are point-in-time observations, not authentication or repair.
 """
 import argparse
 import hashlib
@@ -102,7 +102,12 @@ def audit(directory, live_sha256, version, previous=None):
         if check(live, pins[live]) != "MATCH":
             report["live"] = "CHANGED"
             return report
-        code, status = invoke(live, "status")
+        legacy = re.fullmatch(r"0\.(?:[0-9]|1[0-9])\.[0-9]+", version)
+        if legacy and (root / "python.path").exists():
+            report["versionMatch"] = False
+            report["legacyDiagnostic"] = "UNVERIFIED"
+            return report
+        code, status = invoke(live, "status" if legacy else "native-status")
         report["versionMatch"] = (code == 0 and status.get("version") == version
                                   and status.get("nativeCopy") is True)
         report.update(live=check(live, pins[live]), previous=check(prior, pins.get(prior)),

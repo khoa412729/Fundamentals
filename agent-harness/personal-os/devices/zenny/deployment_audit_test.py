@@ -15,7 +15,7 @@ VERSION = re.search(r'const string Version = "([^"]+)"',
 
 
 def success(exe, action, *args):
-    if action == "status":
+    if action == "native-status":
         return 0, dict(version=VERSION, nativeCopy=True)
     assert action == "inspect-plan" and args[1] == "2"
     plan = json.loads(Path(args[0]).read_text(encoding="utf-8"))

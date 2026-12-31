@@ -50,7 +50,7 @@ internal static class Desktop
         uint flags, uint timeout, out UIntPtr result);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     static extern bool CreateProcess(string file, StringBuilder args, IntPtr pa, IntPtr ta, bool inherit,
-        uint flags, IntPtr env, string cwd, ref Startup si, out Child pi);
+        uint flags, [In] byte[] env, string cwd, ref Startup si, out Child pi);
     [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateJobObject(IntPtr sa, string name);
     [DllImport("kernel32.dll", SetLastError = true)]
     static extern bool SetInformationJobObject(IntPtr job, int kind, ref JobLimits limits, int size);
@@ -344,8 +344,9 @@ sys.exit(73)
             var limits = new JobLimits { flags = 0x2000 }; // KILL_ON_JOB_CLOSE even on disconnect
             if (!SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf(typeof(JobLimits))))
                 throw new Win32Exception();
-            if (!CreateProcess(file, args, IntPtr.Zero, IntPtr.Zero, false, fixture ? 0x14u : idlePath != null ? 0x08000004u : 4u,
-                IntPtr.Zero, home ?? Path.GetDirectoryName(file), ref si, out child)) throw new Win32Exception();
+            if (!CreateProcess(file, args, IntPtr.Zero, IntPtr.Zero, false,
+                WorkerEnvironment.Unicode | (fixture ? 0x14u : idlePath != null ? 0x08000004u : 4u),
+                WorkerEnvironment.Block(), home ?? Path.GetDirectoryName(file), ref si, out child)) throw new Win32Exception();
             if (!AssignProcessToJobObject(job, child.process) || ResumeThread(child.thread) == uint.MaxValue)
                 throw new Win32Exception();
             var clock = Stopwatch.StartNew();

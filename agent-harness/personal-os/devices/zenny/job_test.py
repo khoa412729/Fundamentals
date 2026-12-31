@@ -56,3 +56,22 @@ with tempfile.TemporaryDirectory(prefix="Job handoff ") as temp:
     (root / ("zh-" + lost + ".run")).touch()
     assert rpc("bundle_status", dict(directory=str(root), job=lost))["status"] == "RECONCILE"
     print("PASS disconnected report worker, historical receipt and independent inspection", sorted(set(seen)))
+
+with tempfile.TemporaryDirectory(prefix="Synthetic receipts ") as temp:
+    root = Path(temp).resolve()
+    job = "b" * 32
+    fields = dict(directory=str(root), job=job)
+    base = root / ("zh-" + job)
+    fake = "SYNTHETIC_CREDENTIAL_NEVER_RETURN"
+    for field in ("status", "phase", "effect", "error", "desktop", "html", "pdf", "docx",
+                  "xlsx", "planHash", "parentJob", "ms", "checkedStep", "steps"):
+        row = dict(status="VERIFIED")
+        row[field] = fake
+        base.with_suffix(".json").write_text(json.dumps(row))
+        assert rpc("bundle_status", fields) == dict(status="RECONCILE", job=job)
+    base.with_suffix(".json").write_text(json.dumps(dict(status="VERIFIED", notes=fake)))
+    assert rpc("bundle_status", fields) == dict(status="VERIFIED", job=job)
+    base.with_suffix(".json").unlink()
+    base.with_suffix(".progress").write_text(json.dumps(dict(steps=2, completed=0, planHash=fake)))
+    assert rpc("bundle_status", fields) == dict(status="RECONCILE", job=job)
+    print("PASS typed receipt and progress projections")
