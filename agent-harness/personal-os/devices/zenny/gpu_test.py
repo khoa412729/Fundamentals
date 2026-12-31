@@ -90,6 +90,33 @@ def main():
                     print("GPU tile base64 chars", len(full["png"]), len(tile["png"]),
                           "compare/encode ms", patch["compareMs"], patch["encodeMs"])
                 assert live.wait(timeout=10) == 0
+            for command in (b"stop\n", b""):
+                with subprocess.Popen([exe, "gpu", hwnd, str(f.pid), "live", "tiles"],
+                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE) as live:
+                    first = json.loads(live.stdout.readline())
+                    assert first["baseSeq"] == 0 and first["seq"] == 1
+                    if command:
+                        # Keep the session idle past the finite-mode timeout.
+                        time.sleep(3.15)
+                        assert live.poll() is None
+                        live.stdin.write(b"key\n")
+                        live.stdin.flush()
+                        time.sleep(.1)
+                        f.stdin.write(b"103\n")
+                        f.stdin.flush()
+                        assert int(f.stdout.readline()) == 103
+                        key = json.loads(live.stdout.readline())
+                        assert key["baseSeq"] == 0 and key["seq"] == 2 and key["png"]
+                        live.stdin.write(command)
+                    live.stdin.close()
+                    assert live.wait(timeout=10) == 0
+                    rows = [json.loads(line) for line in live.stdout]
+                    assert rows[-1]["status"] == "STOPPED"
+                    assert rows[-1]["sent"] == first["seq"] + len(rows) - 1 + int(bool(command))
+                    if command:
+                        # A key request may be served before or after the repaint.
+                        assert first_rgb(key) in (bytes([102, 80, 100]), bytes([103, 80, 100]))
+                    print("PASS live", "stop" if command else "EOF", rows[-1])
         finally:
             f.stdin.close()
             if f.wait(timeout=5) != 0:

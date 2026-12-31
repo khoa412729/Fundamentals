@@ -193,7 +193,7 @@ before any further installation. No client settings or legacy runtime changes.
 
 ### 0.10.0 hardware and report workflows
 
-Run `gpu HWND PID [CHANGES [tiles]]` for a single PNG or a bounded sequence of
+Run `gpu HWND PID [CHANGES-or-live [tiles]]` for a single PNG or a bounded sequence of
 distinct PNGs. WGC uses hardware D3D11 and a free-threaded frame pool.
 Size changes require rebinding. No new frame for three seconds ends the
 sequence with TIMEOUT. On a slow reader the frame pool can drop changes.
@@ -228,3 +228,11 @@ baseSeq in the current stream. A missing base or resize requires a fresh call.
 A full frame has baseSeq zero. Patches have no standalone image token. One
 D3D11 staging texture is reused at constant size. Readback still transfers
 the full texture. The savings are in PNG encoding and client traffic.
+
+Use `gpu HWND PID live tiles` to keep the hardware session open across idle
+periods. Read stdout continuously. Write newline-delimited key to request a
+new full frame at the next WGC sample. The sample may precede a concurrent
+repaint. Verify the effect separately. A key request cannot force an idle
+provider to produce a new frame. Write stop or close stdin to finish with
+STOPPED and counters. Drain pending records before closing stdout. On resize
+or target loss, rediscover and rebind. Every new process starts at a keyframe.

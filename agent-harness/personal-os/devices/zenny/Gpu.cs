@@ -87,6 +87,24 @@ sealed class Gpu : IDisposable
     }
     bool captured;
     bool tiles;
+    volatile bool stop;
+    int keyRequested;
+
+    void Commands()
+    {
+        try
+        {
+            using (var input = new StreamReader(Console.OpenStandardInput()))
+            {
+                string line;
+                while ((line = input.ReadLine()) != null && line != "stop")
+                    if (line == "key") Interlocked.Exchange(ref keyRequested, 1);
+            }
+        }
+        catch (IOException) {}
+        finally { stop = true; }
+    }
+
     string stage = "target";
     static bool Bound(IntPtr window, uint pid, uint thread)
     {
@@ -141,14 +159,16 @@ sealed class Gpu : IDisposable
         Check(Slot<CreateTexture>(device, 5)(device, ref desc, IntPtr.Zero, out staging));
         Own(staging);
         int permanent = cleanup.Count;
-        var history = count > 1 || tiles ? new Realtime.History() : null;
+        bool live = count == 0;
+        if (live) new Thread(Commands) { IsBackground = true }.Start();
+        var history = live || count > 1 || tiles ? new Realtime.History() : null;
         int sent = 0;
         long duplicates = 0;
         double duplicateCompareMs = 0;
         double deadline = setupMs + 3000;
         while (true)
         {
-            if (clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT", sent, duplicates, duplicateCompareMs };
+            if (!live && clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT", sent, duplicates, duplicateCompareMs };
             object row;
             try
             {
@@ -158,9 +178,15 @@ sealed class Gpu : IDisposable
                 var next = Slot<GetObject>(pool, 7);
                 while (true)
                 {
+                    if (live && stop)
+                    {
+                        captured = true;
+                        return new { status = "STOPPED", sent, duplicates, duplicateCompareMs };
+                    }
+                    if (live && !Bound(window, pid, thread)) return new { status = "TARGET_MISMATCH" };
                     Check(next(pool, out frame));
                     if (frame != IntPtr.Zero) break;
-                    if (clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT", sent, duplicates, duplicateCompareMs };
+                    if (!live && clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT", sent, duplicates, duplicateCompareMs };
                     Thread.Sleep(2);
                 }
                 double received = clock.Elapsed.TotalMilliseconds;
@@ -190,6 +216,10 @@ sealed class Gpu : IDisposable
                     {
                         using (var g = Graphics.FromImage(rgb)) g.DrawImageUnscaled(view, 0, 0);
                         double converted = clock.Elapsed.TotalMilliseconds;
+                        // A lost base invalidates the delta chain. Only a fresh
+                        // WGC sample can establish the next independent image.
+                        if (live && Interlocked.Exchange(ref keyRequested, 0) != 0)
+                            history = new Realtime.History();
                         bool reset = true;
                         var dirty = history == null ? null : history.Compare(rgb, tiles, out reset);
                         if (history != null && dirty == null)
@@ -230,8 +260,9 @@ sealed class Gpu : IDisposable
     internal static int Run(string[] args)
     {
         if (args.Length < 3 || args.Length > 5 || (args.Length == 5 && args[4] != "tiles")) throw new ArgumentException();
-        int count = args.Length >= 4 ? int.Parse(args[3]) : 1;
-        if (count < 1) throw new ArgumentException();
+        bool live = args.Length >= 4 && args[3] == "live";
+        int count = live ? 0 : args.Length >= 4 ? int.Parse(args[3]) : 1;
+        if (!live && count < 1) throw new ArgumentException();
         IntPtr window = new IntPtr(long.Parse(args[1]));
         uint pid = uint.Parse(args[2]);
         using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true })

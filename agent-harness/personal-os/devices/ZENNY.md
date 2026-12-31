@@ -24,7 +24,7 @@
 | 0.8.0 Local recovery | ZH-04/05/06/08/09 | Event-assisted waits, parallel copy plans with restart inspection, process metrics. Pending broader application and interruption evidence. |
 | 0.9.0 Observation and recovery | ZH-04/06/08/09 | Bounded PNG preview, dirty cell metrics, Edge snapshot and dashboard plan controls. |
 | 0.9 installation | ZH-10 | Staged build, status and hash verification, previous EXE swap. Test upgrade and rollback in disposable directory. |
-| 0.10.0 Windows workflows | ZH-04/05/06/07/09 | Hardware WGC full and tile streams, hidden Word creation and reopen, Edge PDF, staged report recovery. Offscreen WGC can be black. |
+| 0.10.0 Windows workflows | ZH-04/05/06/07/09 | Hardware WGC full and tile streams with idle retention, key request and stop, hidden Word creation and reopen, Edge PDF, staged report recovery. Offscreen WGC can be black. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
