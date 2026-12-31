@@ -17,7 +17,7 @@
 | SS-02 | Pinned catalog, lock metadata and release path review | Verified by [release 145](#claude-follow-up-31-december-2026-ict) |
 | SS-03 | Selective receipts, local comparison without disclosing payloads | UNVERIFIED provider-wide retention |
 | SS-04 | Zenny Windows and POCO Debian local execution, Windows junction and timestamp correction | No new GUI isolation claim |
-| SS-05 | Three memory block comparisons and source reconstruction | UNVERIFIED behavior during a live peer switch |
+| SS-05 | Three memory block comparisons and source reconstruction | Controlled interruption verified, real quota-driven switch unobserved |
 | SS-06 | Device tests and existing CI workflow, no added service or approval step | Actual account quota impact unknown |
 
 ## SS-00 · Trust inventory
@@ -144,3 +144,5 @@ SS-04. Debian OAuth completed through the owner's phone browser. The temporary c
 SS-02. Both POCO main and rebirth advanced to b56a277. The release workflow used the reviewed checkout revision 11d5960a326750d5838078e36cf38b85af677262. Attempt 1 passed checkout, 228 JVM tests, signing and verified installation. Version 6.0.2-poco/145 matched signed SHA-256 8e8cb5b2f675d63f6320c1aed8a8cea124d251a11b92e4741a59207dc754f913. The five new Termux ELF inputs were checked against pinned digests. The Debian guest returned to its managed display and the primary sample was unchanged.
 
 After replacement both native MCP configurations still referenced the removed runtime directory. Updated only the local Desktop Commander target in both profiles. Fresh Claude and Codex calls to get_file_info returned 56 bytes and two lines for /system/etc/hosts. Verify both targets after a runtime digest change. Codex also logged model list refresh and other MCP startup warnings, outside this successful file check.
+
+**31 December follow-up.** The Android Claude app opened the existing POCO Remote Control session on an isolated display. The read-only RC145 request returned the Debian project directory and b56a277, matching independent shell observations. The test display was closed. See [same-session interruption recovery](../resource/USAGE-ECONOMY.md#interrupted-audit-and-automatic-compaction). The real exhaustion case remains unobserved.
