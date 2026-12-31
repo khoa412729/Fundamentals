@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Web.Script.Serialization;
 using Map = System.Collections.Generic.Dictionary<string, object>;
@@ -93,6 +94,29 @@ static class Bundle
         return Path.Combine(dir, "zh-" + parsed.ToString("N"));
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    struct Startup
+    {
+        public int size;
+        public IntPtr reserved, desktop, title;
+        public int x, y, width, height, cols, rows, fill, flags;
+        public short show, reservedSize;
+        public IntPtr reservedBytes, stdin, stdout, stderr;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct ProcessInfo
+    {
+        public IntPtr process, thread;
+        public uint pid, tid;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool CreateProcessW(string application, StringBuilder command, IntPtr processAttributes,
+        IntPtr threadAttributes, bool inheritHandles, uint flags, IntPtr environment, string cwd,
+        ref Startup startup, out ProcessInfo info);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+
     // The calling client may exit immediately. No inherited MCP stdio or resident scheduler.
     internal static object Start(string source, string dir, string hash, string format)
     {
@@ -105,17 +129,19 @@ static class Bundle
         string folder = dir.TrimEnd('\\', '/');
         if (folder.Length <= 2 || folder.IndexOf('"') >= 0 || source.IndexOf('"') >= 0)
             throw new ArgumentException();
-        var start = new System.Diagnostics.ProcessStartInfo {
-            FileName = typeof(Bundle).Assembly.Location,
-            Arguments = "bundle-worker \"" + source + "\" \"" + folder + "\" " + hash + " " + format + " " + id,
-            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
-            RedirectStandardOutput = true, RedirectStandardError = true
-        };
-        using (var child = System.Diagnostics.Process.Start(start))
-        {
-            if (child == null) throw new IOException();
-            return new { status = "STARTED", job = id, pid = child.Id };
-        }
+        // ProcessStartInfo on .NET Framework inherits unrelated pipe handles
+        // even when stdin/out/err are redirected. Disable inheritance at creation.
+        string exe = typeof(Bundle).Assembly.Location;
+        var command = new StringBuilder("\"" + exe + "\" bundle-worker \"" + source +
+            "\" \"" + folder + "\" " + hash + " " + format + " " + id);
+        var startup = new Startup { size = Marshal.SizeOf(typeof(Startup)) };
+        ProcessInfo info;
+        if (!CreateProcessW(exe, command, IntPtr.Zero, IntPtr.Zero, false, 0x08000000,
+            IntPtr.Zero, null, ref startup, out info))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        CloseHandle(info.thread);
+        CloseHandle(info.process);
+        return new { status = "STARTED", job = id, pid = info.pid };
     }
 
     internal static int Worker(string source, string dir, string hash, string format, string id)

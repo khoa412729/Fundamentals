@@ -331,7 +331,7 @@ sealed class Dashboard : Form
             stop.Enabled = false;
         }
 
-        async void SelectSource()
+        void SelectSource()
         {
             using (var picker = new OpenFileDialog { Filter = "UTF-8 text|*.txt" })
             {
