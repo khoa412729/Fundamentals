@@ -17,7 +17,7 @@ static class Mcp
         return new {
             name = "zenny_" + name, description,
             inputSchema = new { type = "object", properties = fields, required = keys, additionalProperties = false },
-            annotations = new { readOnlyHint = read, openWorldHint = false }
+            annotations = new { readOnlyHint = read, openWorldHint = name == "desktop_browser" }
         };
     }
     static object BatchTool(string name, string description, object item)
@@ -39,6 +39,9 @@ static class Mcp
         Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
         Tool("status", "Read app version, CPU count and optional agent health.", true),
         Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
+        Tool("desktop_fonts", "List font names in a temporary Character Map on a separate desktop.", true),
+        Tool("desktop_font", "Select and read back an exact font name in a temporary Character Map on a separate desktop.", false, "font"),
+        Tool("desktop_browser", "Run trusted UTF-8 JSON array of zenny_edge steps pinned by SHA256 on a fresh desktop. Poll bundle_status. Check effects before retrying.", false, "source", "directory", "sha256"),
         Tool("desktop_pdf", "Start a local PDF report worker on a separate Windows desktop object. Use bundle_status with job and directory. No separate account or clipboard.", false, "source", "directory", "sha256"),
         Tool("bundle_start", "Start independent local report export. Save job ID and directory. Inspect before retrying.", false, "source", "directory", "sha256", "format"),
         Tool("bundle_status", "Read recorded job outcome or live writer state. Inspect bundle for current file verification.", true, "directory", "job"),
@@ -234,9 +237,13 @@ static class Mcp
             if (data == null) return Result(new { status = "UNAVAILABLE" }, true);
             return Result(data, false);
         }
-        if (name == "zenny_desktop_pdf" && args.Count == 3)
+        if (name == "zenny_desktop_fonts" && args.Count == 0)
+            return Result(Desktop.Execute(new[] {"desktop", "fonts"}), false);
+        if (name == "zenny_desktop_font" && args.Count == 1)
+            return Result(Desktop.Execute(new[] {"desktop", "font", Field(args, "font")}), false);
+        if ((name == "zenny_desktop_pdf" || name == "zenny_desktop_browser") && args.Count == 3)
         {
-            var started = Bundle.Start(Field(args,"source"), Field(args,"directory"), Field(args,"sha256"), "pdf", true);
+            var started = Bundle.Start(Field(args,"source"), Field(args,"directory"), Field(args,"sha256"), name == "zenny_desktop_pdf" ? "pdf" : "browser", true);
             var receipt = new JavaScriptSerializer().Deserialize<Map>(Zenny.Json(started));
             return Result(receipt, Field(receipt, "status") != "STARTED");
         }

@@ -4,6 +4,8 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using System.Threading;
+using System.Web.Script.Serialization;
+using Map = System.Collections.Generic.Dictionary<string, object>;
 
 static class Browser
 {
@@ -21,6 +23,64 @@ static class Browser
             RedirectStandardOutput = true, WorkingDirectory = Path.GetDirectoryName(node)
         };
         return Process.Start(start);
+    }
+
+    // A separate desktop job runs one trusted, pinned array in one profile.
+    // Recheck ownership and cooperative stop between steps, retain no DOM data.
+    internal static Map DesktopBatch(string source, string hash, string desktop, string stop)
+    {
+        var row = new Map { {"status", "RECONCILE"}, {"completed", 0} };
+        var watch = Stopwatch.StartNew();
+        try
+        {
+            if (desktop == null || !Desktop.Current(desktop)) throw new InvalidOperationException();
+            byte[] bytes = File.ReadAllBytes(source);
+            using (var stream = new MemoryStream(bytes))
+                if (Zenny.Hash(stream) != hash) { row["status"] = "STALE"; return row; }
+            var encoding = new UTF8Encoding(false, true);
+            var serializer = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            var steps = serializer.DeserializeObject(encoding.GetString(bytes).TrimStart('\uFEFF')) as System.Collections.IList;
+            if (steps == null || steps.Count == 0) throw new InvalidDataException();
+            foreach (object item in steps)
+                if (!(item is Map) || !((Map)item).ContainsKey("op")) throw new InvalidDataException();
+            row["steps"] = steps.Count;
+            using (var child = Start())
+            {
+                if (child == null) { row["status"] = "NODE_UNAVAILABLE"; return row; }
+                string status = "RECONCILE";
+                try
+                {
+                    var pipe = child.StandardInput.BaseStream;
+                    byte[] hello = encoding.GetBytes("witness\n");
+                    pipe.Write(hello, 0, hello.Length);
+                    pipe.Flush();
+                    int pid = Int32.Parse(child.StandardOutput.ReadLine());
+                    int completed = 0;
+                    foreach (var step in steps)
+                    {
+                        row["edgeThreads"] = Desktop.Witness(pid, desktop);
+                        if (File.Exists(stop)) { status = "STOPPED"; break; }
+                        byte[] data = encoding.GetBytes(Zenny.Json(new object[] { step }) + "\n");
+                        pipe.Write(data, 0, data.Length);
+                        pipe.Flush();
+                        var reply = serializer.Deserialize<Map>(child.StandardOutput.ReadLine());
+                        status = (string)reply["status"];
+                        if (status != "VERIFIED") break;
+                        row["completed"] = ++completed;
+                    }
+                    row["edgeThreads"] = Desktop.Witness(pid, desktop);
+                }
+                finally
+                {
+                    child.StandardInput.Close();
+                    child.WaitForExit();
+                }
+                if (child.ExitCode == 0) row["status"] = status;
+            }
+        }
+        catch (Exception e) { row["error"] = e.GetType().Name; }
+        finally { row["ms"] = watch.ElapsedMilliseconds; }
+        return row;
     }
 
     public static int Run()

@@ -300,6 +300,11 @@ async function session(call, input, browserPid) {
     }
     for await (const line of input) {
         if (line === 'stop') break
+        // Private driver handshake, available after the blank target is attached.
+        if (line === 'witness') {
+            process.stdout.write(String(browserPid)+'\n')
+            continue
+        }
         const begin = performance.now(), results = []
         let status = 'INVALID_REQUEST'
         try {

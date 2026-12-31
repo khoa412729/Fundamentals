@@ -141,7 +141,80 @@ internal static class Desktop
         return unchecked((int)result.ToUInt64());
     }
 
-    static object Probe(IntPtr desktop, string name, string file, bool fixture)
+    [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode)]
+    static extern IntPtr GetComboText(IntPtr hwnd, uint msg, IntPtr w, StringBuilder buffer,
+        uint flags, uint timeout, out UIntPtr result);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    static extern int Style(IntPtr hwnd, int index);
+    [DllImport("user32.dll")] static extern uint WaitForInputIdle(IntPtr process, uint timeout);
+
+    static string Label(Child app, IntPtr combo, int index)
+    {
+        // CB_GETLBTEXT has no capacity parameter. Only call it for strings on
+        // this isolated system control after checking CB_GETLBTEXTLEN.
+        int length = Message(app, combo, 0x149, index);
+        if (length <= 0 || length >= 1024) throw new InvalidDataException();
+        var text = new StringBuilder(1024);
+        UIntPtr copied;
+        if (!Owned(combo, app) || GetComboText(combo, 0x148, new IntPtr(index), text,
+            0x22, 1000, out copied) == IntPtr.Zero || copied.ToUInt64() != (ulong)text.Length ||
+            text.Length == 0 || text.Length > length) throw new InvalidDataException();
+        return text.ToString();
+    }
+
+    static object Fonts(IntPtr desktop, Child child, string name, string requested, Stopwatch clock)
+    {
+        if (WaitForInputIdle(child.process, 10000) != 0) throw new TimeoutException();
+        // Advanced view also has code-page and group combos. Identify the font
+        // selector by matching its items against independently installed families.
+        var candidates = new System.Collections.Generic.List<IntPtr>();
+        EnumDesktopWindows(desktop, delegate(IntPtr root, IntPtr unused) {
+            if (Owned(root, child))
+                EnumChildWindows(root, delegate(IntPtr h, IntPtr ignore) {
+                    var cls = new StringBuilder(256);
+                    if (!Owned(h, child) || GetClassName(h, cls, cls.Capacity) == 0 ||
+                        !cls.ToString().Equals("ComboBox", StringComparison.OrdinalIgnoreCase)) return true;
+                    int style = Style(h, -16);
+                    if ((style & 0x30) == 0 || (style & 0x200) != 0) candidates.Add(h);
+                    return true;
+                }, IntPtr.Zero);
+            return true;
+        }, IntPtr.Zero);
+        var installed = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        using (var catalog = new System.Drawing.Text.InstalledFontCollection())
+            foreach (var family in catalog.Families)
+                using (family) installed.Add(family.Name);
+        foreach (IntPtr h in candidates)
+        {
+            int count = Message(child, h, 0x146, 0);
+            if (count < 2 || count > 65536) continue;
+            string[] fonts = new string[count];
+            int matches = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (clock.ElapsedMilliseconds >= 15000) throw new TimeoutException();
+                fonts[i] = Label(child, h, i);
+                if (installed.Contains(fonts[i])) matches++;
+            }
+            if (matches < 2 || Message(child, h, 0x146, 0) != count) continue;
+            int before = Message(child, h, 0x147, 0);
+            if (requested == null)
+                return new { desktop = name, child.pid, app = "charmap.exe", count, fonts, before,
+                    elapsedMs = clock.ElapsedMilliseconds };
+            int desired = Array.IndexOf(fonts, requested);
+            if (desired < 0) throw new ArgumentException("Font not listed");
+            if (Label(child, h, desired) != requested ||
+                (before != desired && Message(child, h, 0x14E, desired) != desired))
+                throw new InvalidOperationException();
+            int after = Message(child, h, 0x147, 0);
+            if (after != desired || Label(child, h, after) != requested) throw new InvalidDataException();
+            return new { desktop = name, child.pid, app = "charmap.exe", count, before, desired, after,
+                selectedFont = requested, elapsedMs = clock.ElapsedMilliseconds };
+        }
+        throw new InvalidOperationException("No verified font selector");
+    }
+
+    static object Probe(IntPtr desktop, string name, string file, bool fixture, bool fonts, string requested)
     {
         if (!SetThreadDesktop(desktop)) throw new Win32Exception();
         var si = new Startup { size = Marshal.SizeOf(typeof(Startup)), desktop = name };
@@ -167,6 +240,7 @@ internal static class Desktop
                 if (WaitForSingleObject(child.process, 50) != 258) throw new IOException("Child exited");
                 if (clock.ElapsedMilliseconds > 10000) throw new TimeoutException();
             }
+            if (fonts) return Fonts(desktop, child, name, requested, clock);
             // LB_GETCURSEL or CB_GETCURSEL, followed by one local selection.
             uint read = fixture ? 0x188u : 0x147u;
             int before = Message(child, h, read, 0);
@@ -192,10 +266,12 @@ internal static class Desktop
         }
     }
 
-    internal static int Run(string[] args)
+    internal static object Execute(string[] args)
     {
         bool fixture = args.Length == 3 && args[1] == "fixture";
-        if (!fixture && !(args.Length == 2 && args[1] == "charmap")) throw new ArgumentException();
+        bool fonts = (args.Length == 2 && args[1] == "fonts") ||
+            (args.Length == 3 && args[1] == "font" && args[2].Length > 0);
+        if (!fixture && !fonts && !(args.Length == 2 && args[1] == "charmap")) throw new ArgumentException();
         string file = fixture ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fixture.exe")
                               : Path.Combine(Environment.SystemDirectory, "charmap.exe");
         if (fixture && !String.Equals(Path.GetFullPath(args[2]), file, StringComparison.OrdinalIgnoreCase))
@@ -211,7 +287,7 @@ internal static class Desktop
         try
         {
             var worker = new Thread(delegate() {
-                try { evidence = Probe(desktop, name, file, fixture); }
+                try { evidence = Probe(desktop, name, file, fixture, fonts, fonts && args.Length == 3 ? args[2] : null); }
                 catch (Exception e) { failure = e; }
             });
             worker.Start();
@@ -219,10 +295,16 @@ internal static class Desktop
         }
         finally { Release(desktop); }
         if (failure != null) throw failure;
+        return new { status = "VERIFIED", evidence,
+            foregroundEndpointsEqual = fg == GetForegroundWindow(),
+            clipboardSequenceEqual = clipboard == GetClipboardSequenceNumber() };
+    }
+
+    internal static int Run(string[] args)
+    {
+        object result = Execute(args);
         using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)))
-            output.WriteLine(Zenny.Json(new { status = "VERIFIED", evidence,
-                foregroundEndpointsEqual = fg == GetForegroundWindow(),
-                clipboardSequenceEqual = clipboard == GetClipboardSequenceNumber() }));
+            output.WriteLine(Zenny.Json(result));
         return 0;
     }
 }

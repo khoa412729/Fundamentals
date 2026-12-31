@@ -86,6 +86,7 @@ class ReportDialogTest
                 history.SelectedIndex = 1 - pdfIndex;
                 if (Field("destination").Text != office || ((ComboBox)Field("format")).SelectedIndex != 2 ||
                     !Field("output").Text.Contains("Unverified   0/3")) throw new Exception("Office history");
+                if (Field("separate").Enabled) throw new Exception("Office desktop unsupported");
                 history.SelectedIndex = pdfIndex;
                 if (Field("destination").Text != dir || Field("run").Enabled || Field("pin").Text != digest ||
                     !Field("output").Text.Contains("Unverified   1/1")) throw new Exception("PDF history");
@@ -99,6 +100,21 @@ class ReportDialogTest
                 if (!Field("check").Enabled) throw new Exception("Inspect unavailable");
                 Click("check");
                 WaitFor("MATCH");
+                if (!Field("separate").Enabled) throw new Exception("Desktop PDF unavailable");
+                ((CheckBox)Field("separate")).Checked = true;
+                File.AppendAllText(src, "changed");
+                Click("run");
+                WaitFor("Source changed");
+                File.WriteAllText(src, "Report from UI");
+                string isolated = Directory.CreateDirectory(Path.Combine(parent, "Separate PDF")).FullName;
+                Field("destination").Text = isolated;
+                Click("run");
+                WaitFor("PUBLISHED");
+                if (!Field("output").Text.Contains("Zenny-") || !Field("output").Text.Contains("edgeThreads") ||
+                    !File.Exists(Path.Combine(isolated, "report.pdf"))) throw new Exception("Desktop evidence");
+                Click("check");
+                WaitFor("MATCH");
+                Console.WriteLine("PASS separate desktop PDF, stale input and current readback");
                 Console.WriteLine("PASS history scope, metadata, source digest binding and inspection");
                 Console.WriteLine("PASS hidden report dialog handlers, pin, stop marker, resume, inspect, repeat");
             }

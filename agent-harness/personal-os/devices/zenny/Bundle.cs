@@ -133,7 +133,7 @@ static class Bundle
         string id = Guid.NewGuid().ToString("N");
         Job(dir, id);
         if (!Directory.Exists(dir) || !File.Exists(source) || Path.GetFullPath(source) != source ||
-            (format != "pdf" && format != "both" && format != "office") ||
+            (format != "pdf" && format != "both" && format != "office" && !(separate && format == "browser")) ||
             !System.Text.RegularExpressions.Regex.IsMatch(hash, @"\A[a-f0-9]{64}\z"))
             throw new ArgumentException();
         string folder = dir.TrimEnd('\\', '/');
@@ -186,6 +186,7 @@ static class Bundle
         {
             string name = separate ? "Zenny-" + id : null;
             var result = separate && !Desktop.Current(name) ? new Map { {"status","DESKTOP_MISMATCH"} } :
+                separate && format == "browser" ? Browser.DesktopBatch(source, hash, name, prefix + ".stop") :
                 Run(source, dir, hash, format, false, prefix + ".stop", name);
             if (separate) result["desktop"] = name;
             WriteOnce(prefix + ".json", Zenny.Json(result));
@@ -216,8 +217,9 @@ static class Bundle
             // Project only known result fields. Current state still needs inspect-bundle.
             if (new FileInfo(receipt).Length > 8192) throw new InvalidDataException();
             var result = new JavaScriptSerializer().Deserialize<Map>(File.ReadAllText(receipt, Utf8));
-            if (result.ContainsKey("edgeThreads") && result["edgeThreads"] is int)
-                row["edgeThreads"] = result["edgeThreads"];
+            foreach (var field in new [] { "edgeThreads", "completed", "steps", "ms" })
+                if (result.ContainsKey(field) && (result[field] is int || result[field] is long))
+                    row[field] = result[field];
             foreach (var field in new [] { "desktop", "status", "html", "docx", "xlsx", "pdf", "phase", "error" })
                 if (result.ContainsKey(field) && result[field] is string) row[field] = result[field];
         }
