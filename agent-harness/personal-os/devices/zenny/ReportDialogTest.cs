@@ -39,6 +39,8 @@ class ReportDialogTest
     static void Main(string[] args)
     {
         Application.EnableVisualStyles();
+        // Keep awaits and WinForms timers on the pumped STA across hidden form disposal.
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         string parent = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "Report UI " + Guid.NewGuid())).FullName;
         try
         {
