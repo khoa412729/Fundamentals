@@ -60,6 +60,48 @@ internal static class Desktop
     [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr handle, uint ms);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
 
+    [DllImport("user32.dll")] static extern IntPtr GetThreadDesktop(uint thread);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern bool GetUserObjectInformation(IntPtr handle, int index, StringBuilder text, int size, out int needed);
+
+    internal static bool Bound(uint tid, string expected)
+    {
+        var text = new StringBuilder(128);
+        int size;
+        return GetUserObjectInformation(GetThreadDesktop(tid), 2, text, text.Capacity * 2, out size)
+            && String.Equals(expected, text.ToString(), StringComparison.Ordinal);
+    }
+
+    internal static bool Current(string expected) { return Bound(GetCurrentThreadId(), expected); }
+
+    internal static int Witness(int pid, string expected)
+    {
+        int matching = 0;
+        using (var app = Process.GetProcessById(pid))
+        {
+            if (!String.Equals(app.ProcessName, "msedge", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException();
+            foreach (ProcessThread thread in app.Threads)
+                using (thread)
+                    if (Bound((uint)thread.Id, expected)) matching++;
+        }
+        if (matching == 0) throw new InvalidOperationException("No Edge thread on target desktop");
+        return matching;
+    }
+
+    internal static IntPtr Create(string name)
+    {
+        IntPtr h = CreateDesktop(name, IntPtr.Zero, IntPtr.Zero, 0, 0xC3, IntPtr.Zero);
+        if (h == IntPtr.Zero) throw new Win32Exception();
+        return h;
+    }
+
+    internal static void Release(IntPtr h)
+    {
+        if (h != IntPtr.Zero && !CloseDesktop(h)) throw new Win32Exception();
+    }
+
     static bool Owned(IntPtr h, Child app)
     {
         uint pid;
@@ -163,8 +205,7 @@ internal static class Desktop
         uint clipboard = GetClipboardSequenceNumber();
         string name = "Zenny-" + Guid.NewGuid().ToString("N");
         // READOBJECTS, CREATEWINDOW, ENUMERATE and WRITEOBJECTS. No SWITCHDESKTOP.
-        IntPtr desktop = CreateDesktop(name, IntPtr.Zero, IntPtr.Zero, 0, 0xC3, IntPtr.Zero);
-        if (desktop == IntPtr.Zero) throw new Win32Exception();
+        IntPtr desktop = Create(name);
         object evidence = null;
         Exception failure = null;
         try
@@ -176,7 +217,7 @@ internal static class Desktop
             worker.Start();
             worker.Join();
         }
-        finally { if (!CloseDesktop(desktop)) throw new Win32Exception(); }
+        finally { Release(desktop); }
         if (failure != null) throw failure;
         using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)))
             output.WriteLine(Zenny.Json(new { status = "VERIFIED", evidence,

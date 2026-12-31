@@ -1,4 +1,4 @@
-# Zenny Harness 0.13.0
+# Zenny Harness 0.13.1
 
 ## Local MCP over stdio
 
@@ -20,6 +20,7 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_gpu_open | root, pid | Subscribe to continuous hardware capture and return first PNG |
 | zenny_gpu_next | root, pid, token, waitMs | Read the latest full image or metadata only when unchanged |
 | zenny_gpu_close | none | End subscription and release the image |
+| zenny_desktop_pdf | source, directory, sha256 | Start an isolated desktop PDF job. Keep the job ID. |
 | zenny_bundle_start | source, directory, sha256, format | Launch independent export. Save job ID. |
 | zenny_bundle_status | directory, job | Check writer or recorded result |
 | zenny_bundle_stop | directory, job | Request cancellation before remaining exports |
@@ -328,3 +329,20 @@ reads it back and cleans up the job. This confirms control state, not that
 the parent processed a notification. No desktop switch. Desktop objects
 do not isolate the clipboard, filesystem, credentials or user profile.
 Run desktop_test.py EXE FIXTURE --require-charmap with a sibling Fixture.exe.
+
+### 0.13.1 dedicated desktop reports
+
+Run desktop-pdf SOURCE.txt DIRECTORY SHA256 or use zenny_desktop_pdf with
+the same trusted inputs as a PDF bundle. Each launch creates a uniquely
+named desktop object. The worker checks its own binding. Before publishing
+a newly rendered PDF it confirms that at least one thread of the spawned
+Edge browser process is on that desktop. No silent fallback on mismatch.
+Use bundle-status and bundle-stop with the directory and returned job ID.
+The terminal receipt records the desktop name and matching thread count for
+new renders. Existing verified files can be reused without launching Edge.
+Check current hashes separately with inspect-bundle and format pdf.
+
+This separates UI surfaces, not Windows sessions, profiles, network access,
+clipboard or credentials. Edge still uses a disposable profile. No switch to
+the new desktop. No requirement to start another Windows login session.
+desktop_pdf_test.py EXE launches two disposable jobs through CLI and MCP.
