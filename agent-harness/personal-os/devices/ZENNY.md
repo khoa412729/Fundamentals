@@ -26,6 +26,7 @@
 | 0.9 installation | ZH-10 | Staged build, status and hash verification, previous EXE swap. Test upgrade and rollback in disposable directory. |
 | 0.10.0 Windows workflows | ZH-04/05/06/07/09 | Hardware WGC full and tile streams with idle retention, key request and stop, hidden Word creation and reopen, Edge PDF, staged report recovery. Offscreen WGC can be black. |
 | 0.11.0 Reports | ZH-04/06/08/10 | Excel text cells, Word, Edge PDF, dashboard inspection and resume. Office calls run in bounded child invocations. |
+| 0.11.1 Realtime | ZH-04/07/09 | MCP GPU subscription, latest image, token comparison and close. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
