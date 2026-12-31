@@ -1,4 +1,6 @@
 """The POST commits but the client never receives confirmation."""
+import ctypes
+import os
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -10,6 +12,7 @@ import threading
 import time
 import uuid
 
+kill = "--kill-worker" in sys.argv
 exe = Path(sys.argv[1]).resolve()
 requests = []
 commits = set()
@@ -61,11 +64,37 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
     url = "http://127.0.0.1:%d/" % server.server_port
     source = root / "actions.json"
     steps = [dict(op="open", url=url),
-             dict(op="click", selector="button", verify="output", equals="saved", waitMs=1200,
+             dict(op="click", selector="button", verify="output", equals="saved", waitMs=60000 if kill else 1200,
                   witness=dict(url=url + "receipt", verify="output", equals=token))]
     source.write_bytes(json.dumps(steps).encode())
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
-    job = call("desktop-browser", source, root, digest)["job"]
+    if kill:
+        os.environ.update(TEMP=str(root), TMP=str(root))
+    started = call("desktop-browser", source, root, digest)
+    job = started["job"]
+    if kill:
+        deadline = time.monotonic() + 20
+        while not commits and time.monotonic() < deadline:
+            time.sleep(.02)
+        assert commits and list(root.glob("ZennyBrowser-*"))
+        kernel = ctypes.windll.kernel32
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        handle = ctypes.c_void_p(kernel.OpenProcess(0x1001, False, started["pid"]))
+        assert handle
+        try:
+            image = ctypes.create_unicode_buffer(1024)
+            size = ctypes.c_ulong(len(image))
+            assert kernel.QueryFullProcessImageNameW(handle, 0, image, ctypes.byref(size))
+            assert Path(image.value).samefile(exe)
+            assert call("bundle-status", root, job)["status"] == "RUNNING"
+            begin = time.monotonic()
+            assert kernel.TerminateProcess(handle, 1)
+        finally:
+            kernel.CloseHandle(handle)
+        while list(root.glob("ZennyBrowser-*")):
+            assert time.monotonic() - begin < 15, "Owned Edge profile still present"
+            time.sleep(.05)
+        print("Profile removed after worker loss, seconds", round(time.monotonic() - begin, 3))
     parent = wait(job)
     assert parent["status"] == "RECONCILE" and parent["completed"] == 1 and commits == {token}, len(commits)
     attempts = len(requests)
@@ -80,7 +109,7 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
     result = json.loads(reply.splitlines()[-1])["result"]
     assert not result["isError"]
     check = wait(json.loads(result["content"][0]["text"])["job"])
-    assert check["parentJob"] == job and check["desktop"] != parent["desktop"]
+    assert check["parentJob"] == job and check["desktop"] != started["desktop"]
     assert check["checkedStep"] == 2 and check["effect"] == "MATCH" and check["status"] == "VERIFIED"
     assert token not in json.dumps(check) and url not in json.dumps(check)
     duplicate = True

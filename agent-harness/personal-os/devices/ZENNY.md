@@ -32,6 +32,7 @@
 | 0.13.1 Desktop reports | ZH-05/06/07 | Independent PDF workers on dedicated desktop objects. Check Edge thread binding and output separately. |
 | 0.14.0 Desktop actions | ZH-04/05/06/07 | Edge batch progress and cooperative cancellation, Character Map font selection, separate PDF option in dashboard. |
 | 0.15.0 Effects | ZH-04/05/06/08 | Native Open dialog, file upload, independent click readback and dashboard job inspection. |
+| 0.15.1 Worker cleanup | ZH-05/06 | End dedicated Edge session on worker pipe closure during pending checks. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 

@@ -395,6 +395,9 @@ async function main() {
     process.stdout.on('error', disconnected)
     process.stdout.on('close', () => { if (!input.closed) disconnected() })
     process.stdin.on('error', disconnected)
+    // Dedicated workers wait for every response before closing the pipe.
+    // CLI callers may send EOF immediately after writing a batch.
+    if (process.argv[1] === 'desktop-worker') process.stdin.once('end', disconnected)
     try { await session(call, lines, edge.pid, dir) }
     finally {
         input.close()

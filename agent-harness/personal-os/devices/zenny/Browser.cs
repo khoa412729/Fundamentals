@@ -9,7 +9,7 @@ using Map = System.Collections.Generic.Dictionary<string, object>;
 
 static class Browser
 {
-    internal static Process Start()
+    internal static Process Start(bool dedicated = false)
     {
         string node = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
                                    @"nodejs\node.exe");
@@ -22,6 +22,7 @@ static class Browser
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
             RedirectStandardOutput = true, WorkingDirectory = Path.GetDirectoryName(node)
         };
+        if (dedicated) start.Arguments += " -- desktop-worker";
         return Process.Start(start);
     }
 
@@ -69,7 +70,7 @@ static class Browser
                 foreach (Map item in steps) item.Remove("witness");
             }
             row["steps"] = steps.Count;
-            using (var child = Start())
+            using (var child = Start(true))
             {
                 if (child == null) { row["status"] = "NODE_UNAVAILABLE"; return row; }
                 string status = "RECONCILE";
