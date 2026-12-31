@@ -208,7 +208,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "gpu HWND PID | word/inspect-word SOURCE TARGET | bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "gpu HWND PID [CHANGES] | word/inspect-word SOURCE TARGET | bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }

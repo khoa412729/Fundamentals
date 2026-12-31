@@ -1,4 +1,5 @@
-"""One-shot WGC hardware capture of the synthetic, offscreen test window."""
+"""One-shot WGC hardware capture of the synthetic, non-activating test window."""
+import ctypes
 import json
 import subprocess
 import sys
@@ -12,6 +13,12 @@ def main():
     with subprocess.Popen([fixture], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as f:
         try:
             hwnd = str(int(f.stdout.readline()))
+
+            # Fully off-screen windows may be uncomposed (all black). Use only
+            # our tiny fixture, bottom of Z order, SWP_NOACTIVATE.
+            user = ctypes.windll.user32
+            user.SetThreadDpiAwarenessContext(-4)
+            assert user.SetWindowPos(int(hwnd), 1, 0, 0, 64, 40, 16)
 
             def capture(pid):
                 p = subprocess.run([exe, "gpu", hwnd, str(pid)], stdout=subprocess.PIPE, timeout=15)
@@ -38,6 +45,18 @@ def main():
                 assert actual == bytes([red, 80, 100]), actual
                 assert row["width"] > 0 and row["height"] > 0
                 assert all(row[k] >= 0 for k in ("setupMs", "captureMs", "readbackMs", "encodeMs"))
+            with subprocess.Popen([exe, "gpu", hwnd, str(f.pid), "3"], stdout=subprocess.PIPE) as live:
+                for seq, red in enumerate((7, 3, 9), 1):
+                    if seq > 1:
+                        f.stdin.write(("%d\n" % red).encode())
+                        f.stdin.flush()
+                        assert int(f.stdout.readline()) == red
+                    frame = json.loads(live.stdout.readline())
+                    assert frame["status"] == "CAPTURED" and frame["seq"] == seq, frame["status"]
+                    assert first_rgb(frame) == bytes([red, 80, 100])
+                    print("gpu frame", seq, *(round(frame[k], 2) for k in
+                          ("setupMs", "captureMs", "readbackMs", "encodeMs")), flush=True)
+                assert live.wait(timeout=10) == 0
         finally:
             f.stdin.close()
             if f.wait(timeout=5) != 0:

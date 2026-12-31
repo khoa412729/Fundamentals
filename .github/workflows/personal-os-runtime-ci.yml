@@ -55,3 +55,6 @@ jobs:
           python -B "$app/mcp_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
           if ($LASTEXITCODE) { throw 'MCP tests failed' }
           & "$app/install_test.ps1" -Prior "$out/ZennyHarness.exe"
+          python -B "$app/bundle_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'Document tests failed' }
+          python -B "$app/gpu_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"

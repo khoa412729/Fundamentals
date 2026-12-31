@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-// One-shot capture. ABI from Windows.Graphics.Capture metadata,
+// Hardware capture. ABI from Windows.Graphics.Capture metadata,
 // windows.graphics.capture.interop.h, windows.graphics.directx.direct3d11.interop.h
 // and d3d11.h. No SDK assembly or third-party runtime on the device.
 sealed class Gpu : IDisposable
@@ -94,7 +94,7 @@ sealed class Gpu : IDisposable
     }
 
     const int Bgra = 87;
-    object Capture(IntPtr window, uint pid)
+    object Capture(IntPtr window, uint pid, int count, StreamWriter output)
     {
         var clock = Stopwatch.StartNew();
         uint owner;
@@ -133,77 +133,102 @@ sealed class Gpu : IDisposable
         stage = "capture";
         double setupMs = clock.Elapsed.TotalMilliseconds;
         Check(Slot<Invoke>(session, 6)(session));
-        var next = Slot<GetObject>(pool, 7);
+        int permanent = cleanup.Count;
+        string prior = null;
+        int sent = 0;
+        double deadline = setupMs + 3000;
         while (true)
         {
-            Check(next(pool, out frame));
-            if (frame != IntPtr.Zero) break;
-            if (clock.Elapsed.TotalMilliseconds - setupMs >= 3000) return new { status = "TIMEOUT" };
-            Thread.Sleep(2);
-        }
-        double received = clock.Elapsed.TotalMilliseconds;
-        Own(frame, true);
-        Check(Slot<GetSize>(frame, 8)(frame, out content));
-        if (content.width != size.width || content.height != size.height) return new { status = "RESIZED" };
-        stage = "readback";
-        Check(Slot<GetObject>(frame, 6)(frame, out surface));
-        Own(surface);
-        var access = Query(surface, "a9b3d012-3df2-4ee3-b8d1-8695f457d3c1");
-        iid = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
-        Check(Slot<GetInterface>(access, 3)(access, ref iid, out texture));
-        Own(texture);
-        TextureDesc desc;
-        Slot<GetDesc>(texture, 10)(texture, out desc);
-        if (desc.width != size.width || desc.height != size.height || desc.format != Bgra || desc.samples != 1)
-            throw new InvalidDataException();
-        desc.usage = 3; // D3D11_USAGE_STAGING
-        desc.cpu = 0x20000; // D3D11_CPU_ACCESS_READ
-        desc.bind = desc.misc = 0;
-        Check(Slot<CreateTexture>(device, 5)(device, ref desc, IntPtr.Zero, out staging));
-        Own(staging);
-        Slot<CopyResource>(context, 47)(context, staging, texture);
-        Mapped pixels;
-        Check(Slot<Map>(context, 14)(context, staging, 0, 1, 0, out pixels));
-        try
-        {
-            double mapped = clock.Elapsed.TotalMilliseconds;
-            using (var view = new Bitmap(size.width, size.height, pixels.stride, PixelFormat.Format32bppRgb, pixels.data))
-            using (var rgb = new Bitmap(size.width, size.height, PixelFormat.Format24bppRgb))
-            using (var stream = new MemoryStream())
+            if (clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT" };
+            try
             {
-                using (var g = Graphics.FromImage(rgb)) g.DrawImageUnscaled(view, 0, 0);
-                rgb.Save(stream, ImageFormat.Png);
+                stage = "capture";
                 if (!Bound(window, pid, thread)) return new { status = "TARGET_MISMATCH" };
-                captured = true;
-                return new { status = "CAPTURED", size.width, size.height, setupMs, captureMs = received - setupMs,
-                    readbackMs = mapped - received, encodeMs = clock.Elapsed.TotalMilliseconds - mapped,
-                    png = Convert.ToBase64String(stream.ToArray()) };
+                double start = sent == 0 ? setupMs : clock.Elapsed.TotalMilliseconds;
+                var next = Slot<GetObject>(pool, 7);
+                while (true)
+                {
+                    Check(next(pool, out frame));
+                    if (frame != IntPtr.Zero) break;
+                    if (clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT" };
+                    Thread.Sleep(2);
+                }
+                double received = clock.Elapsed.TotalMilliseconds;
+                Own(frame, true);
+                Check(Slot<GetSize>(frame, 8)(frame, out content));
+                if (content.width != size.width || content.height != size.height) return new { status = "RESIZED" };
+                stage = "readback";
+                Check(Slot<GetObject>(frame, 6)(frame, out surface));
+                Own(surface);
+                var access = Query(surface, "a9b3d012-3df2-4ee3-b8d1-8695f457d3c1");
+                iid = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
+                Check(Slot<GetInterface>(access, 3)(access, ref iid, out texture));
+                Own(texture);
+                TextureDesc desc;
+                Slot<GetDesc>(texture, 10)(texture, out desc);
+                if (desc.width != size.width || desc.height != size.height || desc.format != Bgra || desc.samples != 1)
+                    throw new InvalidDataException();
+                desc.usage = 3; // D3D11_USAGE_STAGING
+                desc.cpu = 0x20000; // D3D11_CPU_ACCESS_READ
+                desc.bind = desc.misc = 0;
+                Check(Slot<CreateTexture>(device, 5)(device, ref desc, IntPtr.Zero, out staging));
+                Own(staging);
+                Slot<CopyResource>(context, 47)(context, staging, texture);
+                Mapped pixels;
+                Check(Slot<Map>(context, 14)(context, staging, 0, 1, 0, out pixels));
+                try
+                {
+                    double mapped = clock.Elapsed.TotalMilliseconds;
+                    using (var view = new Bitmap(size.width, size.height, pixels.stride, PixelFormat.Format32bppRgb, pixels.data))
+                    using (var rgb = new Bitmap(size.width, size.height, PixelFormat.Format24bppRgb))
+                    using (var stream = new MemoryStream())
+                    {
+                        using (var g = Graphics.FromImage(rgb)) g.DrawImageUnscaled(view, 0, 0);
+                        rgb.Save(stream, ImageFormat.Png);
+                        if (!Bound(window, pid, thread)) return new { status = "TARGET_MISMATCH" };
+                        string token = Zenny.Hash(stream);
+                        if (token == prior) continue;
+                        prior = token;
+                        var row = new { status = "CAPTURED", size.width, size.height, seq = ++sent, token,
+                            setupMs = sent == 1 ? setupMs : 0, captureMs = received - start,
+                            readbackMs = mapped - received, encodeMs = clock.Elapsed.TotalMilliseconds - mapped,
+                            png = Convert.ToBase64String(stream.ToArray()) };
+                        if (sent == count) { captured = true; return row; }
+                        output.WriteLine(Zenny.Json(row));
+                        deadline = clock.Elapsed.TotalMilliseconds + 3000;
+                    }
+                }
+                finally { Slot<Unmap>(context, 15)(context, staging, 0); }
             }
+            finally { while (cleanup.Count > permanent) cleanup.Pop()(); }
         }
-        finally { Slot<Unmap>(context, 15)(context, staging, 0); }
     }
 
     internal static int Run(string[] args)
     {
-        if (args.Length != 3) throw new ArgumentException();
+        if (args.Length != 3 && args.Length != 4) throw new ArgumentException();
+        int count = args.Length == 4 ? int.Parse(args[3]) : 1;
+        if (count < 1) throw new ArgumentException();
         IntPtr window = new IntPtr(long.Parse(args[1]));
         uint pid = uint.Parse(args[2]);
+        using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true })
+        {
         bool success = false;
         object result = null;
         var worker = new Thread(delegate() {
             using (var gpu = new Gpu())
             {
-                try { result = gpu.Capture(window, pid); success = gpu.captured; }
+                try { result = gpu.Capture(window, pid, count, output); success = gpu.captured; }
                 catch (Exception e) { result = new { status = "FAILED", gpu.stage, error = e.GetType().Name, code = e.HResult }; }
             }
         });
         worker.IsBackground = true;
         worker.SetApartmentState(ApartmentState.MTA);
         worker.Start();
-        bool done = worker.Join(10000);
+        bool done = worker.Join(count == 1 ? 10000 : Timeout.Infinite);
         string json = done ? Zenny.Json(result) : Zenny.Json(new { status = "TIMEOUT", stage = "worker" });
-        using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)))
-            output.WriteLine(json);
+        output.WriteLine(json);
         return done && success ? 0 : 1;
+        }
     }
 }
