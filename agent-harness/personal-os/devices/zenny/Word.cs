@@ -113,8 +113,8 @@ internal static class Word
     {
         target = Path.GetFullPath(target);
         if (!String.Equals(Path.GetExtension(target), ".docx", StringComparison.OrdinalIgnoreCase) ||
-            !String.Equals(Path.GetExtension(source), ".txt", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Expected .txt and .docx");
+            !Office.IsReportSource(source))
+            throw new ArgumentException("Expected .txt or .tsv input and .docx");
         if (!inspect && File.Exists(target)) throw new IOException("Destination exists");
         if (inspect && !File.Exists(target)) throw new FileNotFoundException();
         string text = new UTF8Encoding(false, true).GetString(File.ReadAllBytes(source));

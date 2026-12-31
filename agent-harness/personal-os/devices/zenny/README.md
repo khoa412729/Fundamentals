@@ -1,4 +1,4 @@
-# Zenny Harness 0.17.0
+# Zenny Harness 0.18.0
 
 ## Local MCP over stdio
 
@@ -265,7 +265,7 @@ or target loss, rediscover and rebind. Every new process starts at a keyframe.
 
 ### 0.11.0 Excel and report controls
 
-Select Export reports in the dashboard. Choose a trusted UTF-8 .txt file,
+Select Export reports in the dashboard. Choose a trusted UTF-8 .txt or .tsv file,
 an existing dedicated subfolder, and PDF, PDF + Word or PDF + Word + Excel.
 The source digest is pinned at selection. Inspect and resume using the same
 input, folder and format. Stop is cooperative between exports. Closing the
@@ -277,6 +277,21 @@ workbook use excel SOURCE.txt TARGET.xlsx or inspect-excel with the same
 arguments. Tabs delimit columns and newlines delimit rows. Data is literal
 text, including leading zeros and formula-like strings. No quoting dialect.
 Excel reopens and compares the output. Use trusted workbooks only.
+
+Direct Word and Excel commands and `both` and `office` exports
+accept UTF-8 `.txt` and `.tsv` files. For example, run
+`bundle HISTORY.tsv DIRECTORY SHA256 office`. A `.csv` extension is rejected.
+Read-only `inspect-bundle` can still check an older job against the original
+source regardless of extension. PDF-only export is unchanged.
+Word retains the tabs as text. Excel uses the same tab and line delimiters
+for either extension.
+
+After checking the source digest, bundle preflight rejects an unsupported
+Office extension and checks new Excel exports against the worksheet limits
+of 1,048,576 rows, 16,384 columns and 32,767 UTF-16 code units per cell.
+These failures return `INVALID_INPUT` with phase `preflight` and an error
+identifying the failed check before any new intent, HTML or PDF is written.
+Inspection and reuse of receipted workbooks skip the table scan.
 
 Office operations use a separate invocation of the same EXE with a 90 second
 budget per call. On timeout only that worker is terminated. An Office process

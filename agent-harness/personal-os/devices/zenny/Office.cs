@@ -9,6 +9,13 @@ using System.Web.Script.Serialization;
 
 internal static class Office
 {
+    internal static bool IsReportSource(string path)
+    {
+        string ext = Path.GetExtension(path);
+        return String.Equals(ext, ".txt", StringComparison.OrdinalIgnoreCase) ||
+               String.Equals(ext, ".tsv", StringComparison.OrdinalIgnoreCase);
+    }
+
     // Only the office-worker CLI entry point calls this on its STA thread.
     internal static object Worker(string source, string target, bool inspect)
     {

@@ -23,25 +23,46 @@ internal static class Excel
         if (obj != null) Marshal.ReleaseComObject(obj);
     }
 
+    const int MaxRows = 1048576, MaxColumns = 16384, MaxCell = 32767;
+
+    // Input has LF line endings. Ignore one UTF-8 signature and one final
+    // newline, exactly as in Read. No cell arrays needed for bundle preflight.
+    internal static string CheckTable(string text, out int columns)
+    {
+        int rows = 1, width = 1, length = 0;
+        columns = 1;
+        for (int i = text.Length > 0 && text[0] == '\uFEFF' ? 1 : 0; i < text.Length; ++i)
+        {
+            char ch = text[i];
+            if (ch == '\n')
+            {
+                if (i + 1 < text.Length && ++rows > MaxRows) return "ExcelRowLimit";
+                width = 1;
+                length = 0;
+            }
+            else if (ch == '\t')
+            {
+                if (++width > MaxColumns) return "ExcelColumnLimit";
+                columns = Math.Max(columns, width);
+                length = 0;
+            }
+            else if (ch == '\0') return "InvalidCell";
+            else if (++length > MaxCell) return "ExcelCellLimit";
+        }
+        return null;
+    }
+
     static string[][] Read(string source, out int columns)
     {
         string text = new UTF8Encoding(false, true).GetString(File.ReadAllBytes(source));
-        if (text.Length > 0 && text[0] == '\uFEFF') text = text.Substring(1);
         text = text.Replace("\r\n", "\n").Replace('\r', '\n');
+        string error = CheckTable(text, out columns);
+        if (error != null) throw new InvalidDataException(error);
+        if (text.Length > 0 && text[0] == '\uFEFF') text = text.Substring(1);
         if (text.EndsWith("\n", StringComparison.Ordinal)) text = text.Substring(0, text.Length - 1);
         string[] lines = text.Split('\n');
-        if (lines.Length > 1048576) throw new InvalidDataException("Too many rows");
         string[][] rows = new string[lines.Length][];
-        columns = 1;
-        for (int i = 0; i < lines.Length; i++)
-        {
-            rows[i] = lines[i].Split('\t');
-            columns = Math.Max(columns, rows[i].Length);
-            if (columns > 16384) throw new InvalidDataException("Too many columns");
-            foreach (string value in rows[i])
-                if (value.Length > 32767 || value.IndexOf('\0') >= 0)
-                    throw new InvalidDataException("Invalid cell");
-        }
+        for (int i = 0; i < lines.Length; i++) rows[i] = lines[i].Split('\t');
         return rows;
     }
 
@@ -228,11 +249,11 @@ internal static class Excel
     {
         source = Path.GetFullPath(source);
         target = Path.GetFullPath(target);
-        if (row < 1 || row > 1048576 || column < 1 || column > 16384)
+        if (row < 1 || row > MaxRows || column < 1 || column > MaxColumns)
             throw new ArgumentOutOfRangeException();
         if (!String.Equals(Path.GetExtension(source), ".xlsx", StringComparison.OrdinalIgnoreCase) ||
             !String.Equals(Path.GetExtension(target), ".xlsx", StringComparison.OrdinalIgnoreCase) ||
-            expected == null || desired == null || desired.Length > 32767 || desired.IndexOf('\0') >= 0)
+            expected == null || desired == null || desired.Length > MaxCell || desired.IndexOf('\0') >= 0)
             throw new ArgumentException();
         if (File.Exists(target)) throw new IOException("Destination exists");
         string address = Column(column) + row.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -274,8 +295,8 @@ internal static class Excel
     {
         target = Path.GetFullPath(target);
         if (!String.Equals(Path.GetExtension(target), ".xlsx", StringComparison.OrdinalIgnoreCase) ||
-            !String.Equals(Path.GetExtension(source), ".txt", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Expected .txt and .xlsx");
+            !Office.IsReportSource(source))
+            throw new ArgumentException("Expected .txt or .tsv input and .xlsx");
         if (!inspect && File.Exists(target)) throw new IOException("Destination exists");
         if (inspect && !File.Exists(target)) throw new FileNotFoundException();
         int columns;

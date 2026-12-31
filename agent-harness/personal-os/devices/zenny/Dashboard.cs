@@ -522,7 +522,7 @@ sealed class Dashboard : Form
 
         void SelectSource()
         {
-            using (var picker = new OpenFileDialog { Filter = "UTF-8 text|*.txt" })
+            using (var picker = new OpenFileDialog { Filter = "UTF-8 text and tab-separated files|*.txt;*.tsv" })
             {
                 if (picker.ShowDialog(this) != DialogResult.OK) return;
                 BindSource(picker.FileName);

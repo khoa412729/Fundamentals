@@ -51,7 +51,7 @@ static class Mcp
         Tool("list", "Observe a single-select native ListBox. Indexes are zero based.", true, "root", "pid", "hwnd"),
         Tool("select", "Change native ListBox selection if expected index still matches. No parent notification.", false, "root", "pid", "hwnd", "expected", "desired"),
         Tool("scroll", "Set native ListBox top index if expected still matches.", false, "root", "pid", "hwnd", "expected", "desired"),
-        Tool("bundle", "Create or resume a trusted UTF-8 report in an existing dedicated folder. Lowercase source sha256. format pdf, both (PDF + Word), or office (PDF + Word + Excel from tab-separated lines).", false, "source", "directory", "sha256", "format"),
+        Tool("bundle", "Create or resume a trusted UTF-8 report (.txt or .tsv for Office) in an existing dedicated folder. Lowercase source sha256. format pdf, both (PDF + Word), or office (PDF + Word + Excel from tab-separated lines).", false, "source", "directory", "sha256", "format"),
         Tool("inspect_bundle", "Verify bundle artifacts against intent and local receipts without launching apps.", true, "source", "directory", "sha256", "format"),
         Tool("word_replace", "Replace one unique literal in a trusted DOCX and verify a NEW DOCX. Absolute paths.", false, "source", "target", "expected", "desired"),
         Tool("excel_replace", "Edit a literal cell in the first sheet of a trusted XLSX and verify a NEW XLSX. One-based row and column, absolute paths.", false, "source", "target", "row", "column", "expected", "desired"),

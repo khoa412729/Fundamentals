@@ -39,7 +39,7 @@ def endpoints():
 
 with tempfile.TemporaryDirectory(prefix="Zenny Office ") as temp:
     root = Path(temp).resolve()
-    source = root / "Bảng dữ liệu.txt"
+    source = root / "Bảng dữ liệu.tsv"
     table = "Mã\tTên\tGhi chú\n0012\tTiếng Việt\t=1+2\n0007\tĐà Nẵng\t+42"
     source.write_bytes(table.encode())
     args = [source, root, hashlib.sha256(source.read_bytes()).hexdigest(), "office"]
@@ -59,7 +59,15 @@ with tempfile.TemporaryDirectory(prefix="Zenny Office ") as temp:
     assert resumed["xlsx"] == "PUBLISHED" and resumed["docx"] == resumed["pdf"] == "MATCH"
     assert stamps == [p.stat().st_mtime_ns for p in stable]
     assert call("inspect-bundle", *args)["xlsx"] == "MATCH"
+    assert call("inspect-word", source, stable[1])["status"] == "VERIFIED"
     assert call("inspect-excel", source, xlsx)["status"] == "VERIFIED"
+    csv = root / "wrong.csv"
+    csv.write_bytes(source.read_bytes())
+    for app, artifact in (("word", stable[1]), ("excel", xlsx)):
+        call("inspect-" + app, csv, artifact, code=1)
+        target = root / ("rejected" + artifact.suffix)
+        call(app, csv, target, code=1)
+        assert not target.exists()
     expected = {chr(65+j) + str(i+1): value for i, line in enumerate(table.splitlines())
                 for j, value in enumerate(line.split("\t"))}
     assert read_sheet(xlsx) == expected
