@@ -8,6 +8,9 @@ The foreground hook observes the calling desktop. A pre-existing window's
 activation does not identify the cause. New Office windows without direct
 ownership evidence count as unknown. Last-input samples show session activity,
 not its source or exact number of actions. Clipboard changes are unattributed.
+Zero sequence numbers are unavailable. A registered listener independently
+counts posted clipboard updates. VERIFIED covers effects and the observed
+interval only. No claim of private clipboard or concurrent human input.
 The measured overlap is between outstanding requests, not CPU execution.
 No input injection, clipboard contents, window titles or input payloads.
 Failed workers leave ZennyIsolation-* under the local temporary directory.
@@ -59,6 +62,14 @@ class Monitor:
         u.GetUserObjectInformationW.argtypes = [w.HANDLE, c.c_int, c.c_void_p, w.DWORD, c.POINTER(w.DWORD)]
         u.GetForegroundWindow.restype = w.HWND
         u.GetClipboardSequenceNumber.restype = w.DWORD
+        u.CreateWindowExW.argtypes = [w.DWORD, w.LPCWSTR, w.LPCWSTR, w.DWORD, c.c_int, c.c_int,
+                                      c.c_int, c.c_int, w.HWND, w.HMENU, w.HINSTANCE, c.c_void_p]
+        u.CreateWindowExW.restype = w.HWND
+        u.AddClipboardFormatListener.argtypes = [w.HWND]
+        u.RemoveClipboardFormatListener.argtypes = [w.HWND]
+        u.DestroyWindow.argtypes = [w.HWND]
+        self.window = None
+        self.updates = None
         u.EnumWindows.argtypes = [enum_cb, w.LPARAM]
         u.SetWinEventHook.argtypes = [w.DWORD, w.DWORD, w.HANDLE, event_cb, w.DWORD, w.DWORD, w.DWORD]
         u.SetWinEventHook.restype = w.HANDLE
@@ -104,6 +115,10 @@ class Monitor:
     def sample(self):
         msg = w.MSG()
         while self.user.PeekMessageW(c.byref(msg), None, 0, 0, 1):
+            # AddClipboardFormatListener *posts* WM_CLIPBOARDUPDATE to
+            # this message-only window. Never open the clipboard.
+            if self.updates is not None and msg.hWnd == self.window and msg.message == 0x031D:
+                self.updates += 1
             self.user.DispatchMessageW(c.byref(msg))
         info = LastInput(c.sizeof(LastInput), 0)
         require(self.user.GetLastInputInfo(c.byref(info)))
@@ -117,6 +132,11 @@ class Monitor:
         self.sample()
         self.hook = self.user.SetWinEventHook(3, 3, None, self.callback, 0, 0, 0)
         require(self.hook)
+        # HWND_MESSAGE (-3) has no display surface or activation.
+        self.window = self.user.CreateWindowExW(0, "STATIC", None, 0, 0, 0, 0, 0,
+                                                -3, None, None, None)
+        if self.window and self.user.AddClipboardFormatListener(self.window):
+            self.updates = 0
         self.before = self.user.GetForegroundWindow()
         self.sequence = self.user.GetClipboardSequenceNumber()
         return self
@@ -130,7 +150,13 @@ class Monitor:
             self.after = self.user.GetForegroundWindow()
             self.final = self.user.GetClipboardSequenceNumber()
         finally:
-            require(self.user.UnhookWinEvent(self.hook))
+            removed = self.updates is None or self.user.RemoveClipboardFormatListener(self.window)
+            # Drain notifications posted up to listener removal.
+            try:
+                self.sample()
+            finally:
+                destroyed = not self.window or self.user.DestroyWindow(self.window)
+                require(self.user.UnhookWinEvent(self.hook) and removed and destroyed)
 
     def summary(self, start, end):
         counts = dict(owned=0, preExisting=0, unknown=self.missed)
@@ -143,9 +169,21 @@ class Monitor:
                 counts["unknown"] += 1
         delta = ((self.final - self.sequence) & 0xffffffff) if self.final and self.sequence else None
         return dict(foreground=counts, foregroundEndpointsEqual=bool(self.before and self.before == self.after),
-                    clipboardSequenceDelta=delta, activityChanges=len(self.activity),
+                    clipboardSequenceDelta=delta, clipboardUpdates=self.updates,
+                    clipboardObservation=clipboard_observation(self.sequence, self.final, self.updates),
+                    activityChanges=len(self.activity),
                     activityDuringOverlap=sum(start <= a <= b <= end for a, b in self.activity),
                     requestOverlapMs=round(max(0, end - start) * 1000, 1))
+
+
+def clipboard_observation(before, after, updates):
+    # Zero can mean no station access. Do not infer an unchanged sequence
+    # from two zeros, or disregard a transition to or from zero.
+    if updates or before != after:
+        return "CHANGE_OR_COUNTER_TRANSITION"
+    if updates is None and not before:
+        return "UNAVAILABLE"
+    return "NO_CHANGE_OBSERVED"
 
 
 def check_docx(path, text):
@@ -250,7 +288,7 @@ def run(exe, pin):
     events = row["foreground"]
     if row["errors"] or not row["inputsIntact"] or not row["distinctDesktops"] or events["owned"]:
         row["status"] = "FAILED"
-    elif (events["unknown"] or row["clipboardSequenceDelta"] != 0 or not row["requestOverlapMs"]
+    elif (events["unknown"] or row["clipboardObservation"] != "NO_CHANGE_OBSERVED" or not row["requestOverlapMs"]
           or (not row["foregroundEndpointsEqual"] and not events["preExisting"])):
         row["status"] = "PARTIAL"
     else:
