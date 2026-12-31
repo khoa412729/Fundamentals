@@ -232,7 +232,7 @@ static class Bundle
         "OfficeRequiresTxtOrTsv", "ExcelRowLimit", "ExcelColumnLimit", "InvalidCell", "ExcelCellLimit",
         "ArgumentException", "InvalidOperationException", "InvalidDataException", "FileNotFoundException",
         "IOException", "UnauthorizedAccessException", "DirectoryNotFoundException", "Win32Exception",
-        "TimeoutException", "DecoderFallbackException", "EndOfStreamException", "COMException"
+        "KeyNotFoundException", "TimeoutException", "DecoderFallbackException", "EndOfStreamException", "COMException"
     };
 
     static bool ValidField(string field, string value, string id)

@@ -11,6 +11,7 @@ import threading
 
 CANARY = b"fixture-only-credential-no-value"
 seen = []
+leases = []
 
 
 class Page(BaseHTTPRequestHandler):
@@ -37,6 +38,16 @@ class Page(BaseHTTPRequestHandler):
 
     def do_POST(self):
         seen.append(("POST", self.path, self.rfile.read(int(self.headers["Content-Length"]))))
+        if sys.argv[1] != "--node":
+            try:
+                with source.open("ab"):
+                    pass
+            except PermissionError:
+                leases.append("write")
+            try:
+                source.parent.rename(root / "moved")
+            except PermissionError:
+                leases.append("rename")
         self.send_response(204)
         self.end_headers()
 
@@ -88,6 +99,8 @@ with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0),
     root = Path(tmp).resolve()
     source, target, other = (root / name for name in ("dummy.bin", "target.bin", "wrong.bin"))
     manifest = root / "bound.json"
+    (root/"files").mkdir()
+    source = root / "files" / source.name
     source.write_bytes(CANARY)
     if sys.argv[1] != "--node":
         copy = dict(operation="copy", source=str(source), target=str(target), sha256=sha(CANARY))
@@ -120,5 +133,9 @@ with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0),
     assert seen == [("GET", "/redirect")], seen
     run(edge("/allowed"))
     assert seen == [("GET", "/redirect"), ("GET", "/allowed"), ("POST", "/allowed", CANARY)], seen
+    if sys.argv[1] != "--node":
+        assert leases == ["write", "rename"], leases
+        source.write_bytes(b"released")
+        source.parent.rename(root / "moved")
     server.shutdown()
     print("PASS destination mismatch, redirect, unauthorized POST suppressed, one exact authorized delivery")

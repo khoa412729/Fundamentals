@@ -58,7 +58,10 @@ static class Browser
                 int index = (int)prior["completed"];
                 var action = (Map)steps[index];
                 if (!"click".Equals(action["op"])) throw new InvalidDataException();
-                var witness = (Map)action["witness"];
+                object rawWitness;
+                if (!action.TryGetValue("witness", out rawWitness) || !(rawWitness is Map))
+                    throw new InvalidDataException();
+                var witness = (Map)rawWitness;
                 string url = (string)witness["url"], selector = (string)witness["verify"], expected = (string)witness["equals"];
                 var uri = new Uri(url, UriKind.Absolute);
                 if ((uri.Scheme != "https" && uri.Scheme != "http") ||
