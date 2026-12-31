@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
@@ -16,8 +17,44 @@ internal static class Office
                String.Equals(ext, ".tsv", StringComparison.OrdinalIgnoreCase);
     }
 
+    const string BundleDeadline = "ZENNY_BUNDLE_WORKER_TIMEOUT_MS";
+
+    [DllImport("kernel32.dll")]
+    static extern IntPtr GetCurrentProcess();
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool DuplicateHandle(IntPtr owner, Microsoft.Win32.SafeHandles.SafeFileHandle file,
+        IntPtr recipient, out IntPtr copy, uint access, bool inherit, uint options);
+
+    static void HoldUntilExit(Process worker, FileStream file)
+    {
+        // This is a handle in the child, not in this process. The OS closes it
+        // at worker exit. Do not let Office or other descendants inherit it.
+        IntPtr copy;
+        const uint DuplicateSameAccess = 2;
+        if (!DuplicateHandle(GetCurrentProcess(), file.SafeFileHandle, worker.Handle,
+            out copy, 0, false, DuplicateSameAccess))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+    }
+
     // Only the office-worker CLI entry point calls this on its STA thread.
     internal static object Worker(string source, string target, bool inspect)
+    {
+        string deadline = Environment.GetEnvironmentVariable(BundleDeadline);
+        if (deadline == null) return Export(source, target, inspect);
+        Environment.SetEnvironmentVariable(BundleDeadline, null);
+        // If the launcher disappears, bound only this harness process. Its
+        // normal parent-side timeout fires first while the launcher is alive.
+        using (var watchdog = new System.Threading.Timer(delegate { Process.GetCurrentProcess().Kill(); },
+            null, int.Parse(deadline), System.Threading.Timeout.Infinite))
+        {
+            // A broken pipe before both handles arrive must never start COM.
+            if (Console.OpenStandardInput().ReadByte() != 1) throw new EndOfStreamException();
+            return Export(source, target, inspect);
+        }
+    }
+
+    static object Export(string source, string target, bool inspect)
     {
         switch (Path.GetExtension(target).ToLowerInvariant())
         {
@@ -43,14 +80,28 @@ internal static class Office
 
     internal static object Document(string source, string target, bool inspect, int timeoutMs, string edit = null)
     {
+        return Launch(source, target, inspect, timeoutMs, edit, null, null);
+    }
+
+    internal static void BundleDocument(string source, string target, FileStream intent, FileStream input,
+                                        int timeoutMs = 90000)
+    {
+        if (intent == null || input == null) throw new ArgumentNullException();
+        Launch(source, target, false, timeoutMs, null, intent, input);
+    }
+
+    static object Launch(string source, string target, bool inspect, int timeoutMs, string edit,
+                         FileStream intent, FileStream pinnedSource)
+    {
         if (timeoutMs <= 0) throw new ArgumentOutOfRangeException();
         var start = new ProcessStartInfo {
             FileName = Assembly.GetExecutingAssembly().Location,
             Arguments = "office-worker " + FileArgument(source) + " " + FileArgument(target) +
                 (edit != null ? " edit" : inspect ? " inspect" : " write"),
             UseShellExecute = false, CreateNoWindow = true,
-            RedirectStandardInput = edit != null, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8
+            RedirectStandardInput = edit != null || intent != null, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8
         };
+        if (intent != null) start.EnvironmentVariables[BundleDeadline] = checked(timeoutMs + 5000).ToString();
         try
         {
             using (var child = Process.Start(start))
@@ -59,6 +110,15 @@ internal static class Office
                 var clock = Stopwatch.StartNew();
                 // Drain concurrently. A COM server can retain an inherited pipe handle.
                 Task<string> output = child.StandardOutput.ReadToEndAsync();
+                if (intent != null)
+                {
+                    using (var signal = child.StandardInput.BaseStream)
+                    {
+                        HoldUntilExit(child, intent);
+                        HoldUntilExit(child, pinnedSource);
+                        signal.WriteByte(1);
+                    }
+                }
                 if (edit != null)
                 {
                     // Keep document contents off the process command line.

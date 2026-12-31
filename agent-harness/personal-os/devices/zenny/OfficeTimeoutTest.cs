@@ -11,7 +11,9 @@ static class Word
     internal static object Document(string source, string target, bool inspect)
     {
         if (inspect) return new { status = "VERIFIED", app = "Word", source, target };
-        File.WriteAllText(target, Process.GetCurrentProcess().Id.ToString());
+        if (File.Exists(source + ".finish")) return new { status = "VERIFIED" };
+        File.WriteAllText(target + ".tmp", Process.GetCurrentProcess().Id.ToString());
+        File.Move(target + ".tmp", target);
         Thread.Sleep(15000);
         return null;
     }
@@ -27,13 +29,84 @@ static class Excel
 
 static class OfficeTimeoutTest
 {
+    static void ExpectSharingViolation(string path, FileAccess access)
+    {
+        try
+        {
+            using (File.Open(path, FileMode.Open, access, FileShare.ReadWrite))
+                throw new Exception("File no longer protected after parent loss");
+        }
+        catch (IOException e) { if ((e.HResult & 65535) != 32) throw; }
+    }
+
+    static void ParentLoss(string path)
+    {
+        string intent = path + ".intent", target = path + ".docx";
+        File.WriteAllText(path, "original");
+        File.WriteAllText(intent, "job");
+        string exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
+        try
+        {
+            // A process that never received the start signal cannot write.
+            var start = new ProcessStartInfo(exe, "office-worker \"" + path + "\" \"" + target + "\" write") {
+                UseShellExecute = false, RedirectStandardInput = true
+            };
+            start.EnvironmentVariables["ZENNY_BUNDLE_WORKER_TIMEOUT_MS"] = "5000";
+            using (var aborted = Process.Start(start))
+            {
+                aborted.StandardInput.Close();
+                if (!aborted.WaitForExit(7000) || aborted.ExitCode != 3 || File.Exists(target))
+                    throw new Exception("Missing handoff did not abort safely");
+            }
+            using (var launcher = Process.Start(new ProcessStartInfo(exe, "launch \"" + path + "\"") {
+                UseShellExecute = false
+            }))
+            {
+                var elapsed = Stopwatch.StartNew();
+                while (!File.Exists(target) && !launcher.HasExited && elapsed.ElapsedMilliseconds < 8000)
+                    Thread.Sleep(10);
+                if (!File.Exists(target)) throw new Exception("Fake worker did not start");
+                using (var worker = Process.GetProcessById(int.Parse(File.ReadAllText(target))))
+                {
+                    launcher.Kill();
+                    if (!launcher.WaitForExit(3000) || worker.HasExited) throw new Exception("Expected orphan");
+                    ExpectSharingViolation(intent, FileAccess.Read);
+                    ExpectSharingViolation(path, FileAccess.Write);
+                    if (File.ReadAllText(path) != "original") throw new Exception("Shared read failed");
+                    // The independent deadline must beat the fake 15-second COM wait.
+                    if (!worker.WaitForExit(11000)) throw new Exception("Orphan timeout missed");
+                }
+            }
+            File.WriteAllText(path + ".finish", "retry");
+            using (var lease = File.Open(intent, FileMode.Open, FileAccess.Read, FileShare.None))
+            using (var input = File.OpenRead(path))
+                Office.BundleDocument(path, path + ".retry.docx", lease, input);
+            File.WriteAllText(path, "released");
+            Console.WriteLine("PASS pre-handoff EOF, surviving worker exclusion, source pin, deadline and retry");
+        }
+        finally
+        {
+            foreach (string suffix in new [] { "", ".intent", ".docx", ".docx.tmp", ".finish" })
+                File.Delete(path + suffix);
+        }
+    }
+
     static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "launch")
+        {
+            using (var lease = File.Open(args[1] + ".intent", FileMode.Open, FileAccess.Read, FileShare.None))
+            using (var input = File.OpenRead(args[1]))
+                Office.BundleDocument(args[1], args[1] + ".docx", lease, input, 3500);
+            return 0;
+        }
         if (args.Length != 0)
         {
             if (args.Length != 4 || args[0] != "office-worker" ||
                 (args[3] != "inspect" && args[3] != "write")) return 2;
-            var result = Office.Worker(args[1], args[2], args[3] == "inspect");
+            object result;
+            try { result = Office.Worker(args[1], args[2], args[3] == "inspect"); }
+            catch (EndOfStreamException) { return 3; }
             using (var writer = new StreamWriter(Console.OpenStandardOutput(), new System.Text.UTF8Encoding(false)))
                 writer.WriteLine(new JavaScriptSerializer().Serialize(result));
             return 0;
@@ -64,6 +137,7 @@ static class OfficeTimeoutTest
                         if (!worker.WaitForExit(1000)) throw new Exception("Worker still running");
             }
             Console.WriteLine("PASS Office worker routing, failure and timeout");
+            ParentLoss(path + "-handoff");
             return 0;
         }
         finally { File.Delete(doc); }
