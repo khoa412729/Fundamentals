@@ -1,4 +1,4 @@
-# Zenny Harness 0.16.0
+# Zenny Harness 0.17.0
 
 ## Local MCP over stdio
 

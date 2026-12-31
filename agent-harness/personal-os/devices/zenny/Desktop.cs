@@ -246,9 +246,8 @@ sys.exit(73)
 
     static bool Target(Child child, IntPtr h, string name, string cls)
     {
-        uint pid;
         var text = new StringBuilder(128);
-        return Owned(h, child) && Bound(GetWindowThreadProcessId(h, out pid), name) &&
+        return Owned(h, child) && Current(name) &&
             GetClassName(h, text, text.Capacity) > 0 && text.ToString() == cls;
     }
 
@@ -256,6 +255,19 @@ sys.exit(73)
     {
         return Target(child, h, name, "#32770") && IsWindowVisible(h) && IsWindowEnabled(h) &&
             Target(child, GetWindow(h, 4), name, "TkTopLevel"); // GW_OWNER
+    }
+
+    // Enumerate the exact HDESK again before writing and submitting. An
+    // inherited owner or a foreground window is not evidence of membership.
+    static bool StillOwned(IntPtr desktop, Child child, string name, IntPtr dialog, IntPtr edit)
+    {
+        bool found = false;
+        if (!EnumDesktopWindows(desktop, delegate(IntPtr h, IntPtr unused) {
+            if (h == dialog && EditorDialog(child, name, h)) found = true;
+            return true;
+        }, IntPtr.Zero)) return false;
+        return found && IsChild(dialog, edit) && Target(child, edit, name, "Edit") &&
+            IsWindowVisible(edit) && IsWindowEnabled(edit) && Target(child, GetParent(edit), name, "ComboBox");
     }
 
     static object OpenInEditor(IntPtr desktop, Child child, string name, string path, Stopwatch clock)
@@ -285,15 +297,14 @@ sys.exit(73)
         // Wait for initial folder navigation. WM_SETTEXT and WM_GETTEXT are
         // system-marshalled across processes. Never send CDM_* pointers here.
         Thread.Sleep(500);
-        if (!EditorDialog(child, name, dialog) || !Target(child, edit, name, "Edit") ||
-            !IsChild(dialog, edit)) throw new InvalidOperationException();
+        if (!StillOwned(desktop, child, name, dialog, edit)) throw new InvalidOperationException();
         var value = new StringBuilder(path, path.Length + 2);
         UIntPtr result;
         if (TextMessage(edit, 0xC, IntPtr.Zero, value, 0x22, 1500, out result) == IntPtr.Zero ||
             result == UIntPtr.Zero) throw new IOException("Filename entry");
         value.Length = 0;
         if (TextMessage(edit, 0xD, new IntPtr(value.Capacity), value, 0x22, 1500, out result) == IntPtr.Zero ||
-            value.ToString() != path || !EditorDialog(child, name, dialog) || !IsChild(dialog, edit) ||
+            value.ToString() != path || !StillOwned(desktop, child, name, dialog, edit) ||
             !PostMessage(dialog, 0x111, new IntPtr(1), IntPtr.Zero)) throw new IOException("Filename check");
         uint code;
         if (WaitForSingleObject(child.process, 10000) != 0) throw new TimeoutException("Editor readback");
