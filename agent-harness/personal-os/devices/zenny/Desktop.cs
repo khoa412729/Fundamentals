@@ -142,7 +142,7 @@ internal static class Desktop
     }
 
     [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode)]
-    static extern IntPtr GetComboText(IntPtr hwnd, uint msg, IntPtr w, StringBuilder buffer,
+    static extern IntPtr TextMessage(IntPtr hwnd, uint msg, IntPtr w, StringBuilder buffer,
         uint flags, uint timeout, out UIntPtr result);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
     static extern int Style(IntPtr hwnd, int index);
@@ -156,7 +156,7 @@ internal static class Desktop
         if (length <= 0 || length >= 1024) throw new InvalidDataException();
         var text = new StringBuilder(1024);
         UIntPtr copied;
-        if (!Owned(combo, app) || GetComboText(combo, 0x148, new IntPtr(index), text,
+        if (!Owned(combo, app) || TextMessage(combo, 0x148, new IntPtr(index), text,
             0x22, 1000, out copied) == IntPtr.Zero || copied.ToUInt64() != (ulong)text.Length ||
             text.Length == 0 || text.Length > length) throw new InvalidDataException();
         return text.ToString();
@@ -214,13 +214,128 @@ internal static class Desktop
         throw new InvalidOperationException("No verified font selector");
     }
 
-    static object Probe(IntPtr desktop, string name, string file, bool fixture, bool fonts, string requested)
+    // Use IDLE's own File > Open handler. The expected path is passed to
+    // the verifier, never to loadfile. Keep the editor profile disposable.
+    const string IdleScript = @"
+import os, sys
+os.environ['USERPROFILE'] = os.getcwd()
+# Shell Known Folders can resolve against the disposable USERPROFILE.
+for folder in ('Desktop', 'Documents', 'Downloads', 'Pictures', 'Music', 'Videos'):
+    os.mkdir(folder)
+from tkinter import Tk
+from idlelib.editor import EditorWindow
+root = Tk()
+root.withdraw()
+editor = EditorWindow(root=root)
+root.update()
+editor.io.open()
+root.update()
+expected = sys.argv[1]
+if not editor.io.filename or not os.path.samefile(editor.io.filename, expected):
+    sys.exit(2)
+with open(expected, encoding='utf-8-sig') as source:
+    if editor.text.get('1.0', 'end-1c') != source.read():
+        sys.exit(3)
+root.destroy()
+sys.exit(73)
+";
+
+    [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint command);
+    [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr h);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr process, out uint code);
+
+    static bool Target(Child child, IntPtr h, string name, string cls)
+    {
+        var text = new StringBuilder(128);
+        return Owned(h, child) && Current(name) &&
+            GetClassName(h, text, text.Capacity) > 0 && text.ToString() == cls;
+    }
+
+    static bool EditorDialog(Child child, string name, IntPtr h)
+    {
+        return Target(child, h, name, "#32770") && IsWindowVisible(h) && IsWindowEnabled(h) &&
+            Target(child, GetWindow(h, 4), name, "TkTopLevel"); // GW_OWNER
+    }
+
+    // Enumerate the exact HDESK again before writing and submitting. An
+    // inherited owner or a foreground window is not evidence of membership.
+    static bool StillOwned(IntPtr desktop, Child child, string name, IntPtr dialog, IntPtr edit)
+    {
+        bool found = false;
+        EnumDesktopWindows(desktop, delegate(IntPtr h, IntPtr unused) {
+            if (h == dialog && EditorDialog(child, name, h)) found = true;
+            return true;
+        }, IntPtr.Zero);
+        return found && IsChild(dialog, edit) && Target(child, edit, name, "Edit") &&
+            IsWindowVisible(edit) && IsWindowEnabled(edit) && Target(child, GetParent(edit), name, "ComboBox");
+    }
+
+    static object OpenInEditor(IntPtr desktop, Child child, string name, string path, Stopwatch clock)
+    {
+        IntPtr dialog = IntPtr.Zero, edit = IntPtr.Zero;
+        long stableSince = 0;
+        while (true)
+        {
+            if (WaitForSingleObject(child.process, 50) != 258) throw new IOException("Editor exited");
+            if (clock.ElapsedMilliseconds > 15000)
+            {
+                throw new TimeoutException("Editor dialog");
+            }
+            IntPtr priorDialog = dialog, priorEdit = edit;
+            dialog = edit = IntPtr.Zero;
+            int matches = 0;
+            EnumDesktopWindows(desktop, delegate(IntPtr h, IntPtr unused) {
+                if (EditorDialog(child, name, h))
+                    EnumChildWindows(h, delegate(IntPtr field, IntPtr ignore) {
+                        if (Target(child, field, name, "Edit") && IsWindowVisible(field) &&
+                            IsWindowEnabled(field) && Target(child, GetParent(field), name, "ComboBox"))
+                        {
+                            matches++;
+                            dialog = h;
+                            edit = field;
+                        }
+                        return true;
+                    }, IntPtr.Zero);
+                return true;
+            }, IntPtr.Zero);
+            if (matches > 1) throw new InvalidDataException("Ambiguous filename");
+            // Initial shell navigation can destroy and replace the edit.
+            // Reacquire only before the first write, never repeat submission.
+            if (matches == 0 || priorDialog != dialog || priorEdit != edit ||
+                !StillOwned(desktop, child, name, dialog, edit))
+                stableSince = clock.ElapsedMilliseconds;
+            else if (clock.ElapsedMilliseconds - stableSince >= 500) break;
+        }
+        // Wait for initial folder navigation. WM_SETTEXT and WM_GETTEXT are
+        // system-marshalled across processes. Never send CDM_* pointers here.
+
+        var value = new StringBuilder(path, path.Length + 2);
+        UIntPtr result;
+        if (TextMessage(edit, 0xC, IntPtr.Zero, value, 0x22, 1500, out result) == IntPtr.Zero ||
+            result == UIntPtr.Zero) throw new IOException("Filename entry");
+        value.Length = 0;
+        if (TextMessage(edit, 0xD, new IntPtr(value.Capacity), value, 0x22, 1500, out result) == IntPtr.Zero ||
+            value.ToString() != path || !StillOwned(desktop, child, name, dialog, edit) ||
+            !PostMessage(dialog, 0x111, new IntPtr(1), IntPtr.Zero)) throw new IOException("Filename check");
+        uint code;
+        if (WaitForSingleObject(child.process, 10000) != 0) throw new TimeoutException("Editor readback");
+        if (!GetExitCodeProcess(child.process, out code) || code != 73) throw new InvalidDataException("Editor text");
+        return new { desktop = name, child.pid, app = "IDLE", editorTextEqual = true, elapsedMs = clock.ElapsedMilliseconds };
+    }
+
+    [DllImport("user32.dll")] static extern bool IsChild(IntPtr parent, IntPtr child);
+
+    static object Probe(IntPtr desktop, string name, string file, bool fixture, bool fonts, string requested, string idlePath, string home)
     {
         if (!SetThreadDesktop(desktop)) throw new Win32Exception();
         var si = new Startup { size = Marshal.SizeOf(typeof(Startup)), desktop = name };
         // The console fixture needs a live stdin. Its private console is hidden.
         if (fixture) si.flags = 1; // STARTF_USESHOWWINDOW, SW_HIDE
         var args = new StringBuilder("\"" + file + "\"" + (fixture ? " list" : ""));
+        if (idlePath != null) args.Append(" -I -S -B -c \"" + IdleScript + "\" \"" + idlePath + "\"");
         var job = CreateJobObject(IntPtr.Zero, null);
         if (job == IntPtr.Zero) throw new Win32Exception();
         var child = new Child();
@@ -229,11 +344,12 @@ internal static class Desktop
             var limits = new JobLimits { flags = 0x2000 }; // KILL_ON_JOB_CLOSE even on disconnect
             if (!SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf(typeof(JobLimits))))
                 throw new Win32Exception();
-            if (!CreateProcess(file, args, IntPtr.Zero, IntPtr.Zero, false, fixture ? 0x14u : 4u,
-                IntPtr.Zero, Path.GetDirectoryName(file), ref si, out child)) throw new Win32Exception();
+            if (!CreateProcess(file, args, IntPtr.Zero, IntPtr.Zero, false, fixture ? 0x14u : idlePath != null ? 0x08000004u : 4u,
+                IntPtr.Zero, home ?? Path.GetDirectoryName(file), ref si, out child)) throw new Win32Exception();
             if (!AssignProcessToJobObject(job, child.process) || ResumeThread(child.thread) == uint.MaxValue)
                 throw new Win32Exception();
             var clock = Stopwatch.StartNew();
+            if (idlePath != null) return OpenInEditor(desktop, child, name, idlePath, clock);
             IntPtr h;
             while ((h = Find(desktop, child, fixture)) == IntPtr.Zero)
             {
@@ -268,11 +384,32 @@ internal static class Desktop
 
     internal static object Execute(string[] args)
     {
+        if (args.Length == 5 && args[1] == "idle")
+        {
+            string path = Dialog.Validate(args[3], args[4]);
+            string python = Path.GetFullPath(args[2]);
+            if (python != args[2] || !Path.GetFileName(python).Equals("python.exe", StringComparison.OrdinalIgnoreCase) ||
+                !Path.GetExtension(path).Equals(".txt", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException();
+            using (var source = File.OpenRead(path))
+            {
+                if (!Zenny.Hash(source).Equals(args[4], StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("Source changed");
+                var home = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "ZennyIdle-" + Guid.NewGuid().ToString("N")));
+                try { return ExecuteCore(args, path, home.FullName); }
+                finally { home.Delete(true); }
+            }
+        }
+        return ExecuteCore(args, null, null);
+    }
+
+    static object ExecuteCore(string[] args, string idlePath, string home)
+    {
         bool fixture = args.Length == 3 && args[1] == "fixture";
         bool fonts = (args.Length == 2 && args[1] == "fonts") ||
             (args.Length == 3 && args[1] == "font" && args[2].Length > 0);
-        if (!fixture && !fonts && !(args.Length == 2 && args[1] == "charmap")) throw new ArgumentException();
-        string file = fixture ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fixture.exe")
+        if (idlePath == null && !fixture && !fonts && !(args.Length == 2 && args[1] == "charmap")) throw new ArgumentException();
+        string file = idlePath != null ? args[2] : fixture ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fixture.exe")
                               : Path.Combine(Environment.SystemDirectory, "charmap.exe");
         if (fixture && !String.Equals(Path.GetFullPath(args[2]), file, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException();
@@ -287,7 +424,7 @@ internal static class Desktop
         try
         {
             var worker = new Thread(delegate() {
-                try { evidence = Probe(desktop, name, file, fixture, fonts, fonts && args.Length == 3 ? args[2] : null); }
+                try { evidence = Probe(desktop, name, file, fixture, fonts, fonts && args.Length == 3 ? args[2] : null, idlePath, home); }
                 catch (Exception e) { failure = e; }
             });
             worker.Start();

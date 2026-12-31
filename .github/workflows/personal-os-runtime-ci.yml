@@ -40,6 +40,8 @@ jobs:
           $app = 'agent-harness/personal-os/devices/zenny'
           $out = Join-Path $env:RUNNER_TEMP 'ZennyBuild'
           & "$app/build.ps1" -OutputDirectory $out
+          python -B "$app/idle_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'IDLE test failed' }
           python -B "$app/test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'App tests failed' }
           & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$out\Fixture.exe" (Resolve-Path "$app/Fixture.cs").Path

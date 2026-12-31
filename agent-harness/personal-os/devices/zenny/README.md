@@ -1,4 +1,4 @@
-# Zenny Harness 0.16.0
+# Zenny Harness 0.17.0
 
 ## Local MCP over stdio
 
@@ -420,3 +420,20 @@ A dedicated browser driver observes worker pipe closure even during a pending
 page check. Run readback_test.py EXE --kill-worker on Windows to terminate
 the owned worker after the loopback POST and check profile removal, partial
 progress and fresh readback. Ordinary CLI batches still drain after EOF.
+
+### Open text in a disposable IDLE editor
+
+Run `desktop idle PYTHON_EXE PATH.txt SHA256` with absolute local paths to a
+trusted CPython installation (python.exe with IDLE and Tk) and a trusted
+UTF-8 text file with consistent line endings. This CLI command launches the
+IDLE editor in a new process and temporary profile on a separate desktop.
+It targets only the new process's Tk-owned native Open dialog and sends
+one Open request after reading back the filename. The editor checks the
+selected file's identity and its actual text against the pinned file after
+newline and UTF-8 BOM decoding. It exits without saving or running the file.
+Use `python -B idle_test.py EXE` with that Python installation.
+
+This covers one cooperative application, with no attachment to existing
+editors. Different Tk control layouts can fail. A desktop object still
+shares the Windows account, shell history and clipboard. Abrupt termination
+can leave a ZennyIdle-* temporary profile.
