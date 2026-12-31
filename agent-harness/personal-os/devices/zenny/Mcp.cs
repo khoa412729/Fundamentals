@@ -39,6 +39,7 @@ static class Mcp
         Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
         Tool("status", "Read app version, CPU count and optional agent health.", true),
         Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
+        Tool("desktop_pdf", "Start a local PDF report worker on a separate Windows desktop object. Use bundle_status with job and directory. No separate account or clipboard.", false, "source", "directory", "sha256"),
         Tool("bundle_start", "Start independent local report export. Save job ID and directory. Inspect before retrying.", false, "source", "directory", "sha256", "format"),
         Tool("bundle_status", "Read recorded job outcome or live writer state. Inspect bundle for current file verification.", true, "directory", "job"),
         Tool("bundle_stop", "Request stop between remaining exports for this job only.", false, "directory", "job"),
@@ -232,6 +233,12 @@ static class Mcp
             var data = Zenny.Probe(true);
             if (data == null) return Result(new { status = "UNAVAILABLE" }, true);
             return Result(data, false);
+        }
+        if (name == "zenny_desktop_pdf" && args.Count == 3)
+        {
+            var started = Bundle.Start(Field(args,"source"), Field(args,"directory"), Field(args,"sha256"), "pdf", true);
+            var receipt = new JavaScriptSerializer().Deserialize<Map>(Zenny.Json(started));
+            return Result(receipt, Field(receipt, "status") != "STARTED");
         }
         if (name == "zenny_bundle_start" && args.Count == 4)
             return Result(Bundle.Start(Field(args,"source"), Field(args,"directory"), Field(args,"sha256"), Field(args,"format")), false);

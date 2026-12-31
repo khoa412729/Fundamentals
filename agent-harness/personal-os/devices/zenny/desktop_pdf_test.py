@@ -24,7 +24,20 @@ def report(i):
         src = root / "input.txt"
         src.write_bytes(("Báo cáo " + str(i)).encode())
         args = [src, root, hashlib.sha256(src.read_bytes()).hexdigest()]
-        started = call("desktop-pdf", *args)
+        if i == 1:
+            started = call("desktop-pdf", *args)
+        else:
+            fields = dict(source=str(src), directory=str(root), sha256=args[2])
+            messages = [dict(id=1, method="initialize", params=dict(protocolVersion="2025-06-18",
+                        capabilities={}, clientInfo=dict(name="isolation", version="1"))),
+                        dict(method="notifications/initialized"),
+                        dict(id=2, method="tools/call", params=dict(name="zenny_desktop_pdf", arguments=fields))]
+            wire = "".join(json.dumps(dict(jsonrpc="2.0", **m)) + "\n" for m in messages)
+            data = subprocess.check_output([exe, "mcp"], input=wire.encode(), timeout=30)
+            reply = json.loads(data.splitlines()[-1])["result"]
+            assert not reply["isError"], reply
+            started = json.loads(reply["content"][0]["text"])
+        assert started["status"] == "STARTED"
         end = time.monotonic() + 75
         while time.monotonic() < end:
             row = call("bundle-status", root, started["job"])
