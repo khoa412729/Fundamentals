@@ -55,15 +55,24 @@ static class Bundle
         }
     }
 
-    static string Publish(string dir, string name, bool inspect, Func<string,string> generate)
+    static string Publish(string dir, string name, bool inspect, Map row, Func<string,string> generate)
     {
         string file = Path.Combine(dir, name);
         string receipt = file + ".sha256";
         string stage = Path.Combine(dir, "pending-" + name);
         if (!File.Exists(receipt))
         {
-            if (File.Exists(file) || File.Exists(stage)) return "RECONCILE";
-            if (inspect) return "MISSING";
+            if (File.Exists(file)) return "RECONCILE";
+            if (inspect) return File.Exists(stage) ? "UNRECEIPTED" : "MISSING";
+            if (File.Exists(stage))
+            {
+                // A lost reply cannot establish provenance. Keep the bytes for
+                // review without opening them in Word or Edge. Only regenerate
+                // local exports from the pinned input and verified HTML.
+                string saved = "unverified-" + Guid.NewGuid().ToString("N") + "-" + name;
+                File.Move(stage, Path.Combine(dir, saved));
+                row[name + ".preserved"] = saved;
+            }
             string hash = generate(stage);
             if (Digest(stage) != hash) return "RECONCILE";
             WriteOnce(receipt, hash);
@@ -93,34 +102,40 @@ static class Bundle
                 string intent = Path.Combine(dir, "intent.txt");
                 string key = "v1 " + format + " " + sha256;
                 if (!inspect) WriteOnce(intent, key);
-                if (File.ReadAllText(intent) != key) throw new InvalidDataException();
-                phase = "html";
-                string html = Path.Combine(dir, "report.html");
-                string body = "<!doctype html><meta charset=utf-8><style>#report{white-space:pre-wrap;overflow-wrap:anywhere}</style><div id=report>" +
-                    System.Net.WebUtility.HtmlEncode(text) + "</div>";
-                if (!inspect) WriteOnce(html, body);
-                using (var hold = File.OpenRead(html))
+                // Serialize writers before touching pending files. A lost process
+                // releases the handle without leaving a stale lock file.
+                using (var reader = new StreamReader(new FileStream(intent, FileMode.Open,
+                    FileAccess.Read, inspect ? FileShare.Read : FileShare.None), Utf8))
                 {
-                    if (File.ReadAllText(html, Utf8) != body) throw new InvalidDataException();
-                    row["html"] = "MATCH";
-                    bool ok = true;
-                    foreach (string ext in format == "both" ? new [] {"pdf","docx"} : new [] {"pdf"})
+                    if (reader.ReadToEnd() != key) throw new InvalidDataException();
+                    phase = "html";
+                    string html = Path.Combine(dir, "report.html");
+                    string body = "<!doctype html><meta charset=utf-8><style>#report{white-space:pre-wrap;overflow-wrap:anywhere}</style><div id=report>" +
+                        System.Net.WebUtility.HtmlEncode(text) + "</div>";
+                    if (!inspect) WriteOnce(html, body);
+                    using (var hold = File.OpenRead(html))
                     {
-                        phase = ext;
-                        if (!inspect && File.Exists(Path.Combine(dir,"stop"))) { row["status"] = "STOPPED"; return row; }
-                        string result = Publish(dir, "report." + ext, inspect, delegate(string stage) {
-                            if (ext == "pdf") return Render(html, stage, text);
-                            Word.Document(source, stage, false);
-                            return Digest(stage);
-                        });
-                        row[ext] = result;
-                        if (result != "MATCH" && result != "PUBLISHED")
+                        if (File.ReadAllText(html, Utf8) != body) throw new InvalidDataException();
+                        row["html"] = "MATCH";
+                        bool ok = true;
+                        foreach (string ext in format == "both" ? new [] {"pdf","docx"} : new [] {"pdf"})
                         {
-                            ok = false;
-                            if (!inspect) break;
+                            phase = ext;
+                            if (!inspect && File.Exists(Path.Combine(dir,"stop"))) { row["status"] = "STOPPED"; return row; }
+                            string result = Publish(dir, "report." + ext, inspect, row, delegate(string stage) {
+                                if (ext == "pdf") return Render(html, stage, text);
+                                Word.Document(source, stage, false);
+                                return Digest(stage);
+                            });
+                            row[ext] = result;
+                            if (result != "MATCH" && result != "PUBLISHED")
+                            {
+                                ok = false;
+                                if (!inspect) break;
+                            }
                         }
+                        if (ok) row["status"] = "VERIFIED";
                     }
-                    if (ok) row["status"] = "VERIFIED";
                 }
             }
         }

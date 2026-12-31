@@ -74,6 +74,25 @@ with tempfile.TemporaryDirectory(prefix="Zenny docs ") as temp:
     assert run("inspect-bundle", *args, code=1)["pdf"] == "STAGED"
     assert run("bundle", *args)["pdf"] == "PUBLISHED"
     assert run("bundle", *args)["pdf"] == "MATCH"
+    # Lost reply before the digest checkpoint. Never adopt a pending
+    # artifact by extension or open it as a potentially active document.
+    for output in ([pdf, doc] if word else [pdf]):
+        ext = output.suffix[1:]
+        receipt = root / (output.name + ".sha256")
+        receipt.unlink()
+        original = output.read_bytes()
+        assert run("bundle", *args, code=1)[ext] == "RECONCILE"
+        assert output.read_bytes() == original and not receipt.exists()
+        stage = root / ("pending-" + output.name)
+        output.rename(stage)
+        stage.write_bytes(b"partial export")
+        assert run("inspect-bundle", *args, code=1)[ext] == "UNRECEIPTED"
+        assert stage.read_bytes() == b"partial export" and not receipt.exists()
+        recovered = run("bundle", *args)
+        assert recovered[ext] == "PUBLISHED"
+        assert (root / recovered[output.name + ".preserved"]).read_bytes() == b"partial export"
+        assert not stage.exists() and hashlib.sha256(output.read_bytes()).hexdigest() == receipt.read_text()
+        assert run("inspect-bundle", *args)["status"] == "VERIFIED"
     src.write_bytes(b"changed")
     assert run("bundle", *args, code=1)["status"] == "STALE"
     src.write_text(content, encoding="utf-8")

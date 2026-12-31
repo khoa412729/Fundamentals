@@ -44,6 +44,7 @@ static class Mcp
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
         Tool("controls", "List same-process native child handles, roles and toggle states. Decimal root HWND and PID.", true, "root", "pid"),
         Tool("read", "Read role and toggle state of a bound control. Decimal HWNDs and PID.", true, "root", "pid", "hwnd"),
+        Tool("gpu", "One hardware WGC window PNG including non-client area. Use visible composed windows. No fallback.", true, "root", "pid"),
         Tool("preview", "Window PNG scaled down to decimal maxEdge pixels. Read source and output sizes before mapping coordinates.", true, "root", "pid", "maxEdge"),
         Tool("frame", "Capture the specified visible window client area as PNG. Decimal root HWND and PID. Sends pixels to client.", true, "root", "pid"),
         Tool("changes", "Supply prior frame token and same target. Return PNG only on visual change. Decimal waitMs and intervalMs. Synchronous sampling.", true,
@@ -153,7 +154,7 @@ static class Mcp
                 var step = item as Map;
                 if (step == null || !step.TryGetValue("arguments", out raw) || !(raw is Map)) throw new ArgumentException();
                 string op = Field(step, "name");
-                if (op == "zenny_preview" || op == "zenny_frame" || op == "zenny_changes") throw new ArgumentException();
+                if (op == "zenny_gpu" || op == "zenny_preview" || op == "zenny_frame" || op == "zenny_changes") throw new ArgumentException();
                 var receipt = (Receipt)Single(op, (Map)raw);
                 results.Add(receipt.data);
                 failed = receipt.isError;
@@ -193,6 +194,19 @@ static class Mcp
         }
         long root = long.Parse(Field(args, "root"));
         uint pid = uint.Parse(Field(args, "pid"));
+        if (name == "zenny_gpu" && args.Count == 2)
+        {
+            bool ok;
+            object raw = Gpu.Request(new IntPtr(root), pid, 1, null, out ok);
+            if (!ok) return Result(raw, true);
+            var meta = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Map>(Zenny.Json(raw));
+            string png = Field(meta, "png");
+            meta.Remove("png");
+            return new { isError = false, content = new object[] {
+                new { type = "text", text = Zenny.Json(meta) },
+                new { type = "image", mimeType = "image/png", data = png }
+            }};
+        }
         if (name == "zenny_preview" && args.Count == 3)
         {
             int edge = int.Parse(Field(args, "maxEdge"));

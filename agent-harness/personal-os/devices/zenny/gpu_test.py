@@ -57,6 +57,18 @@ def main():
                     print("gpu frame", seq, *(round(frame[k], 2) for k in
                           ("setupMs", "captureMs", "readbackMs", "encodeMs")), flush=True)
                 assert live.wait(timeout=10) == 0
+            messages = [
+                dict(id=1, method="initialize", params=dict(protocolVersion="2025-06-18",
+                    capabilities={}, clientInfo=dict(name="gpu", version="1"))),
+                dict(method="notifications/initialized"),
+                dict(id=2, method="tools/call", params=dict(name="zenny_gpu",
+                    arguments=dict(root=hwnd, pid=str(f.pid))))]
+            wire = "".join(json.dumps(dict(jsonrpc="2.0", **m)) + "\n" for m in messages)
+            replies = subprocess.check_output([exe, "mcp"], input=wire.encode(), timeout=20)
+            meta, image = json.loads(replies.splitlines()[-1])["result"]["content"]
+            assert json.loads(meta["text"])["status"] == "CAPTURED"
+            assert first_rgb(dict(png=image["data"])) == bytes([9, 80, 100])
+            print("PASS hardware MCP pixels")
         finally:
             f.stdin.close()
             if f.wait(timeout=5) != 0:

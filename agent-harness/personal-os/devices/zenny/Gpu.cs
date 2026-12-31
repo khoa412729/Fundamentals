@@ -134,12 +134,15 @@ sealed class Gpu : IDisposable
         double setupMs = clock.Elapsed.TotalMilliseconds;
         Check(Slot<Invoke>(session, 6)(session));
         int permanent = cleanup.Count;
-        string prior = null;
+        var history = count > 1 ? new Realtime.History() : null;
         int sent = 0;
+        long duplicates = 0;
+        double duplicateCompareMs = 0;
         double deadline = setupMs + 3000;
         while (true)
         {
-            if (clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT" };
+            if (clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT", sent, duplicates, duplicateCompareMs };
+            object row;
             try
             {
                 stage = "capture";
@@ -150,7 +153,7 @@ sealed class Gpu : IDisposable
                 {
                     Check(next(pool, out frame));
                     if (frame != IntPtr.Zero) break;
-                    if (clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT" };
+                    if (clock.Elapsed.TotalMilliseconds >= deadline) return new { status = "TIMEOUT", sent, duplicates, duplicateCompareMs };
                     Thread.Sleep(2);
                 }
                 double received = clock.Elapsed.TotalMilliseconds;
@@ -184,23 +187,34 @@ sealed class Gpu : IDisposable
                     using (var stream = new MemoryStream())
                     {
                         using (var g = Graphics.FromImage(rgb)) g.DrawImageUnscaled(view, 0, 0);
+                        double converted = clock.Elapsed.TotalMilliseconds;
+                        bool reset;
+                        if (history != null && history.Compare(rgb, false, out reset) == null)
+                        {
+                            duplicates++;
+                            duplicateCompareMs += clock.Elapsed.TotalMilliseconds - converted;
+                            continue;
+                        }
+                        double compared = clock.Elapsed.TotalMilliseconds;
                         rgb.Save(stream, ImageFormat.Png);
+                        double encoded = clock.Elapsed.TotalMilliseconds;
                         if (!Bound(window, pid, thread)) return new { status = "TARGET_MISMATCH" };
                         string token = Zenny.Hash(stream);
-                        if (token == prior) continue;
-                        prior = token;
-                        var row = new { status = "CAPTURED", size.width, size.height, seq = ++sent, token,
+                        row = new { status = "CAPTURED", size.width, size.height, seq = ++sent, token,
                             setupMs = sent == 1 ? setupMs : 0, captureMs = received - start,
-                            readbackMs = mapped - received, encodeMs = clock.Elapsed.TotalMilliseconds - mapped,
-                            png = Convert.ToBase64String(stream.ToArray()) };
-                        if (sent == count) { captured = true; return row; }
-                        output.WriteLine(Zenny.Json(row));
-                        deadline = clock.Elapsed.TotalMilliseconds + 3000;
+                            readbackMs = mapped - received, convertMs = converted - mapped,
+                            compareMs = compared - converted, encodeMs = encoded - compared,
+                            duplicates, duplicateCompareMs,
+                            png = Convert.ToBase64String(stream.GetBuffer(), 0, (int)stream.Length) };
                     }
                 }
                 finally { Slot<Unmap>(context, 15)(context, staging, 0); }
+                if (sent == count) { captured = true; return row; }
             }
             finally { while (cleanup.Count > permanent) cleanup.Pop()(); }
+            // A slow consumer must not hold the mapped resource or frame pool lease.
+            output.WriteLine(Zenny.Json(row));
+            deadline = clock.Elapsed.TotalMilliseconds + 3000;
         }
     }
 
@@ -213,6 +227,14 @@ sealed class Gpu : IDisposable
         uint pid = uint.Parse(args[2]);
         using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true })
         {
+            bool ok;
+            output.WriteLine(Zenny.Json(Request(window, pid, count, output, out ok)));
+            return ok ? 0 : 1;
+        }
+    }
+
+    internal static object Request(IntPtr window, uint pid, int count, StreamWriter output, out bool ok)
+    {
         bool success = false;
         object result = null;
         var worker = new Thread(delegate() {
@@ -226,9 +248,8 @@ sealed class Gpu : IDisposable
         worker.SetApartmentState(ApartmentState.MTA);
         worker.Start();
         bool done = worker.Join(count == 1 ? 10000 : Timeout.Infinite);
-        string json = done ? Zenny.Json(result) : Zenny.Json(new { status = "TIMEOUT", stage = "worker" });
-        output.WriteLine(json);
-        return done && success ? 0 : 1;
-        }
+        ok = done && success;
+        if (!done) return new { status = "TIMEOUT", stage = "worker" };
+        return result;
     }
 }

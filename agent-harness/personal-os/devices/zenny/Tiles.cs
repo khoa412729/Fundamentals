@@ -13,7 +13,7 @@ static partial class Realtime
     [DllImport("msvcrt.dll", CallingConvention = CallingConvention.Cdecl)]
     static extern int memcmp(IntPtr left, IntPtr right, UIntPtr size);
 
-    sealed class History
+    internal sealed class History
     {
         internal const int Edge = 128;
         byte[] prior;
