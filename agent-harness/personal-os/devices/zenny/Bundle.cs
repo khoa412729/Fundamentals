@@ -304,10 +304,11 @@ static class Bundle
                 string intent = Path.Combine(dir, "intent.txt");
                 string key = "v1 " + format + " " + sha256;
                 if (!inspect) WriteOnce(intent, key);
-                // Serialize writers before touching pending files. A lost process
-                // releases the handle without leaving a stale lock file.
-                using (var reader = new StreamReader(new FileStream(intent, FileMode.Open,
-                    FileAccess.Read, inspect ? FileShare.Read : FileShare.None), Utf8))
+                // Keep the original file object locked across launcher loss until
+                // the last bundle Office worker holding it has also exited.
+                using (var lease = new FileStream(intent, FileMode.Open, FileAccess.Read,
+                    inspect ? FileShare.Read : FileShare.None))
+                using (var reader = new StreamReader(lease, Utf8))
                 {
                     if (reader.ReadToEnd() != key) throw new InvalidDataException();
                     phase = "html";
@@ -326,7 +327,7 @@ static class Bundle
                             if (!inspect && (File.Exists(Path.Combine(dir,"stop")) || (stopPath != null && File.Exists(stopPath)))) { row["status"] = "STOPPED"; return row; }
                             string result = Publish(dir, "report." + ext, inspect, row, delegate(string stage) {
                                 if (ext == "pdf") return Render(html, stage, text, desktop, row);
-                                Office.Document(source, stage, false);
+                                Office.BundleDocument(source, stage, lease, input);
                                 return Digest(stage);
                             });
                             row[ext] = result;
