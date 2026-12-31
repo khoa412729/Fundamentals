@@ -167,7 +167,7 @@ function page(op, step, url) {
         element.click()
         return 'DISPATCHED'
     }
-    if (!(element instanceof HTMLInputElement || element instanceof HTMLTextArea) ||
+    if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) ||
         element.type === 'password' || element.type === 'file') return 'UNSUPPORTED'
     if (element instanceof HTMLInputElement && ['checkbox','radio','button','submit','reset','image'].includes(element.type))
         return 'UNSUPPORTED'
