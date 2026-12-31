@@ -27,7 +27,7 @@ static class Browser
 
     // A separate desktop job runs one trusted, pinned array in one profile.
     // Recheck ownership and cooperative stop between steps, retain no DOM data.
-    internal static Map DesktopBatch(string source, string hash, string desktop, string prefix)
+    internal static Map DesktopBatch(string source, string hash, string desktop, string prefix, string dir, string parent)
     {
         var row = new Map { {"status", "RECONCILE"}, {"completed", 0} };
         var watch = Stopwatch.StartNew();
@@ -43,6 +43,31 @@ static class Browser
             if (steps == null || steps.Count == 0) throw new InvalidDataException();
             foreach (object item in steps)
                 if (!(item is Map) || !((Map)item).ContainsKey("op")) throw new InvalidDataException();
+            if (parent != null)
+            {
+                row["parentJob"] = parent;
+                // Derive a fresh observation from the pinned original plan.
+                // Never send the original action or arbitrary extra steps.
+                var prior = Bundle.Status(dir, parent, false);
+                if (!"RECONCILE".Equals(prior["status"]) || !prior.ContainsKey("planHash") ||
+                    !hash.Equals(prior["planHash"]) || (int)prior["steps"] != steps.Count)
+                    throw new InvalidDataException();
+                int index = (int)prior["completed"];
+                var action = (Map)steps[index];
+                if (!"click".Equals(action["op"])) throw new InvalidDataException();
+                var witness = (Map)action["witness"];
+                string url = (string)witness["url"], selector = (string)witness["verify"], expected = (string)witness["equals"];
+                var uri = new Uri(url, UriKind.Absolute);
+                if ((uri.Scheme != "https" && uri.Scheme != "http") ||
+                    String.IsNullOrEmpty(selector) || String.IsNullOrEmpty(expected)) throw new InvalidDataException();
+                steps = new object[] { new { op = "open", url }, new { op = "check", verify = selector, equals = expected } };
+                row["checkedStep"] = index + 1;
+            }
+            else
+            {
+                row["planHash"] = hash;
+                foreach (Map item in steps) item.Remove("witness");
+            }
             row["steps"] = steps.Count;
             using (var child = Start())
             {
@@ -61,7 +86,7 @@ static class Browser
                         row["edgeThreads"] = Desktop.Witness(pid, desktop);
                         // Publish only a verified prefix. After a crash the next step
                         // might already have taken effect. Never replay automatically.
-                        Bundle.Progress(prefix, completed, steps.Count);
+                        Bundle.Progress(prefix, completed, steps.Count, parent == null ? hash : null);
                         if (File.Exists(prefix + ".stop")) { status = "STOPPED"; break; }
                         byte[] data = encoding.GetBytes(Zenny.Json(new object[] { step }) + "\n");
                         pipe.Write(data, 0, data.Length);
@@ -82,7 +107,11 @@ static class Browser
             }
         }
         catch (Exception e) { row["error"] = e.GetType().Name; }
-        finally { row["ms"] = watch.ElapsedMilliseconds; }
+        finally
+        {
+            row["ms"] = watch.ElapsedMilliseconds;
+            if (parent != null) row["effect"] = "VERIFIED".Equals(row["status"]) ? "MATCH" : "UNCONFIRMED";
+        }
         return row;
     }
 

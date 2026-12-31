@@ -118,6 +118,34 @@ class ReportDialogTest
                 Console.WriteLine("PASS history scope, metadata, source digest binding and inspection");
                 Console.WriteLine("PASS hidden report dialog handlers, pin, stop marker, resume, inspect, repeat");
             }
+            using (dialog = (Form)Activator.CreateInstance(assembly.GetType("Dashboard+DetachedDialog", true)))
+            {
+                var handle = dialog.Handle;
+                string id = Guid.NewGuid().ToString("N");
+                string prefix = Path.Combine(parent, "zh-" + id);
+                File.WriteAllText(prefix + ".progress", "{\"completed\":2,\"steps\":4}");
+                File.WriteAllText(Path.Combine(parent, "zh-invalid.json"), "{}");
+                using (var active = new FileStream(prefix + ".run", FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    Call("Discover", parent);
+                    WaitFor("1 job found");
+                    var jobs = (ComboBox)Field("jobs");
+                    if (jobs.Items.Count != 1 || (string)jobs.Items[0] != id) throw new Exception("Job scope");
+                    jobs.SelectedIndex = 0;
+                    WaitFor("RUNNING");
+                    if (!Field("stop").Enabled || !Field("output").Text.Contains("\"completed\":2"))
+                        throw new Exception("Expected active browser progress");
+                    Click("stop");
+                    WaitFor("STOP_REQUESTED");
+                    if (File.ReadAllText(prefix + ".stop") != id || Field("stop").Enabled)
+                        throw new Exception("Cooperative cancellation");
+                }
+                File.WriteAllText(prefix + ".json", "{\"status\":\"STOPPED\",\"completed\":2,\"steps\":4}");
+                Click("reload");
+                WaitFor("STOPPED");
+                if (Field("stop").Enabled) throw new Exception("Terminal job");
+                Console.WriteLine("PASS detached job discovery, progress, stop request, terminal receipt fixture");
+            }
         }
         finally { Directory.Delete(parent,true); }
     }

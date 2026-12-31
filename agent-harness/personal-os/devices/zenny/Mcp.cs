@@ -17,7 +17,7 @@ static class Mcp
         return new {
             name = "zenny_" + name, description,
             inputSchema = new { type = "object", properties = fields, required = keys, additionalProperties = false },
-            annotations = new { readOnlyHint = read, openWorldHint = name == "desktop_browser" }
+            annotations = new { readOnlyHint = read, openWorldHint = name == "desktop_browser" || name == "desktop_readback" }
         };
     }
     static object BatchTool(string name, string description, object item)
@@ -32,7 +32,7 @@ static class Mcp
     }
 
     static readonly object[] Tools = {
-        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), pdf(target) to new absolute PDF path, scroll(selector) with viewport hit test, snapshot(optional selector and limit) lists controls without values, wait(selector) for enabled visible element, inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
+        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), upload(selector,source,sha256) exposes file to page, pdf(target) to new absolute PDF path, scroll(selector) with viewport hit test, snapshot(optional selector and limit) lists controls without values, wait(selector) for enabled visible element, inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
             new { type = "object", properties = new { op = new { type = "string" } }, required = new[] { "op" }, additionalProperties = true }),
         BatchTool("batch", "Run ordered local steps with full zenny_ tool name and arguments. Stops on error. Use individual calls for image results and edge steps.",
             new { type = "object", properties = new { name = new { type = "string" }, arguments = new { type = "object" } }, required = new[] { "name", "arguments" }, additionalProperties = false }),
@@ -41,6 +41,8 @@ static class Mcp
         Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
         Tool("desktop_fonts", "List font names in a temporary Character Map on a separate desktop.", true),
         Tool("desktop_font", "Select and read back an exact font name in a temporary Character Map on a separate desktop.", false, "font"),
+        Tool("dialog", "Select a pinned local file in a temporary Windows Open dialog on a separate desktop.", false, "path", "sha256"),
+        Tool("desktop_readback", "Start a fresh Edge observation of the pinned witness for an uncertain click. Poll bundle_status. Never resubmits the click.", false, "source", "directory", "sha256", "job"),
         Tool("desktop_browser", "Run trusted UTF-8 JSON array of zenny_edge steps pinned by SHA256 on a fresh desktop. Poll bundle_status. Check effects before retrying.", false, "source", "directory", "sha256"),
         Tool("desktop_pdf", "Start a local PDF report worker on a separate Windows desktop object. Use bundle_status with job and directory. No separate account or clipboard.", false, "source", "directory", "sha256"),
         Tool("bundle_start", "Start independent local report export. Save job ID and directory. Inspect before retrying.", false, "source", "directory", "sha256", "format"),
@@ -236,6 +238,13 @@ static class Mcp
             var data = Zenny.Probe(true);
             if (data == null) return Result(new { status = "UNAVAILABLE" }, true);
             return Result(data, false);
+        }
+        if (name == "zenny_dialog" && args.Count == 2)
+            return Result(Dialog.Execute(Field(args,"path"), Field(args,"sha256")), false);
+        if (name == "zenny_desktop_readback" && args.Count == 4)
+        {
+            var check = Bundle.Start(Field(args,"source"), Field(args,"directory"), Field(args,"sha256"), "readback-" + Field(args,"job"), true);
+            return Result(check, Field(new JavaScriptSerializer().Deserialize<Map>(Zenny.Json(check)), "status") != "STARTED");
         }
         if (name == "zenny_desktop_fonts" && args.Count == 0)
             return Result(Desktop.Execute(new[] {"desktop", "fonts"}), false);
