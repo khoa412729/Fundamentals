@@ -2,9 +2,41 @@ name: Personal AI OS CI
 on:
   push:
     branches: [main]
-    paths: ['agent-harness/**', '.github/workflows/personal-os-runtime-ci.yml']
+    paths:
+      - 'agent-harness/**'
+      - '.github/workflows/**'
+      - '**/AGENTS*.md'
+      - '**/CLAUDE.md'
+      - '**/GEMINI.md'
+      - '**/.claude/**'
+      - '**/.codex/**'
+      - '**/.gemini/**'
+      - '**/.agents/**'
+      - '**/.claude-plugin/**'
+      - '**/plugin.json'
+      - '**/*mcp.json'
+      - '**/SKILL.md'
+      - '.gitmodules'
+      - 'ai-skills/**'
+      - 'portable-ai-context/**'
   pull_request:
-    paths: ['agent-harness/**', '.github/workflows/personal-os-runtime-ci.yml']
+    paths:
+      - 'agent-harness/**'
+      - '.github/workflows/**'
+      - '**/AGENTS*.md'
+      - '**/CLAUDE.md'
+      - '**/GEMINI.md'
+      - '**/.claude/**'
+      - '**/.codex/**'
+      - '**/.gemini/**'
+      - '**/.agents/**'
+      - '**/.claude-plugin/**'
+      - '**/plugin.json'
+      - '**/*mcp.json'
+      - '**/SKILL.md'
+      - '.gitmodules'
+      - 'ai-skills/**'
+      - 'portable-ai-context/**'
 permissions:
   contents: read
 jobs:
@@ -15,7 +47,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Report changed instruction inputs on the merge or push commit
+        run: python3 -B agent-harness/resource/instruction-receipt.py "$(git --no-replace-objects rev-parse HEAD^1)" "$(git --no-replace-objects rev-parse HEAD)"
       - run: node agent-harness/personal-os/regression.mjs
+      - run: node agent-harness/personal-os/devices/self-test.mjs
+      - run: node --test agent-harness/personal-os/disclosure-test.mjs
+      - run: python3 -B agent-harness/resource/test_attribution.py
+      - run: python3 -B agent-harness/resource/instruction-receipt-test.py
       - run: python3 -B agent-harness/personal-os/devices/zenny_status_test.py
       - run: python3 -B agent-harness/personal-os/devices/zenny_receipts_test.py
       - run: python3 -B agent-harness/personal-os/devices/zenny_recovery_test.py

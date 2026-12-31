@@ -2,7 +2,7 @@
 name: poco
 description: Use whenever the owner asks for anything on their POCO Android phone or its Debian guest, in any wording and without naming tools - "mở app", "xem trên điện thoại", "tìm trên YouTube", "chụp màn hình", "chép tệp", "kiểm tra máy", Messenger, Wild Rift, Settings, long jobs, building or releasing POCO Harness (formerly AI Connector). Reached through Remote Desktop Commander (device "POCO"), Claude Remote Control, or Codex in Debian. Teaches how to choose a route, drive apps on a hidden display, verify and recover; it grants no permissions.
 metadata:
-  version: "2026-12-30.2"
+  version: "2026-12-31.1"
 ---
 
 # POCO
@@ -24,13 +24,13 @@ Below, `$R` stands for the runtime folder in Debian, `~/AI-Workspace/Runtime/POC
 
 No tool for either way: load the Desktop Commander connector (its tools may be deferred; search for them), then `list_devices` and pick POCO.
 
-First call. It shows whether the screen, ADB, Debian and jobs are ready, and brings the shared guides up to date:
+First call. Check screen, ADB, Debian and jobs. Fetch the candidate separately from the linked guides.
 
 ```sh
-node "$POCO" android core; node "$POCO" exec 'git -C ~/AI-Workspace/Repositories/Fundamentals pull -q --ff-only; grep -m1 version: ~/AI-Workspace/Knowledge/Skills/poco/SKILL.md; python3 ~/AI-Workspace/Runtime/POCO-Agent/app_session.py list'
+node "$POCO" android core; node "$POCO" exec 'git -C ~/AI-Workspace/Repositories/Fundamentals fetch -q --no-recurse-submodules origin main && git -C ~/AI-Workspace/Repositories/Fundamentals rev-parse HEAD FETCH_HEAD; grep -m1 version: ~/AI-Workspace/Knowledge/Skills/poco/SKILL.md; python3 ~/AI-Workspace/Runtime/POCO-Agent/app_session.py list'
 ```
 
-In Debian: `$RUN python3 $R/ui_agent.py core`, and the same `git` line. If the version is newer than this page, read that file instead. `DEVICE_LOCKED` is normal: hidden displays work while the phone is locked and dark.
+In Debian: `$RUN python3 $R/ui_agent.py core`, and the same `git` line. For a changed revision follow [loading](references/loading.md) before activating changed instructions. Keep using verified guides for independent work. `DEVICE_LOCKED` is normal: hidden displays work while the phone is locked and dark.
 
 ## 2. Choose the route
 

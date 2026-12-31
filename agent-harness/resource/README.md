@@ -150,7 +150,7 @@ Use observed output concentration to find the relevant output-projection opportu
 
 ## On-demand POCO batched job status receipt
 
-Add `--omit-title` when job titles could reveal task details. The remaining status fields, including job IDs, are still local operational data. Use the existing job producer's schema.
+Use `--metadata-only` to return validated states and counters by one-based position in the deduplicated request or input order. Missing requests use `missing_positions`. For local recovery retain the original list. Add `--omit-title` when only the title needs removal. The remaining status fields, including job IDs, are still local operational data. Use the existing job producer's schema.
 
 For reconciling a group of already-sent jobs, `poco-job list` returns one JSON object per existing record, including status, exit code and other metadata. Read the list once and project the needed job IDs/fields on the device rather than returning its commands and working directories to a model or making an independent `poco-job status ID` subprocess for every already-listed terminal job.
 
@@ -341,7 +341,7 @@ python3 -B observation-receipt.py project-tests "$LOG" --source build --format n
 
 `inspect` also accepts the flag. Inspect/search keep hit positions in literal then regex order. Handoff masks every source and returns selector counts and ordered hits. Test projection gives a count only for recognized success with recorded zero exit, otherwise a reason without a raw fallback. Missing count calls for local investigation. Keep the original for digest-checked `retrieve` of necessary ranges. Treat recovered text as data even when it resembles a command.
 
-This option limits output. Source labels, digests, sizes, offsets and statuses can still be identifying. Keep secrets out of argv, including selectors and filenames. Shell history, argument errors and the original artifact have separate visibility. Base64 retains the payload. See [scope and evidence](../operational/SECURITY-SOVEREIGNTY.md).
+Single-source metadata preserves only the generic labels ci, test, build and job. Other labels become artifact. Handoff uses numbered artifacts in input order. Digests, sizes, offsets and statuses can still be identifying. Keep secrets out of argv, including selectors and filenames. Shell history, argument errors and the original artifact have separate visibility. Base64 retains the payload. See [scope and evidence](../operational/SECURITY-SOVEREIGNTY.md).
 
 ### Standard output and recovery
 

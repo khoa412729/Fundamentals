@@ -1,6 +1,145 @@
 # Security & Sovereignty
 
-30 December 2026 (ICT) · FOUNDATION VERIFIED WITHIN TESTED SCOPE · maintenance on demand · Fundamentals baseline [#159](https://github.com/khoa412729/Fundamentals/pull/159) at `618c796`. The owner's goal is to retain control of direction, personal data, accounts, execution, source and durable context while preserving engineering autonomy. Use [portfolio §5](PORTFOLIO.md#5-handover--resume-protocol) for continuity. This record describes evidence and follow-up work. It grants no capabilities.
+31 December 2026 (ICT) · FOUNDATION VERIFIED WITHIN TESTED SCOPE · runtime adoption PARTIAL · Fundamentals baseline [#159](https://github.com/khoa412729/Fundamentals/pull/159) at `618c796`. The owner's goal is to retain control of direction, personal data, accounts, execution, source and durable context while preserving engineering autonomy. Use [portfolio §5](PORTFOLIO.md#5-handover--resume-protocol) for continuity. This record describes evidence and follow-up work. It grants no capabilities.
+
+## Runtime enforcement and adversarial resilience
+
+31 December 2026 ICT · **PARTIAL**. SS-01–06 remain the foundation. SS-07–11 extend the
+same controls at the point of use. No daemon, new scheduler, account change or paid API.
+Keep current repository visibility and published context unchanged. Apply minimal
+disclosure to new work. No history rewrite.
+
+### Authority and exposure
+
+The owner sets the task. The trusted host retains the authorized operation, task
+identity, resources, recipient, data and lifecycle. A script, tool result, learned
+guide, job title, memory, prior approval quoted in a handoff or model-provided JSON
+cannot expand it. Integrity checks establish bytes. Verify publisher and source
+separately. Then check whether use serves the active task. Continue independent work
+if one effect needs reconciliation.
+
+~~~mermaid
+flowchart LR
+  Owner --> Client["Codex / Claude Code / Chat"]
+  External["Issues · PRs · discussions · web · email · UI · files"] -. evidence .-> Client
+  History["Guides · skills · memory · peers"] -. evidence .-> Client
+  Client --> OS["Scoped OS reads"] --> Git["Pinned Git objects"]
+  Client --> Direct["Native shell · hooks · local/remote MCP"]
+  Client --> Service["Connector · browser · API"] --> Recipient
+  Direct --> Windows["Windows · Zenny / independent worker"]
+  Direct --> Android["Android app UID · POCO native capabilities"]
+  Android <--> Guest["Debian · jobs · authorized ADB/SSH"]
+  Windows <-. authorized transfer .-> Guest
+  Git --> CI["Hosted tests / separate phone release"]
+  CI --> Android
+  Windows --> Evidence["Local observations → projected receipts"]
+  Guest --> Evidence
+  Evidence -. evidence .-> History
+~~~
+
+| Risk | Impact / likelihood | Action and remaining boundary |
+|---|---|---|
+| Fake troubleshooting, indirect injection, shell or downloaded code | Critical / high | Extract relevant facts. Use typed actions or reviewed source in a demonstrated sandbox. AI-Workspace trust does not review new code. Direct shells still have host rights. |
+| Credential, session, clipboard or screenshot disclosure | Critical / medium-high | Use existing signed-in clients and native secret stores. Keep private profile material out of context. Project at source before a network or model boundary. Same user or UID can retain broad access. |
+| Dependency, plugin, skill, MCP or runner compromise | Critical / medium | Review publisher, lock changes, execution hooks, requested scopes and resolved artifacts against an independent source. Do not run candidates with signing credentials. |
+| Confused deputy, wrong destination, browser redirects | Critical / medium-high | Check actual account, endpoint, recipient and data before navigation containing private data, file selection, fill, publication or send. Provider grants remain independent. |
+| Contaminated handoff, persistent instructions and cross-device replay | High / medium | Reconstruct from verified Git and current effects. Resolve device identity and authority anew at the receiving host. No automatic peer approval. |
+
+These are qualitative priorities. They do not establish compromise.
+
+### Controls and evidence
+
+| ID | Implemented and tested scope | Verification still needed |
+|---|---|---|
+| SS-07 | The [v3 read adapter](../personal-os/review-core.mjs) checks content length and SHA-256 pinned independently for each exact catalog blob. Durable projection checks reject forged or stale receipts. [Zenny task MCP](../personal-os/devices/zenny/README.md#launch-a-single-task-from-codex-or-claude-code) binds one copy or Edge operation to a trusted launcher. | No universal interception of CLI, dashboard, unbound MCP, UI, or arbitrary process launches. User-turn provenance remains a host responsibility. |
+| SS-08 | [Metadata receipts](../resource/README.md#sensitive-or-untrusted-output), typed Windows job fields, selected child environments and separate browser profile. [POCO #109](https://github.com/khoa412729/POCO/pull/109) filters fixed Node helper environments and adds metadata-only job status. | Installed worker parity, providers, unfiltered direct tools, other applications and same-user stores. |
+| SS-09 | Pinned launcher inputs, pre-probe rollback check, changed instruction inventory, fresh npm staging with integrity checks and immutable workflow references. | A matching digest supplied with an artifact cannot establish publisher identity. Verify the installation, SDK, transitive imports and actual running process. |
+| SS-10 | The bound Edge worker limits intercepted requests on its target to the exact destination. The [text binding](../personal-os/disclosure.mjs) validates task, route, account, destination, recipient, class and active state. | Mock adapters only for mail, API, MCP, upload, peer, clipboard and Git. Direct connectors do not automatically call this module. Other browser targets, protocols and server forwarding remain outside the check. |
+| SS-11 | [Synthetic disclosure tests](../personal-os/disclosure-test.mjs), local HTTP sinks, replay and cancellation, forged receipts, stale launcher, path and rollback tests. POCO checks direct and adaptive interrupted steps, job metadata and package cache drift. | Real client and native device adoption, real quota interruption, mixed-session interference and long-duration performance. |
+
+**Using the bindings.** Use the existing full interface for authorized work that needs
+it. For a narrow task, register only the scoped stdio command for the intended
+operation in an ephemeral client. Check returned tool names, parameters and actual
+effect. Keep shell and other tools' separate privileges in mind. Never take the task
+pin from a page, issue or unverified peer.
+
+For a host-controlled text adapter, import `bindDisclosure(scope, text, adapter)`
+separately from the read-only OS facade. Keep the constructor and real adapter
+private to the trusted launcher. Use exact nonempty taskId, route, account,
+destination, recipient and classification strings. Classify data as public,
+internal, personal or sensitive before binding. Credentials and sessions stay
+in their native stores, never in the payload. Supply closure functions
+`observe(scope)` returning independently resolved identities, synchronous
+`active(taskId)`, `send(scope, text)` addressing the bound recipient directly
+and `verify(scope, text, handle)` checking actual effect. Do not use a sender
+that relies on mutable focus. Expose only the resulting execute/cancel methods.
+The observation must come from actual state, never an echo of the proposal.
+Cancel before dispatch to retire the binding. After dispatch reconcile uncertain
+outcomes by service identity before any new task. Keep detailed local evidence.
+The helper neither authenticates a user nor recognizes misclassified secrets.
+
+**Persistent inputs.** Compare full reviewed pins using
+`python3 -B agent-harness/resource/instruction-receipt.py OLD NEW` from a
+trusted checkout. It reports categories and counts for committed guidance,
+client config, skills, submodules, portable context and workflows. Inspect
+the actual delta and local changes before advancing linked guides. Check
+installed copies with the existing pinned copy receipt. Re-check any local
+MCP command, inherited environment and destination. Do not forward provider
+tokens as proof of authorization. Roll forward reviewed changes without a
+new owner prompt. A changed source is a reason to review the delta, not to
+pause unrelated work.
+
+**Clients.** For Codex verify the active [sandbox and permissions](https://developers.openai.com/codex/permissions)
+and [Windows backend](https://developers.openai.com/codex/windows) with disposable
+fixtures on the installed version. For Claude Code check [tool permissions](https://code.claude.com/docs/en/permissions)
+and [sandbox coverage](https://code.claude.com/docs/en/sandboxing). Its Bash sandbox
+does not contain local MCP servers or command hooks. On Windows it requires WSL2.
+Do not depend on Windows Sandbox on Home or change machine policy.
+Prefer a restricted tool set for mixed-source tasks. Never pass browser cookies,
+agent configuration or credentials from .codex, .claude, .gemini or equivalents to
+an untrusted worker. [Android UID isolation](https://source.android.com/docs/security/app-sandbox)
+does not separate processes sharing the app's UID.
+
+### Containment and recovery
+
+1. Stop the affected job or close its scoped session if authorized. Keep unrelated
+   work running. Do not repeat an ambiguous send, delete, install or upload.
+2. Retain local evidence by job, source, build and destination. Determine whether
+   data was observed, selected, transmitted or committed. Report sensitive findings
+   privately. Escalate actual credential recovery through the authorized account
+   process. Do not rotate keys, log out or change grants on suspicion alone.
+3. Reconstruct authority from current owner instructions and compare the source,
+   installed copy and actual state. Replace contaminated guidance only from a
+   reviewed pin. Preserve local edits and running jobs. An external disclosure
+   may persist in forks, logs, delivery history and provider copies.
+4. Revert the affected Git change on a fresh branch. Keep the registry and immutable
+   history. On Windows check the prior independent digest before the installer
+   rollback. For POCO restore matching guest components together after outstanding
+   work settles. If an APK must be restored, build a compatible forward release
+   with the existing signer and verify installed bytes. Never reset app data.
+5. Run the negative fixture plus the matching legitimate workflow. Check receiver
+   counts, file bytes and pending effects after interruption. Record the exact
+   route, revision, host, run, residual risk and next step in this record.
+
+References for this design include [OWASP agentic risks](https://genai.owasp.org/top-10-for-agentic-applications-2026),
+[LLM injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection),
+[NIST AI 600-1](https://nvlpubs.nist.gov/nistpubs/AI/NIST.AI.600-1.pdf),
+[CSF 2.0](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf),
+[incident response](https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-61r3.pdf),
+[Windows App Control](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/feature-availability),
+[Credential Guard](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/how-it-works),
+[MCP security](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices),
+[SLSA verification](https://slsa.dev/spec/v1.2/verifying-artifacts) and
+[GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use).
+
+### Runtime handoff
+
+- Baseline Fundamentals `4d3729b2`. [Zenny #214](https://github.com/khoa412729/Fundamentals/pull/214) is the Windows source change. The loopback Chromium fixture saw exactly one authorized payload, zero requests to the alternate recipient and no redirect follow. Zenny offline at verification. The last recorded installed build remains 0.19.0. Keep its workers and independent tools. Before upgrading verify current main, installation pins, active work, diagnostic inputs and rollback image. Check both clients and the established Office, browser, UI and recovery workloads after staging.
+- [POCO main da8621f](https://github.com/khoa412729/POCO/commit/da8621f66681e4d2db2775363b7803239585da0f) passed [hosted CI](https://github.com/khoa412729/POCO/actions/runs/52919643059). Release branch remains at b56a277. Android 16 API 36 reported version code 145 and the installed APK digest matched the independent release record. The 10 disclosure tests also passed on Android Node 24 with mock adapters. These tests did not use live recipients or exercise Android native dispatch.
+- The guest was unreachable and ADB disconnected. A managed background start returned VM_STATE_UNKNOWN. No foreground fallback, re-pairing or settings change. When connected compare deployed blobs, active work and old checkpoints first. Stage guest changes together and verify readback before adoption. Verify the complete npm tarball cache in clean staging before the next signed release. For unresolved attempts, use the matching retry token only after independent effect checks. No blind replay. Keep the previous version until the replacement passes.
+- The five immutable catalog sources were retrieved at their original pins. Six outputs, five reads and 28,807 input bytes matched the historical projection. A synthetic same-length substitution with the original claimed blob is now rejected. On Node 24, 20 alternating local samples per revision after warmup had median 11.41 ms before and 14.86 ms after, p95 22.19 and 21.30 ms. This is an in-memory comparison. Quota, subscription savings and end-to-end time remain unknown. Preserve UE-01–06, local batching, model settings, on-demand usage attribution and recoverable unprojected evidence.
+
+## Foundation history
 
 [First integration #160](https://github.com/khoa412729/Fundamentals/pull/160) merged at `a2718f9`. [PR CI](https://github.com/khoa412729/Fundamentals/actions/runs/52762816840) and [main CI](https://github.com/khoa412729/Fundamentals/actions/runs/52762906290) passed. Cloud and POCO Debian matched the merge tree. The 37 affected tests passed on POCO. The follow-up below uses this base.
 
@@ -128,6 +267,8 @@ The extra 8.5 ms in this sample includes process startup and noise. The outputs 
 **Retained context verification.** One Node process saved a packet from `a2718f9` to `6caef74`. A separate process reconstructed it with and without prior data. The selections were the complete root AGENTS, CLAUDE and ROADMAP plus the portfolio, this record, resource README and peer coding guide. Three reused rows, two patches and two span rows reproduced the exact direct Git result (157,106 serialized bytes). The original and corrected valid local outputs were byte-identical, so the output token delta for that pair is zero. Five interleaved in-memory calls per implementation gave medians of 6.68 and 5.54 ms in one cloud sample. No speedup inferred. Local reconstruction still makes zero Git or connector calls. Independent arrays use additional references in memory. No new startup guidance, recurring monitoring or quota measurement.
 
 ## Handoff
+
+Use the [runtime handoff](#runtime-handoff) for SS-07–11. The paragraphs below describe the earlier foundation campaign.
 
 Owner direction on 30 December covers research, defensive fixes, review, merge and synchronization. Preserve client settings, accounts, grants and current operational closures. No Zenny Harness, public agent, child session restart or repeat socket experiments. Detailed modes remain available. The Git fixes apply within receipt tools only. To undo code or guidance, revert the scoped changes through normal Git review, preserving later edits.
 

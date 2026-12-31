@@ -1,19 +1,28 @@
 # How each client gets the POCO skill
 
+Before advancing a checkout linked to running clients, verify its origin, the
+candidate commit against GitHub and the actual delta. From the trusted current
+checkout run `python3 -B agent-harness/resource/instruction-receipt.py OLD NEW`
+with the two full SHAs when available. Inspect changed guides, hooks, skills,
+scripts and referenced destinations. Review the Git diff directly on sparse or
+older checkouts. Keep uncommitted work. Fast-forward a clean main checkout to
+that exact reviewed SHA with `git merge --ff-only NEW`. Compare the linked
+copies before using new content. A version string cannot establish authority.
+
 One source: `ai-skills/local/poco` on Fundamentals `main`. Everything else points to it or is a dated copy of `SKILL.md`. Change the source, raise `version` in its header, then do the steps below that apply.
 
 | Client | How it loads | After a change |
 | --- | --- | --- |
 | Claude Chat, Cowork, cloud Claude Code | Plugin `poco` on the owner's claude.ai account. Claude picks it from the description | Upload a new version (below) |
-| Claude Code in Debian (Claude Remote Control) | `~/.claude/skills/poco`, a link into Debian's Fundamentals checkout. The account copy is there too | `git pull` in that checkout |
-| Codex in Debian | `~/.codex/skills/poco`, the same link | `git pull` in that checkout |
-| ChatGPT and any client with only Desktop Commander | `python3 unified_runtime.py --skill-context` returns this guide with links to shared device references. The owner pastes the text in [chatgpt-instructions.md](https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/personal-os/devices/references/chatgpt-instructions.md) into the project once | `git pull` in that checkout |
+| Claude Code in Debian (Claude Remote Control) | `~/.claude/skills/poco`, a link into Debian's Fundamentals checkout. The account copy is there too | Reviewed fast-forward above |
+| Codex in Debian | `~/.codex/skills/poco`, the same link | Reviewed fast-forward above |
+| ChatGPT and any client with only Desktop Commander | `python3 unified_runtime.py --skill-context` returns this guide with links to shared device references. The owner pastes the text in [chatgpt-instructions.md](https://github.com/khoa412729/Fundamentals/blob/main/agent-harness/personal-os/devices/references/chatgpt-instructions.md) into the project once | Reviewed fast-forward above |
 | Claude Code or Codex in a repository checkout | `AGENTS.md` of POCO and Fundamentals name the skill | Nothing |
 
 In Debian the poco link tracks ai-skills/local/poco. Shared device references are in agent-harness/personal-os/devices.
 
 ```sh
-cd ~/AI-Workspace/Repositories/Fundamentals && git sparse-checkout add ai-skills/local/poco && git pull --ff-only
+cd ~/AI-Workspace/Repositories/Fundamentals && git sparse-checkout add ai-skills/local/poco
 for d in ~/AI-Workspace/Knowledge/Skills ~/.claude/skills ~/.codex/skills; do ln -sfn "$PWD/ai-skills/local/poco" "$d/poco"; done
 ```
 
