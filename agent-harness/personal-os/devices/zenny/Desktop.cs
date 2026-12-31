@@ -273,10 +273,13 @@ sys.exit(73)
     static object OpenInEditor(IntPtr desktop, Child child, string name, string path, Stopwatch clock)
     {
         IntPtr dialog = IntPtr.Zero, edit = IntPtr.Zero;
-        while (edit == IntPtr.Zero)
+        long stableSince = 0;
+        while (true)
         {
             if (WaitForSingleObject(child.process, 50) != 258) throw new IOException("Editor exited");
             if (clock.ElapsedMilliseconds > 15000) throw new TimeoutException("Editor dialog");
+            IntPtr priorDialog = dialog, priorEdit = edit;
+            dialog = edit = IntPtr.Zero;
             int matches = 0;
             EnumDesktopWindows(desktop, delegate(IntPtr h, IntPtr unused) {
                 if (EditorDialog(child, name, h))
@@ -293,11 +296,16 @@ sys.exit(73)
                 return true;
             }, IntPtr.Zero);
             if (matches > 1) throw new InvalidDataException("Ambiguous filename");
+            // Initial shell navigation can destroy and replace the edit.
+            // Reacquire only before the first write, never repeat submission.
+            if (matches == 0 || priorDialog != dialog || priorEdit != edit ||
+                !StillOwned(desktop, child, name, dialog, edit))
+                stableSince = clock.ElapsedMilliseconds;
+            else if (clock.ElapsedMilliseconds - stableSince >= 500) break;
         }
         // Wait for initial folder navigation. WM_SETTEXT and WM_GETTEXT are
         // system-marshalled across processes. Never send CDM_* pointers here.
-        Thread.Sleep(500);
-        if (!StillOwned(desktop, child, name, dialog, edit)) throw new InvalidOperationException();
+
         var value = new StringBuilder(path, path.Length + 2);
         UIntPtr result;
         if (TextMessage(edit, 0xC, IntPtr.Zero, value, 0x22, 1500, out result) == IntPtr.Zero ||
