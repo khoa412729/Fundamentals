@@ -69,6 +69,22 @@ with tempfile.TemporaryDirectory(prefix="Zenny docs ") as temp:
             paragraphs = ["".join(t.text or "" for t in p.findall("./{*}r/{*}t")) for p in xml.findall(".//{*}p")]
             assert "\n".join(paragraphs) == content
     assert run("inspect-bundle", *args)["status"] == "VERIFIED"
+    # A different client can inspect and resume without replaying either app.
+    messages = [dict(id=1, method="initialize", params=dict(protocolVersion="2025-06-18",
+                    capabilities={}, clientInfo=dict(name="handoff", version="1"))),
+                dict(method="notifications/initialized")]
+    for name in ("zenny_inspect_bundle", "zenny_bundle"):
+        messages.append(dict(id=len(messages), method="tools/call", params=dict(name=name,
+            arguments=dict(source=str(src), directory=str(root), sha256=digest, format=args[-1]))))
+    wire = "".join(json.dumps(dict(jsonrpc="2.0", **m)) + "\n" for m in messages)
+    replies = subprocess.check_output([exe, "mcp"], input=wire.encode(), timeout=30).splitlines()
+    assert len(replies) == 3
+    for line in replies[1:]:
+        reply = json.loads(line)["result"]
+        result = json.loads(reply["content"][0]["text"])
+        assert not reply["isError"] and result["pdf"] == "MATCH"
+        if word:
+            assert result["docx"] == "MATCH"
     pending = root / "pending-report.pdf"
     pdf.rename(pending)
     assert run("inspect-bundle", *args, code=1)["pdf"] == "STAGED"
