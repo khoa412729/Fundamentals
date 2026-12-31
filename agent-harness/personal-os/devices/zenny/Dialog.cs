@@ -47,6 +47,9 @@ internal static class Dialog
     [DllImport("user32.dll")] static extern IntPtr SetTimer(IntPtr h, IntPtr id, uint delay, IntPtr callback);
     [DllImport("user32.dll")] static extern bool KillTimer(IntPtr h, IntPtr id);
 
+    [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr window);
+    [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr window, int id);
+
     static string Validate(string path, string sha256)
     {
         string full = Path.GetFullPath(path);
@@ -74,14 +77,17 @@ internal static class Dialog
                 // updating its file name field. Reset on CDN_FOLDERCHANGE.
                 if ((code == -601 || code == -603) && !submitted)
                     SetTimer(child, new IntPtr(73), 350, IntPtr.Zero);
-                if (code == -606 && submitted) accepted = true; // CDN_FILEOK
+                if (code == -606 && submitted) { accepted = true; KillTimer(child, new IntPtr(73)); } // CDN_FILEOK
             }
-            if (msg == 0x113 && w.ToInt32() == 73 && !submitted)
+            if (msg == 0x113 && w.ToInt32() == 73 && !accepted)
             {
-                KillTimer(child, w);
+                // Shell initialization can discard IDOK under load. This owned
+                // dialog only returns a path. Stop on FILEOK or worker timeout.
+                SetTimer(child, w, 750, IntPtr.Zero);
                 uint pid;
                 IntPtr dialog = GetParent(child);
-                if (GetWindowThreadProcessId(dialog, out pid) == thread)
+                if (GetWindowThreadProcessId(dialog, out pid) == thread &&
+                    IsWindowEnabled(dialog) && IsWindowEnabled(GetDlgItem(dialog, 1)))
                 {
                     SendMessage(dialog, 0x468, new IntPtr(0x480), path); // CDM_SETCONTROLTEXT edt1
                     submitted = PostMessage(dialog, 0x111, new IntPtr(1), IntPtr.Zero);
