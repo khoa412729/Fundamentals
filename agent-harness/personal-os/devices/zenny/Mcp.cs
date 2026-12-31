@@ -47,6 +47,8 @@ static class Mcp
         Tool("scroll", "Set native ListBox top index if expected still matches.", false, "root", "pid", "hwnd", "expected", "desired"),
         Tool("bundle", "Create or resume a trusted UTF-8 report in an existing dedicated folder. Lowercase source sha256. format pdf, both (PDF + Word), or office (PDF + Word + Excel from tab-separated lines).", false, "source", "directory", "sha256", "format"),
         Tool("inspect_bundle", "Verify bundle artifacts against intent and local receipts without launching apps.", true, "source", "directory", "sha256", "format"),
+        Tool("word_replace", "Replace one unique literal in a trusted DOCX and verify a NEW DOCX. Absolute paths.", false, "source", "target", "expected", "desired"),
+        Tool("excel_replace", "Edit a literal cell in the first sheet of a trusted XLSX and verify a NEW XLSX. One-based row and column, absolute paths.", false, "source", "target", "row", "column", "expected", "desired"),
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
         Tool("controls", "List same-process native child handles, roles and toggle states. Decimal root HWND and PID.", true, "root", "pid"),
         Tool("read", "Read role and toggle state of a bound control. Decimal HWNDs and PID.", true, "root", "pid", "hwnd"),
@@ -240,6 +242,24 @@ static class Mcp
             var report = Bundle.Run(Field(args,"source"), Field(args,"directory"), Field(args,"sha256"),
                 Field(args,"format"), name == "zenny_inspect_bundle");
             return Result(report, !"VERIFIED".Equals(report["status"]));
+        }
+        if ((name == "zenny_word_replace" && args.Count == 4) ||
+            (name == "zenny_excel_replace" && args.Count == 6))
+        {
+            bool sheet = name == "zenny_excel_replace";
+            string ext = sheet ? ".xlsx" : ".docx";
+            string source = Field(args,"source"), target = Field(args,"target");
+            if (!Absolute(source) || !Absolute(target) ||
+                !ext.Equals(Path.GetExtension(source), StringComparison.OrdinalIgnoreCase) ||
+                !ext.Equals(Path.GetExtension(target), StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException();
+            var edit = new Map { {"expected",Field(args,"expected")}, {"desired",Field(args,"desired")} };
+            if (sheet)
+            {
+                edit.Add("row", Field(args, "row"));
+                edit.Add("column", Field(args, "column"));
+            }
+            return Result(Office.Document(source, target, false, 90000, Zenny.Json(edit)), false);
         }
         if (name == "zenny_copy" && args.Count == 2)
         {
