@@ -53,6 +53,7 @@ static class Mcp
         Tool("scroll", "Set native ListBox top index if expected still matches.", false, "root", "pid", "hwnd", "expected", "desired"),
         Tool("bundle", "Create or resume a trusted UTF-8 report (.txt or .tsv for Office) in an existing dedicated folder. Lowercase source sha256. format pdf, both (PDF + Word), or office (PDF + Word + Excel from tab-separated lines).", false, "source", "directory", "sha256", "format"),
         Tool("inspect_bundle", "Verify bundle artifacts against intent and local receipts without launching apps.", true, "source", "directory", "sha256", "format"),
+        Tool("word_pdf", "Export a trusted DOCX pinned by SHA256 through hidden Microsoft Word to a NEW PDF. Absolute local paths. Check PDF page count and digest. Inspect destination after interruption.", false, "source", "target", "sha256"),
         Tool("word_replace", "Replace one unique literal in a trusted DOCX and verify a NEW DOCX. Absolute paths.", false, "source", "target", "expected", "desired"),
         Tool("excel_replace", "Edit a literal cell in the first sheet of a trusted XLSX and verify a NEW XLSX. One-based row and column, absolute paths.", false, "source", "target", "row", "column", "expected", "desired"),
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
@@ -266,6 +267,8 @@ static class Mcp
                 Field(args,"format"), name == "zenny_inspect_bundle");
             return Result(report, !"VERIFIED".Equals(report["status"]));
         }
+        if (name == "zenny_word_pdf" && args.Count == 3)
+            return Result(Word.Pdf(Field(args,"source"), Field(args,"target"), Field(args,"sha256")), false);
         if ((name == "zenny_word_replace" && args.Count == 4) ||
             (name == "zenny_excel_replace" && args.Count == 6))
         {
