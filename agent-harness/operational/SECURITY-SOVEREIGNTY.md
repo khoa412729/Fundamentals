@@ -2,6 +2,57 @@
 
 31 December 2026 (ICT) · FOUNDATION VERIFIED WITHIN TESTED SCOPE · runtime adoption PARTIAL · Fundamentals baseline [#159](https://github.com/khoa412729/Fundamentals/pull/159) at `618c796`. The owner's goal is to retain control of direction, personal data, accounts, execution, source and durable context while preserving engineering autonomy. Use [portfolio §5](PORTFOLIO.md#5-handover--resume-protocol) for continuity. This record describes evidence and follow-up work. It grants no capabilities.
 
+## Delivery roadmap
+
+31 December 2026 ICT. SS-00–06 retain their recorded scope. SS-07–11 remain **PARTIAL**. SS-12–27 are **PLANNED**. Priorities order work within each track. Begin with SS-10, SS-12, SS-18/19, SS-14 and SS-15. Advance independent work when a device or provider is unavailable.
+
+Inbound covers what enters an agent and what it can execute. Outbound covers both authorized delivery and material exposed to external readers. SS-10 and SS-14 connect the two. Use existing launchers, adapters, CI and recovery procedures. Preserve UE-01–06, cross-client operation and local-first execution. Avoid recurring paid dependencies, mandatory model calls and duplicate approval steps.
+
+### Runtime adoption
+
+| ID | Priority | Evidence needed to extend coverage |
+|---|---|---|
+| SS-07 | P0 | Map direct and bound CLI, MCP, dashboard and UI routes. Demonstrate that a changed task or resource cannot expand authority on each integrated route. Record host-only gaps. |
+| SS-08 | P0 | Verify worker environment, profile, temporary data and log isolation with synthetic markers across two jobs. Check installed versions on both devices. |
+| SS-09 | P0 | Trace reviewed source through dependency, build, installation and running process. Test source drift and known-good rollback. Record publisher evidence separately from digests. |
+| SS-10 | P0 | Connect an existing real adapter to disclosure binding. Verify account, recipient, exact content and file selection where supported. Test cancellation, destination changes and ambiguous delivery without duplicate sends. Track each route separately. |
+| SS-11 | P0 | Repeat relevant tests across clients and devices. Separate controlled interruption from observed quota exhaustion. Measure mixed-session interference, latency and overhead. |
+
+### Inbound protection
+
+| ID | Priority | Acceptance evidence |
+|---|---|---|
+| SS-12 | P0 | Review external repositories as data before executing selected code in an isolated workspace. A harmless fixture must leave host instructions, credentials and unrelated workspace files untouched. |
+| SS-13 | P0 | Apply task-scoped process and network limits where hosts support them. Verify an allowed local destination succeeds, an unrelated test endpoint receives nothing and unrelated jobs continue. |
+| SS-14 | P0 | Detect synthetic credentials and sensitive text or files before dispatch, including mislabeled public content. Verify redacted logs and benign controls. Record unsupported formats and false positives. |
+| SS-15 | P1 | Carry source and decision provenance across persistence, summaries and client handoff. Reject stale or fabricated authority and restore reviewed context without losing local edits. |
+| SS-16 | P1 | Generate a component inventory from existing locks and builds. Test dependency drift, advisory reporting and publisher provenance. Mark unknowns explicitly. |
+| SS-17 | P1 | Exercise untrusted repository, web, tool and peer content with inert fixtures in Codex and Claude Code. Verify observed effects and distinguish model behavior from host enforcement. |
+
+### Outbound protection and public exposure
+
+| ID | Priority | Acceptance evidence |
+|---|---|---|
+| SS-18 | P0 | Inventory intended audiences, public history, releases, artifacts and grants. Keep sensitive findings private. Report unobservable settings as unknown. |
+| SS-19 | P0 | Dry-run a public export from explicitly selected material. Verify excluded files, history and metadata stay out. Document prior copies and migration options before any visibility change. |
+| SS-20 | P2 | Draft rights and external AI notices consistent with existing licenses. Distinguish voluntary guidance from technical enforcement. Leave licensing decisions to the owner. |
+| SS-21 | P1 | Use authorized aggregate traffic and grant metadata. Test deduplication, retention and missing access. Traffic alone cannot identify an AI or individual. |
+| SS-22 | P2 | Evaluate inert decoys with synthetic local events. Measure false positives from previews and scanners. No executable traps, agent manipulation, real credentials or external tracking in tests. |
+| SS-23 | P1 | Record release fingerprints and provenance. Test matches and unrelated negative controls without changing executable behavior or embedding personal data. |
+| SS-24 | P2 | Compare authorized public samples against release fingerprints. Keep evidence for human review. A match alone establishes neither authorship nor misuse. |
+
+### Recovery and validation
+
+| ID | Priority | Acceptance evidence |
+|---|---|---|
+| SS-25 | P1 | Reconstruct affected jobs, sources and destinations from minimal receipts. Distinguish observed, selected, sent and committed data. |
+| SS-26 | P1 | Rehearse scoped revocation, containment, rollback and recovery with test grants. Preserve unrelated jobs and reconcile uncertain actions before retry. |
+| SS-27 | P1 | Run a cross-client recovery exercise and compare time, resource use and available usage evidence to baseline. Document residual gaps and rollback steps. |
+
+### Completion evidence
+
+For each increment record the exact revision, route, environment, positive and negative controls, observed effect, recovery and remaining gaps. Separate local mocks, CI, installed-device checks and provider observations. Use private evidence for sensitive details. A passing mock cannot close a live route. This roadmap grants no new account access, external dispatch, publication, tracking or permission changes.
+
 ## Runtime enforcement and adversarial resilience
 
 31 December 2026 ICT · **PARTIAL**. SS-01–06 remain the foundation. SS-07–11 extend the
