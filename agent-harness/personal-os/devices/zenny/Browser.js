@@ -64,6 +64,9 @@ function page(op, step, url) {
         function sample() {
             if (location.href !== url) return 'PAGE_CHANGED'
             if (op === 'check') {
+                if (step.detectDuplicates === true &&
+                    Array.from(document.querySelectorAll(step.verify)).filter(n => n.textContent === step.equals).length > 1)
+                    return 'DUPLICATE_WITNESS'
                 if (witness()) return 'VERIFIED'
             } else {
                 const node = query(step.selector)

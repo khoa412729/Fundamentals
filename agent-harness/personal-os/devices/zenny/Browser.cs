@@ -60,7 +60,7 @@ static class Browser
                 var uri = new Uri(url, UriKind.Absolute);
                 if ((uri.Scheme != "https" && uri.Scheme != "http") ||
                     String.IsNullOrEmpty(selector) || String.IsNullOrEmpty(expected)) throw new InvalidDataException();
-                steps = new object[] { new { op = "open", url }, new { op = "check", verify = selector, equals = expected } };
+                steps = new object[] { new { op = "open", url }, new { op = "check", verify = selector, equals = expected, detectDuplicates = true } };
                 row["checkedStep"] = index + 1;
             }
             else
@@ -110,7 +110,9 @@ static class Browser
         finally
         {
             row["ms"] = watch.ElapsedMilliseconds;
-            if (parent != null) row["effect"] = "VERIFIED".Equals(row["status"]) ? "MATCH" : "UNCONFIRMED";
+            if (parent != null)
+                row["effect"] = "VERIFIED".Equals(row["status"]) ? "MATCH" :
+                    "DUPLICATE_WITNESS".Equals(row["status"]) ? "AMBIGUOUS" : "UNCONFIRMED";
         }
         return row;
     }

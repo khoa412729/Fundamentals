@@ -11,7 +11,9 @@ import time
 import uuid
 
 exe = Path(sys.argv[1]).resolve()
-commits = []
+requests = []
+commits = set()
+duplicate = False
 token = uuid.uuid4().hex
 
 
@@ -24,15 +26,18 @@ class Page(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html")
         self.end_headers()
         if self.path == "/receipt":
-            self.wfile.write(("<output>" + "".join(commits) + "</output>").encode())
+            body = "".join("<output>" + key + "</output>" for key in commits)
+            self.wfile.write((body * (2 if duplicate else 1)).encode())
         else:
-            self.wfile.write(b"""<button onclick="fetch('/',{method:'POST'})">Save</button>
-                <output>pending</output>""")
+            self.wfile.write(("""<button onclick="fetch('/%s',{method:'POST'})">Save</button>
+                <output>pending</output>""" % token).encode())
 
     def do_POST(self):
-        commits.append(token)
-        self.send_response(204)  # commit without an application receipt
-        self.end_headers()
+        # A transport retry can reach this endpoint even with one UI click.
+        key = self.path[1:]
+        requests.append(key)
+        commits.add(key)
+        self.close_connection = True
 
 
 def call(*args):
@@ -62,7 +67,9 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     job = call("desktop-browser", source, root, digest)["job"]
     parent = wait(job)
-    assert parent["status"] == "RECONCILE" and parent["completed"] == 1 and commits == [token], len(commits)
+    assert parent["status"] == "RECONCILE" and parent["completed"] == 1 and commits == {token}, len(commits)
+    attempts = len(requests)
+    assert attempts >= 1 and set(requests) == commits
     fields = dict(source=str(source), directory=str(root), sha256=digest, job=job)
     messages = [dict(id=1, method="initialize", params=dict(protocolVersion="2025-06-18",
                 capabilities={}, clientInfo=dict(name="readback", version="1"))),
@@ -76,10 +83,14 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
     assert check["parentJob"] == job and check["desktop"] != parent["desktop"]
     assert check["checkedStep"] == 2 and check["effect"] == "MATCH" and check["status"] == "VERIFIED"
     assert token not in json.dumps(check) and url not in json.dumps(check)
+    duplicate = True
+    ambiguous = wait(call("desktop-readback", source, root, digest, job)["job"])
+    assert ambiguous["status"] == "DUPLICATE_WITNESS" and ambiguous["effect"] == "AMBIGUOUS"
+    assert len(requests) == attempts
     source.write_bytes(source.read_bytes() + b" ")
     other = hashlib.sha256(source.read_bytes()).hexdigest()
     stale = wait(call("desktop-readback", source, root, other, job)["job"])
     assert stale["effect"] == "UNCONFIRMED" and stale["status"] != "VERIFIED"
-    assert commits == [token] and wait(job) == parent
+    assert commits == {token} and wait(job) == parent
     server.shutdown()
-    print("PASS lost POST reply, independent readback, changed plan rejected, one commit")
+    print("PASS lost POST reply, independent readback, changed plan rejected, one commit, HTTP attempts", attempts)

@@ -1,4 +1,4 @@
-# Zenny Harness 0.14.0
+# Zenny Harness 0.15.0
 
 ## Local MCP over stdio
 
@@ -20,6 +20,8 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_gpu_open | root, pid | Subscribe to continuous hardware capture and return first PNG |
 | zenny_gpu_next | root, pid, token, waitMs | Read the latest full image or metadata only when unchanged |
 | zenny_gpu_close | none | End subscription and release the image |
+| zenny_dialog | path, sha256 | Select and verify an existing local file in an owned common dialog. |
+| zenny_desktop_readback | source, directory, sha256, job | Check an uncertain click on a separate desktop using the original pinned plan. |
 | zenny_desktop_browser | source, directory, sha256 | Start a pinned Edge batch on a dedicated desktop. |
 | zenny_desktop_fonts | none | Enumerate a temporary Character Map font selector. |
 | zenny_desktop_font | font | Set and read back an exact selector label. |
@@ -369,3 +371,32 @@ All of these share the account, filesystem and station clipboard.
 Office automation still uses hidden COM on the ordinary desktop.
 Run office_recovery_test.py EXE on an initialized Office device to exercise
 a conflicting workbook, preserve it, resume, and read both OOXML outputs.
+
+### 0.15.0 file selection and uncertain effects
+
+Use dialog PATH SHA256 with a full local path. The worker accepts its own
+Windows Open dialog on a private desktop and checks the returned path and
+digest. It does not attach to another application's dialog.
+
+Edge upload(selector, source, sha256) selects a file in one empty, enabled
+single-file input. Use an absolute path, lowercase SHA256 and a secure
+context with Web Crypto. The page can consume the bytes immediately.
+The driver reads the file into memory and stages it until session cleanup.
+A failed post-selection check leaves the effect uncertain.
+
+For a desktop-browser click, optionally include a witness pinned in the same
+JSON plan. Use a trusted observation URL that works without the initial
+cookies and an operation-specific, unique record, for example
+
+    "witness": {"url":"https://example.org/receipts/42","verify":"#receipt","equals":"saved-42"}
+
+After RECONCILE use desktop-readback SOURCE DIRECTORY SHA256 JOB and poll
+bundle-status for the returned child job. Browser jobs in the dashboard
+also lists local receipts and allows cooperative stop. The fresh worker
+only opens the supplied URL and checks the DOM. Page scripts can run.
+MATCH describes the observed state, AMBIGUOUS flags duplicate matching
+elements, and UNCONFIRMED leaves the outcome unresolved. The original
+receipt stays unchanged. Avoid automatic resubmission. A single click can
+cause multiple HTTP attempts after connection loss. Use service-supported
+idempotency keys where available. The loopback test models this server
+behavior and verifies request counts before and after readback.
