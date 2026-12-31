@@ -82,7 +82,7 @@ The status command projects only selected fields. Exit success means the project
 | ZH-06 PARTIAL | Edge PDF reused after stop before Word, unreceipted stage preserved. Recovered delayed process outcomes from local files and Git state | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
 | ZH-07 PARTIAL | Cloud to RDC, local MCP and GitHub CLI exercised | Direct peer turns, other connectors and cross-device jobs unverified. No automatic peer switch. |
 | ZH-08 PARTIAL | One compact command exposes the stale-session distinction | Use the unified app roadmap above for the current UI plan. |
-| ZH-09 PARTIAL | Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
+| ZH-09 PARTIAL | On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
 | ZH-10 PARTIAL | Local Windows fixtures and portable status tests | Verify merged source and device readback. Full adoption awaits real concurrent use and recovery evidence. |
 
 ## Technical references
