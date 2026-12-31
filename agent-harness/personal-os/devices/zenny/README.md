@@ -1,4 +1,4 @@
-# Zenny Harness 0.15.1
+# Zenny Harness 0.16.0
 
 ## Local MCP over stdio
 
@@ -391,8 +391,12 @@ cookies and an operation-specific, unique record, for example
     "witness": {"url":"https://example.org/receipts/42","verify":"#receipt","equals":"saved-42"}
 
 After RECONCILE use desktop-readback SOURCE DIRECTORY SHA256 JOB and poll
-bundle-status for the returned child job. Browser jobs in the dashboard
-also lists local receipts and allows cooperative stop. The fresh worker
+bundle-status for the returned child job. In the dashboard, choose
+Browser jobs, select the trusted job folder and the RECONCILE job, then
+choose Check receipt and select the original plan. A digest mismatch blocks
+launch. The view follows the new child ID. Once the worker publishes
+progress, even a missing final child receipt retains the parent ID and
+checked step. An interrupted check leaves the effect UNCONFIRMED. The fresh worker
 only opens the supplied URL and checks the DOM. Page scripts can run.
 MATCH describes the observed state, AMBIGUOUS flags duplicate matching
 elements, and UNCONFIRMED leaves the outcome unresolved. The original

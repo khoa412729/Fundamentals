@@ -163,6 +163,10 @@ sealed class Dashboard : Form
     sealed class DetachedDialog : Form
     {
         readonly Button source = new Button { Text = "Job folder..." };
+        readonly Button readback = new Button { Text = "Check receipt...", Enabled = false };
+        string planHash;
+        string startingJob;
+        readonly Stopwatch startup = new Stopwatch();
         readonly Button reload = new Button { Text = "Rescan", Enabled = false };
         readonly Button stop = new Button { Text = "Request stop", Enabled = false };
         readonly ComboBox jobs = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
@@ -170,14 +174,14 @@ sealed class Dashboard : Form
         readonly TextBox output = new TextBox {
             Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White
         };
-        readonly Timer poll = new Timer { Interval = 1000 };
+        int revision;
         bool busy;
 
         public DetachedDialog()
         {
             Text = "Detached browser and report jobs";
             Font = new Font("Segoe UI", 10);
-            ClientSize = new Size(625, 367);
+            ClientSize = new Size(625, 445);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
@@ -191,7 +195,14 @@ sealed class Dashboard : Form
             output.SetBounds(20, 148, 585, 135);
             var note = new Label { Text = "Stop is cooperative. A step in progress can finish. Closing this view leaves jobs running. Verify external effects before retrying. This view never replays actions." };
             note.SetBounds(20, 299, 585, 60);
-            Controls.AddRange(new Control[] { hint, source, folder, jobs, reload, stop, output, note });
+            readback.SetBounds(20, 364, 150, 36);
+            var warning = new Label { Text = "Select the original trusted plan to open its receipt URL in a fresh browser. Page scripts can run. No click is repeated." };
+            warning.SetBounds(182, 356, 423, 80);
+            Controls.AddRange(new Control[] { hint, source, folder, jobs, reload, stop, output, note, readback, warning });
+            readback.Click += delegate {
+                using (var picker = new OpenFileDialog { Title = "Check receipt using the original trusted plan", RestoreDirectory = true })
+                    if (picker.ShowDialog(this) == DialogResult.OK) CheckReceipt(picker.FileName);
+            };
             source.Click += delegate {
                 using (var picker = new FolderBrowserDialog { ShowNewFolderButton = false })
                     if (picker.ShowDialog(this) == DialogResult.OK) Discover(picker.SelectedPath);
@@ -199,13 +210,13 @@ sealed class Dashboard : Form
             reload.Click += delegate { Discover(folder.Text); };
             jobs.SelectedIndexChanged += delegate { ReadStatus(false); };
             stop.Click += delegate { ReadStatus(true); };
-            poll.Tick += delegate { ReadStatus(false); };
         }
 
-        protected override void Dispose(bool disposing)
+        async void PollLater()
         {
-            if (disposing) poll.Dispose();
-            base.Dispose(disposing);
+            int current = revision;
+            await Task.Delay(1000);
+            if (!IsDisposed && current == revision) ReadStatus(false);
         }
 
         void Busy(bool value)
@@ -214,7 +225,7 @@ sealed class Dashboard : Form
             source.Enabled = !value;
             jobs.Enabled = !value && jobs.Items.Count > 0;
             reload.Enabled = !value && folder.TextLength > 0;
-            if (value) { poll.Stop(); stop.Enabled = false; }
+            if (value) { revision++; stop.Enabled = readback.Enabled = false; planHash = null; }
         }
 
         async void Discover(string dir)
@@ -248,6 +259,38 @@ sealed class Dashboard : Form
             if (!IsDisposed && previous != null && jobs.Items.Contains(previous)) jobs.SelectedItem = previous;
         }
 
+        async void CheckReceipt(string path)
+        {
+            string id = jobs.SelectedItem as string, dir = folder.Text, hash = planHash;
+            if (busy || id == null || hash == null) return;
+            Busy(true);
+            output.Text = "Checking original plan...";
+            string child = null;
+            try
+            {
+                child = await Task.Run(() => {
+                    using (var stream = File.OpenRead(path))
+                    {
+                        if (Zenny.Hash(stream) != hash) throw new IOException("Source changed. Select the original plan.");
+                        // The worker rechecks the parent and digest and derives only open + check.
+                        var launch = Bundle.Start(path, dir, hash, "readback-" + id, true);
+                        return (string)new System.Web.Script.Serialization.JavaScriptSerializer()
+                            .Deserialize<Dictionary<string, object>>(Zenny.Json(launch))["job"];
+                    }
+                });
+            }
+            catch (Exception e)
+            {
+                if (!IsDisposed) { output.Text = e.Message; planHash = hash; readback.Enabled = true; }
+            }
+            finally { if (!IsDisposed) Busy(false); }
+            if (IsDisposed || child == null) return;
+            startingJob = child;
+            startup.Restart();
+            jobs.Items.Add(child);
+            jobs.SelectedItem = child;
+        }
+
         async void ReadStatus(bool cancel)
         {
             var id = jobs.SelectedItem as string;
@@ -259,8 +302,25 @@ sealed class Dashboard : Form
                 var row = await Task.Run(() => Bundle.Status(dir, id, cancel));
                 if (IsDisposed) return;
                 output.Text = Zenny.Json(row);
+                if (id == startingJob && "UNKNOWN".Equals(row["status"]))
+                {
+                    if (startup.ElapsedMilliseconds < 5000) PollLater();
+                    else output.AppendText("\r\nWorker unconfirmed. Rescan to inspect this job.");
+                }
+                else startingJob = null;
+                if ("RECONCILE".Equals(row["status"]) && !row.ContainsKey("parentJob") &&
+                    row.ContainsKey("planHash") && row.ContainsKey("completed") && row.ContainsKey("steps") &&
+                    Convert.ToInt64(row["completed"]) >= 0 && Convert.ToInt64(row["completed"]) < Convert.ToInt64(row["steps"]))
+                {
+                    string hash = row["planHash"] as string;
+                    if (hash != null && System.Text.RegularExpressions.Regex.IsMatch(hash, @"\A[a-f0-9]{64}\z"))
+                    {
+                        planHash = hash;
+                        readback.Enabled = true;
+                    }
+                }
                 stop.Enabled = "RUNNING".Equals(row["status"]);
-                if (stop.Enabled || "STOP_REQUESTED".Equals(row["status"])) poll.Start();
+                if (stop.Enabled || "STOP_REQUESTED".Equals(row["status"])) PollLater();
             }
             catch (Exception e) { if (!IsDisposed) output.Text = e.Message; }
             finally { if (!IsDisposed) Busy(false); }
