@@ -219,6 +219,9 @@ internal static class Desktop
     const string IdleScript = @"
 import os, sys
 os.environ['USERPROFILE'] = os.getcwd()
+# Shell Known Folders can resolve against the disposable USERPROFILE.
+for folder in ('Desktop', 'Documents', 'Downloads', 'Pictures', 'Music', 'Videos'):
+    os.mkdir(folder)
 from tkinter import Tk
 from idlelib.editor import EditorWindow
 root = Tk()
@@ -279,30 +282,6 @@ sys.exit(73)
             if (WaitForSingleObject(child.process, 50) != 258) throw new IOException("Editor exited");
             if (clock.ElapsedMilliseconds > 15000)
             {
-                using (var log = new StreamWriter(Console.OpenStandardError()))
-                {
-                    EnumDesktopWindows(desktop, delegate(IntPtr h, IntPtr unused) {
-                        if (Owned(h,child) && IsWindowVisible(h)) {
-                            var cls = new StringBuilder(128);
-                            GetClassName(h,cls,128);
-                            var owner = new StringBuilder(128);
-                            GetClassName(GetWindow(h,4),owner,128);
-                            log.WriteLine("window {0} owner {1} enabled {2}",cls,owner,IsWindowEnabled(h));
-                            EnumChildWindows(h,delegate(IntPtr c, IntPtr ignore) {
-                                if (Owned(c,child) && IsWindowVisible(c)) {
-                                    GetClassName(c,cls,128);
-                                    GetClassName(GetParent(c),owner,128);
-                                    log.WriteLine("child {0} parent {1} enabled {2}",cls,owner,IsWindowEnabled(c));
-                                }
-                                return true;
-                            },IntPtr.Zero);
-                        }
-                        return true;
-                    },IntPtr.Zero);
-                    log.WriteLine("IDLE dialog timeout: matches={0} member={1} descendant={2} active={3}",
-                        edit != IntPtr.Zero, StillOwned(desktop, child, name, dialog, edit),
-                        IsChild(dialog, edit), Current(name));
-                }
                 throw new TimeoutException("Editor dialog");
             }
             IntPtr priorDialog = dialog, priorEdit = edit;
@@ -342,7 +321,7 @@ sys.exit(73)
             value.ToString() != path || !StillOwned(desktop, child, name, dialog, edit) ||
             !PostMessage(dialog, 0x111, new IntPtr(1), IntPtr.Zero)) throw new IOException("Filename check");
         uint code;
-        if (WaitForSingleObject(child.process, 10000) != 0) throw new EndOfStreamException("Editor readback");
+        if (WaitForSingleObject(child.process, 10000) != 0) throw new TimeoutException("Editor readback");
         if (!GetExitCodeProcess(child.process, out code) || code != 73) throw new InvalidDataException("Editor text");
         return new { desktop = name, child.pid, app = "IDLE", editorTextEqual = true, elapsedMs = clock.ElapsedMilliseconds };
     }
