@@ -1,3 +1,4 @@
+import {documentPin} from './catalog.mjs';
 function domainReviewCore({p,operational,autonomous,learning,catalog}) {
  const need=(x,m)=>{if(!x)throw Error(m)}, canon=x=>p.canonical(x), hash=x=>p.sha256(canon(x)), seal=x=>({...x,digest:hash(x)}), same=(a,b)=>canon(a)===canon(b), hex=(s,n)=>typeof s==="string"&&s.length===n&&/^[a-f0-9]+$/.test(s), norm=s=>s.normalize("NFC").trim().toLowerCase().replace(/[.!?]+$/u,"").replace(/\s+/gu," ");
  const utf8Bytes=s=>{let n=0;for(const ch of s){const c=ch.codePointAt(0);if(c>=0xd800&&c<=0xdfff)throw Error("invalid UTF-16");n+=c<128?1:c<2048?2:c<65536?3:4;}return n;};
@@ -39,7 +40,34 @@ function domainReviewCore({p,operational,autonomous,learning,catalog}) {
    }else throw Error("unknown domain review");
   }return result;
  }
- async function execute(texts,grant,checkpoint,adapter,{deduplicate=true}={}){const expected=plan(texts,grant);need(same(expected,checkpoint),"checkpoint mismatch");need(typeof adapter==="function","adapter unavailable");const cache=new Map(),outputs=[];let calls=0,sourceBytes=0;for(const item of expected.items){const key=canon(item.pin);let file=deduplicate?cache.get(key):null;if(!file){calls++;file=await adapter(item.pin);need(file&&same(file.pin,item.pin)&&file.blob===item.pin[3]&&typeof file.content==="string","source identity mismatch");sourceBytes+=utf8Bytes(file.content);cache.set(key,file);}outputs.push({id:item.id,domain:item.domain,pin:item.pin,contentDigest:p.sha256(file.content),result:project(item,file.content)});}return seal({planDigest:expected.digest,outputs,calls,sourceBytes,providerTokens:null,policyChanged:false});}
+ async function execute(texts,grant,checkpoint,adapter,{deduplicate=true}={}) {
+  const expected=plan(texts,grant);
+  need(same(expected,checkpoint),"checkpoint mismatch");
+  need(typeof adapter==="function","adapter unavailable");
+  const cache=new Map(),outputs=[];
+  let calls=0,sourceBytes=0;
+  for(const item of expected.items){
+   const key=canon(item.pin);
+   let file=deduplicate?cache.get(key):null;
+   if(!file){
+    // A callback may mutate its argument or reuse a response object. Retain
+    // only verified primitive values. Nothing from the reply selects a route.
+    const pin=documentPin(item.pin[3]);
+    calls++;
+    const response=await adapter(item.pin.slice());
+    const {pin:reported,blob,content}=response??{};
+    need(Array.isArray(reported)&&same(reported,item.pin)&&blob===item.pin[3],"source identity mismatch");
+    need(typeof content==="string"&&content.length<=pin.bytes&&utf8Bytes(content)===pin.bytes,"source size mismatch");
+    const contentDigest=p.sha256(content);
+    need(contentDigest===pin.content,"source content mismatch");
+    file={content,contentDigest};
+    sourceBytes+=pin.bytes;
+    cache.set(key,file);
+   }
+   outputs.push({id:item.id,domain:item.domain,pin:item.pin,contentDigest:file.contentDigest,result:project(item,file.content)});
+  }
+  return seal({planDigest:expected.digest,outputs,calls,sourceBytes,providerTokens:null,policyChanged:false});
+ }
  function resume(s,blob,request,lookup){operational.validate(s);return autonomous.next(s,blob,request,lookup);}
  function advice(...args){return learning.advice(...args);}
  function verifyRegistry(s,blob,snapshot,snapshotBlob){operational.validate(s);need(hex(blob,40)&&blob===snapshotBlob&&same(s,snapshot),"registry snapshot mismatch");return {revision:s.revision,digest:s.digest,blob,active:s.jobs.filter(j=>j.status==="ACTIVE").length};}

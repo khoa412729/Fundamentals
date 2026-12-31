@@ -45,6 +45,43 @@ class ReceiptTest(unittest.TestCase):
         self.assertEqual(json.loads(output), {"jobs": [{"id": "a", "state": "done"}],
                                               "missing_ids": []})
 
+    def test_metadata_never_copies_untrusted_strings_or_objects(self):
+        rows = [{"id": "CANARY1", "title": "CANARY", "state": "cut", "runs": 1,
+                 "repeat": 0, "command": "CANARY", "signal": None, "created": "CANARY"},
+                {"id": "CANARY2", "title": "upload CANARY", "state": "done", "exit_code": None,
+                 "signal": "CANARY", "ended": {"secret": "CANARY"}}]
+        result = subprocess.run([sys.executable, "-B", str(path), "--metadata-only",
+                                 "CANARY2", "CANARY3", "CANARY2", "CANARY1"],
+                                input="\n".join(lines(rows)), text=True, capture_output=True, check=True)
+        self.assertNotIn("CANARY", result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout), {
+            "jobs": [{"position": 1, "state": "done", "exit_code": None, "signaled": True},
+                     {"position": 3, "state": "cut", "runs": 1, "repeat": 0, "signaled": False}],
+            "missing_positions": [2]})
+
+    def test_metadata_status_and_source_order(self):
+        states = ["running", "cut", "unknown", "failed", "stopped", "done"]
+        rows = [{"id": str(i), "state": state} for i, state in enumerate(states)]
+        rows[-1]["exit_code"] = 7
+        jobs = module.receipt(lines(rows), metadata_only=True)["jobs"]
+        self.assertEqual([job["state"] for job in jobs], states)
+        self.assertEqual([job["position"] for job in jobs], list(range(1, 7)))
+        self.assertEqual(jobs[-1]["exit_code"], 7)
+
+    def test_metadata_invalid_status_has_no_partial_output(self):
+        good = '{"id":"one","state":"running"}\n'
+        for bad in ('{"id":"two","state":"done","state":"CANARY"}',
+                    '{"id":"two","state":{"text":"CANARY"}}',
+                    '{"id":"two","state":"CANARY"}',
+                    '{"id":"two","state":"done","exit_code":["CANARY"]}',
+                    '{"id":"two","state":"done","repeat":true}',
+                    '{"id":"two","state":"done","runs":-1}'):
+            failure = subprocess.run([sys.executable, "-B", str(path), "--metadata-only"],
+                                     input=good + bad, text=True, capture_output=True)
+            self.assertEqual(failure.returncode, 1)
+            self.assertEqual(failure.stdout, "")
+            self.assertNotIn("CANARY", failure.stderr)
+
     def test_cli(self):
         result = subprocess.run([sys.executable, "-B", str(path), "a"],
                                 input='{"id":"a","state":"failed","exit_code":null}\n',

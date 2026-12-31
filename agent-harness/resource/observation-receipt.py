@@ -12,6 +12,18 @@ import sys
 from pathlib import Path
 
 
+class ReceiptParser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse normally echoes invalid argument values, including labels,
+        # selectors or paths. Keep diagnostics independent of those values.
+        self.exit(2, "observation receipt: invalid arguments, see --help\n")
+
+
+def metadata_source(source):
+    """Only static public categories can cross the metadata boundary."""
+    return source if source in ("ci", "test", "build", "job") else "artifact"
+
+
 def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
@@ -125,6 +137,8 @@ def handoff(artifacts, literals=(), patterns=(), context=0, mask=(), *, metadata
             info = receipt(raw, label)
             del info["matches"]
         info["masked"] = metadata_only or label in masked or not (literals or patterns)
+        if metadata_only:
+            info["source"] = f"artifact-{len(observations) + 1}"
         observations.append(info)
     if metadata_only:
         return {"literal_count": len(literals), "regex_count": len(patterns),
@@ -201,6 +215,12 @@ def project_tests(raw, source, format_name, exit_status=None, verbose=False, *, 
     """Only recognized success gets a count. Metadata mode never falls back to raw."""
     if metadata_only and verbose:
         raise ValueError("choose metadata or verbose output")
+    if metadata_only:
+        source = metadata_source(source)
+        if format_name not in ("node-tap", "python-unittest"):
+            raise ValueError("unsupported test format")
+        if exit_status is not None and type(exit_status) is not int:
+            raise ValueError("invalid exit status")
     base = {"source": source, "sha256": digest(raw), "bytes": len(raw),
             "format": format_name, "exit_status": exit_status}
     reason = ("verbose_requested" if verbose else "unknown_exit_status" if exit_status is None
@@ -240,11 +260,11 @@ def line_range(value):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ReceiptParser(description=__doc__)
     sub = parser.add_subparsers(dest="operation", required=True)
     def metadata_option(group):
         group.add_argument("--metadata-only", action="store_true",
-                           help="omit selectors, excerpts, test names and raw fallback")
+                           help="withhold custom source labels, selectors, excerpts, test names and raw fallback")
 
     for action in ("inspect", "search", "retrieve", "project-tests"):
         item = sub.add_parser(action)
@@ -299,12 +319,17 @@ def main(argv=None):
             if args.operation in ("inspect", "search") and args.metadata_only:
                 value["matches"] = [{"count": m["count"], "matching_lines": m["matching_lines"]}
                                     for m in value["matches"]]
+                value["source"] = metadata_source(args.source)
                 value["masked"] = True
     except OSError as exc:
         print(f"observation receipt: cannot read source (errno {exc.errno})", file=sys.stderr)
         return 1
-    except ValueError as exc:
-        print(f"observation receipt: {exc}", file=sys.stderr)
+    except (ValueError, OverflowError, RecursionError) as exc:
+        # A malformed selector can include sensitive text in library errors.
+        if getattr(args, "metadata_only", False):
+            print("observation receipt: verify local source, digest and arguments", file=sys.stderr)
+        else:
+            print(f"observation receipt: {exc}", file=sys.stderr)
         return 1
     print(json.dumps(value, ensure_ascii=True, separators=(",", ":")))
     return 0
