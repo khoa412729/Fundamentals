@@ -87,7 +87,7 @@ static class Bundle
 
     internal static Map Run(string source, string dir, string sha256, string format, bool inspect)
     {
-        if (format != "pdf" && format != "both") throw new ArgumentException();
+        if (format != "pdf" && format != "both" && format != "office") throw new ArgumentException();
         if (Path.GetFullPath(source) != source || Path.GetFullPath(dir) != dir) throw new ArgumentException();
         var row = new Map { {"status", "RECONCILE"} };
         string phase = "source";
@@ -118,13 +118,13 @@ static class Bundle
                         if (File.ReadAllText(html, Utf8) != body) throw new InvalidDataException();
                         row["html"] = "MATCH";
                         bool ok = true;
-                        foreach (string ext in format == "both" ? new [] {"pdf","docx"} : new [] {"pdf"})
+                        foreach (string ext in format == "office" ? new [] {"pdf","docx","xlsx"} : format == "both" ? new [] {"pdf","docx"} : new [] {"pdf"})
                         {
                             phase = ext;
                             if (!inspect && File.Exists(Path.Combine(dir,"stop"))) { row["status"] = "STOPPED"; return row; }
                             string result = Publish(dir, "report." + ext, inspect, row, delegate(string stage) {
                                 if (ext == "pdf") return Render(html, stage, text);
-                                Word.Document(source, stage, false);
+                                Office.Document(source, stage, false);
                                 return Digest(stage);
                             });
                             row[ext] = result;

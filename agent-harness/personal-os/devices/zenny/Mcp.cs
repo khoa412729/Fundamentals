@@ -39,7 +39,7 @@ static class Mcp
         Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
         Tool("status", "Read app version, CPU count and optional agent health.", true),
         Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
-        Tool("bundle", "Create or resume a trusted UTF-8 report in an existing dedicated folder. Lowercase source sha256. format pdf or both (Word DOCX too).", false, "source", "directory", "sha256", "format"),
+        Tool("bundle", "Create or resume a trusted UTF-8 report in an existing dedicated folder. Lowercase source sha256. format pdf, both (PDF + Word), or office (PDF + Word + Excel from tab-separated lines).", false, "source", "directory", "sha256", "format"),
         Tool("inspect_bundle", "Verify bundle artifacts against intent and local receipts without launching apps.", true, "source", "directory", "sha256", "format"),
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
         Tool("controls", "List same-process native child handles, roles and toggle states. Decimal root HWND and PID.", true, "root", "pid"),

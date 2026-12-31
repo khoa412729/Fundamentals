@@ -58,3 +58,8 @@ jobs:
           python -B "$app/bundle_test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'Document tests failed' }
           python -B "$app/gpu_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
+          if ($LASTEXITCODE) { throw 'GPU tests failed' }
+          & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Web.Extensions.dll "/out:$out\OfficeTimeoutTest.exe" "$app/Office.cs" "$app/OfficeTimeoutTest.cs"
+          if ($LASTEXITCODE) { throw 'Office timeout compilation failed' }
+          & "$out/OfficeTimeoutTest.exe"
+          if ($LASTEXITCODE) { throw 'Office timeout test failed' }
