@@ -24,7 +24,7 @@ def identity(path):
 
 with tempfile.TemporaryDirectory(prefix="Zenny office handoff ") as folder:
     root = Path(folder).resolve()
-    source = root / "data.tsv"
+    source = root / "data.txt"
     token = "Nghiệm thu tiếng Việt"
     source.write_bytes((token + "\t123\nHai\t456").encode())
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
