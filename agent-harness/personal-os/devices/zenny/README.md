@@ -211,6 +211,15 @@ Only roll back to a known trusted previous binary. A leftover .recovery file
 indicates interrupted replacement. Compare it with the live and previous builds
 before any further installation. No client settings or legacy runtime changes.
 
+For a read-only release check from the matching trusted checkout run
+`python -B deployment_audit.py DIRECTORY LIVE_SHA256 VERSION --previous PRIOR_SHA256`.
+Use the install result and the independently recorded pre-upgrade hash.
+The check compares the live and rollback files, version, absence of a recovery
+marker and the five bundled notices. It uses inspect-plan plus separate file
+hashing. Omit --previous for a first install only. An existing unpinned backup
+returns PARTIAL. Only the pinned live executable runs, including status, which
+may query the configured local agent. No rollback is performed.
+
 ### 0.10.0 hardware and report workflows
 
 Run `python -B gpu_feedback_test.py EXE FIXTURE` with hardware capture on a

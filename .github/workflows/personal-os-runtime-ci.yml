@@ -19,6 +19,7 @@ jobs:
       - run: python3 -B agent-harness/personal-os/devices/zenny_status_test.py
       - run: python3 -B agent-harness/personal-os/devices/zenny_receipts_test.py
       - run: python3 -B agent-harness/personal-os/devices/zenny_recovery_test.py
+      - run: python3 -B agent-harness/personal-os/devices/zenny/deployment_audit_test.py
       - run: node agent-harness/operational/history-test.mjs
       - run: node agent-harness/production/verify.mjs
       - run: node agent-harness/self-test.mjs
@@ -56,6 +57,8 @@ jobs:
           if ($LASTEXITCODE) { throw 'Browser tests failed' }
           python -B "$app/mcp_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
           if ($LASTEXITCODE) { throw 'MCP tests failed' }
+          python -B "$app/deployment_audit_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'Deployment audit failed' }
           & "$app/install_test.ps1" -Prior "$out/ZennyHarness.exe"
           python -B "$app/bundle_test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'Document tests failed' }
