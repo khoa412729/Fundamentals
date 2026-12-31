@@ -272,6 +272,33 @@ provider to produce a new frame. Write stop or close stdin to finish with
 STOPPED and counters. Drain pending records before closing stdout. On resize
 or target loss, rediscover and rebind. Every new process starts at a keyframe.
 
+### Working with real reports
+
+1. Pin a trusted UTF-8 .txt or .tsv source. Preserve the original and use
+   one dedicated output directory per input and audience. Select **both**
+   for Word and PDF or **office** for Word, PDF and Excel. Use separate
+   source files for a student handout and a teacher key. Check that answers
+   and unseen prompts are absent from the student's copy.
+2. In **Export reports** choose the file, directory and format. For a job
+   that must survive closing the client, use `zenny_bundle_start` and save
+   the returned ID. A fresh client can use `zenny_bundle_status` followed by
+   `zenny_inspect_bundle` with the original source, directory, hash and format.
+   Stop is cooperative. Wait for a terminal status and inspect actual files.
+3. If the pinned PDF matches and only the Office outputs are missing, resume
+   in that same folder with the same inputs. A new job ID is expected.
+   Investigate conflicts first. Keep styled copies outside the receipt folder.
+4. Use `inspect-word` and `inspect-excel` on trusted exports for content
+   readback. For a formatted tracker with new formulas or moved cells, compare
+   the source fields by row key and verify calculated counts separately.
+   Test a change on an unsaved copy, including the missing-evidence case.
+   Inspect the printed pages for clipping and unintended answers.
+5. For multiple related outputs, pin each final digest in a trusted copy plan.
+   Use `inspect-plan` from a fresh client and compare the destination files
+   before handing them over. Keep approval and sending separate.
+
+See [local acceptance evidence](../ZENNY.md#31-december-2026-local-workflow-acceptance)
+for the exercised paths and limits.
+
 ### 0.11.0 Excel and report controls
 
 Select Export reports in the dashboard. Choose a trusted UTF-8 .txt or .tsv file,

@@ -3,6 +3,8 @@
 When a [Zenny MCP](zenny/README.md) connection is available, use its discovered local operations for status, receipt counts, file copy and native checkbox work. CLI remains available independently. Do not infer client registration from a successful build.
 
 
+For Windows reports and teaching materials, use the [report workflow](zenny/README.md#working-with-real-reports) for trusted text or tab-separated input. Keep student and teacher outputs separate. For review trackers, distinguish blank Excel cells from empty strings and verify counts after reopening.
+
 For isolated browser work, [Zenny browser batches](zenny/README.md) reuse a headless Edge tab over local pipes. Verify exact target and postcondition. Reconcile uncertain writes against durable state. Use the bound client for authenticated work.
 
 
