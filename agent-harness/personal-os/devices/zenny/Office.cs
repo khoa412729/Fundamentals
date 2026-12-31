@@ -34,15 +34,15 @@ internal static class Office
         return Document(source, target, inspect, 90000);
     }
 
-    internal static object Document(string source, string target, bool inspect, int timeoutMs)
+    internal static object Document(string source, string target, bool inspect, int timeoutMs, string edit = null)
     {
         if (timeoutMs <= 0) throw new ArgumentOutOfRangeException();
         var start = new ProcessStartInfo {
             FileName = Assembly.GetExecutingAssembly().Location,
             Arguments = "office-worker " + FileArgument(source) + " " + FileArgument(target) +
-                (inspect ? " inspect" : " write"),
+                (edit != null ? " edit" : inspect ? " inspect" : " write"),
             UseShellExecute = false, CreateNoWindow = true,
-            RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8
+            RedirectStandardInput = edit != null, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8
         };
         try
         {
@@ -52,7 +52,15 @@ internal static class Office
                 var clock = Stopwatch.StartNew();
                 // Drain concurrently. A COM server can retain an inherited pipe handle.
                 Task<string> output = child.StandardOutput.ReadToEndAsync();
-                if (!child.WaitForExit(timeoutMs))
+                if (edit != null)
+                {
+                    // Keep document contents off the process command line.
+                    byte[] data = Encoding.UTF8.GetBytes(edit);
+                    var input = child.StandardInput.BaseStream;
+                    input.Write(data, 0, data.Length);
+                    input.Close();
+                }
+                if (!child.WaitForExit(Math.Max(1, timeoutMs - (int)clock.ElapsedMilliseconds)))
                 {
                     // Kill only our own harness process. Publication may already
                     // have happened, so inspect the destination before retrying.

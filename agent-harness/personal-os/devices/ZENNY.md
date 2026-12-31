@@ -28,6 +28,7 @@
 | 0.11.0 Reports | ZH-04/06/08/10 | Excel text cells, Word, Edge PDF, dashboard inspection and resume. Office calls run in bounded child invocations. |
 | 0.11.1 Realtime | ZH-04/07/09 | MCP GPU subscription, latest image, token comparison and close. |
 | 0.12.0 Interaction and handoff | ZH-04/06/07/08 | Native list selection and scroll, Edge nested scroll, report jobs independent of MCP, history and scoped stop. |
+| 0.13.0 Windows application edits | ZH-04/05/06 | Concurrent hidden Word and Excel copy edits, native Character Map readback on a separate desktop object. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 

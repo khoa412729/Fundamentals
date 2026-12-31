@@ -1,0 +1,187 @@
+using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+
+// Capability probe on a fresh desktop object in the current station/session.
+// Only the worker thread binds to it. No desktop switch, global input or clipboard.
+internal static class Desktop
+{
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct Startup
+    {
+        public int size;
+        public string reserved, desktop, title;
+        public int x, y, width, height, cols, rows, fill, flags;
+        public short show, extra;
+        public IntPtr data, input, output, error;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Child { public IntPtr process, thread; public uint pid, tid; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct JobLimits
+    {
+        public long processTime, jobTime;
+        public uint flags;
+        public UIntPtr minWorking, maxWorking;
+        public uint active;
+        public UIntPtr affinity;
+        public uint priority, scheduling;
+        public ulong readOps, writeOps, otherOps, readBytes, writeBytes, otherBytes;
+        public UIntPtr processMemory, jobMemory, peakProcess, peakJob;
+    }
+    delegate bool Visit(IntPtr hwnd, IntPtr unused);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr CreateDesktop(string name, IntPtr device, IntPtr mode, uint flags, uint access, IntPtr security);
+    [DllImport("user32.dll", SetLastError = true)] static extern bool SetThreadDesktop(IntPtr desktop);
+    [DllImport("user32.dll")] static extern bool CloseDesktop(IntPtr desktop);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();
+    [DllImport("user32.dll")] static extern bool EnumDesktopWindows(IntPtr desktop, Visit callback, IntPtr unused);
+    [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, Visit callback, IntPtr unused);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern int GetClassName(IntPtr hwnd, StringBuilder name, int size);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern IntPtr SendMessageTimeout(IntPtr hwnd, uint message, IntPtr w, IntPtr l,
+        uint flags, uint timeout, out UIntPtr result);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool CreateProcess(string file, StringBuilder args, IntPtr pa, IntPtr ta, bool inherit,
+        uint flags, IntPtr env, string cwd, ref Startup si, out Child pi);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateJobObject(IntPtr sa, string name);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool SetInformationJobObject(IntPtr job, int kind, ref JobLimits limits, int size);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern uint ResumeThread(IntPtr thread);
+    [DllImport("kernel32.dll")] static extern bool TerminateProcess(IntPtr process, uint code);
+    [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr handle, uint ms);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+
+    static bool Owned(IntPtr h, Child app)
+    {
+        uint pid;
+        return GetWindowThreadProcessId(h, out pid) != 0 && pid == app.pid &&
+            WaitForSingleObject(app.process, 0) == 258;
+    }
+
+    static IntPtr Find(IntPtr desktop, Child app, bool fixture)
+    {
+        IntPtr control = IntPtr.Zero;
+        EnumDesktopWindows(desktop, delegate(IntPtr root, IntPtr unused) {
+            if (Owned(root, app))
+                EnumChildWindows(root, delegate(IntPtr h, IntPtr ignore) {
+                    if (!Owned(h, app)) return true;
+                    var name = new StringBuilder(256);
+                    GetClassName(h, name, name.Capacity);
+                    if (fixture ? name.ToString().StartsWith("WindowsForms10.LISTBOX.", StringComparison.OrdinalIgnoreCase)
+                                : name.ToString().Equals("ComboBox", StringComparison.OrdinalIgnoreCase))
+                    {
+                        UIntPtr count;
+                        if (SendMessageTimeout(h, fixture ? 0x18Bu : 0x146u, IntPtr.Zero, IntPtr.Zero,
+                            0x22, 500, out count) != IntPtr.Zero && unchecked((int)count.ToUInt64()) > 1)
+                            control = h;
+                    }
+                    return control == IntPtr.Zero;
+                }, IntPtr.Zero);
+            return control == IntPtr.Zero;
+        }, IntPtr.Zero);
+        return control;
+    }
+
+    static int Message(Child app, IntPtr h, uint msg, int index)
+    {
+        UIntPtr result;
+        if (!Owned(h, app) || SendMessageTimeout(h, msg, new IntPtr(index), IntPtr.Zero,
+            0x22, 1000, out result) == IntPtr.Zero) throw new IOException();
+        return unchecked((int)result.ToUInt64());
+    }
+
+    static object Probe(IntPtr desktop, string name, string file, bool fixture)
+    {
+        if (!SetThreadDesktop(desktop)) throw new Win32Exception();
+        var si = new Startup { size = Marshal.SizeOf(typeof(Startup)), desktop = name };
+        // The console fixture needs a live stdin. Its private console is hidden.
+        if (fixture) si.flags = 1; // STARTF_USESHOWWINDOW, SW_HIDE
+        var args = new StringBuilder("\"" + file + "\"" + (fixture ? " list" : ""));
+        var job = CreateJobObject(IntPtr.Zero, null);
+        if (job == IntPtr.Zero) throw new Win32Exception();
+        var child = new Child();
+        try
+        {
+            var limits = new JobLimits { flags = 0x2000 }; // KILL_ON_JOB_CLOSE even on disconnect
+            if (!SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf(typeof(JobLimits))))
+                throw new Win32Exception();
+            if (!CreateProcess(file, args, IntPtr.Zero, IntPtr.Zero, false, fixture ? 0x14u : 4u,
+                IntPtr.Zero, Path.GetDirectoryName(file), ref si, out child)) throw new Win32Exception();
+            if (!AssignProcessToJobObject(job, child.process) || ResumeThread(child.thread) == uint.MaxValue)
+                throw new Win32Exception();
+            var clock = Stopwatch.StartNew();
+            IntPtr h;
+            while ((h = Find(desktop, child, fixture)) == IntPtr.Zero)
+            {
+                if (WaitForSingleObject(child.process, 50) != 258) throw new IOException("Child exited");
+                if (clock.ElapsedMilliseconds > 10000) throw new TimeoutException();
+            }
+            // LB_GETCURSEL or CB_GETCURSEL, followed by one local selection.
+            uint read = fixture ? 0x188u : 0x147u;
+            int before = Message(child, h, read, 0);
+            int desired = before == 0 ? 1 : 0;
+            if (Message(child, h, fixture ? 0x186u : 0x14Eu, desired) != desired)
+                throw new InvalidOperationException();
+            int after = Message(child, h, read, 0);
+            if (after != desired) throw new InvalidDataException();
+            return new { desktop = name, child.pid, app = Path.GetFileName(file), before, desired, after,
+                elapsedMs = clock.ElapsedMilliseconds };
+        }
+        finally
+        {
+            if (child.process != IntPtr.Zero) TerminateProcess(child.process, 0);
+            CloseHandle(job);
+            if (child.thread != IntPtr.Zero) CloseHandle(child.thread);
+            if (child.process != IntPtr.Zero)
+            {
+                uint exited = WaitForSingleObject(child.process, 3000);
+                CloseHandle(child.process);
+                if (exited != 0) throw new TimeoutException();
+            }
+        }
+    }
+
+    internal static int Run(string[] args)
+    {
+        bool fixture = args.Length == 3 && args[1] == "fixture";
+        if (!fixture && !(args.Length == 2 && args[1] == "charmap")) throw new ArgumentException();
+        string file = fixture ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fixture.exe")
+                              : Path.Combine(Environment.SystemDirectory, "charmap.exe");
+        if (fixture && !String.Equals(Path.GetFullPath(args[2]), file, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException();
+        if (!File.Exists(file)) throw new FileNotFoundException();
+        var fg = GetForegroundWindow();
+        uint clipboard = GetClipboardSequenceNumber();
+        string name = "Zenny-" + Guid.NewGuid().ToString("N");
+        // READOBJECTS, CREATEWINDOW, ENUMERATE and WRITEOBJECTS. No SWITCHDESKTOP.
+        IntPtr desktop = CreateDesktop(name, IntPtr.Zero, IntPtr.Zero, 0, 0xC3, IntPtr.Zero);
+        if (desktop == IntPtr.Zero) throw new Win32Exception();
+        object evidence = null;
+        Exception failure = null;
+        try
+        {
+            var worker = new Thread(delegate() {
+                try { evidence = Probe(desktop, name, file, fixture); }
+                catch (Exception e) { failure = e; }
+            });
+            worker.Start();
+            worker.Join();
+        }
+        finally { if (!CloseDesktop(desktop)) throw new Win32Exception(); }
+        if (failure != null) throw failure;
+        using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)))
+            output.WriteLine(Zenny.Json(new { status = "VERIFIED", evidence,
+                foregroundEndpointsEqual = fg == GetForegroundWindow(),
+                clipboardSequenceEqual = clipboard == GetClipboardSequenceNumber() }));
+        return 0;
+    }
+}

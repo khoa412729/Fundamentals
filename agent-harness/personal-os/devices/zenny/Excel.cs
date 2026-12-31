@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.IO.Packaging;
+using System.Xml;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -142,6 +144,129 @@ internal static class Excel
             Release(sheets);
             try { Invoke(book, "Close", Call, false); }
             finally { Release(book); }
+        }
+    }
+
+    // Excel can calculate on open, before a cell can be inspected via COM.
+    // Check the trusted data workbook first, including sheets other than the
+    // one being edited. Do not use Excel as a sanitizer for active documents.
+    static void CheckPackage(Stream input)
+    {
+        using (var package = Package.Open(input, FileMode.Open, FileAccess.Read))
+        {
+            bool workbook = false;
+            foreach (PackagePart part in package.GetParts())
+            {
+                string name = part.Uri.ToString().ToLowerInvariant();
+                if (name == "/xl/workbook.xml" &&
+                    part.ContentType == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml")
+                    workbook = true;
+                if (name.StartsWith("/xl/") && !name.StartsWith("/xl/media/") &&
+                    (!name.EndsWith(".xml") && !name.EndsWith(".rels") ||
+                     name.StartsWith("/xl/externallinks/") || name.StartsWith("/xl/macrosheets/") ||
+                     name.StartsWith("/xl/querytables/") || name == "/xl/connections.xml"))
+                    throw new InvalidDataException("Unsupported active workbook part");
+                if (!name.EndsWith(".xml") && !name.EndsWith(".rels")) continue;
+                using (var stream = part.GetStream(FileMode.Open, FileAccess.Read))
+                using (var xml = XmlReader.Create(stream, new XmlReaderSettings {
+                    DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
+                {
+                    while (xml.Read())
+                    {
+                        if (xml.NodeType != XmlNodeType.Element) continue;
+                        string tag = xml.LocalName;
+                        if (tag == "f" || tag == "definedName" || tag == "externalReference" ||
+                            tag.IndexOf("formula", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            (tag == "Relationship" && xml.GetAttribute("TargetMode") == "External"))
+                            throw new InvalidDataException("Expected literal workbook without links");
+                    }
+                }
+            }
+            if (!workbook) throw new InvalidDataException("Expected .xlsx workbook");
+        }
+    }
+
+    static void CheckCell(object cell, string value)
+    {
+        if (!Object.Equals(Invoke(cell, "HasFormula", Get), false) ||
+            !Object.Equals(Invoke(cell, "Value2", Get) ?? "", value))
+            throw new InvalidDataException("Literal cell differs");
+    }
+
+    static void EditCell(object books, string path, string address, string expected,
+                         string desired, string saveTo)
+    {
+        object book = Invoke(books, "Open", Call, path, 0, true, Type.Missing, "", "", true,
+            Type.Missing, Type.Missing, false, false, Type.Missing, false);
+        object sheets = null, sheet = null, cell = null;
+        try
+        {
+            sheets = Invoke(book, "Worksheets", Get);
+            sheet = Invoke(sheets, "Item", Get, 1);
+            cell = Invoke(sheet, "Range", Get, address);
+            CheckCell(cell, expected);
+            if (saveTo != null)
+            {
+                Invoke(cell, "NumberFormat", Set, "@");
+                Invoke(cell, "Value2", Set, desired);
+                CheckCell(cell, desired);
+                Invoke(book, "SaveCopyAs", Call, saveTo);
+            }
+        }
+        finally
+        {
+            Release(cell);
+            Release(sheet);
+            Release(sheets);
+            try { Invoke(book, "Close", Call, false); }
+            finally { Release(book); }
+        }
+    }
+
+    internal static object Replace(string source, string target, int row, int column,
+                                   string expected, string desired)
+    {
+        source = Path.GetFullPath(source);
+        target = Path.GetFullPath(target);
+        if (row < 1 || row > 1048576 || column < 1 || column > 16384)
+            throw new ArgumentOutOfRangeException();
+        if (!String.Equals(Path.GetExtension(source), ".xlsx", StringComparison.OrdinalIgnoreCase) ||
+            !String.Equals(Path.GetExtension(target), ".xlsx", StringComparison.OrdinalIgnoreCase) ||
+            expected == null || desired == null || desired.Length > 32767 || desired.IndexOf('\0') >= 0)
+            throw new ArgumentException();
+        if (File.Exists(target)) throw new IOException("Destination exists");
+        string address = Column(column) + row.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string stage = Path.Combine(Path.GetDirectoryName(target),
+            ".zh-" + Guid.NewGuid().ToString("N") + ".xlsx");
+        using (var input = File.OpenRead(source))
+        {
+            CheckPackage(input);
+            object app = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application", true));
+            object books = null;
+            try
+            {
+                Invoke(app, "Visible", Set, false);
+                Invoke(app, "DisplayAlerts", Set, false);
+                Invoke(app, "EnableEvents", Set, false);
+                Invoke(app, "AutomationSecurity", Set, 3);
+                books = Invoke(app, "Workbooks", Get);
+                try
+                {
+                    EditCell(books, source, address, expected, desired, stage);
+                    using (var copy = File.OpenRead(stage)) CheckPackage(copy);
+                    EditCell(books, stage, address, desired, null, null);
+                    File.Move(stage, target);
+                }
+                finally { if (File.Exists(stage)) File.Delete(stage); }
+                EditCell(books, target, address, desired, null, null);
+                return new { status = "VERIFIED", row, column };
+            }
+            finally
+            {
+                Release(books);
+                try { Invoke(app, "Quit", Call); }
+                finally { Release(app); }
+            }
         }
     }
 

@@ -1,4 +1,4 @@
-# Zenny Harness 0.12.0
+# Zenny Harness 0.13.0
 
 ## Local MCP over stdio
 
@@ -9,6 +9,8 @@ Use the absolute installed executable as the server command with one argument, m
 | zenny_status | none | Application version, logical CPU count and optional agent projection |
 | zenny_receipts | none | Aggregate legacy job counts if available |
 | zenny_copy | source, target | Absolute paths. Digest readback. Existing unequal destination preserved. |
+| zenny_word_replace | source, target, expected, desired | Replace one unique literal in a trusted DOCX main story. New target only. |
+| zenny_excel_replace | source, target, row, column, expected, desired | Replace a text cell in the first worksheet of a trusted data XLSX. One-based decimal strings. New target only. |
 | zenny_controls | root, pid | Bound native descendant handles, roles and toggle state |
 | zenny_read | root, pid, hwnd | Fresh bound control observation |
 | zenny_edge | steps | Ordered Edge operations as JSON objects using the browser CLI fields below. One disposable profile per stdio connection, started on demand. |
@@ -304,3 +306,25 @@ application separately. In Edge batches use scroll(selector) for nested
 containers. The browser checks layout, identity, viewport hit and focus.
 This operation does not click. Test with list_test.py EXE FIXTURE,
 job_test.py EXE and browser_test.py EXE.
+
+### 0.13.0 edits and isolation
+
+Pass absolute paths and literal strings to the two MCP replacement tools.
+Office opens the original read-only in a separate, hidden COM instance.
+The edit travels to the bounded worker over stdin. Both routes verify a staged
+copy before publication and reopen the final document. Inspect a target left
+after a timeout or error before retrying. Use only trusted documents. Excel
+edits are for plain data workbooks, excluding formulas, defined names, external
+relationships and active parts. They verify the target cell. Word verifies
+the main body text, not layout, fields or other stories. Separate COM instances
+still share the user session. Run edit_test.py EXE with initialized Office
+to exercise two concurrent edits, stale/ambiguous values, OOXML verification
+and foreground sampling without printing window titles or clipboard contents.
+
+Run desktop charmap to probe native interaction on a fresh, non-input
+desktop object in the current Windows session and window station. It starts
+a disposable Character Map, binds to its PID, sets one combo-box selection,
+reads it back and cleans up the job. This confirms control state, not that
+the parent processed a notification. No desktop switch. Desktop objects
+do not isolate the clipboard, filesystem, credentials or user profile.
+Run desktop_test.py EXE FIXTURE --require-charmap with a sibling Fixture.exe.

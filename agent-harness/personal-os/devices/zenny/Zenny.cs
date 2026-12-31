@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.12.0.0")]
+[assembly: AssemblyVersion("0.13.0.0")]
 
 static class Zenny
 {
@@ -143,7 +143,7 @@ static class Zenny
         try { return Agent(receipts); } catch (Exception) { return null; }
     }
 
-    internal const string Version = "0.12.0";
+    internal const string Version = "0.13.0";
     internal static object Status()
     {
         return new { version = Version, processors = Environment.ProcessorCount,
@@ -161,6 +161,19 @@ static class Zenny
     {
         try
         {
+            if (args.Length == 4 && args[0] == "office-worker" && args[3] == "edit")
+            {
+                using (var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false, true)))
+                {
+                    var edit = new JavaScriptSerializer().Deserialize<Dictionary<string,string>>(input.ReadToEnd());
+                    if (Path.GetExtension(args[2]).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+                        Print(Excel.Replace(args[1], args[2], int.Parse(edit["row"]), int.Parse(edit["column"]),
+                            edit["expected"], edit["desired"]));
+                    else Print(Word.Replace(args[1], args[2], edit["expected"], edit["desired"]));
+                }
+                return 0;
+            }
+            if (args.Length > 0 && args[0] == "desktop") return Desktop.Run(args);
             if (args.Length > 0 && args[0] == "gpu") return Gpu.Run(args);
             if (args.Length == 4 && args[0] == "office-worker" && (args[3] == "inspect" || args[3] == "write"))
             {
@@ -229,7 +242,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "gpu HWND PID [CHANGES-or-live [tiles]] | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "desktop charmap | gpu HWND PID [CHANGES-or-live [tiles]] | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }
