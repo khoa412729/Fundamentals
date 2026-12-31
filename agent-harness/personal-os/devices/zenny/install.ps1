@@ -1,6 +1,11 @@
 # Run from a trusted checkout. Build and verify beside the target on the same volume.
-param([Parameter(Mandatory=$true)][string]$Directory, [switch]$Rollback)
+param([Parameter(Mandatory=$true)][string]$Directory, [switch]$Rollback,
+      [string]$ExpectedSha256, [string]$PythonPath, [string]$PythonSha256, [string]$AgentSha256)
 $ErrorActionPreference = 'Stop'
+if ($Rollback -and $ExpectedSha256 -notmatch '\A[0-9a-f]{64}\z') {
+    throw 'Rollback requires -ExpectedSha256 from the independent installation record'
+}
+if ($ExpectedSha256 -and !$Rollback) { throw 'ExpectedSha256 is only for rollback' }
 $root = (New-Item -Force -ItemType Directory -Path $Directory).FullName
 $live = Join-Path $root 'ZennyHarness.exe'
 $previous = "$live.previous"
@@ -23,18 +28,26 @@ function Replace-HarnessFile([string]$Source, [string]$Destination, [string]$Bac
         }
     }
 }
-function Test-HarnessBinary([string]$Path) {
-    $info = [Diagnostics.ProcessStartInfo]::new($Path, 'status')
-    $info.UseShellExecute = $false
-    $info.RedirectStandardOutput = $true
-    $p = [Diagnostics.Process]::Start($info)
+function Test-HarnessBinary([string]$Path, [string]$Expected, [string]$Action) {
+    # Hold the checked image through launch. Never test an unverified backup.
+    $stream = [IO.File]::OpenRead($Path)
     try {
-        $read = $p.StandardOutput.ReadToEndAsync()
-        if (!$p.WaitForExit(30000)) { $p.Kill(); throw 'Status timed out' }
-        $status = $read.Result | ConvertFrom-Json
-        if ($p.ExitCode -or !$status.nativeCopy -or !$status.version) { throw 'Status failed' }
-        return $status.version
-    } finally { $p.Dispose() }
+        if ((Get-FileHash -InputStream $stream -Algorithm SHA256).Hash -ne $Expected) {
+            throw 'Harness image does not match the expected digest'
+        }
+        if (!$Action) { return }
+        $info = [Diagnostics.ProcessStartInfo]::new($Path, $Action)
+        $info.UseShellExecute = $false
+        $info.RedirectStandardOutput = $true
+        $p = [Diagnostics.Process]::Start($info)
+        try {
+            $read = $p.StandardOutput.ReadToEndAsync()
+            if (!$p.WaitForExit(30000)) { $p.Kill(); throw 'Status timed out' }
+            $status = $read.Result | ConvertFrom-Json
+            if ($p.ExitCode -or !$status.nativeCopy -or !$status.version) { throw 'Status failed' }
+            return $status.version
+        } finally { $p.Dispose() }
+    } finally { $stream.Dispose() }
 }
 [void][IO.Directory]::CreateDirectory($stage)
 $lock = [IO.File]::Open("$live.install-lock", 'OpenOrCreate', 'ReadWrite', 'None')
@@ -44,9 +57,21 @@ try {
     if ($Rollback -and ![IO.File]::Exists($live)) { throw 'No live installation' }
     if ($Rollback) {
         [IO.File]::Copy($previous, $next)
+        $digest = $ExpectedSha256.ToUpperInvariant()
     } else {
-        $null = & "$PSScriptRoot/build.ps1" $stage
-        $notices = Join-Path $root ("notices-" + (Get-FileHash $next).Hash)
+        $config = Join-Path $root 'python.path'
+        $agent = Join-Path (Split-Path $root -Parent) 'ZennyUniversalAgent\agent.py'
+        if ($PythonPath -or $PythonSha256 -or $AgentSha256 -or
+            ([IO.File]::Exists($config) -and [IO.File]::Exists($agent))) {
+            if ($PythonPath -notmatch '\A[A-Za-z]:\\[^:]+\z' -or
+                $PythonPath -cne [IO.File]::ReadAllText($config).Trim() -or
+                $PythonSha256 -ne (Get-FileHash -LiteralPath $PythonPath).Hash -or
+                $AgentSha256 -ne (Get-FileHash -LiteralPath $agent).Hash) {
+                throw 'Preserving the configured diagnostic requires its reviewed interpreter path and Python and agent pins'
+            }
+        }
+        $digest = & "$PSScriptRoot/build.ps1" $stage -PythonPath $PythonPath -PythonSha256 $PythonSha256 -AgentSha256 $AgentSha256 | Select-Object -Last 1
+        $notices = Join-Path $root ("notices-" + $digest)
         [void][IO.Directory]::CreateDirectory($notices)
         foreach ($name in 'DeskDive-LICENSE-APACHE.txt','DeskDive-LICENSE-MIT.txt','DeskDive-NOTICE.txt','MiniSkydive-LICENSE.txt','RESEARCH.md') {
             $source = Join-Path $PSScriptRoot $name
@@ -57,17 +82,20 @@ try {
             }
         }
     }
-    $version = Test-HarnessBinary $next
-    $digest = (Get-FileHash $next).Hash
+    # A legacy rollback image can delegate status to the installed Python.
+    # Run it only in empty staging. Verify its live location by digest alone.
+    $version = Test-HarnessBinary $next $digest 'status'
+    $action = if ($Rollback -and [version]$version -lt [version]'0.20.0') { '' } else { 'native-status' }
     if ([IO.File]::Exists($live)) {
         if ((Get-FileHash $live).Hash -eq $digest) {
-            Test-HarnessBinary $live
+            Test-HarnessBinary $live $digest $action
             return
         }
         Replace-HarnessFile $next $live $save
     } else { [IO.File]::Move($next,$live) }
     $changed = $true
-    if ((Get-FileHash $live).Hash -ne $digest -or (Test-HarnessBinary $live) -ne $version) {
+    $verified = Test-HarnessBinary $live $digest $action
+    if ($action -and $verified -ne $version) {
         throw 'Installed verification failed'
     }
     if ([IO.File]::Exists($save)) {

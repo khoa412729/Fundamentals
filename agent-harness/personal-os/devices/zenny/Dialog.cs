@@ -167,6 +167,7 @@ internal static class Dialog
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
             StandardOutputEncoding = Encoding.UTF8
         };
+        WorkerEnvironment.Apply(start);
         using (var child = Process.Start(start))
         {
             var output = child.StandardOutput.ReadToEndAsync();

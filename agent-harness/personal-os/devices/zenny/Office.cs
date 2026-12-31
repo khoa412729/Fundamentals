@@ -116,6 +116,7 @@ internal static class Office
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardInput = edit != null || intent != null, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8
         };
+        WorkerEnvironment.Apply(start);
         // The edit protocol (including Word PDF) carries JSON on stdin, not
         // the bundle handoff signal. Keep the two entry points independent.
         if (intent != null || edit != null)

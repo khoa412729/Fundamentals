@@ -28,9 +28,65 @@ try {
     'PASS upgrade with running MCP and existing rollback'
     $new = (Get-FileHash $live).Hash
     if ($old -eq $new) { throw 'Expected distinct builds' }
-    & "$PSScriptRoot/install.ps1" $dir -Rollback
+    foreach ($pin in @('', ('0' * 64))) {
+        try {
+            & "$PSScriptRoot/install.ps1" $dir -Rollback -ExpectedSha256 $pin
+            throw 'Unexpected rollback'
+        } catch {
+            if ($_.Exception.Message -notmatch 'Rollback requires|does not match the expected digest') { throw }
+        }
+        if ((Get-FileHash $live).Hash -ne $new -or (Get-FileHash "$live.previous").Hash -ne $old) {
+            throw 'Rejected rollback changed installation'
+        }
+    }
+    & "$PSScriptRoot/install.ps1" $dir -Rollback -ExpectedSha256 $old
     if ((Get-FileHash $live).Hash -ne $old) { throw 'Rollback mismatch' }
-    & "$PSScriptRoot/install.ps1" $dir -Rollback
+    & "$PSScriptRoot/install.ps1" $dir -Rollback -ExpectedSha256 $new
     if ((Get-FileHash $live).Hash -ne $new) { throw 'Restore mismatch' }
     'PASS update, rollback and restore'
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
+
+# Bind a synthetic agent in a disposable installation. Verify actual launch
+# via an independent marker and never print the caller environment.
+$canonicalTemp = python -I -c 'import tempfile,pathlib; print(pathlib.Path(tempfile.gettempdir()).resolve(strict=True))'
+$root = Join-Path $canonicalTemp ("Zenny pins " + [Guid]::NewGuid().ToString('N'))
+$dir = Join-Path $root 'ZennyHarness'
+$agent = Join-Path $root 'ZennyUniversalAgent\agent.py'
+$python = python -I -c 'import sys,pathlib; print(pathlib.Path(sys.executable).resolve(strict=True))'
+$log = Join-Path $root 'ZennyUniversalAgent\observed'
+$live = Join-Path $dir 'ZennyHarness.exe'
+$sentinel = 'ZENNY_SYNTHETIC_CREDENTIAL'
+try {
+    [void][IO.Directory]::CreateDirectory($dir)
+    [void][IO.Directory]::CreateDirectory((Split-Path $agent -Parent))
+    [IO.File]::WriteAllText((Join-Path $dir 'python.path'), $python)
+    [IO.File]::WriteAllText($agent, @'
+import os
+from pathlib import Path
+assert "ZENNY_SYNTHETIC_CREDENTIAL" not in os.environ
+Path(__file__).with_name("observed").touch()
+print('{"status":"VERIFIED","verified_pins":2}')
+'@)
+    $pins = @{PythonPath=$python; PythonSha256=(Get-FileHash -LiteralPath $python).Hash; AgentSha256=(Get-FileHash -LiteralPath $agent).Hash}
+    & "$PSScriptRoot/install.ps1" $dir @pins
+    if (Test-Path -LiteralPath $log) { throw 'Installer queried diagnostic' }
+    function Read-HarnessStatus {
+        $info = [Diagnostics.ProcessStartInfo]::new($live, 'status')
+        $info.UseShellExecute = $false
+        $info.RedirectStandardOutput = $true
+        $info.EnvironmentVariables[$sentinel] = 'synthetic'
+        $p = [Diagnostics.Process]::Start($info)
+        try {
+            $data = $p.StandardOutput.ReadToEnd()
+            if (!$p.WaitForExit(40000) -or $p.ExitCode) { throw 'Status failed' }
+            return ($data | ConvertFrom-Json)
+        } finally { $p.Dispose() }
+    }
+    $row = Read-HarnessStatus
+    if (!$row.agent.parent_verified -or !(Test-Path -LiteralPath $log)) { throw "Bound diagnostic did not run at $($row.diagnosticStage)" }
+    [IO.File]::Delete($log)
+    [IO.File]::AppendAllText($agent, "`n# changed")
+    $row = Read-HarnessStatus
+    if (!$row.nativeCopy -or $row.agent -or (Test-Path -LiteralPath $log)) { throw 'Changed agent accepted' }
+    'PASS pin-bound diagnostic, clean environment and agent drift'
+} finally { Remove-Item -LiteralPath $root -Recurse -Force }

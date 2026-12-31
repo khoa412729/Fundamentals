@@ -1,4 +1,36 @@
-# Zenny Harness 0.19.0
+# Zenny Harness 0.20.0
+
+## Launch a single task from Codex or Claude Code
+
+For a reviewed copy or single-page disclosure, use a short-lived stdio entry with
+the independently verified EXE as command and three arguments
+`mcp-task PLAN SHA256`. PLAN is an absolute local UTF-8 JSON file without a BOM.
+Use the lowercase SHA-256 of the exact reviewed bytes, retained independently by
+the launcher. Derive the task from current owner intent. A hash supplied alongside
+a download cannot authorize that download. Keep inputs and plans private.
+
+| Operation | Plan fields | Binding |
+|---|---|---|
+| `copy` | `operation`, `source`, `target`, `sha256` | Exact source bytes, local fixed drive paths, no reparse points, no overwrite of different bytes |
+| `edge` | `operation`, `destination`, `steps` | One exact HTTPS page or loopback HTTP fixture. First step opens that URL. No other navigation step. Use wait, check, fill, toggle, click, scroll and pinned upload as needed |
+
+Only `zenny_run_task` with no arguments is callable, once per process. Discovery
+and initialize cannot reset consumption. After a lost reply or RECONCILE,
+check the destination before starting another process. Use an existing receipt
+or app readback for the final effect. No cross-process exactly-once guarantee.
+
+File selection already exposes bytes and filename to the page. Authorize the
+actual page, account, recipient and attachment before launch. Requests paused
+by Fetch on the attached target may use GET or POST to that exact URL.
+Other paused requests including redirects are blocked. This narrow mode suits
+self-contained endpoints. It cannot govern new browser targets, all network
+protocols, server forwarding, or an independent shell or unrestricted MCP.
+Do not give a mixed-trust client a second unrestricted execution route and
+assume this process covers it. No login, global config or trust list is changed.
+
+Run `python -B bound_task_test.py EXE` for synthetic copy, junction, argument,
+replay, redirect and two-recipient checks. The loopback sink records effects
+even when the page sends on selection without a separate click.
 
 ## Local MCP over stdio
 
@@ -251,7 +283,9 @@ SHA-256 and status again. Attribution is retained by build hash. One previous
 binary is kept. A running dashboard can retain the old executable image.
 The installer promotes a verified copy to .previous. If Windows prevents
 deleting a .retired-* image, keep it until the old app exits. Restart the
-app to load the new build. Add `-Rollback` to swap it back, including for an undo.
+app to load the new build. Use `-Rollback -ExpectedSha256 PRIOR_SHA256` to swap it back.
+The installer verifies the image before its first probe. Keep the independent
+pre-upgrade hash outside the installation directory.
 Only roll back to a known trusted previous binary. A leftover .recovery file
 indicates interrupted replacement. Compare it with the live and previous builds
 before any further installation. No client settings or legacy runtime changes.
@@ -262,8 +296,17 @@ Use the install result and the independently recorded pre-upgrade hash.
 The check compares the live and rollback files, version, absence of a recovery
 marker and the five bundled notices. It uses inspect-plan plus separate file
 hashing. Omit --previous for a first install only. An existing unpinned backup
-returns PARTIAL. Only the pinned live executable runs, including status, which
-may query the configured local agent. No rollback is performed.
+returns PARTIAL. The 0.20.0 audit invokes native-status without Python. A legacy image with
+a configured interpreter fails this audit with its version unverified. No rollback is performed.
+
+For an existing agent diagnostic, supply `-PythonPath PATH -PythonSha256 HASH
+-AgentSha256 HASH` at build or install. Compare the canonical interpreter
+path and both SHA-256 digests against trusted installation and manifest
+evidence before use. Keep python.path on device. A mismatch leaves the
+diagnostic unavailable. A change to the interpreter or agent requires
+refreshing the reviewed pins. Tool discovery reflects the filtered worker environment. The secondary agent’s Python imports and the OS account still need
+their own protection. Child environment filtering limits inheritance, with
+no claim of same-account isolation.
 
 ### 0.10.0 hardware and report workflows
 

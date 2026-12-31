@@ -133,6 +133,7 @@ sealed class Dashboard : Form
                 UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true,
                 StandardOutputEncoding = System.Text.Encoding.UTF8
             };
+            WorkerEnvironment.Apply(start);
             using (var child = await Task.Run(() => {
                 string marker = path + ".stop";
                 if (!inspectOnly && File.Exists(marker))
@@ -627,6 +628,7 @@ sealed class Dashboard : Form
                     await SeparatePdf(input, dir, expected);
                     return;
                 }
+                WorkerEnvironment.Apply(start);
                 using (var process = await Task.Run(() => {
                     if (!inspectOnly) ResumeMarker(input, dir, expected, mode);
                     return Process.Start(start);
@@ -659,7 +661,7 @@ sealed class Dashboard : Form
     }
     static string AgentSummary(Dictionary<string, object> data)
     {
-        if (data == null) return "Unverified   /   Check python.path and the sibling agent installation.";
+        if (data == null) return "Unverified   /   Check the local Python and agent pins.";
         object pins, parent, worker, stopped, elapsed;
         bool verified = data.TryGetValue("parent_verified", out parent) && true.Equals(parent);
         string count = verified && data.TryGetValue("pins", out pins) && pins is int

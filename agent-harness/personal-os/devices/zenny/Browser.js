@@ -31,6 +31,8 @@ function connect(edge) {
         while ((index = buffer.indexOf('\0')) !== -1) {
             const packet = JSON.parse(buffer.slice(0, index))
             buffer = buffer.slice(index + 1)
+            if (packet.method === 'Fetch.requestPaused' && call.paused)
+                call.paused(packet.sessionId, packet.params)
             const pair = pending.get(packet.id)
             if (!pair) continue
             pending.delete(packet.id)
@@ -38,11 +40,12 @@ function connect(edge) {
             else pair.resolve(packet.result)
         }
     })
-    return (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    const call = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
         if (closed) return reject(Error('DISCONNECTED'))
         pending.set(++id, {resolve, reject})
         tx.write(JSON.stringify({id, method, params, sessionId}) + '\0')
     })
+    return call
 }
 
 // Runs in a fresh isolated JS world. No page-provided operations or scripts.
@@ -344,6 +347,41 @@ async function session(call, input, browserPid, dir) {
         }
         return evaluate('check', step)
     }
+    if (process.argv[1] === 'bound-task') {
+        // Only the launcher's pinned plan reaches this pipe. One exact page
+        // receives the data. Redirects and other target URLs pause before I/O.
+        const task = JSON.parse((await input.next()).value)
+        const dest = new URL(task.destination)
+        if (dest.username || dest.password || dest.hash ||
+            !(dest.protocol === 'https:' || (dest.protocol === 'http:' &&
+                ['127.0.0.1', '[::1]'].includes(dest.hostname))) ||
+            task.steps[0].op !== 'open' || new URL(task.steps[0].url).href !== dest.href ||
+            'finalUrl' in task.steps[0] || task.steps.slice(1).some(step => step.op === 'open'))
+            throw Error('DESTINATION_MISMATCH')
+
+        let lost = false
+        call.paused = (id, event) => {
+            if (sessionId !== id) return
+            const {requestId, request, redirectedRequestId} = event
+            const allow = request.url === dest.href && !redirectedRequestId &&
+                (request.method === 'GET' || request.method === 'POST')
+            const action = allow ? send('Fetch.continueRequest', {requestId}) :
+                send('Fetch.failRequest', {requestId, errorReason:'BlockedByClient'})
+            action.catch(() => { lost = true })
+        }
+        await send('Network.setBypassServiceWorker', {bypass:true})
+        await send('Fetch.enable', {patterns:[{urlPattern:'*', requestStage:'Request'}]})
+        for (const step of task.steps) {
+            if (lost || (step.op !== 'open' && (!await bound() || url !== dest.href)))
+                throw Error('PAGE_CHANGED')
+            const result = await run(step)
+            if (!['VERIFIED', 'ALREADY_MATCHES'].includes(result?.status || result))
+                throw Error('RECONCILE')
+        }
+        if (!lost && await bound()) process.stdout.write('VERIFIED\n')
+        return
+    }
+
     for await (const line of input) {
         if (line === 'stop') break
         // Private driver handshake, available after the blank target is attached.

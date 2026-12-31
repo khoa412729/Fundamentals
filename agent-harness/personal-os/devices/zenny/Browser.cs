@@ -9,7 +9,7 @@ using Map = System.Collections.Generic.Dictionary<string, object>;
 
 static class Browser
 {
-    internal static Process Start(bool dedicated = false)
+    internal static Process Start(bool dedicated = false, bool bound = false)
     {
         string node = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
                                    @"nodejs\node.exe");
@@ -23,6 +23,8 @@ static class Browser
             RedirectStandardOutput = true, WorkingDirectory = Path.GetDirectoryName(node)
         };
         if (dedicated) start.Arguments += " -- desktop-worker";
+        if (bound) start.Arguments += " -- bound-task";
+        WorkerEnvironment.Apply(start);
         return Process.Start(start);
     }
 
@@ -56,7 +58,10 @@ static class Browser
                 int index = (int)prior["completed"];
                 var action = (Map)steps[index];
                 if (!"click".Equals(action["op"])) throw new InvalidDataException();
-                var witness = (Map)action["witness"];
+                object rawWitness;
+                if (!action.TryGetValue("witness", out rawWitness) || !(rawWitness is Map))
+                    throw new InvalidDataException();
+                var witness = (Map)rawWitness;
                 string url = (string)witness["url"], selector = (string)witness["verify"], expected = (string)witness["equals"];
                 var uri = new Uri(url, UriKind.Absolute);
                 if ((uri.Scheme != "https" && uri.Scheme != "http") ||

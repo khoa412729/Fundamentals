@@ -1,9 +1,23 @@
-param([Parameter(Mandatory=$true)][string]$OutputDirectory)
+param([Parameter(Mandatory=$true)][string]$OutputDirectory,
+      [string]$PythonPath, [string]$PythonSha256, [string]$AgentSha256)
 $ErrorActionPreference = 'Stop'
 $compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $dir = New-Item -Force -ItemType Directory -Path $OutputDirectory
 $exe = Join-Path $dir.FullName 'ZennyHarness.exe'
 $wpf = Join-Path (Split-Path $compiler) 'WPF'
-& $compiler /nologo "/r:$wpf\UIAutomationClient.dll" "/r:$wpf\UIAutomationTypes.dll" "/r:$wpf\WindowsBase.dll" /target:winexe "/resource:$PSScriptRoot\Browser.js,Browser.js" /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll "/resource:$PSScriptRoot\..\zenny_status.py,status.py" "/resource:$PSScriptRoot\..\zenny_receipts.py,receipts.py" "/out:$exe" "$PSScriptRoot\Zenny.cs" "$PSScriptRoot\Dashboard.cs" "$PSScriptRoot\Realtime.cs" "$PSScriptRoot\Tiles.cs" "$PSScriptRoot\Feedback.cs" "$PSScriptRoot\TextControl.cs" "$PSScriptRoot\Browser.cs" "$PSScriptRoot\Mcp.cs" "$PSScriptRoot\Gpu.cs" "$PSScriptRoot\Word.cs" "$PSScriptRoot\Excel.cs" "$PSScriptRoot\Office.cs" "$PSScriptRoot\Desktop.cs" "$PSScriptRoot\Dialog.cs" "$PSScriptRoot\Bundle.cs"
+$resources = @()
+if ($PythonPath -or $PythonSha256 -or $AgentSha256) {
+    if ($PythonPath -notmatch '\A[A-Za-z]:\\[^:]+\z' -or [IO.Path]::GetFullPath($PythonPath) -cne $PythonPath -or
+        $PythonSha256 -notmatch '\A[0-9a-f]{64}\z' -or $AgentSha256 -notmatch '\A[0-9a-f]{64}\z') {
+        throw 'Diagnostics require a canonical local interpreter path and two reviewed SHA-256 pins'
+    }
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $pathPin = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($PythonPath))).Replace('-', '') }
+    finally { $sha.Dispose() }
+    $binding = Join-Path $dir.FullName 'diagnostics.pins'
+    [IO.File]::WriteAllText($binding, "$pathPin $PythonSha256 $AgentSha256".ToLowerInvariant())
+    $resources += "/resource:$binding,diagnostics.pins"
+}
+& $compiler @resources /nologo "/r:$wpf\UIAutomationClient.dll" "/r:$wpf\UIAutomationTypes.dll" "/r:$wpf\WindowsBase.dll" /target:winexe "/resource:$PSScriptRoot\Browser.js,Browser.js" /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll "/resource:$PSScriptRoot\..\zenny_status.py,status.py" "/resource:$PSScriptRoot\..\zenny_receipts.py,receipts.py" "/out:$exe" "$PSScriptRoot\Zenny.cs" "$PSScriptRoot\WorkerEnvironment.cs" "$PSScriptRoot\BoundTask.cs" "$PSScriptRoot\Dashboard.cs" "$PSScriptRoot\Realtime.cs" "$PSScriptRoot\Tiles.cs" "$PSScriptRoot\Feedback.cs" "$PSScriptRoot\TextControl.cs" "$PSScriptRoot\Browser.cs" "$PSScriptRoot\Mcp.cs" "$PSScriptRoot\Gpu.cs" "$PSScriptRoot\Word.cs" "$PSScriptRoot\Excel.cs" "$PSScriptRoot\Office.cs" "$PSScriptRoot\Desktop.cs" "$PSScriptRoot\Dialog.cs" "$PSScriptRoot\Bundle.cs"
 if ($LASTEXITCODE) { throw 'Compilation failed' }
 Get-FileHash -LiteralPath $exe | Select-Object -ExpandProperty Hash
