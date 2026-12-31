@@ -938,7 +938,7 @@ On POCO, the already installed Codex 0.180.0 binary was tested separately withou
 - UE-01/02/05. [Batched observations](README.md#handoff-across-pinned-observations) verified on six CI logs. Mask only evidence already available to the receiver. [Recoverable Git spans](#matched-tasks-and-recoverable-handoff) support scattered edits. If the prior receipt is lost, [recover from the target commit](#pinned-recovery-after-local-state-loss).
 - UE-03. Sol 6.2 Low/High and Astra 6.3 Low/High completed the [Vietnamese comparison](#cloud-quality-and-observation-handoff) and [POCO trials](#poco-matched-continuation-and-compaction). [Original Sol Low reply](#code-trial-reply-audit-30-december-2026-ict) verified at 93 visible tokens, 443 characters. Claude measurements follow in [the 31 December update](#claude-code-measurements-31-december-2026-ict), Luna historical.
 - UE-00/04. Reuse [turn profiles](README.md#codex-turn-boundary-cache-attribution). [After nine hours](#idle-resumption-and-working-context), a retained answer helped a narrow follow-up. [Long review compaction](#long-code-review-with-explicit-compaction) preserved the checkpoint but raised first-request noncached input. Keep counts paired with the reviewed commit. [Automatic compaction and repeated gaps](#automatic-compaction-and-cache-stability) verified with an isolated threshold. The profiled audit reports separate compact response usage.
-- UE-00/01. [Cloud start attribution](#where-the-cloud-start-goes) explains the small plugin saving. The [controlled comparison](#controlled-start-comparison) is ready with its prompt and has not been run.
+- UE-00/01. [Cloud start attribution](#where-the-cloud-start-goes) explains the small plugin saving. The [controlled comparison](#comparison-results) ran on 31 December. Short skill entries save 4,808 tokens per start with no tool lost and stay optional. The deny list is not recommended. Repeat only on a new client version.
 - UE-05. [Claude Code defaults](#claude-code-startup) installed in all three local profiles. Use shared practices from startup. Keep Claude benchmarks and model calls separate from instruction verification.
 - Both devices reached on 30 December. Verify current branches and local changes before sync. Keep Zenny child closed. Use [verified Android routing](#device-routing-adoption-30-december-2026-ict) and avoid repeating Unix socket EPERM without a technical change.
 
@@ -1347,7 +1347,7 @@ The selected trial used 36,823 input versus 151,210 in full. Shared five-hour an
 
 ### Where the cloud start goes
 
-31 December 2026, 19:27 to 19:36 ICT, base f248b89. Sources: the `init` and `result` events of the two cloud sessions above, the transcript of a third cloud session opened with all three repositories, and an isolated Claude Code 2.1.358 with no sign-in and no network. No model turn was spent on measurement. The live arms below have **not** been run.
+31 December 2026, 19:27 to 19:36 ICT, base f248b89. Sources: the `init` and `result` events of the two cloud sessions above, the transcript of a third cloud session opened with all three repositories, and an isolated Claude Code 2.1.358 with no sign-in and no network. No model turn was spent on measurement. The live arms ran afterwards, see [the results](#comparison-results).
 
 **Why 11 plugins saved only 3,743 tokens.**
 
@@ -1422,7 +1422,40 @@ print(size, dict(tools), sum(tools.values()))
 PY
 ```
 
+#### Comparison results
+
+31 December 2026, 20:05 to 20:08 ICT, base 26cc7fa, Claude Code 2.1.358, Opus 5.6, default effort. Five fresh cloud sessions in the order shown, one model call each, answer correct in all. **C** was added to the protocol: 27 account skills listed by name without their description. It had no prediction.
+
+| Arm | First-call input | Ordinary | Written | Read | Definitions up front | Tools listed | List USD |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A0 | 91,728 | 2 | 36,619 | 55,107 | 67 | 317 | 0.3041 |
+| A2 | 81,188 | 2 | 81,186 | 0 | 57 | 307 | 0.6496 |
+| C | 86,920 | 2 | 26,703 | 60,215 | 67 | 317 | 0.2258 |
+| A2r | 81,188 | 2 | 31,157 | 50,029 | 57 | not read | 0.2593 |
+| A0r | 92,980 | 2 | 32,763 | 60,215 | 67 | 350 | 0.2742 |
+
+- **C saves 4,808 tokens (5.2%) and loses no tool.** The skill list is written fresh in every session, so the whole saving is in tokens written. At equal cache reads C wrote 6,060 fewer than A0r, of which 1,252 is the late server described below. In one check on the C session, Claude picked and loaded the `pdf` skill from its name alone. It also named the right skill for four other tasks without loading them.
+- **A2 saves 10,540 tokens (11.5%) and misses its prediction** of 13,000 to 20,500. Only 10 of the 13 denied tools exist in a session opened with `create_session`. `request_credential`, `resolve_project_session` and `offer_new_repository` were already absent in A0. The names come from A0's tool list crossed with the deny list, and the count agrees.
+- **A2 lost** `create_environment`, `update_environment`, `switch_environment`, `confirm_repository_trust`, `request_computer_folder`, `list_computer_folders`, `watch_url`, `unwatch_url`, `set_session_tags` and `unarchive_session`. The two folder tools are how a cloud session attaches the owner's computer.
+- **A new tool list starts cold.** A2 read nothing from cache and wrote 50,029 tokens that A2r then read. At list weights that costs 0.39 USD once and saves 0.002 USD on each later call, or about 185 calls to break even while the prefix stays cached.
+- **Noise.** A2 and A2r match to the token. A0r is not a valid repeat: Remote Desktop Commander connected before its first call, adding 33 tool names and 1,252 tokens. It was not rerun.
+- **Not done.** A1 and A3 were not run and A0 was not allocated by part, because neither would change the decision. The capability check ran on C, not A2. One sample per arm. Quota effect unknown.
+
+**Zenny, measured by Codex.** CLI 2.1.358 at f248b89, whose settings file is identical to 26cc7fa. Estimates from `get_context_usage`, no model turn. They count characters, so compare differences only.
+
+| Step | Estimated tokens | Skills | Commands |
+|---|---:|---:|---:|
+| Sparse checkout without `.claude` | 38,074 | 226 | 263 |
+| After `git sparse-checkout add .claude`, 11 opt-outs active | 35,598 | 56 | 93 |
+| With C for that session only | 30,800 | 56 | 93 |
+
+A sparse checkout that omits `.claude` silently drops the shared settings, so include it. C matched 25 of the 27 names there. Two runs agreed, and `poco`, `superpowers`, the three memory files, model, effort and permissions were unchanged.
+
+**Disposition.** Shared settings stay as they are. C is optional and the owner decides. The deny list is not recommended. To use C, add `skillOverrides` to `.claude/settings.json` with `"anthropic-skills:<name>": "name-only"` for: `algorithmic-art`, `android-widget-builder`, `artifact-emulator`, `brand-guidelines`, `built-in-browser`, `canvas-design`, `chrome-browser`, `computer-use`, `deep-research`, `doc-coauthoring`, `docs`, `docx`, `google-workspace`, `import-memory`, `internal-comms`, `iphone-widget-builder`, `learn`, `mcp-builder`, `morning`, `pdf`, `pptx`, `skill-creator`, `slack-gif-creator`, `theme-factory`, `video-making`, `web-artifacts-builder`, `xlsx`.
+
 #### Prompt for the comparison
+
+Used on 31 December with the changes noted in the results. Kept for a new client version.
 
 ```text
 Tác vụ: chạy phép thử đối chứng chi phí khởi động Claude Code cloud.
