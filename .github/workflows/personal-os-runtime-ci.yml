@@ -57,6 +57,8 @@ jobs:
           if ($LASTEXITCODE) { throw 'Browser tests failed' }
           python -B "$app/mcp_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
           if ($LASTEXITCODE) { throw 'MCP tests failed' }
+          python -B "$app/word_pdf_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'Word PDF preflight failed' }
           python -B "$app/deployment_audit_test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'Deployment audit failed' }
           & "$app/install_test.ps1" -Prior "$out/ZennyHarness.exe"
