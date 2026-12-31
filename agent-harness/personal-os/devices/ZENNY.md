@@ -40,6 +40,35 @@
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
+## 31 December 2026 local workflow acceptance
+
+**PARTIAL for production.** The deployed build is 0.18.1 at
+[a466844](https://github.com/khoa412729/Fundamentals/commit/a46684487957c2bd5167029806ff6579bda91eed).
+[Windows and Linux CI](https://github.com/khoa412729/Fundamentals/actions/runs/52896444355)
+passed. The previous binary on this device is 0.17.0. Keep independent
+installation hashes locally. Start a new check from current main, device
+status and actual artifacts. No automatic promotion to production.
+
+The following runs used the existing [adoption catalog](../../production/README.md)
+and actual repository release data. Output files, job IDs and local paths stay
+on the device. No account, agent binding or login changes.
+
+| Path | Verified on Zenny | Limits |
+|---|---|---|
+| Teaching materials | On 0.17.0 two independent MCP report jobs ran concurrently. Fresh clients inspected the receipts after the launchers exited. The student handout and teacher key took 10.18 s and 7.76 s through polling. Word reopened the two styled copies and checked the text. Each final PDF was one page. Extracted text matched the DOCX after whitespace and Unicode normalization. | Formatting and final printing were separate steps. Visual checks covered these pages. No lesson delivery or learning outcome verified. |
+| Administrative review | Excel reopened the working copy. XML checks covered 350 fields including headers. Drop-down choices, filters, frozen panes, counts and missing-evidence warnings were exercised without saving test edits. | The historical plan has 34 activities, all unconfirmed. Formulas and formatting were applied separately. This does not establish any activity took place. |
+| Handoff | On 0.18.1, copy-plan delivered five files with three workers. A separate inspect-plan and independent hashing matched all five sources and targets. | This verifies file content at observation time. No external sharing or later user edits were tested. |
+| Release review | A local script joined seven merged revisions to successful main runs by full commit hash. An MCP desktop browser job opened the local summary, checked the DOM and printed via Edge. A fresh client retrieved all three steps, 21 bound Edge threads and 2410 ms worker time. The resulting PDF was visually checked. | CLI read GitHub data. Edge printed local HTML. No authenticated browser interaction tested. |
+| Interrupted Office export | A deliberate cooperative stop during the separate release TSV export left a verified PDF. A fresh client inspected before resuming in the same directory. A new job reused the PDF without changing its digest or write time and published DOCX and XLSX. XML matched 8 paragraphs and 32 cells. The sequence took 8.36 s and produced 67,149 bytes across the three files. | Zero observed foreground events and unchanged clipboard sequence in that run. The exercise covered a controlled stop with real data. Crash, reboot and sustained concurrent human use remain untested here. |
+| Installed release | The read-only deployment audit checked the live binary, rollback binary and five attribution files using inspect-plan and independent digests. Version matched and no recovery marker remained. | No rollback performed on the live installation. |
+
+**Defect found in use.** Before 0.18.1, zero-length Excel strings made all 34
+empty evidence fields count as nonblank. The working tracker cleared those
+inputs explicitly. Re-exporting the same raw TSV into a fresh workbook with
+the installed 0.18.1 gave COUNTIFS with a nonblank criterion = 0, COUNTA = 0
+and COUNTBLANK = 34. A receipt for an older file cannot establish these
+semantics. Recheck blank-sensitive formulas before relying on old counts.
+
 ## 0.1 implementation and handoff
 
 [Source and commands](zenny/README.md). The device already offered Framework C# tooling and no dotnet SDK. Use that toolchain for this slice. Build locally from reviewed source. CI runs the executable on Windows. The app owns native copy, dashboard and CLI. It embeds the existing Python diagnostic readers and delegates to the installed agent for legacy state. A missing interpreter or agent does not prevent native copy. Historical v28 verified_file_copy is a pinned fixture and its missing dependencies remain unresolved. Use the new copy operation for ordinary file work. A CLI receipt is returned to the caller, not added to legacy job history.
@@ -76,17 +105,17 @@ The status command projects only selected fields. Exit success means the project
 
 | Track | Evidence | Next executable work and acceptance |
 |---|---|---|
-| ZH-00 PARTIAL | Live inventory above | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
-| ZH-01 PARTIAL | Status and interaction queries succeeded despite stopped worker | Repeat live app and isolation checks only in an already available suitable session. |
-| ZH-02 VERIFIED for design | Native shell plus existing adapters and receipts | Revisit transport only if a measured job needs it. |
-| ZH-03 VERIFIED for tested paths | Git worktree, Python, Node, PowerShell, file creation, process completion, compact diagnostics | Exercise app-specific build and debug tools on the next matching workload. |
-| ZH-04 PARTIAL | Zenny IDLE probe opened a Unicode text fixture and verified editor text. Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
-| ZH-05 PARTIAL | IDLE probe matched foreground endpoints and clipboard sequence. Headless fixture completed with matching foreground endpoints and clipboard sequence | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
-| ZH-06 PARTIAL | Readback progress retained parent and step after simulated receipt loss. Edge PDF reused after stop before Word, unreceipted stage preserved. Recovered delayed process outcomes from local files and Git state | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
-| ZH-07 PARTIAL | Cloud to RDC, local MCP and GitHub CLI exercised | Direct peer turns, other connectors and cross-device jobs unverified. No automatic peer switch. |
-| ZH-08 PARTIAL | One compact command exposes the stale-session distinction | Use the unified app roadmap above for the current UI plan. |
-| ZH-09 PARTIAL | On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
-| ZH-10 PARTIAL | Local Windows fixtures and portable status tests | Verify merged source and device readback. Full adoption awaits real concurrent use and recovery evidence. |
+| ZH-00 PARTIAL | 0.18.1 and rollback audited. Parent verified 25 pins on the pre-upgrade check | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
+| ZH-01 PARTIAL | Parent queried the offline worker successfully. No secondary session started | Repeat live app and isolation checks only in an already available suitable session. |
+| ZH-02 VERIFIED for design | Native shell, existing adapters and receipts used by the local workflows | Revisit transport only if a measured job needs it. |
+| ZH-03 VERIFIED for tested paths | Git, GitHub CLI, worktrees, build, release audit and five-file handoff | Exercise app-specific build and debug tools on the next matching workload. |
+| ZH-04 PARTIAL | Word and Excel reopened real exports. The live issue with empty fields was resolved for new exports. Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
+| ZH-05 PARTIAL | No observed foreground events or clipboard sequence changes in the release recovery run. Headless fixture completed with matching foreground endpoints and clipboard sequence | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
+| ZH-06 PARTIAL | Real TSV report resumed after stop. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
+| ZH-07 PARTIAL | Cloud via RDC, local MCP reconnect, independent browser job and GitHub CLI exercised | Direct peer turns, other connectors and cross-device jobs unverified. No automatic peer switch. |
+| ZH-08 PARTIAL | TSV picker and recovery controls delivered. Hidden handler tests and CLI evidence only | Use the unified app roadmap above for the current UI plan. |
+| ZH-09 PARTIAL | Release recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
+| ZH-10 PARTIAL | Three real local workflows and audited upgrade. Universal Agent retained | Measure repeated use, user acceptance, client invocation and application parity before migration. |
 
 ## Technical references
 
