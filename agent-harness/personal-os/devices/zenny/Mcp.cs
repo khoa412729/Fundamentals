@@ -32,13 +32,15 @@ static class Mcp
     }
 
     static readonly object[] Tools = {
-        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), snapshot(optional selector and limit) lists controls without values, wait(selector) for enabled visible element, inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
+        BatchTool("edge", "Headless Edge, disposable profile per connection. open(url, optional finalUrl), pdf(target) to new absolute PDF path, snapshot(optional selector and limit) lists controls without values, wait(selector) for enabled visible element, inspect(selector), fill(selector,value), toggle(selector,checked), click(selector,verify,equals), check(verify,equals). CSS selectors. Optional expected and numeric waitMs. Stops on first failure. Reconcile before retry.",
             new { type = "object", properties = new { op = new { type = "string" } }, required = new[] { "op" }, additionalProperties = true }),
         BatchTool("batch", "Run ordered local steps with full zenny_ tool name and arguments. Stops on error. Use individual calls for image results and edge steps.",
             new { type = "object", properties = new { name = new { type = "string" }, arguments = new { type = "object" } }, required = new[] { "name", "arguments" }, additionalProperties = false }),
         Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
         Tool("status", "Read app version, CPU count and optional agent health.", true),
         Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
+        Tool("bundle", "Create or resume a trusted UTF-8 report in an existing dedicated folder. Lowercase source sha256. format pdf or both (Word DOCX too).", false, "source", "directory", "sha256", "format"),
+        Tool("inspect_bundle", "Verify bundle artifacts against intent and local receipts without launching apps.", true, "source", "directory", "sha256", "format"),
         Tool("copy", "Copy one file to an exact path without overwriting different content. Use absolute paths.", false, "source", "target"),
         Tool("controls", "List same-process native child handles, roles and toggle states. Decimal root HWND and PID.", true, "root", "pid"),
         Tool("read", "Read role and toggle state of a bound control. Decimal HWNDs and PID.", true, "root", "pid", "hwnd"),
@@ -176,6 +178,12 @@ static class Mcp
             var data = Zenny.Probe(true);
             if (data == null) return Result(new { status = "UNAVAILABLE" }, true);
             return Result(data, false);
+        }
+        if ((name == "zenny_bundle" || name == "zenny_inspect_bundle") && args.Count == 4)
+        {
+            var report = Bundle.Run(Field(args,"source"), Field(args,"directory"), Field(args,"sha256"),
+                Field(args,"format"), name == "zenny_inspect_bundle");
+            return Result(report, !"VERIFIED".Equals(report["status"]));
         }
         if (name == "zenny_copy" && args.Count == 2)
         {

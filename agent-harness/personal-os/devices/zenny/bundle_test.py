@@ -1,0 +1,84 @@
+"""Edge on Windows CI, add --word on an Office device. Only disposable files."""
+import ctypes
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+from xml.etree import ElementTree
+import zipfile
+
+exe = Path(sys.argv[1]).resolve()
+word = "--word" in sys.argv
+user = ctypes.windll.user32
+user.GetForegroundWindow.restype = ctypes.c_void_p
+
+
+def endpoints():
+    return user.GetForegroundWindow(), user.GetClipboardSequenceNumber()
+
+
+def run(*args, code=0):
+    p = subprocess.run([exe, *args], capture_output=True, timeout=90)
+    result = json.loads(p.stdout)
+    assert p.returncode == code, result
+    return result
+
+
+with tempfile.TemporaryDirectory(prefix="Zenny docs ") as temp:
+    root = Path(temp).resolve()
+    src = root / "Tiếng Việt.txt"
+    content = "Báo cáo Zenny\nĐã kiểm tra <script> & dữ liệu."
+    src.write_text(content, encoding="utf-8")
+    digest = hashlib.sha256(src.read_bytes()).hexdigest()
+    args = [src, root, digest, "both" if word else "pdf"]
+    pdf = root / "report.pdf"
+    doc = root / "report.docx"
+    stop = root / "stop"
+    before = endpoints()
+    stop.touch()
+    assert run("bundle", *args, code=1)["status"] == "STOPPED"
+    assert not pdf.exists()
+    stop.unlink()
+    if word:
+        # Request cancellation while Edge is working, before Word is started.
+        (root / "report.html").unlink()
+        with subprocess.Popen([exe, "bundle", *args], stdout=subprocess.PIPE) as p:
+            deadline = time.monotonic() + 30
+            while not (root / "report.html").exists() and p.poll() is None:
+                assert time.monotonic() < deadline
+                time.sleep(.002)
+            time.sleep(.1)
+            stop.touch()
+            result = json.loads(p.communicate(timeout=60)[0])
+            assert result["status"] == "STOPPED" and pdf.exists() and not doc.exists(), result
+        stop.unlink()
+        prior = pdf.stat().st_mtime_ns
+        assert run("inspect-bundle", *args, code=1)["docx"] == "MISSING"
+    result = run("bundle", *args)
+    print("published", result, flush=True)
+    assert pdf.read_bytes().startswith(b"%PDF-")
+    assert hashlib.sha256(pdf.read_bytes()).hexdigest() == (root / "report.pdf.sha256").read_text()
+    if word:
+        assert prior == pdf.stat().st_mtime_ns and result["pdf"] == "MATCH"
+        assert run("inspect-word", src, doc)["status"] == "VERIFIED"
+        with zipfile.ZipFile(doc) as archive:
+            xml = ElementTree.fromstring(archive.read("word/document.xml"))
+            paragraphs = ["".join(t.text or "" for t in p.findall("./{*}r/{*}t")) for p in xml.findall(".//{*}p")]
+            assert "\n".join(paragraphs) == content
+    assert run("inspect-bundle", *args)["status"] == "VERIFIED"
+    pending = root / "pending-report.pdf"
+    pdf.rename(pending)
+    assert run("inspect-bundle", *args, code=1)["pdf"] == "STAGED"
+    assert run("bundle", *args)["pdf"] == "PUBLISHED"
+    assert run("bundle", *args)["pdf"] == "MATCH"
+    src.write_bytes(b"changed")
+    assert run("bundle", *args, code=1)["status"] == "STALE"
+    src.write_text(content, encoding="utf-8")
+    pdf.write_bytes(b"conflict")
+    assert run("bundle", *args, code=1)["pdf"] == "CONFLICT"
+    assert pdf.read_bytes() == b"conflict"
+    after = endpoints()
+    print("PASS bundle recovery", args[-1], "focus/clipboard endpoints", before[0] == after[0], before[1] == after[1])

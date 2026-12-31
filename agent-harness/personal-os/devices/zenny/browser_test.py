@@ -1,4 +1,5 @@
 """Local Edge integration. The disposable loopback server is the independent witness."""
+import hashlib
 import json
 import os
 import tempfile
@@ -32,6 +33,9 @@ def main():
             <output id=state>""" + ("saved" if saved else "new") + """</output>
             <span id=dup></span><span id=dup></span><span id="a:b"></span>
             <script>
+            window.onbeforeprint=()=>{
+              if (location.hash === '#redirect') history.replaceState(null, '', '#changed')
+            }
             document.querySelector('#box').onchange=()=>{
               const button=document.createElement('button');
               button.disabled=true; button.id='ready'; document.body.append(button);
@@ -80,6 +84,20 @@ def main():
         click = dict(op="click", selector="#save", verify="#state", equals="saved")
         client = launch()
         batch([navigate, fill, fill], ["VERIFIED", "VERIFIED", "ALREADY_MATCHES"])
+        def verify_pdf(row, target):
+            data = target.read_bytes()
+            assert data.startswith(b"%PDF-") and data.rstrip().endswith(b"%%EOF")
+            assert b"/Type /Page" in data and b"startxref" in data
+            assert row["bytes"] == len(data) and row["sha256"] == hashlib.sha256(data).hexdigest()
+        pdf = profiles / "Ti\u1ebfng Vi\u1ec7t.pdf"
+        export = dict(op="pdf", target=str(pdf))
+        batch([dict(export, target="relative.pdf")], ["INVALID_REQUEST"])
+        batch([dict(export, target=str(pdf.with_suffix(".txt")))], ["INVALID_REQUEST"])
+        pdf.write_bytes(b"keep")
+        batch([export, click], ["TARGET_EXISTS"])
+        assert pdf.read_bytes() == b"keep"
+        pdf.unlink()
+        verify_pdf(batch([export], ["VERIFIED"])[0], pdf)
         snapshot = dict(op="snapshot")
         row = batch([dict(snapshot, limit=2)], ["OBSERVED"])[0]
         assert row["truncated"] and len(row["controls"]) == 2
@@ -122,6 +140,10 @@ def main():
         batch([navigate, fill, dict(click, expected="new"), click],
               ["VERIFIED", "VERIFIED", "VERIFIED", "ALREADY_MATCHES"])
         assert saved == [value]
+        changed = profiles / "changed.pdf"
+        batch([dict(navigate, url=url+"#redirect"), dict(export, target=str(changed))],
+              ["VERIFIED", "PAGE_CHANGED"])
+        assert not changed.exists()
         client.stdin.close()
         assert client.wait(timeout=20) == 0 and saved == [value]
         saved.clear()
@@ -157,6 +179,8 @@ def main():
         print("MCP roundtrip ms, foreground and clipboard endpoints equal", elapsed,
               before[0] == after[0], before[1] == after[1])
         assert len(rows) == 7 and rows[3]["checked"] and saved == [value]
+        report = profiles / "report.pdf"
+        verify_pdf(edge([dict(export, target=str(report)), check])[0], report)
         discovery = edge([snapshot])[0]
         assert any(x["selector"] == "#box" and x["checked"] for x in discovery["controls"])
         assert edge([click])[0]["status"] == "ALREADY_MATCHES"
