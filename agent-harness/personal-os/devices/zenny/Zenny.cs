@@ -231,6 +231,10 @@ static class Zenny
             }
             if (args.Length == 3 && (args[0] == "copy-plan" || args[0] == "inspect-plan"))
                 return CopyPlan(args[1], int.Parse(args[2]), args[0] == "inspect-plan");
+            if (args.Length == 5 && args[0] == "mcp-report")
+                return Mcp.Run(new Dictionary<string, object> {
+                    {"source", args[1]}, {"directory", args[2]}, {"sha256", args[3]}, {"format", args[4]}
+                });
             if (args.Length == 1 && args[0] == "mcp") return Mcp.Run();
             if (args.Length == 1 && args[0] == "browser") return Browser.Run();
             if (args.Length > 0 && args[0] == "uia") return Feedback.Run(args);

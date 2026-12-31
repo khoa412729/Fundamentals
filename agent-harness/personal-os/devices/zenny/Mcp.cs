@@ -353,7 +353,7 @@ static class Mcp
         return root != null && root.Length >= 3;
     }
 
-    static object Dispatch(string line, ref bool initialized)
+    static object Dispatch(string line, ref bool initialized, Map report)
     {
         Map req;
         try { req = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Map>(line); }
@@ -383,7 +383,9 @@ static class Mcp
             case "ping": result = new Map(); break;
             case "tools/list":
                 if (!initialized) return Error(id, -32600, "Initialize first");
-                result = new { tools = Tools };
+                result = new { tools = report == null ? Tools : new object[] {
+                    Tool("inspect_bundle", "Check the current files of the bound report against its pinned source and local receipts. No changes or file contents.", true)
+                }};
                 break;
             case "tools/call":
                 if (!initialized) return Error(id, -32600, "Initialize first");
@@ -391,7 +393,12 @@ static class Mcp
                 {
                     var fields = args.TryGetValue("arguments", out raw) ? raw as Map : new Map();
                     if (fields == null) throw new ArgumentException();
-                    result = Call(Field(args, "name"), fields);
+                    string name = Field(args, "name");
+                    // Enforce the bound operation even for unadvertised tools,
+                    // batches and callers that skip discovery.
+                    if (report != null && (name != "zenny_inspect_bundle" || fields.Count != 0))
+                        throw new ArgumentException();
+                    result = Call(name, report ?? fields);
                 }
                 catch (Exception e)
                 {
@@ -405,7 +412,7 @@ static class Mcp
         return new { jsonrpc = "2.0", id, result };
     }
 
-    internal static int Run()
+    internal static int Run(Map report = null)
     {
         int code = 0;
         var worker = new Thread(delegate() {
@@ -419,7 +426,7 @@ static class Mcp
                     string line;
                     while ((line = input.ReadLine()) != null)
                     {
-                        object reply = Dispatch(line, ref initialized);
+                        object reply = Dispatch(line, ref initialized, report);
                         if (reply != null) output.WriteLine(Zenny.Json(reply));
                     }
                 }
