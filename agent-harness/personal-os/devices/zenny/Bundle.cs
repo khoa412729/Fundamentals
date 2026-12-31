@@ -279,8 +279,27 @@ static class Bundle
             using (var input = File.OpenRead(source))
             {
                 if (Zenny.Hash(input) != sha256) { row["status"] = "STALE"; return row; }
-                string text = Utf8.GetString(File.ReadAllBytes(source)).TrimStart('\uFEFF').Replace("\r\n","\n").Replace('\r','\n');
+                string text = Utf8.GetString(File.ReadAllBytes(source)).Replace("\r\n","\n").Replace('\r','\n');
                 if (text.IndexOf('\0') >= 0) throw new InvalidDataException();
+                if (!inspect && format != "pdf")
+                {
+                    string error = null;
+                    if (!Office.IsReportSource(source)) error = "OfficeRequiresTxtOrTsv";
+                    // Receipt inspection and stage promotion need no Excel worker.
+                    else if (format == "office" && !File.Exists(Path.Combine(dir, "report.xlsx.sha256")))
+                    {
+                        int columns;
+                        error = Excel.CheckTable(text, out columns);
+                    }
+                    if (error != null)
+                    {
+                        row["status"] = "INVALID_INPUT";
+                        row["phase"] = "preflight";
+                        row["error"] = error;
+                        return row;
+                    }
+                }
+                text = text.TrimStart('\uFEFF');
                 phase = "intent";
                 string intent = Path.Combine(dir, "intent.txt");
                 string key = "v1 " + format + " " + sha256;

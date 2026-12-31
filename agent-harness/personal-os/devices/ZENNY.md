@@ -35,6 +35,7 @@
 | 0.15.1 Worker cleanup | ZH-05/06 | End dedicated Edge session on worker pipe closure during pending checks. |
 | 0.16.0 Dashboard recovery | ZH-06/08 | Check a pinned receipt from job history. Preserve parent and step in readback progress. Hidden dashboard handlers rejected stale plans and tracked an unconfirmed child on Zenny. Production adoption pending. |
 | 0.17.0 External Open | ZH-04/05 | Disposable IDLE editor, desktop and process ownership, path and editor text readback. |
+| 0.18.0 Office reports | ZH-03/04/06/08 | Accept .tsv directly from CLI and dashboard. Check Office input format and worksheet limits before partial publication. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 

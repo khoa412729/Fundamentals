@@ -27,6 +27,60 @@ def run(*args, code=0):
     return result
 
 
+# No Office or browser should start. A stop marker lets valid preflight
+# reach HTML, but cannot hide an invalid source or permit partial exports.
+with tempfile.TemporaryDirectory(prefix="Zenny preflight ") as temp:
+    root = Path(temp).resolve()
+    for suffix, mode, data, error in [
+        (".csv", "both", "sha,status", "OfficeRequiresTxtOrTsv"),
+        (".CSV", "office", "sha,status", "OfficeRequiresTxtOrTsv"),
+        (".txt", "office", "a" * 32766 + "😀", "ExcelCellLimit"),
+        (".txt", "office", "\ufeff\ufeff" + "x" * 32767, "ExcelCellLimit"),
+        (".tsv", "office", "ok\r\n" + "\t" * 16384, "ExcelColumnLimit"),
+        (".txt", "office", "\n" * 1048576 + "x", "ExcelRowLimit"),
+    ]:
+        src = root / ("history" + suffix)
+        src.write_bytes(data.encode())
+        digest = hashlib.sha256(src.read_bytes()).hexdigest()
+        job = root / "job"
+        job.mkdir(exist_ok=True)
+        (job / "stop").touch()
+        row = run("bundle", src, job, digest, mode, code=1)
+        assert row == {"status": "INVALID_INPUT", "phase": "preflight", "error": error}, row
+        assert list(job.iterdir()) == [job / "stop"]
+    assert run("bundle", src, job, "0" * 64, "office", code=1)["status"] == "STALE"
+
+    src = root / "boundary.TXT"
+    src.write_bytes(("\ufeff" + "a" * 32767 + "\r\n" + "\t" * 16383 + "\r").encode())
+    digest = hashlib.sha256(src.read_bytes()).hexdigest()
+    assert run("bundle", src, job, digest, "office", code=1)["status"] == "STOPPED"
+    alias = root / "history.TsV"
+    alias.write_bytes(src.read_bytes())
+    legacy = [alias, job, digest, "office"]
+    assert run("bundle", *legacy, code=1)["status"] == "STOPPED"
+    assert run("inspect-bundle", *legacy, code=1)["xlsx"] == "MISSING"
+    both = root / "both"
+    both.mkdir()
+    (both / "stop").touch()
+    assert run("bundle", alias, both, digest, "both", code=1)["status"] == "STOPPED"
+    csv = root / "alias.csv"
+    csv.write_bytes(src.read_bytes())
+    assert run("inspect-bundle", csv, job, digest, "office", code=1)["xlsx"] == "MISSING"
+    assert run("bundle", csv, job, digest, "office", code=1)["error"] == "OfficeRequiresTxtOrTsv"
+    pdf_job = root / "pdf"
+    pdf_job.mkdir()
+    (pdf_job / "stop").touch()
+    assert run("bundle", csv, pdf_job, digest, "pdf", code=1)["status"] == "STOPPED"
+    # Synthetic historic receipts test hash reuse only, never open the files.
+    (job / "stop").unlink()
+    for ext in ("pdf", "docx", "xlsx"):
+        (job / ("report." + ext)).write_bytes(b"historic")
+        (job / ("report." + ext + ".sha256")).write_text(hashlib.sha256(b"historic").hexdigest())
+    assert run("bundle", *legacy)["status"] == "VERIFIED"
+    assert run("inspect-bundle", csv, job, digest, "office")["status"] == "VERIFIED"
+    print("PASS Office TSV input preflight, limits, stale pin and legacy recovery")
+
+
 with tempfile.TemporaryDirectory(prefix="Zenny docs ") as temp:
     root = Path(temp).resolve()
     src = root / "Tiếng Việt.txt"
