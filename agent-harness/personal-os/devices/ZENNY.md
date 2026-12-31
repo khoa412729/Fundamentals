@@ -33,7 +33,7 @@
 | 0.14.0 Desktop actions | ZH-04/05/06/07 | Edge batch progress and cooperative cancellation, Character Map font selection, separate PDF option in dashboard. |
 | 0.15.0 Effects | ZH-04/05/06/08 | Native Open dialog, file upload, independent click readback and dashboard job inspection. |
 | 0.15.1 Worker cleanup | ZH-05/06 | End dedicated Edge session on worker pipe closure during pending checks. |
-| 0.16.0 Dashboard recovery | ZH-06/08 | Check a pinned receipt from job history. Preserve parent and step in readback progress. Hidden dashboard handlers passed on Zenny. Production adoption pending. |
+| 0.16.0 Dashboard recovery | ZH-06/08 | Check a pinned receipt from job history. Preserve parent and step in readback progress. Hidden dashboard handlers rejected stale plans and tracked an unconfirmed child on Zenny. Production adoption pending. |
 | 0.17.0 External Open | ZH-04/05 | Disposable IDLE editor, desktop and process ownership, path and editor text readback. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
@@ -82,7 +82,7 @@ The status command projects only selected fields. Exit success means the project
 | ZH-05 PARTIAL | IDLE probe matched foreground endpoints and clipboard sequence. Headless fixture completed with matching foreground endpoints and clipboard sequence | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
 | ZH-06 PARTIAL | Readback progress retained parent and step after simulated receipt loss. Edge PDF reused after stop before Word, unreceipted stage preserved. Recovered delayed process outcomes from local files and Git state | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
 | ZH-07 PARTIAL | Cloud to RDC, local MCP and GitHub CLI exercised | Direct peer turns, other connectors and cross-device jobs unverified. No automatic peer switch. |
-| ZH-08 PARTIAL | Dashboard rejected stale plans and tracked an unconfirmed child on Zenny. One compact command exposes the stale-session distinction | Use the unified app roadmap above for the current UI plan. |
+| ZH-08 PARTIAL | One compact command exposes the stale-session distinction | Use the unified app roadmap above for the current UI plan. |
 | ZH-09 PARTIAL | Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
 | ZH-10 PARTIAL | Local Windows fixtures and portable status tests | Verify merged source and device readback. Full adoption awaits real concurrent use and recovery evidence. |
 
