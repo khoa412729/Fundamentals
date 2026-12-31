@@ -112,7 +112,7 @@ internal sealed class BoundTask
     // In this narrow mode use local drive paths only. Retain handles that deny
     // rename/deletion through the operation. Reject reparse points at each
     // component instead of accepting a good hash through an unexpected link.
-    sealed class LocalFiles : IDisposable
+    internal sealed class LocalFiles : IDisposable
     {
         readonly List<SafeFileHandle> held = new List<SafeFileHandle>();
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
