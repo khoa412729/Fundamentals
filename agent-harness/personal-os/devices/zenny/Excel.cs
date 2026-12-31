@@ -92,10 +92,17 @@ internal static class Excel
                     // Format as text before assigning Value2. Never assign Formula.
                     Invoke(range, "NumberFormat", Set, "@");
                     object[,] values = new object[count, columns];
+                    // Leave empty fields VT_EMPTY, just like ragged-row padding.
+                    // An empty BSTR counts as evidence in Excel's COUNTIFS.
                     for (int i = 0; i < count; i++)
-                        for (int j = 0; j < rows[start + i].Length; j++)
-                            values[i, j] = rows[start + i][j];
-                    Invoke(range, "Value2", Set, count * columns == 1 ? values[0, 0] : values);
+                    {
+                        string[] row = rows[start + i];
+                        for (int j = 0; j < row.Length; j++)
+                            if (row[j].Length != 0) values[i, j] = row[j];
+                    }
+                    if (count * columns == 1 && values[0, 0] == null)
+                        Invoke(range, "ClearContents", Call);
+                    else Invoke(range, "Value2", Set, count * columns == 1 ? values[0, 0] : values);
                 }
                 else
                 {
@@ -113,7 +120,8 @@ internal static class Excel
                         {
                             object actual = matrix == null ? data :
                                 matrix.GetValue(i + matrix.GetLowerBound(0), j + matrix.GetLowerBound(1));
-                            if (!Object.Equals(actual ?? "", j < row.Length ? row[j] : ""))
+                            string expected = j < row.Length && row[j].Length != 0 ? row[j] : null;
+                            if (!Object.Equals(actual, expected))
                                 throw new InvalidDataException("Cell differs");
                         }
                     }
@@ -207,10 +215,15 @@ internal static class Excel
         }
     }
 
-    static void CheckCell(object cell, string value)
+    static void CheckCell(object cell, string value, bool original)
     {
-        if (!Object.Equals(Invoke(cell, "HasFormula", Get), false) ||
-            !Object.Equals(Invoke(cell, "Value2", Get) ?? "", value))
+        if (!Object.Equals(Invoke(cell, "HasFormula", Get), false))
+            throw new InvalidDataException("Unexpected formula");
+        object actual = Invoke(cell, "Value2", Get);
+        // Accept legacy empty text as an edit precondition. A newly cleared
+        // cell must be genuinely blank, both before saving and on reopen.
+        if (original && value.Length == 0 && "".Equals(actual)) return;
+        if (!Object.Equals(actual, value.Length == 0 ? null : value))
             throw new InvalidDataException("Literal cell differs");
     }
 
@@ -225,12 +238,16 @@ internal static class Excel
             sheets = Invoke(book, "Worksheets", Get);
             sheet = Invoke(sheets, "Item", Get, 1);
             cell = Invoke(sheet, "Range", Get, address);
-            CheckCell(cell, expected);
+            CheckCell(cell, expected, saveTo != null);
             if (saveTo != null)
             {
-                Invoke(cell, "NumberFormat", Set, "@");
-                Invoke(cell, "Value2", Set, desired);
-                CheckCell(cell, desired);
+                if (desired.Length == 0) Invoke(cell, "ClearContents", Call);
+                else
+                {
+                    Invoke(cell, "NumberFormat", Set, "@");
+                    Invoke(cell, "Value2", Set, desired);
+                }
+                CheckCell(cell, desired, false);
                 Invoke(book, "SaveCopyAs", Call, saveTo);
             }
         }
