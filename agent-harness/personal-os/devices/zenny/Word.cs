@@ -94,6 +94,108 @@ internal static class Word
         finally { Close(doc, "Close"); }
     }
 
+    static void PdfPaths(string source, string target, string hash)
+    {
+        Dialog.Validate(source, hash);
+        Dialog.Validate(target, hash);
+        if (!String.Equals(Path.GetExtension(source), ".docx", StringComparison.OrdinalIgnoreCase) ||
+            !String.Equals(Path.GetExtension(target), ".pdf", StringComparison.OrdinalIgnoreCase) ||
+            source.IndexOf(':', 2) >= 0 || target.IndexOf(':', 2) >= 0)
+            throw new ArgumentException();
+        if (File.Exists(target) || Directory.Exists(target)) throw new IOException("Destination exists");
+    }
+
+    // Publish only after the bounded worker, Word and the Windows PDF reader
+    // have released the stage. A late export on timeout cannot publish itself.
+    internal static object Pdf(string source, string target, string hash)
+    {
+        PdfPaths(source, target, hash);
+        string stage = Path.Combine(Path.GetDirectoryName(target), ".zh-" + Guid.NewGuid().ToString("N") + ".pdf");
+        using (var input = File.OpenRead(source))
+        {
+            if (!hash.Equals(Zenny.Hash(input), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Source changed");
+            try
+            {
+                var result = (System.Collections.Generic.Dictionary<string, object>)
+                    Office.Document(source, stage, false, 90000, Zenny.Json(new { sha256 = hash }));
+                using (var pdf = File.OpenRead(stage))
+                    if (!Zenny.Hash(pdf).Equals(result["sha256"])) throw new InvalidDataException();
+                File.Move(stage, target);
+                using (var pdf = File.OpenRead(target))
+                    if (!Zenny.Hash(pdf).Equals(result["sha256"])) throw new InvalidDataException();
+                return result;
+            }
+            finally { if (File.Exists(stage)) File.Delete(stage); }
+        }
+    }
+
+    // Use the system WinRT projections without requiring an SDK at build time.
+    static object AwaitResult(object operation, Type result)
+    {
+        var api = Type.GetType("System.WindowsRuntimeSystemExtensions, System.Runtime.WindowsRuntime, " +
+            "Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089", true);
+        foreach (var method in api.GetMethods())
+            if (method.Name == "AsTask" && method.IsGenericMethodDefinition &&
+                method.GetGenericArguments().Length == 1 && method.GetParameters().Length == 1 &&
+                method.GetParameters()[0].ParameterType.Name == "IAsyncOperation`1")
+            {
+                var task = method.MakeGenericMethod(result).Invoke(null, new object[] { operation });
+                return task.GetType().GetProperty("Result").GetValue(task, null);
+            }
+        throw new MissingMethodException();
+    }
+
+    static int PdfPages(string path)
+    {
+        var fileType = Type.GetType("Windows.Storage.StorageFile, Windows.Storage, ContentType=WindowsRuntime", true);
+        var pdfType = Type.GetType("Windows.Data.Pdf.PdfDocument, Windows.Data.Pdf, ContentType=WindowsRuntime", true);
+        var file = AwaitResult(fileType.GetMethod("GetFileFromPathAsync").Invoke(null, new object[] { path }), fileType);
+        var load = pdfType.GetMethod("LoadFromFileAsync", new[] {
+            Type.GetType("Windows.Storage.IStorageFile, Windows.Storage, ContentType=WindowsRuntime", true) });
+        var document = AwaitResult(load.Invoke(null, new[] { file }), pdfType);
+        return Convert.ToInt32(pdfType.GetProperty("PageCount").GetValue(document, null));
+    }
+
+    internal static object PdfWorker(string source, string stage, string hash)
+    {
+        PdfPaths(source, stage, hash);
+        using (var input = File.OpenRead(source))
+        {
+            if (!hash.Equals(Zenny.Hash(input), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Source changed");
+            int pages;
+            object app = Activator.CreateInstance(Type.GetTypeFromProgID("Word.Application", true));
+            try
+            {
+                Invoke(app, "Visible", BindingFlags.SetProperty, false);
+                Invoke(app, "DisplayAlerts", BindingFlags.SetProperty, 0);
+                Invoke(app, "AutomationSecurity", BindingFlags.SetProperty, 3);
+                object docs = Invoke(app, "Documents", BindingFlags.GetProperty);
+                try
+                {
+                    object doc = Open(docs, source);
+                    try
+                    {
+                        Invoke(doc, "Repaginate", BindingFlags.InvokeMethod);
+                        pages = (int)Invoke(doc, "ComputeStatistics", BindingFlags.InvokeMethod, 2);
+                        // wdExportFormatPDF, no viewer, all pages, document content, no document properties.
+                        Invoke(doc, "ExportAsFixedFormat", BindingFlags.InvokeMethod,
+                            stage, 17, false, 0, 0, 1, 1, 0, false);
+                    }
+                    finally { Close(doc, "Close"); }
+                }
+                finally { Marshal.FinalReleaseComObject(docs); }
+            }
+            finally { Close(app, "Quit"); }
+            using (var pdf = File.OpenRead(stage))
+            {
+                if (pages < 1 || PdfPages(stage) != pages) throw new InvalidDataException("PDF page count differs");
+                return new { status = "VERIFIED", pages, bytes = pdf.Length, sha256 = Zenny.Hash(pdf) };
+            }
+        }
+    }
+
     internal static object Replace(string source, string target, string expected, string desired)
     {
         source = Path.GetFullPath(source);

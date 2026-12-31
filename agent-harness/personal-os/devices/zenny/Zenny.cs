@@ -169,8 +169,15 @@ static class Zenny
                     if (Path.GetExtension(args[2]).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
                         Print(Excel.Replace(args[1], args[2], int.Parse(edit["row"]), int.Parse(edit["column"]),
                             edit["expected"], edit["desired"]));
+                    else if (Path.GetExtension(args[2]).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+                        Print(Word.PdfWorker(args[1], args[2], edit["sha256"]));
                     else Print(Word.Replace(args[1], args[2], edit["expected"], edit["desired"]));
                 }
+                return 0;
+            }
+            if (args.Length == 4 && args[0] == "word-pdf")
+            {
+                Print(Word.Pdf(args[1], args[2], args[3]));
                 return 0;
             }
             if (args.Length > 0 && args[0] == "desktop") return Desktop.Run(args);
@@ -257,7 +264,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word-pdf SOURCE.docx TARGET.pdf SHA256 | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }
