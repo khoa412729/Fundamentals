@@ -22,6 +22,14 @@ class Fixture : Form
     }
     void PaintTest(Graphics g)
     {
+        if (gpu && value >= 100)
+        {
+            g.Clear(Color.Navy);
+            g.DrawImageUnscaled(pattern, 0, 0);
+            using (var brush = new SolidBrush(Color.FromArgb(value, 80, 100)))
+                g.FillRectangle(brush, 0, 0, 32, 32);
+            return;
+        }
         if (patch)
         {
             g.Clear(Color.Navy);
@@ -34,7 +42,7 @@ class Fixture : Form
         if (value > 10) g.DrawImageUnscaled(pattern, 0, 0);
     }
     int value;
-    bool patch;
+    bool patch, gpu;
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == 0x318 || m.Msg == 0x317)
@@ -61,12 +69,14 @@ class Fixture : Form
     static void Main(string[] args)
     {
         bool semantic = args.Length > 0 && args[0] == "uia";
-        bool hd = args.Length > 0 && !semantic;
-        if (hd) SetThreadDpiAwarenessContext(new IntPtr(-4));
+        bool gpu = args.Length > 0 && args[0] == "gpu";
+        bool hd = args.Length > 0 && !semantic && !gpu;
+        if (hd || gpu) SetThreadDpiAwarenessContext(new IntPtr(-4));
         using (var hints = new System.Windows.Forms.Timer { Interval = 20 })
         using (var f = new Fixture())
         {
             f.patch = hd;
+            f.gpu = gpu;
             f.ShowInTaskbar = false;
             f.StartPosition = FormStartPosition.Manual;
             f.Location = new Point(-30000, -30000);

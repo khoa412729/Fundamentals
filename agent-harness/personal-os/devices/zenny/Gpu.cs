@@ -86,6 +86,7 @@ sealed class Gpu : IDisposable
         return result;
     }
     bool captured;
+    bool tiles;
     string stage = "target";
     static bool Bound(IntPtr window, uint pid, uint thread)
     {
@@ -133,8 +134,14 @@ sealed class Gpu : IDisposable
         stage = "capture";
         double setupMs = clock.Elapsed.TotalMilliseconds;
         Check(Slot<Invoke>(session, 6)(session));
+        // Fixed dimensions for the lifetime of this capture. On resize the
+        // client rebinds, so a single readback texture serves every frame.
+        TextureDesc desc = new TextureDesc { width = size.width, height = size.height,
+            mips = 1, arraySize = 1, format = Bgra, samples = 1, usage = 3, cpu = 0x20000 };
+        Check(Slot<CreateTexture>(device, 5)(device, ref desc, IntPtr.Zero, out staging));
+        Own(staging);
         int permanent = cleanup.Count;
-        var history = count > 1 ? new Realtime.History() : null;
+        var history = count > 1 || tiles ? new Realtime.History() : null;
         int sent = 0;
         long duplicates = 0;
         double duplicateCompareMs = 0;
@@ -167,15 +174,10 @@ sealed class Gpu : IDisposable
                 iid = new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
                 Check(Slot<GetInterface>(access, 3)(access, ref iid, out texture));
                 Own(texture);
-                TextureDesc desc;
+
                 Slot<GetDesc>(texture, 10)(texture, out desc);
-                if (desc.width != size.width || desc.height != size.height || desc.format != Bgra || desc.samples != 1)
+                if (desc.width != size.width || desc.height != size.height || desc.format != Bgra || desc.samples != 1 || desc.mips != 1 || desc.arraySize != 1)
                     throw new InvalidDataException();
-                desc.usage = 3; // D3D11_USAGE_STAGING
-                desc.cpu = 0x20000; // D3D11_CPU_ACCESS_READ
-                desc.bind = desc.misc = 0;
-                Check(Slot<CreateTexture>(device, 5)(device, ref desc, IntPtr.Zero, out staging));
-                Own(staging);
                 Slot<CopyResource>(context, 47)(context, staging, texture);
                 Mapped pixels;
                 Check(Slot<Map>(context, 14)(context, staging, 0, 1, 0, out pixels));
@@ -188,24 +190,31 @@ sealed class Gpu : IDisposable
                     {
                         using (var g = Graphics.FromImage(rgb)) g.DrawImageUnscaled(view, 0, 0);
                         double converted = clock.Elapsed.TotalMilliseconds;
-                        bool reset;
-                        if (history != null && history.Compare(rgb, false, out reset) == null)
+                        bool reset = true;
+                        var dirty = history == null ? null : history.Compare(rgb, tiles, out reset);
+                        if (history != null && dirty == null)
                         {
                             duplicates++;
                             duplicateCompareMs += clock.Elapsed.TotalMilliseconds - converted;
                             continue;
                         }
                         double compared = clock.Elapsed.TotalMilliseconds;
-                        rgb.Save(stream, ImageFormat.Png);
+                        int edge = Realtime.History.Edge;
+                        bool key = !tiles || reset || dirty.Count ==
+                            ((size.width + edge - 1) / edge) * ((size.height + edge - 1) / edge);
+                        var patches = key ? null : Realtime.Patches(rgb, dirty);
+                        if (key) rgb.Save(stream, ImageFormat.Png);
                         double encoded = clock.Elapsed.TotalMilliseconds;
                         if (!Bound(window, pid, thread)) return new { status = "TARGET_MISMATCH" };
-                        string token = Zenny.Hash(stream);
+                        string token = key ? Zenny.Hash(stream) : null;
                         row = new { status = "CAPTURED", size.width, size.height, seq = ++sent, token,
                             setupMs = sent == 1 ? setupMs : 0, captureMs = received - start,
                             readbackMs = mapped - received, convertMs = converted - mapped,
                             compareMs = compared - converted, encodeMs = encoded - compared,
                             duplicates, duplicateCompareMs,
-                            png = Convert.ToBase64String(stream.GetBuffer(), 0, (int)stream.Length) };
+                            baseSeq = key ? 0 : sent - 1, tiles = patches,
+                            metrics = tiles ? Realtime.Metrics(dirty, size.width, size.height, key) : null,
+                            png = key ? Convert.ToBase64String(stream.GetBuffer(), 0, (int)stream.Length) : null };
                     }
                 }
                 finally { Slot<Unmap>(context, 15)(context, staging, 0); }
@@ -220,25 +229,25 @@ sealed class Gpu : IDisposable
 
     internal static int Run(string[] args)
     {
-        if (args.Length != 3 && args.Length != 4) throw new ArgumentException();
-        int count = args.Length == 4 ? int.Parse(args[3]) : 1;
+        if (args.Length < 3 || args.Length > 5 || (args.Length == 5 && args[4] != "tiles")) throw new ArgumentException();
+        int count = args.Length >= 4 ? int.Parse(args[3]) : 1;
         if (count < 1) throw new ArgumentException();
         IntPtr window = new IntPtr(long.Parse(args[1]));
         uint pid = uint.Parse(args[2]);
         using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true })
         {
             bool ok;
-            output.WriteLine(Zenny.Json(Request(window, pid, count, output, out ok)));
+            output.WriteLine(Zenny.Json(Request(window, pid, count, output, out ok, args.Length == 5)));
             return ok ? 0 : 1;
         }
     }
 
-    internal static object Request(IntPtr window, uint pid, int count, StreamWriter output, out bool ok)
+    internal static object Request(IntPtr window, uint pid, int count, StreamWriter output, out bool ok, bool incremental = false)
     {
         bool success = false;
         object result = null;
         var worker = new Thread(delegate() {
-            using (var gpu = new Gpu())
+            using (var gpu = new Gpu { tiles = incremental })
             {
                 try { result = gpu.Capture(window, pid, count, output); success = gpu.captured; }
                 catch (Exception e) { result = new { status = "FAILED", gpu.stage, error = e.GetType().Name, code = e.HResult }; }
