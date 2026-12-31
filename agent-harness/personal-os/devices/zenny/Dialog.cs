@@ -42,6 +42,11 @@ internal static class Dialog
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, string text);
+    [DllImport("user32.dll")] static extern IntPtr SetTimer(IntPtr h, IntPtr id, uint delay, IntPtr callback);
+    [DllImport("user32.dll")] static extern bool KillTimer(IntPtr h, IntPtr id);
+
     static string Validate(string path, string sha256)
     {
         string full = Path.GetFullPath(path);
@@ -65,14 +70,22 @@ internal static class Dialog
             if (msg == 0x4E && l != IntPtr.Zero)
             {
                 int code = Marshal.ReadInt32(l, 2 * IntPtr.Size);
-                if (code == -601 && !submitted) // CDN_INITDONE
-                {
-                    uint pid;
-                    IntPtr dialog = GetParent(child);
-                    if (GetWindowThreadProcessId(dialog, out pid) == thread)
-                        submitted = PostMessage(dialog, 0x111, new IntPtr(1), IntPtr.Zero); // WM_COMMAND IDOK
-                }
+                // Wait until the shell has populated the directory and finished
+                // updating its file name field. Reset on CDN_FOLDERCHANGE.
+                if ((code == -601 || code == -603) && !submitted)
+                    SetTimer(child, new IntPtr(73), 350, IntPtr.Zero);
                 if (code == -606 && submitted) accepted = true; // CDN_FILEOK
+            }
+            if (msg == 0x113 && w.ToInt32() == 73 && !submitted)
+            {
+                KillTimer(child, w);
+                uint pid;
+                IntPtr dialog = GetParent(child);
+                if (GetWindowThreadProcessId(dialog, out pid) == thread)
+                {
+                    SendMessage(dialog, 0x468, new IntPtr(0x480), path); // CDM_SETCONTROLTEXT edt1
+                    submitted = PostMessage(dialog, 0x111, new IntPtr(1), IntPtr.Zero);
+                }
             }
             return IntPtr.Zero;
         };

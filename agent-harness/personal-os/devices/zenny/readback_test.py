@@ -31,7 +31,8 @@ class Page(BaseHTTPRequestHandler):
 
     def do_POST(self):
         commits.append(token)
-        self.close_connection = True
+        self.send_response(204)  # commit without an application receipt
+        self.end_headers()
 
 
 def call(*args):
@@ -61,7 +62,7 @@ with tempfile.TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     job = call("desktop-browser", source, root, digest)["job"]
     parent = wait(job)
-    assert parent["status"] == "RECONCILE" and parent["completed"] == 1 and commits == [token]
+    assert parent["status"] == "RECONCILE" and parent["completed"] == 1 and commits == [token], len(commits)
     fields = dict(source=str(source), directory=str(root), sha256=digest, job=job)
     messages = [dict(id=1, method="initialize", params=dict(protocolVersion="2025-06-18",
                 capabilities={}, clientInfo=dict(name="readback", version="1"))),
