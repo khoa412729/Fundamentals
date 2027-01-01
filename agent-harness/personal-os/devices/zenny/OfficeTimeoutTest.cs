@@ -27,6 +27,14 @@ static class Excel
     }
 }
 
+static class TextDocument
+{
+    internal static object Document(string source, string target)
+    {
+        return Word.Document(source, target, false);
+    }
+}
+
 static class Spreadsheet
 {
     internal static object Document(string source, string target)

@@ -116,7 +116,7 @@ internal static class Office
     {
         switch (Path.GetExtension(target).ToLowerInvariant())
         {
-            case ".docx": return Word.Document(source, target, inspect);
+            case ".docx": return inspect ? Word.Document(source, target, true) : TextDocument.Document(source, target);
             case ".xlsx": return inspect ? Excel.Document(source, target, true) : Spreadsheet.Document(source, target);
             default: throw new ArgumentException("Expected .docx or .xlsx");
         }
