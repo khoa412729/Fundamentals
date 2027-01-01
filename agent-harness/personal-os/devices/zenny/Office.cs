@@ -17,6 +17,49 @@ internal static class Office
                String.Equals(ext, ".tsv", StringComparison.OrdinalIgnoreCase);
     }
 
+    // Only fixed phases and numeric evidence cross the worker boundary.
+    // Never forward an exception message (it may contain workbook content).
+    internal enum ExcelPhase { Writer, Write, StageRead, WriterClose, Publish, PublishedRead, Inspect }
+    internal sealed class ExcelFailure : IOException
+    {
+        readonly ExcelPhase phase;
+        readonly int workerMs, phaseMs, comRetries;
+        readonly bool modal;
+        internal ExcelFailure(ExcelPhase phase, int code, int workerMs, int phaseMs, bool modal, int comRetries)
+            : base("Excel worker failed")
+        {
+            this.phase = phase;
+            this.workerMs = workerMs;
+            this.phaseMs = phaseMs;
+            this.modal = modal;
+            this.comRetries = comRetries;
+            HResult = code;
+        }
+
+        internal object Report()
+        {
+            return new { status = "FAILED", error = "ExcelFailure", code = HResult,
+                phase = phase.ToString(), workerMs, phaseMs, modal, comRetries, published = phase == ExcelPhase.PublishedRead };
+        }
+
+        internal static ExcelFailure Read(Dictionary<string, object> row)
+        {
+            object status, error, label, code, total, elapsed, dialog, retries;
+            ExcelPhase phase;
+            if (row == null || !row.TryGetValue("status", out status) || !"FAILED".Equals(status) ||
+                !row.TryGetValue("error", out error) || !"ExcelFailure".Equals(error) ||
+                !row.TryGetValue("phase", out label) || !Enum.TryParse(label as string, out phase) ||
+                !Enum.IsDefined(typeof(ExcelPhase), phase) || !phase.ToString().Equals(label) ||
+                !row.TryGetValue("code", out code) || !(code is int) ||
+                !row.TryGetValue("workerMs", out total) || !(total is int) ||
+                !row.TryGetValue("phaseMs", out elapsed) || !(elapsed is int) ||
+                !row.TryGetValue("modal", out dialog) || !(dialog is bool) ||
+                !row.TryGetValue("comRetries", out retries) || !(retries is int) || (int)retries < 0 ||
+                (int)elapsed < 0 || (int)total < (int)elapsed) return null;
+            return new ExcelFailure(phase, (int)code, (int)total, (int)elapsed, (bool)dialog, (int)retries);
+        }
+    }
+
     const string BundleDeadline = "ZENNY_BUNDLE_WORKER_TIMEOUT_MS";
     const string EditDeadline = "ZENNY_EDIT_WORKER_TIMEOUT_MS";
 
@@ -73,8 +116,8 @@ internal static class Office
     {
         switch (Path.GetExtension(target).ToLowerInvariant())
         {
-            case ".docx": return Word.Document(source, target, inspect);
-            case ".xlsx": return Excel.Document(source, target, inspect);
+            case ".docx": return inspect ? Word.Document(source, target, true) : TextDocument.Document(source, target);
+            case ".xlsx": return inspect ? Excel.Document(source, target, true) : Spreadsheet.Document(source, target);
             default: throw new ArgumentException("Expected .docx or .xlsx");
         }
     }
@@ -154,10 +197,18 @@ internal static class Office
                     catch (InvalidOperationException) { } // exited during timeout
                     throw new TimeoutException("Office worker timed out");
                 }
-                if (child.ExitCode != 0) throw new IOException("Office worker failed");
+                bool failedExcel = child.ExitCode != 0 &&
+                    String.Equals(Path.GetExtension(target), ".xlsx", StringComparison.OrdinalIgnoreCase);
+                if (child.ExitCode != 0 && !failedExcel) throw new IOException("Office worker failed");
                 if (!output.Wait((int)Math.Max(0L, timeoutMs - clock.ElapsedMilliseconds)))
                     throw new TimeoutException("Office worker output timed out");
                 var row = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(output.Result);
+                if (failedExcel)
+                {
+                    var failure = ExcelFailure.Read(row);
+                    if (failure != null) throw failure;
+                    throw new IOException("Excel worker failed");
+                }
                 object status;
                 if (row == null || !row.TryGetValue("status", out status) || !"VERIFIED".Equals(status))
                     throw new IOException("Office result unverified");

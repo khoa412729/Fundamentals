@@ -106,7 +106,8 @@ static class DashboardDesktopTest
         Application.DoEvents();
         foreach (Control c in form.Controls)
         {
-            Require(c.Visible && IsWindowVisible(c.Handle) && form.ClientRectangle.Contains(c.Bounds),
+            var canvas = form.AutoScroll ? form.DisplayRectangle : form.ClientRectangle;
+            Require(c.Visible && IsWindowVisible(c.Handle) && canvas.Contains(c.Bounds),
                 "Window bounds " + Geometry(c) + " in " + form.ClientRectangle + " dpi=" + GetDpiForWindow(form.Handle));
             foreach (Control other in form.Controls)
                 if (c != other && c.Bounds.IntersectsWith(other.Bounds))
@@ -121,6 +122,17 @@ static class DashboardDesktopTest
         Require(AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(), context), "Thread DPI awareness");
         if (window != IntPtr.Zero)
             Require(AreDpiAwarenessContextsEqual(GetWindowDpiAwarenessContext(window), context), "Window DPI awareness");
+    }
+
+    static int FontPixels(Control edit)
+    {
+        // WM_GETFONT identifies the font the native EDIT actually uses.
+        // LOGFONTW.lfHeight is the first signed 32-bit value, in pixels.
+        IntPtr font = SendMessage(edit.Handle, 0x31, IntPtr.Zero, IntPtr.Zero);
+        var data = new byte[92];
+        Require(font != IntPtr.Zero && ReadFont(font, data.Length, data) == data.Length, "Native EDIT font " + Geometry(edit));
+        int pixels = Math.Abs(BitConverter.ToInt32(data, 0));
+        return pixels;
     }
 
     static string Measure(Form form, Control edit, bool scaled, uint dpi, MonitorInfo monitor)
@@ -138,12 +150,7 @@ static class DashboardDesktopTest
         Require(outer == form.Bounds && outer.Contains(client) && work.Contains(client),
             name + " window " + outer + " client " + client + " work area " + work);
 
-        // WM_GETFONT identifies the font the native EDIT actually uses.
-        // LOGFONTW.lfHeight is the first signed 32-bit value, in pixels.
-        IntPtr font = SendMessage(edit.Handle, 0x31, IntPtr.Zero, IntPtr.Zero);
-        var data = new byte[92];
-        Require(font != IntPtr.Zero && ReadFont(font, data.Length, data) == data.Length, name + " EDIT font");
-        int pixels = Math.Abs(BitConverter.ToInt32(data, 0));
+        int pixels = FontPixels(edit);
         double expected = edit.Font.SizeInPoints * dpi / 72.0;
         Require(Math.Abs(pixels - expected) <= 1, name + " font " + pixels + "px, expected " + expected);
         foreach (Control control in form.Controls)
@@ -167,8 +174,92 @@ static class DashboardDesktopTest
             dialog.ShowInTaskbar = false;
             dialog.Show(owner);
             Layout(dialog);
-            return Measure(dialog, Field(dialog, "output"), scaled, dpi, monitor);
+            var output = Field(dialog, "output");
+            Transition(dialog, dpi, monitor, output);
+            return Measure(dialog, output, scaled, dpi, monitor);
         }
+    }
+
+    // Exercise the actual WM_DPICHANGED handler without changing display
+    // settings. The physical window remains on the original monitor.
+    static void ChangeDpi(Form form, int dpi, MonitorInfo monitor)
+    {
+        var bounds = new Rect { left = monitor.workLeft + 2, top = monitor.workTop + 2,
+            right = monitor.workLeft + 2 + form.Width, bottom = monitor.workTop + 2 + form.Height };
+        IntPtr data = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(Rect)));
+        try
+        {
+            Marshal.StructureToPtr(bounds, data, false);
+            SendMessage(form.Handle, 0x2e0, new IntPtr(dpi | (dpi << 16)), data);
+        }
+        finally { Marshal.FreeHGlobal(data); }
+        Layout(form);
+    }
+
+    static void Transition(Form form, uint dpi, MonitorInfo monitor, Control edit)
+    {
+        var saved = form.ClientSize;
+        var input = edit.Text;
+        int font = FontPixels(edit);
+        int target = dpi >= 144 ? 120 : 144;
+        foreach (int next in new int[] { target, (int)dpi })
+        {
+            ChangeDpi(form, next, monitor);
+            int expected = (int)Math.Round(font * next / (double)dpi);
+            Require(Math.Abs(FontPixels(edit) - expected) <= 1 && edit.Text == input,
+                "Transition " + form.Name + " target=" + next + " font=" + FontPixels(edit) + " expected=" + expected);
+            if (form.GetType().Name == "Dashboard")
+            {
+                Require(Math.Abs(((ComboBox)Field(form, "activity")).DropDownWidth - 538.0 * next / 96) <= 1,
+                    "Transition dropdown " + next);
+                // Reproduce the short CI desktop even on a high-resolution
+                // monitor. Return directly from a scrolled, constrained form.
+                if (next == target)
+                {
+                    var area = new Rectangle(monitor.workLeft, monitor.workTop, form.Width * 3 / 4, form.Height * 2 / 3);
+                    form.GetType().GetMethod("FitWorkArea", BindingFlags.Static | BindingFlags.NonPublic)
+                        .Invoke(null, new object[] { form, area });
+                    form.ScrollControlIntoView(Field(form, "stopPlan"));
+                    Application.DoEvents();
+                    Require(form.AutoScroll && area.Contains(form.Bounds), "Expected compact transition");
+                }
+            }
+        }
+        Require(form.ClientSize == saved && !form.AutoScroll,
+            "DPI round trip " + form.GetType().Name + " expected " + saved + " got " + form.ClientSize);
+    }
+
+    static void Scrolls(Form form)
+    {
+        var point = form.PointToScreen(new Point(12, 12));
+        int xy = Pack(point);
+        // A precision stream's total movement must equal one full detent.
+        form.AutoScrollPosition = Point.Empty;
+        for (int i = 0; i < 12; i++) Message(form, 0x20a, -10 << 16, xy);
+        int fractional = form.AutoScrollPosition.Y;
+        form.AutoScrollPosition = Point.Empty;
+        Message(form, 0x20a, -120 << 16, xy);
+        Require(fractional < 0 && Math.Abs(form.AutoScrollPosition.Y - fractional) <= 1,
+            "Fractional vertical wheel " + fractional + " vs " + form.AutoScrollPosition.Y);
+        form.AutoScrollPosition = Point.Empty;
+        var routed = System.Windows.Forms.Message.Create(Field(form, "result").Handle, 0x20a,
+            new IntPtr(-120 << 16), new IntPtr(xy));
+        Require(((IMessageFilter)form).PreFilterMessage(ref routed) && form.AutoScrollPosition.Y == fractional,
+            "Scroll the panel outside the focused report");
+        Message(form, 0x20e, 30 << 16, xy);
+        int horizontal = form.AutoScrollPosition.X;
+        Require(horizontal < 0 && form.AutoScrollPosition.Y == fractional, "Horizontal wheel");
+        Message(form, 0x20a, (30 << 16) | 4, xy);
+        Require(form.AutoScrollPosition.X == 0, "Shift wheel reverse");
+        form.AutoScrollPosition = Point.Empty;
+        // GESTUREINFO handles belong to User32. Use the decoded points for
+        // direct pan tests; no global touch or pointer injection.
+        var pan = form.GetType().BaseType.GetMethod("Pan", Private);
+        pan.Invoke(form, new object[] { new Point(180, 100), true, false });
+        pan.Invoke(form, new object[] { new Point(155, 68), false, true });
+        Require(form.AutoScrollPosition == new Point(-25, -32), "Pan " + form.AutoScrollPosition);
+        pan.Invoke(form, new object[] { new Point(0, 0), true, true });
+        Require(form.AutoScrollPosition == new Point(-25, -32), "Pan did not reset");
     }
 
     static void SmallWorkArea(Form form, MonitorInfo monitor)
@@ -182,6 +273,7 @@ static class DashboardDesktopTest
         Application.DoEvents();
         Require(form.AutoScroll && area.Contains(form.Bounds),
             "Work area " + area + " did not constrain " + form.Bounds);
+        Scrolls(form);
         var last = Field(form, "stopPlan");
         form.ScrollControlIntoView(last);
         Application.DoEvents();
@@ -190,6 +282,11 @@ static class DashboardDesktopTest
             form.ClientRectangle.Contains(last.Bounds) && form.GetChildAtPoint(center) == last,
             "Last button " + Geometry(last) + " scroll=" + form.AutoScrollPosition +
             " viewport=" + form.ClientRectangle);
+        var full = Rectangle.FromLTRB(monitor.workLeft, monitor.workTop, monitor.workRight, monitor.workBottom);
+        form.GetType().GetMethod("FitWorkArea", BindingFlags.Static | BindingFlags.NonPublic)
+            .Invoke(null, new object[] { form, full });
+        Layout(form);
+        Require(!form.AutoScroll && (last.Anchor & AnchorStyles.Bottom) != 0, "Expanded anchors");
     }
 
     static string Exercise(Assembly app, string desktop, bool scaled, bool minimized)
@@ -275,9 +372,11 @@ static class DashboardDesktopTest
             string reports = Dialog(app, form, "ReportDialog", scaled, dpi, monitor);
             string jobs = Dialog(app, form, "DetachedDialog", scaled, dpi, monitor);
             SmallWorkArea(form, monitor);
+            Transition(form, dpi, monitor, search);
+            Require(tasks.Items.Count == 2 && result.Text == "Second item", "Transition changed activity");
             Require((bool)Desktop(app, "Current", desktop) && IsWindowVisible(form.Handle), "Final desktop");
             return String.Format("PASS dashboard visible, mode={0} dpi={1} monitorOrigin=({2},{3}) " +
-                "Unicode={4} caret=1 scroll={5}->{6} Escape, resize, compact-scroll monitor={7}x{8} {9} {10} {11}",
+                "Unicode={4} caret=1 scroll={5}->{6} Escape, resize, wheel-xy, pan-points, compact-scroll, simulated-DPI-return monitor={7}x{8} {9} {10} {11}",
                 minimized ? "PMv2-restored" : scaled ? "PMv2" : "default", dpi, monitor.left, monitor.top, term.Length, top, after,
                 monitor.right - monitor.left, monitor.bottom - monitor.top, main, reports, jobs);
         }

@@ -1,4 +1,4 @@
-# Zenny Harness 0.23.2
+# Zenny Harness 0.24.1
 
 ## Display scaling
 
@@ -11,6 +11,13 @@ window keeps its original DPI context until it is reopened. The setting
 is local to the GUI thread and leaves other programs and Windows display
 preferences unchanged.
 
+The compact viewport accepts fractional wheel input, horizontal scrolling,
+Shift + wheel and gesture pan. Forms retain their preferred size when the
+available area shrinks. The desktop test sends synthetic DPI transitions,
+then checks original bounds, fonts, anchors and dropdowns after returning.
+It also exercises a restored minimized window. Physical displays and
+precision touchpads need separate device observations.
+
 ## Device entry point and report handoff
 
 For the integrated Windows install pass the trusted interpreter and three
@@ -21,11 +28,31 @@ $pins = "$manifestHash $childManifestHash $backendHash"
 ./install.ps1 -Directory $dir -PythonPath $python -PythonSha256 $pythonHash -RuntimePins $pins
 ```
 
-Keep the existing private UTF-8 python.path beside the installed EXE. The
-sibling ZennyUniversalAgent directory provides manifest.json, child-manifest.json,
-child_backend.py, dependencies and history. The integrated build runs the
-dispatcher directly without invoking agent.py. A configured installation requires
-pins on later upgrades. Keep the previous image and its dependencies for rollback.
+Keep the private UTF-8 python.path beside the installed EXE. For an independent
+dispatcher, package the three verified files from the legacy worker directory.
+Use absolute paths and digests from the reviewed deployment record.
+
+```powershell
+$set = & $python -I -B -S ./pack_worker.py $sourceDir $manifestHash $childManifestHash $backendHash | ConvertFrom-Json
+if ($LASTEXITCODE -or $set.status -ne 'VERIFIED') { throw 'Worker package failed' }
+./install.ps1 -Directory $dir -PythonPath $python -PythonSha256 $pythonHash -RuntimePins $set.runtimePins -WorkerId $set.workerId
+```
+
+The [packer](pack_worker.py) creates a sibling directory named
+`ZennyHarness.Worker-<workerId>`. It checks the original and relocated dependency
+sets and remaps the backend path in the child manifest. Existing package bytes
+must match on reuse. The worker ID derives from the original inputs. The
+installed image binds the new triplet separately and holds both manifests'
+dependencies during dispatch. A missing private worker stops the operation.
+The EXE never falls back to a different dispatcher to retry an action.
+
+Keep the session engine, compatibility files and earlier package for existing
+history, session transitions and rollback. Verify both images with
+`deployment_audit.py --runtime --previous PRIOR_SHA --previous-version PRIOR_VERSION`
+and the normal installation arguments. A packaging check alone does not prove
+the session is available. Dashboard idle and busy states are worker reports.
+Use `child reliability-status` for current identity, remaining lease, heartbeat
+and pending work. A stopped or uncertain operation requires reconciliation.
 
 Use `native-status` for a local check, `status` for a summary, `receipts` for
 history and `child status` to inspect the worker. These commands do not start
@@ -54,8 +81,22 @@ or prove a later effect. Use one private output directory per packet. After
 interruption reuse the same packet, pin and directory. A different transfer
 requires a fresh packet path. Conflicting outputs are preserved.
 
-To reconcile without recreating an absent file, use the matching Python
-reader directly on either host. The installed EXE does not expose this verb.
+The paired commands support one exchange over an existing authenticated
+private relay. The relay carries packet.json to a dedicated inbox and
+returns ack.json to the matching exchange directory. The launchers pass
+the expected hashes separately. No listener or scheduled transfer is installed.
+
+```text
+ZennyHarness.exe handoff send SOURCE SOURCE_SHA256 poco EXCHANGE_DIR
+python3 -I -B -S portable_handoff.py accept INBOX/packet.json PACKET_SHA256 poco OUTPUT_DIR
+ZennyHarness.exe handoff send SOURCE SOURCE_SHA256 poco EXCHANGE_DIR ACK_SHA256
+```
+
+After a lost reply, reuse the same exchange, packet and destination. The
+receiver checks the existing report and receipt before restoring an exported
+acknowledgement. A changed destination, damaged report or mismatched hash
+stops the exchange. For the reverse direction exchange the commands between
+hosts and use `zenny`. Both programs also expose the read-only `verify` command.
 
 ```text
 python -I -B portable_handoff.py verify PACKET PACKET_SHA256 poco OUTPUT_DIR
@@ -539,14 +580,15 @@ Keep Windows capture indicators enabled. No desktop-wide fallback.
 Run gpu_test.py EXE FIXTURE --require for pixel checks on a hardware device.
 Times in ms refer to stages on the device, not model or IPC latency.
 
-`word SOURCE.txt TARGET.docx` uses a separate hidden Word COM instance to
-write a new document and verify paragraph text on reopen. Use
-`inspect-word SOURCE.txt TARGET.docx` only on trusted documents. Requires
-installed and initialized Word. Edge batches also accept pdf(target) for
+`word SOURCE.txt TARGET.docx` builds a fresh Open XML document. It reads the
+paragraphs, tabs and spaces back through the document relationship before
+publication and verifies the published bytes. For a trusted document,
+`inspect-word SOURCE.txt TARGET.docx` adds a separate readback through installed
+Word. Editing and Word PDF printing also use Word. Edge batches accept pdf(target) for
 an absolute new PDF path. A print receipt verifies file bytes, not page layout.
 
 `bundle SOURCE.txt DIRECTORY SHA256 both` produces HTML, Edge PDF then Word
-DOCX. Use pdf instead of both without Office. Supply canonical absolute paths,
+DOCX. Fresh DOCX and XLSX exports work without Office. Supply canonical absolute paths,
 a dedicated existing trusted folder, strict UTF-8 text and its lowercase
 SHA-256. Do not share this folder with untrusted writers. The intent and
 receipts are local recovery data, not authentication. Create an empty stop
@@ -613,7 +655,12 @@ after the PDF and DOCX. Both existing modes remain supported. For a single
 workbook use excel SOURCE.txt TARGET.xlsx or inspect-excel with the same
 arguments. Tabs delimit columns and newlines delimit rows. Data is literal
 text, including leading zeros and formula-like strings. No quoting dialect.
-Excel reopens and compares the output. Use trusted workbooks only.
+The writer checks workbook relationships, cell addresses and shared strings
+in the staged XLSX and rechecks the published digest. `inspect-excel` and
+existing workbook edits require initialized Excel. An Office dialog may
+block them. The worker records the failure phase, HRESULT, rejected-call
+retries and observed modal state. It never clicks a consent dialog or
+repeats a write after an uncertain result. Use trusted workbooks only.
 
 Starting in 0.18.1, empty fields produce genuinely blank cells. Spaces
 remain literal. An empty desired value in zenny_excel_replace clears the
@@ -631,7 +678,8 @@ Word retains the tabs as text. Excel uses the same tab and line delimiters
 for either extension.
 
 After checking the source digest, bundle preflight rejects an unsupported
-Office extension and checks new Excel exports against the worksheet limits
+Office extension or XML-invalid text in a new DOCX. It checks new Excel
+exports against the worksheet limits
 of 1,048,576 rows, 16,384 columns and 32,767 UTF-16 code units per cell.
 These failures return `INVALID_INPUT` with phase `preflight` and an error
 identifying the failed check before any new intent, HTML or PDF is written.
@@ -810,15 +858,29 @@ to the harness worker. COM servers or a late external effect can outlive it.
     python -B office_recovery_test.py EXE --kill-parent
     python -B isolation_test.py EXE EXE_SHA256
 
-The first opt-in check terminates its own launcher once Word has staged a
-file. Timing can miss the intended interruption. The second runs IDLE and
-Edge on separate desktops alongside hidden Word and Excel on the usual
-desktop. It checks outputs, foreground events, clipboard notifications and
+The first opt-in check terminates its own launcher once the DOCX has been
+staged. Timing can miss the intended interruption. The second runs IDLE and
+Edge on separate desktops alongside verified DOCX and XLSX exports. It checks outputs, foreground events, clipboard notifications and
 sequence numbers, plus last-input time changes. No clipboard data or input
 payloads are read. An unavailable counter remains null. A listener can
 observe changes independently. Overlap is between requests. An input time
 change cannot identify a person. Zero observations cannot prove isolation
 for other sessions or workloads.
+
+For an opt-in series of four concurrent operations use this Windows command
+from a fresh interpreter and a new private receipt path.
+
+```text
+python -B sustained_test.py EXE EXE_SHA256 RUN.jsonl --seconds 7200 --interval 120
+```
+
+The first batch starts immediately. Create the sibling RUN.stop to stop
+between batches. A failed operation stops the series. A partial observation
+stays partial even when every output passes. The collector uses
+`GetRawInputData` with RID_HEADER during the bursts and reports only counts.
+The header does not contain typed text, button data or pointer coordinates.
+Device handles can represent virtual hardware. A missing handle or unclassified
+event cannot establish physical input. There is no observation between batches.
 
 ### Open text in a disposable IDLE editor
 

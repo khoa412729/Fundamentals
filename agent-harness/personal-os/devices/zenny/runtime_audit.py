@@ -99,14 +99,14 @@ def bindings(image, expected, version, check):
     if not isinstance(pins, list) or any(not re.fullmatch("[a-f0-9]{64}", p) for p in pins):
         raise ValueError("invalid binding")
     result = dict(status="CONFLICT", version=meta["version"], versionMatch=meta["version"] == version,
-                  profile={0:"STANDALONE", 3:"LEGACY", 5:"INTEGRATED"}.get(len(pins), "UNKNOWN"))
+                  profile={0:"STANDALONE", 3:"LEGACY", 5:"INTEGRATED", 6:"DEDICATED"}.get(len(pins), "UNKNOWN"))
     if image.name == "ZennyHarness.exe":
         result["process"] = dict(samePath=meta["samePath"], predatesFile=meta["predatesFile"],
                                  inaccessible=meta["inaccessible"], loadedBytes="UNVERIFIED")
-    if not result["versionMatch"] or len(pins) not in (3, 5):
+    if not result["versionMatch"] or len(pins) not in (3, 5, 6):
         return result
     root = image.parent
-    runtime = root.parent / "ZennyUniversalAgent"
+    runtime = root.parent / ("ZennyHarness.Worker-" + pins[5] if len(pins) == 6 else "ZennyUniversalAgent")
     config = root / "python.path"
     regular(config)
     text = config.read_text(encoding="utf-8-sig").strip()

@@ -7,7 +7,296 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-sealed class Dashboard : Form
+// WinForms on the inbox Framework does not automatically retarget the
+// original form layout on a monitor change. Keep one measured baseline so
+// that repeated DPI transitions do not accumulate rounding or font errors.
+class ViewportForm : Form, IMessageFilter
+{
+    sealed class Item
+    {
+        internal Rectangle Bounds;
+        internal AnchorStyles Anchor;
+        internal Font Font;
+    }
+
+    readonly Dictionary<Control, Item> layout = new Dictionary<Control, Item>();
+    readonly Dictionary<ComboBox, int> dropdowns = new Dictionary<ComboBox, int>();
+    readonly Dictionary<Font, Font> scaledFonts = new Dictionary<Font, Font>();
+    Size initialClient, userClient, lastClient, expandedClient, expandedMinimum;
+    int initialDpi, currentDpi;
+    bool adjusting, filtering;
+    double wheelX, wheelY;
+    Point? touch;
+
+    protected void Dropdown(ComboBox box, int width)
+    {
+        dropdowns.Add(box, width);
+        Load += delegate { box.DropDownWidth = Math.Max(1, (int)Math.Round(width * CurrentAutoScaleDimensions.Width / 96)); };
+    }
+
+    void Snapshot()
+    {
+        initialDpi = currentDpi = (int)Math.Round(CurrentAutoScaleDimensions.Width);
+        initialClient = userClient = lastClient = ClientSize;
+        foreach (Control c in Controls)
+            layout.Add(c, new Item { Bounds = c.Bounds, Anchor = c.Anchor, Font = c.Font });
+        Application.AddMessageFilter(this);
+        filtering = true;
+    }
+
+    void RememberSize()
+    {
+        // A compact viewport and the transient size while removing its
+        // scrollbars can both be smaller than the requested content.
+        if (adjusting || AutoScroll || ClientSize == lastClient) return;
+        userClient = new Size((int)Math.Round(ClientSize.Width * (double)initialDpi / currentDpi),
+            (int)Math.Round(ClientSize.Height * (double)initialDpi / currentDpi));
+    }
+
+    void Unfold()
+    {
+        if (!AutoScroll) return;
+        AutoScrollPosition = Point.Empty;
+        AutoScrollMinSize = Size.Empty;
+        AutoScroll = false;
+        ClientSize = expandedClient;
+        MinimumSize = expandedMinimum;
+        touch = null;
+        wheelX = wheelY = 0;
+    }
+
+    internal void Fit(Rectangle area)
+    {
+        if (area.Width <= 0 || area.Height <= 0 || WindowState != FormWindowState.Normal) return;
+        if (initialDpi == 0) Snapshot();
+        RememberSize();
+        bool folded = AutoScroll;
+        SuspendLayout();
+        try
+        {
+            Unfold();
+            Size full = Size;
+            if (full.Width > area.Width || full.Height > area.Height)
+            {
+                expandedClient = ClientSize;
+                expandedMinimum = MinimumSize;
+                foreach (Control c in Controls) c.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                MinimumSize = Size.Empty;
+                AutoScroll = true;
+                AutoScrollMinSize = expandedClient;
+                Size = new Size(Math.Min(full.Width, area.Width), Math.Min(full.Height, area.Height));
+            }
+            Location = new Point(Math.Max(area.Left, Math.Min(Left, area.Right - Width)),
+                Math.Max(area.Top, Math.Min(Top, area.Bottom - Height)));
+        }
+        finally { ResumeLayout(true); }
+        if (folded && !AutoScroll) RestoreAnchors();
+        // Windows may have capped the outer frame to the monitor. Compare
+        // later user resizes with the settled client, never the requested one.
+        lastClient = ClientSize;
+    }
+
+    void RestoreAnchors()
+    {
+        // The Framework's anchor cache still references the old DisplayRectangle
+        // until layout has resumed. Rebind only after the new size settles.
+        foreach (var entry in layout) entry.Key.Anchor = entry.Value.Anchor;
+    }
+
+    internal void Retarget(int dpi, Rectangle suggested, Rectangle area)
+    {
+        if (dpi <= 0 || initialDpi == 0 || adjusting || WindowState != FormWindowState.Normal) return;
+        RememberSize();
+        adjusting = true;
+        try
+        {
+            if (dpi != currentDpi)
+            {
+                SuspendLayout();
+                try
+                {
+                    Unfold();
+                    MinimumSize = Size.Empty;
+                    double ratio = (double)dpi / initialDpi;
+                    Func<int, int> scale = n => (int)Math.Round(n * ratio);
+                    int w = scale(initialClient.Width), h = scale(initialClient.Height);
+                    var target = new Size(Math.Max(w, scale(userClient.Width)), Math.Max(h, scale(userClient.Height)));
+                    var oldFonts = new List<Font>(scaledFonts.Values);
+                    scaledFonts.Clear();
+                    // Use the original point sizes, expressed in the new window's
+                    // pixels. Framework GDI can otherwise use the primary screen.
+                    foreach (var pair in layout)
+                    {
+                        Control c = pair.Key;
+                        Font original = pair.Value.Font, font;
+                        if (dpi == initialDpi) font = original;
+                        else if (!scaledFonts.TryGetValue(original, out font))
+                        {
+                            font = new Font(original.FontFamily, original.SizeInPoints * dpi / 72f,
+                                original.Style, GraphicsUnit.Pixel);
+                            scaledFonts.Add(original, font);
+                        }
+                        c.Font = font;
+                        c.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                    }
+                    ClientSize = target;
+                    foreach (var pair in layout)
+                    {
+                        Control c = pair.Key;
+                        Rectangle b = pair.Value.Bounds;
+                        var a = pair.Value.Anchor;
+                        int x = scale(b.X), y = scale(b.Y), width = scale(b.Width), height = scale(b.Height);
+                        if ((a & AnchorStyles.Right) != 0)
+                        {
+                            if ((a & AnchorStyles.Left) != 0) width += ClientSize.Width - w;
+                            else x += ClientSize.Width - w;
+                        }
+                        if ((a & AnchorStyles.Bottom) != 0) y += ClientSize.Height - h;
+                        c.SetBounds(x, y, width, height);
+                    }
+                    if (FormBorderStyle == FormBorderStyle.Sizable)
+                        MinimumSize = SizeFromClientSize(new Size(w, h));
+                    foreach (var pair in dropdowns)
+                        pair.Key.DropDownWidth = Math.Max(1, (int)Math.Round(pair.Value * dpi / 96.0));
+                    foreach (Font font in oldFonts) font.Dispose();
+                    currentDpi = dpi;
+                    Location = suggested.Location;
+                }
+                finally { ResumeLayout(true); }
+                RestoreAnchors();
+            }
+            Fit(area);
+        }
+        finally { adjusting = false; }
+    }
+
+    protected override void OnResizeEnd(EventArgs e)
+    {
+        base.OnResizeEnd(e);
+        if (initialDpi != 0 && !adjusting && WindowState == FormWindowState.Normal)
+        {
+            var area = Screen.FromHandle(Handle).WorkingArea;
+            if (AutoScroll || Size.Width > area.Width || Size.Height > area.Height) Fit(area);
+        }
+    }
+
+    const int Wheel = 0x20A, HorizontalWheel = 0x20E, Gesture = 0x119, DpiChangedMessage = 0x2E0;
+    [StructLayout(LayoutKind.Sequential)]
+    struct GestureInfo
+    {
+        public uint size, flags, id;
+        public IntPtr target;
+        public short x, y;
+        public uint instance, sequence;
+        public ulong arguments;
+        public uint extra;
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")] static extern bool GetGestureInfo(IntPtr handle, ref GestureInfo info);
+    [DllImport("user32.dll")] static extern bool CloseGestureInfoHandle(IntPtr handle);
+
+    void MoveBy(int dx, int dy)
+    {
+        Point scroll = AutoScrollPosition;
+        int x = Math.Max(0, Math.Min(DisplayRectangle.Width - ClientSize.Width, dx - scroll.X));
+        int y = Math.Max(0, Math.Min(DisplayRectangle.Height - ClientSize.Height, dy - scroll.Y));
+        if (x != -scroll.X || y != -scroll.Y) AutoScrollPosition = new Point(x, y);
+    }
+
+    // Retain fractional pixels independently for precision wheel streams.
+    bool ScrollWheel(int message, int keys, int delta)
+    {
+        if (!AutoScroll || (keys & 8) != 0) return false; // leave Ctrl gestures alone
+        bool horizontal = message == HorizontalWheel || (keys & 4) != 0;
+        if (horizontal ? !HorizontalScroll.Visible : !VerticalScroll.Visible) return false;
+        int lines = SystemInformation.MouseWheelScrollLines;
+        int distance = lines < 0 ? (horizontal ? ClientSize.Width : ClientSize.Height) :
+            lines * Math.Max(1, (int)Math.Round(18 * currentDpi / 96.0));
+        double amount = delta / 120.0 * distance;
+        if (horizontal) wheelX += message == HorizontalWheel ? amount : -amount;
+        else wheelY -= amount;
+        int dx = (int)wheelX, dy = (int)wheelY;
+        wheelX -= dx;
+        wheelY -= dy;
+        MoveBy(dx, dy);
+        return true;
+    }
+
+    internal void Pan(Point position, bool begin, bool end)
+    {
+        if (!begin && touch.HasValue) MoveBy(touch.Value.X - position.X, touch.Value.Y - position.Y);
+        touch = end ? (Point?)null : position;
+    }
+
+    // A wheel message can target the focused child, even when the pointer
+    // is on a label. Intercept only messages for this form's own controls.
+    public bool PreFilterMessage(ref Message m)
+    {
+        if (!AutoScroll || (m.Msg != Wheel && m.Msg != HorizontalWheel && m.Msg != Gesture)) return false;
+        var c = Control.FromChildHandle(m.HWnd);
+        if (c == null || c.FindForm() != this || !Enabled || !Visible) return false;
+        var combo = c as ComboBox;
+        if (combo != null && combo.DroppedDown) return false;
+        if (m.Msg == Wheel && (m.WParam.ToInt64() & 12) == 0)
+        {
+            long xy = m.LParam.ToInt64();
+            var point = PointToClient(new Point(unchecked((short)xy), unchecked((short)(xy >> 16))));
+            if (!ClientRectangle.Contains(point)) return false;
+            var edit = GetChildAtPoint(point) as TextBox;
+            if (edit != null && edit.Multiline && edit.Enabled && edit.Visible)
+            {
+                if (edit == c) return false;
+                // This form's own hovered EDIT can scroll while another
+                // control keeps keyboard focus. Do not forward to other apps.
+                SendMessage(edit.Handle, m.Msg, m.WParam, m.LParam);
+                return true;
+            }
+        }
+        return ScrollMessage(ref m);
+    }
+
+    bool ScrollMessage(ref Message m)
+    {
+        if (!AutoScroll) return false;
+        if (m.Msg == Wheel || m.Msg == HorizontalWheel)
+            return ScrollWheel(m.Msg, (int)(m.WParam.ToInt64() & 0xffff), unchecked((short)(m.WParam.ToInt64() >> 16)));
+        if (m.Msg != Gesture) return false;
+        var info = new GestureInfo { size = (uint)Marshal.SizeOf(typeof(GestureInfo)) };
+        if (!GetGestureInfo(m.LParam, ref info) || info.id != 4) return false; // GID_PAN
+        try { Pan(new Point(info.x, info.y), (info.flags & 1) != 0, (info.flags & 4) != 0); }
+        finally { CloseGestureInfoHandle(m.LParam); }
+        return true;
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == DpiChangedMessage && m.LParam != IntPtr.Zero && initialDpi != 0 &&
+            WindowState == FormWindowState.Normal && !adjusting)
+        {
+            var box = Rectangle.FromLTRB(Marshal.ReadInt32(m.LParam, 0), Marshal.ReadInt32(m.LParam, 4),
+                Marshal.ReadInt32(m.LParam, 8), Marshal.ReadInt32(m.LParam, 12));
+            Retarget((int)(m.WParam.ToInt64() & 0xffff), box, Screen.FromRectangle(box).WorkingArea);
+            m.Result = IntPtr.Zero;
+            return;
+        }
+        if (ScrollMessage(ref m)) { m.Result = IntPtr.Zero; return; }
+        base.WndProc(ref m);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && filtering) { Application.RemoveMessageFilter(this); filtering = false; }
+        base.Dispose(disposing);
+        if (disposing)
+        {
+            foreach (var f in scaledFonts.Values) f.Dispose();
+            scaledFonts.Clear();
+        }
+    }
+}
+
+sealed class Dashboard : ViewportForm
 {
     [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr value);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
@@ -34,23 +323,7 @@ sealed class Dashboard : Form
 
     internal static void FitWorkArea(Form form, Rectangle area)
     {
-        if (area.Width <= 0 || area.Height <= 0) return;
-        Size full = form.Size;
-        if (full.Width > area.Width || full.Height > area.Height)
-        {
-            // Right and bottom anchors disable automatic scrolling in WinForms.
-            // Keep the full scaled layout reachable even on a short display.
-            form.SuspendLayout();
-            Size content = form.ClientSize;
-            foreach (Control child in form.Controls) child.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-            form.MinimumSize = Size.Empty;
-            form.AutoScroll = true;
-            form.AutoScrollMinSize = content;
-            form.Size = new Size(Math.Min(full.Width, area.Width), Math.Min(full.Height, area.Height));
-            form.ResumeLayout(true);
-        }
-        form.Location = new Point(Math.Max(area.Left, Math.Min(form.Left, area.Right - form.Width)),
-            Math.Max(area.Top, Math.Min(form.Top, area.Bottom - form.Height)));
+        ((ViewportForm)form).Fit(area);
     }
 
     static void StartLayout(Form form)
@@ -144,7 +417,7 @@ sealed class Dashboard : Form
         };
         Line("Session activity", 24, 244, 147, 27, 10, true);
         activity.SetBounds(174, 240, 312, 30);
-        Load += delegate { activity.DropDownWidth = (int)Math.Round(538 * CurrentAutoScaleDimensions.Width / 96); };
+        Dropdown(activity, 538);
         activity.Anchor = Wide;
         activity.SelectedIndexChanged += delegate {
             var item = activity.SelectedItem as Record;
@@ -231,7 +504,7 @@ sealed class Dashboard : Form
         // Framework WinForms can scale a multiline edit's bottom anchor
         // twice at 200%. Use the actual scaled form and footer positions.
         if (result == null || planName == null) return;
-        int gap = Math.Max(1, Font.Height);
+        int gap = Math.Max(1, result.Font.Height);
         int height = planName.Top - gap - result.Top;
         if (height > 0 && result.Height != height) result.Height = height;
     }
@@ -354,7 +627,7 @@ sealed class Dashboard : Form
         }
         finally { if (!IsDisposed) SetIdle(true); }
     }
-    sealed class DetachedDialog : Form
+    sealed class DetachedDialog : ViewportForm
     {
         readonly Button source = new Button { Text = "Job folder..." };
         readonly Button readback = new Button { Text = "Check receipt...", Enabled = false };
@@ -539,7 +812,7 @@ sealed class Dashboard : Form
         }
     }
 
-    sealed class ReportDialog : Form
+    sealed class ReportDialog : ViewportForm
     {
         readonly CheckBox separate = new CheckBox { Text = "PDF on a separate desktop object" };
         bool desktopActive, requestStop;
@@ -594,7 +867,7 @@ sealed class Dashboard : Form
             Place(new Label { Text = "Stop takes effect between exports. Closing this dialog leaves the process running.\nTo recover, select the same file, folder and formats, then inspect or resume." }, 20, 420, 620, 58);
             Place(browse, 20, 478, 135, 34);
             Place(history, 165, 482, 475, 30);
-            Load += delegate { history.DropDownWidth = (int)Math.Round(620 * CurrentAutoScaleDimensions.Width / 96); };
+            Dropdown(history, 620);
             history.AccessibleName = "Report history";
             path.AccessibleName = "Report source";
             destination.AccessibleName = "Report job folder";
@@ -893,6 +1166,8 @@ sealed class Dashboard : Form
             if ("OFFLINE".Equals(worker))
                 state = data.TryGetValue("stopped_reported", out stopped) && true.Equals(stopped)
                     ? "stopped" : "offline";
+            if ("LIVE_IDLE_REPORTED".Equals(worker)) state = "online, idle";
+            if ("LIVE_BUSY_REPORTED".Equals(worker)) state = "online, busy";
             if ("LIVE_READY_REPORTED".Equals(worker)) state = "reported ready";
             if ("LIVE_HEALTH_UNCONFIRMED".Equals(worker)) state = "online, health unconfirmed";
         }

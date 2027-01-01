@@ -4,9 +4,17 @@
     import PACKET.json PACKET_SHA256 poco|zenny OUTPUT_DIR
     verify PACKET.json PACKET_SHA256 poco|zenny OUTPUT_DIR
     ack PACKET.json PACKET_SHA256 ACK.json ACK_SHA256
+    send SOURCE SOURCE_SHA256 poco|zenny EXCHANGE_DIR [ACK_SHA256 [WAIT_SECONDS]]
+    accept PACKET.json PACKET_SHA256 poco|zenny OUTPUT_DIR [WAIT_SECONDS]
 
-Send exact packet bytes to the named device. Return OUTPUT_DIR/ack.json to
-the sender. Obtain pins from the trusted launchers, independently of the
+For one unattended exchange, run send, relay EXCHANGE_DIR/packet.json, run
+accept at the receiver, return ack.json from beside the received packet,
+then run send again with accept's independent ackSha256. Resume the same
+commands after a disconnect. Use a dedicated private directory at each end
+and a separate output directory. Optional waits are for atomic file arrival.
+
+Send exact packet bytes to the named device. For manual prepare/import/ack,
+return OUTPUT_DIR/ack.json. Obtain pins from the launchers independently of the
 files. The relay must authenticate the peers and protect the report. The
 packet contains the full report, including any embedded metadata. The
 receipt records a point-in-time readback and cannot attest device identity.
@@ -25,6 +33,7 @@ from pathlib import Path
 import re
 import stat
 import tempfile
+import time
 import uuid
 import zipfile
 
@@ -199,6 +208,80 @@ def acknowledge(path, pin, ack, ack_pin):
     return dict(meta, status="ACKNOWLEDGED", ackSha256=digest(proof))
 
 
+def wait_for(path, seconds, pending):
+    require(re.fullmatch("[0-9]+", seconds))
+    deadline = time.monotonic() + int(seconds)
+    while True:
+        try:
+            path.lstat()
+            return
+        except FileNotFoundError:
+            remaining = deadline - time.monotonic()
+            require(remaining > 0, pending)
+            time.sleep(min(.1, remaining))
+
+
+def send(source, source_pin, recipient, directory, ack_pin=None, seconds="0"):
+    root = local(directory)
+    if ack_pin is None:
+        root.mkdir(mode=0o700, exist_ok=True)
+    path, ack = local(root / "packet.json"), root / "ack.json"
+    claim = root / ".packet.sha256"
+    if ack_pin is None and not os.path.lexists(claim):
+        # A crash after packet publication leaves prepare's exact bytes for
+        # reuse. Never initiate a second transfer to recover a missing reply.
+        require(not os.path.lexists(ack), "CONFLICT")
+        result = prepare(source, source_pin, recipient, path)
+        publish(claim, result["packetSha256"].encode("ascii"))
+        return result
+    # After launch, reconciliation is strictly read-only. Recheck the reviewed
+    # source and recorded packet even if the relay supplies a plausible ACK.
+    require(claim.exists(), "MISSING_CLAIM")
+    require(path.exists(), "MISSING_PACKET")
+    if ack_pin is not None:
+        require(re.fullmatch("[0-9a-fA-F]{64}", ack_pin))
+        wait_for(ack, seconds, "PENDING_ACK")
+    pin = read(claim).decode("ascii")
+    meta, _ = unpack(read(path, pin))
+    expected = metadata(recipient, source.suffix[1:].lower(), read(local(source), source_pin))
+    require(meta == dict(expected, packetSha256=pin), "CONFLICT")
+    if ack_pin is None:
+        matches(ack, receipt(meta))  # Absent is fine. Preserve a conflicting reply.
+        return dict(meta, status="PREPARED")
+    return acknowledge(path, pin, ack, ack_pin)
+
+
+def accept(path, pin, recipient, directory, seconds="0"):
+    path, root = local(path), local(directory)
+    require(path.parent != root and path.name.lower() != "ack.json", "CONFLICT")
+    wait_for(path, seconds, "PENDING_PACKET")
+    meta, data = unpack(read(path, pin))
+    require(meta["recipient"] == recipient, "WRONG_RECIPIENT")
+    proof = receipt(meta)
+    exported = path.parent / "ack.json"
+    already_exported = matches(exported, proof)
+    # Bind retries to the original output without sending its local path.
+    # If the receiver was interrupted after publication but before readback,
+    # only the same packet and destination may finish the work.
+    destination = digest(os.fsencode(os.path.normcase(str(root))))
+    binding = encode(dict(packet=meta["packetSha256"], destination=destination))
+    claim = path.parent / ".delivery.json"
+    finished = path.parent / ".verified.sha256"
+    marker = digest(proof).encode("ascii")
+    if already_exported or matches(finished, marker):
+        require(matches(claim, binding), "MISSING_CLAIM")
+    else:
+        publish(claim, binding)
+        receive(path, pin, recipient, root)
+    # A lost outgoing ACK can be republished only after fresh readback.
+    # Once verified, never recreate a deleted report or local receipt.
+    checked = confirm(root, meta, data)
+    publish(finished, marker)
+    publish(exported, proof)
+    require(matches(exported, proof), "RECONCILE")
+    return dict(checked, status="IMPORTED")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(required=True)
@@ -207,18 +290,24 @@ def main():
         ("import", receive, "path pin recipient directory"),
         ("verify", verify, "path pin recipient directory"),
         ("ack", acknowledge, "path pin ack ack_pin"),
+        ("send", send, "source source_pin recipient directory"),
+        ("accept", accept, "path pin recipient directory"),
     ):
         command = commands.add_parser(name)
         command.set_defaults(function=function)
         for field in fields.split():
             command.add_argument(field, type=Path if field in ("source", "path", "ack", "directory") else str)
+        if name == "send":
+            command.add_argument("ack_pin", nargs="?")
+        if name in ("send", "accept"):
+            command.add_argument("seconds", nargs="?", default="0")
     args = vars(parser.parse_args())
     function = args.pop("function")
     try:
         result = function(**args)
     except Rejected as exc:
         result = dict(status=str(exc))
-    except (ValueError, KeyError, TypeError, RecursionError, zipfile.BadZipFile):
+    except (ValueError, KeyError, TypeError, RecursionError, OverflowError, zipfile.BadZipFile):
         result = dict(status="INVALID")
     except OSError:
         result = dict(status="IO_ERROR")
