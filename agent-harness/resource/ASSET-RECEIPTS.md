@@ -2,7 +2,9 @@
 
 Use [asset_receipt.py](asset_receipt.py) from a trusted checkout for an on-demand review. The commands use local Git objects, Python standard library and the same Node disclosure scanner as the runtime. Only inventory with `--github` makes network requests. It uses the current GitHub CLI identity and GET requests. No launch hooks, scheduler, uploads, visibility changes or license changes.
 
-Run examples from the repository root with `REPO` set to the trusted checkout, `PIN` to a full commit independently read from GitHub, `SLUG` to its owner/repository and `PRIVATE` to an existing owner-only directory outside version control. Keep receipts, file arguments and shell history private. A local path or digest can identify material. Choose a new output for each operation except a refresh of the same GitHub inventory. Ensure the directory supports hard links for atomic creation. Serialize refreshes to a shared file.
+Run examples from the repository root with `REPO` set to the trusted checkout, `PIN` to a full commit independently read from GitHub, `SLUG` to its owner/repository and `PRIVATE` to an existing owner-only directory outside version control. Keep receipts, file arguments and shell history private. A local path or digest can identify material. Choose a new output for each operation except a refresh of the same GitHub inventory. Use a filesystem supporting hard links or Windows no-replace rename for atomic creation. On media without these features the exclusive file copy can be interrupted. Verify the result before use. Serialize refreshes to a shared file.
+
+For a **private backup**, use the [offline recovery recipe](OFFLINE-RECOVERY.md). This writes a new unencrypted ZIP. It never uploads, activates or merges its contents.
 
 ## Exposure and observation · SS-18, SS-21
 
