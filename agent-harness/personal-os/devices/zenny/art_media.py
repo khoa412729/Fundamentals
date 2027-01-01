@@ -245,6 +245,10 @@ if __name__ == '__main__':
     p.add_argument('recipe', type=Path)
     p.add_argument('output', type=Path)
     p.add_argument('--inputs', type=Path)
+    p = sub.add_parser('audacity')
+    p.add_argument('folder', type=Path)
+    p.add_argument('output', type=Path)
+    p.add_argument('--edits', type=Path)
     p = sub.add_parser('vector')
     p.add_argument('svg', type=Path)
     p.add_argument('png', type=Path)
@@ -255,6 +259,9 @@ if __name__ == '__main__':
         print(write(options.folder, options.cue))
     elif options.kind == 'mix':
         print(json.dumps(mix(options.recipe, options.inputs or options.recipe.parent, options.output)))
+    elif options.kind == 'audacity':
+        from art_audacity import audacity
+        print(json.dumps(audacity(options.folder, options.output, options.edits)))
     elif options.kind == 'vector':
         print(vector(options.svg, options.png, options.width))
     else:
