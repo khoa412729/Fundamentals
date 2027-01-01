@@ -3,11 +3,64 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using System;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
 sealed class Dashboard : Form
 {
+    [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr value);
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] static extern IntPtr GetWindowDpiAwarenessContext(IntPtr window);
+    [DllImport("user32.dll")] static extern bool AreDpiAwarenessContextsEqual(IntPtr first, IntPtr second);
+    [DllImport("user32.dll", EntryPoint = "GetDpiForWindow")] internal static extern uint WindowDpi(IntPtr window);
+
+    internal static void EnableHighDpi()
+    {
+        // Set the UI thread before WinForms creates even its parking window.
+        // Leave automation, capture and headless worker coordinates alone.
+        try
+        {
+            if (SetThreadDpiAwarenessContext(new IntPtr(-4)) != IntPtr.Zero) return;
+        }
+        catch (EntryPointNotFoundException) { }
+        SetProcessDPIAware();
+    }
+
+    internal static bool NativeDpi(IntPtr window)
+    {
+        return AreDpiAwarenessContextsEqual(GetWindowDpiAwarenessContext(window), new IntPtr(-4));
+    }
+
+    internal static void FitWorkArea(Form form, Rectangle area)
+    {
+        if (area.Width <= 0 || area.Height <= 0) return;
+        Size full = form.Size;
+        if (full.Width > area.Width || full.Height > area.Height)
+        {
+            // Right and bottom anchors disable automatic scrolling in WinForms.
+            // Keep the full scaled layout reachable even on a short display.
+            form.SuspendLayout();
+            Size content = form.ClientSize;
+            foreach (Control child in form.Controls) child.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            form.MinimumSize = Size.Empty;
+            form.AutoScroll = true;
+            form.AutoScrollMinSize = content;
+            form.Size = new Size(Math.Min(full.Width, area.Width), Math.Min(full.Height, area.Height));
+            form.ResumeLayout(true);
+        }
+        form.Location = new Point(Math.Max(area.Left, Math.Min(form.Left, area.Right - form.Width)),
+            Math.Max(area.Top, Math.Min(form.Top, area.Bottom - form.Height)));
+    }
+
+    static void StartLayout(Form form)
+    {
+        form.SuspendLayout();
+        form.AutoScaleDimensions = new SizeF(96, 96);
+        form.AutoScaleMode = AutoScaleMode.Dpi;
+        form.Load += delegate { FitWorkArea(form, Screen.FromHandle(form.Handle).WorkingArea); };
+    }
+
     readonly NotifyIcon icon = new NotifyIcon();
     readonly Label health, resources;
     readonly TextBox result, planName;
@@ -39,14 +92,16 @@ sealed class Dashboard : Form
             FlatStyle = FlatStyle.Flat, BackColor = primary ? Accent : Color.White,
             ForeColor = primary ? Color.White : Ink };
         b.FlatAppearance.BorderColor = primary ? Accent : Color.FromArgb(162, 181, 190);
+        if (primary) b.EnabledChanged += delegate {
+            b.BackColor = b.Enabled ? Accent : Color.FromArgb(229, 237, 240);
+            b.FlatAppearance.BorderColor = b.Enabled ? Accent : Color.FromArgb(182, 199, 207);
+        };
         Controls.Add(b);
         return b;
     }
     public Dashboard()
     {
-        SuspendLayout();
-        AutoScaleDimensions = new SizeF(96, 96);
-        AutoScaleMode = AutoScaleMode.Dpi;
+        StartLayout(this);
         Text = "Zenny Harness";
         Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(245, 248, 250);
@@ -58,9 +113,9 @@ sealed class Dashboard : Form
         refresh = ActionButton("&Refresh", 450, 16, 116);
         var hide = ActionButton("Move to &tray", 576, 16, 136);
         refresh.Anchor = hide.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-        Line("Universal Agent", 24, 72, 330, 25, 10, true);
-        health = Line("Checking local agent...", 24, 99, 334, 68, 10);
-        health.AccessibleName = "Universal Agent connection";
+        Line("Local worker", 24, 72, 330, 25, 10, true);
+        health = Line("Checking local worker...", 24, 99, 334, 68, 10);
+        health.AccessibleName = "Local worker connection";
         Line("Dashboard process", 370, 72, 342, 25, 10, true);
         resources = Line("", 370, 99, 342, 68, 10);
         resources.AccessibleName = "Dashboard resource use";
@@ -78,7 +133,7 @@ sealed class Dashboard : Form
         };
         Line("Session activity", 24, 244, 147, 27, 10, true);
         activity.SetBounds(174, 240, 312, 30);
-        activity.DropDownWidth = 538;
+        Load += delegate { activity.DropDownWidth = result.Width * 538 / 688; };
         activity.Anchor = Wide;
         activity.SelectedIndexChanged += delegate {
             var item = activity.SelectedItem as Record;
@@ -307,6 +362,7 @@ sealed class Dashboard : Form
 
         public DetachedDialog()
         {
+            StartLayout(this);
             Text = "Detached browser and report jobs";
             Font = new Font("Segoe UI", 10);
             ClientSize = new Size(625, 445);
@@ -329,6 +385,9 @@ sealed class Dashboard : Form
             readback.SetBounds(20, 364, 150, 36);
             var warning = new Label { Text = "Select the original trusted plan to open its receipt URL in a fresh browser. Page scripts can run. No click is repeated." };
             warning.SetBounds(182, 364, 423, 76);
+            // Keep parent font inheritance from scaling these controls a
+            // second time when adding them to the DPI-scaled form.
+            hint.Font = output.Font = note.Font = warning.Font = Font;
             Controls.AddRange(new Control[] { hint, source, folder, jobs, reload, stop, output, note, readback, warning });
             readback.Click += delegate {
                 using (var picker = new OpenFileDialog { Title = "Check receipt using the original trusted plan", RestoreDirectory = true })
@@ -341,6 +400,7 @@ sealed class Dashboard : Form
             reload.Click += delegate { Discover(folder.Text); };
             jobs.SelectedIndexChanged += delegate { ReadStatus(false); };
             stop.Click += delegate { ReadStatus(true); };
+            ResumeLayout(true);
         }
 
         async void PollLater()
@@ -489,12 +549,14 @@ sealed class Dashboard : Form
 
         void Place(Control control, int x, int y, int width, int height)
         {
+            if (control is Label || control == output) control.Font = Font;
             control.SetBounds(x, y, width, height);
             Controls.Add(control);
         }
 
         public ReportDialog()
         {
+            StartLayout(this);
             Text = "Export reports";
             Font = new Font("Segoe UI", 10);
             ClientSize = new Size(660, 530);
@@ -521,7 +583,7 @@ sealed class Dashboard : Form
             Place(new Label { Text = "Stop takes effect between exports. Closing this dialog leaves the process running.\nTo recover, select the same file, folder and formats, then inspect or resume." }, 20, 420, 620, 58);
             Place(browse, 20, 478, 135, 34);
             Place(history, 165, 482, 475, 30);
-            history.DropDownWidth = 620;
+            Load += delegate { history.DropDownWidth = output.Width; };
             history.AccessibleName = "Report history";
             path.AccessibleName = "Report source";
             destination.AccessibleName = "Report job folder";
@@ -588,6 +650,7 @@ sealed class Dashboard : Form
                 catch (Exception e) { output.AppendText("\r\n" + e.Message); }
             };
             Idle(true);
+            ResumeLayout(true);
         }
 
         sealed class ReportJob
@@ -807,7 +870,7 @@ sealed class Dashboard : Form
     }
     static string AgentSummary(Dictionary<string, object> data)
     {
-        if (data == null) return "Agent unavailable. Check local diagnostics.\nNative copy remains available.";
+        if (data == null) return "Worker unavailable. Check local diagnostics.\nNative copy remains available.";
         object pins, parent, worker, stopped, elapsed, query;
         bool verified = data.TryGetValue("parent_verified", out parent) && true.Equals(parent);
         string count = verified && data.TryGetValue("pins", out pins) && pins is int
@@ -846,7 +909,7 @@ sealed class Dashboard : Form
     {
         if (!refresh.Enabled) return;
         refresh.Enabled = false;
-        health.Text = "Checking local agent...";
+        health.Text = "Checking local worker...";
         var a = await Task.Run(() => Zenny.Probe());
         if (IsDisposed) return;
         health.Text = AgentSummary(a);
