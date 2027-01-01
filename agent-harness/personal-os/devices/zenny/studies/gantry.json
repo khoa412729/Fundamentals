@@ -1,0 +1,1 @@
+{"version":1,"backend":"BLENDER_NATIVE","assembly":"gantry","lengths":[2.3,2.4],"finish":"oxide","views":["hero"],"engine":"cycles","width":480,"samples":4,"seconds":5,"exports":["glb"],"design":{"ribs":6,"poses":[[1,-26,131,0],[10,-31,126,-5],[30,5,108,9],[38,8,111,-6],[48,6,111,2],[57,6,111,0],[71,-27,132,-8],[77,-26,131,3],[81,-26,131,0]]}}

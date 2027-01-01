@@ -39,24 +39,8 @@ def preflight(raw, backend):
     if backend != BLENDER:
         spec, strokes = art_plan.expand(raw)
         return dict(canvas=spec["canvas"], strokes=len(strokes))
-    # Match the v1 scene vocabulary without importing Blender or running a
-    # modeler during preflight. The pinned worker revalidates it before use.
-    require(set(spec) == {"version", "backend", "assembly", "lengths", "finish", "views",
-                          "engine", "width", "samples", "seconds", "exports"})
-    require(type(spec["version"]) is int and spec["version"] == 1 and
-            spec["assembly"] in ("arm", "joint", "sentinel") and
-            spec["finish"] in ("jade", "oxide", "porcelain") and
-            spec["engine"] in ("cycles", "eevee", "oneapi"))
-    require(type(spec["lengths"]) is list and len(spec["lengths"]) == 2 and
-            all(type(v) in (int, float) and 1.6 <= v <= 3.2 for v in spec["lengths"]))
-    for key, low, high in (("width", 320, 1920), ("samples", 1, 64)):
-        require(type(spec[key]) is int and low <= spec[key] <= high)
-    for key, allowed in (("views", VIEWS), ("exports", EXPORTS)):
-        values = spec[key]
-        require(type(values) is list and len(values) == len(set(values)) and set(values) <= allowed)
-    require(spec["views"][0] == "hero" and type(spec["seconds"]) is int and
-            spec["seconds"] in (0, 5, 8, 10) and (not spec["seconds"] or spec["assembly"] == "arm"))
-    return spec
+    from art_blender import parse
+    return parse(raw)
 
 
 class WorkerFailure(Exception):
