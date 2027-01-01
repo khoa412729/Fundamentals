@@ -53,6 +53,7 @@ jobs:
       - run: node agent-harness/personal-os/regression.mjs
       - run: node agent-harness/personal-os/devices/self-test.mjs
       - run: node --test agent-harness/personal-os/disclosure-test.mjs
+      - run: node --test agent-harness/personal-os/github-disclosure-test.mjs
       - run: python3 -B agent-harness/resource/test_attribution.py
       - run: python3 -B agent-harness/resource/instruction-receipt-test.py
       - run: python3 -B agent-harness/personal-os/devices/zenny_status_test.py

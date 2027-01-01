@@ -1,0 +1,59 @@
+# GitHub pull request disclosure and recovery
+
+For an authorized same-repository PR, use the existing host text binding via
+[github-disclosure.mjs](github-disclosure.mjs). This adapter opens a PR for
+an **already pushed** branch. It cannot cover a Git push, fork, issue, mail,
+a grant change, the merge itself or an independent client. Inspect the actual
+commit and public exposure before pushing. A PR can trigger workflows.
+
+In the trusted Node host, supply immutable strings for taskId, account (login),
+repository (owner/name), visibility (public or private), head and base branch
+names, source and target (their verified full commit IDs), title and body.
+Supply accountId and repositoryId as numeric GitHub IDs from a trusted record.
+Use a private, stable, per-owner local directory outside any checkout for all
+attempts. Preserve the same taskId across sessions. Keep the credential in
+the host. Never include a token in the plan, a command line or the journal.
+
+```js
+import {pullRequest, incident} from './github-disclosure.mjs';
+const delivery = pullRequest(plan, {directory, credential, active});
+const result = await delivery.execute();
+const evidence = incident(directory, plan.taskId);
+```
+
+Only expose the bound execute and cancel functions. Supply an active(taskId)
+callback that synchronously checks current authority. Use the same approved
+task record after client interruption. The host calls GitHub with a single
+credential, disables redirects and compares the actor, repository ID,
+visibility and both refs before sending the exact screened JSON. GitHub
+accepts branch names at creation. It has no atomic expected-SHA or visibility
+condition on this endpoint. Coordinate writers. Readback detects some races
+**after** disclosure. Stop and inspect any discrepancy.
+
+## Contain only the affected job
+
+1. Cancel the scoped handle before dispatch. A durable exclusive claim retires
+   this task even after a restart. A simultaneous attempt may have won. On
+   RECONCILE, inspect actual effects and leave unrelated jobs running.
+2. Inspect incident events locally. Observed means verified preflight, selected
+   means exact payload prepared, attempted means transmission is possible,
+   sent means GitHub returned a creation ID and committed means matching readback.
+   A missing later event does not prove non-delivery. A local receipt does
+   not authenticate a sender. Treat an incomplete or restored store as uncertain.
+3. From the trusted host, locate the existing PR with read-only GitHub queries.
+   Call await delivery.reconcile(number) with the original plan to verify the
+   service record. With a lost creation ID, MATCHING_EFFECT means a matching
+   resource exists. The creating attempt is unknown. Ref movement, a body edit,
+   altered credentials or missing evidence may prevent reconciliation. Never
+   resend to discover what happened.
+4. Restore the reviewed task context and compare current effects. Keep claims
+   and earlier receipts when reverting the adapter. Only a distinct, authorized
+   action gets a fresh ID. Account-level revocation, closing a PR and reverting
+   a merge are separate effects. No local rollback recalls copies or notifications.
+
+This protocol assumes a trusted host, trusted network transport and a durable
+private directory with atomic exclusive creation. Same-user tampering, lost
+storage, power-loss durability of directory entries, different stores and
+arbitrary direct sends are outside its guarantee. Run the
+[fixture suite](github-disclosure-test.mjs) with node --test for cancellation,
+handoff, parallel jobs, failed acknowledgement and service changes.
