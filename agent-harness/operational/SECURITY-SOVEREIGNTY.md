@@ -92,6 +92,9 @@ coverage.
   See [Zenny installation and rollback](../personal-os/devices/ZENNY.md#runtime-acceptance)
   and [scanner behavior](../personal-os/devices/zenny/README.md#disclosure-checks-in-0210).
   Edge checks bytes before selection. A page may read them immediately.
+  After the separate [#228](https://github.com/khoa412729/Fundamentals/pull/228)
+  upgrade, repeated the loopback checks on 0.22.0 with a fresh connection. The
+  existing claim prevented replay. Retain the trusted plan directory for recovery.
 * [#224](https://github.com/khoa412729/Fundamentals/pull/224) · `725fb8c` · [CI](https://github.com/khoa412729/Fundamentals/actions/runs/53079459391).
   All four inbound cases ran on Ubuntu, including real namespace isolation. Use
   [instruction receipts](../resource/instruction-receipt.py) from a trusted checkout.
@@ -106,6 +109,11 @@ coverage.
   [Private asset receipts and draft notices](../resource/ASSET-RECEIPTS.md).
   Repeated a README-only export rehearsal on each checkout. The local decoy matched
   three of four events including two expected false alarms. Keep findings private.
+  [#230](https://github.com/khoa412729/Fundamentals/pull/230) extends the
+  rehearsal with on-demand history scanning. In four local full checkouts
+  the distinct blob sets matched independent Git enumeration. Unchanged repeat
+  scans reused all blob verdicts. This cannot rule out leaks in unsupported
+  formats, other refs, messages or off-platform copies.
 * [#227](https://github.com/khoa412729/Fundamentals/pull/227) · `3a8e646` · [CI](https://github.com/khoa412729/Fundamentals/actions/runs/53079847577).
   [Host integration and reconciliation](../personal-os/GITHUB-DISCLOSURE.md).
   The adapter created #224–227. For #227 a new process verified the PR number and
