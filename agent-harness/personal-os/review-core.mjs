@@ -7,9 +7,14 @@ function domainReviewCore({p,operational,autonomous,learning,catalog}) {
  const aliases=new Set();
  for(const x of catalog.routes){need(allowed.includes(x.domain)&&x.mode==="read"&&x.adapter==="github"&&x.skill==="source-review"&&x.repo===catalog.repo&&x.ref===catalog.baseline&&hex(x.blob,40)&&typeof x.path==="string"&&!x.path.includes("..")&&Array.isArray(x.aliases)&&x.aliases.length>0,"invalid route");for(const a of x.aliases){need(a===norm(a)&&!aliases.has(a),"alias collision");aliases.add(a);}}
  const routes=JSON.parse(JSON.stringify(catalog.routes));
- function route(text){need(typeof text==="string"&&text.length>0&&text.length<=500,"invalid intent");const n=norm(text);if(n==="resume"||n==="tiếp tục"||n==="personal ai os resume")return {kind:"RESUME_LEGACY"};const matches=routes.filter(r=>r.aliases.includes(n));return matches.length===1?{kind:"ROUTE",id:matches[0].id,domain:matches[0].domain}:{kind:"UNSUPPORTED",reason:"host must map a clearly scoped read request; never infer permission"};}
+ function lookup(text,inventory){need(typeof text==="string"&&text.length>0&&text.length<=500,"invalid intent");const n=norm(text);if(n==="resume"||n==="tiếp tục"||n==="personal ai os resume")return {kind:"RESUME_LEGACY"};const matches=inventory.filter(r=>r.aliases.includes(n));return matches.length===1?{kind:"ROUTE",id:matches[0].id,domain:matches[0].domain}:{kind:"UNSUPPORTED",reason:"host must map a clearly scoped read request; never infer permission"};}
+ // Preserve the original plan digest for ledger verification only.
+ const active=routes.filter(r=>r.domain!=="operations");
+ const route=text=>lookup(text,active);
+ const plan=(texts,grant)=>buildPlan(texts,grant,route);
+ const storedPlan=(texts,grant)=>buildPlan(texts,grant,text=>lookup(text,routes));
  function pin(x){return [x.repo,x.path,x.ref,x.blob];}
- function plan(texts,grant){need(Array.isArray(texts)&&texts.length>0&&texts.length<=8,"bounded request");need(grant?.authorized===true&&grant.origin==="user-turn"&&grant.mode==="read"&&grant.repo===catalog.repo&&Array.isArray(grant.pins),"fresh authority required");const decisions=texts.map(route);need(decisions.every(d=>d.kind==="ROUTE"),"unsupported or ambiguous request");const items=decisions.map(d=>routes.find(r=>r.id===d.id));need(items.every(x=>grant.pins.some(y=>same(y,pin(x)))),"source not authorized");const keys=new Map();for(const x of items)keys.set(canon(pin(x)),pin(x));return seal({version:"3.0.0",mode:"read",items:items.map(x=>({id:x.id,domain:x.domain,pin:pin(x),skill:x.skill,adapter:x.adapter})),uniquePins:[...keys.values()],grantDigest:hash(grant)});}
+ function buildPlan(texts,grant,resolve){need(Array.isArray(texts)&&texts.length>0&&texts.length<=8,"bounded request");need(grant?.authorized===true&&grant.origin==="user-turn"&&grant.mode==="read"&&grant.repo===catalog.repo&&Array.isArray(grant.pins),"fresh authority required");const decisions=texts.map(resolve);need(decisions.every(d=>d.kind==="ROUTE"),"unsupported or ambiguous request");const items=decisions.map(d=>routes.find(r=>r.id===d.id));need(items.every(x=>grant.pins.some(y=>same(y,pin(x)))),"source not authorized");const keys=new Map();for(const x of items)keys.set(canon(pin(x)),pin(x));return seal({version:"3.0.0",mode:"read",items:items.map(x=>({id:x.id,domain:x.domain,pin:pin(x),skill:x.skill,adapter:x.adapter})),uniquePins:[...keys.values()],grantDigest:hash(grant)});}
  function project(item,content){
   need(typeof content==="string"&&content.length>0&&content.length<=200000,"invalid source text");
   const headings=content.split(/\r?\n/).filter(l=>/^#{1,6}\s+\S/.test(l));
@@ -34,9 +39,6 @@ function domainReviewCore({p,operational,autonomous,learning,catalog}) {
     const modules=[...content.matchAll(/^- ([0-9]{2}_[A-Z_]+\.md): (.+)$/gm)].map(m=>({file:m[1],methods:[...m[2].matchAll(/M\d{2}/g)].map(x=>x[0]),description:m[2]}));
     const ids=modules.flatMap(x=>x.methods);need(modules.length===6&&same(ids,Array.from({length:13},(_,i)=>"M"+String(i+1).padStart(2,"0"))),"method index gate");
     result.knowledge={modules,methodCount:ids.length};result.reviewScope="index inventory; linked module content not read by this task";
-   }else if(item.id==="review-acc-guide"){
-    const release=headings.find(x=>x.includes("v0.6.0"));need(release&&headings.includes("## Queue protocol")&&content.includes("Never fabricate DONE"),"ACC guide gate");
-    result.operations={acceptedReleaseHeading:release,queueProtocolPresent:true,liveHealthObserved:false};result.reviewScope="operating guide inventory; not live worker health";
    }else throw Error("unknown domain review");
   }return result;
  }
@@ -71,6 +73,6 @@ function domainReviewCore({p,operational,autonomous,learning,catalog}) {
  function resume(s,blob,request,lookup){operational.validate(s);return autonomous.next(s,blob,request,lookup);}
  function advice(...args){return learning.advice(...args);}
  function verifyRegistry(s,blob,snapshot,snapshotBlob){operational.validate(s);need(hex(blob,40)&&blob===snapshotBlob&&same(s,snapshot),"registry snapshot mismatch");return {revision:s.revision,digest:s.digest,blob,active:s.jobs.filter(j=>j.status==="ACTIVE").length};}
- return {route,plan,execute,resume,advice,verifyRegistry};
+ return {route,plan,storedPlan,execute,resume,advice,verifyRegistry};
 }
 export {domainReviewCore};

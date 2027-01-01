@@ -101,6 +101,32 @@ class UsageTest(unittest.TestCase):
         self.assertEqual(result["claude"]["completed_usage_totals"], claude_usage(5))
         self.assertNotIn("private", output.getvalue())
 
+    def test_first_parent_separate_from_sidechains_and_resume(self):
+        self.write("parent.jsonl", {**message(1, "worker", 7), "isSidechain": True},
+                   message(2, "a", 1, None), message(3, "a", 2), message(5, "b", 8))
+        self.write("singleton.jsonl", message(4, "c", 3, session="other-private"))
+        (self.root/"subagents").mkdir()
+        self.write("subagents/agent.jsonl", message(1, "worker2", 4))
+        result = audit.claude(self.root, starts=True)
+        self.assertEqual([x["logical_input"] for x in result["first_observed"]], [12, 18])
+        self.assertEqual(result["first_observed"][0]["output_tokens"], 8)
+        self.assertEqual(result["sidechain_usage"], claude_usage(11))
+        self.assertNotIn("private", json.dumps(result))
+        self.assertNotIn(str(self.root), json.dumps(result))
+        cli = subprocess.check_output([sys.executable, audit.__file__, "--claude-starts",
+                                       "--claude-root", str(self.root), "--since", t(3), "--until", t(5)])
+        data = json.loads(cli)["claude_starts"]
+        self.assertEqual([x["logical_input"] for x in data["first_observed"]], [18])
+        self.assertIsNone(data["sidechain_usage"])
+
+    def test_no_substitution_for_unresolved_start(self):
+        missing = message(1, "a", 3)
+        del missing["message"]["usage"]
+        self.write("a.jsonl", missing, message(2, "b", 2), message(3, "c", 4, None, "other"))
+        result = audit.claude(self.root, starts=True)
+        self.assertEqual(result["first_observed"], [])
+        self.assertEqual(result["coverage"]["unresolved_first_messages"], 2)
+
     def test_claude_window_after_dedup(self):
         self.write("a.jsonl", message(1, "a", 1), message(3, "a", 3), message(2, "b", 2))
         result = audit.claude(self.root, None, audit.timestamp(t(3)))

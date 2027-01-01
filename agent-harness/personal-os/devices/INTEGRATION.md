@@ -1,7 +1,7 @@
 # Device interaction in Personal AI OS
 Use the existing device command for context. Shared input strategies, tests and app references live here. No independent skill or plugin is needed.
 - Zenny: identify current child-session worker and capability inventory, map UIA/background/native routes and retain session binding. Verify actual field or app outcome, not just input return.
-- POCO: read AI Connector's current commands (`python3 unified_runtime.py --discover` in the runtime directory, or `native.catalog`); map accessibility and touch/IME actions, refresh after keyboard or orientation change.
+- POCO: read POCO Harness commands (`python3 unified_runtime.py --discover` in the runtime directory, or `native.catalog`); map accessibility and touch/IME actions, refresh after keyboard or orientation change.
 - Personal AI OS: use AGENTS.md for task routing and consult relevant device references on demand.
 strategy.mjs exports pure advisory functions, callable from Node. They do not call devices. Empty candidate list means discover other capabilities or diagnose; not a refusal policy. Current delivery preference for non-isolated Windows preserves background use; explicit foreground control can be mapped by existing adapter when requested. No production activation in this candidate.
 ## Live acceptance scenarios

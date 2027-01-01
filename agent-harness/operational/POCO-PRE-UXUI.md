@@ -25,6 +25,7 @@ This page is the single entry for POCO. The code stays in its own repository for
 - [Bằng chứng kiểm tra](SECURITY-SOVEREIGNTY.md#runtime-follow-up) tách phần Node đã kiểm khỏi tài sản giao diện đóng gói sẵn cần xem riêng.
 - [Hai cấu hình Local MCP](https://github.com/khoa412729/POCO/pull/118) đã trỏ đến bản 146, đọc đúng thông tin tệp qua SDK, còn lần thử Claude qua ứng dụng di động thuộc bản 145.
 - Giữ mô-đun từ [#110](https://github.com/khoa412729/POCO/pull/110), cache từ [#111](https://github.com/khoa412729/POCO/pull/111) và `poco-job` từ [#113](https://github.com/khoa412729/POCO/pull/113).
+- Ngày 01/01, Debian đã nạp lại [cấu hình Claude Code](../../.claude/settings.json) của Fundamentals trong sparse checkout và [đo lại lượt đầu](../resource/USAGE-ECONOMY.md#startup-and-continuity) bằng CLI, độc lập với kiểm thử di động.
 - Giai đoạn 1–4 hoàn tất, giai đoạn 5 đóng, chỉ xử lý lỗi thực tế khi phát sinh và kiểm lại đường dẫn công cụ ở lần sử dụng tiếp theo.
 
 ## Peer resume

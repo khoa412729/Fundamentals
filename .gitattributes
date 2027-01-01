@@ -1,0 +1,7 @@
+# These receipts and source pins are compared with the exact Git blob bytes.
+/agent-harness/operational/registry.json text eol=lf
+/agent-harness/operational/snapshots/*.json text eol=lf
+/agent-harness/production/evidence/catalog-*.md text eol=lf
+/agent-harness/unified/workspaces/education/causal-reasoning.md text eol=lf
+/portable-ai-context/04_methodologies/0[1-6]_*.md text eol=lf
+/portable-ai-context/06_projects/CROSS_PROJECT_MAP.md text eol=lf

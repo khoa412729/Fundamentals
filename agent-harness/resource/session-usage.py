@@ -807,9 +807,38 @@ def codex_tools(root, since=None, until=None, largest=0):
     }
 
 
-def claude(root, since=None, until=None):
+def claude_starts(messages, first_seen, since, until):
+    """First observed parent message per session, including one-message sessions."""
+    first = {}
+    sides = []
+    counts = Counter()
+    for ident, (end, u, final, session, fallback) in messages.items():
+        start, side = first_seen[ident]
+        if side:
+            if in_window(end, since, until) and final and u is not None:
+                sides.append(u)
+        elif session not in first or start < first[session][0]:
+            first[session] = (start, u, final, fallback)
+    samples = []
+    for start, u, final, fallback in sorted(first.values(), key=lambda entry: entry[0]):
+        if not in_window(start, since, until):
+            continue
+        if fallback:
+            counts["file_identity_fallback"] += 1
+        if u is None or not final:
+            counts["unresolved_first_messages"] += 1
+            continue
+        logical = sum(u[k] for k in CLAUDE if k != "output_tokens")
+        samples.append({"first_seen_utc": start.isoformat(), "logical_input": logical, **u})
+    return {"first_observed": samples, "coverage": dict(counts),
+            "sidechain_completed_messages": len(sides),
+            "sidechain_usage": summed(sides, CLAUDE)}
+
+
+def claude(root, since=None, until=None, *, starts=False):
     counts = Counter()
     messages = {}
+    first_seen = {}
     for file in files(root, counts):
         for r in rows(file, counts):
             a = r.get("message")
@@ -818,14 +847,20 @@ def claude(root, since=None, until=None):
             if a.get("model") == "<synthetic>":
                 counts["synthetic_rows"] += 1
                 continue
-            if not isinstance(a.get("usage"), dict):
+            if not starts and not isinstance(a.get("usage"), dict):
                 continue
-            counts["usage_rows"] += 1
+            if isinstance(a.get("usage"), dict):
+                counts["usage_rows"] += 1
             ident, t = a.get("id"), timestamp(r.get("timestamp"))
             if not isinstance(ident, str) or not ident or t is None:
                 counts["unorderable_or_unidentified_rows"] += 1
                 continue
-            u = usage(a["usage"], CLAUDE)
+            if starts:
+                # Window the first appearance, never the latest streamed update.
+                seen, side = first_seen.get(ident, (t, False))
+                first_seen[ident] = (min(seen, t), side or r.get("isSidechain") is True
+                                     or "subagents" in file.relative_to(root).parts)
+            u = usage(a.get("usage"), CLAUDE)
             session = r.get("sessionId")
             fallback = not isinstance(session, str) or not session
             session = ("file", file) if fallback else ("id", session)
@@ -837,6 +872,10 @@ def claude(root, since=None, until=None):
             # Choose latest row, even if incomplete; do not substitute an earlier total.
             messages[ident] = record
 
+    if starts:
+        return {"root_available": root.is_dir(), "scan": dict(counts),
+                **claude_starts(messages, first_seen, since, until),
+                "model_calls": None, "subscription_allowance": None}
     completed = []
     groups = defaultdict(list)
     ordered = sorted(messages.values(), key=lambda e: e[0])
@@ -869,6 +908,8 @@ def main():
     parser.add_argument("--codex-root", type=Path, default=Path.home()/".codex/sessions")
     parser.add_argument("--claude-root", type=Path, default=Path.home()/".claude/projects")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--claude-starts", action="store_true",
+                      help="first observed parent messages and separate Claude sidechain totals")
     mode.add_argument("--claude-only", action="store_true",
                       help="aggregate Claude messages only, without reading Codex logs")
     mode.add_argument("--codex-tools", action="store_true",
@@ -913,7 +954,9 @@ def main():
         parser.error("until must be later than since")
     report = {"scope": {"since_utc": since.isoformat() if since else None,
                         "until_utc": until.isoformat() if until else None}}
-    if args.claude_only:
+    if args.claude_starts:
+        report["claude_starts"] = claude(args.claude_root, since, until, starts=True)
+    elif args.claude_only:
         report["claude"] = claude(args.claude_root, since, until)
     elif args.codex_tools:
         report["codex_tools"] = codex_tools(args.codex_root, since, until, args.largest)
