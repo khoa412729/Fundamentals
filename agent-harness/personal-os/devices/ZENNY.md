@@ -102,6 +102,18 @@ digest and the Physical Paint window title and process matched. No input
 was sent to the parent. The temporary launch registrations were removed.
 This does not add a general graphics launcher to the child worker.
 
+## Art Studio 1.5.0 · release work
+
+[Production](zenny/ART-STUDIO.md) · [Upstream review](zenny/ART-RESEARCH-150.md).
+Windows staging on the 225H verified 3,840 × 2,160 dry paint (5,898 strokes,
+114 s), a 60-frame 20 fps Blender sequence (214 s), MPFB with Rigify, a
+second native Krita pass, vector proofs, editable audio, FFmpeg delivery,
+a 512 px Material Maker graph and a Night Ferry Windows export with pack replay.
+Retain 1.4.1 with its original plugin and verified bindings. Keep older
+receipts with absent metrics or frame hashes unverified. Follow up on child
+graphics after authenticated sign-in, native audio round trips, rig acting,
+mesh derivatives and general playability beyond geometric preflight.
+
 ## Art Studio 1.4.1 · release work
 
 1 January 2027 ICT. Built from 3a3047e and installed beside 1.4.0.

@@ -62,6 +62,44 @@ static class JobIndexTest
         type.GetField("State",Flags).SetValue(pending,"RECONCILE");
         if (!history(empty).Contains(pending)) throw new Exception("Dropped unconfirmed start");
     }
+    static void CheckRevisions(Type index,string root)
+    {
+        const BindingFlags methods=BindingFlags.Static|BindingFlags.NonPublic;
+        var read=index.GetMethod("Revision",methods);
+        var check=index.GetMethod("RevisionMatches",methods);
+        var dir=Directory.CreateDirectory(Path.Combine(root,"edits",Guid.NewGuid().ToString("N")));
+        var receipt=Path.Combine(dir.FullName,"handoff.json");
+        var main=Path.Combine(dir.FullName,"editable.ora");
+        Func<object> scan=()=>read.Invoke(null,new object[]{new DirectoryInfo(dir.FullName)});
+        File.WriteAllText(main,"abc");
+        if(scan()!=null) throw new Exception("Indexed a pending write");
+        const string hash="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        var parent=Guid.NewGuid().ToString("N");
+        var fields="\"status\":\"VERIFIED\",\"job\":\""+parent+"\",\"sha256\":\""+hash+
+            "\",\"summary\":\"../not-an-output.svg\"";
+        File.WriteAllText(receipt,"{"+fields+",\"ora\":\""+hash+"\"}");
+        var item=scan();
+        if(!"EXPORTED".Equals(Get(item,"State")) || !main.Equals(Get(item,"Primary")) ||
+           !parent.Equals(Get(item,"ParentJob")) || ((IList)Get(item,"Files")).Count!=2 ||
+           ((string)Get(item,"Details")).Contains("not-an-output"))
+            throw new Exception("Legacy revision or path projection");
+        if(!(bool)check.Invoke(null,new[]{item})) throw new Exception("Original digest");
+        File.WriteAllText(main,"manually revised");
+        if((bool)check.Invoke(null,new[]{item})) throw new Exception("Stale revision verified");
+        File.WriteAllText(receipt,"{"+fields+",\"main\":\"../not-an-output.svg\"}");
+        var changed=scan();
+        if(Get(changed,"Primary")!=null || ((IList)Get(changed,"Files")).Count!=1 ||
+           !"UNVERIFIED".Equals(Get(changed,"State"))) throw new Exception("Foreign output");
+        var nested=Directory.CreateDirectory(Path.Combine(dir.FullName,"surface"));
+        var model=Path.Combine(nested.FullName,"surface.blend");
+        File.WriteAllText(model,"abc");
+        File.WriteAllText(receipt,"{"+fields+",\"main\":\"surface/surface.blend\",\"test\":\""+
+            new string('a',2097153)+"\"}");
+        if(!model.Equals(Get(scan(),"Primary"))) throw new Exception("Nested production output or large handoff");
+        File.Delete(model);
+        if(!"UNVERIFIED".Equals(Get(scan(),"State"))) throw new Exception("Missing output");
+    }
+
     static void Main(string[] args)
     {
         var type=Assembly.LoadFrom(Path.GetFullPath(args[0])).GetType("Workspace+WorkIndex",true);
@@ -70,13 +108,16 @@ static class JobIndexTest
             if(!(bool)match.Invoke(null,new object[]{"Kết quả",query})) throw new Exception("Search failed: "+query);
         if(!(bool)match.Invoke(null,new object[]{"Chẩn đoán","chan doan"}) ||
             (bool)match.Invoke(null,new object[]{"Kết quả","missing"})) throw new Exception("Invalid matching");
-        string root=Path.Combine(Path.GetTempPath(),"ZennyIndex-"+Guid.NewGuid().ToString("N"));
+        // The local file guard requires a canonical path. Windows TEMP can use a short 8.3 alias.
+        string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Temp","ZennyIndex-"+Guid.NewGuid().ToString("N"));
         string dir=Path.Combine(root,"Reports");
         Directory.CreateDirectory(dir);
         string id=Guid.NewGuid().ToString("N");
         string prefix=Path.Combine(dir,"zh-"+id);
         try
         {
+            CheckRevisions(type,root);
             using(var active=File.Open(prefix+".run",FileMode.CreateNew,FileAccess.Write,FileShare.None))
             {
                 State(type,dir,id,"RUNNING");

@@ -54,6 +54,17 @@ class PhysicalPaint(unittest.TestCase):
             paint.revise(source, folder)
         self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), digest)
 
+    def test_offset_and_blend_roundtrip(self):
+        source = self.root/"bristle"/"editable.ora"
+        original, _ = paint.load(source)
+        for mode in ("screen","multiply","overlay"):
+            folder = self.root/mode
+            paint.revise(source,folder,blend=[(0,mode)],offset=[(0,8,-3)])
+            changed,_ = paint.load(folder/"editable.ora")
+            self.assertEqual((changed[0].blend,changed[0].x,changed[0].y),(mode,8,-3))
+            self.assertEqual(original[0].pixels.tobytes(),changed[0].pixels.tobytes())
+            self.assertNotEqual(paint.compose(original).tobytes(),paint.compose(changed).tobytes())
+
     def test_incompatible(self):
         source = self.root/"bristle"/"editable.ora"
         for bad in [dict(opacity=[(0, float("nan"))]),dict(hide=[-1]),

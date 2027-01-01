@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "backend": "GODOT_PROJECT",
+  "settings": {
+    "mode": "harbor",
+    "title": "NIGHT FERRY",
+    "motion": true,
+    "signal": "ffbb55",
+    "zenith": "13213c",
+    "horizon": "25596a",
+    "levels": [
+      {"name": "First light", "route": "RRRUULLL"},
+      {"name": "Breakwater", "route": "UURRDDLDRRRUUU"},
+      {"name": "Black tide", "route": "RUULURRRDDDRRUULURU"}
+    ]
+  }
+}

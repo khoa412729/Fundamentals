@@ -68,19 +68,24 @@ internal static class ArtReview
         var result=Art.Verify(id);
         if ((string)result["backend"]!="BLENDER_NATIVE") throw new ArgumentException();
         var views=(Dictionary<string,object>)result["views"];
-        using (var sheet=new Bitmap(960,720))
+        using (var sheet=new Bitmap(views.Count==1?480:960,views.Count<=2?360:720))
         using (var g=Graphics.FromImage(sheet))
         {
             int n=0;
             foreach(string face in new[]{"hero","front","side","rear"})
             {
+                if(!views.ContainsKey(face)) continue;
                 var view=(Dictionary<string,object>)views[face];
                 using(var f=File.OpenRead(Path.Combine(Art.Folder(id),face=="hero"?"final.png":face+".png")))
                 {
                     if (Zenny.Hash(f)!=(string)view["sha256"]) throw new InvalidDataException();
                     f.Position=0;
                     using(var im=Image.FromStream(f))
-                        g.DrawImage(im,n%2*480,n/2*360,480,360);
+                    {
+                        float scale=Math.Min(480f/im.Width,360f/im.Height);
+                        float w=im.Width*scale,h=im.Height*scale;
+                        g.DrawImage(im,n%2*480+(480-w)/2,n/2*360+(360-h)/2,w,h);
+                    }
                 }
                 n++;
             }

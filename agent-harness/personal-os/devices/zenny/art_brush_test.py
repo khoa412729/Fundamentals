@@ -15,7 +15,8 @@ import numpy as np
 from PIL import Image
 
 from art_brush import render
-from art_plan import expand, selection_bytes
+from art_plan import expand, selection_bytes, stream_paint
+from art_krita import plate_rect
 from art_retouch import propose
 import upgrade_art_plugin as plugin
 
@@ -40,6 +41,23 @@ class Brushes(unittest.TestCase):
                 expand(json.dumps(dict(plan, ops=[op])))
         with self.assertRaises(ValueError):
             expand(json.dumps(dict(plan, backend="PHYSICAL_PAINT")))
+
+    def test_fit_and_native(self):
+        self.assertEqual(plate_rect((480,360),(960,720),"contain"),(0,0,960,720))
+        self.assertEqual(plate_rect((480,360),(960,540),"cover"),(0,-90,960,720))
+        self.assertEqual(plate_rect((480,360),(960,540),"contain"),(120,0,720,540))
+        self.assertEqual(plate_rect((480,360),(960,540),"stretch"),(0,0,960,540))
+        with self.assertRaisesRegex(ValueError,"480x360"):
+            plate_rect((480,360),(960,720),"exact")
+        plan = json.loads(SAMPLE)
+        style = dict(Study=dict(group="Value",mask=plan["selection"]))
+        expand(json.dumps(dict(plan,nativeSource=True,layerStyles=style)))
+        for bad in [dict(nativeSource=1),dict(nativeSource=True,plateFit="cover"),dict(plateFit="force"),
+                    dict(layerStyles=dict(Study=dict(mask=[])))]:
+            with self.assertRaises(ValueError):
+                expand(json.dumps(dict(plan,**bad)))
+        with patch("art_plan.available_memory",return_value=1000), self.assertRaisesRegex(ValueError,"RAM"):
+            expand(SAMPLE)
 
     def test_selection(self):
         vertices = [[0,0],[.5,0],[.5,.5],[1,.5],[1,1],[0,1]]
@@ -117,6 +135,62 @@ class WetPaint(unittest.TestCase):
         for path,key in [('editable.ora','ora'),('final.png','png'),('journal.jsonl','journal')]:
             self.assertEqual(hashlib.sha256((root/path).read_bytes()).hexdigest(),report[key])
         return report
+
+    def test_tips(self):
+        brush = dict(version=3,settings=dict(
+            radius_logarithmic=dict(base_value=2,inputs=dict(pressure=[[0,-2],[1,0]])),
+            opaque_multiply=dict(base_value=0,inputs=dict(pressure=[[0,0],[1,1]])),
+            elliptical_dab_ratio=dict(base_value=3)))
+        op = dict(op="stroke",layer="Mark",brush="Nib",colors=["1a6983"],path=[[.1,.3,.1],[.8,.3,1]])
+        p = dict(self.plan,brushes={"Nib":brush},ops=[op])
+        _,stream = stream_paint(json.dumps(p))
+        tip = next(iter(stream))
+        self.assertAlmostEqual(tip["width"],14.78)
+        self.assertGreater(tip["tilt"],.7)
+        self.assertLess(tip["path"][0][2],.2)
+        self.assertAlmostEqual(tip["path"][0][3],.1)
+        self.assertIn("MyPaint",self.paint("tip",p)["downgrades"][-1])
+        for bad in [dict(brushes={}),dict(brushes=dict(Nib=dict(brush,version=2))),
+                    dict(brushes=dict(Nib=dict(version=3,settings={}))) ]:
+            with self.assertRaises(ValueError):
+                stream_paint(json.dumps(dict(p,**bad)))
+
+    def test_dense_wet_counter_and_dry_mask(self):
+        from art_physical import Wash
+        nib = Wash(self.plan,bytes(88*70),None)
+        _, strokes = expand(json.dumps(self.plan))
+        nib.deposit(strokes[0],65536,lambda:None)
+        self.assertEqual(max(nib.age),65536)
+        p = dict(self.plan,selection=[[0,0],[.5,0],[.5,1],[0,1]])
+        del p["wet"]
+        report = self.paint('dry',p)
+        self.assertEqual(report['outsideSelectionChanged'],0)
+        for key in ('grain','load','drag','split'):
+            new = dict(p,ops=[dict(op,**{key:.7}) for op in p['ops']])
+            self.assertNotEqual(report['png'],self.paint(key,new)['png'])
+
+    def test_pause_before_preflight(self):
+        value = dict(self.plan,batch=100)
+        (self.root/'plan.json').write_text(json.dumps(value))
+        (self.root/'pause').touch()
+        import time
+        with subprocess.Popen([sys.executable,'-I','-B','-S','-',str(self.root)],
+                              stdin=subprocess.PIPE) as proc:
+            try:
+                proc.stdin.write(self.code)
+                proc.stdin.close()
+                deadline = time.monotonic()+10
+                while not (self.root/'progress.json').exists() and time.monotonic()<deadline:
+                    time.sleep(.02)
+                progress = json.loads((self.root/'progress.json').read_bytes())
+                self.assertEqual((progress['phase'],progress['status']),('preflight','PAUSED'))
+                self.assertFalse((self.root/'journal.jsonl').exists())
+            finally:
+                (self.root/'pause').unlink()
+            self.assertEqual(proc.wait(timeout=20),0)
+        progress = json.loads((self.root/'progress.json').read_bytes())
+        self.assertEqual(progress['method'],'local-wet-pigment')
+        self.assertEqual(progress['checkpoint'],2)
 
     def test_materials(self):
         report = self.paint('wet',self.plan)

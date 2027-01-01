@@ -31,11 +31,35 @@ Use increasing frame numbers on each performance track. All angles are degrees.
 
 The pendulum bake adds a periodic small-angle response to the authored swing, using the horizontal acceleration of the sampled boom tip. Changing `seconds` changes the forcing frequency. Static previews use a five-second loop. This assumes a rigid line, omits vertical forcing and collisions, and cannot model a slack cable.
 
-All assemblies accept a hero `direction` vector from target to camera, `center` XYZ and `scale` for field width. Larger values pull back. Length fields remain present for v1 compatibility. They affect the arm, sentinel and crane links. A zero `seconds` skips frame rendering but animated sources retain their keys. Positive whole seconds on arm, pilot, gantry and quay retime the existing 80-frame sequence. Keep the image sequence and use [art_video.py](../art_video.py) to encode the verified job. A game clip may include an extra starting frame depending on the exporter. Use the imported duration for playback.
+All assemblies accept a hero `direction` vector from target to camera, `center` XYZ and `scale` for field width. Larger values pull back. Length fields remain present for v1 compatibility. They affect the arm, sentinel and crane links. A zero `seconds` skips frame rendering but animated sources retain their keys. Omitting fps keeps the original 80-frame timeline. For a new animation set top-level positive fps and seconds. The frame count rounds seconds × fps to the nearest whole frame (ties to even). Authored keys use absolute frames, with the optional loop return at count + 1. Default motion adapts to the timeline. A top-level height controls output pixel height independently of design.height. Keep the image sequence and use [art_video.py](../art_video.py) to encode the verified job. A game clip may include an extra starting frame depending on the exporter. Use the imported duration for playback.
 
 Cycles uses the CPU by default. For `engine` set to `cycles`, add `"compute": "oneapi"` inside `design` to probe Intel devices in the isolated worker. Read `done.json` → `compute` for selected mode, device names or fallback reason. The worker keeps preferences unsaved. Missing devices fall back to CPU. A render error still fails the job. The original `engine` value `oneapi` remains strict.
 
 The worker checks raw mesh closure, signed volume and material presence, reopens the file and hashes exports. Those checks cannot establish anatomy, swept clearances or physically accurate dynamics. Hand proportions, garment clipping and expression need visual inspection. The base pilot retains mitten hands and a rigid head. The courier uses simplified single-joint fingers, rigid hair and no cloth simulation. The crane uses authored motion and a rigid linkage. It is not an engineering design. New profiles, poses and camera overrides can clip or self-intersect. Inspect the resulting image and compare actual proportions and load travel before accepting it.
+
+## Compose an original model
+
+Copy a Blender plan and set assembly to `compose`. A six-digit sRGB hex finish works on all assemblies. Example design object for a transit bearing, with a two-second, 24 fps timeline set at the top level.
+
+```json
+{
+  "center":[0,0,0.6], "scale":3,
+  "materials":{"rim":{"color":"ee9955","metal":0.84,"rough":0.27}},
+  "parts":[
+    {"name":"pivot","kind":"joint","at":[0,0,0.5],"spin":[[1,0,0,0],[49,0,0,360]],"interpolation":"LINEAR"},
+    {"name":"rotor","parent":"pivot","kind":"gear","radius":0.6,"tooth":0.05,"teeth":18,"depth":0.2,"caps":"rim","bevel":0.009},
+    {"name":"hub","parent":"pivot","kind":"turn","profile":[[-0.5,0.2],[0.2,0.2],[0.24,0.17]],"material":"rim"}
+  ]
+}
+```
+
+* Define parents before children. Transforms `at` and `rotate` are local XYZ, rotations in degrees. Tracks `move` and `spin` take [frame,x,y,z] rows. Interpolation can be BEZIER, LINEAR or CONSTANT. Keep the return pose for a loop. Inspect direction changes and speed across the seam.
+* Use `extrude` with a counterclockwise XY outline and positive depth, `loft` with rings of equally many XYZ points in consistent winding, `turn` with ascending [z,radius] pairs, or `sweep` with an XYZ path and radius. Round sweeps use parallel transport. A `copy` references source geometry by name and has its own transforms, finish and modifiers. A named earlier mesh in `cut` becomes a hidden Boolean cutter. Check openings from both sides.
+* Select a named material with `material` and a separate end material with `caps`. Optional material fields include `glow` strength and `grain` [frequency,height]. Each mesh has an editable side strip and cap UVs. Check cap distortion on concave shapes. Optional `lod` adds an editable decimation ratio. Inspect the actual export, especially if cage export omits modifiers.
+* Use `lights` rows [offsetX,offsetY,offsetZ,power,size,r,g,b] relative to center. A `camera` path uses [frame,x,y,z,targetX,targetY,targetZ,lensMillimeters]. Planned `clearance` pairs of mesh names yield [frame,name,name] surface overlaps in contacts. This omits full containment and contact between frames. Narrow the pairs to plausible risks and inspect the result.
+* For an installed MPFB actor use assembly `character`, design.rig `game_engine` or `rigify.human`. In `bones` key local XYZ angles by exact bone name, e.g. `{"head":[[1,6,20,-4],[29,0,-12,5]]}`. Use the same format for `offsets` in local metres, for example on Rigify's `hand_ik.L`. Choose a portrait scale around 2.14. Verify the installed extension against the reviewed source before use. The worker recognizes MPFB 2.0.18 and 2.0.19 in Blender's standard local repositories. Blender remains offline and does not save preferences. Rigify provides detailed editable controls. Prefer game_engine for runtime transfer.
+
+See [source decisions and measured limits](../ART-FORM-150.md).
 
 ## Evidence and repeatable tests
 

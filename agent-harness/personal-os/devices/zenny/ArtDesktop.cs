@@ -30,11 +30,12 @@ internal static partial class Desktop
                 ResumeThread(child.thread) == uint.MaxValue) throw new Win32Exception();
             using (var p = Process.GetProcessById((int)child.pid))
             {
+                Art.TrackWorker(folder,p);
                 while (WaitForSingleObject(child.process, 125) == 258)
                 {
                     var now = GetForegroundWindow();
                     if (before != now) { before = now; changes++; }
-                    if (clock.ElapsedMilliseconds > 1200000) throw new TimeoutException();
+                    if (File.Exists(Path.Combine(folder,"abort"))) throw new OperationCanceledException();
                     if (File.Exists(Path.Combine(folder, "done.json")))
                     {
                         p.Refresh();

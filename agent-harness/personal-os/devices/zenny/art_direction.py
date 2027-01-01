@@ -172,3 +172,46 @@ if __name__ == '__main__':
     with args.sheet.open('xb') as output:
         output.write(sheet)
     print(json.dumps(report))
+
+
+def proofs(recipe, paths, out):
+    """Compare equal-scale alternatives or a time-ordered set of motion samples."""
+    width = recipe['width']
+    order = recipe['order']
+    if not isinstance(order, list) or set(order) != set(paths) or len(order) != len(paths) or not paths:
+        raise ValueError('List each input label once in viewing order')
+    previous, pages, evidence = None, [], []
+    for key in order:
+        path = paths[key]
+        with path.open('rb') as source:
+            magic = source.read(8)
+        if path.suffix.lower() != '.png' or magic != b'\x89PNG\r\n\x1a\n':
+            raise ValueError('Expected PNG proofs')
+        record, sheet = analyze(path, width, recipe.get('ground','808080'), recipe.get('focus'))
+        panel = cv2.imdecode(np.frombuffer(sheet, np.uint8), cv2.IMREAD_COLOR)
+        gray = cv2.cvtColor(panel[:,:width], cv2.COLOR_BGR2GRAY)
+        gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0)
+        gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1)
+        magnitude, angle = cv2.cartToPolar(gx,gy,angleInDegrees=True)
+        counts = np.histogram((angle+90)%180, range=(0,180), bins=12, weights=magnitude)[0]
+        record['edgeTangent15Degrees'] = (counts / max(1,float(counts.sum()))).tolist()
+        record['label'] = key
+        moments = cv2.moments(magnitude)
+        if moments['m00']:
+            record['edgeCenter'] = [moments['m10']/moments['m00']/width,
+                                    moments['m01']/moments['m00']/len(gray)]
+        if previous is not None and recipe.get('motion'):
+            if gray.shape != previous.shape:
+                raise ValueError('Match the aspect ratio for motion')
+            flow = cv2.calcOpticalFlowFarneback(previous, gray, None, .5, 3, 15, 3, 5, 1.2, 0)
+            record['flowFromPrevious'] = dict(
+                magnitudePx=np.percentile(np.linalg.norm(flow,axis=2), [50,90,99]).tolist(),
+                medianXY=[np.median(cell,axis=(0,1)).tolist() for line in np.array_split(flow,3)
+                          for cell in np.array_split(line,3,axis=1) if cell.size])
+        previous = gray
+        evidence.append(record)
+        pages.append(panel)
+    page = np.vstack(pages)
+    with (out/'proofs.png').open('xb') as f:
+        f.write(cv2.imencode('.png',page)[1])
+    return dict(main='proofs.png', measurements=evidence)

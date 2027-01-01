@@ -52,9 +52,12 @@ def main(exe, pin):
             cli('layers',job,'0','NaN',fail=True)
             cli('soundtrack',job,fail=True)
             first = rpc('layers',job=job,layer='0',opacity='0.5')
-            second = cli('layers',job,'0','0.8')
+            cli('layers',job,'0','0.8',first['summary'],'0'*64,fail=True)
+            second = rpc('revise',job=job,layer='0',opacity='0.8',
+                         source=first['summary'],sha256=first['sha256'])
             assert first['layers'][0]['opacity']==0.5 and second['layers'][0]['opacity']==0.8
-            assert first['sources']==second['sources']==[original['ora']]
+            assert first['sources']==[original['ora']] and second['sources']==[first['sha256']]
+            assert second['baseSha256']==first['sha256']
         assert first['summary'] != second['summary']
         for output in (first,second):
             path = Path(output['summary'])

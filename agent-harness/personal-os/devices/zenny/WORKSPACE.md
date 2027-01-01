@@ -1,4 +1,6 @@
-# Windows workspace 1.4.1
+# Windows workspace 1.5.0
+
+In Art Studio select Production for recipes or a selected editable revision. Jobs and Outputs expose revision handoffs. Verify the selected main file before use. [Guide](technique/production.md).
 
 Use **Edit layers / audio** in Art Studio. With no job selected this
 opens Physical Paint. After a paint job it reopens the layers. After a

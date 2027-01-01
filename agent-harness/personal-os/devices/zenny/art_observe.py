@@ -104,10 +104,11 @@ def check_export(receipt, job, expected=None):
                 type(views) is dict and set(views) <= VIEWS and views["hero"]["sha256"] == receipt["png"]
                 and all(valid_hash(v["sha256"]) for v in views.values()))
         require(type(exports) is dict and set(exports) <= EXPORTS and all(map(valid_hash, exports.values())))
-        require(type(frames) is list and len(frames) in (0, 80) and all(map(valid_hash, frames)))
+        require(type(frames) is list and len(frames) == receipt.get("frame", len(frames)) and all(map(valid_hash, frames)))
         if expected:
             require(receipt["engine"] == expected["engine"] and set(views) == set(expected["views"])
-                    and set(exports) == set(expected["exports"]) and len(frames) == (80 if expected["seconds"] else 0))
+                    and set(exports) == set(expected["exports"]) and len(frames) == (round(expected["seconds"] * expected["fps"]) if expected.get("fps") else
+                        80 if expected["seconds"] else 0))
     else:
         require(type(receipt["strokes"]) is int and receipt["strokes"] > 0 and valid_hash(receipt["journal"]))
         if expected:
@@ -177,7 +178,7 @@ def observe(exe, pin, *, run=None, inspect=None, backend=None, inputs=None, outp
         else:
             file, plan_pin = run
             plan = Path(file).resolve(strict=True)
-            require(plan.suffix == ".json" and plan.stat().st_size <= 262144)
+            require(plan.suffix == ".json")
             raw = plan.read_bytes()
             plan_pin = plan_pin.lower()
             require(hashlib.sha256(raw).hexdigest() == plan_pin)

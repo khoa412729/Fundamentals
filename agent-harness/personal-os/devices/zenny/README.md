@@ -1,4 +1,6 @@
-# Zenny Harness 1.4.1
+# Zenny Harness 1.5.0
+
+Use [Production](technique/production.md) for pinned local recipes and [art direction](technique/critique.md) to review the result.
 
 [Art Studio](ART-STUDIO.md) adds project generation, image analysis, asset
 search and local lessons. See [upgrade and recovery](ART-STUDIO.md#specialist-routes-and-recovery)
@@ -33,7 +35,7 @@ new job directory. Jobs and Outputs list saved receipts from all three callers.
 
 The CLI command is `art material FILE SHA256 TARGET SIZE DRIVER`.
 Use an absolute local path and its SHA-256. Targets are `godot` (Godot 4 Standard)
-and `blender`. Size is 16–8192 pixels. Drivers are `vulkan` and `d3d12`.
+and `blender`. Use a positive pixel size supported by the installed driver. Keep the texture set within available memory. Drivers are `vulkan` and `d3d12`.
 Full local stdio MCP exposes `zenny_material_export` with five string fields
 `source`, `sha256`, `target`, `size`, `driver`. Scoped sessions keep their original tools.
 `art doctor` and `zenny_art` report MATERIAL_MAKER_18 for the pinned WinGet files.

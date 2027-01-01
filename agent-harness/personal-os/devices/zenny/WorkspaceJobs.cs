@@ -163,6 +163,7 @@ partial class Workspace
             case "UNVERIFIED": return T("Unverified","Chưa xác minh");
             case "COMPLETED": return T("Completed","Hoàn thành");
             case "FAILED": return T("Failed","Thất bại");
+            case "LEGACY_UNVERIFIED": return T("Legacy evidence incomplete","Thiếu bằng chứng từ bản cũ");
             case "RECEIPT_ONLY": return T("Receipt only","Chỉ có biên nhận");
             case "OBSERVED": return T("Inspected","Đã kiểm tra");
             case "PLANNED": return T("Planned","Đã lập kế hoạch");
@@ -177,6 +178,8 @@ partial class Workspace
     {
         if (job.Source=="Session") return job.Name;
         if (job.Source=="Archive") return T("Archive","Lưu trữ")+" · "+(job.Place ?? job.Id).Replace('_',' ');
+        if (job.Source=="Revision") return T("Revision","Bản sửa")+" · "+
+            (job.Place ?? "Art Studio")+" · "+job.Id.Substring(job.Id.Length-7);
         string title=job.Name;
         if (title=="Report") title=T("Report","Báo cáo");
         if (title=="Detached") title=T("Background job","Tác vụ nền");
@@ -496,7 +499,7 @@ partial class Workspace
                 bool category=filter.SelectedIndex==4 ? row.Job.StoppedUnconfirmed :
                     filter.SelectedIndex==0 || group==filter.SelectedIndex;
                 return category && Matches(row+" "+row.Job.Id+" "+row.Job.State+" "+row.File+" "+
-                    row.Job.Folder+" "+row.Job.Place+" "+row.Job.Client,search.Text.Trim());
+                    row.Job.Folder+" "+row.Job.Place+" "+row.Job.Client+" "+row.Job.ParentJob,search.Text.Trim());
             };
             var selected=all.Find(e=>String.Equals(e.Key,key,StringComparison.OrdinalIgnoreCase));
             rebuilding=true;
@@ -630,7 +633,12 @@ partial class Workspace
                     var state=Bundle.Status(item.Folder,item.Id,true);
                     return Convert.ToString(state["status"]);
                 }
-                if (operation=="export") { Art.Verify(item.Id); return "VERIFIED"; }
+                if (operation=="export")
+                {
+                    var result=ToolRow(Art.Command("status",item.Id));
+                    return "EXPORTED".Equals(result["status"]) ? "VERIFIED" :
+                        "LEGACY_UNVERIFIED".Equals(result["status"]) ? "LEGACY_UNVERIFIED" : "RECONCILE";
+                }
                 Art.Command(operation,item.Id);
                 return "REQUESTED";
             });
@@ -640,20 +648,24 @@ partial class Workspace
         finally { bar.IsEnabled=true; RefreshJobs(); }
     }
 
-    async void PreviewAsset(Image image,TextBlock feedback,string file)
+    async void PreviewAsset(Image image,TextBlock feedback,string file,bool revision)
     {
         try
         {
             image.Source=await Task.Run(delegate {
                 var bitmap=new BitmapImage();
-                if (!WorkIndex.Ordinary(file)) throw new FileNotFoundException();
-                using (var stream=File.Open(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+                using(var guard=new BoundTask.LocalFiles())
                 {
-                    bitmap.BeginInit();
-                    bitmap.StreamSource=stream;
-                    bitmap.CacheOption=BitmapCacheOption.OnLoad;
-                    bitmap.DecodePixelWidth=700;
-                    bitmap.EndInit();
+                    if(revision) guard.Bind(file,false);
+                    if (!WorkIndex.Ordinary(file)) throw new FileNotFoundException();
+                    using (var stream=File.Open(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete))
+                    {
+                        bitmap.BeginInit();
+                        bitmap.StreamSource=stream;
+                        bitmap.CacheOption=BitmapCacheOption.OnLoad;
+                        bitmap.DecodePixelWidth=700;
+                        bitmap.EndInit();
+                    }
                 }
                 bitmap.Freeze();
                 return bitmap;
@@ -669,6 +681,7 @@ partial class Workspace
         try
         {
             var match=await Task.Run(delegate {
+                if (item.Source=="Revision") return WorkIndex.RevisionMatches(item);
                 if (item.Source=="Art") { Art.Verify(item.Id); return true; }
                 using(var stream=File.OpenRead(file))
                     return WorkIndex.Ordinary(file+".sha256") && Zenny.Hash(stream)==File.ReadAllText(file+".sha256");
@@ -712,18 +725,22 @@ partial class Workspace
                 var feedback=Txt(T("Loading preview…","Đang tải ảnh…"),13,"Muted");
                 body.Children.Add(feedback);
                 body.Children.Add(Space(preview,0,10));
-                PreviewAsset(preview,feedback,file);
+                PreviewAsset(preview,feedback,file,item.Source=="Revision");
             }
             body.Children.Add(Space(Txt(file,13,"Muted"),0,12));
-            if (WorkIndex.ImageType.IsMatch(file) || WorkIndex.DocumentType.IsMatch(file) ||
-                Path.GetExtension(file).Equals(".json",StringComparison.OrdinalIgnoreCase))
+            if (item.Source!="Revision" && (WorkIndex.ImageType.IsMatch(file) || WorkIndex.DocumentType.IsMatch(file) ||
+                Path.GetExtension(file).Equals(".json",StringComparison.OrdinalIgnoreCase)))
                 action(T("Open","Mở"),()=>FileAction(delegate {
                     if (!WorkIndex.Ordinary(file)) throw new FileNotFoundException();
                     Process.Start(new ProcessStartInfo(file){UseShellExecute=true});
                 }),true);
             action(T("Show in folder","Vị trí tệp"),()=>FileAction(delegate{
-                Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),
-                    "/select,\""+file+"\""){ UseShellExecute=false });
+                using(var guard=new BoundTask.LocalFiles())
+                {
+                    if(item.Source=="Revision") guard.Bind(file,false);
+                    Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),
+                        "/select,\""+file+"\""){ UseShellExecute=false });
+                }
             }),false);
             action(T("Copy path","Sao chép đường dẫn"),()=>FileAction(delegate{
                 Clipboard.SetText(file);
@@ -735,6 +752,20 @@ partial class Workspace
             {
                 Button verify=null;
                 verify=action(T("Check hash","Đối chiếu mã băm"),()=>CheckProduct(item,file,verify),false);
+            }
+        }
+        if(item.Source=="Revision")
+        {
+            if(item.Primary!=null && (row.File==null || row.File==item.Primary))
+            {
+                Button check=null;
+                check=action(T("Check output hash","Đối chiếu mã băm đầu ra"),
+                    ()=>CheckProduct(item,item.Primary,check),true);
+            }
+            if(item.ParentJob!=null)
+            {
+                body.Children.Add(Space(Txt(T("Source job  ","Tác vụ gốc  ")+item.ParentJob,13,"Muted"),0,8));
+                action(T("Source job","Tác vụ gốc"),()=>FollowWork(false,"|"+item.ParentJob),false);
             }
         }
         if (item.Source=="Art")
@@ -758,8 +789,12 @@ partial class Workspace
         if (row.File==null && item.Folder!=null)
         {
             action(T("Open folder","Mở thư mục"),()=>FileAction(delegate {
-                if (!Directory.Exists(item.Folder)) throw new DirectoryNotFoundException();
-                Process.Start(new ProcessStartInfo(item.Folder){UseShellExecute=true});
+                using(var guard=new BoundTask.LocalFiles())
+                {
+                    if(item.Source=="Revision") guard.Bind(Path.Combine(item.Folder,"handoff.json"),false);
+                    if (!Directory.Exists(item.Folder)) throw new DirectoryNotFoundException();
+                    Process.Start(new ProcessStartInfo(item.Folder){UseShellExecute=true});
+                }
             }),false);
             if (item.Source=="Detached" && item.State=="RECONCILE" && item.Name=="Edge")
                 action(T("Check receipt…","Đối chiếu biên nhận…"),()=>Legacy(new Dashboard.DetachedDialog()),false);

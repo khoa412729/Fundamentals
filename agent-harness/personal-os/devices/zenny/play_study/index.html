@@ -15,7 +15,7 @@ header{top:0;background:linear-gradient(#111a,transparent)}
 footer{bottom:0;background:linear-gradient(transparent,#111e)}
 strong{letter-spacing:.12em;font-size:13px}strong:before{content:"";display:inline-block;border:2px solid #ffc55c;width:9px;height:9px;transform:rotate(45deg);margin-right:14px}
 output{color:#b1bfbd;font-family:monospace}nav{pointer-events:auto;margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
-button,select{font:inherit;color:inherit;background:#182224;border:1px solid #586566;border-radius:4px;padding:8px 13px;cursor:pointer;max-width:40vw}
+input[type=range]{width:108px;accent-color:#ffc55c;vertical-align:middle}label{white-space:nowrap}footer nav{align-items:center;margin:0}#performance{margin-left:auto}details{pointer-events:auto}button,select{font:inherit;color:inherit;background:#182224;border:1px solid #586566;border-radius:4px;padding:8px 13px;cursor:pointer;max-width:40vw}
 button:hover,button[aria-pressed="true"]{border-color:#ffc55c;color:#ffc55c}
 #part{color:#ffc55c;margin-left:auto;overflow-wrap:anywhere}
 @media(max-width:670px){nav{margin:0}button,select{padding:6px 9px}header,footer{padding:12px}body{font-size:12px}}
@@ -27,12 +27,22 @@ button:hover,button[aria-pressed="true"]{border-color:#ffc55c;color:#ffc55c}
 <nav>
 <select id="clip" aria-label="Animation" hidden></select>
 <button id="play" hidden>Pause</button>
+<select id="view" aria-label="Camera"><option>Studio</option><option>Front</option><option>Side</option><option>Top</option></select>
+<select id="rig" aria-label="Light"><option>Warm rim</option><option>Daylight</option><option>Raking</option></select>
 <button id="wire" aria-pressed="false">Wireframe</button>
 <button id="home">Reset</button>
 <button id="save">Save PNG</button>
 </nav>
 </header>
-<footer>Drag to orbit · Scroll to zoom · Click a part to inspect<output id="part"></output></footer>
+<footer>
+<nav><label id="time" hidden>Time <input id="scrub" type="range" min="0" max="1" step="any"><output id="position"></output></label>
+<label>Exposure <input id="exposure" type="range" min="0.1" max="3" step="0.01" value="1.25"></label>
+<select id="material" aria-label="Material"></select>
+<label>Roughness <input id="rough" type="range" min="0" max="1" step="0.01"></label>
+<button id="undo">Restore</button></nav>
+<output id="performance"></output>
+<span>Drag to orbit · Scroll to zoom · Click a part to inspect</span><output id="part"></output>
+</footer>
 <script type="module" src="./viewer.js"></script>
 </body>
 </html>

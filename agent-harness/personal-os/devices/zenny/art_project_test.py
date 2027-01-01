@@ -46,6 +46,22 @@ class ProjectTest(unittest.TestCase):
         lof = tracks(self.root / 'sounds', [('0.2', sound)])
         self.assertEqual(Path(lof).read_text(), 'file "cue-0.wav" offset 0.200000000\n')
 
+    def test_harbor_replay_refuses_replaced_templates(self):
+        import art_preview
+        game = self.produce("harbor")
+        self.assertIn("harbor.gd", game["files"])
+        self.assertEqual(game["previewKind"], "level-layout")
+        path = self.root / "project" / "harbor.gd"
+        path.write_bytes(path.read_bytes() + b"\n# edited")
+        with patch.object(art_preview.subprocess, "run") as run:
+            with self.assertRaisesRegex(ValueError, "dependency changed"):
+                art_preview.preview(sys.executable, self.root, self.root / "edited")
+            game["files"]["harbor.gd"] = hashlib.sha256(path.read_bytes()).hexdigest()
+            (self.root / "done.json").write_text(json.dumps(game))
+            with self.assertRaisesRegex(ValueError, "Reconcile template"):
+                art_preview.preview(sys.executable, self.root, self.root / "forged")
+            run.assert_not_called()
+
     def test_aligned_cues(self):
         for width, silence in [(1, bytes([128])), (2, bytes(2))]:
             path = self.root / f'input-{width}.wav'

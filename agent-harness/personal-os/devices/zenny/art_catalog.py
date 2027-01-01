@@ -13,7 +13,7 @@ for d in sorted(base.iterdir()):
     try:
         def descriptor(key):
             file=d/(key+'.json')
-            if file.resolve()!=file or file.stat().st_size>262144:
+            if file.resolve()!=file:
                 raise ValueError()
             return json.loads(file.read_bytes())
         receipt=descriptor('done')

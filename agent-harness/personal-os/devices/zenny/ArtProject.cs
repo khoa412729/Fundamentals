@@ -8,6 +8,14 @@ using Map = System.Collections.Generic.Dictionary<string,object>;
 
 internal static partial class Art
 {
+    static readonly string[] HarborFiles = {
+        "harbor.gd","harbor.tscn","harbor_test.gd","project.godot","flight.json","impact.wav","relay.wav"
+    };
+    static string[] GameSources(string dir)
+    {
+        var spec=(Map)Read(Path.Combine(dir,"plan.json"))["settings"];
+        return spec.ContainsKey("mode") && "harbor".Equals(spec["mode"]) ? HarborFiles : GameFiles;
+    }
     static readonly string[] GameFiles = {
         "flight.gd", "flight.tscn", "flight_test.gd", "project.godot", "sky.gdshader",
         "flight.json", "impact.wav", "relay.wav"
@@ -46,7 +54,7 @@ internal static partial class Art
     }
 
     static readonly string[] Guides = {
-        "direction","painting","form","play","assets","layout","landscape","figures","materials"
+        "direction","painting","form","play","assets","layout","landscape","figures","materials","production","critique"
     };
 
     internal static object Guide(string topic)
@@ -62,7 +70,7 @@ internal static partial class Art
         if (backend=="GODOT_PROJECT" || backend=="THREE_VIEWER")
         {
             var folder=Directory.CreateDirectory(Path.Combine(dir,"play_study"));
-            foreach (string name in backend=="THREE_VIEWER" ? new[]{"index.html","viewer.js"} : GameFiles)
+            foreach (string name in backend=="THREE_VIEWER" ? new[]{"index.html","viewer.js"} : GameSources(dir))
             {
                 if (name.EndsWith(".wav") || name.EndsWith(".json")) continue;
                 string text=Resource("play-"+name), path=Path.Combine(folder.FullName,name);
@@ -137,6 +145,26 @@ internal static partial class Art
         }
     }
 
+    internal static object Reuse(string job)
+    {
+        Verify(job);
+        using(var g=new BoundTask.LocalFiles())
+        {
+            var source=Bind(job,g);
+            var dir=Folder(job);
+            var plate=source["render"]!=null && source["parent"]==null ? Path.Combine(dir,"render.png") : null;
+            return Prepared(Plan(Path.Combine(dir,"plan.json"),(string)source["plan"],(string)source["parent"],0,null,plate,(string)source["render"]));
+        }
+    }
+
+    static string Kind(Map note)
+    {
+        string kind=note.ContainsKey("kind")?(string)note["kind"]:"observation";
+        if(Array.IndexOf(new[]{"observation","hypothesis","technique","failure","correction","alternative","owner-feedback"},kind)<0)
+            throw new ArgumentException("Unknown lesson kind. Preferences belong in the owner settings.");
+        return kind;
+    }
+
     // Attach the observation to the existing local job. Never update owner defaults.
     internal static object Note(string job,string source,string sha)
     {
@@ -150,7 +178,8 @@ internal static partial class Art
             string name="lesson-"+Guid.NewGuid().ToString("N")+".json";
             string path=Path.Combine(Folder(job),name);
             g.Bind(path,true);
-            New(path,Zenny.Json(new {job,png=receipt["png"],plan=receipt["plan"],role="observation",
+            New(path,Zenny.Json(new {job,png=receipt["png"],plan=receipt["plan"],role="observation",kind=Kind(note),
+                before=note.ContainsKey("beforeJob") ? Verify((string)note["beforeJob"])["png"] : null,
                 recordedUtc=DateTime.UtcNow.ToString("o"),note}));
             return new {job,name,sha256=Digest(path)};
         }
@@ -169,17 +198,17 @@ internal static partial class Art
                 if (!Equals(Zenny.Hash(f),receipt["png"])) throw new InvalidDataException();
                 f.Position=0;
                 using (var image=System.Drawing.Image.FromStream(f))
-                using (var tile=new System.Drawing.Bitmap(8,8))
+                using (var tile=new System.Drawing.Bitmap(32,32))
                 {
                     using (var g=System.Drawing.Graphics.FromImage(tile))
                     {
                         g.Clear(System.Drawing.Color.Gray);
                         g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-                        g.DrawImage(image,0,0,8,8);
+                        g.DrawImage(image,0,0,32,32);
                     }
-                    int[] values=new int[8*8*3];
+                    int[] values=new int[32*32*3];
                     int i=0;
-                    for(int y=0;y<8;y++) for(int x=0;x<8;x++)
+                    for(int y=0;y<32;y++) for(int x=0;x<32;x++)
                     {
                         var p=tile.GetPixel(x,y);
                         values[i++]=p.R; values[i++]=p.G; values[i++]=p.B;
@@ -190,7 +219,37 @@ internal static partial class Art
         }
     }
 
-    internal static object Related(string job)
+    // Coarse RGB occupancy is independent of position. Local value gradients
+    // preserve the placement and direction of boundaries even after a recolour.
+    static double[] Distances(int[] lhs,int[] rhs)
+    {
+        var bins=new int[64];
+        double edge=0;
+        foreach(var rgb in new[]{lhs,rhs})
+        {
+            var light=new double[rgb.Length/3];
+            int sign=rgb==lhs?1:-1;
+            for(int i=0;i<light.Length;i++)
+            {
+                int r=rgb[3*i],g=rgb[3*i+1],b=rgb[3*i+2];
+                bins[16*(r/64)+4*(g/64)+b/64]+=sign;
+                light[i]=.2126*r+.7152*g+.0722*b;
+            }
+            if(rgb==lhs) continue;
+            for(int i=33;i<light.Length;i++)
+            {
+                if(i%32==0) continue;
+                foreach(int j in new[]{i-1,i-32})
+                    edge+=Math.Abs(light[i]-light[j]-(.2126*(lhs[3*i]-lhs[3*j])+
+                        .7152*(lhs[3*i+1]-lhs[3*j+1])+.0722*(lhs[3*i+2]-lhs[3*j+2])));
+            }
+        }
+        int count=0;
+        foreach(var b in bins) count+=Math.Abs(b);
+        return new[]{count/2048.0,edge/(2*31*31)};
+    }
+
+    internal static object Related(string job,string context="")
     {
         int[] target=Layout(job,Verify(job));
         var rows=new List<Map>();
@@ -208,6 +267,7 @@ internal static partial class Art
                     if (files.Length==0) continue;
                     var source=Verify(id);
                     var other=Layout(id,source);
+                    var distance=Distances(target,other);
                     int difference=0;
                     for(int i=0;i<target.Length;i++) difference+=Math.Abs(target[i]-other[i]);
                     foreach(var path in files)
@@ -219,7 +279,10 @@ internal static partial class Art
                             if (!Equals(item["job"],id) || !Equals(item["png"],source["png"]) ||
                                 !Equals(item["plan"],source["plan"]) || !Equals(item["role"],"observation"))
                                 throw new InvalidDataException();
-                            rows.Add(new Map {{"job",id},{"meanChannelDistance",difference/(double)target.Length},
+                            var note=(Map)item["note"];
+                            if(context.Length!=0 && Zenny.Json(note).IndexOf(context,StringComparison.OrdinalIgnoreCase)<0) continue;
+                            rows.Add(new Map {{"paletteDistance",distance[0]},{"edgeDistance",distance[1]},
+                                {"kind",Kind(note)},{"recipe",source["plan"]},{"job",id},{"meanChannelDistance",difference/(double)target.Length},
                                 {"backend",source["backend"]},{"note",item["note"]},{"sha256",Digest(path)}});
                         }
                         catch(Exception) { skipped.Add(id+"/"+Path.GetFileName(path)); }
@@ -228,7 +291,9 @@ internal static partial class Art
             }
             catch(Exception) { skipped.Add(id); }
         }
-        rows.Sort((a,b)=>((double)a["meanChannelDistance"]).CompareTo((double)b["meanChannelDistance"]));
+        Func<Map,double> distanceTo=row=>(double)row["meanChannelDistance"]/255+
+            (double)row["edgeDistance"]/255+(double)row["paletteDistance"];
+        rows.Sort((a,b)=>distanceTo(a).CompareTo(distanceTo(b)));
         return new {job,role="Historical observations only. Inspect the images and check fit for the current brief.",
                     results=rows,skipped};
     }
