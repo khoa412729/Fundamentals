@@ -1,4 +1,4 @@
-# Zenny Harness 0.20.0
+# Zenny Harness 0.21.0
 
 ## Launch a single task from Codex or Claude Code
 
@@ -623,3 +623,23 @@ This covers one cooperative application, with no attachment to existing
 editors. Different Tk control layouts can fail. A desktop object still
 shares the Windows account, shell history and clipboard. Abrupt termination
 can leave a ZennyIdle-* temporary profile.
+
+### Disclosure checks in 0.21.0
+
+The embedded Edge worker checks fill text and the actual upload basename and bytes before
+selection. It rejects recognized credentials on the CLI, batch, desktop and scoped routes.
+For an Edge task launched with mcp-task, it also checks every selection before navigation.
+A step defaults to public. Set classification on the pinned fill/upload step to internal,
+personal or sensitive for reviewed nonpublic data. Only the sensitive class accepts
+explicitly confidential markers. The reviewed upload step can set opaque to true for
+a known binary format. The byte pin still applies. A blocked task can surface as
+RECONCILE. Inspect receiver state before any repeat. Generic Edge jobs preserve binary
+support. Each browser child gets a separate temporary directory within its disposable
+profile. Same-user processes retain OS access.
+
+Use the same local detector with `node agent-harness/personal-os/sensitive.mjs NAME < FILE`.
+Exit 0 means no recognized signal in UTF-8, 1 blocks, 2 marks unsupported or invalid input.
+An email in a public sample, example key syntax or a private filename can be a false
+positive. Encoded text, images, archives, unrecognized formats and novel secrets can
+escape detection. The check cannot authenticate a signed-in site, establish a server's
+final recipient or control independent browser targets. It does not inspect local copies.

@@ -247,7 +247,8 @@ async function session(call, input, browserPid, dir) {
         const {frameTree:{frame}} = await send('Page.getFrameTree')
         return frame.loaderId === loader && frame.url + (frame.urlFragment || '') === url
     }
-    async function upload({selector, source, sha256}) {
+    async function upload(step) {
+        const {selector, source, sha256} = step
         if (typeof selector !== 'string' || !absoluteFile(source) ||
             typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256)) return 'INVALID_REQUEST'
         if (!fs.statSync(source).isFile()) return 'INVALID_REQUEST'
@@ -255,6 +256,7 @@ async function session(call, input, browserPid, dir) {
         // them immediately on selection, even without a separate submit step.
         const bytes = fs.readFileSync(source)
         if (createHash('sha256').update(bytes).digest('hex') !== sha256) return 'STALE'
+        if (unsafe(path.basename(source), bytes, step)) return 'BLOCKED'
         const staged = path.join(fs.mkdtempSync(path.join(dir, 'attach-')), path.basename(source))
         fs.writeFileSync(staged, bytes, {flag:'wx'})
         const element = await evaluate('upload', {selector})
@@ -292,6 +294,16 @@ async function session(call, input, browserPid, dir) {
         }
     }
 
+    // Generic jobs can carry reviewed binary files or personal text. In
+    // single-task mode require inspectable public text unless the pinned
+    // step explicitly identifies a narrower audience or an opaque format.
+    const scoped = process.argv[1] === 'bound-task'
+    function unsafe(name, data, step) {
+        const kind = scoped ? (step.classification ?? 'public') : 'sensitive'
+        if (!['public','internal','personal','sensitive'].includes(kind)) return true
+        const verdict = inspectDisclosure(name, data, kind)
+        return verdict === 'BLOCKED' || (scoped && verdict === 'UNSUPPORTED' && step.opaque !== true)
+    }
     async function run(step) {
         const {op, waitMs = 10000} = step
         if (!Number.isFinite(waitMs) || waitMs < 0) return 'INVALID_REQUEST'
@@ -331,6 +343,7 @@ async function session(call, input, browserPid, dir) {
             try { return await evaluate(op, step) } catch { return 'RECONCILE' }
         }
         if (op === 'fill' && typeof step.selector === 'string' && typeof step.value === 'string') {
+            if (unsafe('', step.value, step)) return 'BLOCKED'
             try { return await evaluate('fill', step) }
             catch { return 'RECONCILE' }
         }
@@ -359,6 +372,17 @@ async function session(call, input, browserPid, dir) {
             'finalUrl' in task.steps[0] || task.steps.slice(1).some(step => step.op === 'open'))
             throw Error('DESTINATION_MISMATCH')
 
+        // Reject before navigation, then re-check the precise bytes staged
+        // for selection. A page may read those bytes immediately.
+        if (unsafe('', dest.href, {})) throw Error('BLOCKED')
+        for (const step of task.steps) {
+            if (step.op === 'fill' && unsafe('', step.value, step)) throw Error('BLOCKED')
+            if (step.op === 'upload') {
+                const bytes = fs.readFileSync(step.source)
+                if (createHash('sha256').update(bytes).digest('hex') !== step.sha256 ||
+                    unsafe(path.basename(step.source), bytes, step)) throw Error('BLOCKED')
+            }
+        }
         let lost = false
         call.paused = (id, event) => {
             if (sessionId !== id) return
@@ -416,11 +440,12 @@ async function main() {
         .filter(Boolean).map(p => path.join(p,'Microsoft/Edge/Application/msedge.exe')).find(p=>fs.existsSync(p))
     if (!binary) throw Error('EDGE_UNAVAILABLE')
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ZennyBrowser-'))
+    const scratch = fs.mkdtempSync(path.join(dir, 'temp-'))
     const input = readline.createInterface({input:process.stdin, crlfDelay:Infinity})
     const lines = input[Symbol.asyncIterator]()
     const edge = spawn(binary, ['--headless','--no-first-run','--no-default-browser-check',
         '--disable-background-networking','--user-data-dir='+dir,'--remote-debugging-pipe','about:blank'],
-        {stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true})
+        {env:{...process.env, TMP:scratch, TEMP:scratch, TMPDIR:scratch}, stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:true})
     const exit = once(edge,'exit').catch(()=>{})
     const call = connect(edge)
     // A killed launcher can close the receipt channel before an outstanding
