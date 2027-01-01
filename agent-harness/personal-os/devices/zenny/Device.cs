@@ -34,7 +34,7 @@ static class Device
     {
         guard.Bind(path, false);
         using (var stream = File.OpenRead(path))
-            if (Zenny.Hash(stream) != expected) throw new InvalidDataException("Device binding changed");
+            if (!String.Equals(Zenny.Hash(stream), expected, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Device binding changed");
     }
 
     static string Interpreter(BoundTask.LocalFiles guard, string[] pins)

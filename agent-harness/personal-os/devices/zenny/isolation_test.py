@@ -1,8 +1,8 @@
 """Opt-in Windows concurrency check. Run python -B isolation_test.py EXE SHA256.
 
-Requires initialized Word and Excel, Edge, and Python with Tk/IDLE. Uses a
-temporary copy of the repository's DeskDive notice. Office COM remains on
-the ordinary desktop. Only IDLE and Edge get dedicated desktops.
+Requires Edge and Python with Tk/IDLE. Uses a temporary copy of the
+repository's DeskDive notice. Plain Office reports use Open XML in 0.24.
+Only IDLE and Edge get dedicated desktops.
 
 The foreground hook observes the calling desktop. A pre-existing window's
 activation does not identify the cause. New Office windows without direct

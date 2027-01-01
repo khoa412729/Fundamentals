@@ -122,8 +122,8 @@ print(json.dumps({"status":"VERIFIED","state":{"live":False,"health":{"state":"S
     # This fixture uses an external engine and a private queue adapter.
     engine = root / "engine"
     engine.write_bytes(b"synthetic")
-    parent.write_bytes(json.dumps(dict(pins={str(engine): digest(engine)})).encode())
-    child.write_bytes(json.dumps(dict(pins={str(backend): digest(backend), str(engine): digest(engine)})).encode())
+    parent.write_bytes(json.dumps(dict(pins={str(engine): digest(engine).upper()})).encode())
+    child.write_bytes(json.dumps(dict(pins={str(backend): digest(backend), str(engine): digest(engine).upper()})).encode())
     packer = installer.with_name("pack_worker.py")
     package = json.loads(subprocess.check_output([py, "-I", "-B", "-S", packer, worker, *map(digest, components)]))
     worker.rename(root / "disconnected")

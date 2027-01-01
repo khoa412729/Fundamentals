@@ -60,6 +60,8 @@ def bound_report(args, expected):
 with tempfile.TemporaryDirectory(prefix="Zenny preflight ") as temp:
     root = Path(temp).resolve()
     for suffix, mode, data, error in [
+        (".txt", "both", "bad\fpage", "InvalidDocumentText"),
+        (".tsv", "office", "bad\x01row", "InvalidDocumentText"),
         (".csv", "both", "sha,status", "OfficeRequiresTxtOrTsv"),
         (".CSV", "office", "sha,status", "OfficeRequiresTxtOrTsv"),
         (".txt", "office", "a" * 32766 + "😀", "ExcelCellLimit"),

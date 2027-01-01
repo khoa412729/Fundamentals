@@ -229,7 +229,7 @@ static class Bundle
         "RECONCILE", "UNRECEIPTED", "MISSING", "MATCH", "CONFLICT", "STAGED", "PUBLISHED"
     };
     static readonly HashSet<string> Errors = new HashSet<string> {
-        "OfficeRequiresTxtOrTsv", "ExcelRowLimit", "ExcelColumnLimit", "InvalidCell", "ExcelCellLimit",
+        "OfficeRequiresTxtOrTsv", "InvalidDocumentText", "ExcelRowLimit", "ExcelColumnLimit", "InvalidCell", "ExcelCellLimit",
         "ArgumentException", "InvalidOperationException", "InvalidDataException", "FileNotFoundException",
         "IOException", "UnauthorizedAccessException", "DirectoryNotFoundException", "Win32Exception",
         "KeyNotFoundException", "TimeoutException", "DecoderFallbackException", "EndOfStreamException", "COMException"
@@ -353,6 +353,13 @@ static class Bundle
                     {
                         int columns;
                         error = Excel.CheckTable(text, out columns);
+                    }
+                    if (error == null && !File.Exists(Path.Combine(dir, "report.docx.sha256")))
+                    {
+                        // Reject text WordprocessingML cannot represent before
+                        // creating the intent or publishing any other format.
+                        try { System.Xml.XmlConvert.VerifyXmlChars(text); }
+                        catch (System.Xml.XmlException) { error = "InvalidDocumentText"; }
                     }
                     if (error != null)
                     {
