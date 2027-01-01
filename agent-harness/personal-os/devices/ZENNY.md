@@ -40,6 +40,18 @@ tables below describe the tested scope and limits of earlier builds.
 
 ## Child session recovery
 
+**Sign-in verified on 1.4.0, 1 January 2027 at 21:17 ICT.** After the owner
+opened Zenny Child, the viewer recorded connection and login and moved to the
+background. The startup check dismissed one matching dialog with none remaining.
+Windows placed the worker in the child session identified by the viewer and task,
+separate from the parent. Four CLI checks over 37 seconds reported `READY`,
+matching identity, an idle worker, a denied listener and zero pending or unresolved
+jobs. Heartbeat age ranged from 0.62 to 3.14 seconds. The last check showed
+6,933 seconds of lease remaining. Recheck before use and reuse a healthy session.
+No application job was dispatched during verification.
+
+### Earlier startup attempts
+
 On 1 January 2027 the installed 1.3.0 launcher stopped at `Previous session needs review`.
 The admin receipt showed restoration and successful logoff but lacked the host finish
 signal. The viewer recorded user close and disconnect, the worker stopped gracefully
@@ -59,8 +71,9 @@ without signaling the waiting watchdog. The operator recorded and signaled the
 verified exit separately. The watchdog reported `RESTORED`. Independent checks
 confirmed disabled child access, denied listener, no child or trial task and an
 empty queue. All six lifecycle files were archived with matching hashes. The CLI
-correctly reported `BLOCKED` while stopped. A later owner-assisted sign-in reached READY with matching identity,
-fresh heartbeat, denied listener and an empty queue. Always recheck the live session.
+correctly reported `BLOCKED` while stopped.
+
+### Starting a session
 
 For an owner-requested start, use **Start → Zenny Child** on Zenny when ready
 to sign in. The optional shortcut targets the versioned `Start-ZennyChild.ps1`
@@ -104,8 +117,9 @@ were each switched, restored and switched again. Keep their private backups,
 the 1.3.0 installation and earlier recovery files. See the
 [upgrade sequence](zenny/ART-STUDIO.md#specialist-routes-and-recovery).
 The optional Child shortcut has its own backup. Its verified viewer passed
-check-only migration. No sign-in, reboot or unattended soak was performed.
-The worker was stopped with zero pending and unresolved current jobs.
+check-only migration. At release time the worker was stopped with zero pending
+or unresolved jobs. See [the subsequent sign-in check](#child-session-recovery).
+Reboot and unattended operation remain unverified for this release.
 
 | Main session on Zenny, 1 January 2027 ICT | Evidence |
 |---|---|
