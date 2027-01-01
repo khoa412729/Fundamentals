@@ -2,10 +2,10 @@
 
 ## Operational baseline
 
-**1.4.1 · Art Studio, Windows workspace and Material Maker**
+**1.5.0 · Art Studio production, Windows workspace and Material Maker**
 
-[Release checks](#art-studio-141--release-work) cover the main Windows session.
-Keep the 1.4.0 EXE, matching Krita plugin and shortcut backups for rollback.
+[Release checks](#art-studio-150--release-work) cover the main Windows session.
+Keep the 1.4.1 EXE, matching Krita plugin and shortcut backups for rollback.
 
 The [Material Maker integration](zenny/README.md#material-maker-18) shares one exporter across
 the toolbox, CLI and full local MCP. Keep the older 1.1.2 workspace.
@@ -86,7 +86,7 @@ denied listener and clear queue. The main window and login prompt do not prove r
 
 ## Studio Local client · 1 January 2027
 
-The [private plugin client](zenny/ART-STUDIO.md#desktop-commander-local--studio-plugin-142)
+The [private plugin client](zenny/ART-STUDIO.md#earlier-desktop-commander-local-integration--studio-plugin-142)
 reuses Desktop Commander Local 0.3.9 and Harness 1.4.1. Both Windows client
 configurations selected the same stdio entry. A cloud-initiated device test
 discovered 25 Local tools, checked the executable, exported a 147-stroke
@@ -103,6 +103,26 @@ was sent to the parent. The temporary launch registrations were removed.
 This does not add a general graphics launcher to the child worker.
 
 ## Art Studio 1.5.0 · release work
+
+**Device checkpoint · 2 January 2027 ICT.** PR #282 at 3509e06, CI
+53169208718. Side-by-side install, matching LF PyKrita resources, 25 parent
+and 142 child pins, child launcher preflight, four shortcuts and eight
+Dashboard pages checked at 192 DPI. CLI and full MCP verified two successive
+layer edits and an editable soundtrack. Desktop Commander Local 0.3.9
+reported 25 tools and exported a wet job. A Windows Codex turn read the
+private Studio 1.5 skill and invoked zenny_art_revise on a 4K derivative.
+The next Local edit referenced that output. Claude discovered the skill and
+connected to MCP but was usage-limited before the model action. Keep private
+logs and art outside Git. This check establishes no general model access.
+
+Seven Godot gameplay captures ran on a private Windows desktop. Material
+Maker to Blender to Godot preserved three 512 px PBR maps. The repaired
+Krita plate ran with the catalogued Ballpoint preset and cover scaling.
+No foreground or clipboard change was observed during those desktop tests.
+Child readiness remained stopped. The worker's reliability snapshot evaluates
+identity relative to the parent. Use [parent preparation and child
+verification](zenny/technique/production.md) for the same live process.
+Synthetic session checks do not establish live child operation.
 
 [Production](zenny/ART-STUDIO.md) · [Upstream review](zenny/ART-RESEARCH-150.md).
 Windows staging on the 225H verified 3,840 × 2,160 dry paint (5,898 strokes,

@@ -107,3 +107,8 @@ with tempfile.TemporaryDirectory() as tmp:
         else:
             cli('run',job,fail=True)
 print('PASS art schema, limits, seeds, reproducibility, private outputs and CLI when supplied')
+
+
+if len(sys.argv)==2 and sys.platform=='win32':
+    subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-File',base/'art_child_test.ps1',
+                    str(Path(sys.argv[1]).resolve())],check=True)
