@@ -1,4 +1,4 @@
-# Art Studio 1.4.0 · mechanisms and provenance
+# Art Studio 1.4.1 · mechanisms and provenance
 
 PR #268 (7306716) added reference-guided corrections. PR #270 (96304e8)
 coupled the dock SVG, pigment, mesh and contact exercise. PRs #271 and
@@ -32,7 +32,11 @@ also states CC0. Check [OpenGameArt](https://opengameart.org/content/faq),
 [Krita packs](https://docs.krita.org/en/resources_page.html) and
 [graph terms](https://www.materialmaker.org/materials) individually. The earlier cloud Kenney request returned 403. Zenny resolved Space Kit,
 Universal Animation Library and a Krita brush topic through their public
-pages. These three integrations stop at file selection. Zenny downloaded
+pages. The 1.4.1 adapters implement file selection and retrieval for
+supported free Kenney packs, public Quaternius files and named Krita
+attachments. See [asset sources and licensing](technique/assets.md).
+Store editions and files without a supported public attachment keep the
+publisher selection path. Zenny downloaded
 the OpenGameArt rock tile and upstream Material Maker bricks example,
 then recovered both by offline digest checks. No pack or brush is bundled.
 
