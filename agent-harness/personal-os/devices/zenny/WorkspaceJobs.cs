@@ -92,7 +92,7 @@ partial class Workspace
 
     async void RefreshJobs()
     {
-        if (closed) return;
+        if (closed || testing) return;
         if (scanningJobs) { scanAgain=true; return; }
         scanningJobs=true;
         try
@@ -215,7 +215,9 @@ partial class Workspace
         var panel=new StackPanel();
         BindHistory(panel,delegate {
             panel.Children.Clear();
-            foreach(var entry in Listings(outputs).OrderByDescending(e=>!outputs && e.Job.Active).Take(3))
+            var entries=Listings(outputs);
+            if (!outputs) entries=entries.OrderByDescending(e=>e.Job.Active);
+            foreach(var entry in entries.Take(3))
             {
                 var button=Btn(entry.Title,()=>FollowWork(outputs,entry.Key));
                 button.HorizontalContentAlignment=HorizontalAlignment.Stretch;
@@ -398,6 +400,12 @@ partial class Workspace
                 if (outputs) fileTarget=null; else jobTarget=null;
             }
         };
+        page.PreviewKeyDown+=(s,e)=>{
+            if (e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control)
+            {
+                search.Focus(); search.SelectAll(); e.Handled=true;
+            }
+        };
         search.TextChanged+=delegate{display();};
         search.KeyDown+=(s,e)=>{if(e.Key==Key.Escape) {search.Clear(); e.Handled=true;}};
         sort.SelectionChanged+=delegate{display();};
@@ -577,6 +585,9 @@ partial class Workspace
         if (item.Source=="Detached" && !String.IsNullOrEmpty(item.Details))
         {
             var state=new JavaScriptSerializer().Deserialize<Map>(item.Details);
+            foreach (var key in new[]{"phase","effect","error","cleanupCode"})
+                if (state.ContainsKey(key))
+                    body.Children.Add(Space(Txt(key+"   ·   "+state[key],14,key=="phase"?"Ink":"Warn"),5));
             if (state.ContainsKey("completed") && state.ContainsKey("steps"))
             {
                 int n=Convert.ToInt32(state["completed"]), count=Convert.ToInt32(state["steps"]);

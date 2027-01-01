@@ -123,7 +123,7 @@ partial class Workspace
                 var id = match.Groups[1].Value;
                 if (!files.ContainsKey(id) || files[id] < f.LastWriteTime) files[id] = f.LastWriteTime;
             }
-            bool reportFound = false;
+            bool reportFound = false, active = false;
             foreach (var pair in files.OrderByDescending(p=>p.Value))
             {
                 var id = pair.Key;
@@ -135,6 +135,7 @@ partial class Workspace
                     var item = new WorkItem { Source="Detached", Id=id, Folder=dir.FullName, Updated=pair.Value,
                         Name=browser ? "Edge" : report ? "Report" : "Detached", Place=Field(row,"desktop"),
                         State=Field(row,"status"), Details=Zenny.Json(row) };
+                    active |= item.Active;
                     if (Ordinary(prefix+".run")) item.Started=File.GetCreationTime(prefix+".run");
                     if (report && !reportFound) { Products(item); reportFound=true; }
                     if (Ordinary(prefix+".json")) item.Files.Add(prefix+".json");
@@ -142,7 +143,7 @@ partial class Workspace
                 });
             }
             var intent = Path.Combine(dir.FullName,"intent.txt");
-            if (reportFound || Rows.Any(j=>j.Folder==dir.FullName && j.Active) || !Ordinary(intent) || new FileInfo(intent).Length>128) return;
+            if (reportFound || active || !Ordinary(intent) || new FileInfo(intent).Length>128) return;
             var marker = File.ReadAllText(intent);
             var mode = Regex.Match(marker,@"\Av1 (pdf|both|office) ([a-f0-9]{64})\z");
             if (!mode.Success) return;
