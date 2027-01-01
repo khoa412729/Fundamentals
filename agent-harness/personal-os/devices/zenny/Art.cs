@@ -179,7 +179,7 @@ internal static class Art
         }
     }
 
-    static bool Active(string dir)
+    internal static bool Active(string dir)
     {
         var path=Path.Combine(dir,"claimed");
         if (!File.Exists(path)) return false;

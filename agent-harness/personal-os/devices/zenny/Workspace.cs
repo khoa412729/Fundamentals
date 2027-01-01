@@ -1,0 +1,340 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Forms = System.Windows.Forms;
+
+partial class Workspace : Window
+{
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
+    static readonly string[] routes={"overview","jobs","tools","agents","environments","outputs","diagnostics","settings"};
+    static readonly string[] icons={"\uE80F","\uE8FD","\uE821","\uE716","\uE7F4","\uE8B7","\uE9D9","\uE713"};
+    static readonly string[] english={"Overview","Jobs","Toolbox","AI agents","Environments","Outputs","Diagnostics","Settings"};
+    static readonly string[] vietnam={"Tổng quan","Tiến trình","Công cụ","Tác nhân AI","Môi trường","Kết quả","Chẩn đoán","Cài đặt"};
+    string LabelAt(int i) { return vietnamese?vietnam[i]:english[i]; }
+    readonly bool testing;
+    string route="overview";
+    bool compact,closed,exitRequested;
+    readonly ContentControl body=new ContentControl {HorizontalContentAlignment=HorizontalAlignment.Stretch, VerticalContentAlignment=VerticalAlignment.Stretch};
+    readonly DispatcherTimer pulse=new DispatcherTimer {Interval=TimeSpan.FromSeconds(15)};
+    readonly DispatcherTimer notice=new DispatcherTimer {Interval=TimeSpan.FromSeconds(6)};
+    Forms.NotifyIcon tray;
+    Button running,refresh;
+    TextBlock heading,healthLine,noticeText;
+    Border toast;
+    Grid shell;
+    StackPanel nav,foot;
+    ColumnDefinition rail;
+    readonly List<Button> links=new List<Button>();
+
+    static Application Boot()
+    {
+        var app=new Application {ShutdownMode=ShutdownMode.OnMainWindowClose};
+        using(var stream=Asset("Workspace.xaml"))
+            app.Resources=(ResourceDictionary)XamlReader.Load(stream);
+        return app;
+    }
+    internal static void Start(bool hidden)
+    {
+        var app=Boot();
+        var main=new Workspace(false);
+        app.MainWindow=main;
+        if(hidden) main.HideToTray(); else main.Show();
+        app.Run();
+    }
+    internal static object RenderCheck()
+    {
+        var app=Boot();
+        var main=new Workspace(true);
+        var handle=new WindowInteropHelper(main).EnsureHandle();
+        var size=new Size(1060,720);
+        main.shell.Measure(size);
+        main.shell.Arrange(new Rect(size));
+        main.shell.UpdateLayout();
+        var bmp=new RenderTargetBitmap(1060,720,96,96,PixelFormats.Pbgra32);
+        bmp.Render(main.shell);
+        var result=new { status="RENDERED", controls=main.links.Count, dpi=Dashboard.WindowDpi(handle),perMonitorV2=Dashboard.NativeDpi(handle) };
+        main.Close();
+        app.Shutdown();
+        return result;
+    }
+
+    Workspace(bool check)
+    {
+        testing=check;
+        Title="Zenny Harness";
+        FontFamily=new FontFamily("Segoe UI Variable Text, Segoe UI");
+        FontSize=14;
+        UseLayoutRounding=true;
+        TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
+        using(var stream=Asset("Pearl.ico"))
+            pearl=BitmapDecoder.Create(stream,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad).Frames.OrderByDescending(x=>x.PixelWidth).First();
+        Icon=pearl;
+        var area=SystemParameters.WorkArea;
+        MinWidth=Math.Min(660,area.Width); MinHeight=Math.Min(465,area.Height);
+        Width=Math.Min(area.Width,ReadDimension("Width",1120));
+        Height=Math.Min(area.Height,ReadDimension("Height",760));
+        WindowStartupLocation=WindowStartupLocation.CenterScreen;
+        if(Pref("Max")=="1") WindowState=WindowState.Maximized;
+        Theme(); BuildShell();
+        if(check) return;
+        pulse.Tick+=delegate { Poll(); };
+        notice.Tick+=delegate { notice.Stop(); toast.Visibility=Visibility.Collapsed; };
+        Loaded+=delegate { Theme(); Monitor(); };
+        IsVisibleChanged+=delegate { Monitor(); };
+        StateChanged+=delegate { Monitor(); };
+        SizeChanged+=delegate {
+            if(compact!=Compact()) LayoutRail();
+        };
+        Activated+=delegate {
+            if(Pref("Theme","system")=="system" && SystemDark()!=dark) Rebuild();
+        };
+        PreviewKeyDown+=Shortcuts;
+        Closing+=delegate(object sender,System.ComponentModel.CancelEventArgs e) {
+            if(!exitRequested && Pref("CloseTray")=="1") { e.Cancel=true; HideToTray(); return; }
+            if(activeTools>0)
+            {
+                e.Cancel=true; exitRequested=false;
+                Restore();
+                Notify(T("A tool is busy. Hide to tray or wait for it to finish.","Công cụ đang chạy. Hãy ẩn xuống khay hoặc chờ hoàn tất."));
+                return;
+            }
+            if(WindowState!=WindowState.Minimized)
+            {
+                Save("Max",WindowState==WindowState.Maximized?"1":"0");
+                if(RestoreBounds.Width>0) { Save("Width",((int)RestoreBounds.Width).ToString()); Save("Height",((int)RestoreBounds.Height).ToString()); }
+            }
+        };
+        Closed+=delegate {
+            closed=true; pulse.Stop(); notice.Stop(); StopObservation();
+            if(tray!=null) { tray.Visible=false; tray.ContextMenuStrip.Dispose(); tray.Dispose(); }
+        };
+    }
+    double ReadDimension(string key,int fallback)
+    {
+        int n; return int.TryParse(Pref(key),out n) && n>0?n:fallback;
+    }
+    void Rebuild()
+    {
+        Theme(); BuildShell(); UpdateTray();
+    }
+    void BuildShell()
+    {
+        body.Content=null;
+        var old=body.Parent as DockPanel;
+        if(old!=null) old.Children.Remove(body);
+        shell=new Grid();
+        Content=shell;
+        rail=new ColumnDefinition();
+        shell.ColumnDefinitions.Add(rail); shell.ColumnDefinitions.Add(new ColumnDefinition());
+        var side=new DockPanel { Background=B("Rail"), Margin=new Thickness(0) };
+        shell.Children.Add(side);
+        foot=Stack(); DockPanel.SetDock(foot,Dock.Bottom);
+        nav=Stack(); side.Children.Add(foot); side.Children.Add(Scroll(nav));
+        var panel=new DockPanel {Margin=new Thickness(24,14,24,20)};
+        Grid.SetColumn(panel,1); shell.Children.Add(panel);
+        var top=new DockPanel {Margin=new Thickness(0,0,0,14)};
+        DockPanel.SetDock(top,Dock.Top); panel.Children.Add(top);
+        var actions=new StackPanel {Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
+        DockPanel.SetDock(actions,Dock.Right); top.Children.Add(actions);
+        var palette=Btn("Ctrl + K",Palette,false,"\uE721");
+        palette.ToolTip=T("Find a page or action","Tìm trang hoặc thao tác");
+        AutomationProperties.SetName(palette,(string)palette.ToolTip);
+        palette.Margin=new Thickness(0,0,8,0); actions.Children.Add(palette);
+        refresh=Plain(T("Refresh · F5","Làm mới · F5"),"\uE72C",Poll);
+        actions.Children.Add(refresh);
+        actions.Children.Add(Plain(T("Hide to tray","Ẩn xuống khay hệ thống"),"\uE896",HideToTray));
+        heading=Txt("",26,"Ink",true); top.Children.Add(heading);
+        running=Btn("",()=>Go("jobs"));
+        running.Margin=new Thickness(0,0,0,12); running.Background=B("Tint");
+        DockPanel.SetDock(running,Dock.Top); panel.Children.Add(running);
+        panel.Children.Add(body);
+        noticeText=Txt("",14,"OnAccent",true);
+        toast=new Border {Background=B("Accent"),CornerRadius=new CornerRadius(8),Padding=new Thickness(18,12,18,12),
+            VerticalAlignment=VerticalAlignment.Bottom,HorizontalAlignment=HorizontalAlignment.Center, Margin=new Thickness(16),
+            Visibility=Visibility.Collapsed,Child=noticeText,IsHitTestVisible=false};
+        Grid.SetColumn(toast,1); shell.Children.Add(toast);
+        LayoutRail(); Go(route); JobsChanged();
+    }
+    bool Compact() { return (ActualWidth>0?ActualWidth:Width)<960 || Pref("Compact")=="1"; }
+    void LayoutRail()
+    {
+        compact=Compact();
+        nav.Children.Clear(); foot.Children.Clear(); links.Clear();
+        rail.Width=new GridLength(compact?68:211);
+        var brand=new StackPanel { Orientation=Orientation.Horizontal, Margin=new Thickness(compact?16:20,19,0,23)};
+        brand.Children.Add(Pearl(35));
+        if(!compact)
+        {
+            var title=Txt("Zenny Harness",18,"Ink",true); title.Margin=new Thickness(9,0,0,0); brand.Children.Add(title);
+        }
+        nav.Children.Add(brand);
+        for(int i=0;i<routes.Length;i++)
+        {
+            int index=i;
+            var b=Btn(LabelAt(i),()=>Go(routes[index]));
+            b.ToolTip=LabelAt(i)+"   Alt+"+(i+1);
+            b.Margin=new Thickness(10,2,10,2); b.Padding=new Thickness(0); b.MinHeight=42;
+            b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+            links.Add(b); (i>=6?foot:nav).Children.Add(b);
+        }
+        healthLine=Txt("",12,"Muted",true);
+        var status=Ends(healthLine,Plain(T("Collapse or expand navigation","Thu gọn hoặc mở rộng thanh điều hướng"),"\uE700",delegate {
+            Save("Compact",Pref("Compact")=="1"?"0":"1"); LayoutRail();
+        }));
+        status.Margin=new Thickness(compact?10:21,7,10,10); foot.Children.Add(status);
+        Highlight(); UpdateHealth();
+    }
+    void Highlight()
+    {
+        for(int i=0;i<links.Count;i++)
+        {
+            var b=links[i]; bool selected=routes[i]==route;
+            b.Background=selected?B("Tint"):Brushes.Transparent;
+            b.BorderThickness=new Thickness(0);
+            var s=new DockPanel();
+            s.Children.Add(new Border {Width=3,Height=21,Background=selected?B("Accent"):Brushes.Transparent,CornerRadius=new CornerRadius(2)});
+            var icon=Glyph(icons[i],18,selected?"Accent":"Muted");
+            icon.Margin=new Thickness(11,0,12,0);
+            s.Children.Add(icon);
+            if(!compact) s.Children.Add(Txt(LabelAt(i),14,selected?"Accent":"Ink",selected));
+            b.Content=s;
+            AutomationProperties.SetItemStatus(b,selected?T("Selected","Đang chọn"):"");
+        }
+    }
+    void Go(string page)
+    {
+        if(!routes.Contains(page)) return;
+        route=page; heading.Text=LabelAt(Array.IndexOf(routes,page));
+        Highlight();
+        switch(page)
+        {
+            case "overview": body.Content=Overview(); break;
+            case "jobs": case "outputs": body.Content=JobsPage(page=="outputs"); break;
+            case "tools": body.Content=ToolsPage(); break;
+            case "settings": body.Content=Settings(); break;
+            default: body.Content=Inspector(page); break;
+        }
+        UpdateHealth(); JobsChanged();
+    }
+    void Notify(string message)
+    {
+        if(closed) return;
+        noticeText.Text=message; toast.Visibility=Visibility.Visible;
+        notice.Stop(); notice.Start();
+        if(!IsVisible && tray!=null && Pref("Alerts","1")=="1")
+            tray.ShowBalloonTip(4000,Title,message,Forms.ToolTipIcon.Info);
+    }
+    void JobsChanged()
+    {
+        if(closed) return;
+        string text=RunningCount+T(" active · View jobs"," đang hoạt động · Xem tiến trình");
+        running.Content=text;
+        AutomationProperties.SetName(running,text);
+        running.Visibility=RunningCount>0 && route!="jobs"?Visibility.Visible:Visibility.Collapsed;
+        UpdateTray();
+    }
+    void Shortcuts(object sender,KeyEventArgs e)
+    {
+        int index=(int)e.SystemKey-(int)Key.D1;
+        if(Keyboard.Modifiers==ModifierKeys.Alt && index>=0 && index<routes.Length) Go(routes[index]);
+        else if(e.Key==Key.K && Keyboard.Modifiers==ModifierKeys.Control) Palette();
+        else if(e.Key==Key.F5) Poll();
+        else return;
+        e.Handled=true;
+    }
+    void Palette()
+    {
+        var dialog=new Window { Owner=this,WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,
+            Title=T("Commands","Lệnh"),Width=480,Height=420,Background=B("Canvas"),FontFamily=FontFamily,FontSize=14};
+        var search=new TextBox();
+        AutomationProperties.SetName(search,T("Search commands","Tìm lệnh"));
+        var list=new ListBox { Margin=new Thickness(0,10,0,0) };
+        var commands=new Dictionary<string,Action>();
+        for(int i=0;i<routes.Length;i++) { int j=i; commands.Add(LabelAt(i)+"    Alt+"+(i+1),()=>Go(routes[j])); }
+        commands.Add(T("Export reports","Xuất báo cáo"),()=>LaunchTool("report"));
+        commands.Add("Art Studio",()=>LaunchTool("art"));
+        commands.Add(T("Copy file","Sao chép tệp"),()=>LaunchTool("copy"));
+        commands.Add(T("Browser","Trình duyệt"),()=>LaunchTool("browser"));
+        commands.Add(T("Hide to tray","Ẩn xuống khay"),HideToTray);
+        Action filter=delegate {
+            list.Items.Clear();
+            foreach(var key in commands.Keys.Where(k=>k.IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0))
+                list.Items.Add(new ListBoxItem {Content=key,Padding=new Thickness(12,8,12,8)});
+            if(list.Items.Count>0) list.SelectedIndex=0;
+        };
+        Action execute=delegate {
+            var item=list.SelectedItem as ListBoxItem;
+            if(item==null) return;
+            dialog.Close(); commands[(string)item.Content]();
+        };
+        search.TextChanged+=delegate { filter(); };
+        list.MouseDoubleClick+=delegate { execute(); };
+        dialog.PreviewKeyDown+=(o,e)=>{
+            if(e.Key==Key.Enter) execute();
+            else if(e.Key==Key.Escape) dialog.Close();
+            else if(e.Key==Key.Down || e.Key==Key.Up)
+            {
+                if(list.Items.Count>0)
+                {
+                    list.SelectedIndex=Math.Max(0,Math.Min(list.Items.Count-1,list.SelectedIndex+(e.Key==Key.Down?1:-1)));
+                    list.ScrollIntoView(list.SelectedItem);
+                }
+            }
+            else return;
+            e.Handled=true;
+        };
+        var panel=new DockPanel {Margin=new Thickness(16)};
+        DockPanel.SetDock(search,Dock.Top); panel.Children.Add(search); panel.Children.Add(list);
+        dialog.Content=panel;
+        dialog.Loaded+=delegate { search.Focus(); };
+        filter(); dialog.ShowDialog();
+    }
+    void HideToTray()
+    {
+        if(tray==null)
+        {
+            tray=new Forms.NotifyIcon {Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),
+                ContextMenuStrip=new Forms.ContextMenuStrip()};
+            tray.DoubleClick+=delegate { Restore(); };
+        }
+        UpdateTray(); tray.Visible=true; Hide();
+    }
+    void Restore()
+    {
+        Show();
+        if(WindowState==WindowState.Minimized) WindowState=WindowState.Normal;
+        Activate();
+        if(tray!=null) tray.Visible=false;
+    }
+    void UpdateTray()
+    {
+        if(tray==null || closed) return;
+        string text="Zenny · "+WorkerTitle()+" · "+RunningCount+T(" active"," hoạt động");
+        tray.Text=text.Substring(0,Math.Min(text.Length,63));
+        var items=tray.ContextMenuStrip.Items;
+        while(items.Count>0) { var item=items[0]; items.RemoveAt(0); item.Dispose(); }
+        items.Add(T("Show dashboard","Mở bảng điều khiển"),null,delegate { Restore(); });
+        items.Add(LabelAt(1)+" ("+RunningCount+")",null,delegate { Restore(); Go("jobs"); });
+        items.Add(LabelAt(5),null,delegate { Restore(); Go("outputs"); });
+        items.Add(new Forms.ToolStripSeparator());
+        items.Add(T("Exit dashboard","Thoát bảng điều khiển"),null,delegate { exitRequested=true; Close(); });
+    }
+    sealed class OwnerHandle:Forms.IWin32Window { public IntPtr Handle {get;set;} }
+    void Legacy(Forms.Form form)
+    {
+        using(form)
+            form.ShowDialog(new OwnerHandle {Handle=new WindowInteropHelper(this).Handle});
+        RefreshJobs();
+    }
+}
