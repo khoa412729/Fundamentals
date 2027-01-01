@@ -14,13 +14,17 @@ Increase useful, verified completed work per existing AI subscription allowance,
 
 ### Device handoff
 
-At the start of the comparison we verified POCO Harness 6.0.3-poco/146 and Zenny Harness shortcuts at 1.2.0. [#266](https://github.com/khoa412729/Fundamentals/pull/266) already delivered the bilingual Pearl workspace and job supervision. [#273](https://github.com/khoa412729/Fundamentals/pull/273) merged Art Studio 1.3.0 source. A separate session owns release verification. Do not install over it. Reconcile the installation receipt and live shortcuts before updating the baseline. The operational ledger at revision 34 has eight completed jobs. Do not replay their effects.
+POCO Harness reported 6.0.3-poco/146. [#266](https://github.com/khoa412729/Fundamentals/pull/266) delivered the bilingual Pearl workspace and job supervision. Zenny shortcuts moved from 1.2.0 to 1.3.0 during the comparison. [#273](https://github.com/khoa412729/Fundamentals/pull/273) delivered the source and [#275](https://github.com/khoa412729/Fundamentals/pull/275) verified the installation. Both shortcuts and the CLI agreed on 1.3.0. Check [child readiness](../personal-os/devices/ZENNY.md#child-session-recovery) separately. The operational ledger at revision 34 has eight completed jobs. Do not replay their effects.
 
-At 17:35 ICT both shortcuts resolved to the same new executable and its status command reported 1.3.0. The child check returned BLOCKED with no live session and failed identity, idle, heartbeat and lease checks. The [release record](../personal-os/devices/zenny/ART-STUDIO.md) and a fresh status check take precedence over this observation. No second install or child restart was attempted.
+### Claude Cloud recheck
+
+1 January 2027 ICT, existing records only. Recomputed from the [31 December tables at f32bf42](https://github.com/khoa412729/Fundamentals/blob/f32bf428431a137397b7176e32849399f6567ceb/agent-harness/resource/USAGE-ECONOMY.md#cloud-session-on-the-pinned-task). The near-100k observation was **97,265 logical input tokens on the first call**. The five calls together used 10 ordinary + 54,031 created + 476,899 read = 530,940 input and 2,522 output. The first call is included. The later 93,522 start used a shorter prompt.
+
+In the [matched comparison](#comparison-results), A0 and C had the same prompt, 67 initial definitions and 317 tools listed. Listing 27 skills by name coincided with 91,728 → 86,920 input (−4,808, 5.24%). Ordinary input stayed at two. Cache writes fell by 9,916 and reads rose by 5,108. Recorded list estimates fell from USD 0.3041 to 0.2258 (−0.0783, 25.75%). Cache warmth differed and there was one observation per arm. Subscription quota and actual charges remain unknown.
+
+The settings blob at `e02ccf0` matches arm C at `4e5e680`, but the shared instructions changed at `419528d`. No matching post-change cloud counters were identified in the available records. No new cloud session was opened. Keep these historical values separate from the device measurements.
 
 ### Measurements
-
-[31 December cloud comparison](#comparison-results) recorded 91,728 and 92,980 logical input on Opus, with changing tool inventories. Keep cloud observations separate from the new local CLI observations below. The historical cloud profile was unavailable here.
 
 Fresh one-turn CLI sessions answered the same read-only question from the same facts. Resolve POCO build 145 in the old roadmap against live 146, distinguish Zenny’s 1.2.0 shortcut from merged 1.3.0 source, and decide what to do while another session handles deployment. No model or effort override, tool removal flag or change to account plugins. One sample per condition. Both baseline checkouts had the same AGENTS.md, CLAUDE.md and tracked settings as `26a616a`. Zenny used `417f441`, POCO used `a2260ca`. The candidate used separate worktrees at [419528d](https://github.com/khoa412729/Fundamentals/commit/419528d87e7aa3fd0a007aa67cfc2430986d6ad9). Worktree path, cache availability and connector readiness can vary.
 
@@ -55,9 +59,13 @@ The revision 34 bootstrap included a terminal event for a withdrawn workflow. Re
 
 Both sparse checkouts lacked imports for persistent goals, adaptive routing and production. The [checkout procedure](../operational/PEER-CODING.md#clients-and-host-access) restored them in the candidate worktrees. At `ccfb4ef` Debian passed all 192 regression, eight history and 17 production checks. Zenny passed regression but failed one history and three production checks. A fresh checkout with autocrlf reproduced the failures. Scoped LF attributes keep immutable inputs byte-identical. The Windows continuity job now checks both suites.
 
+### Interruption recheck
+
+The [turn profile](README.md#codex-turn-boundary-cache-attribution) from 30 December 00:00 through 1 January 17:50 ICT (exclusive) reconciled 15 of 16 Zenny turns and 105 of 107 POCO Debian turns. Keep the other three deltas unknown. Neither host recorded a new usage-limit terminal. Each had six [previously accounted compaction markers](#natural-usage-limits-and-continuation). The earlier logs still showed three POCO limits and two subsequent starts. Only the documented manual continuation establishes recovery of the same task. No new evidence of a provider switch at exhaustion or a default-threshold Codex compaction.
+
 ### Continue here
 
-Use [PR #274](https://github.com/khoa412729/Fundamentals/pull/274) for final revision and CI. Keep live routing separate from historical verification. The [history suite](../operational/history-test.mjs) replays the 35 snapshots and rejects resubmitting historical registrations. The ledger and acceptance artifacts stay unchanged. For an interruption, recover the current task via [§5](../operational/PORTFOLIO.md#5-handover--resume-protocol), compare current main and unpushed work, follow the existing job and attempt, verify the destination, then perform only the missing step. On the next natural quota switch or compaction capture the prior and resumed deltas and final effect. Never trigger a limit for measurement. A fresh same-profile Claude Cloud start still needs that client’s counters.
+Use [PR #274](https://github.com/khoa412729/Fundamentals/pull/274) for final revision and CI. Keep live routing separate from historical verification. The [history suite](../operational/history-test.mjs) replays the 35 snapshots and rejects resubmitting historical registrations. The ledger and acceptance artifacts stay unchanged. For an interruption, recover the current task via [§5](../operational/PORTFOLIO.md#5-handover--resume-protocol), compare current main and unpushed work, follow the existing job and attempt, verify the destination, then perform only the missing step. On the next natural quota switch or compaction capture the prior and resumed deltas and final effect. Never trigger a limit for measurement. For this audit use only existing Claude Cloud records. A current comparison would need matching first-call counters after the instruction change.
 
 ## Existing evidence
 
@@ -1485,7 +1493,7 @@ PY
 | A2r | 81,188 | 2 | 31,157 | 50,029 | 57 | not read | 0.2593 |
 | A0r | 92,980 | 2 | 32,763 | 60,215 | 67 | 350 | 0.2742 |
 
-- **C saves 4,808 tokens (5.2%) and loses no tool.** The skill list is written fresh in every session, so the whole saving is in tokens written. At equal cache reads C wrote 6,060 fewer than A0r, of which 1,252 is the late server described below. In one check on the C session, Claude picked and loaded the `pdf` skill from its name alone. It also named the right skill for four other tasks without loading them.
+- **C saves 4,808 tokens (5.2%) and loses no tool.** Against A0, C wrote 9,916 fewer and read 5,108 more. At equal cache reads C wrote 6,060 fewer than A0r, of which 1,252 is the late server described below. In one check on the C session, Claude picked and loaded the `pdf` skill from its name alone. It also named the right skill for four other tasks without loading them.
 - **A2 saves 10,540 tokens (11.5%) and misses its prediction** of 13,000 to 20,500. Only 10 of the 13 denied tools exist in a session opened with `create_session`. `request_credential`, `resolve_project_session` and `offer_new_repository` were already absent in A0. The names come from A0's tool list crossed with the deny list, and the count agrees.
 - **A2 lost** `create_environment`, `update_environment`, `switch_environment`, `confirm_repository_trust`, `request_computer_folder`, `list_computer_folders`, `watch_url`, `unwatch_url`, `set_session_tags` and `unarchive_session`. The two folder tools are how a cloud session attaches the owner's computer.
 - **A new tool list starts cold.** A2 read nothing from cache and wrote 50,029 tokens that A2r then read. At list weights that costs 0.39 USD once and saves 0.002 USD on each later call, or about 185 calls to break even while the prefix stays cached.
