@@ -22,6 +22,7 @@ python art_assets.py get poly studio_small_08 hdri/1k/hdr
 python art_assets.py get ambient Wood099 Wood099_1K-JPG.zip
 python art_assets.py reuse Wood099
 python art_assets.py use CACHE_FOLDER NEW_MAP_DIR --maps
+python art_assets.py find font Abel
 python art_assets.py get font abel Abel-Regular.ttf
 python art_assets.py list extension mpfb
 python art_assets.py add PACK SOURCE_PAGE LICENSE "Author and required credit"
@@ -33,9 +34,13 @@ python art_assets.py add PACK SOURCE_PAGE LICENSE "Author and required credit"
 - **ambientCG** supplies CC0 materials. Use --maps to extract images from ZIP
   without importing scripts or scenes. Check the file size, channel convention
   and physical scale. Preserve credit.json and the archive for repeat work.
-- **Google Fonts** opens a discovery link through find. Use the lowercase OFL
-  directory name in google/fonts for list/get. Keep OFL.txt beside the font.
-  Check reserved names before modifying. No system-wide font installation.
+- **Google Fonts** searches the public family metadata locally by designer,
+  family name, category and subset. The suggested lowercase ID is a directory
+  hint. Confirm the actual OFL directory in google/fonts with list/get. Both
+  the font and OFL.txt must match their Git blob IDs. Keep OFL.txt beside the
+  font. Check reserved names before modifying. Use a relative @font-face URL
+  for an offline page or import the TTF as a local font in Godot. No
+  system-wide font installation.
 - **Blender Extensions** uses the official catalog and archive checksum.
   Verify host version and provenance before installing with Blender. Download
   alone never enables code. Inspect bundled Rigify and Node Wrangler first.
@@ -125,3 +130,42 @@ and copy into a new project. Treat every downloaded asset as untrusted.
   export the approved WAV.
   Use `python art_play.py game NEW_GAME --sound MIX.wav` to wire it to pickup.
   No pipe server or foreground keystrokes. LMMS remains optional for sequencing.
+
+## Recover a stalled transfer
+
+A blocked network operation times out after 30 seconds. Active transfers may
+run much longer. If get reports a timeout or incomplete response, check reuse
+for a verified hit before repeating the same get. For known sizes, a provider
+digest or strong ETag allows a checked prefix to survive a socket interruption.
+The worker stores a SHA-256 with the prefix, issues a byte range on the next
+get and checks the returned range, length and identity before joining bytes.
+A full server response starts at zero. A changed range or inconsistent hash
+fails verification. Do not promote a partial to the cache manually. Killing a
+process outright may leave an uncommitted folder without recovery metadata.
+Anonymous session links and unsized responses restart from the beginning.
+
+## Review credits and dependencies together
+
+Keep the `cacheId` from each get, also the final 64-character folder name.
+Supply the chosen IDs separated by commas without spaces. These operations
+recheck the selected files locally.
+
+```text
+art assets credits local ID1,ID2
+python art_assets.py credits ID1,ID2
+```
+
+For `zenny_art_assets` use action `credits`, source `local`, key `ID1,ID2` and
+an empty variant. Save the resulting credits with the project and include
+the required notices and changes in the export. Multiple license choices
+still require a selection. A missing license is not permission to redistribute.
+
+The inventory reads references in glTF/GLB images, buffers and required
+extensions, simple OBJ and MTL declarations and common Material Maker path
+fields. ZIP entries identify possible notices and PBR maps by name. The scan
+never opens a reference or downloads a dependency. Check unresolved files
+against the author-provided pack, inspect binary formats in their hosts and
+verify the images on the actual surface. Use a NormalGL map for Blender
+unless a shader explicitly converts DirectX's green-channel orientation.
+Complex MTL options, encoded data, procedural references and archive internals
+can require a native inspection.

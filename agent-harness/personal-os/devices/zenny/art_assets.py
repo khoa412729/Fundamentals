@@ -9,8 +9,10 @@ import os
 from pathlib import Path
 import re
 import shutil
+import posixpath
+import struct
 import tempfile
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, HTTPCookieProcessor, Request
 from zipfile import ZipFile
 
@@ -649,9 +651,90 @@ def cached(root, source, term):
     return dict(status='OBSERVED', results=results, skipped=skipped)
 
 
+def resource_refs(path):
+    """Inspect references as data. Never open a referenced path or contact a URL."""
+    ext = path.suffix.lower()
+    if ext in ('.gltf','.glb'):
+        with path.open("rb") as stream:
+            if ext == '.glb':
+                magic, version, size, count, kind = struct.unpack('<4sIII4s',stream.read(20))
+                if (magic,version,size,kind) != (b'glTF',2,path.stat().st_size,b'JSON') or count>size-20:
+                    raise ValueError('Invalid GLB header')
+                data = json.loads(stream.read(count))
+            else:
+                data = json.load(stream)
+        for group in ('images','buffers'):
+            for entry in data.get(group,[]):
+                uri = entry.get('uri')
+                if uri and not uri.lower().startswith("data:"):
+                    yield group,unquote(uri)
+        for codec in data.get("extensionsRequired",[]):
+            yield "required extension",codec
+    elif ext in ('.obj','.mtl'):
+        with path.open(encoding='utf8',errors='replace') as stream:
+            for line in stream:
+                words = line.split('#')[0].strip().split(None,1)
+                if len(words) != 2:
+                    continue
+                key = words[0].lower()
+                if key == 'mtllib' or key.startswith('map_') or key in ('bump','disp','decal','refl'):
+                    yield key,words[1].strip('"')
+    elif ext == '.ptex':
+        todo = [json.loads(path.read_bytes())]
+        while todo:
+            node = todo.pop()
+            if isinstance(node,list):
+                todo.extend(node)
+            elif isinstance(node,dict):
+                for key,value in node.items():
+                    if isinstance(value,str) and key in ('image','filename','file','path') and value:
+                        yield 'graph reference',value
+                    elif key != 'export_paths':
+                        todo.append(value)
+
+
+def project_credits(root, refs):
+    """Aggregate a chosen set of cache IDs. Never crawl an arbitrary project tree."""
+    assets, dependencies = [],[]
+    selections = list(dict.fromkeys(refs.split(',')))
+    for ref in selections:
+        if not re.fullmatch('[a-f0-9]{64}',ref):
+            raise ValueError("Supply comma-separated cache IDs")
+        folder = root/ref
+        if folder.resolve() != root.resolve()/ref:
+            raise ValueError("Redirected asset")
+        record = verify(folder)
+        if not record['files']:
+            raise ValueError("Empty receipt")
+        credit = {k:record[k] for k in ('source','variant','page','license','licenseReferences','author',
+                                        'credit','revision','mirror') if k in record}
+        credit.update(cacheId=ref,files=[dict(name=f['name'],sha256=f['sha256']) for f in record['files']])
+        assets.append(credit)
+        names = {f['name'] for f in credit['files']}
+        for name in sorted(names):
+            path = folder / relative(name)
+            ext = path.suffix.lower()
+            if ext in ('.zip','.bundle','.ora','.kra'):
+                with ZipFile(path) as archive:
+                    members = archive.namelist()
+                    dependencies.append(dict(cacheId=ref,file=name,kind='archive',entries=len(members),
+                        notices=[m for m in members if re.search('license|credit|copying|ofl[.]txt',m,re.I)],
+                        maps=[m for m in members if re.search('roughness|metalness|normal(gl|dx)|displacement|_color',m,re.I)]))
+            elif ext in ('.fbx','.blend','.kpp','.abr'):
+                dependencies.append(dict(cacheId=ref,file=name,kind='inspect in host'))
+            else:
+                for kind,uri in resource_refs(path):
+                    rel = posixpath.normpath(posixpath.join(posixpath.dirname(name),uri.replace(chr(92),'/')))
+                    dependencies.append(dict(cacheId=ref,file=name,kind=kind,reference=uri,
+                                             included=(kind!='required extension' and rel in names)))
+    return dict(status="OBSERVED",assets=assets,dependencies=dependencies)
+
+
 def request(action, source, key, variant):
     """The installed surface has no arbitrary URL, destination, command or file parameters."""
     root = Path(os.environ["LOCALAPPDATA"]) / "ZennyHarnessArt" / "assets"
+    if action == 'credits' and source == 'local' and not variant:
+        return project_credits(root,key)
     if action == 'reuse' and source in SOURCES + ['local']:
         return cached(root, source, key)
     if source not in SOURCES:
@@ -662,7 +745,7 @@ def request(action, source, key, variant):
         return dict(status='OBSERVED', source=source, results=list(variants(source, key)))
     if action == 'get' and source in SOURCES:
         folder, record = cache(root, source, key, variant)
-        return dict(status='VERIFIED', summary=str(folder), credit=record)
+        return dict(status='VERIFIED', summary=str(folder), cacheId=folder.name, credit=record)
     raise ValueError("Unknown action")
 
 
@@ -684,6 +767,8 @@ def main():
     p.add_argument('folder', type=Path)
     p.add_argument('destination', type=Path)
     p.add_argument('--maps', action='store_true')
+    p = sub.add_parser('credits')
+    p.add_argument('ids')
     p = sub.add_parser('reuse')
     p.add_argument('term', nargs='?', default='')
     a = ap.parse_args()
@@ -693,6 +778,8 @@ def main():
         return list(variants(a.source, a.key))
     if a.cmd == 'use':
         return use(a.folder, a.destination, a.maps)
+    if a.cmd == 'credits':
+        return project_credits(a.root,a.ids)
     if a.cmd == 'reuse':
         return [str(p.parent) for p in a.root.glob('*/credit.json')
                 if a.term.casefold() in p.read_text(encoding='utf8').casefold()]

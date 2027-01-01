@@ -3,6 +3,8 @@ from hashlib import sha1, sha256
 from io import BytesIO
 from pathlib import Path
 import tempfile
+import json
+import os
 import unittest
 from unittest.mock import patch
 
@@ -104,6 +106,34 @@ class Transfer(unittest.TestCase):
         self.assertFalse(list(self.root.glob("*.part")))
         with self.assertRaises(ValueError):
             self.transfer(Response(DATA[3:],206))
+
+    def test_aggregate_and_dependency_scan(self):
+        shelf_root = self.root/"ZennyHarnessArt"/"assets"
+        ref = "a"*64
+        folder = shelf_root/ref
+        folder.mkdir(parents=True)
+        data = {"model.gltf": json.dumps(dict(images=[dict(uri='base%20color.png'),
+                        dict(uri='data:image/png;base64,AA')],buffers=[dict(uri='../outside')])).encode(),
+                "base color.png": b"texture", "OFL.txt": b"license",
+                "graph.ptex":b'{"nodes":[{"file":"input.png","export_paths":{"file":"render.png"}}]}',
+                "mesh.obj": b"mtllib mesh.mtl", "mesh.mtl":b"map_Kd base color.png"}
+        files = []
+        for name,payload in data.items():
+            (folder/name).write_bytes(payload)
+            files.append(dict(name=name,size=len(payload),sha256=sha256(payload).hexdigest()))
+        (folder/"credit.json").write_text(json.dumps(dict(source="local",license="example",files=files)))
+        with patch.dict(os.environ,LOCALAPPDATA=str(self.root)),patch.object(shelf,"fetch",side_effect=AssertionError):
+            report = shelf.request("credits","local",ref+","+ref,"")
+            self.assertEqual(len(report['assets']),1)
+            self.assertEqual(report['assets'][0]['license'],"example")
+            self.assertEqual({d['reference'] for d in report['dependencies'] if not d['included']},
+                             {'../outside','input.png'})
+            self.assertEqual(sum(d['included'] for d in report['dependencies']),3)
+            with self.assertRaises(ValueError):
+                shelf.request("credits","local","../outside","")
+            (folder/"mesh.obj").write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                shelf.request("credits","local",ref,"")
 
     def test_font_lookup(self):
         public = dict(family="Abel",designers=["MADType"],isOpenSource=True,subsets=["latin"])
