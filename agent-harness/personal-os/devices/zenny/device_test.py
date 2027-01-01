@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -54,12 +55,15 @@ print(json.dumps({"status":"VERIFIED","state":{"live":False,"health":{"state":"S
     components = (parent, child, backend)
     pins = " ".join(map(digest, components))
     installer = Path(__file__).with_name("install.ps1").resolve()
-    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", installer,
+    # Match pwsh on CI. A nested Windows PowerShell 5 process there
+    # inherits the wrong module search path for Get-FileHash.
+    shell = shutil.which("pwsh.exe") or "powershell.exe"
+    subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File", installer,
                     "-Directory", app, "-PythonPath", py, "-PythonSha256", digest(py),
                     "-RuntimePins", pins], check=True, timeout=90)
     assert not flag.exists()
     before = digest(exe)
-    unbound = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", installer,
+    unbound = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File", installer,
                               "-Directory", app], capture_output=True, timeout=90)
     assert unbound.returncode and digest(exe) == before and not flag.exists()
     status = call("status")["agent"]
