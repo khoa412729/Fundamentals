@@ -44,10 +44,76 @@
 | 0.23.0 Continuity | ZH-04/05/06/07/08/10 | [Harness worker dispatch, portable reports, dashboard input, Excel readback and restart verification](zenny/README.md#device-entry-point-and-report-handoff). |
 | 0.23.1 Display scaling | ZH-04/08/10 | [Native DPI at GUI startup](zenny/README.md#display-scaling) and scrollable forms on smaller screens. |
 | 0.23.2 Minimized startup | ZH-04/08/10 | Restore the dashboard at native DPI after launching minimized. |
+| 0.24.1 Worker and report reliability | ZH-01/04/05/06/07/08/09/10 | [Dedicated dispatcher, verified Open XML reports, paired transfer recovery, per-monitor layout and gesture handling](#worker-and-report-reliability). |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
 ## Runtime acceptance
+
+### Worker and report reliability
+
+On 1 January 2027, [the Windows release](https://github.com/khoa412729/Fundamentals/pull/253)
+introduced a [separate worker package](zenny/README.md#device-entry-point-and-report-handoff).
+It binds the same verified engines and has its own copy of the dispatcher and
+manifests. The installation test disconnected the legacy source directory and
+verified status, then confirmed that a changed engine blocks dispatch. The
+session engine, old receipts and cross-session checkpoint evidence still have
+shared dependencies. Keep them available. The UI now distinguishes an idle
+worker from a busy one. Check reliability separately before acting.
+
+**Installed 0.24.1.** All 81 input files matched the reviewed tree at
+`afd1ff6`. The installation audit verified the active image, the previous
+0.24.0 image, both sets of 25 parent and 141 child dependencies, and the
+five notices. It found no recovery marker. The installed worker reported
+idle. A parent foreground change blocked a controlled child test before
+input. The worker receipt confirmed that no input was dispatched.
+
+**Excel.** A concurrent run of 0.23.2 failed before the destination existed.
+On the diagnostic build a rejected COM call during staged readback returned
+0x80010001. An automation instance displayed an Office privacy dialog.
+The dialog was left for its owner. Those observations do not prove the cause
+of every previous failure. Fresh DOCX and XLSX exports now use Open XML,
+with independent text readback and a post-publication digest check. Microsoft
+Word verified literal tabs and paragraph breaks. An independent spreadsheet
+reader verified Vietnamese, leading zeros and formula-like text as data.
+COM editing and explicit Office inspection still require configured Office.
+The fault suite checked refusal handling, modal detection logic, lock conflicts
+and preservation of one write. Invalid document text now stops a new bundle
+before partial publication. An existing bundle remains inspectable.
+
+**Display.** Normal and minimized launches passed at 192 DPI. The 96 DPI
+run, compact viewport, Shift and fractional wheel handling, pan coordinates
+and simulated monitor transitions passed on all three forms. A small-display
+CI failure exposed loss of the resized width on return. The regression now
+asserts the original size. Only one physical monitor was present. A transition
+between two physical monitors and the full hardware gesture path remain
+unobserved.
+
+**Windows startup.** Two checks inside the live child found no matching
+Windows access dialog. At login Windows reported access failures for several
+packaged components, including Terminal. A diagnostic using the signed
+windowed Python interpreter ran in the same child session with no console.
+Its temporary task was removed. The on-device Start-ZennyChild.ps1 entry
+uses that interpreter with the existing launcher and its session checks.
+Only the entry preflight ran. A fresh sign-in would be needed to observe the
+full startup path. No Windows permissions or Office privacy settings changed.
+
+**Report transfer.** A scripted exchange sent synthetic TSV bytes from Zenny
+to POCO, deliberately lost the outgoing acknowledgement, recovered it from
+fresh readback and returned another report to Zenny. Both launchers verified
+the corresponding receipts and both targets kept their write times on repeat
+import. The installed 0.24.0 round trip took 18.60 seconds across four relay
+calls. The transfer used the existing authenticated channel. No permanent
+network listener was added. Local operation timing excludes transport and
+model latency. The five-second end-to-end messaging target remains unverified.
+
+**Latency.** The last 0.24.0 candidate before the maintenance fixes
+completed all five overlapping IDLE, Edge, DOCX and XLSX batches in
+2.50–3.24 seconds each. Only the first two tasks open separate applications.
+The two report writers run outside Office. The original Excel and Word
+COM concurrency trials are separate historical results. In a 0.24.1 staging
+run all four requests completed in 3.19 seconds, with 34 last-input changes
+during the common interval. Timestamps alone cannot identify their source.
 
 ### Child session display and input
 
@@ -56,7 +122,7 @@ parent desktop, the first viewer rendered a 4608 × 2880 surface inside a
 2304 × 1440 client. A thread DPI setting alone left the right and bottom
 edges clipped. The device-local viewer now declares Per-Monitor V2 for the
 process and checks DPI awareness before initializing WinForms and ActiveX.
-The installation still uses Harness 0.23.2. The child manifest binds the
+That installation used Harness 0.23.2. The child manifest binds the
 updated host source and executable. All 25 parent and 141 child hashes
 matched. Keep the previous viewer, manifest, runtime bindings, notices and matching
 Harness image together for rollback. Swapping the executable alone would
@@ -357,15 +423,15 @@ The status command projects only selected fields. Exit success means the project
 
 | Track | Evidence | Next executable work and acceptance |
 |---|---|---|
-| ZH-00 PARTIAL | 0.23.2 installed. Verified 25 parent and 141 child pins after updating the viewer. | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
+| ZH-00 PARTIAL | [Dedicated worker package](#worker-and-report-reliability) and a separate rollback binding. Verified 25 parent and 141 child pins. | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
 | ZH-01 PARTIAL | Verified offline status and a [live child session](#child-session-display-and-input) with native input, Notepad and Explorer. | Recheck session identity and available time before each workflow. |
 | ZH-02 VERIFIED for design | Native shell, existing adapters and receipts used by the local workflows | Revisit transport only if a measured job needs it. |
 | ZH-03 VERIFIED for tested paths | Git, GitHub CLI, worktrees, build, release audit and five-file handoff | Exercise app-specific build and debug tools on the next matching workload. |
 | ZH-04 PARTIAL | Word and Excel reopened real exports. Word PDF print and external IDLE Open verified on pinned copies. The live issue with empty fields was resolved for new exports. Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
 | ZH-05 PARTIAL | 21 four-application staging batches, six with concurrent input. No observed foreground or clipboard events in staging. No parent input or focus changes observed during the completed child tests. | Verify sustained use with simultaneous physical input. |
-| ZH-06 PARTIAL | A partial report resumed across a Windows restart. Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
-| ZH-07 PARTIAL | Codex bound copy and a two-way POCO report transfer with acknowledgements. Claude Code found the bound tool but hit a usage limit before invoking it. | Verify the bound Claude invocation when usage is available. Persistent adoption and unattended device handoff unverified. |
-| ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. The child viewer fit a 2304 × 1440 session and tracked resizing at 192 DPI. | Verify physical input in normal use and movement across monitors with different scaling. |
+| ZH-06 PARTIAL | A partial report resumed across a Windows restart. Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Check the original output and downstream acknowledgements after interruption. |
+| ZH-07 PARTIAL | Codex bound copy and a two-way POCO report transfer with acknowledgements. Claude Code found the bound tool but hit a usage limit before invoking it. | Verify the bound Claude invocation when usage is available. The paired report transfer recovered a lost acknowledgement. Continued unattended use outside that flow remains unverified. |
+| ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. The child viewer fit a 2304 × 1440 session and tracked resizing at 192 DPI. Compact layout and simulated cross-monitor returns passed. | Verify physical input in normal use and movement across monitors with different scaling. |
 | ZH-09 PARTIAL | Concurrent print and release checks took 7.74 s once. Cooperative recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
 | ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. Verified stopped status across a Windows restart and live interactions after a separate child restart. | Check remaining live workflows before retiring the shared runtime. Test other interrupted workflows when needed. |
 
