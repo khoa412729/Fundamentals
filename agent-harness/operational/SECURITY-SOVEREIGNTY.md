@@ -1,6 +1,12 @@
 # Security & Sovereignty
 
-1 January 2027 (ICT) · FOUNDATION VERIFIED WITHIN TESTED SCOPE · runtime adoption PARTIAL · Fundamentals baseline [#159](https://github.com/khoa412729/Fundamentals/pull/159) at `618c796`. The owner's goal is to retain control of direction, personal data, accounts, execution, source and durable context while preserving engineering autonomy. Use [portfolio §5](PORTFOLIO.md#5-handover--resume-protocol) for continuity. This record describes evidence and follow-up work. It grants no capabilities.
+1 January 2027 (ICT) · MAINTENANCE · SS-00–60 active implementation closed · runtime coverage remains partial · Fundamentals baseline [#159](https://github.com/khoa412729/Fundamentals/pull/159) at `618c796`. The owner's goal is to retain control of direction, personal data, accounts, execution, source and durable context while preserving engineering autonomy. Use [portfolio §5](PORTFOLIO.md#5-handover--resume-protocol) for continuity. This record describes evidence and follow-up work. It grants no capabilities.
+
+## Maintenance decision
+
+On 1 January 2027 the owner closed the active SS-00–60 implementation cycle for the verified scope. The [last implementation checkpoint](https://github.com/khoa412729/Fundamentals/pull/262) passed [main CI](https://github.com/khoa412729/Fundamentals/actions/runs/53102337913). The [runtime evidence](#runtime-follow-up) covers the signed POCO 146 installation, scoped peer handoff and encrypted source recovery. The separate native upstream candidate build does not deploy software or gate this decision.
+
+Keep the existing controls in normal use. Recheck the affected route when an input, installation or grant changes, or when an incident or regression warrants it. The coverage gaps below remain evidence limits. Direct provider calls, a provider-wide outage and a live quota-driven handoff remain unverified. The owner deferred three private follow-ups. Leave those out of the active queue and preserve access settings. SS-20 remains a draft.
 
 ## Delivery roadmap
 
@@ -233,7 +239,7 @@ The table identifies the reviewed PR head checks and the corresponding merge on 
 * Use [offline recovery](../resource/OFFLINE-RECOVERY.md) for selected nonsecret files. Keep independent pins and generations outside the affected write scope. Inspect documents locally. Preserve an edited destination, restore to a fresh location and compare. Recheck matching effects before resuming a job. No automatic credential restore, remote retry or account change.
 * Use [context handoff](../resource/README.md#task-handoff-and-user-memory) for pinned decisions. Use [portable reports](../personal-os/report-disclosure.mjs) only through a trusted host with a stable private claim store and authoritative recipient lookup. Keep model summaries and incoming text separate from authorization.
 * Local checks run on demand. Seven small checkpoint samples had median offline save and resume times of about 125 and 113 ms. In a five-generation synthetic trial, median backup and restore were about 186 and 121 ms. Timing includes process startup and depends on host and data. No scheduler, per-action model call or background scan was added. No inference about provider quotas follows.
-* Next verify the remaining recovery paths and actual audiences with independent evidence. Keep private snapshots off Git. Reconfirm both components of a rollback before replacing any runtime. See [POCO maintenance](POCO-PRE-UXUI.md#current-state) for the installed baseline.
+* Future recovery or audience claims require independent evidence. Keep private snapshots off Git. Reconfirm both components of a rollback before replacing any runtime. See [POCO maintenance](POCO-PRE-UXUI.md#current-state) for the installed baseline.
 
 ## Runtime enforcement and adversarial resilience
 
