@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "backend": "GODOT_PROJECT",
+  "settings": {
+    "title": "SIGNAL / NIGHT SHIFT",
+    "shots": [[168, 0.32, 1.06, 0], [530, 0.64, 0.95, 28], [835, 0.42, 1.14, 14],
+              [1180, 0.57, 0.92, -32], [1490, 0.45, 1.02, 0], [1980, 0.18, 1.15, 15]],
+    "seed": 145,
+    "zenith": "101530", "horizon": "f19774", "signal": "64fbe1", "danger": "ff523c",
+    "trail_seconds": 0.48, "impact_hold": 0.055, "impact_tone": 103, "relay_tone": 580
+  }
+}

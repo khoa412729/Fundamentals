@@ -51,6 +51,47 @@ flight response and sunset.
   if generated caches are missing. Use a fresh folder to branch experiments.
   A custom route needs its own playthrough and may be unwinnable.
 
+## Direct a flight and mix its sound effects
+
+Submit [Signal](studies/signal.json) via the existing `GODOT_PROJECT` job or
+generate from source. The game CLI reads either a v1 plan or just its settings.
+
+```powershell
+python -B art_play.py game NEW_GAME --spec studies/signal.json
+godot --headless --path NEW_GAME --import
+godot --headless --path NEW_GAME --fixed-fps 60 --script flight_test.gd -- --signal-test
+python -B art_media.py mix studies/flight_mix.json NEW_MIX --inputs NEW_GAME
+```
+
+- Arrange `shots` in ascending world x. Each key holds
+  `[x, velocity_lead_seconds, magnification, y_bias_pixels]`. Positive y looks
+  lower. Smooth interpolation runs both ways. Try opening wide before a branch,
+  tightening on the reward and reversing course to check the blind side.
+  Keep the HUD fixed. Test at speed because zoom, boost and tracking lag interact.
+- Tune `trail_seconds` to leave a short wake through turns. Aim for a clear gap
+  between the ship and the last mine. At contact `impact_hold` briefly arrests
+  the pilot in physics time while particles and the camera continue. Both
+  settings accept zero. The built-in glider has articulated boost fins.
+- `impact_tone` and `relay_tone` set starting frequencies in Hz at generation.
+  The impact loses high frequencies as the cavity pitch drops. The pickup
+  chirps upward. To change the sound later, re-bake in a fresh project and
+  copy only the desired WAV into the editable copy.
+- [The mix recipe](studies/flight_mix.json) is a separate source CLI input.
+  Supply local mono or stereo PCM16 WAV filenames at one sample rate. Timeline
+  offsets are in seconds. A negative first offset moves the origin earlier.
+  Each cue's increasing `[seconds_from_clip_start, gain_db, pan]` keys interpolate
+  in dB and pan, holding the end values. Use pan from −1 left to +1 right.
+  Mono uses equal power and stereo uses balance. `fade_in` and `fade_out` apply
+  sine ramps in seconds. Two passes measure peaks and attenuate all tracks
+  together if the sum or a stem exceeds `ceiling_db` (default −1 dBFS).
+- Check `mix.json` for the origin, gain, peak levels and count of pre-attenuation
+  over-range samples. These are sample peaks. Assess loudness and transient
+  masking by ear. Import the WAVs in `NEW_MIX/stems` together into Audacity
+  at time zero. Save an AUP3 separately. Keep `mix.wav` as a reference and mute
+  it when playing stems. Use the stereo mix as `--sound` for a new game
+  or as `--sound` in `art_media.py movie`. No Audacity scripting pipe is required.
+  The recipe renders automation into WAVs. It does not write native envelopes.
+
 ## Import and inspect a Blender export
 
 Export glTF Binary with embedded buffers and textures. Bake constrained motion
@@ -106,18 +147,38 @@ in these templates.
 | [Godot Sfxr](https://github.com/tomeyro/godot-sfxr/tree/359243b38ed0) | MIT, SfxrGenerator.gd period and envelope parameters | Reference only. Bake reusable WAVs for direct DAW editing without add-on setup. |
 | [Three.js](https://github.com/mrdoob/three.js/tree/r188) | MIT, npm three 0.188.0, GLTFLoader, OrbitControls and imported utilities | Direct local dependency for viewer.js. Copy required package modules plus LICENSE into the local project only. |
 
+### Further source review for 1.4
+
+| Upstream at revision above unless linked | Source and decision |
+|---|---|
+| Phantom Camera | Reviewed phantom_camera_tween_director.gd pair transitions. Implemented spatial key interpolation in flight.gd shot() so retracing the route restores framing. |
+| GDQuest VFX | Reviewed trail/trail_2d.gd. Sample by distance and expire by time, clearing at heading reversals to avoid crossing the fuselage. |
+| Godot demos | Reviewed audio/rhythm_game/globals/one_euro_filter.gd. Adapted speed-dependent smoothing to glider pitch response in flight.gd. |
+| sfxr and Godot Sfxr | Reviewed filter and slide controls. Implemented a decaying one-pole noise filter and frequency sweeps independently in effect(). |
+| [Godot 4.5.2](https://github.com/godotengine/godot/tree/4.5.2-stable) | MIT. scene/2d/camera_2d.cpp drag and servers/audio/effects/audio_effect_panner.cpp balance. Applied zoom-aware screen bounds and evaluated stereo pan behavior. |
+| [Audacity](https://github.com/audacity/audacity/tree/22b01d1d1cae) | GPL application. Reviewed au3/libraries/au3-mixer/Envelope.cpp and Mix.cpp. Implemented dB key interpolation and aligned PCM stems independently in art_media.py. |
+| [FFmpeg n8.0](https://github.com/FFmpeg/FFmpeg/tree/n8.0) | LGPL with optional GPL components. Studied dropout normalization in libavfilter/af_amix.c. Chose shared static attenuation to preserve effect tails as cues end. |
+
+The Signal replay checks tight framing, pilot clearance, reversible cues,
+contact hold and wake expiry. The 4.5.2 Linux replay used a 14,553-frame
+stereo mix as the pickup. On 4.7.2 the original red collision ring blended
+into the coral horizon. A second 768 × 432 capture showed better separation
+with a dark rim and segmented highlights. The bright solar disc still competes
+with pickups at some camera positions. Audio tests measure levels, alignment
+and playback triggers. Audacity editing and listening require separate checks.
+
 Run `python -B art_play_test.py` for source generator tests. In a default
 generated game after import run
 `godot --headless --path NEW_FOLDER --fixed-fps 60 --script flight_test.gd`.
 For visual evidence omit `--headless` and append `-- --capture` in a graphical
 session. Use a new capture folder or archive the previous five PNGs first.
 
-Cloud Linux verification, separate from Windows deployment:
+Earlier Linux verification covered the following workflows.
 
 - Godot 4.5.2 and 4.7.2 completed the default input replay. All five pickups,
   one mine, recoil, both sound triggers, camera lead and two hull points left.
   A separate 4.5.2 loss and R restart test restored three points. 4.7.2 loaded
-  a custom 64 px emblem and replacement WAV. A Windows Desktop preset produced a PCK. The Linux 4.7.2 engine passed the replay from that pack. A Windows executable remains untested.
+  a custom 64 px emblem and replacement WAV. A Windows Desktop preset produced a PCK. The Linux 4.7.2 engine passed the replay from that pack. That run tested the pack using Linux.
 - Reviewed actual launch, pickup, collision, boost and win frames. Repetitive
   cranes initially crowded the targets. Reduced their density and varied the
   cliff faces. Some overlap remains under parallax. The background is stylized

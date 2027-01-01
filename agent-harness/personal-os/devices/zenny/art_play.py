@@ -18,6 +18,7 @@ DEFAULTS = dict(
     relays=[[425, 253], [826, 376], [1224, 164], [1600, 355], [1980, 200]],
     mines=[[600, 332], [882, 170], [1070, 297], [1360, 206], [1680, 234], [1885, 370]],
     speed=285, acceleration=970, hull=3, seed=5812, frames=1, fps=8,
+    shots=[], trail_seconds=.32, impact_hold=.045, impact_tone=125, relay_tone=440,
     signal="63ffe7", danger="ff564b", zenith="24204c", horizon="ffb069",
 )
 
@@ -31,7 +32,20 @@ def settings(overrides):
     for field in ("seed", "hull", "frames"):
         if type(data[field]) is not int or (field != "seed" and data[field] <= 0):
             raise ValueError(field)
-    for field in ("speed", "acceleration", "fps"):
+    for field in ("trail_seconds", "impact_hold"):
+        if type(data[field]) not in (float, int) or not 0 <= data[field] < math.inf:
+            raise ValueError(field)
+    if not isinstance(data["shots"], list):
+        raise ValueError("shots")
+    previous = -math.inf
+    for shot in data["shots"]:
+        # World x, velocity lead in seconds, magnification and vertical framing bias.
+        if (not isinstance(shot, list) or len(shot) != 4 or not all(
+                type(n) in (int, float) and math.isfinite(n) for n in shot)
+                or shot[0] <= previous or shot[2] <= 0):
+            raise ValueError("shots")
+        previous = shot[0]
+    for field in ("speed", "acceleration", "fps", "impact_tone", "relay_tone"):
         if type(data[field]) not in (float, int) or not 0 < data[field] < math.inf:
             raise ValueError(field)
     for field in ("signal", "danger", "zenith", "horizon"):
@@ -46,13 +60,18 @@ def settings(overrides):
             if (not isinstance(pair, list) or len(pair) != 2 or
                     not all(type(n) in (int, float) and math.isfinite(n) for n in pair)):
                 raise ValueError(field)
+    if data["impact_tone"] >= 22050 or data["relay_tone"] + 2400 >= 22050:
+        raise ValueError("Sweep crosses Nyquist at 44100 Hz")
     return data
 
 
-def effect(path, impact):
+def effect(path, impact, tone=None):
     """Dry, nonmusical pickup chirp or impact noise. Keep tails short for layering."""
     rng = random.Random(208)
     rate = 44100
+    if tone is None:
+        tone = 125 if impact else 440
+    filtered = 0.
     frames = bytearray()
     duration = 0.32 if impact else 0.22
     for n in range(round(duration * rate)):
@@ -60,9 +79,12 @@ def effect(path, impact):
         u = t / duration
         envelope = min(1, 600 * t) * (1 - u)**3
         if impact:
-            sample = 0.55 * math.sin(math.tau * t * (125 - 60 * u)) + 0.42 * rng.uniform(-1, 1)
+            # Initial crack loses treble while the cavity rings at a falling pitch.
+            pole = math.exp(-math.tau * (280 + 9300 * (1-u)**7) / rate)
+            filtered += (1 - pole) * (rng.uniform(-1, 1) - filtered)
+            sample = .55 * math.sin(math.tau * t * tone * (1 - .48 * u)) + .42 * filtered
         else:
-            sample = 0.48 * math.sin(math.tau * t * (440 + 1200 * u))
+            sample = 0.48 * math.sin(math.tau * t * (tone + 1200 * u))
         frames.extend(struct.pack("<h", round(24000 * sample * envelope)))
     with wave.open(str(path), "wb") as output:
         output.setparams((1, 2, rate, 0, "NONE", ""))
@@ -92,8 +114,8 @@ def game(out, spec=None, sprite=None, sound=None):
     if sound is not None:
         shutil.copyfile(sound, out / "relay.wav")
     else:
-        effect(out / "relay.wav", False)
-    effect(out / "impact.wav", True)
+        effect(out / "relay.wav", False, data["relay_tone"])
+    effect(out / "impact.wav", True, data["impact_tone"])
     return out / "project.godot"
 
 
@@ -177,7 +199,11 @@ if __name__ == "__main__":
     orbit.add_argument("--portable", action="store_true", help="Also write a self-contained HTML snapshot")
     args = parser.parse_args()
     if args.action == "game":
-        print(game(args.out, json.loads(args.spec.read_text(encoding="utf-8-sig")) if args.spec else {},
-                   args.sprite, args.sound))
+        source = json.loads(args.spec.read_text(encoding="utf-8-sig")) if args.spec else {}
+        if isinstance(source, dict) and source.get("backend") == "GODOT_PROJECT":
+            if set(source) != {"version", "backend", "settings"} or source["version"] != 1:
+                raise ValueError("Expected a v1 Godot plan")
+            source = source["settings"]
+        print(game(args.out, source, args.sprite, args.sound))
     else:
         print(viewer(args.out, args.model, args.three, args.portable))
