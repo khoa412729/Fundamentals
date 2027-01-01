@@ -73,7 +73,13 @@ python art_assets.py add PACK SOURCE_PAGE LICENSE "Author and required credit"
   requested sound stream. Inspect sync and loop seams. Preserve the frames.
 - Create a portable Audacity track layout with
   `python art_media.py tracks NEW --cue 0 HIT.wav --cue 0.22 TAIL.wav`.
-  Import tracks.lof with the copied PCM files beside it. Listen for clipping,
-  check the offsets and fades, save as a new AUP3 and export the approved WAV.
+  For editors with LOF support, import tracks.lof with the copied PCM files
+  beside it. Audacity 4.0.2 on Zenny rejected LOF. Use
+  `python art_media.py tracks NEW --aligned --cue 0 HIT.wav --cue 0.22 TAIL.wav`
+  and import the resulting PCM files together at zero. Each file includes
+  leading silence rounded to its own sample rate. Negative cues shift the
+  whole timeline just enough for the earliest cue to start at zero.
+  Listen for clipping, check offsets and fades, save a new project and
+  export the approved WAV.
   Use `python art_play.py game NEW_GAME --sound MIX.wav` to wire it to pickup.
   No pipe server or foreground keystrokes. LMMS remains optional for sequencing.

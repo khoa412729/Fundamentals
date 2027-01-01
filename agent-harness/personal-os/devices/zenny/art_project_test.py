@@ -8,10 +8,11 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+import wave
 from unittest.mock import patch
 
 import art_assets as shelf
-from art_media import tracks
+from art_media import aligned_tracks, tracks
 
 HERE = Path(__file__).resolve().parent
 
@@ -44,6 +45,24 @@ class ProjectTest(unittest.TestCase):
         sound = str(self.root / 'project' / 'impact.wav')
         lof = tracks(self.root / 'sounds', [('0.2', sound)])
         self.assertEqual(Path(lof).read_text(), 'file "cue-0.wav" offset 0.200000000\n')
+
+    def test_aligned_cues(self):
+        for width, silence in [(1, bytes([128])), (2, bytes(2))]:
+            path = self.root / f'input-{width}.wav'
+            samples = bytes(range(16))
+            with wave.open(str(path), 'wb') as f:
+                f.setparams((2, width, 8000, 0, 'NONE', 'PCM'))
+                f.writeframes(samples)
+            folder = self.root / str(width)
+            aligned_tracks(folder, [(-.25, path), (.25, path)])
+            for index, delay in enumerate([0, 4000]):
+                with wave.open(str(folder / f'cue-{index}.wav'), 'rb') as f:
+                    self.assertEqual(f.getframerate(), 8000)
+                    self.assertEqual(f.readframes(f.getnframes()), silence * (2 * delay) + samples)
+            with self.assertRaises(FileExistsError):
+                aligned_tracks(folder, [(0, path)])
+            with self.assertRaises(ValueError):
+                aligned_tracks(self.root / 'invalid', [('nan', path)])
 
     def test_cancel(self):
         (self.root / 'cancel').touch()

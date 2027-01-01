@@ -30,6 +30,37 @@ def movie(frames, destination, fps, sound=None):
     return {k: video[k] for k in ('width', 'height', 'avg_frame_rate', 'nb_read_frames')}
 
 
+def aligned_tracks(folder, cues):
+    """Write each cue at its offset for editors without LOF import."""
+    entries = [(float(offset), path) for offset, path in cues]
+    if not entries or not all(math.isfinite(t) for t, _ in entries):
+        raise ValueError("Expected finite track offset")
+    origin = min(0., min(t for t, _ in entries))
+    folder.mkdir()
+    for n, (seconds, path) in enumerate(entries):
+        with wave.open(str(path), 'rb') as clip:
+            size = clip.getsampwidth() * clip.getnchannels()
+            remaining = clip.getnframes()
+            lead = round((seconds - origin) * clip.getframerate())
+            if not remaining or (lead + remaining) * size > 0xffffffff - 36:
+                raise ValueError("Expected nonempty PCM that fits a RIFF WAV")
+            silence = (b'\x80' if clip.getsampwidth() == 1 else b'\x00') * size
+            with (folder / f'cue-{n}.wav').open('xb') as dest, wave.open(dest, 'wb') as out:
+                out.setparams(clip.getparams())
+                out.setnframes(lead + remaining)
+                while lead:
+                    count = min(lead, 65536)
+                    out.writeframesraw(silence * count)
+                    lead -= count
+                while remaining:
+                    data = clip.readframes(min(remaining, 65536))
+                    if not data or len(data) % size:
+                        raise ValueError("Incomplete PCM frames")
+                    out.writeframesraw(data)
+                    remaining -= len(data) // size
+    return str(folder)
+
+
 def tracks(folder, cues):
     folder.mkdir()
     with (folder / 'tracks.lof').open('x', encoding='ascii') as script:
@@ -68,6 +99,7 @@ if __name__ == '__main__':
     p.add_argument('--sound', type=Path)
     p = sub.add_parser('tracks')
     p.add_argument('folder', type=Path)
+    p.add_argument('--aligned', action='store_true', help='Separate WAVs with leading silence instead of LOF')
     p.add_argument('--cue', nargs=2, action='append', required=True, metavar=('SECONDS', 'WAV'))
     p = sub.add_parser('vector')
     p.add_argument('svg', type=Path)
@@ -75,7 +107,8 @@ if __name__ == '__main__':
     p.add_argument('width', type=int)
     options = parser.parse_args()
     if options.kind == 'tracks':
-        print(tracks(options.folder, options.cue))
+        write = aligned_tracks if options.aligned else tracks
+        print(write(options.folder, options.cue))
     elif options.kind == 'vector':
         print(vector(options.svg, options.png, options.width))
     else:
