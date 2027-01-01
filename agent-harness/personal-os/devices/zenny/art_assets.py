@@ -9,13 +9,14 @@ import re
 import shutil
 import tempfile
 from urllib.parse import quote, urlencode, urlsplit
-from urllib.request import build_opener, HTTPRedirectHandler, Request
+from urllib.request import build_opener, HTTPRedirectHandler, HTTPCookieProcessor, Request
 from zipfile import ZipFile
 
 AGENT = "ZennyHarness/1.4 (https://github.com/khoa412729/Fundamentals; Art Studio)"
 HOSTS = {"api.polyhaven.com", "dl.polyhaven.org", "ambientcg.com",
          "acg-download.struffelproductions.com", "api.github.com", "raw.githubusercontent.com",
-         "extensions.blender.org", "kenney.nl", "quaternius.com", "opengameart.org", "krita-artists.org"}
+         "drive.google.com", "drive.usercontent.google.com", "extensions.blender.org",
+         "kenney.nl", "quaternius.com", "opengameart.org", "krita-artists.org"}
 POLY = "https://api.polyhaven.com/"
 AMBIENT = "https://ambientcg.com/api/v2/full_json?"
 FONTS = "https://api.github.com/repos/google/fonts/contents/ofl/"
@@ -34,6 +35,11 @@ def check_url(url):
     u = urlsplit(url)
     if u.scheme != 'https' or u.netloc not in HOSTS:
         raise ValueError("Unexpected asset origin")
+    if u.netloc == "drive.google.com" and not re.fullmatch(r"/drive/folders/[\w-]+", u.path):
+        raise ValueError("Expected a public pack folder")
+    if u.netloc == "drive.usercontent.google.com" and not (
+            u.path == "/download" and re.fullmatch(r"id=[\w-]+&export=download", u.query)):
+        raise ValueError("Expected a public file")
     return url
 
 
@@ -43,7 +49,10 @@ class Redirect(HTTPRedirectHandler):
 
 
 def fetch(url):
-    return build_opener(Redirect).open(Request(check_url(url), headers={"User-Agent": AGENT}))
+    headers = {"User-Agent": AGENT}
+    if urlsplit(url).netloc == "drive.google.com":
+        headers["Accept-Language"] = "en"
+    return build_opener(Redirect).open(Request(check_url(url), headers=headers))
 
 
 def query(url):
@@ -99,6 +108,180 @@ def catalog(source, term):
     return dict(catalog=url, items=[dict(id=k, title=v) for k, v in rows.items()])
 
 
+DRIVE = "https://drive.google.com/drive/folders/"
+FILE = "https://drive.usercontent.google.com/download?"
+CC0 = "https://creativecommons.org/publicdomain/zero/1.0/"
+
+
+def drive_file(name, file_id):
+    return dict(name=leaf(name), url=FILE + urlencode(dict(id=file_id, export='download')))
+
+
+def drive_entries(folder):
+    # Only publicly listed downloads, no credentials, confirmation or quota bypass.
+    text = page_text(folder)
+    for tag, row in re.findall(r'(<tr\s+data-selectable\b[^>]*>)(.*?)</tr>', text, re.S):
+        fid = re.search(r'data-id="([\w-]+)"', tag)
+        item = re.search(r'<strong\b[^>]*>(.*?)</strong>', row, re.S)
+        if fid and item and 'aria-label="Download"' in row:
+            yield fid[1], clean(item[1]), ' Shared folder"' in row
+
+
+# Only these pack-level CC0 notices were checked. The mirrors are explicitly
+# selected, never a silent fallback or a source of store-only editions.
+PACKS = {'modularstreets':'street-pack', 'farmanimal':'farm-animals'}
+PACK_REV = '85064399bbdacc0e8cc50807179490314bc4ff1c'
+PACK_REPO = 'tilakpatell/tilakverse-assets'
+
+
+def pack_mirror(info, pack):
+    prefix = 'quaternius/'+PACKS[pack]+'/'
+    base = 'https://raw.githubusercontent.com/' + PACK_REPO + '/' + PACK_REV + '/'
+    tree = query('https://api.github.com/repos/'+PACK_REPO+'/git/trees/'+PACK_REV+'?recursive=1')
+    def file(row):
+        return dict(name=leaf(Path(row['path']).name), size=row['size'], git=row['sha'],
+                    url=base + quote(row['path']))
+    notice = next(file(row) for row in tree['tree'] if row['path'] == prefix+'License.txt')
+    for row in tree['tree']:
+        if row['path'].startswith(prefix+'FBX/') and row['path'].lower().endswith('.fbx'):
+            model = file(row)
+            yield dict(info, mirror=PACK_REPO, revision=PACK_REV, variant=model['name'],
+                       files=[model, notice])
+
+
+def quaternius(key):
+    pack, *path = key.split('--')
+    page = PAGES['quaternius'] + 'packs/' + pack + '.html'
+    text = page_text(page)
+    folder = re.search(r"""window\.open\(['"](https://drive\.google\.com/drive/folders/[\w-]+)(?:\?usp=sharing)?['"]""", text)
+    licensed = CC0 in text
+    info = dict(page=page, license='CC0-1.0' if licensed else 'Check pack terms', author='Quaternius')
+    if licensed and pack in PACKS:
+        if path == ['mirror']:
+            yield from pack_mirror(info, pack)
+            return
+        if not path:
+            yield dict(info, mirror=PACK_REPO, id=pack+'--mirror', action='list')
+    if not folder or not licensed:
+        shop = re.search(r'https://quaternius\.itch\.io/[a-zA-Z0-9_-]+', text)
+        yield dict(info, store=shop[0] if shop else page,
+                   action='Choose the free edition on the publisher page and use add for local import.')
+        return
+    current = folder[1]
+    for depth in range(len(path)+1):
+        children = {}
+        files = []
+        for fid, name, directory in drive_entries(current):
+            if directory:
+                slug = re.sub(r'[^a-z0-9_]+', '-', name.lower()).strip('-')
+                if slug:
+                    children.setdefault(slug, []).append((name, DRIVE + fid))
+            elif Path(name).suffix.lower() in {'.fbx', '.glb', '.obj', '.mtl', '.blend', '.zip', '.png', '.jpg'}:
+                files.append(drive_file(name, fid))
+        if depth == len(path):
+            break
+        choices = children.get(path[depth], [])
+        if len(choices) != 1:
+            raise ValueError('Use a listed Quaternius subfolder ID')
+        current = choices[0][1]
+    if not files and not children:
+        yield dict(info, folder=current, action='No public files recognized. Check the pack page.')
+    for slug, matches in children.items():
+        for name, link in matches:
+            if len(matches) == 1:
+                yield dict(info, folder=link, title=name, id=key+'--'+slug, action='list')
+            else:
+                yield dict(info, folder=link, title=name, action='Choose on the publisher page')
+    for file in files:
+        yield dict(info, folder=current, variant=file['name'], files=[file])
+
+
+def brushes(key):
+    if not key.isdecimal():
+        raise ValueError('Choose a topic ID')
+    page = 'https://krita-artists.org/t/'+key
+    topic = query(page+'.json')
+    if topic.get('category_id') != 32 or topic.get('id') != int(key):
+        raise ValueError('Choose a Brushes and Bundles topic')
+    post = topic['post_stream']['posts'][0]
+    text = post['cooked']
+    info = dict(page=page, title=topic['title'], author=post['username'],
+                license='Check original brush terms. No redistribution rights inferred.')
+    notices = re.findall(r'https://creativecommons\.org/(?:licenses/[a-z-]+|publicdomain/zero)/[0-9.]+/', text)
+    if notices:
+        info['licenseReferences'] = sorted(set(notices))
+    # Named attachments in the original post, excluding previews and replies.
+    files = {}
+    for href, label in re.findall(r'<a\b[^>]*?\shref="([^"]+)"[^>]*>(.*?)</a>', text, re.S):
+        name = clean(label)
+        if Path(name).suffix.lower() not in {'.kpp','.bundle','.abr','.zip'}:
+            continue
+        drive = re.fullmatch(r'https://drive\.google\.com/file/d/([\w-]+)/view(?:\?[^#]*)?', href)
+        upload = re.fullmatch(r'(?:https://krita-artists\.org)?(/uploads/default/[\w/-]+\.(kpp|bundle|abr|zip))', href, re.I)
+        if drive:
+            files[href] = drive_file(name, drive[1])
+        elif upload and name.lower().endswith('.' + upload[2].lower()):
+            files[href] = dict(name=leaf(name), url='https://krita-artists.org'+upload[1])
+    for file in files.values():
+        yield dict(info, variant=file['name'], files=[file])
+    if not files:
+        yield dict(info, action='Choose the bundle on the original post and import with add.')
+
+
+def kenney_link(text):
+    for tag in re.findall(r'<a\b[^>]*>', text):
+        if re.search(r"""data-download-url=['"]https://kenney\.nl/download-link['"]""", tag):
+            match = re.search(r"""data-download-id=['"]([a-fA-F0-9]+)['"]""", tag)
+            if match and 'Continue without donating' in text:
+                return match[1]
+
+
+def kenney_download(page):
+    # Preserve only the anonymous session for the site's own no-donation link.
+    opener = build_opener(Redirect, HTTPCookieProcessor())
+    def request(url):
+        return opener.open(Request(check_url(url), headers={'User-Agent': AGENT, 'Referer': page}))
+    with request(page) as response:
+        text = unescape(response.read().decode('utf8'))
+    token = kenney_link(text)
+    if not token or CC0 not in text:
+        raise ValueError('Check pack terms and download on Kenney')
+    with request('https://kenney.nl/download-link/'+token) as response:
+        url = json.load(response)['url']
+    if not re.fullmatch(r'https://kenney\.nl/download/[a-fA-F0-9]+/[a-fA-F0-9]+(?:\?[^\s#]+)?', url):
+        raise ValueError('Unexpected Kenney download')
+    response = request(url)
+    disposition = response.headers.get('Content-Disposition', '')
+    if 'filename' in disposition.lower() and '.zip' not in disposition.lower():
+        response.close()
+        raise ValueError('Expected a Kenney ZIP attachment')
+    return response
+
+
+def check_download(path, file, headers):
+    # These listings omit lengths and digests. Reject interstitials and
+    # malformed archives before computing a local integrity baseline.
+    size = path.stat().st_size
+    if not size or size != file.get('size', size) or int(headers.get('Content-Length', size)) != size:
+        raise ValueError('Incomplete asset')
+    with path.open('rb') as stream:
+        data = stream.read(512)
+    if 'html' in headers.get('Content-Type', '').lower() or data.lstrip().lower().startswith(b'<'):
+        raise ValueError('Provider returned a web page. Check availability or quota on the original page.')
+    ext = path.suffix.lower()
+    signature = {'.png': b'\x89PNG\r\n\x1a\n', '.kpp': b'\x89PNG\r\n\x1a\n',
+                 '.jpg': b'\xff\xd8', '.glb': b'glTF', '.zip': b'PK\x03\x04', '.bundle': b'PK\x03\x04'}
+    if not data.startswith(signature.get(ext, b'')):
+        raise ValueError('Unexpected asset type')
+    if ext == '.fbx' and not data.lstrip().startswith((b'Kaydara FBX Binary', b';', b'FBXHeaderExtension:')):
+        raise ValueError('Expected an FBX asset')
+    if ext in {'.zip', '.bundle'}:
+        with ZipFile(path) as archive:
+            if not archive.namelist():
+                raise ValueError('Empty archive')
+    file['size'] = size
+
+
 def external_variants(source, key):
     if source == 'material':
         for g in graphs():
@@ -110,21 +293,22 @@ def external_variants(source, key):
                                     url=item['download_url']) for item in [g, notice]])
         return
     if source == 'krita':
-        if not key.isdecimal():
-            raise ValueError('Choose a topic ID')
-        item = query('https://krita-artists.org/t/'+key+'.json')
-        yield dict(page='https://krita-artists.org/t/'+key, title=item['title'],
-                   author=item['post_stream']['posts'][0]['username'],
-                   action='Check brush terms in original post, download there and import with add')
+        yield from brushes(key)
         return
-    page = dict(kenney='https://kenney.nl/assets/'+key,
-                quaternius='https://quaternius.com/packs/'+key+'.html',
-                opengameart='https://opengameart.org/content/'+key)[source]
+    if source == 'quaternius':
+        yield from quaternius(key)
+        return
+    if source == 'kenney':
+        page = 'https://kenney.nl/assets/'+key
+        text = unescape(page_text(page))
+        if CC0 in text and kenney_link(text):
+            yield dict(page=page, license='CC0-1.0', author='Kenney',
+                       variant=key+'.zip', files=[dict(name=key+'.zip')])
+        else:
+            yield dict(page=page, action='Check terms on Kenney and import with add.')
+        return
+    page = 'https://opengameart.org/content/'+key
     text = page_text(page)
-    if source != 'opengameart':
-        yield dict(page=page, license='CC0-1.0' if 'creativecommons.org/publicdomain/zero/1.0/' in text
-                   else 'Check pack license', action='Choose the free pack on its page. Use add for local import.')
-        return
     # Exclude thumbnails, licenses on comments and links in free-form descriptions.
     text = text.split('field-name-field-art-preview', 1)[0] + '\n' + text.partition('field-name-field-art-files')[2].split('<!--',1)[0].split('field-name-comment')[0]
     license_names = [clean(x) for x in re.findall(r"""class=['"]license-name['"]>(.*?)</div>""", text)]
@@ -268,8 +452,12 @@ def cache(root, source, key, variant, local=None):
         for f in receipt["files"]:
             target = temp / relative(f["name"])
             target.parent.mkdir(parents=True, exist_ok=True)
-            with target.open("xb") as out, (Path(variant).open("rb") if local else fetch(f["url"])) as stream:
+            stream = (Path(variant).open("rb") if local else
+                      kenney_download(receipt['page']) if source == 'kenney' else fetch(f["url"]))
+            with stream, target.open("xb") as out:
                 shutil.copyfileobj(stream, out)
+            if local is None and source in {'kenney', 'krita', 'quaternius'}:
+                check_download(target, f, stream.headers)
             f["sha256"] = digest(target, f)
         with (temp / 'credit.json').open('x', encoding='utf8') as handle:
             json.dump(receipt, handle, indent=2)
