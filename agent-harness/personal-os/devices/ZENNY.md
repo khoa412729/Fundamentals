@@ -84,6 +84,24 @@ Before dispatch, use [the CLI](zenny/README.md#installed-session-and-upgrade)
 to confirm a live idle worker, matching identity, fresh heartbeat, sufficient lease,
 denied listener and clear queue. The main window and login prompt do not prove readiness.
 
+## Studio Local client · 1 January 2027
+
+The [private plugin client](zenny/ART-STUDIO.md#desktop-commander-local--studio-plugin-142)
+reuses Desktop Commander Local 0.3.9 and Harness 1.4.1. Both Windows client
+configurations selected the same stdio entry. A cloud-initiated device test
+discovered 25 Local tools, checked the executable, exported a 147-stroke
+wet study and verified a separate 65% layer revision with an unchanged
+source ORA. This exercised the protocol directly, outside a model turn.
+
+A separate owner-requested child test used the signed-in user's Windows
+interactive session. Check worker identity from the parent. The same
+parent-oriented check inside the child returned identity false. The
+parent verified the worker before and after. Inside the matching session
+the UI test rendered eight pages, a fresh wet job exported the same ORA
+digest and the Physical Paint window title and process matched. No input
+was sent to the parent. The temporary launch registrations were removed.
+This does not add a general graphics launcher to the child worker.
+
 ## Art Studio 1.4.1 · release work
 
 1 January 2027 ICT. Built from 3a3047e and installed beside 1.4.0.

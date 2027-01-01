@@ -1,5 +1,56 @@
 # Art Studio | ZH-03 to ZH-10
 
+## Desktop Commander Local · Studio plugin 1.4.2
+
+Start on the target. In Codex and Claude Code reuse the configured
+`desktop-commander-local` tools to read project files and run the verified
+Harness CLI. Native Zenny MCP and shell are local paths too. Do not call
+Remote for discovery when the target is already available locally.
+
+[studio_local.py](studio_local.py) is the plugin's one-shot client for
+local shells without attached tools. It starts the existing Local entry
+over stdio, checks discovery and file access, and uses start_process and
+read_process_output. It accepts Harness art arguments as data. For example
+run these commands with the verified local Python 3.11+ interpreter.
+
+```text
+python -B studio_local.py doctor
+python -B studio_local.py render wet
+python -B studio_local.py status JOB
+python -B studio_local.py layers JOB 0 0.65
+```
+
+Render groups study, run and export in one Local session. Standard output
+is JSON. Standard error carries discovery and job evidence. Check job,
+intent and receipts before retrying interrupted operations. Use the
+interactive local CLI directly for art edit. Local status, pause and
+cancel can target the job from another client. A blocked tool or changed
+pin requires reconciliation. Do not retry with greater permissions.
+
+Setup and recovery on Windows
+
+1. Use the same Commander Local installation already selected by the host.
+   Verify its Node executable and package entry against the approved
+   installation and verify the Start shortcut against the release receipt.
+   Review the full package when changing versions. Entry hashes do not
+   attest all transitive dependencies.
+2. The device-only UTF-8 profile at
+   `%LOCALAPPDATA%\ZennyHarnessArt\studio-local.json` contains
+   `host` (the target computer name) and three objects `node`, `entry`,
+   `exe`, each with an absolute `path` and verified lowercase `sha256`.
+   Keep paths and profiles private. Reconcile changes with both clients
+   before replacing this file. No automatic update or remote registration.
+3. Keep the same client source under the private skill's scripts directory.
+   Verify the deployed digest against this tree, run
+   `python -B studio_local_test.py`, doctor, then a new study. To roll
+   back, remove only that skill version and its own binding or restore
+   their verified predecessors. Leave client MCP settings and jobs intact.
+4. A cloud client lacking a local connection can select the verified
+   Zenny device through the existing authenticated bridge, run the same
+   helper once on Windows and return the requested result. Match the
+   outstanding call ID, process or job before any fallback. Local stdio
+   cannot itself cross the cloud boundary.
+
 ## 1.4.1 · Editable paint and sound projects
 
 The existing full local MCP server, CLI and workspace share these operations.
