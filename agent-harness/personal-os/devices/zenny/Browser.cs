@@ -17,6 +17,8 @@ static class Browser
         string code;
         using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Browser.js"))
         using (var reader = new StreamReader(stream)) code = reader.ReadToEnd();
+        using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Sensitive.cjs"))
+        using (var reader = new StreamReader(stream)) code += "\n" + reader.ReadToEnd();
         // Only the embedded program goes on the command line. All requests stay on stdin.
         var start = new ProcessStartInfo(node, "-e \"" + code.Replace("\"", "\\\"") + "\"") {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,

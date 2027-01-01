@@ -62,7 +62,8 @@ def run(plan, success=True, wrong_pin=False):
     if sys.argv[1] == "--node":
         # Exercise the very same embedded worker using a supplied local
         # Chromium build. MCP and native file checks are Windows CI tests.
-        result = subprocess.run(["node", "-e", Path(__file__).with_name("Browser.js").read_text(),
+        result = subprocess.run(["node", "-e", Path(__file__).with_name("Browser.js").read_text(encoding="utf8") + "\n" +
+                                 Path(__file__).with_name("Sensitive.cjs").read_text(encoding="utf8"),
                                  "--", "bound-task"], input=data+b"\n", capture_output=True, timeout=45)
         assert (result.stdout == b"VERIFIED\n" and not result.returncode) == success, result.returncode
         return
@@ -128,6 +129,17 @@ with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0),
             dict(op="check", verify="output", equals="ok", waitMs=5000),
         ])
     run(edge("/other", "/allowed"), False)
+    assert not seen
+    blocked = edge("/allowed")
+    blocked["steps"].append(dict(op="fill", selector="#one", value="password="+"x"*16))
+    run(blocked, False)
+    for private in (b"changed", b"Classification: confidential\n", b"ghp_"+b"a"*36, b"\xff\0"):
+        source.write_bytes(private)
+        bad = edge("/allowed")
+        if private != b"changed":
+            bad["steps"][1].update(sha256=sha(private), classification="public")
+        run(bad, False)
+    source.write_bytes(CANARY)
     assert not seen
     run(edge("/redirect"), False)
     assert seen == [("GET", "/redirect")], seen
