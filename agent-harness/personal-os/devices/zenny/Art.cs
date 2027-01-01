@@ -389,7 +389,9 @@ internal static partial class Art
             else
             {
                 verify("journal.jsonl","journal");
-                if ((string)data["backend"]=="PHYSICAL_PAINT" && Read(Path.Combine(dir,"plan.json")).ContainsKey("wet"))
+                // Older dry jobs published only the journal. A declared ORA must match.
+                if ((string)data["backend"]=="PHYSICAL_PAINT" &&
+                    (data.ContainsKey("ora") || Read(Path.Combine(dir,"plan.json")).ContainsKey("wet")))
                     verify("editable.ora","ora");
             }
             using (var image=Image.FromFile(Path.Combine(dir,"final.png")))
