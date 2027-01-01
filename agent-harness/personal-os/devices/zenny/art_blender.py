@@ -30,12 +30,12 @@ def parse(raw):
                                  'engine','width','samples','seconds','exports'}, 'schema')
     valid(type(p['version']) is int and p['version'] == 1 and p['backend']=='BLENDER_NATIVE','version')
     design = p.get('design', {})
-    fields = {'arm':(), 'joint':(), 'sentinel':(), 'gantry':('poses','ribs'),
-              'pilot':('height','look','reach'), 'quay':('poses','ribs','seed'),
+    fields = {'arm':(), 'joint':(), 'sentinel':(), 'gantry':('poses','ribs','pendulum'),
+              'pilot':('height','look','reach','acting','gesture','wrist','hair','uniform','stance'), 'quay':('poses','ribs','seed','pendulum'),
               'alloy':('profile','blades')}
     name = p['assembly']
     valid(name in fields and type(design) is dict,'assembly')
-    allowed=set(fields[name])|{'direction','center','scale'}
+    allowed=set(fields[name])|{'direction','center','scale','compute'}
     if name in ('gantry','pilot','quay','alloy'):
         allowed.add('cage')
     valid(set(design)<=allowed,'design')
@@ -63,6 +63,24 @@ def parse(raw):
     valid(p['views'] and p['views'][0]=='hero','hero first')
     for key in design.keys() & {'ribs','blades','seed'}:
         valid(type(design[key]) is int and (key=='seed' or design[key]>=0),key)
+    if 'compute' in design:
+        valid(p['engine']=='cycles' and design['compute'] in ('cpu','oneapi'),'Cycles device')
+    if 'pendulum' in design:
+        v=design['pendulum']
+        valid(type(v) is list and len(v)==2 and all(number(x) and x>0 for x in v),
+              'positive pendulum length and damping ratio')
+    valid(number(design.get('stance',.336)) and design.get('stance',.336)>0,'ankle spacing')
+    valid(design.get('hair','cap') in ('cap','braid','crop'),'hair')
+    valid(design.get('uniform','pilot') in ('pilot','courier'),'uniform')
+    for key in design.keys() & {'acting','gesture','wrist'}:
+        # [frame, yaw, nod, lean, smile, blink, brow, grasp] or
+        # [frame, x, y, z, IK influence, upper FK, forearm FK]
+        rows=design[key]
+        valid(type(rows) is list and rows and all(type(r) is list and
+              len(r)=={'acting':8,'gesture':7,'wrist':4}[key] and type(r[0]) is int and
+              all(map(number,r[1:])) for r in rows),key)
+        valid(all(a[0]<b[0] for a,b in zip(rows,rows[1:])),key+' order')
+        valid(all(0<=x<=1 for r in rows for x in (r[4:] if key=='acting' else r[4:5])),key+' blend')
     if 'poses' in design:
         poses=design['poses']
         valid(type(poses) is list and poses and all(type(r) is list and len(r)==4 and
@@ -371,7 +389,26 @@ def boom(parent,length,ribs):
         disc(parent,(0,0,L*at),.085,.39,steel)
 
 
-def gantry(root,lengths,design):
+def load_swing(xs,seconds,length,damping):
+    """Small-angle pendulum on a laterally accelerating pivot, periodic solution.
+    +Y rotation moves the hanging end towards -X. Solve in the frequency
+    domain to avoid time-step instability and a jump at the replay seam.
+    """
+    import cmath
+    n=len(xs)
+    result=[0.]*n
+    natural=math.sqrt(9.81/length)
+    for k in range(1,n//2+1):
+        phase=[cmath.exp(1j*math.tau*k*i/n) for i in range(n)]
+        x=sum(a*z.conjugate() for a,z in zip(xs,phase))/n
+        w=math.tau*k/seconds
+        theta=(-w*w*x/length)/(natural**2-w*w+2j*damping*natural*w)
+        for i,z in enumerate(phase):
+            result[i]+=(theta*z).real*(1 if 2*k==n else 2)
+    return result
+
+
+def gantry(root,lengths,design,seconds):
     a,b=lengths
     turned('Foot',root,(0,0,0),[(0,1.15),(.12,1.15),(.2,1),(.4,.87),(.49,.87)],steel)
     for z,r,h,m in [(.21,1,.042,brass),(.49,.9,.13,black),(.62,.85,.17,paint)]:
@@ -428,6 +465,18 @@ def gantry(root,lengths,design):
             obj.rotation_euler.y=math.radians(value)
             obj.keyframe_insert('rotation_euler',index=1,frame=frame)
     scene=bpy.context.scene
+    if 'pendulum' in design:
+        samples=[]
+        for frame in range(1,82):
+            scene.frame_set(frame)
+            samples.append((head.matrix_world.translation.x,head.rotation_euler.y,
+                            shoulder.rotation_euler.y,elbow.rotation_euler.y))
+        valid(all(math.isclose(u,v,abs_tol=1e-5) for u,v in zip(samples[0],samples[-1])),
+              'pendulum needs matching first and return pose')
+        response=load_swing([x[0] for x in samples[:-1]],seconds,*design['pendulum'])
+        for frame,delta in enumerate(response+[response[0]],1):
+            head.rotation_euler.y=samples[frame-1][1]+delta
+            head.keyframe_insert('rotation_euler',index=1,frame=frame)
     for frame in range(1,82):
         scene.frame_set(frame)
         for barrel,ram,origin,mount in pistons:
@@ -484,6 +533,13 @@ def pilot(root,design):
         meshes.append(obj)
         return obj
 
+    acting=design.get('acting')
+    hairdo=design.get('hair','cap')
+    # Temporary groups survive mesh joining and identify exact facial islands.
+    def mark(obj,region):
+        obj.vertex_groups.new(name='Face.'+region).add(range(len(obj.data.vertices)),1,'REPLACE')
+        return obj
+
     def ellipse(bone,name,at,radii,m,tilt=0):
         obj=primitive(name,bmesh.ops.create_uvsphere,u_segments=20,v_segments=12,radius=1)
         finish(obj,name,None,at,m)
@@ -535,8 +591,9 @@ def pilot(root,design):
     for side in (-1,1):
         suffix='.L' if side>0 else '.R'
         hip=(side*.09,0,.89)
-        knee=(side*.125,-.076*side-.06,.493)
-        ankle=(side*.168,-.084*side,.095)
+        spread=design.get('stance',.336)*.5
+        knee=(side*(.125+.5*(spread-.168)),-.076*side-.06,.493)
+        ankle=(side*spread,-.084*side,.095)
         shoulder=(side*.181,0,1.369)
         elbow=(side*.272,-.005 if side>0 else .062,1.077)
         wrist=(side*.303,-.156,.866)
@@ -566,10 +623,33 @@ def pilot(root,design):
         cuff=turned('Cuff',None,v,[(0,.048),(.041,.052),(.066,.05)],hide,24,.004)
         cuff.rotation_euler=u.to_track_quat('Z','Y').to_euler()
         bind(cuff,fore)
-        ellipse(hand,'Glove',v+Vector((0,-.016,-.047)),(.04,.05,.081),hide)
-        ellipse(hand,'Thumb',v+Vector((-side*.024,-.049,-.032)),(.02,.031,.04),hide)
+        if acting:
+            ellipse(hand,'Glove cuff',v,(.039,.04,.038),hide)
+            ellipse(hand,'Palm',v+Vector((0,-.016,-.041)),(.024,.043,.055),hide)
+            for i,length in enumerate((.059,.077,.082,.071)):
+                knuckle=v+Vector((0,.013-.019*i,-.076))
+                digit='digit'+str(i)+suffix
+                bones[digit]=(knuckle,knuckle+Vector((0,0,-length)),hand)
+                ellipse(digit,'Finger',knuckle+Vector((0,0,-length*.46)),(.012,.009,length*.58),hide)
+                ellipse(digit,'Reinforcement',knuckle+Vector((.008*side,0,-.012)),(.006,.008,.012),brass)
+            ellipse(hand,'Thumb',v+Vector((-side*.016,-.047,-.046)),(.014,.016,.039),hide,.34*side)
+        else:
+            ellipse(hand,'Glove',v+Vector((0,-.016,-.047)),(.04,.05,.081),hide)
+            ellipse(hand,'Thumb',v+Vector((-side*.024,-.049,-.032)),(.02,.031,.04),hide)
     bind(box('Tool pouch',None,(-.153,-.09,.974),(.091,.094,.136),hide,.017),'hips')
     bind(box('Flap',None,(-.153,-.135,.997),(.09,.026,.054),brass,.009),'hips')
+    if design.get('uniform')=='courier':
+        # Diagonal dispatch strap and a stepped cross-body envelope.
+        for dx,width,mat in ((0,.052,hide),(.018,.005,lining)):
+            band=plate('Bandolier',None,(dx,-.131,1.07),[(-.126,0),(-.126+width,0),
+                       (.138+width,.313),(.138,.313)],.011,mat,0)
+            band.rotation_euler.x=-.07
+            if dx:
+                band.location.y-=.007
+            bind(band,'spine')
+        for y,w,h,z,m in [(-.153,.184,.152,.979,hide),(-.177,.194,.073,1.022,lining),
+                          (-.191,.044,.055,.996,brass)]:
+            bind(box('Dispatch case',None,(-.116,y,z),(w,.033,h),m,0),'hips')
     ellipse('head','Neck',(0,.006,1.482),(.062,.072,.111),skin)
     for i in range(3):
         ellipse('spine','Scarf',(0,-.019,1.43+i*.024),(.135-i*.011,.131-i*.006,.043),lining,(-1)**i*.16)
@@ -581,19 +661,50 @@ def pilot(root,design):
               (-.009,1.623,.094,.102),(0,1.68,.092,.112),(.012,1.745,.076,.08),
               (.012,1.756,.04,.04)]],skin)
     ellipse('head','Nose',(0,-.107,1.593),(.013,.018,.023),skin)
-    ellipse('head','Lip',(0,-.103,1.556),(.026,.004,.003),hide,-.08)
+    if acting:
+        mark(ellipse('head','Lip',(0,-.103,1.555),(.026,.006,.004),hide),'mouth')
+        mark(ellipse('head','Cupid bow',(0,-.104,1.558),(.023,.006,.0025),hair),'mouth')
+    else:
+        ellipse('head','Lip',(0,-.103,1.556),(.026,.004,.003),hide,-.08)
     ellipse('head','Hair',(0,.039,1.668),(.107,.101,.117),hair)
-    ellipse('head','Bun',(-.04,.127,1.694),(.068,.077,.069),hair)
+    if hairdo=='cap':
+        ellipse('head','Bun',(-.04,.127,1.694),(.068,.077,.069),hair)
+    elif hairdo=='braid':
+        # Alternate overlapping locks toward the tip, following the shoulder.
+        for i in range(10):
+            t=i/9
+            r=.044*(1-.53*t)
+            ellipse('head','Plait',(-.06-.125*t,.111-.114*t,1.696-.259*t),
+                    (r,r,r*1.31),hair,(-1)**i*.65)
+        ellipse('head','Tie',(-.18,.004,1.451),(.029,.029,.017),lining,.43)
     for side in (-1,1):
         ellipse('head','Side part',(side*.082,-.026,1.681),(.024,.074,.063),hair,.17*side)
         ellipse('head','Ear',(side*.089,-.001,1.605),(.017,.023,.028),skin)
-        ellipse('head','Eye',(side*.039,-.101,1.619),(.011,.007,.015),ink)
-        ellipse('head','Glint',(side*.039-.004,-.107,1.624),(.003,.002,.003),ivory)
-        ellipse('head','Brow',(side*.039,-.103,1.646),(.026,.006,.006),hair,-side*.18)
-        for y,r,m in [(-.096,.043,hide),(-.112,.039,brass),(-.124,.033,steel)]:
-            bind(disc(None,(side*.047,y,1.716),r,.021,m),'head')
-    ellipse('head','Cap',(0,.003,1.73),(.109,.118,.07),paint)
-    ellipse('head','Swept fringe',(-.026,-.089,1.69),(.089,.03,.027),hair,-.32)
+        if acting:
+            ellipse('head','Stud',(side*.098,-.018,1.589),(.008,.009,.009),brass)
+            for name,x,y,z,r,m in [('Sclera',.037,-.101,1.618,(.02,.008,.011),ivory),
+                                   ('Iris',.036,-.107,1.618,(.009,.004,.010),ink),
+                                   ('Glint',.033,-.111,1.622,(.0026,.002,.0026),ivory)]:
+                mark(ellipse('head',name,(side*x,y,z),r,m),'eyes')
+            mark(ellipse('head','Lash',(side*.037,-.108,1.627),(.022,.004,.002),ink,-.05*side),'lid')
+            mark(ellipse('head','Brow',(side*.039,-.102,1.645),(.025,.006,.005),hair,-side*.16),'brow')
+        else:
+            ellipse('head','Eye',(side*.039,-.101,1.619),(.011,.007,.015),ink)
+            ellipse('head','Glint',(side*.039-.004,-.107,1.624),(.003,.002,.003),ivory)
+            ellipse('head','Brow',(side*.039,-.103,1.646),(.026,.006,.006),hair,-side*.18)
+        if hairdo=='cap':
+            for y,r,m in [(-.096,.043,hide),(-.112,.039,brass),(-.124,.033,steel)]:
+                bind(disc(None,(side*.047,y,1.716),r,.021,m),'head')
+    if hairdo=='cap':
+        ellipse('head','Cap',(0,.003,1.73),(.109,.118,.07),paint)
+        ellipse('head','Swept fringe',(-.026,-.089,1.69),(.089,.03,.027),hair,-.32)
+    else:
+        ellipse('head','Crown',(0,.012,1.723),(.106,.114,.075),hair)
+        for i in range(6):
+            ellipse('head','Lock',(-.049+.012*i,-.076-.005*i,1.696+.008*i),
+                    (.064,.027,.024),hair,-.49+.055*i)
+        for i in range(2):
+            ellipse('head','Slide',(.071,-.08,1.681+i*.014),(.021,.01,.004),lining,.41)
 
     bpy.ops.object.armature_add(enter_editmode=True)
     rig=bpy.context.object
@@ -623,14 +734,72 @@ def pilot(root,design):
     ik.target=target
     ik.chain_count=2
     ik.use_stretch=False
-    # A delayed glance leads the wrist, with an editable still at frame one.
-    for frame,angle in ((1,0),(16,-12),(39,10),(54,6),(81,0)):
-        head.rotation_euler.y=math.radians(design.get('look',16)+angle)
-        head.keyframe_insert('rotation_euler',frame=frame)
-    home=target.location.copy()
-    for frame,dz in ((1,0),(23,-.084),(48,.113),(60,.078),(81,0)):
-        target.location.z=home.z+dz
-        target.keyframe_insert('location',frame=frame)
+    if acting:
+        # Basis coordinates are local to the joined suit. Leave the skull and
+        # underlying weights intact when forming each expression.
+        body.shape_key_add(name='Basis')
+        smile,blink,brow=[body.shape_key_add(name=k) for k in ('Smile','Blink','Brow raise')]
+        zones={g.index:g.name[5:] for g in body.vertex_groups if g.name.startswith('Face.')}
+        for v in body.data.vertices:
+            for g in v.groups:
+                zone=zones.get(g.group)
+                if zone=='mouth':
+                    u=v.co.x/.026
+                    smile.data[v.index].co+=Vector((u*.006,u*u*.007,u*u*.012))
+                elif zone=='eyes':
+                    pt=blink.data[v.index].co
+                    pt.z=1.617+(pt.z-1.617)*.035
+                    pt.y+=.023
+                elif zone=='lid':
+                    blink.data[v.index].co.z-=.010
+                elif zone=='brow':
+                    brow.data[v.index].co.z+=.012*(1.3-abs(v.co.x)*8)
+        for k in sorted(zones,reverse=True):
+            body.vertex_groups.remove(body.vertex_groups[k])
+        spine=rig.pose.bones['spine']
+        spine.rotation_mode='XYZ'
+        free=rig.pose.bones['hand.R']
+        free.rotation_mode='XYZ'
+        free.rotation_euler.y=math.radians(55)
+        for frame,yaw,nod,lean,up,shut,lift,grip in acting:
+            for key,value in ((smile,up),(blink,shut),(brow,lift)):
+                key.value=value
+                key.keyframe_insert('value',frame=frame)
+            head.rotation_euler=(math.radians(nod),math.radians(design.get('look',0)+yaw),0)
+            head.keyframe_insert('rotation_euler',frame=frame)
+            spine.rotation_euler.x=math.radians(lean)
+            spine.keyframe_insert('rotation_euler',frame=frame)
+            for i in range(4):
+                digit=rig.pose.bones['digit'+str(i)+'.L']
+                digit.rotation_mode='XYZ'
+                digit.rotation_euler.z=grip*(1.24-.07*i)
+                digit.keyframe_insert('rotation_euler',frame=frame)
+    else:
+        # A delayed glance leads the wrist, with an editable still at frame one.
+        for frame,angle in ((1,0),(16,-12),(39,10),(54,6),(81,0)):
+            head.rotation_euler.y=math.radians(design.get('look',16)+angle)
+            head.keyframe_insert('rotation_euler',frame=frame)
+    for frame,x,y,z in design.get('wrist',[]):
+        hand=rig.pose.bones['hand.L']
+        hand.rotation_mode='XYZ'
+        hand.rotation_euler=tuple(map(math.radians,(x,y,z)))
+        hand.keyframe_insert('rotation_euler',frame=frame)
+    if 'gesture' in design:
+        for frame,x,y,z,blend,upper,fore in design['gesture']:
+            target.location=(x,y,z)
+            target.keyframe_insert('location',frame=frame)
+            ik.influence=blend
+            ik.keyframe_insert('influence',frame=frame)
+            for key,angle in (('arm.L',upper),('forearm.L',fore)):
+                bone=rig.pose.bones[key]
+                bone.rotation_mode='XYZ'
+                bone.rotation_euler.x=math.radians(angle)
+                bone.keyframe_insert('rotation_euler',frame=frame)
+    else:
+        home=target.location.copy()
+        for frame,dz in ((1,0),(23,-.084),(48,.113),(60,.078),(81,0)):
+            target.location.z=home.z+dz
+            target.keyframe_insert('location',frame=frame)
     root.scale=(design.get('height',1.8)/1.8,)*3
 
 
@@ -751,7 +920,7 @@ def build(p):
     root = pivot('Assembly',None,(0,0,0))
     design=p.get('design',{})
     if p['assembly'] in ('gantry','quay'):
-        gantry(root,p['lengths'],design)
+        gantry(root,p['lengths'],design,p['seconds'] or 5)
         if p['assembly']=='quay':
             quay(root,design)
     elif p['assembly']=='alloy':
@@ -831,14 +1000,27 @@ def setup_render(p, scene):
     scene.cycles.samples=p['samples']
     import _cycles
     scene.cycles.use_denoising=getattr(_cycles,'with_openimagedenoise',True)
-    if p['engine']=='oneapi':
+    if p['engine']=='eevee':
+        return dict(mode='eevee')
+    scene.cycles.device='CPU'
+    strict=p['engine']=='oneapi'
+    if strict or p.get('design',{}).get('compute')=='oneapi':
+        # Preferences are scoped to this isolated worker. Never save them.
         prefs=bpy.context.preferences.addons['cycles'].preferences
-        prefs.compute_device_type='ONEAPI'
-        prefs.refresh_devices()
+        try:
+            prefs.compute_device_type='ONEAPI'
+            prefs.refresh_devices()
+            devices=[d for d in prefs.devices if d.type=='ONEAPI']
+        except (TypeError,ValueError,RuntimeError):
+            devices=[]
+        if not devices:
+            valid(not strict,'no oneAPI device')
+            return dict(mode='cpu',fallback='oneAPI unavailable')
         for d in prefs.devices:
             d.use=d.type=='ONEAPI'
-        valid(any(d.use for d in prefs.devices),'no GPU')
         scene.cycles.device='GPU'
+        return dict(mode='oneapi',devices=[d.name for d in devices])
+    return dict(mode='cpu')
 
 
 def main(root):
@@ -878,7 +1060,7 @@ def main(root):
         sunset(scene)
     else:
         camera_setup(scene,center,extent,p['assembly'])
-    setup_render(p,scene)
+    report['compute']=setup_render(p,scene)
     scene.frame_end=80
     duration=p['seconds'] or (5 if p['assembly'] in ('gantry','pilot','quay') else 1)
     scene.render.fps=max(1,round(80/duration))
@@ -927,7 +1109,7 @@ def main(root):
             if p['assembly'] in ('gantry','pilot','quay','alloy'):
                 # One timeline across all actuators, including the return pose.
                 options.update(export_animation_mode='SCENE',export_anim_scene_split_object=False,
-                               export_apply=not design.get('cage',False),
+                               export_apply=not (design.get('cage',False) or design.get('acting')),
                                export_anim_slide_to_zero=True)
                 scene.frame_end=81
             bpy.ops.export_scene.gltf(filepath=str(path),use_selection=True,export_format='GLB',**options)

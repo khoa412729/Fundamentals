@@ -7,8 +7,8 @@ func _initialize() -> void:
 
 func check() -> void:
     var args := OS.get_cmdline_user_args()
-    if args.size() != 2 or args[0] not in ["pilot", "gantry"]:
-        push_error("Pass pilot or gantry and the absolute path to its generated GLB")
+    if args.size() != 2 or args[0] not in ["pilot", "courier", "gantry"]:
+        push_error("Pass pilot, courier or gantry and the absolute path to its generated GLB")
         quit(1)
         return
     GLTFDocument.register_gltf_document_extension(GLTFDocumentExtensionConvertImporterMesh.new())
@@ -37,7 +37,7 @@ func check() -> void:
     var skeletons := model.find_children("*", "Skeleton3D", true, false)
     var wrist := -1
     var payload := model.find_child("Pendant", true, false) as Node3D
-    if args[0] == "pilot":
+    if args[0] in ["pilot","courier"]:
         if skeletons.size() != 1 or not meshes[0].skin:
             quit(1)
             return
@@ -49,6 +49,19 @@ func check() -> void:
         quit(1)
         return
     player.play(clips[0])
+    if args[0] == "courier":
+        var skin := meshes[0] as MeshInstance3D
+        var blink := skin.find_blend_shape_by_name("Blink")
+        if blink < 0 or skin.get_blend_shape_count() != 3:
+            quit(1)
+            return
+        player.seek(0, true)
+        var open := skin.get_blend_shape_value(blink)
+        player.seek(13.0 * player.current_animation_length / 80, true)
+        if skin.get_blend_shape_value(blink) - open < 0.95:
+            quit(1)
+            return
+        print("Verified animated courier blink")
     var distance := 0.0
     var first := Vector3.ZERO
     var duration := player.current_animation_length

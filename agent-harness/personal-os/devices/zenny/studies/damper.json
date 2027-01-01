@@ -1,0 +1,10 @@
+{
+  "version": 1, "backend": "BLENDER_NATIVE", "assembly": "gantry",
+  "lengths": [2.3,2.4], "finish": "oxide", "views": ["hero"],
+  "engine": "cycles", "width": 480, "samples": 4, "seconds": 0, "exports": ["glb"],
+  "design": {
+    "ribs": 7, "pendulum": [0.82,0.45],
+    "poses": [[1,-26,131,0],[10,-29,129,0],[37,4,110,0],[47,5,109,0],
+              [53,4,109,0],[76,-26,131,0],[81,-26,131,0]]
+  }
+}
