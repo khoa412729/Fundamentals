@@ -465,6 +465,26 @@ Public rules and the subset without application or service conditions. Other
 conditions can still apply. Counts do not establish socket reachability.
 No address, application name, interface identity or rule label is printed.
 
+`ipv4` and `ipv6` count connected ActiveStore interfaces separately, including
+virtual or loopback interfaces. Each counts once even with multiple non-dead
+default routes. `defaultWithForwarding` counts those default-route interfaces
+reporting forwarding enabled. `defaultWithDns` counts those with one or more
+configured DNS server entries in the same address family. The resolver and
+DNS-over-HTTPS (DoH) counts cover all connected interfaces. They count entries,
+including repeated servers on different interfaces. A unique same-address
+DoH template, automatic upgrade and upgrade without UDP fallback are successive
+subsets. Missing DoH support leaves these three UNKNOWN. These observations
+do not show route selection, resolver use, application overrides, encrypted
+traffic or external reachability. The audit sends no test traffic.
+
+`secureBootOsState` reads the Windows registry boot state. `shellBitLockerCode`
+reports the raw Windows Shell property for the system volume. These are
+secondary observations. They leave any unavailable firmware and volume
+protection queries UNKNOWN. `defenderActive` counts active entries currently
+reported by Defender without querying names or paths. Zero entries do not
+establish the outcome of earlier detections. None of these fields changes
+the deployment verdict.
+
 #### Extension declarations
 
 The normal posture report reads only Chrome and Edge force-install policy

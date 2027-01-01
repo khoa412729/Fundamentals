@@ -137,9 +137,60 @@ def bindings(image, expected, version, check):
     return result
 
 
+# Join only in PowerShell. Return neither addresses nor interface identifiers.
+NETWORK = r"""
+function Measure-Network($interfaces, $routes, $dns, $doh) {
+    $counts = @{connected=0; withDefaultRoute=0; withDns=0; defaultWithDns=0;
+                defaultWithForwarding=0; resolverEntries=0; dohTemplate=0;
+                automaticUpgrade=0; automaticWithoutFallback=0}
+    $seen = @{}
+    foreach ($nic in $interfaces) {
+        if ($nic.ConnectionState -ne 'Connected') { continue }
+        $index = $nic.InterfaceIndex
+        if ($null -eq $index -or $seen.ContainsKey($index)) { throw 'invalid interface' }
+        $seen[$index] = $true
+        $counts.connected++
+        $default = @($routes | Where-Object { $_.InterfaceIndex -eq $index }).Count -gt 0
+        if ($default) {
+            $counts.withDefaultRoute++
+            if ($nic.Forwarding -eq 'Enabled') { $counts.defaultWithForwarding++ }
+        }
+        $servers = @($dns | Where-Object { $_.InterfaceIndex -eq $index } |
+                         ForEach-Object { $_.ServerAddresses } | Where-Object { $_ })
+        if ($servers.Count -gt 0) {
+            $counts.withDns++
+            if ($default) { $counts.defaultWithDns++ }
+        }
+        foreach ($server in $servers) {
+            $counts.resolverEntries++
+            $row = @($doh | Where-Object { $_.ServerAddress -eq $server -and $_.DohTemplate })
+            if ($row.Count -ne 1) { continue }
+            $counts.dohTemplate++
+            if ($row[0].AutoUpgrade -eq $true) {
+                $counts.automaticUpgrade++
+                if ($row[0].AllowFallbackToUdp -eq $false) { $counts.automaticWithoutFallback++ }
+            }
+        }
+    }
+    if ($null -eq $doh) {
+        foreach ($key in 'dohTemplate','automaticUpgrade','automaticWithoutFallback') { $counts[$key]='UNKNOWN' }
+    }
+    $counts
+}
+function Read-Network($family, $prefix) {
+    $interfaces = @(Get-NetIPInterface -AddressFamily $family -PolicyStore ActiveStore)
+    $routes = @(Get-NetRoute -AddressFamily $family -PolicyStore ActiveStore |
+                Where-Object { $_.DestinationPrefix -eq $prefix -and $_.State -ne 'Dead' })
+    $dns = @(Get-DnsClientServerAddress -AddressFamily $family)
+    $doh = $null
+    try { $doh = @(Get-DnsClientDohServerAddress) } catch {}
+    Measure-Network $interfaces $routes $dns $doh
+}
+"""
+
 # Return only fixed labels and native state. No names, paths, exclusions, keys,
 # process arguments, extension identifiers or browser profile reads.
-POSTURE = r"""
+POSTURE = NETWORK + r"""
 $ErrorActionPreference = 'Stop'
 $WarningPreference = 'SilentlyContinue'
 $ProgressPreference = 'SilentlyContinue'
@@ -161,6 +212,8 @@ $signals.firewall = Read-Signal {
     Get-NetFirewallProfile -PolicyStore ActiveStore |
         Select-Object Name,Enabled,DefaultInboundAction,DefaultOutboundAction
 }
+$signals.ipv4 = Read-Signal { Read-Network IPv4 '0.0.0.0/0' }
+$signals.ipv6 = Read-Signal { Read-Network IPv6 '::/0' }
 $signals.connectionProfiles = Read-Signal {
     $counts = @{ Private=0; Public=0; DomainAuthenticated=0; other=0 }
     Get-NetConnectionProfile | ForEach-Object {
@@ -201,7 +254,23 @@ $signals.systemDriveProtection = Read-Signal {
     $ns = 'root/CIMV2/Security/MicrosoftVolumeEncryption'
     (Get-CimInstance -Namespace $ns -ClassName Win32_EncryptableVolume -Filter $filter -Property ProtectionStatus).ProtectionStatus
 }
+# Keep OS hints separate from authoritative queries, including when access is denied.
+$signals.shellBitLockerCode = Read-Signal {
+    $volume = (New-Object -ComObject Shell.Application).Namespace(17).ParseName($env:SystemDrive)
+    $value = $volume.ExtendedProperty('System.Volume.BitLockerProtection')
+    if ($null -ne $value -and "$value" -match '^[0-9]+$') { [int]$value }
+}
 $signals.secureBoot = Read-Signal { Confirm-SecureBootUEFI }
+$signals.secureBootOsState = Read-Signal {
+    $path = 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State'
+    $value = Get-ItemPropertyValue -LiteralPath $path -Name UEFISecureBootEnabled
+    if ("$value" -in '0','1') { [bool][int]$value }
+}
+$signals.defenderActive = Read-Signal {
+    $threats = @(Get-CimInstance -Namespace root/Microsoft/Windows/Defender -ClassName MSFT_MpThreat -Property IsActive)
+    if (@($threats | Where-Object { $null -eq $_.IsActive }).Count) { throw 'incomplete status' }
+    @($threats | Where-Object { $_.IsActive -eq $true }).Count
+}
 $signals.latestReportedHotfixDay = Read-Signal {
     $latest = Get-HotFix | Where-Object InstalledOn | Sort-Object InstalledOn -Descending |
               Select-Object -First 1 -ExpandProperty InstalledOn
