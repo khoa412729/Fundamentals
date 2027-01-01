@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
+using System.Text;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -185,21 +187,28 @@ partial class Workspace : Window
         brand.Children.Add(Pearl(35));
         if(!compact)
         {
-            var title=Txt("Zenny Harness",18,"Ink",true); title.Margin=new Thickness(9,0,0,0); brand.Children.Add(title);
+            var title=Txt("Zenny Harness",18,"Ink",true); title.Margin=new Thickness(9,0,0,0); brand.Children.Add(Stack(title, new TextBlock {Text="v"+Zenny.Version, Margin=new Thickness(10,1,0,0), FontSize=12, Foreground=B("Muted")}));
         }
         nav.Children.Add(brand);
         for(int i=0;i<routes.Length;i++)
         {
             int index=i;
             var b=Btn(LabelAt(i),()=>Go(routes[index]));
-            b.ToolTip=LabelAt(i)+"   Alt+"+(i+1);
+            var hint=new ToolTip {Content=LabelAt(i)+"   Alt+"+(i+1), PlacementTarget=b,
+                Placement=System.Windows.Controls.Primitives.PlacementMode.Right};
+            b.ToolTip=hint;
+            b.GotKeyboardFocus+=delegate { if(compact && !b.IsMouseOver) hint.IsOpen=true; };
+            b.LostKeyboardFocus+=delegate { hint.IsOpen=false; };
+            b.Unloaded+=delegate { hint.IsOpen=false; };
             b.Margin=new Thickness(compact?6:10,1,compact?6:10,1);
             b.Padding=new Thickness(0); b.MinHeight=shortRail?36:44;
             b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
             links.Add(b); (i>=6?foot:nav).Children.Add(b);
         }
         healthLine=Txt("",12,"Muted",true);
-        var status=Ends(healthLine,Plain(T("Collapse or expand navigation","Thu gọn hoặc mở rộng thanh điều hướng"),"\uE700",delegate {
+        bool narrow=(ActualWidth>0?ActualWidth:Width)<960;
+        var status=Ends(healthLine,Plain(narrow?T("Choose page","Chọn trang"):T("Collapse or expand navigation","Thu gọn hoặc mở rộng thanh điều hướng"),"\uE700",delegate {
+            if(narrow) { Palette(); return; }
             Save("Compact",Pref("Compact")=="1"?"0":"1"); LayoutRail();
         }));
         status.Margin=new Thickness(compact?14:21,shortRail?2:7,10,shortRail?2:10); foot.Children.Add(status);
@@ -265,35 +274,70 @@ partial class Workspace : Window
         else return;
         e.Handled=true;
     }
+    static string FoldSearch(string text)
+    {
+        var value=new StringBuilder();
+        foreach(char c in (text??"").Normalize(NormalizationForm.FormD))
+        {
+            if(CharUnicodeInfo.GetUnicodeCategory(c)==UnicodeCategory.NonSpacingMark) continue;
+            value.Append(c=='Đ'||c=='đ'?'d':Char.ToLowerInvariant(c));
+        }
+        return value.ToString();
+    }
+    static bool Matches(string haystack,string query)
+    {
+        if(String.IsNullOrWhiteSpace(query)) return true;
+        string folded=FoldSearch(haystack);
+        return FoldSearch(query).Split((char[])null,StringSplitOptions.RemoveEmptyEntries)
+            .All(part=>folded.IndexOf(part,StringComparison.Ordinal)>=0);
+    }
+
     void Palette()
     {
         var dialog=new Window { Owner=this,WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,
-            Title=T("Commands","Lệnh"),Width=480,Height=420,Background=B("Canvas"),FontFamily=FontFamily,FontSize=14};
+            Title=T("Commands","Lệnh"),Width=530,Height=Math.Min(498,SystemParameters.WorkArea.Height),
+            MinWidth=335,MinHeight=255,Background=B("Canvas"),FontFamily=FontFamily,FontSize=14};
         var search=new TextBox();
         AutomationProperties.SetName(search,T("Search commands","Tìm lệnh"));
         var list=new ListBox { Margin=new Thickness(0,10,0,0) };
-        var commands=new Dictionary<string,Action>();
-        for(int i=0;i<routes.Length;i++) { int j=i; commands.Add(LabelAt(i)+"    Alt+"+(i+1),()=>Go(routes[j])); }
-        commands.Add(T("Export reports","Xuất báo cáo"),()=>LaunchTool("report"));
-        commands.Add("Art Studio",()=>LaunchTool("art"));
-        commands.Add(T("Copy file","Sao chép tệp"),()=>LaunchTool("copy"));
-        commands.Add(T("Browser","Trình duyệt"),()=>LaunchTool("browser"));
-        commands.Add(T("Hide to tray","Ẩn xuống khay"),HideToTray);
+        AutomationProperties.SetName(list,T("Pages and tools","Trang và công cụ"));
+        var commands=new List<Tuple<string,string,string,Action>>();
+        for(int i=0;i<routes.Length;i++)
+        {
+            int j=i;
+            commands.Add(Tuple.Create(LabelAt(i),"Alt+"+(i+1),english[i]+" "+vietnam[i]+" Alt+"+(i+1),(Action)(()=>Go(routes[j]))));
+        }
+        foreach(var tool in ToolCatalog())
+            commands.Add(Tuple.Create(tool.Title,tool.Category,tool.Keywords,(Action)(()=>LaunchTool(tool.Id))));
+        commands.Add(Tuple.Create(T("Hide to tray","Ẩn xuống khay"),"","Hide to tray Ẩn xuống khay",(Action)HideToTray));
+        var empty=Stack(Space(Txt(T("No matching page or tool","Không tìm thấy trang hoặc công cụ"),16,"Ink",true),24,6),
+            Txt(T("Try a shorter name, such as Excel or PDF.","Thử tên ngắn hơn như Excel hoặc PDF."),14,"Muted"),
+            Space(Btn(T("Browse all tools","Xem tất cả công cụ"),delegate { dialog.Close(); toolQuery=""; Go("tools"); }),18));
         Action filter=delegate {
             list.Items.Clear();
-            foreach(var key in commands.Keys.Where(k=>k.IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0))
-                list.Items.Add(new ListBoxItem {Content=key,Padding=new Thickness(12,8,12,8)});
-            if(list.Items.Count>0) list.SelectedIndex=0;
-        };
-        Action execute=delegate {
-            var item=list.SelectedItem as ListBoxItem;
-            if(item==null) return;
-            dialog.Close(); commands[(string)item.Content]();
+            string query=search.Text.Trim();
+            foreach(var cmd in commands.Where(c=>Matches(c.Item3,query))
+                .OrderBy(c=>query.Length==0 || Matches(c.Item1,query)?0:1))
+            {
+                var row=new ListBoxItem {Content=Ends(Txt(cmd.Item1),Txt(cmd.Item2,12,"Muted")),Tag=cmd.Item4,
+                    Padding=new Thickness(12,9,12,9)};
+                AutomationProperties.SetName(row,cmd.Item1);
+                row.MouseLeftButtonUp+=(o,e)=>{ e.Handled=true; dialog.Close(); cmd.Item4(); };
+                list.Items.Add(row);
+            }
+            bool any=list.Items.Count>0;
+            empty.Visibility=any?Visibility.Collapsed:Visibility.Visible;
+            list.Visibility=any?Visibility.Visible:Visibility.Collapsed;
+            if(any) { list.SelectedIndex=0; list.ScrollIntoView(list.SelectedItem); }
         };
         search.TextChanged+=delegate { filter(); };
-        list.MouseDoubleClick+=delegate { execute(); };
         dialog.PreviewKeyDown+=(o,e)=>{
-            if(e.Key==Key.Enter) execute();
+            if(e.Key==Key.Enter)
+            {
+                var item=list.SelectedItem as ListBoxItem;
+                if(item==null) return;
+                dialog.Close(); ((Action)item.Tag)();
+            }
             else if(e.Key==Key.Escape) dialog.Close();
             else if(e.Key==Key.Down || e.Key==Key.Up)
             {
@@ -307,7 +351,11 @@ partial class Workspace : Window
             e.Handled=true;
         };
         var panel=new DockPanel {Margin=new Thickness(16)};
-        DockPanel.SetDock(search,Dock.Top); panel.Children.Add(search); panel.Children.Add(list);
+        var top=Stack(Txt(T("Find a page or tool","Tìm trang hoặc công cụ"),16,"Ink",true),Space(search,9));
+        var help=Space(Txt(T("↑ ↓  Select     Enter  Open     Esc  Close","↑ ↓  Chọn     Enter  Mở     Esc  Đóng"),13,"Muted"),10);
+        DockPanel.SetDock(top,Dock.Top); panel.Children.Add(top);
+        DockPanel.SetDock(help,Dock.Bottom); panel.Children.Add(help);
+        DockPanel.SetDock(empty,Dock.Top); panel.Children.Add(empty); panel.Children.Add(list);
         dialog.Content=panel;
         dialog.Loaded+=delegate { search.Focus(); };
         filter(); dialog.ShowDialog();

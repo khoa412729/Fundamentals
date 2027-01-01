@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Threading;
+using Microsoft.Win32;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using Map = System.Collections.Generic.Dictionary<string, object>;
@@ -359,7 +360,54 @@ static class Mcp
         return root != null && root.Length >= 3;
     }
 
-    static object Dispatch(string line, ref bool initialized, Map report, BoundTask task, Scope scope)
+    // Optional attribution for the UI, never an identity or authorization signal.
+    // Keep only a recognized client label and an opaque job key in this user's
+    // volatile registry. No arguments, usernames, paths or arbitrary client text.
+    const string JobClients=@"Software\ZennyHarness\SessionJobClients";
+    static string ClientLabel(string name)
+    {
+        switch((name??"").ToLowerInvariant())
+        {
+            case "claude": case "claude-code": case "claude desktop": case "claude-ai": return "Claude";
+            case "codex": case "codex_cli_rs": case "codex-cli": case "codex-mcp-client": return "Codex";
+            case "chatgpt": case "chatgpt desktop": return "ChatGPT";
+            case "desktop commander": return "Desktop Commander";
+            default: return null;
+        }
+    }
+    static string JobLabelKey(string folder,string id)
+    {
+        string key=Path.GetFullPath(folder).TrimEnd('\\').ToUpperInvariant()+"|"+id;
+        using(var stream=new MemoryStream(Encoding.UTF8.GetBytes(key))) return Zenny.Hash(stream);
+    }
+    internal static string JobClient(string folder,string id)
+    {
+        try
+        {
+            using(var key=Registry.CurrentUser.OpenSubKey(JobClients))
+                return key==null?null:ClientLabel(key.GetValue(JobLabelKey(folder,id)) as string);
+        }
+        catch(Exception) { return null; }
+    }
+    static void RememberClient(string client,string method,Map args,Receipt reply)
+    {
+        if(client==null || reply==null || reply.isError ||
+           (method!="zenny_bundle_start" && method!="zenny_desktop_pdf" &&
+            method!="zenny_desktop_browser" && method!="zenny_desktop_readback")) return;
+        try
+        {
+            var row=new JavaScriptSerializer().Deserialize<Map>(Zenny.Json(reply.data));
+            if(Field(row,"status")!="STARTED") return;
+            string id=Field(row,"job");
+            if(!Regex.IsMatch(id,@"\A[a-f0-9]{32}\z")) return;
+            string name=JobLabelKey(Field(args,"directory"),id);
+            using(var key=Registry.CurrentUser.CreateSubKey(JobClients,RegistryKeyPermissionCheck.ReadWriteSubTree,RegistryOptions.Volatile))
+                key.SetValue(name,client);
+        }
+        catch(Exception) { /* A UI hint must never change the result of a launch. */ }
+    }
+
+    static object Dispatch(string line, ref bool initialized, ref string client, Map report, BoundTask task, Scope scope)
     {
         Map req;
         try { req = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Map>(line); }
@@ -384,6 +432,8 @@ static class Mcp
                     capabilities = new { tools = new { listChanged = false } },
                     serverInfo = new { name = "zenny-harness", version = Zenny.Version }
                 };
+                var clientInfo=args.TryGetValue("clientInfo",out raw)?raw as Map:null;
+                client=ClientLabel(clientInfo!=null && clientInfo.TryGetValue("name",out raw)?raw as string:null);
                 initialized = true;
                 break;
             case "ping": result = new Map(); break;
@@ -411,6 +461,7 @@ static class Mcp
                     if (scope != null && (name != "zenny_" + scope.Name || fields.Count != 0))
                         throw new ArgumentException();
                     result = scope != null ? scope.Execute() : task != null ? task.Execute() : Call(name, report ?? fields);
+                    if(scope==null && task==null && report==null) RememberClient(client,name,fields,result as Receipt);
                 }
                 catch (Exception e)
                 {
@@ -698,11 +749,12 @@ static class Mcp
                 using (var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)))
                 {
                     bool initialized = false;
+                    string client=null;
                     output.AutoFlush = true;
                     string line;
                     while ((line = input.ReadLine()) != null)
                     {
-                        object reply = Dispatch(line, ref initialized, report, task, scope);
+                        object reply = Dispatch(line, ref initialized, ref client, report, task, scope);
                         if (reply != null) output.WriteLine(Zenny.Json(reply));
                     }
                 }

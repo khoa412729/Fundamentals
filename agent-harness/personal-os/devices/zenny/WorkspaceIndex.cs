@@ -12,10 +12,11 @@ partial class Workspace
 {
     sealed class WorkItem
     {
-        internal string Id, Name, State, Details, Place, Folder, Source;
+        internal string Id, Name, State, Details, Place, Folder, Source, Client;
         internal DateTime Updated, Started;
         internal readonly List<string> Files = new List<string>();
-        internal string Key { get { return Folder + "|" + Id; } }
+        internal string Key { get { return (Source=="Art" ? null : Folder) + "|" + Id; } }
+        internal bool StoppedUnconfirmed { get { return Source=="Archive" && State=="STOPPED_UNCONFIRMED_NO_RETRY"; } }
         internal bool Active { get { return State == "RUNNING" || State == "PAUSED" ||
             State == "VERIFYING" || State == "STOP_REQUESTED" || State == "PAUSE_REQUESTED"; } }
         internal int Group
@@ -37,6 +38,28 @@ partial class Workspace
         internal static readonly Regex ImageType = new Regex(@"\.(png|jpe?g|webp|bmp|gif)\z", RegexOptions.IgnoreCase);
         internal static readonly Regex DocumentType = new Regex(
             @"\.(pdf|docx|xlsx|pptx|rtf|txt|md|csv|tsv|html|mp4|webm|mov|kra|blend|glb|obj|fbx)\z", RegexOptions.IgnoreCase);
+        // Retain a submission (including failed starts) unless a durable
+        // observation has the same scope, canonical folder and job ID.
+        internal static IEnumerable<WorkItem> Merge(IEnumerable<WorkItem> session, IEnumerable<WorkItem> durable)
+        {
+            var linked=new HashSet<string>(durable.Where(j=>j.Source=="Art" && j.State!="PLANNED").Select(j=>j.Id));
+            var detached=new HashSet<string>(durable.Where(j=>j.Source=="Detached").Select(j=>j.Key),
+                StringComparer.OrdinalIgnoreCase);
+            var starting=new HashSet<string>(session.Where(j=>j.Active).Select(j=>j.Id));
+            return session.Where(j=>j.Folder!=null ? !detached.Contains(j.Key) : !linked.Contains(j.Id))
+                .Concat(durable.Where(j=>j.State!="PLANNED" || !starting.Contains(j.Id)))
+                .OrderByDescending(j=>j.Updated);
+        }
+
+        internal static void BindSubmission(WorkItem item,string dir,Map response)
+        {
+            if (String.IsNullOrEmpty(dir) || response==null) return;
+            var id=Field(response,"job");
+            if (!Regex.IsMatch(id,@"\A[a-f0-9]{32}\z")) return;
+            item.Folder=dir;
+            item.Id=id;
+        }
+
         internal static bool Ordinary(string file)
         {
             return File.Exists(file) && (File.GetAttributes(file) & FileAttributes.ReparsePoint) == 0;
@@ -133,6 +156,7 @@ partial class Workspace
                     bool browser = row.ContainsKey("planHash") || row.ContainsKey("parentJob") || row.ContainsKey("steps");
                     bool report = row.ContainsKey("html") || row.ContainsKey("pdf") || row.ContainsKey("phase");
                     var item = new WorkItem { Source="Detached", Id=id, Folder=dir.FullName, Updated=pair.Value,
+                        Client=Mcp.JobClient(dir.FullName,id),
                         Name=browser ? "Edge" : report ? "Report" : "Detached", Place=Field(row,"desktop"),
                         State=Field(row,"status"), Details=Zenny.Json(row) };
                     active |= item.Active;
@@ -199,6 +223,12 @@ partial class Workspace
                 if (Field(record,"id")!=dir.Name) throw new InvalidDataException();
                 item.State=status=="STOPPED_NO_RETRY" ? "STOPPED" : status=="VERIFIED" ? "RECEIPT_ONLY" : "UNVERIFIED";
                 item.Place=Field(record,"operation");
+                object value;
+                var inner=record.TryGetValue("receipt",out value) ? value as Map : null;
+                // Same evidence as zenny_receipts.history, without dispatch.
+                if (status=="STOPPED_NO_RETRY" && item.Place=="verified_file_copy" && inner!=null &&
+                    Field(inner,"status")=="STOPPED" && Field(inner,"reason")=="BACKEND_RECEIPT_MISSING")
+                    item.State="STOPPED_UNCONFIRMED_NO_RETRY";
                 item.Updated=File.GetLastWriteTime(file);
                 item.Details=Zenny.Json(new {status=status, operation=item.Place});
                 item.Files.Add(file);
