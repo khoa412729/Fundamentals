@@ -150,8 +150,11 @@ Use the existing local logs, without starting a model session, when provider cou
 ```sh
 python3 -B agent-harness/resource/session-usage.py
 python3 -B agent-harness/resource/session-usage.py --claude-only
+python3 -B agent-harness/resource/session-usage.py --claude-starts --since 2027-01-01T00:00:00+07:00
 python3 -B agent-harness/resource/session-usage.py --since 2026-12-19T00:00:00+07:00 --until 2026-12-27T00:00:00+07:00
 ```
+
+Use `--claude-starts` to include singleton sessions. It selects each session’s earliest observed nonsynthetic assistant message with ID and timestamp **before** filtering by start time, then uses its last recorded counters, including updates after the window. Unresolved starts stay unresolved. Logical input sums ordinary, cache creation and cache read. The separate sidechain total covers completed messages ending in the window marked isSidechain or under subagents. Truncated logs, missing markers, shared IDs or file fallback can obscure attribution. Confirm fresh starts against the launch and CLI result. Never infer quota or billing from these numbers.
 
 Use `--claude-only` to skip the Codex directory. For a nonstandard Claude configuration supply `--claude-root` pointing at its projects directory. The optional bounds are inclusive start and exclusive end, applied to recorded timestamps. The default roots are the current user's Codex sessions and Claude projects directories; `--codex-root` and `--claude-root` accept alternate authorized local roots. Output contains aggregate counters and time scope only, not prompt text, session/message IDs, local paths, account metadata or rate-limit values.
 

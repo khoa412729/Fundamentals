@@ -2,25 +2,17 @@
 
 **Coding peers** — [shared instructions](../../AGENTS.md) · [handover and interruption recovery](#5-handover--resume-protocol) · [environment setup](PEER-CODING.md).
 
-**RDC Independence research (updated 27 December 2026):** [Consolidated A–D research and Codex/Claude handoff](RDC-INDEPENDENCE-RESEARCH.md) — existing RDC-compatible backend, self-host transport, Personal MCP and Embedded AI Agent; historical seven-round evidence preserved. POCO Phase 3 accepted on 24 December through Claude Remote Control and GitHub rescue; Codex in Debian completed an Android task with RDC off and resumed the same thread after a later guest boot. Completion of an interrupted model turn remains unverified. [POCO test and recovery record](RDC-INDEPENDENCE-RESEARCH.md#rdc-off-task-and-remote-control-recovery-on-poco) Build 145 verified both local MCP clients, native Claude Bash and a mobile Claude Remote Control round trip through Debian. Offline phase 5 closed. See [current plan](POCO-PRE-UXUI.md#current-state) for owner decisions and [phase 3 result](https://github.com/khoa412729/POCO/blob/main/docs/audits/2026-12-24-POCO-Phase-3-Remote-Access-Survey.md#result) for actual device evidence.
+## Current progress
 
-**Latest POCO owner direction (2026-12-28):** [POCO operational checkpoint](POCO-PRE-UXUI.md#current-state) — active development CLOSED, OPERATIONAL / MAINTENANCE. POCO Harness 6.0.3-poco/146 is signed and installed with a matching digest. The prior mobile Claude check belongs to 145. Phases 1–4 are done and phase 5 (offline AI) closed without reaching its goal. Practical use and demand-driven fixes replace the development queue; evidence gaps remain documented, not accepted by implication. The Zenny direction remains unchanged.
+1 January 2027 ICT (UTC+7). Replace rows in place. This index links to each source of truth. Check the actual device, branch and receipts before acting. A roadmap or past acceptance grants no permission.
 
-
-**Status:** owner-approved non-disruptive unified organization and practical-adoption direction, 2026-12-11. This document is the single portfolio-level work index, not a runtime registry, live telemetry, new engine, execution grant or release approval. Chat is a replaceable interface. Independent host, worker, bridge and product version tracks remain separate. Repository visibility was public at the review; publish technical metadata only, never private data, credentials, account identifiers, local paths, live ticket contents or raw receipts containing sensitive data.
-
-## Current progress — 25 December 2026, 15:25 ICT
-
-The POCO and Rift Suite rows were read again between 15:10 and 15:25. The Zenny row reflects the Windows installation checked on 1 January 2027. Sandbox was not opened during the December review. The POCO row retains the 28 December development closure and records the 1 January 2027 maintenance release. Other rows keep their own checkpoint dates.
-
-Replace this table at each portfolio checkpoint instead of adding another; each project's own record holds the detail. Times are Vietnam time (ICT, UTC+7).
-
-| Project | State | Latest verified progress | Next |
+| Project | State | Verified evidence | Next |
 | --- | --- | --- | --- |
-| [POCO](POCO-PRE-UXUI.md#current-state) | **OPERATIONAL / MAINTENANCE — development CLOSED 28 Dec** | POCO Harness [6.0.3-poco/146](https://github.com/khoa412729/POCO/actions/runs/53099541769) installed, matching signed digest, 228 JVM tests passed, seven readiness checks passed, mobile Claude Remote Control last verified on 145, phases 1–4 DONE, offline phase 5 CLOSED ([handoff](https://github.com/khoa412729/POCO/blob/main/docs/rebirth.md#current-handoff)) | Use for real work; repair actual defects on demand; monitor maintenance evidence in the current plan; no active development phase |
-| [Rift Suite](https://github.com/khoa412729/Rift-suite) | ACTIVE since 24 December, one app (B01) | The owner kept only Strategist, which is now the whole product. The new app is one HTML file that works offline, with pages for the draft, the pre-match summary, the build, the plan and updates from patch notes. Main is `48bfbd0` ([PR #12](https://github.com/khoa412729/Rift-suite/pull/12), 15:00 on 25 December), which fits the advice to each match by letting champion abilities interact ([decisions](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md)) | The owner's use of the app and fixes to it, in Rift's own sessions |
-| Sandbox | ACTIVE | Private repository; its README and roadmaps hold the status | See that repository |
-| Zenny | **OPERATIONAL / MAINTENANCE** | [Harness 1.2.0](../personal-os/devices/ZENNY.md#operational-baseline) adopted on 1 January 2027. Foundational development closed. | Check session readiness before child work. Maintain verified workflows on demand. |
+| [Personal AI OS](../production/README.md) | OPERATIONAL · v3.2 limited scope | Three production paths. [P0 architecture and continuity](../resource/USAGE-ECONOMY.md#startup-and-continuity) records the routing repair, device checks and measurements. | Use [§5](#5-handover--resume-protocol) for transitions. Monitor ordinary interruptions. |
+| [POCO](POCO-PRE-UXUI.md#current-state) | OPERATIONAL / MAINTENANCE | Android reported [6.0.3-poco/146](https://github.com/khoa412729/POCO/pull/118) and seven ready components. Mobile Claude acceptance remains on 145. | Maintain on demand. Phases 1–4 complete, offline phase 5 closed. |
+| [Zenny](../personal-os/devices/ZENNY.md#operational-baseline) | OPERATIONAL / MAINTENANCE | Shortcuts verified at 1.2.0. [Art Studio release work](../personal-os/devices/ZENNY.md#art-studio-130--release-work) has a separate owner session. | Reconcile its installation receipt before changing the baseline. Check child readiness before use. |
+| [Rift Suite](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md) | ACTIVE | One offline champion-select app, [Rift Strat Ω](https://github.com/khoa412729/Rift-suite#readme). | Continue in its product repository. |
+| [Sandbox](https://github.com/khoa412729/Sandbox) | ACTIVE | Private experiments and their roadmaps stay there. | Use the applicable project record there. |
 
 ## Cross-track direction — 28 December 2026
 
@@ -30,16 +22,9 @@ On 28 December the owner directed integration of these directions into the roadm
 | --- | --- | --- |
 | [Usage Economy](../resource/USAGE-ECONOMY.md) | MONITORING — [UE-00–UE-05](../resource/USAGE-ECONOMY.md#master-roadmap--ue-00-to-ue-05) | Use [resource recipes](../resource/README.md) and [Claude Code defaults](../resource/USAGE-ECONOMY.md#claude-code-startup). Keep [UE-06 attribution](../resource/README.md#ue-06-attribution) on demand. [Quota continuation](../resource/USAGE-ECONOMY.md#natural-usage-limits-and-continuation) verified for a manual restart. Follow the [handoff](../resource/USAGE-ECONOMY.md#handoff) for default compaction and attribution. [Claude measurements](../resource/USAGE-ECONOMY.md#claude-code-measurements-31-december-2026-ict) recorded on 31 December. |
 | [Security & Sovereignty](SECURITY-SOVEREIGNTY.md) | **MAINTENANCE** · active implementation closed 1 January 2027 | [Decision and scope](SECURITY-SOVEREIGNTY.md#maintenance-decision) · [SS-00–06 retained and SS-07–27 scoped delivery](SECURITY-SOVEREIGNTY.md#delivery-roadmap) · [SS-28–60 partial coverage](SECURITY-SOVEREIGNTY.md#ecosystem-evidence). |
-| [Zenny Harness](../personal-os/devices/ZENNY.md) | **OPERATIONAL / MAINTENANCE** | [1.2.0 workspace](../personal-os/devices/ZENNY.md#operational-baseline) adopted on 1 January 2027. Art Studio [1.3.0 source and pending device checks](../personal-os/devices/ZENNY.md#art-studio-130--release-work). Preserve the [verified scope and limits](../personal-os/devices/ZENNY.md#current-acceptance-scope). |
-| Public Internet Agent | LONG-TERM — concept | Examine a deliberately scoped public-facing execution context, separated from private data and device authority; no deployment in this work. |
+| Public Internet Agent | DEFERRED · concept | No deployment or public posting authorized. |
 
-Usage Economy builds on the [v1.2 acceptance](../resource/acceptance-v1.2.0.json) and the 27 December context-re-read observation; provider subscription savings are not yet measured. Cloud inference remains the practical baseline, with execution on the owner's devices. Preserve POCO 6.0 active-development closure, offline phase 5 closure, existing Zenny acceptance evidence. The roadmap directions do not introduce new runtime constraints, permission grants or version releases.
-
-## Device execution — operational adoption checkpoint (2026-12-15)
-
-**Zenny only since 17 December 2026:** POCO follows its [plan](POCO-PRE-UXUI.md#current-state), and the DroidPilot app named here has been replaced by POCO (renamed POCO Harness in 6.0).
-
-Zenny and POCO: **OPERATIONAL_LIMITED_SCOPE**. Routing lives in AGENTS.md and [device references](../personal-os/devices/INTEGRATION.md). Owner provisionally closed foundational capability development and moved both devices to practical use and demand-driven maintenance. See [canonical device checkpoint](../../agent-harness/personal-os/devices/OPERATIONAL-STATUS.md) for actual live acceptance, evidence boundaries and residuals. Zenny background coexistence and verified Zalo delivery; POCO verified Chrome address/navigation/scroll/pinch plus historical scoped batch workflows. Simultaneous native input overlap and long-duration reliability remain unverified. Preserve existing runtimes and active commitments. No new scheduler, runtime, permissions or release. This is not live telemetry.
+Use [device references](../personal-os/devices/INTEGRATION.md) for interactions. [Transport research](RDC-INDEPENDENCE-RESEARCH.md) and [architecture survey](ARCHITECTURE-REASSESSMENT.md) are dated evidence, available on demand.
 
 ## Owner-directed constraint ownership — 2026-12-13
 
@@ -59,7 +44,7 @@ This direction does not grant access beyond actual OS, account, connector or ser
 | Coordination | Fundamentals / Personal AI OS | One portfolio, contextual planning, reusable workflows and evidence; no new engine |
 | Execution | Zenny / POCO | Authorized local execution on the owner's devices; no independent cloud capacity |
 | Services | GitHub Actions / connected plugins | Existing schedules, CI and domain-specific tool operations, subject to their own capabilities |
-| Specialized application | Rift Suite | Separate product and domain engine; Core work resumed on 24 December 2026 (owner) |
+| Specialized application | Rift Suite | Separate product and domain engine; one offline app |
 
 ### Planning priorities
 
@@ -89,7 +74,7 @@ No synthetic baseline, invented metrics or extra scheduler. Record measurements 
 
 ### Non-disruptive work routing
 
-- B02 stays paused; B01 (Rift) resumed on 24 December 2026 at the owner's word and is one offline app since 25 December.
+- Product repositories own their implementation and release decisions.
 - Introduce practical work via existing authorized capabilities; prioritize a genuinely requested deliverable rather than a speculative infrastructure milestone. No new job or active work cancellation is authorized by this governance edit.
 - Preserve historical evidence and reconcile newer receipts before acting. Do not duplicate jobs.
 
@@ -102,7 +87,7 @@ No synthetic baseline, invented metrics or extra scheduler. Record measurements 
 | --- | --- | --- | --- |
 | G01 | Core | PASS_FRESH_CHAT_READBACK | Independent fresh-chat read of README, ROADMAP and PORTFOLIO on [prior HEAD](https://github.com/khoa412729/Fundamentals/commit/b4f3df57294801be05cf6dd2f8c379fe38e2e3e1) succeeded and live sources reconciled. No claim of automatic memory or background model. |
 | B01 | Product | ACTIVE since 2026-12-24 (owner), one app | [Rift Suite](https://github.com/khoa412729/Rift-suite) separate product: one offline champion-select app since 2026-12-25. It is not hosted online, by the owner's decision. |
-| B02 | Backlog | PAUSED | Plugin audit; do not remove or add plugins without specific owner approval. |
+| B02 | Backlog | DEFERRED | Plugin audit; do not remove or add plugins without specific owner approval. |
 
 ## 3. Existing sources of truth (link, do not copy)
 
@@ -128,4 +113,4 @@ Codex and Claude Code take turns at the owner's direction. Start at current [AGE
 ## Operational decisions
 
 [Archived decisions and earlier handovers](https://github.com/khoa412729/Fundamentals/blob/a8e930851773ac0743490fd3d6104a7c100e29de/agent-harness/operational/PORTFOLIO.md) · read on demand only.
-Stop speculative Autonomous CI development; retain merged PRs #3–5, exact-head development gate and verified existing event-driven CI (run 48995981073). Prioritize real bounded execution, fewer additional user turns, actual receipts and continuation through existing Zenny and POCO interfaces. Do not reopen the finite CI pilot or create another scheduler, worker, registry, or paid model API. Existing Android and Zalo finite grants remain closed; no implicit rearm.
+Use existing event-driven CI and device interfaces. Keep completed pilots and expired grants closed. Preserve the exact-head development gate. No new scheduler, worker, registry or paid model API.

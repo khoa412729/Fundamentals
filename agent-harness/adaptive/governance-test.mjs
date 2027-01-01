@@ -5,11 +5,8 @@ async function runGovernanceTests(g=governed(),a=adaptive(),reg,inputs){
  const out=[],check=async(name,fn)=>{try{out.push({name,passed:!!await fn()})}catch(e){out.push({name,passed:false,error:String(e)})}},reject=async fn=>{try{await fn();return false}catch{return true}};
  const r='khoa412729/Fundamentals',b='a'.repeat(40),id='adaptive-ops',z=g.m.init(g.owner),s=g.registerOps(z,b,id),held=g.step(s,b,id,'start',{id:'observe'},'ops'),grant={repo:r,goalId:id,taskId:'observe',authorized:true,accRead:true};
  await check('unified PGE link',()=>g.u.verifyLink(z,b,s)&&g.u.verifyLink(s,b,held));
- await check('held ACC route',()=>g.opsRoute(held,id,grant).range==='A1:B7');
- await check('unstarted denied',()=>reject(()=>g.opsRoute(s,id,grant)));
- await check('ACC grant revoked',()=>reject(()=>g.opsRoute(held,id,{...grant,accRead:false})));
- await check('wrong goal denied',()=>reject(()=>g.opsRoute(held,'other',grant)));
- const rows=[['Setting','Value'],['Worker mode','RUN'],['Instruction','fixture'],['Last worker UTC','2026-12-08T15:43:06.651Z'],['Last worker status','OK'],['Processed transitions',0],['Deferred row errors',0]],receipt=await g.runOps(held,id,grant,async()=>rows);
+ await check('historical state cannot reach an adapter',()=>reject(()=>g.u.route(held,g.owner,id,'observe',held.pge.goals[0].unified.bindings[0],grant)));
+ const body={goal:id,state:held.digest,status:'PASS'},receipt={...body,digest:g.p.sha256(g.p.canonical(body))};
  await check('fixture ops verification',()=>receipt.status==='PASS');
  await check('feedback verified',()=>g.feedback(held,id,receipt,receipt.digest).action==='KEEP');
  await check('tampered receipt rejected',()=>reject(()=>g.feedback(held,id,{...receipt,status:'BLOCKED'},receipt.digest)));
@@ -27,7 +24,7 @@ async function runGovernanceTests(g=governed(),a=adaptive(),reg,inputs){
  const src={path:'agent-harness/resource/benchmark.json',ref:b,blob:b},ct={id:'projection',domain:'education',kind:'context-projection',mode:'read',maxCalls:1,contract:{source:src,required:['version'],maxBytes:4096}},cg={authorized:true,taskId:'projection',domain:'education',mode:'read',pins:[[r,src.path,b,b]]};
  await check('projection extra source keys denied',()=>reject(()=>a.route({...ct,contract:{...ct.contract,source:{...src,repo:'other/repo'}}},cg,reg,inputs)));
  await check('projection permitted exact source',()=>a.route(ct,cg,reg,inputs).strategy==='project');
- await check('capability registry includes actual governed routes',()=>g.registry().governed.length===3);
+ await check('capability registry includes actual governed routes',()=>g.registry().governed.length===2);
  return out;
 }
 export {runGovernanceTests};

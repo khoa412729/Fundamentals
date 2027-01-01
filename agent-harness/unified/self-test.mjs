@@ -33,7 +33,7 @@ function runUPAHTests(u=unified(),m=orchestrator(),h=controller(),p=persistentGo
  check('ACC arbitrary range denied',()=>reject(()=>reg(z,'one',{...a,target:'Data!A1:Z1000'})));
  const ar=reg(z,'one',a),as=go(ar,{id:'one',op:'start',args:{id:'work'}});
  check('ACC disabled by default',()=>reject(()=>route(as,a)));
- check('ACC explicit grant exact range',()=>route(as,a,{...gr,accRead:true}).range==='A69:G69');
+ check('historical binding cannot dispatch with an explicit grant',()=>reject(()=>route(as,a,{...gr,accRead:true})));
  check('ACC virtual path not GitHub',()=>reject(()=>route(as,b,{...gr,accRead:true})));
  const ops=[['Setting','Value'],['Worker mode','RUN'],['Instruction','fixture'],['Last worker UTC','2026-12-08T10:33:06.650Z'],['Last worker status','OK'],['Processed transitions',1],['Deferred row errors',0]];
  check('valid Ops shape',()=>u.verifyOps(ops).processed===1);

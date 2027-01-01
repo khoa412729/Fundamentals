@@ -6,7 +6,19 @@
 
 Increase useful, verified completed work per existing AI subscription allowance, with comparable quality and actual outcomes. Reduce model/context waste, unnecessary calls, long-session rereads, redundant work and repeated handovers. Preserve completion-driven execution, required security, real task verification, the owner's choice of model/effort and manual peer switching. Efficiency is not a reason to truncate work, refuse tasks or add fixed limits.
 
-Current baseline: Personal AI OS v3.2; POCO Harness 6.0.2 build 145, hosted inference with native/device execution and existing Debian fallback; Zenny Universal Agent. POCO development and its offline phase 5 are closed, ACC/OCI retired. No dependency on local inference, additional paid APIs, new infrastructure or new product versions.
+[Current baseline](../operational/PORTFOLIO.md#current-progress) · hosted inference and local execution on existing devices. Keep working on ordinary subscriptions without assuming Pro or paid APIs.
+
+## Startup and continuity
+
+1 January 2027 ICT. P0 goal at `26a616a` on Fundamentals main — keep existing capabilities and reduce repeat context across provider and device changes. Preserve owner-led switching, current model and effort, no paid additions, no deliberate exhaustion and no new runtime. Use [§5](../operational/PORTFOLIO.md#5-handover--resume-protocol) and the current PR for live head, checks and remaining work.
+
+### Device handoff
+
+Verified POCO 146 and Zenny shortcuts at 1.2.0. [#266](https://github.com/khoa412729/Fundamentals/pull/266) already delivered the bilingual Pearl workspace and job supervision. [#273](https://github.com/khoa412729/Fundamentals/pull/273) merged Art Studio 1.3.0 source. A separate session owns release verification. Do not install over it. Reconcile the installation receipt and live shortcuts before updating the baseline. The operational ledger at revision 34 has eight completed jobs. Do not replay their effects.
+
+### Measurements
+
+[31 December cloud comparison](#comparison-results) recorded 91,728 and 92,980 logical input on Opus, with changing tool inventories. Keep cloud observations separate from the new local CLI observations below. The historical cloud profile was unavailable here.
 
 ## Existing evidence
 

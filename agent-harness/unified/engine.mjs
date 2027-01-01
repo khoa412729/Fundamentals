@@ -1,6 +1,5 @@
 import {orchestrator} from '../orchestration/engine.mjs';
 import {persistentGoalEngine} from '../persistent-goals/engine.mjs';
-const ACC_BOOK='1voJaGXWLk--TPOv5Xs3-ApwFSjCiHVS_r6O-nKByBXQ';
 const REPO='khoa412729/Fundamentals';
 const WORKSPACE='agent-harness/unified/workspaces/';
 const ACC_TARGETS={ops:{sheet:'Ops',range:'A1:B7'},system:{sheet:'Commands',range:'A69:G69'}};
@@ -30,7 +29,7 @@ function unified(m=orchestrator(),p=persistentGoalEngine()){
   const g=s.pge.goals.find(x=>x.id===goalId),b=g.unified.bindings.find(x=>x.taskId===taskId);
   need(same(request,b)&&m.permits(s,actor,goalId,claim(b)),'effect not bound');
   if(b.adapter==='github')return {adapter:'github',repository:REPO,path:b.target,mode:'write'};
-  need(grant.accRead===true,'ACC disabled');return {adapter:'acc',workbook:ACC_BOOK,...ACC_TARGETS[b.target],mode:'read'};
+  throw Error('retired adapter');
  }
  function verifyAccSystem(row){
   need(Array.isArray(row)&&row.length===7&&row[0]==='V060-SMOKE-SYSTEM-001'&&row[1]==='JOB_SYSTEM_CHECK'&&row[2]==='DONE'&&typeof row[4]==='string'&&Number.isFinite(Date.parse(row[4])),'unexpected ACC row');

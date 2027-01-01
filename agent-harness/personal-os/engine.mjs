@@ -9,7 +9,7 @@ import {createDocumentCapability} from './document-capability.mjs';
 function createOS(catalog=catalogV3()){
  const p=persistentGoalEngine(),o=operational(),a=autonomous(o,p),l=learning(p),r=resourceOptimizer(p);
  if(p.canonical(catalog)!==p.canonical(catalogV3()))throw Error('catalog pin mismatch');
- const os=domainReviewCore({p,operational:o,autonomous:a,learning:l,catalog});
+ const {storedPlan,...os}=domainReviewCore({p,operational:o,autonomous:a,learning:l,catalog});
  function bootstrapView(s,source,maxBytes=2048){o.validate(s);if(source.path!=='agent-harness/operational/registry.json')throw Error('registry source required');const required=['version','owner','revision','digest','parentBlob','parentDigest'];const packet=r.context(s,{required,optional:['event'],source,maxBytes});r.verifyContext(s,packet,required,source);return {packet,fullBytes:r.size(s),active:s.jobs.filter(j=>j.status==='ACTIVE').map(j=>({id:j.id,kind:j.kind,status:j.status})),limitations:'preflight only; full validated registry and ancestry required for effects'};}
  const doc=createDocumentCapability(p);
  function route(text){

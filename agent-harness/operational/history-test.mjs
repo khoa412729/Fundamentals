@@ -15,5 +15,12 @@ test('a changed ACC receipt is rejected',()=>{const event=structuredClone(chain[
 test('no new unified operations job',()=>{const id='another-unified-review';assert.throws(()=>o.apply(registry,blob(texts.at(-1)),{op:'register',id,priority:10,request:{...job.request,id},grant:grant(id)}),/retired/)});
 test('ACC requests have no route',()=>{for(const t of ['observe acc','kiểm tra trạng thái ACC'])assert.equal(os.route(t).kind,'UNSUPPORTED')});
 test('ACC requests cannot be registered',()=>{const id='new-acc-job';assert.throws(()=>os.register(id,['observe acc'],{accRead:true,authorized:true,goalId:id,origin:'user-turn',repo:'khoa412729/Fundamentals',taskId:'observe'}))});
+test('old register commands verify but cannot be submitted even to their original base',()=>{
+ for(const id of ['v21-acc-health','v30-domain-review','acc-v2-unified-operations-review']){
+  const i=chain.findIndex(s=>s.event?.op==='register'&&s.event.id===id);
+  assert.ok(i>0);
+  assert.throws(()=>o.apply(chain[i-1],blob(texts[i-1]),chain[i].event),/retired/);
+ }
+});
 console.log(JSON.stringify({total:results.length,passed:results.filter(x=>x.passed).length,failed:results.filter(x=>!x.passed)}));
 if(results.some(x=>!x.passed))process.exitCode=1;

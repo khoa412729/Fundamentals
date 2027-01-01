@@ -2,7 +2,8 @@ import {operational} from './engine.mjs';
 import {persistentGoalEngine} from '../persistent-goals/engine.mjs';
 async function runOperationalTests(o,genesis){
  const p=persistentGoalEngine(),out=[],b='a'.repeat(40),r='khoa412729/Fundamentals',hash=x=>p.sha256(p.canonical(x)),seal=x=>({...x,digest:hash(x)}),test=async(name,fn)=>{try{out.push({name,passed:!!await fn()})}catch(e){out.push({name,passed:false,error:String(e)})}},reject=async fn=>{try{await fn();return false}catch{return true}};
- const spec={id:'fixture-acc',priority:20,request:{intent:'observe-acc',goalId:'fixture-acc',mode:'read'},grant:{repo:r,goalId:'fixture-acc',taskId:'observe',authorized:true,accRead:true}},edu={id:'fixture-edu',priority:10,request:{id:'fixture-edu',intent:'review-lesson',domain:'education',mode:'read',source:{path:'agent-harness/unified/workspaces/education/causal-reasoning.md',ref:b,blob:b}},grant:{authorized:true,taskId:'fixture-edu',domain:'education',mode:'read',pins:[[r,'agent-harness/unified/workspaces/education/causal-reasoning.md',b,b]]}};
+ const edu={id:'fixture-edu',priority:10,request:{id:'fixture-edu',intent:'review-lesson',domain:'education',mode:'read',source:{path:'agent-harness/unified/workspaces/education/causal-reasoning.md',ref:b,blob:b}},grant:{authorized:true,taskId:'fixture-edu',domain:'education',mode:'read',pins:[[r,'agent-harness/unified/workspaces/education/causal-reasoning.md',b,b]]}};
+ const spec={...edu,id:'priority-lesson',priority:20,request:{...edu.request,id:'priority-lesson'},grant:{...edu.grant,taskId:'priority-lesson'}};
  const go=(s,c)=>o.apply(s,b,c),s1=go(genesis,{op:'register',...spec}),s2=go(s1,{op:'register',...edu}),held=go(s2,{op:'start',id:spec.id});
  await test('genesis has nine imported terminal references',()=>o.validate(genesis)&&genesis.history.length===9);
  await test('deterministic priority dispatch',()=>o.select(s2).id===spec.id);
@@ -14,9 +15,10 @@ async function runOperationalTests(o,genesis){
  await test('historical id reuse denied',()=>reject(()=>go(genesis,{op:'register',...spec,id:genesis.history[0].id})));
  await test('write rejected',()=>reject(()=>o.classify({intent:'observe-acc',mode:'write'})));
  await test('unknown workflow rejected',()=>reject(()=>o.classify({intent:'arbitrary',mode:'read'})));
- await test('no fresh grant prevents effects',async()=>{let n=0;const denied=await reject(()=>o.execute(held,spec.id,{...spec.grant,authorized:false},null,null,{acc:()=>{n++}}));return denied&&n===0});
- await test('unstarted execution rejected',()=>reject(()=>o.execute(s2,spec.id,spec.grant,null,null,{acc:()=>[]})));
- const rows=[['Setting','Value'],['Worker mode','RUN'],['Instruction','fixture'],['Last worker UTC','2026-12-08T16:53:07Z'],['Last worker status','OK'],['Processed transitions',0],['Deferred row errors',0]],ok=await o.execute(held,spec.id,spec.grant,null,null,{acc:async()=>rows});
+ await test('no fresh grant prevents effects',async()=>{let n=0;const denied=await reject(()=>o.execute(held,spec.id,{...spec.grant,authorized:false},null,null,{github:()=>{n++}}));return denied&&n===0});
+ await test('unstarted execution rejected',()=>reject(()=>o.execute(s2,spec.id,spec.grant,null,null,{github:()=>[]})));
+ const content=['## Teacher instructions',...[1,2,3,4,5,6].flatMap(n=>[n+'. Prompt','A'+n+'. Answer'])].join('\n');
+ const ok=await o.execute(held,spec.id,spec.grant,null,null,{github:async()=>({sha:b,content})});
  await test('successful receipt',()=>ok.status==='PASS');
  const forged=seal({goal:spec.id,state:held.jobs.find(j=>j.id===spec.id).state.digest,status:'PASS'});
  await test('self-sealed shapeless receipt denied',()=>reject(()=>go(held,{op:'finish',id:spec.id,receipt:forged,evidenceBlob:b,trustedDigest:forged.digest})));
@@ -25,8 +27,8 @@ async function runOperationalTests(o,genesis){
  await test('wrong final evidence rejected',()=>reject(()=>go(finished,{op:'complete',id:spec.id,evidenceBlob:'b'.repeat(40)})));
  const done=go(finished,{op:'complete',id:spec.id,evidenceBlob:b});
  await test('complete selects next workflow',()=>o.select(done).id===edu.id);
- const badRows=JSON.parse(JSON.stringify(rows));badRows[1][1]='PAUSE';let fail=held;
- for(let attempt=0;attempt<2;attempt++){if(attempt)fail=go(fail,{op:'start',id:spec.id});const x=await o.execute(fail,spec.id,spec.grant,null,null,{acc:async()=>badRows});fail=go(fail,{op:'finish',id:spec.id,receipt:x,evidenceBlob:b,trustedDigest:x.digest});}
+ let fail=held;
+ for(let attempt=0;attempt<2;attempt++){if(attempt)fail=go(fail,{op:'start',id:spec.id});const x=await o.execute(fail,spec.id,spec.grant,null,null,{github:async()=>({sha:b,content:''})});fail=go(fail,{op:'finish',id:spec.id,receipt:x,evidenceBlob:b,trustedDigest:x.digest});}
  await test('exhausted failure can reach terminal blocked',()=>{const stop=go(fail,{op:'stop',id:spec.id});return stop.jobs.find(j=>j.id===spec.id).status==='BLOCKED'&&o.select(stop).id===edu.id});
  await test('tampered ledger rejected',()=>reject(()=>o.validate({...done,revision:999})));
  await test('forged kind rejected despite reseal',()=>{const {digest,...body}=done;const n=JSON.parse(JSON.stringify(body));n.jobs.find(j=>j.id===edu.id).kind='unknown';return reject(()=>o.validate(seal(n)))});
