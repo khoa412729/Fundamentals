@@ -64,6 +64,7 @@ jobs:
       - run: node agent-harness/self-test.mjs
       - run: node agent-harness/persistent-goals/self-test.mjs
       - run: node --test agent-harness/resource/git-context-test.mjs
+      - run: node --test agent-harness/resource/context-handoff-test.mjs
       - run: python3 -B agent-harness/resource/session-usage-test.py
       - run: python3 -B agent-harness/resource/poco-job-receipt-test.py
       - run: python3 -B agent-harness/resource/git-copy-receipt-test.py
