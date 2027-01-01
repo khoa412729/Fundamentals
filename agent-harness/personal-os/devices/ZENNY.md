@@ -53,6 +53,8 @@
 
 ### Session startup and measurements
 
+Installed 0.25.1 alongside the previous 0.24.1 image. The new image and
+its rollback passed deployment checks with all declared inputs verified.
 The [0.25 series](https://github.com/khoa412729/Fundamentals/pull/258) packages
 the reviewed session files with the dispatcher. On 1 January 2027 the new
 package verified 25 parent inputs and 142 child inputs, all local to the
@@ -73,8 +75,9 @@ workflows still require their respective environments.
 * UI Automation identified the previously missed Windows access dialog as
   CrossDeviceResume.exe in the Windows Client package. It used DirectUI.
   The child check verified the shell process, full path, access message and
-  sole OK button before dismissal. The next scan found no such dialog.
-  The Windows component's own access failure is separate from the viewer.
+  sole OK button before dismissal. The error recurred on the next
+  sign-in. A bounded check in the verified child closed the matching dialog
+  and independently confirmed zero remaining matches. The Windows component's own access failure is separate from the viewer.
 * The owner confirmed using the physical touchpad. Windows reported 29
   horizontal and 30 vertical hardware movements. All 59 matched independent
   window geometry, with zero injected movements. Windows classified the

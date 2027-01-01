@@ -237,17 +237,27 @@ def share_session_receipts(engine):
     script = r"""
 $ErrorActionPreference = 'Stop'
 $user = [Security.Principal.WindowsIdentity]::GetCurrent().User
-$acl = Get-Acl -LiteralPath '.'
-$owner = $acl.GetOwner([Security.Principal.SecurityIdentifier])
-if ($owner -ne $user -and $owner.Value -ne 'S-1-5-32-544') { throw 'Owner' }
+$folder = [IO.DirectoryInfo]::new([Environment]::CurrentDirectory)
+if ($folder.Name -ne 'engine') { exit 11 }
+# Write only the DACL. Reapplying a whole security descriptor, including
+# group/owner, can require unrelated privileges in a hosted Windows runner.
+$acl = $folder.GetAccessControl([Security.AccessControl.AccessControlSections]::Access)
 $scope = [Security.AccessControl.PropagationFlags]::InheritOnly -bor [Security.AccessControl.PropagationFlags]::NoPropagateInherit
-$rule = [Security.AccessControl.FileSystemAccessRule]::new($user, 'Read', 'ObjectInherit', $scope, 'Allow')
+$rule = [Security.AccessControl.FileSystemAccessRule]::new($user,
+    [Security.AccessControl.FileSystemRights]::Read,
+    [Security.AccessControl.InheritanceFlags]::ObjectInherit, $scope,
+    [Security.AccessControl.AccessControlType]::Allow)
 $acl.AddAccessRule($rule)
-Set-Acl -LiteralPath '.' -AclObject $acl
+$folder.SetAccessControl($acl)
+$rules = $folder.GetAccessControl().GetAccessRules($true,$false,[Security.Principal.SecurityIdentifier])
+if (!($rules | Where-Object { $_.IdentityReference -eq $user -and
+    $_.AccessControlType -eq 'Allow' -and ($_.InheritanceFlags -band [Security.AccessControl.InheritanceFlags]::ObjectInherit) -and
+    ($_.FileSystemRights -band 1) })) { exit 12 }
 """
-    if subprocess.run([str(shell), "-NoProfile", "-NonInteractive", "-Command", script],
-                      cwd=engine, capture_output=True).returncode:
-        raise Conflict("SESSION_RECEIPT_ACL")
+    result = subprocess.run([str(shell), "-NoProfile", "-NonInteractive", "-Command", script],
+                            cwd=engine, capture_output=True)
+    if result.returncode:
+        raise Conflict("SESSION_RECEIPT_ACL_" + str(result.returncode))
 
 
 def publish(stage, target):
