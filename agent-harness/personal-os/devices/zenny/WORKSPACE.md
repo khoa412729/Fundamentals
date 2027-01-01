@@ -5,6 +5,14 @@
 Toolbox search and Art Studio open the [material exporter](README.md#material-maker-18).
 The Jobs and Outputs pages include receipts saved by the local CLI and MCP server.
 
+On 1 January 2027, launches from the grouped Desktop shortcut and Start
+Menu both opened 1.2.0. Toolbox search returned Material Maker. The
+deployment audit verified the current and previous images, five attribution
+files and both launcher manifests (25 parent and 142 child files). If a
+clean Windows checkout reports mismatched attribution files, check the
+working tree with `git ls-files --eol` against [.gitattributes](.gitattributes)
+before replacing any files. Git can hide CRLF differences in a clean diff.
+
 ## 1.1.2 · Windows follow-up
 
 * Reproduced a lost image selection after following its job. Jobs and

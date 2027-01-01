@@ -97,6 +97,9 @@ image without those prerequisites cannot bootstrap from the EXE alone.
 * Run [switch_shortcuts.ps1](switch_shortcuts.ps1) with SourceExe,
   SourceSha256, TargetExe, ExpectedSha256 and a new BackupDirectory after
   verifying the release. It checks both old links and stages both replacements.
+  If the shortcut is in a folder directly under Desktop, include
+  `-DesktopSubfolder "My tools"` with the actual folder name on both
+  upgrade and rollback. The script leaves other Desktop links alone.
   Keep the returned receiptSha256 separately. To restore, pass the same
   parameters plus -Rollback and -ReceiptSha256. Changed links need inspection.
 * A fresh queue cannot indicate whether an earlier request completed. Use

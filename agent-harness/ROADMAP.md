@@ -90,6 +90,6 @@ Reuse existing Personal AI OS v3.2 and specialized systems through authorized ad
 
 **31 December — [Security & Sovereignty](operational/SECURITY-SOVEREIGNTY.md) · runtime adoption PARTIAL.** Extend the verified foundation at individual execution boundaries. SS-07–11 cover scoped execution, credential isolation, provenance, disclosure and regression recovery. [Current evidence](operational/SECURITY-SOVEREIGNTY.md#runtime-handoff) separates hosted tests, device results and outstanding work.
 
-**1 January 2027 · [Zenny Harness 1.0.0](personal-os/devices/ZENNY.md#operational-baseline) · OPERATIONAL / MAINTENANCE.** Foundational development is closed. Use the [Windows application](personal-os/devices/zenny/README.md) for daily work and maintain the verified workflows as needed.
+**1 January 2027 · [Zenny Harness 1.2.0](personal-os/devices/ZENNY.md#operational-baseline) · OPERATIONAL / MAINTENANCE.** Foundational development is closed. Use the [Windows application](personal-os/devices/zenny/README.md) for daily work and maintain the verified workflows as needed.
 
 [Architecture reassessment and provider portability](operational/ARCHITECTURE-REASSESSMENT.md) · Design proposal in Vietnamese with source evidence and acceptance scenarios. Consult for architecture decisions. Current work remains in the [portfolio](operational/PORTFOLIO.md).

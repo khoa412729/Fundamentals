@@ -7,12 +7,20 @@ param(
     [Parameter(Mandatory=$true)][string]$TargetExe,
     [Parameter(Mandatory=$true)][string]$ExpectedSha256,
     [Parameter(Mandatory=$true)][string]$BackupDirectory,
-    [switch]$Rollback, [string]$ReceiptSha256
+    [switch]$Rollback, [string]$ReceiptSha256,
+    [string]$DesktopSubfolder = ''
 )
 $ErrorActionPreference = 'Stop'
 $folders = [ordered]@{
     Desktop = [Environment]::GetFolderPath('DesktopDirectory')
     Programs = [Environment]::GetFolderPath('Programs')
+}
+if ($DesktopSubfolder) {
+    if ($DesktopSubfolder.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or
+        $DesktopSubfolder -match '[ .]$' -or !$folders.Desktop) {
+        throw 'Expected a single folder name directly under Desktop'
+    }
+    $folders.Desktop = [IO.Path]::Combine($folders.Desktop, $DesktopSubfolder)
 }
 $held = [Collections.Generic.List[IO.FileStream]]::new()
 $items = @()
@@ -124,11 +132,14 @@ try {
         if ($actual -ne $ReceiptSha256) { throw 'Backup receipt changed' }
         $record = [Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json
         if ($record.source -ne $SourceSha256 -or $record.target -ne $ExpectedSha256) { throw 'Backup image mismatch' }
+        # Original receipts predate subfolder support and refer to Desktop itself.
+        if ([string]$record.desktopSubfolder -ne $DesktopSubfolder) { throw 'Backup folder mismatch' }
     } else {
         if ($ReceiptSha256 -or (Test-Path -LiteralPath $BackupDirectory)) { throw 'Use a fresh backup directory' }
         New-Item -Path $BackupDirectory -ItemType Directory | Out-Null
         Assert-ShortcutPath $BackupDirectory $true
         $record = @{source=$SourceSha256; target=$ExpectedSha256}
+        if ($DesktopSubfolder) { $record.desktopSubfolder = $DesktopSubfolder }
     }
     foreach ($item in $items) {
         $name = $item.name
