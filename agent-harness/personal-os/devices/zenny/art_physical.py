@@ -42,14 +42,29 @@ def progress_raster(w,h,canvas,sheet=None):
 def simulate(root):
     start = time.monotonic()
     next_poll = start
+    next_report = start + 1.
+
+    def progress(state):
+        nonlocal next_report
+        now = time.monotonic()
+        report.update(status=state,elapsedMs=int(1000*(now-start)))
+        record('progress.json',report)
+        next_report = now + 1.
+
     def control():
         nonlocal next_poll
         now = time.monotonic()
         if now < next_poll:
             return
         next_poll = now + .05
-        while (root/'pause').exists() and not (root/'cancel').exists():
-            time.sleep(.1)
+        if (root/'pause').exists():
+            progress('PAUSED')
+            while (root/'pause').exists() and not (root/'cancel').exists():
+                time.sleep(.1)
+            if not (root/'cancel').exists():
+                progress('RUNNING')
+        elif now >= next_report:
+            progress('RUNNING')
         if (root/'cancel').exists():
             raise InterruptedError()
 
@@ -59,7 +74,7 @@ def simulate(root):
             json.dump(data,f)
         os.replace(temp,root/name)
 
-    report = dict(strokes=0)
+    report = dict(strokes=0,job=root.name,backend=PHYSICAL,phase='preflight')
     try:
         return paint_plan(root, start, control, record, report)
     except InterruptedError:
@@ -76,10 +91,10 @@ def paint_plan(root, start, control, record, report):
     report.update(version=1, backend=PHYSICAL,method='local-dry-bristle',job=root.name,
                   plan=hashlib.sha256(raw).hexdigest(), canvas=p['canvas'],total=len(strokes),
                   downgrades=['dry passes','no wet diffusion'])
-    report.update(status='RUNNING')
-    record('progress.json', report)
+    report.update(status='RUNNING',phase='painting')
     if 'wet' in p:
         return wet_paint(root, p, strokes, report, record, start, texture, control)
+    record('progress.json', report)
     canvas = bytearray([240,231,209])*(w*h)
     pigment = bytearray(w*h)
     mask = selection_bytes(p['selection'],w,h) if 'selection' in p else None
@@ -160,10 +175,12 @@ def paint_plan(root, start, control, record, report):
         record('done.json',dict(status='CANCELLED',strokes=n))
         return
     project.publish(report)
+    report.pop('phase',None)
     with (root/'final.png').open('xb') as f:
         f.write(final)
     report.update(png=hashlib.sha256(final).hexdigest(), journal=hash_file(root/'journal.jsonl'),
                   status='EXPORTED', coverage=round(1-pigment.count(0)/len(pigment),4))
+    report.update(elapsedMs=int(1000*(time.monotonic()-start)))
     record('done.json',report)
 
 
@@ -426,6 +443,7 @@ def wet_paint(root, plan, strokes, report, record, start, texture, control):
     if 'brushes' in plan:
         report['downgrades'].append('MyPaint v3 subset: radius and opacity pressure curves, static '
                                     'ellipse, hardness and smudge. Zenny spacing, pigment and paper.')
+    record('progress.json',report)
     n = 0
     try:
         with OutputLayers(root,w,h,canvas) as project, (root/'journal.jsonl').open('x') as log:
@@ -443,6 +461,7 @@ def wet_paint(root, plan, strokes, report, record, start, texture, control):
                     sheet = Wash(plan, texture, mask)
                 sheet.deposit(stroke,n+1,control)
                 n += 1
+                report['strokes'] = n
                 log.write(json.dumps(stroke)+'\n')
                 if n%plan['batch']==0 or n==len(strokes):
                     log.flush()
@@ -471,8 +490,10 @@ def wet_paint(root, plan, strokes, report, record, start, texture, control):
     with (root/'final.png').open('xb') as f:
         f.write(preview)
     project.publish(report)
+    report.pop('phase',None)
     report.update(status='EXPORTED',png=hashlib.sha256(preview).hexdigest(),
                   journal=hash_file(root/'journal.jsonl'))
+    report.update(elapsedMs=int(1000*(time.monotonic()-start)))
     record('done.json',report)
 
 

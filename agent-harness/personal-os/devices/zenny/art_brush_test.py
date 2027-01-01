@@ -169,6 +169,29 @@ class WetPaint(unittest.TestCase):
             new = dict(p,ops=[dict(op,**{key:.7}) for op in p['ops']])
             self.assertNotEqual(report['png'],self.paint(key,new)['png'])
 
+    def test_pause_before_preflight(self):
+        value = dict(self.plan,batch=100)
+        (self.root/'plan.json').write_text(json.dumps(value))
+        (self.root/'pause').touch()
+        import time
+        with subprocess.Popen([sys.executable,'-I','-B','-S','-',str(self.root)],
+                              stdin=subprocess.PIPE) as proc:
+            try:
+                proc.stdin.write(self.code)
+                proc.stdin.close()
+                deadline = time.monotonic()+10
+                while not (self.root/'progress.json').exists() and time.monotonic()<deadline:
+                    time.sleep(.02)
+                progress = json.loads((self.root/'progress.json').read_bytes())
+                self.assertEqual((progress['phase'],progress['status']),('preflight','PAUSED'))
+                self.assertFalse((self.root/'journal.jsonl').exists())
+            finally:
+                (self.root/'pause').unlink()
+            self.assertEqual(proc.wait(timeout=20),0)
+        progress = json.loads((self.root/'progress.json').read_bytes())
+        self.assertEqual(progress['method'],'local-wet-pigment')
+        self.assertEqual(progress['checkpoint'],2)
+
     def test_materials(self):
         report = self.paint('wet',self.plan)
         self.paint('cancel',self.plan,True)
