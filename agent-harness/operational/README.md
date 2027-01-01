@@ -35,8 +35,8 @@ Use the [recovery guide](../autonomous/README.md) for held intent reconciliation
 
 ## v3.0 extension
 
-Registry revision 30, seven completed jobs, nine imported historical references. Use [Personal AI OS](../personal-os/README.md) and final accepted engine pins. Document jobs use an exact scoped GitHub source batch on the same ledger. Older counts above are historical. Never downgrade to an engine that does not validate document jobs. No learning policy changes.
+Registry revision 34, eight completed jobs, nine imported historical references. Use [Personal AI OS](../personal-os/README.md) and final accepted engine pins. Document jobs use an exact scoped GitHub source batch on the same ledger. Older counts above are historical. Never downgrade to an engine that does not validate document jobs. No learning policy changes.
 
-## Retired: ACC
+## Historical verification
 
 ACC was deleted on 25 December 2026. The registry still holds its records: the `acc` jobs, and revisions 31 to 34 for the job `acc-v2-unified-operations-review`. They stay because every revision is chained to the one before it. [`unified-operations-history.mjs`](unified-operations-history.mjs) recognizes only that recorded job so that the chain validates, and refuses to run it or register another; [`history-test.mjs`](history-test.mjs) replays all snapshots and checks this.

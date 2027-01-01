@@ -20,8 +20,15 @@ async function runV30Tests(os,o,a,p,catalog,genesis){
     &&createHash("sha256").update(p.canonical(output)).digest("hex")===pin.output;
   });
  });
- await test("five supported domains",()=>catalog.routes.every(x=>os.route(x.aliases[0]).domain===x.domain));
- await test("Vietnamese aliases",()=>catalog.routes.every(x=>os.route(x.aliases.at(-1)).id===x.id));
+ const active=catalog.routes.filter(r=>r.domain!=="operations");
+ await test("four supported domains and all their aliases",()=>active.length===4&&active.every(x=>x.aliases.every(a=>os.route(a).id===x.id)));
+ await test("archived aliases never route or enter a mixed batch",async()=>{
+  const old=catalog.routes.find(r=>r.domain==="operations");
+  const mixed={...grant,pins:[...grant.pins,[old.repo,old.path,old.ref,old.blob]]};
+  return old.aliases.every(a=>os.route("  "+a.toUpperCase()+"!").kind==="UNSUPPORTED")
+    && await reject(()=>os.plan([...texts,old.aliases[0]],mixed))
+    && await reject(()=>os.register(id,[old.aliases[0]],{...grant,pins:mixed.pins.slice(1)}));
+ });
  await test("normalize case and punctuation",()=>os.route("  REVIEW LESSON!  ").id==="review-lesson");
  await test("unknown unsupported",()=>os.route("do whatever is needed").kind==="UNSUPPORTED");
  await test("mixed intent not guessed",()=>os.route("review lesson and send email").kind==="UNSUPPORTED");

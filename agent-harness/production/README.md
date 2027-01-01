@@ -1,6 +1,6 @@
 # Personal AI OS v3.2 — Production Adoption
 
-Three scoped production paths over the existing Personal AI OS, no new engine. The fourth, an ACC health report, was removed with ACC on 25 December 2026; the acceptance, checkpoint and inventory below still count it. This release is a host-operated adoption catalog, not automatic activation. Use [catalog.json](catalog.json) to select an appropriate method, then read only its pinned sources, apply the existing PROTOCOL and current user authorization. Do not treat stored intent as permission.
+Three scoped production paths over the existing Personal AI OS, no new engine. The acceptance, checkpoint and inventory describe the original four-path snapshot. This release is a host-operated adoption catalog, not automatic activation. Use [catalog.json](catalog.json) to select an appropriate method, then read only its pinned sources, apply the existing PROTOCOL and current user authorization. Do not treat stored intent as permission.
 
 | Domain | Deliverable | Validation boundary |
 |---|---|---|

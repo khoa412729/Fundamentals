@@ -9,8 +9,14 @@ function documentCapability(p, core, catalog) {
   need(req&&Object.keys(req).sort().join(",")==="domain,id,intent,mode,planDigest,texts"&&req.intent==="review-domain-batch"&&req.domain==="cross-domain"&&req.mode==="read"&&typeof req.id==="string"&&/^[a-z0-9-]{1,64}$/.test(req.id),"document request schema");
   need(grant?.taskId===req.id&&grant.domain===req.domain&&grant.authorized===true&&grant.origin==="user-turn","document grant");
   need(fields(grant,"authorized,domain,mode,origin,pins,repo,taskId"),"unexpected document grant fields");
-  const plan=os.plan(req.texts,grant);need(plan.digest===req.planDigest,"document plan digest");
+  const plan=os.storedPlan(req.texts,grant);need(plan.digest===req.planDigest,"document plan digest");
   const sort=x=>x.map(y=>p.canonical(y)).sort();need(same(sort(grant.pins),sort(plan.uniquePins)),"exact document grant scope");return plan;
+ }
+ function current(plan){return plan.items.every(item=>item.domain!=="operations");}
+ function validateNewRequest(req,grant){
+  const plan=validateRequest(req,grant);
+  need(current(plan),"retired document route");
+  return plan;
  }
  function registration(id,texts,grant,priority=10){const plan=os.plan(texts,grant),request={id,intent:"review-domain-batch",domain:"cross-domain",mode:"read",texts,planDigest:plan.digest};validateRequest(request,grant);return {op:"register",id,priority,request,grant};}
  function verifyReceipt(j,x){
@@ -38,13 +44,13 @@ function documentCapability(p, core, catalog) {
  }
  async function run(j,freshGrant,adapter){
   need(same(j.grant,freshGrant)&&freshGrant.authorized===true&&typeof adapter==="function","current document scope required");
-  const plan=validateRequest(j.request,freshGrant),q=j.state.goals.find(x=>x.id===j.id);need(q?.state.tasks.some(t=>t.id==="observe"&&t.status==="RUNNING")&&q.scope===hash({task:j.request,grant:freshGrant}),"held document intent required");
+  const plan=validateNewRequest(j.request,freshGrant),q=j.state.goals.find(x=>x.id===j.id);need(q?.state.tasks.some(t=>t.id==="observe"&&t.status==="RUNNING")&&q.scope===hash({task:j.request,grant:freshGrant}),"held document intent required");
   let calls=0,result;
   try{result=await os.execute(j.request.texts,freshGrant,plan,async pin=>{calls++;const f=await adapter({repo:pin[0],path:pin[1],ref:pin[2],blob:pin[3],mode:"read"});return {pin:[pin[0],pin[1],pin[2],f.sha],blob:f.sha,content:f.content};});}
   catch{return seal({goal:j.id,state:j.state.digest,planDigest:plan.digest,status:"BLOCKED",result:null,errorClass:"READ_OR_REVIEW_FAILURE",calls});}
   const x=seal({goal:j.id,state:j.state.digest,planDigest:plan.digest,status:"PASS",result,calls});verifyReceipt(j,x);return x;
  }
- return {validateRequest,registration,verifyReceipt,run};
+ return {validateRequest,validateNewRequest,current,registration,verifyReceipt,run};
 }
 function createDocumentCapability(p=persistentGoalEngine()){return documentCapability(p,domainReviewCore,catalogV3());}
 export {createDocumentCapability};
