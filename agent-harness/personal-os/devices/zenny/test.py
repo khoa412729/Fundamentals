@@ -21,7 +21,7 @@ assert status["nativeCopy"]
 assert status["version"] == run("native-status")["version"] == run("skill-context")["version"]
 print("status", status)
 ui = run("ui-test")
-assert ui["controls"] >= 7 and ui["dpi"] >= 96 and ui["perMonitorV2"], ui
+assert ui["pages"] == 8 and ui["controls"] >= 8 and ui["dpi"] >= 96 and ui["perMonitorV2"], ui
 with tempfile.TemporaryDirectory() as t:
     root = Path(t)
     src = root / "Ti\u1ebfng Vi\u1ec7t.txt"

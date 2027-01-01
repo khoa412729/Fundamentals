@@ -453,7 +453,7 @@ sealed class Dashboard : ViewportForm
         Controls.Add(b);
         return b;
     }
-    static Map ReadAgent(bool receipts)
+    internal static Map ReadAgent(bool receipts)
     {
         if (receipts) return Zenny.Probe(true);
         var pins = Device.Pins();
@@ -724,7 +724,7 @@ sealed class Dashboard : ViewportForm
         }
         finally { if (!IsDisposed) SetIdle(true); }
     }
-    sealed class DetachedDialog : ViewportForm
+    internal sealed class DetachedDialog : ViewportForm
     {
         readonly Button source = new Button { Text = "Job folder..." };
         readonly Button readback = new Button { Text = "Check receipt...", Enabled = false };
@@ -909,7 +909,7 @@ sealed class Dashboard : ViewportForm
         }
     }
 
-    sealed class ReportDialog : ViewportForm
+    internal sealed class ReportDialog : ViewportForm
     {
         readonly CheckBox separate = new CheckBox { Text = "PDF on a separate desktop object" };
         bool desktopActive, requestStop;
@@ -1257,20 +1257,20 @@ sealed class Dashboard : ViewportForm
         }
         base.Dispose(disposing);
     }
-    static object Value(Map data, string key)
+    internal static object Value(Map data, string key)
     {
         object result;
         return data != null && data.TryGetValue(key, out result) ? result : null;
     }
 
-    static double Seconds(object value)
+    internal static double Seconds(object value)
     {
         if (!(value is double || value is decimal || value is int || value is long)) return Double.NaN;
         double number = Convert.ToDouble(value);
         return Double.IsInfinity(number) ? Double.NaN : number;
     }
 
-    static string Duration(double seconds)
+    internal static string Duration(double seconds)
     {
         if (!(seconds >= 0)) return "unknown";
         if (seconds > 0 && seconds < 1) return "<1s";
@@ -1290,6 +1290,13 @@ sealed class Dashboard : ViewportForm
     // enable an operation or grant permission to use the session.
     static string Reliability(Map data)
     {
+        bool verified;
+        return Reliability(data, out verified);
+    }
+
+    internal static string Reliability(Map data, out bool verified)
+    {
+        verified = false;
         var snapshot = Value(data, "snapshot") as Map;
         if (snapshot == null) return "Worker status unavailable.\nNative copy remains available.";
         object live = Value(snapshot, "live");
@@ -1301,7 +1308,7 @@ sealed class Dashboard : ViewportForm
         string pending = Jobs(Value(snapshot, "pending_jobs"));
         string unresolved = Jobs(Value(snapshot, "unresolved_current_jobs"));
         var reasons = Value(data, "reasons") as System.Collections.IList;
-        bool verified = "READY".Equals(Value(data, "status")) && reasons != null && reasons.Count == 0 &&
+        verified = "READY".Equals(Value(data, "status")) && reasons != null && reasons.Count == 0 &&
             true.Equals(Value(snapshot, "identity_ok")) && true.Equals(live) && age >= 0 && lease > 0 &&
             state != null && state != "stopped" && pending != "?" && unresolved == "0";
         string report = false.Equals(live) ? (state == "stopped" ? "Worker stopped" : "Worker offline") :
@@ -1313,7 +1320,7 @@ sealed class Dashboard : ViewportForm
             (lease <= 0 ? "expired" : Duration(lease)) + "\nPending " + pending + "    /    Unresolved " + unresolved;
     }
 
-    static string AgentSummary(Map data)
+    internal static string AgentSummary(Map data)
     {
         if (data != null && (data.ContainsKey("snapshot") || data.ContainsKey("status"))) return Reliability(data);
         if (data == null) return "Worker unavailable. Check local diagnostics.\nNative copy remains available.";

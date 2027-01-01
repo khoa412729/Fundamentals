@@ -1,0 +1,231 @@
+﻿using System;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Map = System.Collections.Generic.Dictionary<string, object>;
+
+partial class Workspace
+{
+    // Keep the studio's canonical plan, lock and receipts. Embedded examples
+    // take the same binding path as the user's own selected plan.
+    static string PrepareStudy(string resource,string path)
+    {
+        bool temporary=false;
+        try
+        {
+            if(resource!=null)
+            {
+                path=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".json");
+                using(var bytes=Asset(resource))
+                using(var dest=new FileStream(path,FileMode.CreateNew,FileAccess.Write))
+                {
+                    temporary=true;
+                    bytes.CopyTo(dest);
+                }
+            }
+            using(var stream=File.OpenRead(path)) return Art.Plan(path,Zenny.Hash(stream));
+        }
+        finally
+        {
+            if(temporary) File.Delete(path);
+        }
+    }
+
+    static BitmapImage StudioPreview(string id,string file)
+    {
+        if(file==null || !Regex.IsMatch(file,@"\A(step-[0-9]{4}|final|side|front|rear)\.png\z")) return null;
+        using(var guard=new BoundTask.LocalFiles())
+        {
+            string path=Path.Combine(Art.Folder(id),file);
+            guard.Bind(path,false);
+            using(var data=File.OpenRead(path)) return ToolImage(data);
+        }
+    }
+
+    static Map RunStudy(string id)
+    {
+        try
+        {
+            var result=Art.Run(id);
+            return new Map {{"status","VERIFIED"},{"job",id},{"receipt",result}};
+        }
+        catch(Exception ex)
+        {
+            var result=new Map {{"status","RECONCILE"},{"job",id},{"error",ex.Message}};
+            try
+            {
+                var observed=ToolRow(Art.Command("status",id));
+                result["observation"]=observed;
+                if("CANCELLED".Equals(observed["status"]) || "PLANNED".Equals(observed["status"]))
+                    result["status"]=observed["status"];
+            }
+            catch(Exception observation) { result["observation"]=observation.Message; }
+            return result;
+        }
+    }
+
+    void StudioTool()
+    {
+        var v=new ToolView(this,"Art Studio",T(
+            "Prepare a study or a custom plan. Run starts a new document. Close Krita and Blender before starting.",
+            "Chuẩn bị bản nghiên cứu hoặc kế hoạch riêng. Mỗi lần chạy tạo tài liệu mới. Đóng Krita và Blender trước khi chạy."));
+        v.View.Height=Math.Min(680,SystemParameters.WorkArea.Height);
+        var choices=ToolChoice(v,T("Study","Bản nghiên cứu"),
+            T("Dry paint  ·  Ink & hatching","Màu khô  ·  Nét mực và gạch bóng"),
+            T("Krita  ·  Orbit","Krita  ·  Quỹ đạo"),
+            T("Blender  ·  Mechanical arm","Blender  ·  Cánh tay cơ khí"),
+            T("Custom plan","Kế hoạch riêng"));
+        string id=null, previewFile=null;
+        Button run=null;
+        var preview=new Image { MaxHeight=300, Stretch=Stretch.Uniform };
+        v.Body.Children.Insert(v.Body.Children.IndexOf(v.Receipt),preview);
+        Action reset=null;
+        var path=ToolPath(v,T("Choose plan","Chọn kế hoạch"),"JSON|*.json",delegate { reset(); });
+        var picker=(DockPanel)path.Parent;
+        var health=Txt(T("Checking engines…","Đang kiểm tra công cụ…"),13,"Muted");
+        v.Fields.Children.Add(health);
+        var controls=new WrapPanel();
+        v.Body.Children.Insert(v.Body.Children.IndexOf(v.Status),controls);
+        controls.Visibility=Visibility.Collapsed;
+        reset=delegate {
+            id=null;
+            run.IsEnabled=false;
+            preview.Source=null;
+            previewFile=null;
+            v.Receipt.Visibility=Visibility.Collapsed;
+            v.Status.Text="";
+            picker.Visibility=choices.SelectedIndex==3?Visibility.Visible:Visibility.Collapsed;
+        };
+        var timer=new DispatcherTimer {Interval=TimeSpan.FromSeconds(1)};
+        bool polling=false;
+        timer.Tick+=async delegate {
+            if(polling || id==null) return;
+            polling=true;
+            try
+            {
+                var current=id;
+                var row=await Task.Run(()=>ToolRow(Art.Command("status",current)));
+                if(!timer.IsEnabled || current!=id) return;
+                string text=Convert.ToString(row["status"]);
+                foreach(string key in new[]{"strokes","checkpoint","frame","elapsedMs"})
+                    if(row.ContainsKey(key)) text+="   ·   "+key+" "+row[key];
+                v.Status.Text=text;
+                string file=row.ContainsKey("preview")?row["preview"] as string:null;
+                if(file!=null && file!=previewFile)
+                {
+                    var image=await Task.Run(()=>StudioPreview(current,file));
+                    if(timer.IsEnabled && current==id) { preview.Source=image; previewFile=file; }
+                }
+            }
+            catch(Exception e) { if(timer.IsEnabled) v.Status.Text=e.Message; }
+            finally { polling=false; }
+        };
+        var prepare=ToolButton(v.Actions,T("Prepare","Chuẩn bị"),async delegate {
+            reset();
+            string source=path.Text;
+            string resource=new[]{"physical_paint.json","01.json","arm.json",null}[choices.SelectedIndex];
+            if(resource==null && source=="") { v.Status.Text=T("Choose a plan.","Chọn kế hoạch."); return; }
+            v.Busy=true;
+            ++activeTools;
+            v.Actions.IsEnabled=v.Fields.IsEnabled=false;
+            try
+            {
+                id=await Task.Run(()=>PrepareStudy(resource,source));
+                var intent=ToolData(File.ReadAllText(Path.Combine(Art.Folder(id),"intent.json")));
+                v.Status.Text=T("Ready to run","Sẵn sàng chạy")+"  ·  "+intent["backend"]+"\n"+id;
+                run.IsEnabled=true;
+                RefreshJobs();
+            }
+            catch(Exception e) { v.Status.Text=T("Check the plan.","Kiểm tra kế hoạch.")+"  ·  "+e.Message; }
+            finally
+            {
+                --activeTools;
+                v.Busy=false;
+                v.Actions.IsEnabled=v.Fields.IsEnabled=true;
+            }
+        });
+        run=ToolButton(v.Actions,T("Run","Chạy"),async delegate {
+            string current=id;
+            if(current==null || v.Busy) return;
+            var job=BeginJob("Art Studio",Convert.ToString(choices.SelectedItem),current);
+            ++activeTools;
+            v.Busy=true;
+            prepare.IsEnabled=run.IsEnabled=v.Fields.IsEnabled=false;
+            controls.Visibility=Visibility.Visible;
+            v.Status.Text=T("Starting…","Đang khởi động…");
+            timer.Start();
+            Map result;
+            string state;
+            try
+            {
+                result=await Task.Run(()=>RunStudy(current));
+                state=(string)result["status"];
+            }
+            finally
+            {
+                timer.Stop();
+                --activeTools;
+                v.Busy=false;
+                controls.Visibility=Visibility.Collapsed;
+                prepare.IsEnabled=v.Fields.IsEnabled=true;
+            }
+            v.Status.Text=state=="VERIFIED"?T("Verified export","Đã xác minh bản xuất"):
+                state=="CANCELLED"?T("Cancelled","Đã hủy"):
+                T("Inspect this job before proceeding.","Kiểm tra tác vụ trước khi tiếp tục.")+"  ·  "+result["error"];
+            v.Receipt.Text=Zenny.Json(result);
+            v.Receipt.Visibility=Visibility.Visible;
+            EndJob(job,state,v.Receipt.Text);
+            if(state=="VERIFIED")
+            {
+                try
+                {
+                    var final=await Task.Run(()=>StudioPreview(current,"final.png"));
+                    if(current==id) preview.Source=final;
+                }
+                catch(Exception ex) { if(current==id) v.Status.Text+="  ·  "+ex.Message; }
+            }
+            else if(state=="PLANNED") run.IsEnabled=true;
+        },true);
+        ToolButton(v.Actions,T("View jobs","Xem tiến trình"),delegate {
+            Go("jobs");
+            v.View.WindowState=WindowState.Minimized;
+            Activate();
+        });
+        foreach(var op in new[]{"pause","resume","cancel"})
+        {
+            string command=op;
+            ToolButton(controls,op=="pause"?T("Pause","Tạm dừng"):op=="resume"?T("Resume","Tiếp tục"):T("Cancel","Hủy"),
+                delegate {
+                    try
+                    {
+                        Art.Command(command,id);
+                        v.Status.Text=T("Requested","Đã yêu cầu")+"  ·  "+command;
+                    }
+                    catch(Exception ex) { v.Status.Text=T("Check job state.","Kiểm tra trạng thái.")+"  ·  "+ex.Message; }
+                });
+        }
+        reset();
+        choices.SelectionChanged+=delegate {reset();};
+        v.View.Closed+=delegate {timer.Stop();};
+        v.View.Loaded+=async delegate {
+            try
+            {
+                var engines=await Task.Run(()=>ToolRow(Art.Capabilities()));
+                Func<string,string> ready=key=>"PIN_MATCH".Equals(engines[key])?
+                    T("matched","khớp"):T("unavailable","chưa khả dụng");
+                health.Text=T("Files","Tệp")+"  ·  Krita "+ready("KRITA_NATIVE")+"  ·  Blender "+ready("BLENDER_NATIVE")+
+                    "  ·  "+T("Dry paint ","Màu khô ")+ready("PHYSICAL_PAINT")+"\n"+
+                    T("MS Paint input unavailable. Document identity is unverified.",
+                      "Chưa thể điều khiển MS Paint do chưa xác minh được tài liệu.");
+                health.ToolTip=Zenny.Json(engines);
+            }
+            catch(Exception ex) { health.Text=ex.Message; }
+        };
+        v.View.Show();
+    }
+}

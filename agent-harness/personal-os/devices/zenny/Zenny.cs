@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
 
 static class Zenny
 {
@@ -199,7 +199,7 @@ static class Zenny
         try { return Agent(receipts); } catch (Exception) { return null; }
     }
 
-    internal const string Version = "1.0.0";
+    internal const string Version = "1.1.1";
     internal static object Status(bool diagnostic = true)
     {
         return new { version = Version, processors = Environment.ProcessorCount,
@@ -345,11 +345,7 @@ static class Zenny
             {
                 Dashboard.EnableHighDpi();
                 Application.EnableVisualStyles();
-                using (var form = new Dashboard())
-                {
-                    if (args.Length == 0) Application.Run(form);
-                    else { form.StartTray(); Application.Run(); }
-                }
+                Workspace.Start(args.Length != 0);
             }
             else if (args.Length == 1 && args[0] == "native-status")
                 Print(Status(false));
@@ -367,13 +363,7 @@ static class Zenny
             {
                 Dashboard.EnableHighDpi();
                 Application.EnableVisualStyles();
-                using (var form = new Dashboard())
-                using (var bmp = new Bitmap(form.Width, form.Height))
-                {
-                    form.DrawToBitmap(bmp, form.ClientRectangle);
-                    Print(new { status = "RENDERED", controls = form.Controls.Count,
-                        dpi = Dashboard.WindowDpi(form.Handle), perMonitorV2 = Dashboard.NativeDpi(form.Handle) });
-                }
+                Print(Workspace.RenderCheck());
             }
             else { Print(new { usage = "skill-context | import-history | mcp-scoped PLAN SHA256 | art doctor|plan FILE SHA256 [RENDER_JOB]|sheet JOB|detail JOB X Y W H|compare JOB OTHER X Y W H|replay JOB COUNT|run|status|preview|pause|resume|cancel|export JOB | child OP [PLAN] | handoff prepare/import/verify/ack/send/accept | dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word-pdf SOURCE.docx TARGET.pdf SHA256 | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | mcp-task PLAN SHA256 | mcp-report SOURCE DIRECTORY SHA256 pdf|both|office | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | native-status | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;

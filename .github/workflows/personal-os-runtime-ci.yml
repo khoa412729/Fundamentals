@@ -181,7 +181,7 @@ jobs:
           $app = 'agent-harness/personal-os/devices/zenny'
           $out = Join-Path $env:RUNNER_TEMP 'ZennyContinuity'
           & "$app/build.ps1" $out
-          foreach ($name in 'ExcelVerificationTest','DashboardDesktopTest') {
+          foreach ($name in 'ExcelVerificationTest','DashboardDesktopTest','JobIndexTest') {
             & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$out\$name.exe" (Resolve-Path "$app/$name.cs").Path
             if ($LASTEXITCODE) { throw "$name compilation failed" }
             & "$out\$name.exe" "$out\ZennyHarness.exe"

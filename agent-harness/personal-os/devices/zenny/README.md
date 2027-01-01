@@ -1,16 +1,27 @@
-# Zenny Harness 1.0.0
+# Zenny Harness 1.1.1
 
-**Operational / maintenance** since 1 January 2027. This release promotes
-the tested 0.27.0 feature set for daily use on Zenny. See the
-[operational baseline](../ZENNY.md#operational-baseline) for supported
-workflows, prerequisites and known limits.
+[Workspace design and Windows verification](WORKSPACE.md) · [Operational baseline](../ZENNY.md#operational-baseline) · [Art Studio](ART-STUDIO.md)
 
-[Art Studio](ART-STUDIO.md) covers desktop controls, native painting and Blender, local worker setup, receipts, benchmarks, limitations and rollback. See the [source and license review](ART-RESEARCH.md).
+Open **Zenny Harness** from Desktop or Start. Use **Settings / Cài đặt**
+to switch English and Vietnamese, choose System, Light or Dark, and set
+the close and notification behavior. The initial language is Vietnamese.
+The version is in Settings and Diagnostics. A window already open during
+an upgrade keeps its original version.
+
+| To | Use |
+|---|---|
+| Check the child session | Overview → worker arrow. Confirm readiness again before child work. |
+| Find a command | Ctrl+K, type, then arrows and Enter. Alt+1 through Alt+8 select pages. F5 refreshes. |
+| Track a report or browser batch | Jobs → Link folder. Select the job directory or its parent. Use Ctrl+F, filter or sort. Drag the divider for more room. |
+| Check a result | Outputs → select the file → preview, open, reveal or copy the path. Related job shows the recorded outcome. Verify again if bytes may have changed. |
+| Use a tool | Toolbox opens independent windows. Drop a file into Copy file. Use Art Studio to prepare a study before running it. |
+| Diagnose an interrupted write | Inspect the saved receipt, source and destination. Use the matching recovery tool only after checking the effect. |
+| Keep the dashboard out of the way | Use the tray button. Double-click Pearl or choose a page in its menu to return. Exit closes the dashboard. Detached work and the child worker have their own lifetimes. |
 
 ## Installed session and upgrade
 
 Use the versioned ZennyHarness.exe selected by the user's shortcuts. The
-dashboard reads live worker health after the form opens and every 15 seconds
+dashboard reads live worker health after the window opens and every 15 seconds
 after a refresh while visible. The result includes heartbeat age, remaining
 lease, pending jobs and unresolved work. A stale or failed observation
 cannot authorize a new job. For the current session use the CLI.
@@ -109,7 +120,7 @@ remain unknown.
 ## Display scaling
 
 The GUI and tray entry points enable per-monitor DPI awareness v2 before
-creating any windows. The dashboard, job viewer and report dialog scale
+creating any windows. The WPF workspace and WinForms recovery dialogs scale
 from a 96 DPI design. For displays smaller than the scaled form, scroll to
 reach controls outside the viewport. Run `ZennyHarness.exe ui-test` to
 inspect the rendered window DPI and `perMonitorV2` flag. An already open
@@ -117,7 +128,7 @@ window keeps its original DPI context until it is reopened. The setting
 is local to the GUI thread and leaves other programs and Windows display
 preferences unchanged.
 
-The compact viewport accepts fractional wheel input, horizontal scrolling,
+The legacy recovery viewport accepts fractional wheel input, horizontal scrolling,
 Shift + wheel and gesture pan. Forms retain their preferred size when the
 available area shrinks. The desktop test sends synthetic DPI transitions,
 then checks original bounds, fonts, anchors and dropdowns after returning.
@@ -497,7 +508,7 @@ Build from the repository root on Windows with the .NET Framework 4.x C# compile
     $exe = Join-Path $out 'ZennyHarness.exe'
     python -B "$app/test.py" $exe
 
-Launch the EXE for the dashboard. The Move to tray button keeps the application open until Exit. Use the tray menu to reopen the window. For CLI use a pipeline in PowerShell so it waits for the Windows executable and reads JSON.
+Launch the EXE for the dashboard. The Hide to tray button keeps the application open until Exit. Use the tray menu to reopen the window. For CLI use a pipeline in PowerShell so it waits for the Windows executable and reads JSON.
 
     & $exe status | ConvertFrom-Json
     & $exe receipts | ConvertFrom-Json
@@ -534,8 +545,7 @@ Edge steps now accept {"op":"wait","selector":"#submit","waitMs":2000}
 before interacting. DOM mutations wake checks locally. Readiness alone does
 not prove click delivery or backend persistence.
 
-The dashboard shows the local agent check time, verified parent pins and
-child state. CPU is sampled over elapsed time across logical processors.
+Overview shows the child state and last check time. Diagnostics exposes the worker response when available. CPU is sampled over elapsed time across logical processors.
 The working set and CPU are for the dashboard process alone. Session
 activity is held in memory. View jobs lists saved jobs by latest change.
 Inspect a file plan again after editing it. Run / Resume holds the reviewed
@@ -780,7 +790,7 @@ for the exercised paths and limits.
 
 Select Export reports in the dashboard. Choose a trusted UTF-8 .txt or .tsv file,
 an existing dedicated subfolder, and PDF, PDF + Word or PDF + Word + Excel.
-The source digest is pinned at selection. Inspect and resume using the same
+The WPF tool hashes the selected file while holding it open at dispatch. Inspect and resume using the same
 input, folder and format. Stop is cooperative between exports. Closing the
 dialog does not kill active work. External stop markers require separate review.
 
@@ -942,7 +952,7 @@ cookies and an operation-specific, unique record, for example
 
 After RECONCILE use desktop-readback SOURCE DIRECTORY SHA256 JOB and poll
 bundle-status for the returned child job. In the dashboard, choose
-Browser jobs, select the trusted job folder and the RECONCILE job, then
+Toolbox → Detached job recovery, select the trusted job folder and the RECONCILE job, then
 choose Check receipt and select the original plan. A digest mismatch blocks
 launch. The view follows the new child ID. Once the worker publishes
 progress, even a missing final child receipt retains the parent ID and
