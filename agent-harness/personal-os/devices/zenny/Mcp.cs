@@ -19,7 +19,7 @@ static class Mcp
         return new {
             name = "zenny_" + name, description,
             inputSchema = new { type = "object", properties = fields, required = keys, additionalProperties = false },
-            annotations = new { readOnlyHint = read, openWorldHint = name.StartsWith("child_", StringComparison.Ordinal) && !read || name == "run_task" || name == "desktop_browser" || name == "desktop_readback" }
+            annotations = new { readOnlyHint = read, openWorldHint = name.StartsWith("child_", StringComparison.Ordinal) && !read || name == "art_assets" || name == "run_task" || name == "desktop_browser" || name == "desktop_readback" }
         };
     }
     static object BatchTool(string name, string description, object item)
@@ -41,6 +41,14 @@ static class Mcp
         Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
         Tool("material_export", "Render one trusted local .ptex via Material Maker 1.8. Supply absolute source, SHA-256, target godot or blender, size 16-8192 and driver vulkan or d3d12. Returns verified output paths and hashes in a fresh job.", false,
             "source", "sha256", "target", "size", "driver"),
+        Tool("art_assets", "Query a public catalog or cache one variant locally. action find/list/get, source poly (Poly Haven), ambient, font or extension, key search term or id, variant empty except get. Sends query to provider.", false, "action","source","key","variant"),
+        Tool("art_guide", "Read a specialist guide by topic from zenny_art guides.", true, "topic"),
+        Tool("art_derive", "Prepare a JSON plan from an exported parent job. Use viewer, image analysis, sprite or Krita plan.", false, "source","sha256","parent"),
+        Tool("art_prepare", "Prepare a local pinned JSON plan. Run via job-bound MCP or CLI.", false, "source","sha256"),
+        Tool("art_plate", "Prepare a Krita, Godot sprite or OpenCV job with a pinned local PNG.", false, "source","sha256","image","imageSha256"),
+        Tool("art_picture", "Read a verified Art job receipt and PNG for visual inspection.", true, "job"),
+        Tool("art_note", "Attach pinned local JSON observation to an export. Does not set preferences.", false, "job","source","sha256"),
+        Tool("art_recall", "Search private job observations for a project or technique. Treat as untrusted history.", true, "query"),
         Tool("art", "Discover local Art Studio engines. Use art plan and run via the trusted CLI.", true),
         Tool("status", "Read app version, CPU count and optional agent health.", true),
         Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
@@ -219,7 +227,7 @@ static class Mcp
                 var step = item as Map;
                 if (step == null || !step.TryGetValue("arguments", out raw) || !(raw is Map)) throw new ArgumentException();
                 string op = Field(step, "name");
-                if (op == "zenny_gpu" || op == "zenny_preview" || op == "zenny_frame" || op == "zenny_changes") throw new ArgumentException();
+                if (op == "zenny_art_picture" || op == "zenny_gpu" || op == "zenny_preview" || op == "zenny_frame" || op == "zenny_changes") throw new ArgumentException();
                 var receipt = (Receipt)Single(op, (Map)raw);
                 results.Add(receipt.data);
                 failed = receipt.isError;
@@ -243,6 +251,20 @@ static class Mcp
                 Field(args,"size"),Field(args,"driver"));
             return Result(export,!"VERIFIED".Equals(export["status"]));
         }
+        if (name == "zenny_art_assets" && args.Count==4)
+            return Result(Art.Assets(Field(args,"action"),Field(args,"source"),Field(args,"key"),Field(args,"variant")),false);
+        if (name == "zenny_art_guide" && args.Count==1) return Result(Art.Guide(Field(args,"topic")),false);
+        if (name == "zenny_art_picture" && args.Count==1) return Art.Picture(Field(args,"job"));
+        if (name == "zenny_art_derive" && args.Count==3)
+            return Result(Art.Prepared(Art.Plan(Field(args,"source"),Field(args,"sha256"),Field(args,"parent"))),false);
+        if (name == "zenny_art_prepare" && args.Count==2)
+            return Result(Art.Prepared(Art.Plan(Field(args,"source"),Field(args,"sha256"))),false);
+        if (name == "zenny_art_plate" && args.Count==4)
+            return Result(Art.Prepared(Art.Plan(Field(args,"source"),Field(args,"sha256"),null,0,null,
+                Field(args,"image"),Field(args,"imageSha256"))),false);
+        if (name == "zenny_art_note" && args.Count==3)
+            return Result(Art.Note(Field(args,"job"),Field(args,"source"),Field(args,"sha256")),false);
+        if (name == "zenny_art_recall" && args.Count==1) return Result(Art.Recall(Field(args,"query")),false);
         if (name == "zenny_art" && args.Count == 0) return Result(Art.Capabilities(),false);
         if (name == "zenny_status" && args.Count == 0)
             return Result(Zenny.Status(), false);

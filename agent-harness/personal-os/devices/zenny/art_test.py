@@ -9,6 +9,7 @@ from pathlib import Path
 import art_plan
 
 base = Path(__file__).resolve().parent
+subprocess.run([sys.executable, "-B", base / "art_project_test.py"], check=True)
 sample = json.loads((base/'studies/bristle.json').read_bytes())
 
 

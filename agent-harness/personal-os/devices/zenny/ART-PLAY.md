@@ -117,7 +117,7 @@ Cloud Linux verification, separate from Windows deployment:
 - Godot 4.5.2 and 4.7.2 completed the default input replay. All five pickups,
   one mine, recoil, both sound triggers, camera lead and two hull points left.
   A separate 4.5.2 loss and R restart test restored three points. 4.7.2 loaded
-  a custom 64 px emblem and replacement WAV. No package export was tested.
+  a custom 64 px emblem and replacement WAV. A Windows Desktop preset produced a PCK. The Linux 4.7.2 engine passed the replay from that pack. A Windows executable remains untested.
 - Reviewed actual launch, pickup, collision, boost and win frames. Repetitive
   cranes initially crowded the targets. Reduced their density and varied the
   cliff faces. Some overlap remains under parallax. The background is stylized

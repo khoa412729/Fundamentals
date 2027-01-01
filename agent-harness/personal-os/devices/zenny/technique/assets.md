@@ -1,0 +1,79 @@
+# Local assets and media
+
+Choose the smallest useful variant for layout, then inspect seams, UV density,
+normal convention, license and scale before a final render. Send only a public
+search term or catalog ID to the named service. Keep projects and credits
+private. Online searches and missing variants contact the provider. Repeated
+get calls verify cached bytes locally. Use a fresh project destination.
+
+## Library
+
+In Art Studio choose Assets. Search for a term, enter the returned ID to list
+variants, then enter one exact variant to download it. The same workflow runs
+via `art assets` or `zenny_art_assets` (action, source, key, variant, all strings,
+empty variant for find/list). The pinned interpreter needs TLS access.
+Run these source commands from the Zenny source folder. The default Windows
+cache is under LocalAppData in ZennyHarnessArt/assets.
+
+```text
+python art_assets.py find poly "brown planks"
+python art_assets.py list poly studio_small_08
+python art_assets.py get poly studio_small_08 hdri/1k/hdr
+python art_assets.py get ambient Wood099 Wood099_1K-JPG.zip
+python art_assets.py reuse Wood099
+python art_assets.py use CACHE_FOLDER NEW_MAP_DIR --maps
+python art_assets.py get font abel Abel-Regular.ttf
+python art_assets.py list extension mpfb
+python art_assets.py add PACK SOURCE_PAGE LICENSE "Author and required credit"
+```
+
+- **Poly Haven** supplies CC0 HDRIs, maps and models. The API client identifies
+  Zenny Harness and preserves included texture paths. Its MD5 field is a transfer
+  check. All receipts record SHA-256 for reuse.
+- **ambientCG** supplies CC0 materials. Use --maps to extract images from ZIP
+  without importing scripts or scenes. Check the file size, channel convention
+  and physical scale. Preserve credit.json and the archive for repeat work.
+- **Google Fonts** opens a discovery link through find. Use the lowercase OFL
+  directory name in google/fonts for list/get. Keep OFL.txt beside the font.
+  Check reserved names before modifying. No system-wide font installation.
+- **Blender Extensions** uses the official catalog and archive checksum.
+  Verify host version and provenance before installing with Blender. Download
+  alone never enables code. Inspect bundled Rigify and Node Wrangler first.
+  Use Rigify for reusable controls and Node Wrangler for look development.
+  For an actual need, Bool Tool assists cuts, F2 fills topology, TinyCAD
+  resolves intersections and MPFB supplies editable human assets. Inspect
+  each asset pack license separately. Avoid duplicate LoopTools and Extra Mesh.
+- For `find kenney`, `quaternius`, `opengameart`, `material` or `krita`, use
+  the returned catalog and choose the file locally. Import the selected ZIP,
+  GLB, animation, brush bundle or graph with add and copy with use.
+  Kenney games and packs have different distribution terms. Check each pack.
+  Quaternius Universal Animation Library lists CC0. OpenGameArt allows multiple
+  license choices and separate preview terms. Retain the selected license
+  text, title, author, source, changes and any share-alike obligations.
+  Material Maker community graphs include CC-BY, CC0 and CC-BY-SA.
+  Do not treat a brush, graph, archive or add-on as trusted by extension.
+
+## Bridges from source
+
+- Convert a trusted vector with `python art_media.py vector SOURCE.svg NEW.png WIDTH`.
+  Keep the SVG. Pass the pinned PNG to art plate with a matching Krita canvas,
+  OpenCV plan or a Godot plan with horizontal sprite frames.
+- For trusted Material Maker graphs run the installed art material exporter.
+  Keep the .ptex and exact profile. Inspect the output files. For separate
+  sRGB base color, linear roughness/metal and OpenGL tangent normals use
+  `blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P art_surface.py -- NEW --color BASE --roughness ROUGH --normal GL --metallic METAL --hdri HDR`.
+  Omit absent options. Use --model for a trusted UV-mapped GLB. This replaces
+  mesh materials only in a new study. It packs a .blend, renders a PNG and
+  exports a GLB. Unpack packed channels first. Inspect seams and reflections.
+  Import GLB in Godot and check texture slots and scale. Use the play guide
+  for animation checks and Three.js.
+- Encode numbered PNGs starting at 0001 with
+  `python art_media.py movie FRAMES NEW.mp4 80/5 --sound MIX.wav`.
+  Use frames divided by seconds. FFprobe checks decoded frame count and the
+  requested sound stream. Inspect sync and loop seams. Preserve the frames.
+- Create a portable Audacity track layout with
+  `python art_media.py tracks NEW --cue 0 HIT.wav --cue 0.22 TAIL.wav`.
+  Import tracks.lof with the copied PCM files beside it. Listen for clipping,
+  check the offsets and fades, save as a new AUP3 and export the approved WAV.
+  Use `python art_play.py game NEW_GAME --sound MIX.wav` to wire it to pickup.
+  No pipe server or foreground keystrokes. LMMS remains optional for sequencing.

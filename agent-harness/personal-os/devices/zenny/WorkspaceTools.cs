@@ -45,8 +45,8 @@ partial class Workspace
         string apps=T("Creative & desktop","Sáng tạo và màn hình");
         yield return new ToolEntry(apps,"material","\uE91B","Material Maker",T("Export .ptex textures for Godot or Blender.",
             "Xuất texture từ tệp .ptex cho Godot hoặc Blender."),"texture material ptex vat lieu godot blender");
-        yield return new ToolEntry(apps,"art","\uE790","Art Studio",T("Paint with Krita or the dry simulator, or render a 3D model in Blender.",
-            "Vẽ với Krita hoặc bộ mô phỏng màu khô, dựng hình 3D trong Blender."), "Krita Blender 3D ve");
+        yield return new ToolEntry(apps,"art","\uE790","Art Studio",T("Paint, render, inspect value groups or create a Godot project.",
+            "Vẽ, kết xuất, xem mảng sáng tối hoặc tạo dự án Godot."), "Krita Blender 3D ve OpenCV Godot game art");
         yield return new ToolEntry(apps,"window","\uE7B3",T("Window preview","Xem trước cửa sổ"),
             T("Capture just the selected app’s client area in memory.","Chỉ chụp vùng nội dung của ứng dụng đã chọn vào bộ nhớ."), "UIA screenshot chup cua so");
         string web=T("Browser & automation","Trình duyệt và tự động hóa");
@@ -757,7 +757,9 @@ partial class Workspace
     {
         var v=new ToolView(this,T("Agent reference","Tài liệu cho tác tử"),
             T("English reference included with this build.","Tài liệu tiếng Anh đi kèm bản dựng này."));
-        var choice=ToolChoice(v,T("Document","Tài liệu"),"interaction-guide.md","interaction.md","app-cards.md");
+        var choice=ToolChoice(v,T("Document","Tài liệu"),"interaction-guide.md","interaction.md","app-cards.md",
+            "guide-direction","guide-painting","guide-form","guide-play","guide-assets",
+            "guide-layout","guide-landscape","guide-figures","guide-materials");
         v.Receipt.MaxHeight=600;
         v.Receipt.Visibility=Visibility.Visible;
         Action show=delegate {

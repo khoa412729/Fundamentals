@@ -1,3 +1,50 @@
+# Art Studio 1.3.0 · mechanisms and provenance
+
+PR #268 (7306716) added reference-guided corrections. PR #270 (96304e8)
+coupled the dock SVG, pigment, mesh and contact exercise. PRs #271 and
+#272 already cover Material Maker 1.8 startup and grouped Windows shortcuts.
+Keep their implementation. The following specialist records map each
+sampled upstream revision to prior coverage, license, adoption and test scope.
+
+- [Painting, masks, SVG and pigment](technique/painting.md#research-evidence)
+- [Form, rigs and procedural construction](technique/form.md#source-audit-and-decisions)
+- [Game feedback, cameras, effects, audio and web review](ART-PLAY.md)
+- [Asset workflow](technique/assets.md) and [visual judgment](technique/direction.md)
+
+## Asset and perception audit
+
+| Pinned source | Inspection and decision |
+|---|---|
+| [Poly-Haven/polyhavenassets](https://github.com/Poly-Haven/polyhavenassets/tree/014da32f2e3a3ac81782451c802efbdc5a00de93) GPLv3 license file | pull_from_polyhaven.py, resolution_switch.py and test_download_stream.py distinguish placeholder, hash mismatch, interrupted transfer and resolution. Implement one selected variant, related files, checksum verification and temporary staging in art_assets.py. No bulk library, addon updater or partial transfer resume. |
+| [Poly-Haven/Public-API](https://github.com/Poly-Haven/Public-API/tree/ff96508111013b5cf267c6aace12dc016510a39e) AGPL-3.0 server, CC0 assets | routes/search.ts and files.ts, parity checks and [API terms](https://github.com/Poly-Haven/Public-API/blob/ff96508111013b5cf267c6aace12dc016510a39e/ToS.md). Use public endpoints on request with a named user agent and visible provider. No Fastify, Firebase or model dependency on device. |
+| [RodZill4/material-maker](https://github.com/RodZill4/material-maker/tree/bc8ed144edba4229d50913ad485664b7bc40b6af) MIT core | gen_export.gd, material_export.gd, project autoloads and GUT document tests. Reuse MaterialMaker.cs and material_start.tscn for trusted graphs. art_surface.py connects separate maps through named sockets, packs a new blend and writes GLB. A graph may have other terms or dependencies. No claim of rerunning Windows 1.8 here. |
+| [opencv/opencv_contrib](https://github.com/opencv/opencv_contrib/tree/b0b0465381d21c685d26b32c85cece92b59ad8a6) Apache-2.0 | staticSaliencySpectralResidual.cpp reconstructs a map from frequency residuals. Keep as reference. art_direction.py instead measures local Lab deviation, lightness groups and gradient energy with core OpenCV. Avoid an extra contrib build or a machine taste score. |
+| [google/fonts](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/abel) per family | Verified Abel and Matthew Desmond's reserved name in OFL.txt. Fetch one OFL font together with its notice, match Git blob identifiers, then cache SHA-256. No font collection mirror. |
+| [blender/blender](https://github.com/blender/blender/tree/c35d17966fd05539ba55575f70ab0ab8902bbff1/scripts/addons_core) reviewed modules GPL-2.0-or-later | Rigify and Node Wrangler ship as core add-on sources at this revision. Check availability in the actual host before installation. The [extension index](https://extensions.blender.org/api/v1/extensions/) listed Bool Tool 2.1.0, F2 1.8.5, TinyCAD 1.3.3 and MPFB 2.0.18 (GPL-3.0-or-later). Availability only. |
+| [audacity/audacity](https://github.com/audacity/audacity/tree/22b01d1d1caefa612066fc2e6b281cf2c4a564f7/au3/modules/import-export/mod-lof) GPL application with component terms | ImportLOF.cpp resolves relative filenames and per-track offsets. Write independent LOF files from selected PCM cues in art_media.py. Use explicit exported WAV for the game. No background control server. |
+| [LMMS/lmms](https://github.com/LMMS/lmms/tree/66f72b7bd7624d5db72f7aa5d81334aaa8cff578) ProjectRenderer.cpp GPL-2.0-or-later | ProjectRenderer, CMake targets and AudioBufferTest distinguish offline mixing, output codec and buffer tests. Optional for piano roll and sequencing. No install needed for these effects. Keep bundled demo tracks and samples out. |
+| [some1else/perceptualab](https://github.com/some1else/perceptualab/tree/705f7bf39493c7f7601b1df3330904166fa64707) no license located | src/App.js interpolates HCL using chroma-js. Knowledge only. Use measured Lab groups and retain the existing pigment dependency for mixtures. |
+| [Procedural Materials Blender Addon](https://github.com/Abin-S-Yaseen/Procedural-Materials-Blender-Addon/tree/673a6d8d540c1d1c2dfd34293b656cdc5ba92085) no license located | main.py targets Blender 3.4, uses Musgrave and numeric shader inputs. Reject direct install because current socket layouts differ. |
+
+[ambientCG](https://docs.ambientcg.com/license/) assets are CC0. The
+[Quaternius animation pack](https://quaternius.com/packs/universalanimationlibrary.html)
+also states CC0. Check [OpenGameArt](https://opengameart.org/content/faq),
+[Krita packs](https://docs.krita.org/en/resources_page.html) and
+[graph terms](https://www.materialmaker.org/materials) individually. A Kenney
+catalog request returned HTTP 403. Use item links and local import without
+assuming license terms or bypassing access restrictions.
+
+## Execution boundary
+
+Cloud Linux sampled the public catalogs, cached a Poly Haven map and HDRI,
+an ambientCG ZIP and an OFL font. A wood swatch went through Blender and
+Godot. The first gray thumbnail lost the silhouette. Retained the grain and
+changed camera fill, key, rim and backdrop. Inspect the shadow for sampling
+noise. Tested Inkscape rasterization, FFmpeg/FFprobe video and audio, and LOF
+generation. Windows controls, Audacity import, actual application versions,
+Krita profile, plugins and Zenny performance still require device evidence.
+Personal assets, generated projects and prior versions stay outside Git.
+
 # Art Studio upstream review · 1 January 2027 ICT
 
 Read-only source review. No upstream code, example artwork, presets, packages, trained weights or source notices were incorporated. All adapters and study plans here were written independently. REUSE refers to host APIs and our existing primitives. ADAPT refers to workflow design. These pins identify reviewed snapshots, not installers. Licenses below cover declared direct dependencies and selected extras. A future vendor must audit the resolved lock, binary payloads, resources, attribution and distribution terms again.

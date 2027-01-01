@@ -1,0 +1,107 @@
+"""Blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P art_surface.py -- NEW --color BASE ..."""
+import argparse
+from pathlib import Path
+import sys
+
+import bpy
+from mathutils import Vector
+
+
+def surface(args):
+    material = bpy.data.materials.new('Studio · layered finish')
+    material.use_nodes = True
+    tree = material.node_tree
+    bsdf = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    for row, (key, socket) in enumerate([('color', 'Base Color'), ('roughness', 'Roughness'),
+                                         ('metallic', 'Metallic'), ('normal', 'Normal')]):
+        path = getattr(args, key)
+        if not path:
+            continue
+        tex = tree.nodes.new('ShaderNodeTexImage')
+        tex.location = (-800, 470 - row * 320)
+        tex.label = socket
+        tex.image = bpy.data.images.load(str(path.resolve()))
+        if key != 'color':
+            tex.image.colorspace_settings.name = 'Non-Color'
+        out = tex.outputs['Color']
+        if key == 'normal':
+            tangent = tree.nodes.new('ShaderNodeNormalMap')
+            tangent.location = (-380, -500)
+            tree.links.new(out, tangent.inputs['Color'])
+            out = tangent.outputs['Normal']
+        tree.links.new(out, bsdf.inputs[socket])
+    return material
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('out', type=Path)
+    for option in ('color', 'roughness', 'metallic', 'normal', 'hdri', 'model'):
+        p.add_argument('--' + option, type=Path, required=option == 'color')
+    args = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
+    out = args.out.resolve()
+    out.mkdir()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    if args.model:
+        bpy.ops.import_scene.gltf(filepath=str(args.model.resolve()))
+    else:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48)
+        bpy.ops.object.shade_smooth()
+    mat = surface(args)
+    meshes = [o for o in scene.objects if o.type == 'MESH']
+    for obj in meshes:
+        if not obj.data.uv_layers:
+            raise ValueError("Unwrap the model first")
+        obj.data.materials.clear()
+        obj.data.materials.append(mat)
+    points = [o.matrix_world @ Vector(v) for o in meshes for v in o.bound_box]
+    center = sum(points, Vector()) / len(points)
+    radius = max((v-center).length for v in points)
+    world = scene.world = bpy.data.worlds.new('Studio')
+    world.use_nodes = True
+    graph = world.node_tree
+    bg = next(n for n in graph.nodes if n.type == 'BACKGROUND')
+    if args.hdri:
+        env = graph.nodes.new('ShaderNodeTexEnvironment')
+        env.image = bpy.data.images.load(str(args.hdri.resolve()))
+        env.location = (-520, 180)
+        graph.links.new(env.outputs['Color'], bg.inputs['Color'])
+        bg.inputs['Strength'].default_value = .21
+        ray = graph.nodes.new('ShaderNodeLightPath')
+        background = graph.nodes.new('ShaderNodeBackground')
+        background.inputs['Color'].default_value = (.019, .026, .039, 1)
+        mix = graph.nodes.new('ShaderNodeMixShader')
+        graph.links.new(ray.outputs['Is Camera Ray'], mix.inputs[0])
+        graph.links.new(bg.outputs[0], mix.inputs[1])
+        graph.links.new(background.outputs[0], mix.inputs[2])
+        graph.links.new(mix.outputs[0], next(n for n in graph.nodes if n.type == 'OUTPUT_WORLD').inputs[0])
+        ray.location, background.location, mix.location = (-320, 550), (-320, -40), (0, 190)
+    else:
+        bg.inputs['Color'].default_value = (.17, .19, .25, 1)
+    for position, power, tint in [((-1.6, -1.6, 1.9), 510, (1., .93, .8)),
+                                  ((1., 1., .9), 185, (.61, .79, 1.))]:
+        bpy.ops.object.light_add(type='AREA', location=center + Vector(position) * radius)
+        lamp = bpy.context.object
+        lamp.data.energy = power * radius**2
+        lamp.data.color = tint
+        lamp.data.size = radius * 1.1
+        lamp.rotation_euler = (center - lamp.location).to_track_quat('-Z', 'Y').to_euler()
+    bpy.ops.object.camera_add(location=center + Vector((.85, -2.9, .93)) * radius)
+    cam = scene.camera = bpy.context.object
+    cam.rotation_euler = (center - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    cam.data.lens = 46 if args.model else 78
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = 32
+    scene.cycles.use_denoising = False
+    scene.render.resolution_x = scene.render.resolution_y = 640
+    scene.render.resolution_percentage = 100
+    scene.render.filepath = str(out / 'surface.png')
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=str(out / 'surface.blend'))
+    bpy.ops.export_scene.gltf(filepath=str(out / 'surface.glb'), export_format='GLB')
+    bpy.ops.render.render(write_still=True)
+
+
+if __name__ == '__main__':
+    main()

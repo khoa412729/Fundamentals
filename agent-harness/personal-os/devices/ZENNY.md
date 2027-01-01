@@ -35,6 +35,15 @@ tables below describe the tested scope and limits of earlier builds.
 
 30 December 2026. Owner direction replaces the diagnostics-only UI plan. Deliver one Windows application analogous to POCO Harness, with Windows-native implementation and independent versioning. One product and installation, with shared operations for GUI, CLI and eventually MCP. A single product may still use separate processes for isolation, installed developer tools and long tasks.
 
+## Art Studio 1.3.0 · release work
+
+[Current source and handoff](zenny/ART-STUDIO.md) extends the existing studio
+and local job catalog. [Evidence by upstream](zenny/ART-RESEARCH.md). Preserve
+1.2.0 and its Material Maker export. The owner reported the device powered off.
+Pending live checks include checkout drift, active jobs, interpreter packages,
+extension inventory, paired Krita plugin, staged EXE, both MCP clients and
+workspace operations. Keep the operational baseline above until verified.
+
 ## Application roadmap
 
 | Stage | Tracks | Deliverable and evidence |
