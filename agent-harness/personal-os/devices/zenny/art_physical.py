@@ -1,5 +1,8 @@
 # Embedded after art_plan.py, stdin only, isolated interpreter. Independent dry and wet brush models.
 import hashlib
+import json
+import math
+import random
 import os
 import struct
 import sys
@@ -43,8 +46,13 @@ def simulate(root):
         return wet_paint(root, p, strokes, report, record, start, texture)
     canvas = bytearray([240,231,209])*(w*h)
     pigment = bytearray(w*h)
-    with (root/'journal.jsonl').open('x') as log:
+    with OutputLayers(root,w,h,canvas) as project, (root/'journal.jsonl').open('x') as log:
+        layer = None
         for n,s in enumerate(strokes,1):
+            if layer != s['layer']:
+                if layer is not None:
+                    project.dry(layer,base,canvas,coverage)
+                layer,base,coverage = s['layer'],canvas.copy(),bytearray(w*h)
             while (root/'pause').exists() and not (root/'cancel').exists():
                 time.sleep(.1)
             if (root/'cancel').exists():
@@ -70,6 +78,7 @@ def simulate(root):
                             continue
                         i=x+y*w
                         alpha=flow*load*(.55+.45*texture[i]/255)*force
+                        coverage[i]+=round((255-coverage[i])*alpha)
                         pigment[i]=min(255,pigment[i]+int(alpha*100))
                         for channel,value in enumerate(rgb):
                             k=3*i+channel
@@ -82,7 +91,13 @@ def simulate(root):
                 report.update(strokes=n,checkpoint=n,preview=file,sha256=save(file),status='RUNNING',
                               elapsedMs=int(1000*(time.monotonic()-start)))
                 record('progress.json',report)
-    require(max(pigment)>0,'no paint')
+        require(max(pigment)>0,'no paint')
+        project.dry(layer,base,canvas,coverage)
+        project.finish(canvas,(root/file).read_bytes())
+    if (root/'cancel').exists():
+        record('done.json',dict(status='CANCELLED',strokes=n))
+        return
+    project.publish(report)
     report.update(png=save('final.png'), journal=hashlib.sha256((root/'journal.jsonl').read_bytes()).hexdigest(),
                   status='EXPORTED', coverage=round(1-pigment.count(0)/len(pigment),4))
     record('done.json',report)
@@ -99,6 +114,70 @@ def raster(width, height, pixels, channels):
     rows = b''.join(b'\0'+pixels[i:i+stride] for i in range(0, len(pixels), stride))
     header = struct.pack('>IIBBBBB', width, height, 8, 6 if channels == 4 else 2, 0, 0, 0)
     return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR', header)+chunk(b'IDAT', zlib.compress(rows))+chunk(b'IEND', b'')
+
+
+class OutputLayers:
+    def __init__(self,root,w,h,paper):
+        self.root,self.w,self.h,self.paper = root,w,h,paper
+        self.page = ET.Element('image', w=str(w), h=str(h), version='0.0.3')
+        self.stack = ET.SubElement(self.page,'stack')
+
+    def __enter__(self):
+        self.archive = ZipFile(self.root/'paint.part','x')
+        try:
+            self.archive.writestr(ZipInfo('mimetype'),b'image/openraster')
+            self.store('Paper',raster(self.w,self.h,self.paper,3))
+            return self
+        except Exception:
+            self.archive.close()
+            raise
+
+    def __exit__(self,*args):
+        self.archive.close()
+
+    def store(self,name,png):
+        src = 'data/%d.png' % len(self.stack)
+        self.stack.insert(0,ET.Element('layer',name=name,src=src,x='0',y='0',
+                                      attrib={'composite-op':'svg:src-over'}))
+        self.archive.writestr(ZipInfo(src),png)
+
+    def dry(self,name,base,canvas,coverage):
+        # Preserve historical dry pixels, including rounding after each hair.
+        # Solve the straight-alpha source colour for this pass over its base.
+        pixels = bytearray(4*self.w*self.h)
+        for i,a in enumerate(coverage):
+            if not a:
+                continue
+            k = i*3
+            # Accumulated rounding can leave a channel outside the gamut.
+            # Increase coverage just enough for a representable source colour.
+            for j in range(k,k+3):
+                delta = canvas[j]-base[j]
+                if delta:
+                    span = 255-base[j] if delta>0 else base[j]
+                    a = max(a,(abs(delta)*255+span-1)//span)
+            for c in range(3):
+                b = base[k+c]
+                pixels[4*i+c] = b+round((canvas[k+c]-b)*255/a)
+            pixels[4*i+3] = a
+        self.store(name,raster(self.w,self.h,pixels,4))
+
+    def finish(self,canvas,preview):
+        w,h = self.w,self.h
+        factor = max(1, math.ceil(max(w,h)/256))
+        thumb = b''.join(canvas[3*i:3*i+3] for y in range(0,h,factor)
+                         for i in range(y*w,(y+1)*w,factor))
+        self.archive.writestr(ZipInfo('Thumbnails/thumbnail.png'),
+                              raster(math.ceil(w/factor),math.ceil(h/factor),thumb,3))
+        self.archive.writestr(ZipInfo('mergedimage.png'),preview)
+        self.archive.writestr(ZipInfo('stack.xml'),ET.tostring(self.page,encoding='utf-8'))
+
+    def publish(self,report):
+        ora = self.root/'editable.ora'
+        require(not ora.exists(), 'occupied')
+        (self.root/'paint.part').rename(ora)
+        report.update(layers=[item.get('name') for item in self.stack],
+                      ora=hashlib.sha256(ora.read_bytes()).hexdigest())
 
 
 def stamps(points, diameter, tilt):
@@ -276,9 +355,6 @@ def wet_paint(root, plan, strokes, report, record, start, texture):
     canvas = bytearray(paper)*(w*h)
     mask = selection_bytes(plan['selection'],w,h) if 'selection' in plan else None
     report.update(method='local-wet-pigment', downgrades=['RGB density approximation','flat paper'])
-    page = ET.Element('image', w=str(w), h=str(h), version='0.0.3')
-    stack = ET.SubElement(page,'stack')
-
     next_poll = start
     def control():
         nonlocal next_poll
@@ -291,22 +367,13 @@ def wet_paint(root, plan, strokes, report, record, start, texture):
         if (root/'cancel').exists():
             raise InterruptedError()
 
-    def store(name, png):
-        src = 'data/%d.png' % len(stack)
-        stack.insert(0,ET.Element('layer', name=name, src=src, x='0', y='0',
-                                  attrib={'composite-op':'svg:src-over'}))
-        archive.writestr(ZipInfo(src), png)
-
-    def seal():
-        if sheet.bounds:
-            store(layer, raster(w,h,sheet.rgba,4))
-            sheet.composite(canvas)
-
     n = 0
     try:
-        with ZipFile(root/'paint.part','x') as archive, (root/'journal.jsonl').open('x') as log:
-            archive.writestr(ZipInfo('mimetype'), b'image/openraster')
-            store('Paper', raster(w,h,canvas,3))
+        with OutputLayers(root,w,h,canvas) as project, (root/'journal.jsonl').open('x') as log:
+            def seal():
+                if sheet.bounds:
+                    project.store(layer, raster(w,h,sheet.rgba,4))
+                    sheet.composite(canvas)
             layer = None
             for stroke in strokes:
                 control()
@@ -331,28 +398,19 @@ def wet_paint(root, plan, strokes, report, record, start, texture):
             seal()
             next_poll = start
             control()
-            require(len(stack)>1, 'no wet paint')
+            require(len(project.stack)>1, 'no wet paint')
             if mask:
                 require(all(ok or canvas[i*3:i*3+3] == paper for i,ok in enumerate(mask)),
                         'projection changed outside selection')
                 report['outsideSelectionChanged'] = 0
-            factor = max(1, math.ceil(max(w,h)/256))
-            thumb = b''.join(canvas[3*i:3*i+3] for y in range(0,h,factor)
-                             for i in range(y*w,(y+1)*w,factor))
-            archive.writestr(ZipInfo('Thumbnails/thumbnail.png'),
-                             raster(math.ceil(w/factor),math.ceil(h/factor),thumb,3))
-            archive.writestr(ZipInfo('mergedimage.png'),preview)
-            archive.writestr(ZipInfo('stack.xml'),ET.tostring(page,encoding='utf-8'))
+            project.finish(canvas,preview)
     except InterruptedError:
         record('done.json',dict(status='CANCELLED',strokes=n))
         return
     with (root/'final.png').open('xb') as f:
         f.write(preview)
-    ora = root/'editable.ora'
-    require(not ora.exists(), 'occupied')
-    (root/'paint.part').rename(ora)
-    report.update(status='EXPORTED',layers=[item.get('name') for item in stack],
-                  png=hashlib.sha256(preview).hexdigest(),ora=hashlib.sha256(ora.read_bytes()).hexdigest(),
+    project.publish(report)
+    report.update(status='EXPORTED',png=hashlib.sha256(preview).hexdigest(),
                   journal=hashlib.sha256((root/'journal.jsonl').read_bytes()).hexdigest())
     record('done.json',report)
 

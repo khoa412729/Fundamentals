@@ -1,6 +1,34 @@
 # Art Studio | ZH-03 to ZH-10
 
-## 1.4.0 · Paint, inspect and revise
+## 1.4.1 · Editable paint and sound projects
+
+The existing full local MCP server, CLI and workspace share these operations.
+Use `art study wet` or `art study signal`, save the returned job ID, then run
+`art run JOB` once and check `art export JOB`. For local MCP, call
+`zenny_art_study` with study and parent (empty for standalone studies).
+Use the existing job-bound launcher or CLI for execution.
+
+| Goal | CLI | Local MCP |
+|---|---|---|
+| New Physical Paint canvas or reopen layers | `art edit [JOB]` | Interactive desktop only |
+| Save a revision with new layer opacity | `art layers JOB 0 0.65` | `zenny_art_layers` with job, layer, opacity as strings |
+| Make an Audacity 4 project from a Godot export | `art soundtrack JOB [EDITS_JSON SHA256]` | `zenny_art_soundtrack` with job and edits as strings |
+
+Index zero is the top layer. New dry and wet jobs include editable.ora.
+For audio, start with empty edits or the JSON array from
+[flight_edits.json](studies/flight_edits.json). Each version is rebuilt
+from the two verified source effects. Keep manual Audacity changes in their
+own project. Open the path in summary with Audacity 4. In the workspace,
+use **Edit layers / audio** on the completed job. With no job selected,
+the button starts a blank canvas. Close the editor to return to the workspace.
+
+In the [assets catalog](technique/assets.md), list file variants before
+get. Confirm the selected publisher, edition and license. Run
+`python -B art_edit_test.py EXE SHA256` against an installed copy with its
+pinned interpreter and no competing render. It creates new local paint
+and audio versions. Keep UI checks separate from automated file checks.
+
+### Paint, inspect and revise
 
 Use the seven new plans directly from the workspace or from studies.
 The wet plan creates an editable ORA. Glaze uses Krita layer modes.
@@ -12,8 +40,10 @@ for art_media.py, separate from job plans.
 
 See the [device record](../ZENNY.md#operational-baseline) for live coverage.
 Local clients can call the stdio server. In a cloud chat with an existing
-device bridge, invoke the same CLI or stdio client on the device. No
-public endpoint or dedicated ChatGPT connector is installed.
+device bridge, invoke the same CLI or stdio client on the device. The
+optional private ChatGPT plugin supplies the Zenny workflow over the
+existing authenticated device connection. It adds no public endpoint.
+Check the installed digest in the private workflow when upgrading.
 
 ### Art direction and production
 

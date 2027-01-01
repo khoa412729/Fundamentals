@@ -41,7 +41,10 @@ static class Mcp
         Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
         Tool("material_export", "Render one trusted local .ptex via Material Maker 1.8. Supply absolute source, SHA-256, target godot or blender, size 16-8192 and driver vulkan or d3d12. Returns verified output paths and hashes in a fresh job.", false,
             "source", "sha256", "target", "size", "driver"),
-        Tool("art_assets", "Query a public catalog or cache one variant locally. action find/list/get/reuse, source poly (Poly Haven), ambient, font, extension, material, opengameart or discovery-only kenney/quaternius/krita, key search term or id, variant empty except get. Only reuse is offline by definition.", false, "action","source","key","variant"),
+        Tool("art_assets", "Query a public catalog or cache one variant locally. action find/list/get/reuse, source poly (Poly Haven), ambient, font, extension, material, opengameart or kenney/quaternius/krita (use only listed variants with files), key search term or id, variant empty except get. Only reuse is offline by definition.", false, "action","source","key","variant"),
+        Tool("art_study", "Prepare an embedded study by name. Parent is an exported job ID or empty. Run via job-bound MCP or CLI.", false, "study","parent"),
+        Tool("art_layers", "Revise a verified paint job as a new OpenRaster project. Layer is a zero-based index from the top. Opacity is 0 to 1.", false, "job","layer","opacity"),
+        Tool("art_soundtrack", "Build a new editable Audacity 4 project from a verified Godot job. Edits is empty or a JSON string with one object each for impact and relay.", false, "job","edits"),
         Tool("art_guide", "Read a specialist guide by topic from zenny_art guides.", true, "topic"),
         Tool("art_derive", "Prepare a JSON plan from an exported parent job. Use viewer, image analysis, sprite or Krita plan.", false, "source","sha256","parent"),
         Tool("art_prepare", "Prepare a local pinned JSON plan. Run via job-bound MCP or CLI.", false, "source","sha256"),
@@ -252,6 +255,12 @@ static class Mcp
                 Field(args,"size"),Field(args,"driver"));
             return Result(export,!"VERIFIED".Equals(export["status"]));
         }
+        if (name == "zenny_art_study" && args.Count==2)
+            return Result(Art.Study(Field(args,"study"),Field(args,"parent")),false);
+        if (name == "zenny_art_layers" && args.Count==3)
+            return Result(Art.Edit(Field(args,"job"),"layers",Field(args,"layer"),Field(args,"opacity")),false);
+        if (name == "zenny_art_soundtrack" && args.Count==2)
+            return Result(Art.Edit(Field(args,"job"),"soundtrack",Field(args,"edits")),false);
         if (name == "zenny_art_assets" && args.Count==4)
             return Result(Art.Assets(Field(args,"action"),Field(args,"source"),Field(args,"key"),Field(args,"variant")),false);
         if (name == "zenny_art_guide" && args.Count==1) return Result(Art.Guide(Field(args,"topic")),false);

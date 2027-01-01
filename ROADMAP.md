@@ -6,7 +6,7 @@ Updated 1 January 2027 ICT (UTC+7). [Current progress](agent-harness/operational
 |---|---|
 | [Personal AI OS](agent-harness/ROADMAP.md) | v3.2 operational within accepted scope. [Startup and continuity](agent-harness/resource/USAGE-ECONOMY.md#startup-and-continuity) across providers and devices. |
 | [POCO](agent-harness/operational/POCO-PRE-UXUI.md#current-state) | Operational maintenance. Development closed, including offline phase 5. |
-| [Zenny](agent-harness/personal-os/devices/ZENNY.md#operational-baseline) | Maintain the verified workspace. See [Art Studio device checks](agent-harness/personal-os/devices/ZENNY.md#art-studio-140--release-work). |
+| [Zenny](agent-harness/personal-os/devices/ZENNY.md#operational-baseline) | Maintain the verified workspace. See [Art Studio device checks](agent-harness/personal-os/devices/ZENNY.md#art-studio-141--release-work). |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite) | Active offline champion-select app. Product decisions stay in that repository. |
 | [Sandbox](https://github.com/khoa412729/Sandbox) | Active private experiments. Follow its own roadmaps. |
 

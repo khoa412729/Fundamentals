@@ -13,7 +13,7 @@ partial class Workspace
 {
     // Keep the studio's canonical plan, lock and receipts. Embedded examples
     // take the same binding path as the user's own selected plan.
-    static string PrepareStudy(string resource,string path,string plate,string parent)
+    internal static string PrepareStudy(string resource,string path,string plate,string parent)
     {
         bool temporary=false;
         try
@@ -268,6 +268,28 @@ partial class Workspace
             }
             else if(state=="PLANNED") run.IsEnabled=true;
         },true);
+        ToolButton(v.Actions,T("Edit layers / audio","Sửa lớp / âm thanh"),async delegate {
+            string current=id;
+            if(current==null && !v.Busy)
+            {
+                await Perform(v,"Physical Paint","",()=>Art.Edit(null,"edit"));
+                run.IsEnabled=false;
+                return;
+            }
+            if(current==null || run.IsEnabled)
+            {
+                v.Status.Text=T("Run a paint or Godot study first.","Chạy một bài màu khô, màu ướt hoặc Godot trước.");
+                return;
+            }
+            if(v.Busy) return;
+            var result=await Perform(v,"Art Studio",current,()=>{
+                string engine=(string)Art.Verify(current)["backend"];
+                return Art.Edit(current,engine=="GODOT_PROJECT"?"soundtrack":"edit");
+            });
+            run.IsEnabled=false;
+            if(result!=null && Equals(result["status"],"VERIFIED"))
+                v.Status.Text=T("Open in Audacity 4","Mở trong Audacity 4")+"  ·  "+result["summary"];
+        });
         ToolButton(v.Actions,T("Related studies","Bài tương tự"),async delegate {
             string current=id;
             if(current==null) { v.Status.Text=T("Run a study first.","Chạy một bài trước."); return; }

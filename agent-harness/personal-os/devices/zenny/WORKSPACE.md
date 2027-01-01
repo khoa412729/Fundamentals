@@ -1,4 +1,11 @@
-# Windows workspace 1.4.0
+# Windows workspace 1.4.1
+
+Use **Edit layers / audio** in Art Studio. With no job selected this
+opens Physical Paint. After a paint job it reopens the layers. After a
+Godot job it writes a two-track Audacity project. For previous jobs use
+[the CLI](ART-STUDIO.md). The editor saves to a new folder.
+
+## 1.4.0 · Revisions and studies
 
 Open **Art Studio** for a study, project or analysis job. Choose **Guides**
 to browse embedded references and **Assets** for an explicitly selected

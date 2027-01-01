@@ -86,11 +86,58 @@ python -B art_media.py mix studies/flight_mix.json NEW_MIX --inputs NEW_GAME
   together if the sum or a stem exceeds `ceiling_db` (default −1 dBFS).
 - Check `mix.json` for the origin, gain, peak levels and count of pre-attenuation
   over-range samples. These are sample peaks. Assess loudness and transient
-  masking by ear. Import the WAVs in `NEW_MIX/stems` together into Audacity
-  at time zero. Save an AUP3 separately. Keep `mix.wav` as a reference and mute
-  it when playing stems. Use the stereo mix as `--sound` for a new game
-  or as `--sound` in `art_media.py movie`. No Audacity scripting pipe is required.
-  The recipe renders automation into WAVs. It does not write native envelopes.
+  masking by ear. Keep `mix.wav` as a reference. Use the stereo mix as
+  `--sound` for a new game or in `art_media.py movie`.
+
+## Edit tracks in Audacity 4.0
+
+After rendering NEW_MIX above, build a self-contained project. Each stereo
+stem becomes its own track with an independently movable clip. The writer
+subtracts the padding from the aligned WAVs and restores the clip's
+sample-aligned start time. The mixdown stays separate to avoid doubling
+the sound. Use a new destination on a local NTFS volume for each revision.
+
+```powershell
+python -B art_media.py audacity NEW_MIX first.aup4
+python -B art_media.py audacity NEW_MIX revised.aup4 --edits studies/flight_edits.json
+```
+
+Open the AUP4 in Audacity 4.0.2. For short sounds use Ctrl+F to fit the
+timeline, check each track solo, then compare the combination with mix.wav.
+Review levels again after changing gain. Use Save As for manual edits. To
+hear the revision in Godot, export a PCM WAV from Audacity and use that
+file as the source tool's `--sound`.
+
+- Supply one settings object per cue, in order. Use `{}` for unchanged cues.
+  Optional fields are `name`, absolute project `offset` (seconds), linear
+  `gain` (1 for unity), `pan` (−1 to +1), `mute` (boolean), and `envelope`.
+  Each envelope point is `[clip-relative seconds, linear amplitude]`, in
+  increasing time order. The Audacity WaveClip envelope range is 1e−7 to 4.
+- Original recipe fades, pan and automation are baked into the stems.
+  The native track controls and envelope apply on top. New project builds
+  start from those stems. Preserve earlier manual changes in their own
+  AUP4. The command never rewrites a live editor document.
+- The writer uses Python's SQLite support and local hard links for exclusive
+  publication. No scripting pipe or editor process is needed to build a
+  project. If the host lacks AUP4 support, import NEW_MIX/stems together
+  at time zero.
+
+### Audacity format evidence
+
+Reviewed [Audacity 4.0.2](https://github.com/audacity/audacity/tree/7472497768314bcd4c641ef6dc91e366d92b2fcc)
+under its GPL license. Under au3/libraries, ProjectFileIO and
+ProjectFormatVersion specify schema and version, ProjectSerializer specifies
+typed binary XML, SqliteSampleBlock describes waveform summaries, WaveTrack
+and Sequence define stereo links and sample extents, and WaveClip and
+Envelope describe control points. The independent writer in art_audacity.py
+ships no editor source or fixtures. Run `python -B art_audacity_test.py`
+for sample, summary, timing, validation and revision checks.
+
+On a disposable Linux profile, the official 4.0.2 AppImage opened both
+versions of the Signal mix as two stereo tracks. Its saved revision retained
+the three envelope points, second clip's offset of 0.21 seconds and track gains
+and pans after muting Signal in the editor. A second open showed the mute
+still enabled. Listening quality is unassessed.
 
 ## Import and inspect a Blender export
 

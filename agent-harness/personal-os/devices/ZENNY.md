@@ -2,11 +2,10 @@
 
 ## Operational baseline
 
-**1.4.0 · Art Studio, Windows workspace and Material Maker**
+**1.4.1 · Art Studio, Windows workspace and Material Maker**
 
-Desktop and Start both launched 1.4.0 on 1 January 2027 ICT.
-[Release checks](#art-studio-140--release-work) cover the main Windows session.
-Keep 1.3.0 with its matching Krita plugin and shortcut backups for rollback.
+[Release checks](#art-studio-141--release-work) cover the main Windows session.
+Keep the 1.4.0 EXE, matching Krita plugin and shortcut backups for rollback.
 
 The [Material Maker integration](zenny/README.md#material-maker-18) shares one exporter across
 the toolbox, CLI and full local MCP. Keep the older 1.1.2 workspace.
@@ -77,13 +76,36 @@ correctly reported `BLOCKED` while stopped.
 ### Starting a session
 
 For an owner-requested start, use **Start → Zenny Child** on Zenny when ready
-to sign in. The optional shortcut targets the verified 1.4.0 `Start-ZennyChild.ps1`
+to sign in. The optional shortcut targets the versioned `Start-ZennyChild.ps1`
 and passed argument readback and a separate `-CheckOnly` preflight. Recheck this
 versioned target on upgrades. Leave its PowerShell window open. Complete Windows
 consent and sign-in locally within the login window.
 Before dispatch, use [the CLI](zenny/README.md#installed-session-and-upgrade)
 to confirm a live idle worker, matching identity, fresh heartbeat, sufficient lease,
 denied listener and clear queue. The main window and login prompt do not prove readiness.
+
+## Art Studio 1.4.1 · release work
+
+1 January 2027 ICT. Built from 3a3047e and installed beside 1.4.0.
+Both images and runtime manifests verified. The child session kept its
+existing worker. Its heartbeat and identity were checked separately.
+
+- Windows ran 45 Python tests, 11 CLI tests and the scoped MCP check.
+  An overlapping render first returned busy. The job remained planned
+  and the sequential test passed.
+- CLI and local MCP created separate layer revisions from dry and wet
+  jobs and editable two-track projects from Signal. Verified the output
+  hashes and unchanged job exports. On Windows the Physical Paint
+  editor displayed four layers and Audacity 4 showed Impact and Signal.
+  Linux Audacity 4.0.2 retained a mute edit after save and reopen.
+- The catalog cached a Kenney ZIP, a Quaternius FBX and its license
+  from a pinned public CC0 mirror, and a Krita Artists brush preset.
+  The original Drive request hit provider quota. Keep source-specific
+  limits and attribution with the downloaded files.
+- The private ChatGPT plugin uses the existing device bridge. The
+  installation has no new remote listener or background service.
+
+See [operations and tests](zenny/ART-STUDIO.md) and [recovery](zenny/README.md#installed-session-and-upgrade).
 
 ## Art Studio 1.4.0 · release work
 
