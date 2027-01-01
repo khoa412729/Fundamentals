@@ -1,6 +1,8 @@
 """On-demand art shelf. Inspect variants before requesting one. Never runs imported files."""
 import argparse
 import hashlib
+from http.client import IncompleteRead
+from urllib.error import HTTPError
 from html import unescape
 import json
 import os
@@ -12,11 +14,12 @@ from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, HTTPCookieProcessor, Request
 from zipfile import ZipFile
 
-AGENT = "ZennyHarness/1.4 (https://github.com/khoa412729/Fundamentals; Art Studio)"
+IO_IDLE = 30  # seconds per blocked socket operation, not a total transfer deadline
+AGENT = "ZennyHarness/1.5 (https://github.com/khoa412729/Fundamentals; Art Studio)"
 HOSTS = {"api.polyhaven.com", "dl.polyhaven.org", "ambientcg.com",
          "acg-download.struffelproductions.com", "api.github.com", "raw.githubusercontent.com",
          "drive.google.com", "drive.usercontent.google.com", "extensions.blender.org",
-         "kenney.nl", "quaternius.com", "opengameart.org", "krita-artists.org"}
+         "fonts.google.com", "kenney.nl", "quaternius.com", "opengameart.org", "krita-artists.org"}
 POLY = "https://api.polyhaven.com/"
 AMBIENT = "https://ambientcg.com/api/v2/full_json?"
 FONTS = "https://api.github.com/repos/google/fonts/contents/ofl/"
@@ -48,11 +51,15 @@ class Redirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, check_url(newurl))
 
 
-def fetch(url):
-    headers = {"User-Agent": AGENT}
+def fetch(url, *, offset=0, etag=None):
+    headers = {"User-Agent": AGENT, "Accept-Encoding":"identity"}
+    if offset:
+        headers["Range"] = "bytes=%d-" % offset
+        if etag:
+            headers["If-Range"] = etag
     if urlsplit(url).netloc == "drive.google.com":
         headers["Accept-Language"] = "en"
-    return build_opener(Redirect).open(Request(check_url(url), headers=headers))
+    return build_opener(Redirect).open(Request(check_url(url), headers=headers),timeout=IO_IDLE)
 
 
 def query(url):
@@ -240,7 +247,7 @@ def kenney_download(page):
     # Preserve only the anonymous session for the site's own no-donation link.
     opener = build_opener(Redirect, HTTPCookieProcessor())
     def request(url):
-        return opener.open(Request(check_url(url), headers={'User-Agent': AGENT, 'Referer': page}))
+        return opener.open(Request(check_url(url), headers={'User-Agent': AGENT, 'Referer': page}),timeout=IO_IDLE)
     with request(page) as response:
         text = unescape(response.read().decode('utf8'))
     token = kenney_link(text)
@@ -335,7 +342,19 @@ def find(source, term):
         data = query(AMBIENT + urlencode({"q": term, "include": "labelData"}))
         return [a["assetId"] for a in data["foundAssets"]]
     if source == 'font':
-        return "https://fonts.google.com/?query=" + quote(term)
+        # Only a catalog hint. list/get must resolve real OFL license and file blobs.
+        entries = query("https://fonts.google.com/metadata/fonts")["familyMetadataList"]
+        matches = []
+        for entry in entries:
+            family = entry["family"]
+            summary = " ".join([family, entry.get("category",""), *entry.get("designers",[]),
+                                *entry.get("subsets",[])]).casefold()
+            if entry.get("isOpenSource") and all(w in summary for w in term.casefold().split()):
+                matches.append(dict(id=re.sub("[^a-z0-9]", "",family.lower()), family=family,
+                                    designers=entry.get("designers"),subsets=entry.get("subsets"),
+                                    category=entry.get("category"),styles=list(entry.get("fonts",{})),
+                                    page="https://fonts.google.com/specimen/"+quote(family)))
+        return matches
     return [{key: a[key] for key in ("id", "version", "name", "license", "blender_version_min")}
             for a in query(EXTENSIONS)["data"]
             if term.casefold() in (a['name'] + ' ' + a['id'] + ' ' + a['tagline']).casefold()]
@@ -384,7 +403,10 @@ def variants(source, key):
         items = query(FONTS + key)
         def file(row):
             return dict(name=row["name"], size=row["size"], url=row["download_url"], git=row["sha"])
-        notice = next(file(row) for row in items if row['name'] == 'OFL.txt')
+        notices = [file(row) for row in items if row['name'] == 'OFL.txt']
+        if len(notices) != 1:
+            raise ValueError("Inspect the font license on the family page")
+        notice = notices[0]
         for row in items:
             if row["name"].endswith((".ttf", ".otf")):
                 yield dict(variant=row["name"], license="OFL (retain OFL.txt)", page=row["html_url"],
@@ -404,6 +426,8 @@ def digest(path, item):
     hashes = {"sha256": hashlib.sha256()}
     if "md5" in item:
         hashes["md5"] = hashlib.md5(usedforsecurity=False)
+    if "sha1" in item:
+        hashes["sha1"] = hashlib.sha1(usedforsecurity=False)
     if "git" in item:
         hashes["git"] = hashlib.sha1(f"blob {size}\0".encode(), usedforsecurity=False)
     with path.open("rb") as stream:
@@ -426,6 +450,122 @@ def verify(folder):
         if path.resolve() != folder.resolve() / relative(f["name"]) or digest(path, f) != f["sha256"]:
             raise ValueError("Changed asset")
     return receipt
+
+
+def validator(headers):
+    # B2's file SHA-1 checks transfer integrity. Keep a separate local SHA-256.
+    network_hash = headers.get("X-Bz-Content-Sha1","").lower()
+    tag = headers.get("ETag","")
+    return (network_hash if re.fullmatch(r"[0-9a-f]{40}",network_hash) else None,
+            tag if re.fullmatch(r'"[!#-~]*"',tag) else None)
+
+
+def partial(root, identity, size):
+    """Only reuse immutable, verified prefixes from this listing. Never append to a found path."""
+    for state in root.glob(".resume-"+identity+"-*.json"):
+        body = state.with_suffix(".part")
+        try:
+            if any(p.resolve() != root.resolve()/p.name or not p.is_file() or p.stat().st_nlink != 1
+                   for p in (state,body)):
+                continue
+            info = json.loads(state.read_bytes())
+            if (info['identity'] == identity and 0 < info['size'] < size
+                    and validator({'X-Bz-Content-Sha1':info['sha1'] or '', 'ETag':info['etag'] or ''})
+                    == (info['sha1'],info['etag'])
+                    and digest(body,dict(size=info['size'],sha256=info['sha256'])) == info['sha256']):
+                return state, body, info
+        except (KeyError, ValueError, OSError, TypeError, AttributeError):
+            continue
+    return None
+
+
+def save_partial(root, identity, target, sha1, etag):
+    size = target.stat().st_size
+    metadata = dict(identity=identity,size=size,sha256=digest(target,dict(size=size)),
+                    sha1=sha1,etag=etag)
+    # Publish the small manifest last. An interrupted staging operation is never a cache hit.
+    with tempfile.NamedTemporaryFile(dir=root,prefix=".resume-"+identity+"-",suffix=".part",
+                                     delete=False) as out:
+        body = Path(out.name)
+    os.replace(target,body)
+    with body.with_suffix(".json").open("x",encoding="utf8") as stream:
+        json.dump(metadata,stream)
+
+
+def transfer(root, target, item):
+    size = item.get("size")
+    identity = hashlib.sha256(json.dumps(item,sort_keys=True).encode()).hexdigest()
+    pinned = any(key in item for key in ("md5","sha256","git"))
+    previous = partial(root,identity,size) if size else None
+    if previous:
+        state,body,old = previous
+        if not (pinned or old['sha1'] or old['etag']):
+            raise ValueError("Missing transfer validator")
+        try:
+            stream = fetch(item['url'],offset=old['size'],etag=old['etag'])
+        except HTTPError as exc:
+            if exc.code not in (412,416):
+                raise
+            exc.close()
+            stream = fetch(item['url'])
+    else:
+        stream = fetch(item['url'])
+    with stream:
+        headers = getattr(stream,"headers",{})
+        status = getattr(stream,"status",200)
+        sha1,etag = validator(headers)
+        if 'html' in headers.get("Content-Type","").lower():
+            raise ValueError("Provider returned a web page. Check the original page.")
+        if status == 206:
+            if not previous:
+                raise ValueError("Unsolicited partial asset")
+            offset = old["size"]
+            expected = "bytes %d-%d/%d" % (offset,size-1,size)
+            if (headers.get("Content-Range") != expected or
+                    old['etag'] and old['etag'] != etag or old['sha1'] and old['sha1'] != sha1):
+                raise ValueError("Changed asset or unexpected byte range")
+        elif status == 200:
+            offset = 0  # If-Range failed or the server only supports full responses.
+        else:
+            raise ValueError("Unexpected download response")
+        if size and int(headers.get('Content-Length',size-offset)) != size-offset:
+            raise ValueError("Incorrect provider length")
+        def interrupted():
+            if size and (pinned or sha1 or etag) and offset < target.stat().st_size < size:
+                save_partial(root,identity,target,sha1,etag)
+                if previous:
+                    state.unlink(missing_ok=True)
+                    body.unlink(missing_ok=True)
+        with target.open("xb") as out:
+            if offset:
+                with body.open('rb') as prefix:
+                    shutil.copyfileobj(prefix,out)
+            # read1 returns available data promptly on slow links. Timeout is per blocked receive.
+            read = getattr(stream,'read1',stream.read)
+            while True:
+                try:
+                    block = read(256*1024)
+                except (OSError, IncompleteRead, KeyboardInterrupt):
+                    out.close()
+                    interrupted()
+                    raise
+                if not block:
+                    break
+                if size and out.tell()+len(block) > size:
+                    raise ValueError("Asset exceeds provider length")
+                out.write(block)
+        if size and target.stat().st_size < size:
+            interrupted()
+            raise ValueError("Incomplete asset. Repeat get to recover validated progress.")
+        if sha1:
+            item['sha1'] = sha1
+        if offset:
+            item['resumedBytes'] = offset
+        if previous:
+            digest(target,item)
+            state.unlink(missing_ok=True)
+            body.unlink(missing_ok=True)
+        return {"Content-Length":str(size),"Content-Type":headers.get("Content-Type","")} if offset else headers
 
 
 def cache(root, source, key, variant, local=None):
@@ -452,12 +592,16 @@ def cache(root, source, key, variant, local=None):
         for f in receipt["files"]:
             target = temp / relative(f["name"])
             target.parent.mkdir(parents=True, exist_ok=True)
-            stream = (Path(variant).open("rb") if local else
-                      kenney_download(receipt['page']) if source == 'kenney' else fetch(f["url"]))
-            with stream, target.open("xb") as out:
-                shutil.copyfileobj(stream, out)
-            if local is None and source in {'kenney', 'krita', 'quaternius'}:
-                check_download(target, f, stream.headers)
+            if local or source == 'kenney':
+                with (Path(variant).open("rb") if local else kenney_download(receipt['page'])) as stream:
+                    with target.open("xb") as out:
+                        shutil.copyfileobj(stream,out)
+                    if not local:
+                        check_download(target,f,stream.headers)
+            else:
+                headers = transfer(root,target,f)
+                if source in {'krita', 'quaternius', 'ambient'}:
+                    check_download(target, f, headers)
             f["sha256"] = digest(target, f)
         with (temp / 'credit.json').open('x', encoding='utf8') as handle:
             json.dump(receipt, handle, indent=2)
