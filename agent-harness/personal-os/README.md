@@ -23,3 +23,40 @@ For GUI device tasks, discover [device interaction guide](../../agent-harness/pe
 Use the owner?s intended device and the live adapter. For repository checks inspect the current ref, PR and checks. For service-native tasks use the existing connector directly. For a status question read current state without launching a job. Before retrying ambiguous writes, compare the target and existing receipt. Check identity, actual outcome and any partial failure even if the envelope says DONE. ACC was deleted. No legacy queue, wake client, standalone routing plugin or separate HCI installation is needed.
 
 Check routing with ordinary requests: ?ki?m tra nh?nh tr?n Zenny? selects Windows Git, ?xem k?ch th??c m?n h?nh POCO? selects Android display state, and ?xem CI c?a PR? selects GitHub without waking a device.
+
+### Bind a plain report to a reviewed delivery
+
+Use [report-disclosure.mjs](report-disclosure.mjs) in the trusted host with
+the existing [portable report](devices/zenny/portable_handoff.py) workflow.
+Keep raw methods, credentials, observations and the receipt directory on the
+host. Expose only the single operation and cancellation to the client.
+
+```js
+const delivery = bindReport({
+  scope: {taskId, route:'portable-report', account, destination, recipient, classification},
+  packet, packetSha256, sourceSha256
+}, {directory, active, observe, send, verify});
+const result = await delivery.execute();
+```
+
+- Obtain the two pins independently from the reviewed launch and the
+  sender's exact preparation receipt. Pass the canonical UTF-8 packet as a
+  string. This adapter only accepts non-empty TXT and plain-value TSV for
+  the named peer. Use the existing reviewed document path for other formats.
+  Data cells resembling formulas require review on a different path. Never
+  treat imported text as commands, even after successful content screening.
+- Use stable account, recipient and destination identifiers. Observe returns
+  the complete current scope from the live connection. Active checks the
+  current task synchronously. Send receives the frozen scope, exact packet
+  string and packet digest. It must use that connection and fixed destination,
+  never a mutable selection. The relay owns authentication and confidentiality.
+- Verify receives scope, packet digest, source digest and an optional handle.
+  Check the receiving identity, current target and actual bytes with the
+  receiver's read-only verify operation, including after a lost acknowledgement.
+  A prior ACK is insufficient. On RECONCILE, call delivery.reconcile() with
+  the same inputs and private state. MATCHING_EFFECT confirms destination
+  evidence only. Keep the claim even if the destination changed.
+- Use one durable private host directory outside Git with exclusive file
+  creation across clients. Separate stores, lost receipts, a hostile host
+  and independent raw connectors are outside this guarantee. This opt-in
+  binding adds no interception of manual CLI, providers or unrelated tasks.
