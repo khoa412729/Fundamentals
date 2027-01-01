@@ -480,6 +480,19 @@ def check_snapshot(files, documents):
                 package.getinfo(entry)
 
 
+def office_preflight(document, expected, xml_budget=None):
+    path = local_path(document)
+    if not SHA256.fullmatch(expected) or path.suffix.lower() not in (".docx", ".xlsx"):
+        raise ValueError("unsupported input")
+    data, stamp = read_regular(path, contents=True)
+    if digest(data) != expected:
+        raise ValueError("document changed")
+    result = sibling("office_preflight").inspect(data, path.suffix.lower(), xml_budget)
+    if copies.file_stamp(local_path(path).lstat()) != stamp:
+        raise ValueError("changed during inspection")
+    return dict(result, document_sha256=expected)
+
+
 def backup(root, paths, documents, archive, pin=None):
     archive = local_path(archive, outside_git=True)
     if os.path.lexists(archive):
@@ -583,6 +596,11 @@ def main():
     p = Parser(description=__doc__)
     commands = p.add_subparsers(dest="cmd", required=True)
     commands.add_parser("decoy-lab")
+    office = commands.add_parser("office", help="review DOCX or XLSX metadata locally without activation")
+    office.add_argument("document", type=Path)
+    office.add_argument("--expected", required=True, help="reviewed SHA-256 of the exact document")
+    office.add_argument("--xml-budget", type=int, help="optional total expanded XML bytes")
+    office.add_argument("--receipt", required=True, type=Path)
     save = commands.add_parser("backup", help="save a selection to a new private ZIP")
     save.add_argument("root", type=Path)
     save.add_argument("paths", nargs="*")
@@ -621,7 +639,12 @@ def main():
         result = restore(args.archive, args.expected, args.destination, verify_only=args.cmd == "verify-backup")
         print(json.dumps(dict(**result, elapsed_seconds=round(time.monotonic() - started, 4))))
         return
-    if args.cmd == "backup":
+    if args.cmd == "office":
+        local_path(args.receipt, outside_git=True)
+        private_output(args.receipt)
+        if os.path.lexists(args.receipt):
+            raise FileExistsError()
+    elif args.cmd == "backup":
         os.environ["GIT_NO_LAZY_FETCH"] = "1"
         local_path(args.receipt, outside_git=True)
         if args.receipt.absolute() == args.archive.absolute():
@@ -637,7 +660,9 @@ def main():
         old = json.loads(args.receipt.read_text())
         if old.get("kind") != "inventory" or old.get("github") != args.github:
             raise ValueError("unrelated receipt")
-    if args.cmd == "backup":
+    if args.cmd == "office":
+        result = office_preflight(args.document, args.expected, args.xml_budget)
+    elif args.cmd == "backup":
         result = backup(args.root, args.paths, args.document, args.archive, args.pin)
     elif args.cmd == "inventory":
         result = survey(args.repo, args.pin, args.audience, args.github, old)
