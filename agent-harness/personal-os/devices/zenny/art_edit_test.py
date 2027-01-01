@@ -1,4 +1,5 @@
 """Run on an installed Windows build. All test outputs are new private jobs."""
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -28,7 +29,12 @@ def main(exe, pin):
         reply = subprocess.check_output([exe,'mcp'],input=payload.encode())
         result = json.loads(reply.splitlines()[-1])['result']
         assert not result['isError'], result
-        return json.loads(result['content'][0]['text'])
+        receipt = json.loads(result['content'][0]['text'])
+        if name=='inspect':
+            image=result['content'][1]
+            assert image['mimeType']=='image/png'
+            assert hashlib.sha256(base64.b64decode(image['data'])).hexdigest()==receipt['png']
+        return receipt
 
     cli('study','../wet',fail=True)
     cli('study','flight_mix',fail=True)
@@ -58,6 +64,20 @@ def main(exe, pin):
             assert first['layers'][0]['opacity']==0.5 and second['layers'][0]['opacity']==0.8
             assert first['sources']==[original['ora']] and second['sources']==[first['sha256']]
             assert second['baseSha256']==first['sha256']
+            assert rpc('inspect',revision=second['revision'])['png']==second['png']
+            if study=='physical_paint':
+                pins={}
+                for key,revision in [('A',first),('B',second)]:
+                    png=Path(revision['summary']).with_name('final.png')
+                    pins[key]=dict(path=str(png),sha256=digest(png))
+                recipe=png.with_name('compare-test.json')
+                recipe.write_text(json.dumps(dict(operation='compare',inputs=pins)),encoding='utf8')
+                board=cli('produce',recipe,digest(recipe))
+                assert rpc('inspect',revision=board['revision'])['png']==board['sha256']
+                note=png.with_name('negative-test.json')
+                note.write_text(json.dumps(dict(project='QA',observation='Wrong revision kind',
+                    revision=board['revision'])),encoding='utf8')
+                cli('note',job,note,digest(note),fail=True)
         assert first['summary'] != second['summary']
         for output in (first,second):
             path = Path(output['summary'])

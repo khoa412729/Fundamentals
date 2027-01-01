@@ -23,7 +23,7 @@ class Production(unittest.TestCase):
         data=dict(recipe=recipe, inputs=paths or {}, folder=str(self.out), tools={})
         encoded=base64.b64encode(json.dumps(data).encode()).decode()
         code="__name__='studio'\nimport sys,sysconfig,base64,json\nsys.path.append(sysconfig.get_path('platlib'))\n"
-        if "art_direction" in modules:
+        if "art_direction" in modules or "art_compare" in modules:
             import cv2
             code+=f"sys.path.append({str(Path(cv2.__file__).parent.parent)!r})\n"
         for name in modules+['art_production']:
@@ -37,6 +37,32 @@ class Production(unittest.TestCase):
         settings=dict(relays=[[600,700]],mines=[])
         self.assertIn(b'out of reach',self.embedded(['art_play'],dict(operation='check_route',settings=settings),fail=True))
         self.assertFalse(list(self.out.iterdir()))
+
+    def test_style_transfer(self):
+        from art_production import vector_style
+        library=self.out/'series.json'
+        library.write_text(json.dumps(dict(operation="cut", booleans=['ignored'],
+            inputs=dict(svg="not selected"),palette={"#FFFFFF":"#0C1012"},
+            typography=dict(styles=dict(title=dict(size=24),foot=dict(size=14)),blocks=["old"]))))
+        brief=dict(operation="vector",typography=dict(styles=dict(title=dict(size=32)),blocks=["new"]))
+        actual=vector_style(brief,library)
+        self.assertEqual(actual,dict(operation="vector",palette={"#FFFFFF":"#0C1012"},
+                typography=dict(styles=dict(title=dict(size=32),foot=dict(size=14)),blocks=["new"])))
+        self.assertNotIn('foot',brief['typography']['styles'])
+
+    def test_archive_restore(self):
+        src=self.out/'study.ora'
+        src.write_bytes(b'project')
+        pin=lambda p:dict(path=str(p),sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+        key='drafts/study.ora'
+        saved=self.embedded(['art_archive'],dict(operation='archive',inputs={key:pin(src)}),{key:str(src)})
+        package=self.out/saved['main']
+        self.out=self.out/'another'
+        self.out.mkdir()
+        loaded=self.embedded(['art_archive'],dict(operation='restore',inputs=dict(archive=pin(package))),
+                            dict(archive=str(package)))
+        self.assertEqual(saved['archiveSha256'],loaded['archiveSha256'])
+        self.assertEqual(src.read_bytes(),(self.out/'project'/key).read_bytes())
 
     def test_graph(self):
         result=self.embedded(['art_material'],dict(operation='material',mode='create',color='007885'))
@@ -54,6 +80,24 @@ class Production(unittest.TestCase):
                              {'input.wav':str(source)})
         self.assertEqual([row['frames'] for row in result['tracks']],[800]*3)
         self.assertEqual(before,hashlib.sha256(source.read_bytes()).digest())
+
+    def test_compare(self):
+        try:
+            import cv2
+            from PIL import Image
+        except ImportError:
+            self.skipTest('OpenCV or Pillow unavailable')
+        paths={}
+        for key in ('view1','view2'):
+            source=self.out/(key+'.png')
+            Image.new('RGB',(60,48),'teal').save(source)
+            paths[key]=str(source)
+        result=self.embedded(['art_compare'],dict(operation='compare',protected=[2,3,24,27]),paths)
+        self.assertEqual(result['protectedChanged'],{'view2':0})
+        self.assertEqual(result['observationsSha256'],
+            hashlib.sha256((self.out/'observations.json').read_bytes()).hexdigest())
+        with Image.open(self.out/result['main']) as proof:
+            proof.verify()
 
     def test_proofs(self):
         try:

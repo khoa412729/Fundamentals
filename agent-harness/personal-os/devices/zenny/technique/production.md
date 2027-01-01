@@ -68,3 +68,20 @@ heartbeat conditions still apply. Use inspect for a verified export and edit for
 Physical Paint. The child session must match the live worker and differ from
 its parent. Keep the resulting child receipt. No automatic login or dispatch
 from a parent process. After an interruption recheck status and evidence.
+
+## Further production operations
+
+* **compare** creates a delivery-size board. Use the comparison and taste
+  guides. Inspect with zenny_art_inspect using the new revision ID.
+* **cut** assembles local shots and sound with FFmpeg. See cuts for timing.
+* **derive** produces rigid GLB derivatives and collision geometry. See
+  derivatives for topology, rig and material limits.
+* **archive** and **restore** preserve selected files in new directories.
+  See archive for naming and dependency handling.
+* When making a vector series, pin **inputs.style** to a previous vector
+  recipe or standalone JSON containing palette and/or typography.styles.
+  These two dictionaries are defaults. The new recipe can override palette
+  entries or whole named styles. Supply fresh typography.blocks for each
+  layout. Existing text, file references, actions and geometry are never
+  loaded from the style source. Keep the actual fonts and rights with the
+  project. Compare optical size on rendered proofs.

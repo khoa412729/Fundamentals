@@ -88,6 +88,9 @@ jobs:
       - run: python3 -B agent-harness/personal-os/devices/zenny_receipts_test.py
       - run: python3 -B agent-harness/personal-os/devices/zenny_recovery_test.py
       - run: python3 -B agent-harness/personal-os/devices/zenny/deployment_audit_test.py
+      - name: Exercise isolated production adapters and archive safety
+        working-directory: agent-harness/personal-os/devices/zenny
+        run: python3 -B -m unittest art_production_test art_archive_test art_video_test
       - run: node agent-harness/operational/history-test.mjs
       - run: node agent-harness/production/verify.mjs
       - run: node agent-harness/self-test.mjs

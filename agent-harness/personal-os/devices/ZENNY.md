@@ -111,8 +111,12 @@ Dashboard pages checked at 192 DPI. CLI and full MCP verified two successive
 layer edits and an editable soundtrack. Desktop Commander Local 0.3.9
 reported 25 tools and exported a wet job. A Windows Codex turn read the
 private Studio 1.5 skill and invoked zenny_art_revise on a 4K derivative.
-The next Local edit referenced that output. Claude discovered the skill and
-connected to MCP but was usage-limited before the model action. Keep private
+The next Local edit referenced that output. A later authorized Claude Code
+turn loaded the art-studio skill and used zenny_art_revise on the Local
+result. Independent ORA readback verified the parent digest, unchanged
+layer pixels and revised opacity. Audacity 4.0.2 opened a copy of a
+three-track AUP4 on a non-input desktop and exited normally after its
+welcome dialog closed. Native readback does not establish listening quality. Keep private
 logs and art outside Git. This check establishes no general model access.
 
 Seven Godot gameplay captures ran on a private Windows desktop. Material

@@ -67,6 +67,33 @@ internal static partial class Art
         }
     }
 
+    // The file picker supplies only the selected files. Generate the same
+    // pinned recipe as CLI and keep its copy with the new handoff.
+    internal static Map Selection(string op,string[] paths)
+    {
+        if(paths.Length==0 || (op!="archive" && op!="compare" && paths.Length!=1)) throw new ArgumentException();
+        if(op!="archive" && op!="restore" && op!="derive" && op!="compare") throw new ArgumentException();
+        var inputs=new Map(StringComparer.OrdinalIgnoreCase);
+        using(var guard=new BoundTask.LocalFiles())
+        {
+            foreach(var path in paths)
+            {
+                guard.Bind(path,false);
+                var key=op=="compare" ? "view"+(inputs.Count+1) : op=="restore"?"archive":op=="derive"?"model":Path.GetFileName(path);
+                inputs.Add(key,new {path,sha256=Digest(path)});
+            }
+        }
+        string file=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N")+".json");
+        byte[] data=Utf.GetBytes(Zenny.Json(new {operation=op,inputs}));
+        using(var stream=new FileStream(file,FileMode.CreateNew,FileAccess.Write))
+            stream.Write(data,0,data.Length);
+        try
+        {
+            using(var expected=new MemoryStream(data)) return Produce(file,Zenny.Hash(expected));
+        }
+        finally { File.Delete(file); }
+    }
+
     internal static Map Produce(string file,string hash)
     {
         using(var g=new BoundTask.LocalFiles())
@@ -89,7 +116,15 @@ internal static partial class Art
             else if(op=="proofs") modules=new[]{"art_direction.py"};
             else if(op=="mix") modules=new[]{"art_media.py","art_audacity.py"};
             else if(op=="package") modules=new[]{"art_assets.py"};
-            else if(op=="surface")
+            else if(op=="archive" || op=="restore") modules=new[]{"art_archive.py"};
+            else if(op=="compare") modules=new[]{"art_compare.py"};
+            else if(op=="cut")
+            {
+                tools["ffmpeg"]=ProgramPath("ffmpeg",g);
+                tools["ffprobe"]=ProgramPath("ffprobe",g);
+                modules=new[]{"art_video.py"};
+            }
+            else if(op=="surface" || op=="derive")
             {
                 tools["blender"]=ProgramPath("blender",g);
                 script=Resource("art_surface.py");

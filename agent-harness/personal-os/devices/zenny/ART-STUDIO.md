@@ -2,7 +2,7 @@
 
 ## 1.5.0 · Production and artistic direction
 
-Use [production](technique/production.md) for the eight recipe types and [critique](technique/critique.md) for inspection. Open the Dashboard's Art Studio and select Production, or use `art produce FILE SHA256` and `zenny_art_produce`. Recheck a selected ORA after a manual edit. Supply its absolute path and digest through `art layers` or `zenny_art_revise`. Jobs lists private revisions separately and verifies the main file on use. For motion proofs compare delivered frames around a contact. Verify native project changes before relying on a cached preview.
+Use [production](technique/production.md) for recipe types, [taste](technique/taste.md) for visual choices, [comparison](technique/comparison.md) for proofs and [critique](technique/critique.md) for inspection. Open the Dashboard's Art Studio and select Production, or use `art produce FILE SHA256` and `zenny_art_produce`. Recheck a selected ORA after a manual edit. Supply its absolute path and digest through `art layers` or `zenny_art_revise`. Jobs lists private revisions separately and verifies the main file on use. For motion proofs compare delivered frames around a contact. Verify native project changes before relying on a cached preview.
 
 * Use `art doctor` for live tools, imports and template presence. A successful probe alone cannot certify render, plugin, WebGL or pack playback. For [Night Ferry](ART-PLAY-150.md) use `art study harbor`. The generated viewer poster is a source render. Inspect actual WebGL playback separately.
 * Review [painting](ART-PAINT-150.md), [form](ART-FORM-150.md) and [upstream decisions](ART-RESEARCH-150.md) on demand. Use `art note JOB FILE SHA256` with project, observation, optional beforeJob and kind (observation, hypothesis, technique, correction, alternative, failure or owner-feedback). Retain recipe parameters, attribution and provenance. Search with `art recall QUERY` and `art related JOB [CONTEXT]`. `art reuse JOB` verifies and prepares a new plan. It does not restore manual edits or set preferences.
@@ -121,6 +121,7 @@ parent render. Run the actual exported project to evaluate it.
 | Start with an image | `art plate PLAN SHA256 PNG PNG_SHA256` | `zenny_art_plate` |
 | Inspect an export | `art export JOB` and open final.png | `zenny_art_picture` includes PNG |
 | Save or find a local lesson | `art note JOB FILE SHA256`, `art recall QUERY` | `zenny_art_note`, `zenny_art_recall` |
+| Inspect a board or paint revision | Open the verified PNG in Jobs | `zenny_art_inspect` with revision |
 | Compare prior observations | `art related JOB` | `zenny_art_related` |
 | Search, list, cache or reuse | `art assets find/list/get/reuse SOURCE KEY [VARIANT]` | `zenny_art_assets` |
 

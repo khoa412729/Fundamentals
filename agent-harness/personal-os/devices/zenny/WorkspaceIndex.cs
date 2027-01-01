@@ -141,7 +141,7 @@ partial class Workspace
         // path is a navigation target. Actual content verification is on demand.
         static readonly string[] Publications = {
             "editable.ora","soundtrack.aup4","motion.mp4","editable.svg",
-            "surface/surface.blend","test.json","credits.json","orm.png","material.ptex","revised.ptex","graph.json","proofs.png"
+            "derive/game.blend","project.zip","inventory.json","board.png","surface/surface.blend","test.json","credits.json","orm.png","material.ptex","revised.ptex","graph.json","proofs.png"
         };
 
         static WorkItem Revision(DirectoryInfo dir)
@@ -180,13 +180,15 @@ partial class Workspace
                     foreach(var proof in dir.EnumerateFiles("*.png").OrderBy(f=>f.Name))
                         if(Regex.IsMatch(proof.Name,@"\A[0-9]+(-[a-fA-F0-9]{6})?\.png\z") &&
                            Ordinary(proof.FullName)) item.Files.Add(proof.FullName);
-                string sub=slot=="surface/surface.blend" ? "surface" : slot=="soundtrack.aup4" ? "audio" :
+                string sub=slot=="derive/game.blend" ? "derive" : slot=="surface/surface.blend" ? "surface" : slot=="soundtrack.aup4" ? "audio" :
                     slot=="test.json" ? "playtest" : "";
                 var folder=new DirectoryInfo(Path.Combine(dir.FullName,sub));
                 if(Ordinary(folder))
                 {
-                    var names=sub=="surface" ? new[]{"surface.png","surface.glb"} : sub=="audio" ?
+                    var names=sub=="derive" ? new[]{"game.png","game.glb","collision.glb","game.json"} :
+                        sub=="surface" ? new[]{"surface.png","surface.glb"} : sub=="audio" ?
                         new[]{"mix.wav"} : sub=="playtest" ? new[]{"pilot.png","crossing-0.png","play.json"} :
+                        slot=="board.png" ? new[]{"observations.json"} : slot=="project.zip" ? new[]{"inventory.json"} :
                         slot=="editable.ora" ? new[]{"final.png","revision.json"} : new string[0];
                     foreach(var name in names)
                     {

@@ -2,7 +2,7 @@
 
 For Harness 1.5 load `art guide production` or `art guide critique` on demand. Preserve selected source and receipt hashes across clients, including manual saves. Verify live child identity before child operations.
 
-For Art Studio use `art doctor` then `art guide direction` or `zenny_art_guide` on demand. Inspect actual output before revision. Use `art related JOB` for earlier visual observations and `art assets reuse SOURCE TERM` for offline reuse. See [Art Studio](zenny/ART-STUDIO.md).
+For Art Studio use `art doctor` then `art guide direction` or `zenny_art_guide` on demand. Inspect actual output before revision. Use `art guide taste` and `art guide comparison` for alternatives and style continuity. Read back a board or paint revision with `zenny_art_inspect`. Use `art related JOB` for earlier visual observations and `art assets reuse SOURCE TERM` for offline reuse. See [Art Studio](zenny/ART-STUDIO.md).
 
 For trusted local .ptex textures, check MATERIAL_MAKER_18 with zenny_art or art doctor. Use zenny_material_export on the full local MCP server or the [art material CLI](zenny/README.md#material-maker-18). Check the process exitCode, VERIFIED status, files and output directory.
 

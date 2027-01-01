@@ -54,7 +54,7 @@ internal static partial class Art
     }
 
     static readonly string[] Guides = {
-        "direction","painting","form","play","assets","layout","landscape","figures","materials","production","critique"
+        "direction","painting","form","play","assets","layout","landscape","figures","materials","production","critique","archive","cuts","derivatives","comparison","taste"
     };
 
     internal static object Guide(string topic)
@@ -165,6 +165,96 @@ internal static partial class Art
         return kind;
     }
 
+    // Resolve fixed slots from an ID. A handoff path never selects what MCP reads.
+    static string EditFolder(string id)
+    {
+        if(!Regex.IsMatch(id,@"\A[a-f0-9]{32}\z")) throw new ArgumentException("Select a revision ID");
+        return Path.Combine(Root,"edits",id);
+    }
+
+    static string CheckedFile(BoundTask.LocalFiles g,string dir,string name,object hash)
+    {
+        string path=Path.Combine(dir,name);
+        g.Bind(path,false);
+        if(!Equals(hash,Digest(path))) throw new InvalidDataException("Changed "+name);
+        return path;
+    }
+
+    static Map Evidence(BoundTask.LocalFiles g,string id,string job=null)
+    {
+        string dir=EditFolder(id),file=Path.Combine(dir,"handoff.json");
+        g.Bind(file,false);
+        var receipt=Read(file);
+        if(!Equals(receipt["revision"],id) || !Equals(receipt["status"],"VERIFIED"))
+            throw new InvalidDataException("Unverified revision");
+        if(receipt.ContainsKey("main") && Equals(receipt["main"],"board.png"))
+        {
+            if(job!=null) throw new ArgumentException("Select a paint revision");
+            CheckedFile(g,dir,"board.png",receipt["sha256"]);
+            CheckedFile(g,dir,"observations.json",receipt["observationsSha256"]);
+            CheckedFile(g,dir,"recipe.json",receipt["recipeSha256"]);
+            return new Map {{"revision",id},{"png",receipt["sha256"]},{"handoff",Digest(file)},{"main","board.png"}};
+        }
+        if(!receipt.ContainsKey("ora") || !Equals(receipt["ora"],receipt["sha256"]) ||
+           (job!=null && !Equals(job,receipt["job"]))) throw new ArgumentException("Check paint job and revision");
+        CheckedFile(g,dir,"editable.ora",receipt["ora"]);
+        CheckedFile(g,dir,"final.png",receipt["png"]);
+        return new Map {{"revision",id},{"png",receipt["png"]},{"ora",receipt["ora"]},
+            {"job",receipt["job"]},{"handoff",Digest(file)},{"main","final.png"}};
+    }
+
+    internal static object InspectRevision(string id)
+    {
+        using(var g=new BoundTask.LocalFiles())
+        {
+            var evidence=Evidence(g,id);
+            string path=Path.Combine(EditFolder(id),(string)evidence["main"]);
+            return new {isError=false,content=new object[] {
+                new {type="text",text=Zenny.Json(evidence)},
+                new {type="image",mimeType="image/png",data=Convert.ToBase64String(File.ReadAllBytes(path))}
+            }};
+        }
+    }
+
+    static Map Proofs(BoundTask.LocalFiles g,string job,Map note)
+    {
+        var proofs=new Map();
+        if(note.ContainsKey("revision")) proofs["revision"]=Evidence(g,(string)note["revision"],job);
+        if(note.ContainsKey("beforeRevision"))
+            proofs["beforeRevision"]=Evidence(g,(string)note["beforeRevision"],
+                note.ContainsKey("beforeJob")?(string)note["beforeJob"]:job);
+        if(note.ContainsKey("comparison"))
+        {
+            string id=(string)note["comparison"];
+            var board=Evidence(g,id);
+            if(!Equals(board["main"],"board.png")) throw new ArgumentException("Choose a comparison board");
+            var inputs=(Map)Read(Path.Combine(EditFolder(id),"recipe.json"))["inputs"];
+            foreach(Map paint in proofs.Values)
+            {
+                bool included=false;
+                foreach(Map input in inputs.Values) if(Equals(input["sha256"],paint["png"])) included=true;
+                if(!included) throw new ArgumentException("Include the selected revision in the board");
+            }
+            proofs["comparison"]=board;
+        }
+        return proofs;
+    }
+
+    static Map Recheck(BoundTask.LocalFiles g,string job,Map row)
+    {
+        if(!row.ContainsKey("proofs")) return new Map(); // Earlier free-form notes.
+        var saved=(Map)row["proofs"];
+        var actual=Proofs(g,job,(Map)row["note"]);
+        if(saved.Count!=actual.Count) throw new InvalidDataException();
+        foreach(var pair in actual)
+        {
+            var old=(Map)saved[pair.Key];
+            foreach(var field in (Map)pair.Value)
+                if(!Equals(field.Value,old[field.Key])) throw new InvalidDataException("Stale evidence");
+        }
+        return actual;
+    }
+
     // Attach the observation to the existing local job. Never update owner defaults.
     internal static object Note(string job,string source,string sha)
     {
@@ -178,7 +268,7 @@ internal static partial class Art
             string name="lesson-"+Guid.NewGuid().ToString("N")+".json";
             string path=Path.Combine(Folder(job),name);
             g.Bind(path,true);
-            New(path,Zenny.Json(new {job,png=receipt["png"],plan=receipt["plan"],role="observation",kind=Kind(note),
+            New(path,Zenny.Json(new {job,png=receipt["png"],plan=receipt["plan"],role="observation",kind=Kind(note),proofs=Proofs(g,job,note),
                 before=note.ContainsKey("beforeJob") ? Verify((string)note["beforeJob"])["png"] : null,
                 recordedUtc=DateTime.UtcNow.ToString("o"),note}));
             return new {job,name,sha256=Digest(path)};
@@ -187,11 +277,11 @@ internal static partial class Art
 
     // Compare a small layout in premultiplied colour over a neutral ground.
     // Distance orders previous examples, never ranks the quality of the artwork.
-    static int[] Layout(string job,Map receipt)
+    static int[] Layout(string job,Map receipt,string revision=null)
     {
         using (var guard=new BoundTask.LocalFiles())
         {
-            string path=Path.Combine(Folder(job),"final.png");
+            string path=Path.Combine(revision==null ? Folder(job) : EditFolder(revision),"final.png");
             guard.Bind(path,false);
             using (var f=File.OpenRead(path))
             {
@@ -266,10 +356,7 @@ internal static partial class Art
                     var files=Directory.GetFiles(dir,"lesson-*.json");
                     if (files.Length==0) continue;
                     var source=Verify(id);
-                    var other=Layout(id,source);
-                    var distance=Distances(target,other);
-                    int difference=0;
-                    for(int i=0;i<target.Length;i++) difference+=Math.Abs(target[i]-other[i]);
+                    int[] original=null;
                     foreach(var path in files)
                     {
                         try
@@ -281,7 +368,14 @@ internal static partial class Art
                                 throw new InvalidDataException();
                             var note=(Map)item["note"];
                             if(context.Length!=0 && Zenny.Json(note).IndexOf(context,StringComparison.OrdinalIgnoreCase)<0) continue;
-                            rows.Add(new Map {{"paletteDistance",distance[0]},{"edgeDistance",distance[1]},
+                            var proofs=Recheck(guard,id,item);
+                            int[] other=proofs.ContainsKey("revision") ?
+                                Layout(id,(Map)proofs["revision"],(string)note["revision"]) :
+                                (original ?? (original=Layout(id,source)));
+                            var distance=Distances(target,other);
+                            int difference=0;
+                            for(int i=0;i<target.Length;i++) difference+=Math.Abs(target[i]-other[i]);
+                            rows.Add(new Map {{"proofs",proofs},{"paletteDistance",distance[0]},{"edgeDistance",distance[1]},
                                 {"kind",Kind(note)},{"recipe",source["plan"]},{"job",id},{"meanChannelDistance",difference/(double)target.Length},
                                 {"backend",source["backend"]},{"note",item["note"]},{"sha256",Digest(path)}});
                         }
@@ -320,7 +414,10 @@ internal static partial class Art
                             var text=File.ReadAllText(path,Utf);
                             var row=new JavaScriptSerializer {MaxJsonLength=int.MaxValue}.Deserialize<Map>(text);
                             if (id.Equals(row["job"]) && text.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)
+                            {
+                                Recheck(g,id,row);
                                 results.Add(row);
+                            }
                         }
                         catch (Exception) { skipped.Add(id+"/"+Path.GetFileName(path)); }
                     }
