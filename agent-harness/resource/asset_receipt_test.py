@@ -177,6 +177,35 @@ class Assets(unittest.TestCase):
         for value in ("ordinary text", ".env", "removed.txt", "access_token"):
             self.assertNotIn(value, json.dumps([cache, revised]))
 
+    def test_private_history_triage(self):
+        self.git("replace", "-d", self.pin)
+        (self.repo / "public.txt").unlink()
+        (self.repo / "sample.txt").write_text("hidden@example.invalid")
+        (self.repo / "spec.txt").write_text("hidden@example.invalid.more")
+        (self.repo / "ordinary.txt").write_text("hidden@example.invalid.more")
+        (self.repo / "opaque").write_bytes(b"\x89PNG\r\n\x1a\n")
+        (self.repo / "unknown").write_bytes(b"\x00\x00\xff")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "review")
+        pin = self.git("rev-parse", "HEAD")
+        cache = {}
+        prior = assets.history(self.repo, pin, cache)
+        reviewed = assets.history(self.repo, pin, cache, triage=True)
+        self.assertEqual(prior["verdicts"], reviewed["verdicts"])
+        self.assertEqual(reviewed["reused"], reviewed["unique_blobs"] - 5)
+        self.assertFalse(reviewed["publication_authorized"])
+        current = reviewed["triage"]["current"]
+        self.assertEqual(current["BLOCKED"], {"reserved_address_only": 1, "address_pattern": 1})
+        self.assertEqual(current["blocked_provenance"], {"mixed_alias": 1, "all_test_named": 1})
+        self.assertEqual(current["UNSUPPORTED"], {"image": 1, "unknown": 1, "name_signal": 1})
+        self.assertEqual(reviewed["triage"]["history_only"]["BLOCKED"], {"credential_pattern": 1})
+        receipt = self.root / "aggregate.json"
+        result = self.cli("history", self.repo, pin, "--triage", "--receipt", receipt)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(receipt.read_text())["triage"], reviewed["triage"])
+        for private in (b"hidden@", b"ordinary.txt", b"public.txt", b"XXXXXXXXX"):
+            self.assertNotIn(private, receipt.read_bytes() + result.stdout + result.stderr)
+
     def test_interrupted_history_stream(self):
         result = subprocess.run(["node", assets.HISTORY_SCANNER],
                                 input=b"a" * 40 + b" blob 100\ntruncated", capture_output=True)

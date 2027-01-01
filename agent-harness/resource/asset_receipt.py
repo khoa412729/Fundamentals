@@ -213,7 +213,12 @@ def history_index(repo, pin):
 HISTORY_SCANNER = Path(__file__).with_name("history-scan.mjs")
 
 
-def historical_content(repo, pending):
+REASONS = {"BLOCKED": {"credential_pattern", "restricted_or_identifier", "reserved_address_only",
+                       "address_pattern", "other_label_or_mixed"},
+           "UNSUPPORTED": {"image", "archive", "document", "font", "media", "compiled", "unknown"}}
+
+
+def historical_content(repo, pending, details=None):
     # Single Git reader and scanner. Stream raw bytes, buffering at most one blob at a time.
     with tempfile.TemporaryFile() as requests:
         for oid in pending:
@@ -221,13 +226,20 @@ def historical_content(repo, pending):
         requests.seek(0)
         with subprocess.Popen(["git", "--no-replace-objects", "-C", repo, "cat-file", "--batch"],
                               stdin=requests, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
-            output = subprocess.check_output(["node", HISTORY_SCANNER], stdin=proc.stdout,
+            command = ["node", HISTORY_SCANNER] + ([] if details is None else ["--triage"])
+            output = subprocess.check_output(command, stdin=proc.stdout,
                                              stderr=subprocess.DEVNULL)
             if proc.wait():
                 raise ValueError("incomplete traversal")
     results = {}
     for oid, line in zip(pending, output.decode("ascii").splitlines(), strict=True):
-        found, verdict = line.split()
+        found, verdict, *reason = line.split()
+        if details is not None:
+            if len(reason) != 1 or reason[0] not in REASONS.get(verdict, {"none"}):
+                raise ValueError("unexpected triage result")
+            details[oid] = reason[0]
+        elif reason:
+            raise ValueError("unexpected historical result")
         if found != oid or verdict not in ("CLEAN", "BLOCKED", "UNSUPPORTED"):
             raise ValueError("unexpected historical verdict")
         results[oid] = verdict
@@ -240,7 +252,7 @@ def scanner_revision():
                                              (SCANNER, HISTORY_SCANNER, implementation)))
 
 
-def history(repo, pin, cache):
+def history(repo, pin, cache, *, triage=False):
     current = {obj for _, _, kind, obj in source(repo, pin) if kind == "blob"}
     aliases, names = history_index(repo, pin)
     if not current.issubset(aliases):
@@ -251,9 +263,13 @@ def history(repo, pin, cache):
     previous = cache.get("blobs", {})
     blobs = {oid: previous[oid] for oid in aliases
              if previous.get(oid) in ("CLEAN", "BLOCKED", "UNSUPPORTED")}
-    hits = len(blobs)
-    if hits != len(aliases):
-        blobs.update(historical_content(repo, sorted(aliases.keys() - blobs.keys())))
+    details = {} if triage else None
+    pending = aliases.keys() - blobs.keys()
+    if triage:
+        pending.update(oid for oid, status in blobs.items() if status != "CLEAN")
+    hits = len(aliases) - len(pending)
+    if pending:
+        blobs.update(historical_content(repo, sorted(pending), details))
     # Separate file names from content so a rename to a sensitive name cannot reuse a clean verdict.
     old_names = cache.get("names", {})
     labels = {key: old_names[key] for key in names
@@ -265,13 +281,25 @@ def history(repo, pin, cache):
     if scanner_revision() != revision:
         raise ValueError("scanner changed")
     counts = {"current": collections.Counter(), "history_only": collections.Counter()}
+    groups = {scope: {key: collections.Counter() for key in (*REASONS, "blocked_provenance")}
+              for scope in counts}
+    fixture = re.compile(r"(?:^|[/._-])(?:tests?|fixtures?|samples?|examples?|spec)(?:[/._-]|$)", re.I)
     for oid, paths in aliases.items():
         flags = {labels[path] for path in paths} | {blobs[oid]}
         verdict = "BLOCKED" if "BLOCKED" in flags else "UNSUPPORTED" if "UNSUPPORTED" in flags else "CLEAN"
-        counts["current" if oid in current else "history_only"][verdict] += 1
+        scope = "current" if oid in current else "history_only"
+        counts[scope][verdict] += 1
+        if triage and verdict != "CLEAN":
+            reason = details[oid] if blobs[oid] == verdict else "name_signal"
+            groups[scope][verdict][reason] += 1
+            if verdict == "BLOCKED":
+                marked = sum(bool(fixture.search(names[k])) for k in paths)
+                origin = "all_test_named" if marked == len(paths) else "mixed_alias" if marked else "other"
+                groups[scope]["blocked_provenance"][origin] += 1
     cache.clear()
     cache.update(kind="history-cache", scanner=revision, blobs=blobs, names=labels)
-    return dict(commit=pin, scanner=revision, unique_blobs=len(blobs), reused=hits, verdicts=counts,
+    return dict(**({"triage": groups, "publication_authorized": False} if triage else {}),
+                commit=pin, scanner=revision, unique_blobs=len(blobs), reused=hits, verdicts=counts,
                 shallow=git(repo, "rev-parse", "--is-shallow-repository").strip() == b"true")
 
 
@@ -620,6 +648,8 @@ def main():
             sub.add_argument("pin")
         sub.add_argument("--receipt", type=Path, required=True)
     cmd["history"].add_argument("--cache", type=Path)
+    cmd["history"].add_argument("--triage", action="store_true",
+                                help="count signal and format hints privately without clearing findings")
     cmd["inventory"].add_argument("--github")
     cmd["inventory"].add_argument("--audience", choices=["private", "internal", "public", "mixed", UNKNOWN],
                                   default=UNKNOWN)
@@ -678,7 +708,7 @@ def main():
                 cache = json.loads(args.cache.read_text())
                 if cache.get("kind") != "history-cache":
                     raise ValueError("unrelated cache")
-        result = history(args.repo, args.pin, cache)
+        result = history(args.repo, args.pin, cache, triage=args.triage)
         if args.cache:
             write_private(args.cache, cache, refresh)
     elif args.cmd == "preview":
