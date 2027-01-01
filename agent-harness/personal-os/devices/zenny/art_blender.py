@@ -640,10 +640,18 @@ def load_swing(xs,seconds,length,damping):
     +Y rotation moves the hanging end towards -X. Solve in the frequency
     domain to avoid time-step instability and a jump at the replay seam.
     """
-    import cmath
     n=len(xs)
-    result=[0.]*n
     natural=math.sqrt(9.81/length)
+    try:
+        import numpy as np
+    except ImportError:
+        pass  # Keep the standalone pure-Python reference usable.
+    else:
+        w=math.tau * np.fft.rfftfreq(n,d=seconds/n)
+        response=-w*w/length/(natural**2-w*w+2j*damping*natural*w)
+        return np.fft.irfft(np.fft.rfft(xs)*response,n=n).tolist()
+    import cmath
+    result=[0.]*n
     for k in range(1,n//2+1):
         phase=[cmath.exp(1j*math.tau*k*i/n) for i in range(n)]
         x=sum(a*z.conjugate() for a,z in zip(xs,phase))/n
@@ -1403,6 +1411,45 @@ def setup_render(p, scene):
     return dict(mode='cpu')
 
 
+def clip_seconds(path):
+    import struct
+    with path.open('rb') as stream:
+        header=stream.read(20)
+        magic,version,size,length,kind=struct.unpack('<4sIII4s',header)
+        valid((magic,version,size,kind)==(b'glTF',2,path.stat().st_size,b'JSON') and length<=size-20,
+              'invalid binary glTF metadata')
+        doc=json.loads(stream.read(length))
+    times=[doc['accessors'][s['input']] for clip in doc.get('animations',[]) for s in clip['samplers']]
+    if times:
+        return max(t['max'][0] for t in times)-min(t['min'][0] for t in times)
+    return None
+
+
+def export_glb(scene,path,options,report):
+    def write():
+        bpy.ops.export_scene.gltf(filepath=str(path),use_selection=True,export_format='GLB',**options)
+        return clip_seconds(path)
+    actual=write()
+    if actual is None:
+        return
+    base=scene.render.fps_base
+    span=scene.frame_end-scene.frame_start
+    expected=span*base/scene.render.fps
+    # Some bundled exporters multiply fps by fps_base, contrary to Blender.
+    # Compensate only after observing that exact timing signature on our own GLB.
+    if (options.get('export_animation_mode')=='SCENE' and
+            not math.isclose(actual,expected,rel_tol=1e-6) and
+            math.isclose(actual,span/(base*scene.render.fps),rel_tol=1e-6)):
+        try:
+            scene.render.fps_base=1/base
+            actual=write()
+            valid(actual is not None and math.isclose(actual,expected,rel_tol=1e-6),'GLB time base')
+            report['glbTimebaseAdjusted']=True
+        finally:
+            scene.render.fps_base=base
+    report['glbSeconds']=actual
+
+
 def main(root):
     p=parse((root/'plan.json').read_bytes())
     start=time.monotonic()
@@ -1503,14 +1550,16 @@ def main(root):
     for fmt in p['exports']:
         path=root/('mechanism.'+fmt)
         if fmt=='glb':
-            options={}
+            # MPFB's helper mask is applied to the export copy. Its original
+            # target vertices no longer match, so don't emit orphan weight tracks.
+            options={'export_morph':False} if p['assembly']=='character' else {}
             if p['assembly'] in ('gantry','pilot','quay','alloy','compose','character','arm'):
                 # One timeline across all actuators, including the return pose.
                 options.update(export_animation_mode='SCENE',export_anim_scene_split_object=False,
                                export_apply=not (design.get('cage',False) or design.get('acting')),
                                export_anim_slide_to_zero=True)
                 scene.frame_end=count+1
-            bpy.ops.export_scene.gltf(filepath=str(path),use_selection=True,export_format='GLB',**options)
+            export_glb(scene,path,options,report)
             scene.frame_end=count
         elif fmt=='obj':
             bpy.ops.wm.obj_export(filepath=str(path),export_selected_objects=True)
