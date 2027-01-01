@@ -1,0 +1,94 @@
+# Art Studio | ZH-03 to ZH-10
+
+## Discovery and plan · 1 January 2027 ICT
+
+Baseline 0bf1ecc (PR 253), live 0.24.1, installed independent worker, 25+141 verified pins. The ordinary checkout still had 0.23.2. Preserve that tree and the running child. Recheck branch, install and lease separately.
+
+| Slice | Existing evidence | Gap and decision |
+|---|---|---|
+| ART-00/01 | Device.cs binds a specific interpreter, worker and manifest. CLI and MCP have different scopes. | Describe four backends, validate a versioned plan, refuse unavailable methods. |
+| ART-02/04/07 | Desktop.cs owns private Windows desktops and jobs. Realtime.cs and Tiles.cs observe windows. | Use Krita on a new desktop object with a new named document. Verify the projection directly, journal batches, correct, reopen export. |
+| ART-03/09 | Feedback.cs checks HWND, thread and PID. Child interaction discovery has no general art operation. | Block ambiguous Paint input, including modal UIA. A desktop object does not establish RDP session isolation. |
+| ART-05/06 | No paint runtime pinned. | Evaluate physical media separately. Share seeded paths and lazy technique guidance. |
+| ART-08/10–12 | WinForms, stdio, resource counters, install.ps1 and recovery already exist. | Add compact discovery, controls, measured original studies and scoped deployment evidence. Keep all personal outputs private. |
+
+## Scope update · P0–P8
+
+PR 253 landed as 81b9ca0 with identical tree. Continue on zh/art-studio. Keep the 2D contract, add a BLENDER_NATIVE job with its own scene operations under the same job root and receipt identity. Use locally discovered pinned binaries. No Blender MCP socket or general Python request. Sequence the heavy jobs. Measure B01 persistence before B02–06 geometry, articulation and rendering. Carry verified render bytes to Krita separately as compositing in B07. Reopen, adjust and compare B08, then test client portability B09. Keep the eight art levels and independent visual, functional, economic and safety verdicts.
+
+## Release candidate 0.26.0 · 1 January 2027 ICT
+
+The staging builds predated the concurrent 0.25.1 release. Reconciled against 09e7468, retaining its engine integrity checks, DPI changes and PDF recovery. Use the dedicated 0.25.1 package (25 parent and 142 child inputs), never repoint a running session. The historical child reported FINISH_FLAG and the new worker reported live with a separate lease. Neither state authorizes graphics input. Verify live status separately at use time. [Upstream and license record](ART-RESEARCH.md).
+
+### Entry points
+
+Use the current verified executable from the trusted desktop or CLI. In the dashboard choose **Art Studio**, select the exact backend, load the JSON plan and run. The dialog shows identity, checkpoint, latest projection, elapsed time and final worker counters. Verify checks existing output. CLI has additional operations. MCP stdio exposes only read-only discovery through zenny_art with no arguments. The command protocol is the same for Codex and Claude Code. There is no remote script, upload, host-control or model endpoint.
+
+From this source directory with the installed executable in $exe and approved interpreter in $python, use PowerShell.
+
+```powershell
+& $exe art doctor
+$plan = (Resolve-Path .\studies\03.json).Path
+$pin = (Get-FileHash $plan).Hash.ToLowerInvariant()
+$id = (& $exe art plan $plan $pin | ConvertFrom-Json).job
+if (!$id) { throw 'Plan rejected' }
+$id
+& $exe art run $id
+& $exe art export $id
+```
+
+* In a second terminal use `art status JOB`, `art preview JOB`, `art pause JOB`, `art resume JOB` or `art cancel JOB`. Preview identifies the latest local file. During a render, controls take effect at the next view or frame. Painting stops between strokes or segments. The host watchdog allows 20 minutes for Krita and an hour for a background process, including pauses. Cancellation is a request. Inspect the resulting status.
+* Each fresh job lives under local application data in ZennyHarnessArt, keyed by a lowercase 32-hex ID. Preserve intent, plan, claimed marker, progress, journal, step images, metrics, final image, editable project and done receipt together. CLI planning binds the exact JSON bytes and engine. Workers validate detailed semantics before construction. A single-use claim, per-session mutex and occupied-host check guard execution. Host pin errors prevent launch. Keep real user documents closed during setup. Do not delete claim markers or restart a claimed job.
+* `art replay JOB N` prepares a new plan for the first N logical strokes of a verified painting. Check its ID before running. Source receipt, plan, output and journal must verify. The recipe is re-expanded by the current engine. Keep the corresponding build to reproduce an older recipe. This is not byte-stable across Krita versions. An interrupted job is for inspection. Compare the last verified checkpoint, journal and observed state. Do not assume the last attempted batch completed. Preserve artifacts and prepare an explicit new plan for recovery. No in-place undo or crash resume is promised.
+* `art detail JOB X Y W H` writes a fresh crop. `art compare JOB OTHER X Y W H` reports changed pixels inside and outside the proposed correction rectangle and peak channel delta for equal-size verified PNGs. `art sheet JOB` builds one 960×720 contact sheet from four digest-checked renders. Use the returned name under the job folder. Keep existing job outputs immutable. Work on a copy of the KRA or blend file.
+* For B07 run studies/arm.json, then plan studies/composite.json with the verified arm job as the optional argument after file and digest. The extra argument carries an exact 960×720 raster to its own layer. The receipt says render-composite. Do not count this as painting from blank.
+* For B06 run studies/motion.json, verify export, then run the pinned Blender with `-b --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 -P art_video.py -- JOB_DIRECTORY` from this trusted checkout. The encoder checks the 80 frame hashes and refuses an existing MP4. Early experimental sequences without the frame hash list cannot be re-certified by the newer verifier. Preserve their original evidence.
+* Use `& $python -B art_catalog.py arm` for lazy metadata search. Verify an individual result before reuse. Catalog entries reflect local receipts and grant no rights. Original plans, palettes, procedural assemblies, named materials, pivots, lighting and cameras are versioned here. Keep a local source, creator, license, edit history, digest and parent ID with derived assets. Restore from the exact original snapshot into a fresh directory. No third-party art assets are included.
+
+### Contracts and boundaries
+
+* Version 1 painting uses normalized XY, seed, pixel canvas 64–2048 per side, group Studio and up to 24 named layers, a palette of RGB hex triples, brush width in pixels, opacity and optional affine box. Path vertices take x, y, optional pressure and opacity. Choose line, cubic bezier or spline. Pressure uses paintLine endpoints with per-segment mean opacity. Constant profiles use paintPath. The fixed native preset is b) Basic-5 Size. The image edges clip the projection. Boxes transform placement and allow brush bleed. A layer mask, arbitrary brush or extra operation is unsupported. The dry simulator flattens layers and reports that downgrade.
+* 256 KiB per plan, up to 256 operations, 5,000 logical strokes, 40,000 path samples, 100 projection checkpoints and a length plus width budget bound expansion. These implementation budgets limit local work, not subscription usage. A logical stroke can take several API calls. Use seeded wash, ridge, treeline, pines, haze, hatch, rain and ripples. Load [layout](technique/layout.md), [landscape](technique/landscape.md), [materials](technique/materials.md) or [figures](technique/figures.md) only when relevant. art_studies.py emits new 04–08 JSON files into an empty directory using reusable composition functions.
+* The Blender plan uses its own vocabulary in studies/arm.json. Select joint, arm or sentinel, two link lengths, finish, views, render engine, samples, width and exports. Hero is a three-quarter orthographic view. Front, side and rear are orthographic. Animation is for the arm, 80 frames, 5, 8 or 10 seconds. Mechanical pivot keys are distinct from a skinned armature. Mesh checks cover material presence, manifold edges and signed volume before modifiers. Reopen checks collection size. Exchange bytes are hashed, with no cross-DCC round-trip guarantee. Keep the OBJ material sidecar.
+* New Krita process, private Windows desktop, kill-on-close job, pinned binary, explicit desktop and environment, new document, UUID, active view, HWND, layer, brush, dimensions, color readback and modal checks. No synthetic pointer, clipboard command, screen recording or parent input fallback. Host profiles, other installed plugins, DLLs, fonts and resources remain local trust dependencies. A private desktop shares user privileges and the session. It is not a sandbox or child RDP proof. Run one heavy job at a time. Verify free disk before animation. Storage is retained until reviewed. Do not remove other users' data or work in progress.
+* MS_PAINT_NATIVE remains blocked for input. `art paint-probe HWND PID SESSION START_FILETIME_UTC` is a read-only Windows check with a bounded UIA subprocess. Reject ambiguous targets. Test two same-title windows, per-document identity, modal recovery and canvas calibration including move, zoom and DPI before enabling ink. Do not use generic input as a substitute.
+
+### Measurements and acceptance
+
+All times below are individual local observations including startup where host metrics were available. RAM is sampled peak process working set in decimal MB. Outputs and receipts stay on device. L1–8 all started with a new document. They used native Krita brushes without an imported image. These are studies with separate engineering and visual review.
+
+| Level | Logical strokes | Seconds | MB | Visual review and next correction |
+|---|---:|---:|---:|---|
+| 01 Orbit | 199 | 41.455 | 776 | Clear large-value layout and orbit accent. Secondary texture disappears at small size. |
+| 02 Sunrise | 1,112 | 59.007 | 761 | Clear sky-to-water temperature shift. Repeated horizontal marks and weak waves. |
+| 03 Sunset lake, revision 2 | 2,990 | 109.741 | 857 | More varied pines and softened ridge ends. Flat hatching, sparse mountain reflections and sail edge remain. |
+| 04 Forest stream | 2,328 | 120.428 | 818 | Readable water path and rim-lit stone. Bank ends repeat as scallops. Break up silhouettes and vary rock planes. |
+| 05 Rain street | 1,565 | 71.305 | 760 | Strong vanishing point, neon and scooters. Generic facades do not securely establish Saigon. |
+| 06 Fictional adult | 206 | 17.926 | 671 | Clear graphic gaze and earring. Flat cheek planes, abrupt hair edge and simplified anatomy. |
+| 07 Armored figure | 784 | 42.340 | 727 | Halo, pointed vault and joint colors read well. Hands and lower armor need articulation. |
+| 08 Battlefield | 2,162 | 97.945 | 785 | Strong scale contrast. Repeated round smoke and rigid duplicated stances need variation. |
+
+The prior owner-supplied lake baseline was inspected locally in a reduced preview. Banding, symmetrical dark slopes, regular trees and a small sail were visible. The first new L3 attempt produced 2,643 strokes in 122.419 s with blunt ridge ends. Revisions changed taper, branching and composition. Maximum row-mean jump fell from 91.58 to 77.93 across the two new studies. This is a coarse contrast observation with multiple variables. It cannot establish perceptual quality. The second run paused around stroke 194, rejected a duplicate launch and resumed. Local evaluation checks projection change, value range, dominant bins, row steps, layer order, lossless PNG readback and KRA archive integrity. Semantic quality, excessive repetition and missing effects still need visual review. Revisions used fresh plans. Regional editing in an existing KRA remains open.
+
+| 3D check | Observed scope |
+|---|---|
+| B01 | Blender 5.3.1 saved, cleared and reopened a 576-vertex torus with a custom property. Cold CPU Cycles 3.769 s and Eevee 13.916 s for this probe. |
+| B02–03 | Articulated arm with machined bevels, bearing subtraction, layered casing, 125 visible meshes, 133 objects, four views and GLB/OBJ/FBX. Integrated run 30.778 s, 974 MB. |
+| B04 | Original Sentinel, 275 visible meshes, 297 objects, four views, 25.238 s worker study. Legible enamel, ceramic and gold. Claw overlaps pelvis in projection and crown margin is narrow. Check interpenetration before rig acceptance. |
+| B05 | Arm hero trial CPU 8.354 s vs oneAPI requested and enabled 22.685 s. Arc enumerated. Actual kernel attribution unverified. Favor CPU for these small drafts. Sample counts, startup and thermal state matter. |
+| B06 | 480×360, 16 fps, 80 frames, 135.353 s, 545 MB. VSE encode about 3.08 s. H.264, 5 seconds verified. Blender required VIDEO media type. Projected bounds across 80 poses x 0.234–0.747, y 0.115–0.922, maximum angular step 1.869 degrees. These checks omit collision detection and swept volumes. |
+| B07 | Verified Blender render to a separate Krita layer, six overlay strokes, PNG and editable KRA, 8.295 s, 601 MB. |
+| B08 | Second process changed enamel on a copy. Original digest preserved. Object hierarchy, vertex and transform signature matched after reopening. |
+| B09 | Provider-independent CLI and stdio discovery. Direct device execution through Codex. No separate Claude Code Art Studio acceptance. |
+
+Matched 480×300 batch of 1,000 logical strokes, 250 per checkpoint. Use `& $python -B art_benchmark.py $exe`. The runner makes three CLI calls per engine including separate verification. No model, image transport or UIA calls inside either worker. Caller-side model calls, tool traffic and tokens were not instrumented. Four local checkpoint images each. Krita 55.587 s wall, 51.921 s CPU, 669 MB, 1,307,439 bytes of collected evidence. Dry simulation 0.710 s wall, 0.640 s CPU, 21 MB, 911,672 bytes. Different visual models and editability. No comparable 1,000-stroke CUA or prior Zenny native path was available. No savings or quota percentage is established. No paid API, external generation or recurring dependency.
+
+### Test, install and continue
+
+Run `python -B art_test.py` for deterministic expansion and dry media tests. Supply the trusted EXE for CLI tests. Windows CI also runs mcp_test.py. The tests cover bad digests, extensions, IDs, payloads, duplicate keys, unsupported operations and budgets, deterministic output, premature control, missing interpreter in the portable build, verified replay, crop and compare on the bound build. Keep existing Windows dashboard and deployment checks. One short dry job wrote its PNG before host metrics failed. Status correctly reported RECONCILE. A fresh test passed. Guarded process sampling against exit races and made unavailable resource values nullable. Check ownership and receipt state before retrying a test.
+
+Install from the verified Git tree with [the existing installer](README.md#device-entry-point-and-report-handoff), same pinned interpreter, current three manifest/backend pins and worker ID. Use the same line endings for the plugin and embedded sources. Discover installed Krita 5.3.5 and Blender 5.3.1 under Program Files or give the exact local executable in krita.path or blender.path under ZennyHarnessArt. The executable pins in Art.cs still apply. With Krita closed, install zenny_art.desktop into the user's Krita pykrita resource directory. Create its zenny_art child and copy art_krita.py as __init__.py and art_plan.py unchanged. Enable Zenny Art Studio through the Python plugin manager. Never replace an unknown plugin or reset an existing profile. Two early resource-override probes timed out. Standard PyKrita discovery succeeded. Doctor checks files, actual execution proves activation.
+
+Keep a verified prior EXE, package, attribution and plugin backup. For rollback use install.ps1 with -Directory, -Rollback and -ExpectedSha256 from the independent previous-image receipt, then run deployment_audit.py and status. A side-by-side installation also permits returning to the prior verified directory. To uninstall the plugin disable it in Krita, exit, remove only the matched descriptor and its own module directory, or restore the prior copies. Keep project data. No new service requires shutdown.
+
+Handoff for either client starts with the installed version, `art doctor`, `child reliability-status`, local catalog and `art export JOB` for the selected artifact. Recheck the pinned source and PR head. Do not replace a live package or repeat an uncertain job. Further evidence needed for worker loss, child expiration, two Paint windows, real mixed DPI, mid-stroke focus, resize, closed or frozen documents, stuck dialogs, unsaved work and long sessions. Parent foreground counters changed during several studies, and clipboard sequence changed during L4. No clipboard contents were accessed. Causation and zero-interference are unproven. Remaining 3D work includes texture and UV exchange, sketch planes, multi-pass compositing, Geometry Nodes, subdivision, physical simulation, linked asset management, stronger topology and collision tests, true perspective review and adaptive quality. Production and visual acceptance remain partial.

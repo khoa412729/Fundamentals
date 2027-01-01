@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=zenny_art
+X-Python-2-Compatible=false
+Name=Zenny Art Studio
+Comment=Render a bound Zenny Harness plan on a private desktop

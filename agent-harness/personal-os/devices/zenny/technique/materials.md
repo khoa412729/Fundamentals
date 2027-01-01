@@ -1,0 +1,5 @@
+# Materials and construction
+
+Match the width of the highlight to surface roughness. Metal needs reflected bands, dark occlusion and a few narrow bevel highlights. Glass needs a transmitted background, selective edge glints and restrained interior changes. Follow strata on stone, tension lines on fabric and grain around knots in wood. On painted armor reveal the substrate along exposed corners. Use scuffs where hands, feet or joints rub and dirt where seams hold moisture. Protect the large silhouette from distracting chips.
+
+Architecture needs a load path and perspective grid. For vehicles set wheelbase, track, ground clearance and axle alignment before panels. For a mechanism start from pivots, check clearance at both travel limits, then attach housings and armor. For a cathedral motif repeat a pointed arch in large shapes, a smaller joint guard and one accent. Inspect the side view for collapsed limbs. Use the parameterized casing, bearing, shield and arm functions in art_blender.py.

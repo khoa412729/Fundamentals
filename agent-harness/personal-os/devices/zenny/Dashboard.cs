@@ -390,7 +390,7 @@ sealed class Dashboard : ViewportForm
         ((ViewportForm)form).Fit(area);
     }
 
-    static void StartLayout(Form form)
+    internal static void StartLayout(Form form)
     {
         form.SuspendLayout();
         form.AutoScaleDimensions = new SizeF(96, 96);
@@ -528,7 +528,10 @@ sealed class Dashboard : ViewportForm
         stopPlan = ActionButton("&Stop", 522, 478, 190);
         inspect.Anchor = runPlan.Anchor = Foot;
         stopPlan.Anchor = Foot | AnchorStyles.Right;
-        Line("Stop skips pending copies. Active copies can finish.", 24, 530, 688, 29, 10).Anchor = Foot;
+        Line("Stop skips pending copies. Active copies can finish.", 24, 530, 478, 29, 10).Anchor = Foot;
+        var studio = ActionButton("Art Studio...", 522, 526, 190);
+        studio.Anchor = Foot | AnchorStyles.Right;
+        studio.Click += delegate { using (var dialog = new ArtDialog()) dialog.ShowDialog(this); };
         runPlan.Enabled = stopPlan.Enabled = false;
         inspect.Click += delegate {
             using (var dialog = new OpenFileDialog { Filter = "JSON manifest|*.json|All files|*.*" })

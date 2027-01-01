@@ -46,6 +46,7 @@
 | 0.23.2 Minimized startup | ZH-04/08/10 | Restore the dashboard at native DPI after launching minimized. |
 | 0.24.1 Worker and report reliability | ZH-01/04/05/06/07/08/09/10 | [Dedicated dispatcher, verified Open XML reports, paired transfer recovery, per-monitor layout and gesture handling](#worker-and-report-reliability). |
 | 0.25.1 Session packaging | ZH-01/04/05/06/08/09/10 | [Session startup, hardware scrolling and local batch measurements](#session-startup-and-measurements). |
+| 0.26.0 Art Studio | ZH-03/04/05/06/07/08/09/10 | [Krita, simulation, Blender, verification and open acceptance](zenny/ART-STUDIO.md). No child graphics enrollment. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 

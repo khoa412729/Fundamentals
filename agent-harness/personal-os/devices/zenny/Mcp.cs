@@ -37,6 +37,7 @@ static class Mcp
         BatchTool("batch", "Run ordered local steps with full zenny_ tool name and arguments. Stops on error. Use individual calls for image results and edge steps.",
             new { type = "object", properties = new { name = new { type = "string" }, arguments = new { type = "object" } }, required = new[] { "name", "arguments" }, additionalProperties = false }),
         Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
+        Tool("art", "Discover local Art Studio engines. Use art plan and run via the trusted CLI.", true),
         Tool("status", "Read app version, CPU count and optional agent health.", true),
         Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
         Tool("desktop_fonts", "List font names in a temporary Character Map on a separate desktop.", true),
@@ -232,6 +233,7 @@ static class Mcp
 
     static object Single(string name, Map args)
     {
+        if (name == "zenny_art" && args.Count == 0) return Result(Art.Capabilities(),false);
         if (name == "zenny_status" && args.Count == 0)
             return Result(Zenny.Status(), false);
         if (name == "zenny_receipts" && args.Count == 0)

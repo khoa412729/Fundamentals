@@ -1,0 +1,5 @@
+{"version":1,"backend":"PHYSICAL_PAINT","seed":773,"canvas":[480,300],"batch":100,"space":"normalized","ops":[
+ {"op":"hatch","box":[0.06,0.1,0.76,0.8],"colors":["e59753","f5ca86","da5444","103950"],"layer":"ground","width":14,"count":200},
+ {"op":"stroke","curve":"bezier","path":[[0.1,0.86,0.25],[0.28,0,1],[0.55,0.95,1],[0.91,0.17,0.18]],"colors":["163047"],"layer":"ink","width":50},
+ {"op":"stroke","curve":"spline","path":[[0.22,0.18],[0.4,0.6],[0.7,0.34],[0.8,0.73]],"colors":["d65731"],"layer":"ink","width":17}
+]}

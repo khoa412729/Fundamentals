@@ -84,7 +84,7 @@ static class Device
         }
     }
 
-    static string Interpreter(BoundTask.LocalFiles guard, string[] pins)
+    internal static string Interpreter(BoundTask.LocalFiles guard, string[] pins)
     {
         if (pins == null || (pins.Length != 3 && pins.Length != 5 && pins.Length != 6)) throw new InvalidOperationException();
         string cfg = Path.Combine(Root, "python.path");

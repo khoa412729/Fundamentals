@@ -1,4 +1,6 @@
-# Zenny Harness 0.25.1
+# Zenny Harness 0.26.0
+
+[Art Studio](ART-STUDIO.md) covers desktop controls, native painting and Blender, local worker setup, receipts, benchmarks, limitations and rollback. See the [source and license review](ART-RESEARCH.md).
 
 ## Display scaling
 

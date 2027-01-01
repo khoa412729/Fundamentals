@@ -8,7 +8,7 @@ using System.Threading;
 
 // Capability probe on a fresh desktop object in the current station/session.
 // Only the worker thread binds to it. No desktop switch, global input or clipboard.
-internal static class Desktop
+internal static partial class Desktop
 {
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     struct Startup
