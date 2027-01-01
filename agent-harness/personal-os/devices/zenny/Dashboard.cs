@@ -10,24 +10,33 @@ sealed class Dashboard : Form
 {
     readonly NotifyIcon icon = new NotifyIcon();
     readonly Label health, resources;
-    readonly TextBox result;
+    readonly TextBox result, planName;
     readonly Button refresh, copy, jobs, inspect, runPlan, stopPlan;
-    readonly TextBox planName;
-    string manifest;
+    readonly ComboBox activity = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList,
+        AccessibleName = "This session's file tasks and agent receipt checks", Enabled = false };
+    readonly Timer sampling = new Timer { Interval = 2000 };
+    readonly Stopwatch sample = new Stopwatch();
+    TimeSpan lastCpu;
+    string manifest, inspectedHash;
     const string StopTag = "Zenny Harness dashboard stop";
-    readonly Color ink = Color.FromArgb(22, 45, 61);
-    Label Line(string text, int y, int height, float size)
+    const AnchorStyles Wide = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+    const AnchorStyles Foot = AnchorStyles.Bottom | AnchorStyles.Left;
+    static readonly Color Ink = Color.FromArgb(22, 45, 61);
+    static readonly Color Accent = Color.FromArgb(15, 102, 98);
+    Label Line(string text, int x, int y, int w, int h, float size, bool heading = false)
     {
-        var x = new Label { Text = text, Location = new Point(28, y), Size = new Size(525, height),
-            Font = new Font("Segoe UI", size), ForeColor = ink };
-        Controls.Add(x);
-        return x;
+        var label = new Label { Text = text, Location = new Point(x, y), Size = new Size(w, h),
+            Font = new Font("Segoe UI", size, heading ? FontStyle.Bold : FontStyle.Regular),
+            ForeColor = heading ? Accent : Ink, UseMnemonic = false };
+        Controls.Add(label);
+        return label;
     }
-    Button ActionButton(string text, int x, int width)
+    Button ActionButton(string text, int x, int y, int width, bool primary = false)
     {
-        var b = new Button { Text = text, Location = new Point(x, 404), Size = new Size(width, 40),
-            FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(15, 102, 98), ForeColor = Color.White };
-        b.FlatAppearance.BorderSize = 0;
+        var b = new Button { Text = text, Location = new Point(x, y), Size = new Size(width, 38),
+            FlatStyle = FlatStyle.Flat, BackColor = primary ? Accent : Color.White,
+            ForeColor = primary ? Color.White : Ink };
+        b.FlatAppearance.BorderColor = primary ? Accent : Color.FromArgb(162, 181, 190);
         Controls.Add(b);
         return b;
     }
@@ -36,61 +45,74 @@ sealed class Dashboard : Form
         Text = "Zenny Harness";
         Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(245, 248, 250);
-        ClientSize = new Size(580, 590);
-        FormBorderStyle = FormBorderStyle.FixedSingle;
-        MaximizeBox = false;
+        ClientSize = new Size(736, 580);
+        MinimumSize = Size;
         StartPosition = FormStartPosition.CenterScreen;
-        Line("Zenny Harness", 20, 46, 22);
-        Line("WINDOWS   /   " + Zenny.Version + "      " + Environment.ProcessorCount + " logical processors", 70, 26, 10);
-        resources = Line("", 98, 28, 10);
-        var bundles = ActionButton("Export reports...", 385, 167);
-        bundles.Top = 20;
-        bundles.BringToFront();
+        Line("Zenny Harness", 22, 14, 250, 45, 20, true);
+        Line("Windows   /   " + Zenny.Version, 276, 28, 168, 26, 10);
+        refresh = ActionButton("&Refresh", 450, 16, 116);
+        var hide = ActionButton("Move to &tray", 576, 16, 136);
+        refresh.Anchor = hide.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+        Line("Universal Agent", 24, 72, 330, 25, 10, true);
+        health = Line("Checking local agent...", 24, 99, 334, 68, 10);
+        health.AccessibleName = "Universal Agent connection";
+        Line("Dashboard process", 370, 72, 342, 25, 10, true);
+        resources = Line("", 370, 99, 342, 68, 10);
+        resources.AccessibleName = "Dashboard resource use";
+        resources.Anchor = Wide;
+        copy = ActionButton("&Copy file...", 24, 182, 148, true);
+        var bundles = ActionButton("&Export reports...", 182, 182, 176);
+        var detached = ActionButton("View &jobs...", 368, 182, 168);
+        jobs = ActionButton("Agent rece&ipts", 546, 182, 166);
+        jobs.Anchor = Wide;
         bundles.Click += delegate {
             using (var dialog = new ReportDialog()) dialog.ShowDialog(this);
         };
-        var detached = ActionButton("Browser jobs...", 385, 167);
-        detached.Top = 126;
-        detached.BringToFront();
         detached.Click += delegate {
             using (var dialog = new DetachedDialog()) dialog.ShowDialog(this);
         };
-        Line("Universal Agent", 133, 32, 14);
-        health = Line("Checking local agent...", 170, 82, 10);
+        Line("Session activity", 24, 244, 147, 27, 10, true);
+        activity.SetBounds(174, 240, 538, 30);
+        activity.Anchor = Wide;
+        activity.SelectedIndexChanged += delegate {
+            var item = activity.SelectedItem as Record;
+            if (item != null) result.Text = item.Details;
+        };
+        Controls.Add(activity);
         result = new TextBox {
             Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
-            Location = new Point(28, 258), Size = new Size(524, 130),
-            BackColor = Color.White, ForeColor = ink, BorderStyle = BorderStyle.FixedSingle,
-            Text = "Verified copy   /   Choose a source and destination.\r\nExisting files are preserved."
+            Location = new Point(24, 278), Size = new Size(688, 134),
+            Anchor = Wide | AnchorStyles.Bottom, AccessibleName = "Task details",
+            BackColor = Color.White, ForeColor = Ink, BorderStyle = BorderStyle.FixedSingle,
+            Text = "Copy files without overwriting existing content. Choose a trusted JSON plan below for a batch.\r\n\r\nUse View jobs for detached browser and report workers, or Export reports for report history."
         };
         Controls.Add(result);
-        copy = ActionButton("Copy file", 28, 121);
-        refresh = ActionButton("Refresh", 161, 115);
-        jobs = ActionButton("Receipts", 288, 116);
         jobs.Click += async delegate {
             SetIdle(false);
             result.Text = "Reading agent receipts...";
-            var data = await Task.Run(() => Zenny.Probe(true));
-            if (IsDisposed) return;
-            result.Text = data == null ? "Agent receipts unavailable" : Zenny.Json(data);
-            SetIdle(true);
+            try
+            {
+                var data = await Task.Run(() => Zenny.Probe(true));
+                if (!IsDisposed) RecordResult("Agent receipts", data == null ? "Unavailable" : "Read",
+                    data == null ? "Agent receipts unavailable" : Zenny.Json(data));
+            }
+            finally { if (!IsDisposed) SetIdle(true); }
         };
-        var hide = ActionButton("Move to tray", 416, 136);
-        planName = new TextBox { ReadOnly = true, Location = new Point(28, 462), Width = 524,
-            Text = "Choose a trusted file plan to inspect before running." };
+        Line("File plan", 24, 439, 108, 28, 10, true).Anchor = Foot;
+        planName = new TextBox { ReadOnly = true, Location = new Point(134, 435), Width = 578,
+            Anchor = Foot | AnchorStyles.Right, AccessibleName = "Selected copy plan",
+            Text = "Select a plan to inspect its destinations before running." };
         Controls.Add(planName);
-        inspect = ActionButton("Inspect plan...", 28, 155);
-        runPlan = ActionButton("Run / Resume (2 workers)", 195, 230);
-        stopPlan = ActionButton("Stop", 437, 115);
-        inspect.Top = runPlan.Top = stopPlan.Top = 505;
+        inspect = ActionButton("Inspect &plan...", 24, 478, 184);
+        runPlan = ActionButton("Run / Res&ume (2 workers)", 218, 478, 294, true);
+        stopPlan = ActionButton("&Stop", 522, 478, 190);
+        inspect.Anchor = runPlan.Anchor = Foot;
+        stopPlan.Anchor = Foot | AnchorStyles.Right;
+        Line("Stop skips pending copies. Active copies can finish.", 24, 530, 688, 29, 10).Anchor = Foot;
         runPlan.Enabled = stopPlan.Enabled = false;
         inspect.Click += delegate {
             using (var dialog = new OpenFileDialog { Filter = "JSON manifest|*.json|All files|*.*" })
-            {
-                if (dialog.ShowDialog(this) != DialogResult.OK) return;
-                manifest = planName.Text = dialog.FileName;
-                ExecutePlan(true);
-            }
+                if (dialog.ShowDialog(this) == DialogResult.OK) InspectPlan(dialog.FileName);
         };
         runPlan.Click += delegate { ExecutePlan(false); };
         stopPlan.Click += delegate {
@@ -106,7 +128,12 @@ sealed class Dashboard : Form
         copy.Click += delegate { Choose(); };
         refresh.Click += delegate { UpdateStatus(); };
         hide.Click += delegate { StartTray(); Hide(); };
-        Shown += delegate { UpdateStatus(); };
+        sampling.Tick += delegate { SampleResources(); };
+        VisibleChanged += delegate {
+            sampling.Enabled = Visible;
+            sample.Reset();
+            if (Visible) { SampleResources(); UpdateStatus(); }
+        };
         icon.Icon = SystemIcons.Application;
         icon.Text = Text;
         icon.DoubleClick += delegate { RestoreWindow(); };
@@ -118,47 +145,99 @@ sealed class Dashboard : Form
     void SetIdle(bool idle)
     {
         jobs.Enabled = copy.Enabled = inspect.Enabled = idle;
-        runPlan.Enabled = idle && manifest != null;
+        activity.Enabled = idle && activity.Items.Count != 0;
+        if (!idle) activity.SelectedIndex = -1;
+        runPlan.Enabled = idle && inspectedHash != null;
         stopPlan.Enabled = false;
     }
+    sealed class Record
+    {
+        internal string Summary, Details;
+        public override string ToString() { return Summary; }
+    }
+
+    void RecordResult(string operation, string state, string details)
+    {
+        var item = new Record {
+            Summary = DateTime.Now.ToString("T") + "    " + operation + "    " + state,
+            Details = details
+        };
+        activity.Items.Insert(0, item);
+        activity.SelectedIndex = 0;
+    }
+
+    void InspectPlan(string path)
+    {
+        manifest = planName.Text = path;
+        inspectedHash = null;
+        ExecutePlan(true);
+    }
+
     async void ExecutePlan(bool inspectOnly)
     {
         SetIdle(false);
+        string operation = inspectOnly ? "Inspect plan" : "Copy plan";
         result.Text = inspectOnly ? "Inspecting targets..." : "Preparing copy...";
+        string path = manifest;
         try
         {
-            var path = manifest;
             var start = new ProcessStartInfo(typeof(Dashboard).Assembly.Location,
                 (inspectOnly ? "inspect-plan" : "copy-plan") + " \"" + path + "\" 2") {
                 UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true,
                 StandardOutputEncoding = System.Text.Encoding.UTF8
             };
             WorkerEnvironment.Apply(start);
-            using (var child = await Task.Run(() => {
-                string marker = path + ".stop";
-                if (!inspectOnly && File.Exists(marker))
-                {
-                    if (new FileInfo(marker).Length > 128 || File.ReadAllText(marker) != StopTag)
-                        throw new IOException("Review the external .stop marker before resuming.");
-                    File.Delete(marker);
-                }
-                return Process.Start(start);
-            }))
+            // Hold the manifest for reading across the child operation. A changed
+            // plan must be inspected again before clearing even our own marker.
+            using (var input = await Task.Run(() => File.OpenRead(path)))
             {
-                if (!IsDisposed)
+                string digest = await Task.Run(() => Zenny.Hash(input));
+                if (IsDisposed) return;
+                if (!inspectOnly && inspectedHash != digest)
+                    throw new IOException("Plan changed. Inspect the plan again before running.");
+                using (var child = await Task.Run(() => {
+                    string marker = path + ".stop";
+                    if (!inspectOnly && File.Exists(marker))
+                    {
+                        if (new FileInfo(marker).Length > 128 || File.ReadAllText(marker) != StopTag)
+                            throw new IOException("Review the external .stop marker before resuming.");
+                        File.Delete(marker);
+                    }
+                    return Process.Start(start);
+                }))
                 {
-                    result.Text = (inspectOnly ? "Inspecting" : "Copying") + "   /   PID " + child.Id;
-                    stopPlan.Enabled = !inspectOnly;
+                    if (!IsDisposed)
+                    {
+                        result.Text = (inspectOnly ? "Inspecting" : "Copying") + "   /   PID " + child.Id;
+                        stopPlan.Enabled = !inspectOnly;
+                    }
+                    string output = await Task.Run(() => {
+                        var text = child.StandardOutput.ReadToEnd();
+                        child.WaitForExit();
+                        return text;
+                    });
+                    if (IsDisposed) return;
+                    // A missing destination is an expected nonzero inspection.
+                    // A CLI parse/validation failure has no results and must not
+                    // enable Run / Resume.
+                    var row = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue }
+                        .Deserialize<Dictionary<string, object>>(output);
+                    object results, count;
+                    if (row == null || !row.TryGetValue("results", out results) ||
+                        !(results is System.Collections.IList) || !row.TryGetValue("verified", out count) || !(count is int))
+                        throw new InvalidDataException("No plan result. Inspect the plan again.\r\n" + output);
+                    int total = ((System.Collections.IList)results).Count;
+                    string summary = String.Format("{0}/{1} verified", count, total);
+                    inspectedHash = digest;
+                    RecordResult(operation, summary, summary + "    /    " + path + "\r\n" + output);
                 }
-                var output = await Task.Run(() => {
-                    var text = child.StandardOutput.ReadToEnd();
-                    child.WaitForExit();
-                    return "Exit " + child.ExitCode + "\r\n" + text;
-                });
-                if (!IsDisposed) result.Text = output;
             }
         }
-        catch (Exception e) { if (!IsDisposed) result.Text = e.Message; }
+        catch (Exception e)
+        {
+            inspectedHash = null;
+            if (!IsDisposed) RecordResult(operation, "Review required", path + "\r\n" + e.Message);
+        }
         finally { if (!IsDisposed) SetIdle(true); }
     }
     sealed class DetachedDialog : Form
@@ -186,19 +265,22 @@ sealed class Dashboard : Form
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            var hint = new Label { Text = "Choose a trusted job folder. Select an ID to read progress or the saved receipt." };
+            var hint = new Label { Text = "Choose a trusted folder. Select a job ID to read progress or its saved receipt." };
             hint.SetBounds(20, 18, 585, 28);
             source.SetBounds(20, 51, 116, 34);
             folder.SetBounds(146, 55, 459, 26);
             jobs.SetBounds(20, 103, 325, 28);
             reload.SetBounds(355, 99, 100, 34);
             stop.SetBounds(465, 99, 140, 34);
+            folder.AccessibleName = "Selected job folder";
+            jobs.AccessibleName = "Detached job ID";
+            output.AccessibleName = "Job progress and receipt";
             output.SetBounds(20, 148, 585, 135);
             var note = new Label { Text = "Stop is cooperative. A step in progress can finish. Closing this view leaves jobs running. Verify external effects before retrying. This view never replays actions." };
             note.SetBounds(20, 299, 585, 60);
             readback.SetBounds(20, 364, 150, 36);
             var warning = new Label { Text = "Select the original trusted plan to open its receipt URL in a fresh browser. Page scripts can run. No click is repeated." };
-            warning.SetBounds(182, 356, 423, 80);
+            warning.SetBounds(182, 364, 423, 76);
             Controls.AddRange(new Control[] { hint, source, folder, jobs, reload, stop, output, note, readback, warning });
             readback.Click += delegate {
                 using (var picker = new OpenFileDialog { Title = "Check receipt using the original trusted plan", RestoreDirectory = true })
@@ -240,20 +322,27 @@ sealed class Dashboard : Form
             try
             {
                 var ids = await Task.Run(() => {
-                    var found = new HashSet<string>();
-                    foreach (string file in Directory.EnumerateFiles(dir, "zh-*"))
+                    // Show the most recently updated jobs first. Timestamps order
+                    // the picker only. Status still comes from the selected job.
+                    var found = new Dictionary<string, DateTime>();
+                    foreach (var file in new DirectoryInfo(dir).EnumerateFiles("zh-*"))
                     {
-                        var match = System.Text.RegularExpressions.Regex.Match(Path.GetFileName(file),
+                        var match = System.Text.RegularExpressions.Regex.Match(file.Name,
                             @"\Azh-([0-9a-f]{32})\.(run|json|progress)\z");
-                        if (match.Success) found.Add(match.Groups[1].Value);
+                        if (!match.Success) continue;
+                        var id = match.Groups[1].Value;
+                        DateTime previousTime;
+                        if (!found.TryGetValue(id, out previousTime) || file.LastWriteTimeUtc > previousTime)
+                            found[id] = file.LastWriteTimeUtc;
                     }
-                    var sorted = new List<string>(found);
-                    sorted.Sort(StringComparer.Ordinal);
+                    var sorted = new List<string>(found.Keys);
+                    sorted.Sort((a, b) => found[b] == found[a] ? String.CompareOrdinal(a, b) : found[b].CompareTo(found[a]));
                     return sorted;
                 });
                 if (IsDisposed) return;
                 foreach (string id in ids) jobs.Items.Add(id);
-                output.Text = ids.Count + (ids.Count == 1 ? " job found." : " jobs found.") + " Select a job ID.";
+                output.Text = ids.Count + (ids.Count == 1 ? " job found." : " jobs found.") +
+                    (ids.Count == 0 ? "" : " Select a job ID. Most recently updated first.");
             }
             catch (Exception e) { if (!IsDisposed) output.Text = e.Message; }
             finally { if (!IsDisposed) Busy(false); }
@@ -302,7 +391,10 @@ sealed class Dashboard : Form
             {
                 var row = await Task.Run(() => Bundle.Status(dir, id, cancel));
                 if (IsDisposed) return;
-                output.Text = Zenny.Json(row);
+                string progress = row.ContainsKey("completed") && row.ContainsKey("steps")
+                    ? String.Format("    /    {0} of {1} steps", row["completed"], row["steps"]) : "";
+                output.Text = row["status"] + progress + "    /    Checked " + DateTime.Now.ToString("T")
+                    + "\r\n" + Zenny.Json(row);
                 if (id == startingJob && "UNKNOWN".Equals(row["status"]))
                 {
                     if (startup.ElapsedMilliseconds < 5000) PollLater();
@@ -382,6 +474,12 @@ sealed class Dashboard : Form
             Place(browse, 20, 478, 135, 34);
             Place(history, 165, 482, 475, 30);
             history.DropDownWidth = 620;
+            history.AccessibleName = "Report history";
+            path.AccessibleName = "Report source";
+            destination.AccessibleName = "Report job folder";
+            pin.AccessibleName = "Report input SHA-256";
+            format.AccessibleName = "Export format";
+            output.AccessibleName = "Report status and receipt";
             browse.Click += delegate {
                 using (var picker = new FolderBrowserDialog { Description = "Choose the parent of your report folders", ShowNewFolderButton = false })
                     if (picker.ShowDialog(this) == DialogResult.OK) LoadJobs(picker.SelectedPath);
@@ -656,31 +754,50 @@ sealed class Dashboard : Form
     void RestoreWindow() { Show(); WindowState = FormWindowState.Normal; Activate(); }
     protected override void Dispose(bool disposing)
     {
-        if (disposing && !IsDisposed) { icon.Visible = false; icon.Dispose(); }
+        if (disposing && !IsDisposed) { sampling.Dispose(); icon.Visible = false; icon.Dispose(); }
         base.Dispose(disposing);
     }
     static string AgentSummary(Dictionary<string, object> data)
     {
-        if (data == null) return "Unverified   /   Check the local Python and agent pins.";
-        object pins, parent, worker, stopped, elapsed;
+        if (data == null) return "Agent unavailable. Check local diagnostics.\nNative copy remains available.";
+        object pins, parent, worker, stopped, elapsed, query;
         bool verified = data.TryGetValue("parent_verified", out parent) && true.Equals(parent);
         string count = verified && data.TryGetValue("pins", out pins) && pins is int
-            ? pins.ToString() : "Unverified";
-        string state = data.TryGetValue("worker", out worker) && worker is string
-            ? (string)worker : "UNVERIFIED";
-        if (data.TryGetValue("stopped_reported", out stopped) && true.Equals(stopped))
-            state += " (STOPPED)";
-        return "Parent pins   /   " + count + "\nChild worker   /   " + state
-            + "\nLast checked   /   " + DateTime.Now.ToString("T")
+            ? pins + " verified" : "unverified";
+        bool checkedChild = data.TryGetValue("child_query_verified", out query) && true.Equals(query);
+        string state = "unverified";
+        if (checkedChild && data.TryGetValue("worker", out worker))
+        {
+            if ("OFFLINE".Equals(worker))
+                state = data.TryGetValue("stopped_reported", out stopped) && true.Equals(stopped)
+                    ? "stopped" : "offline";
+            if ("LIVE_READY_REPORTED".Equals(worker)) state = "reported ready";
+            if ("LIVE_HEALTH_UNCONFIRMED".Equals(worker)) state = "online, health unconfirmed";
+        }
+        return "Parent pins    " + count + "\nChild worker    " + state
+            + "\nChecked    " + DateTime.Now.ToString("T")
             + (data.TryGetValue("elapsed_ms", out elapsed) && elapsed is int
-                ? "      Probe   /   " + elapsed + " ms" : "");
+                ? "    /    " + elapsed + " ms" : "");
+    }
+    void SampleResources()
+    {
+        using (var process = Process.GetCurrentProcess())
+        {
+            var cpu = process.TotalProcessorTime;
+            double elapsed = sample.Elapsed.TotalMilliseconds;
+            int cores = Environment.ProcessorCount;
+            string usage = elapsed <= 0 ? "sampling..." :
+                ((cpu - lastCpu).TotalMilliseconds / (elapsed * cores)).ToString("P1");
+            lastCpu = cpu;
+            sample.Restart();
+            resources.Text = String.Format("CPU    {0}    /    {1} logical processors\nWorking set    {2:N1} MiB\nPID    {3}    /    Session    {4}",
+                usage, cores, process.WorkingSet64 / 1048576.0, process.Id, process.SessionId);
+        }
     }
     async void UpdateStatus()
     {
+        if (!refresh.Enabled) return;
         refresh.Enabled = false;
-        using (var process = Process.GetCurrentProcess())
-            resources.Text = String.Format("Dashboard PID {0}    /    Session {1}    /    Working set {2:N1} MiB    /    {3:T}",
-                process.Id, process.SessionId, process.WorkingSet64 / 1048576.0, DateTime.Now);
         health.Text = "Checking local agent...";
         var a = await Task.Run(() => Zenny.Probe());
         if (IsDisposed) return;
@@ -701,9 +818,9 @@ sealed class Dashboard : Form
             {
                 string source = src.FileName, target = dst.FileName;
                 var receipt = await Task.Run(() => Zenny.Copy(source, target));
-                if (!IsDisposed) result.Text = Zenny.Json(receipt);
+                if (!IsDisposed) RecordResult("Copy file", "Verified", target + "\r\n" + Zenny.Json(receipt));
             }
-            catch (Exception e) { result.Text = e.Message; }
+            catch (Exception e) { if (!IsDisposed) RecordResult("Copy file", "Review required", e.Message); }
             finally { if (!IsDisposed) SetIdle(true); }
         }
     }

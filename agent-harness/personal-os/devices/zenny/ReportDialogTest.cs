@@ -1,6 +1,7 @@
 // Drive the real dialog event handlers without activating any window or input.
 using System;
 using System.Diagnostics;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -35,6 +36,102 @@ class ReportDialogTest
         if (!Field("source").Enabled || !Field("output").Text.Contains(status))
             throw new Exception("Missing " + status + " in " + Field("output").Text);
     }
+    static void CheckLayout()
+    {
+        dialog.PerformLayout();
+        if (dialog.Visible) throw new Exception("Expected hidden form");
+        foreach (Control a in dialog.Controls)
+        {
+            if (a.Left < 0 || a.Top < 0 || a.Right > dialog.DisplayRectangle.Width || a.Bottom > dialog.DisplayRectangle.Height)
+                throw new Exception("Clipped " + a.Text);
+            if ((a is TextBox || a is ComboBox) && String.IsNullOrEmpty(a.AccessibleName))
+                throw new Exception("Missing accessible name");
+            foreach (Control b in dialog.Controls)
+                if (a != b && a.Left < b.Right && a.Right > b.Left && a.Top < b.Bottom && a.Bottom > b.Top)
+                    throw new Exception("Overlap " + a.Text + " and " + b.Text);
+        }
+    }
+
+    static void WaitForPlan(string text)
+    {
+        var clock = Stopwatch.StartNew();
+        while (!Field("inspect").Enabled && clock.ElapsedMilliseconds < 30000)
+        {
+            Application.DoEvents();
+            Thread.Sleep(20);
+        }
+        if (!Field("inspect").Enabled || !Field("result").Text.Contains(text))
+            throw new Exception("Missing " + text + " in " + Field("result").Text);
+    }
+
+    static void CheckDashboard(Assembly assembly, string parent)
+    {
+        using (dialog = (Form)Activator.CreateInstance(assembly.GetType("Dashboard", true)))
+        {
+            var handle = dialog.Handle;
+            CheckLayout();
+            int start = Field("result").Height;
+            dialog.Width += 196;
+            dialog.Height += 110;
+            CheckLayout();
+            if (Field("result").Height <= start) throw new Exception("Result did not grow");
+            var type = dialog.GetType();
+            var sample = type.GetMethod("SampleResources", BindingFlags.Instance | BindingFlags.NonPublic);
+            sample.Invoke(dialog, null);
+            Thread.Sleep(30);
+            sample.Invoke(dialog, null);
+            if (!Field("resources").Text.Contains("Working set") || Field("resources").Text.Contains("sampling"))
+                throw new Exception("Resource sample missing");
+            var summary = type.GetMethod("AgentSummary", BindingFlags.Static | BindingFlags.NonPublic);
+            var data = new Dictionary<string, object> {
+                { "parent_verified", true }, { "pins", 25 }, { "child_query_verified", false },
+                { "worker", "LIVE_READY_REPORTED" }
+            };
+            string health = (string)summary.Invoke(null, new object[] { data });
+            if (!health.Contains("25 verified") || health.Contains("ready")) throw new Exception("Unverified worker");
+            data["child_query_verified"] = true;
+            data["worker"] = "OFFLINE";
+            data["stopped_reported"] = true;
+            if (!((string)summary.Invoke(null, new object[] { data })).Contains("stopped"))
+                throw new Exception("Missing stopped state");
+
+            string plan = Path.Combine(parent, "copy plan.json");
+            string source = Path.Combine(parent, "source.txt");
+            string target = Path.Combine(parent, "target.txt");
+            File.WriteAllText(source, "Sample");
+            string hash;
+            using (var sha = SHA256.Create())
+                hash = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(source))).Replace("-", "").ToLowerInvariant();
+            string entry = "[{\"source\":\"" + source.Replace("\\", "\\\\") + "\",\"target\":\"" +
+                target.Replace("\\", "\\\\") + "\",\"sha256\":\"" + hash + "\"}]";
+            File.WriteAllText(plan, "[]");
+            Call("InspectPlan", plan);
+            WaitForPlan("No plan result");
+            if (Field("runPlan").Enabled) throw new Exception("Invalid plan enabled run");
+            File.WriteAllText(plan, entry);
+            Call("InspectPlan", plan);
+            WaitForPlan("0/1 verified");
+            if (!Field("runPlan").Enabled) throw new Exception("Missing file blocked copy");
+            File.WriteAllText(plan + ".stop", "Zenny Harness dashboard stop");
+            File.AppendAllText(plan, " ");
+            Click("runPlan");
+            WaitForPlan("Plan changed");
+            if (Field("runPlan").Enabled || !File.Exists(plan + ".stop") || File.Exists(target))
+                throw new Exception("Changed plan had side effects");
+            Call("InspectPlan", plan);
+            WaitForPlan("0/1 verified");
+            Click("runPlan");
+            WaitForPlan("1/1 verified");
+            if (File.Exists(plan + ".stop") || File.ReadAllText(target) != "Sample")
+                throw new Exception("Missing verified copy");
+            var history = (ComboBox)Field("activity");
+            if (history.Items.Count != 5 || !history.Enabled) throw new Exception("Missing activity history");
+            history.SelectedIndex = 2;
+            if (!Field("result").Text.Contains("Plan changed")) throw new Exception("Recall failed");
+            Console.WriteLine("PASS hidden dashboard layout, resize, resource sampling, worker status, activity and copy plan binding");
+        }
+    }
+
     [STAThread]
     static void Main(string[] args)
     {
@@ -46,9 +143,11 @@ class ReportDialogTest
         {
             string dir = Directory.CreateDirectory(Path.Combine(parent, "PDF job")).FullName;
             var assembly = Assembly.LoadFrom(args[0]);
+            CheckDashboard(assembly, parent);
             using (dialog = (Form)Activator.CreateInstance(assembly.GetType("Dashboard+ReportDialog", true)))
             {
                 var handle = dialog.Handle;
+                CheckLayout();
                 string src = Path.Combine(dir, "input.txt");
                 File.WriteAllText(src, "Report from UI");
                 Field("path").Text = src;
@@ -123,6 +222,7 @@ class ReportDialogTest
             using (dialog = (Form)Activator.CreateInstance(assembly.GetType("Dashboard+DetachedDialog", true)))
             {
                 var handle = dialog.Handle;
+                CheckLayout();
                 string id = Guid.NewGuid().ToString("N");
                 string prefix = Path.Combine(parent, "zh-" + id);
                 File.WriteAllText(prefix + ".progress", "{\"completed\":2,\"steps\":4}");
@@ -135,7 +235,8 @@ class ReportDialogTest
                     if (jobs.Items.Count != 1 || (string)jobs.Items[0] != id) throw new Exception("Job scope");
                     jobs.SelectedIndex = 0;
                     WaitFor("RUNNING");
-                    if (!Field("stop").Enabled || !Field("output").Text.Contains("\"completed\":2"))
+                    if (!Field("stop").Enabled || !Field("output").Text.Contains("2 of 4 steps") ||
+                        !Field("output").Text.Contains("\"completed\":2"))
                         throw new Exception("Expected active browser progress");
                     Click("stop");
                     WaitFor("STOP_REQUESTED");
@@ -175,7 +276,16 @@ class ReportDialogTest
                     !Field("output").Text.Contains(id) || File.ReadAllText(prefix + ".json") != receipt)
                     throw new Exception("Child readback or parent preservation");
                 Console.WriteLine("PASS pinned readback, stale plan, missing witness, child tracking and parent preservation");
-                Console.WriteLine("PASS detached job discovery, progress, stop request, terminal receipt fixture");
+                string older = Guid.NewGuid().ToString("N");
+                string olderFile = Path.Combine(parent, "zh-" + older + ".json");
+                File.WriteAllText(olderFile, "{\"status\":\"STOPPED\"}");
+                File.SetLastWriteTimeUtc(olderFile, DateTime.UtcNow.AddDays(-1));
+                string selected = list.SelectedItem as string;
+                Click("reload");
+                WaitFor("UNCONFIRMED");
+                if (list.Items.Count != 3 || (string)list.Items[2] != older || (string)list.SelectedItem != selected)
+                    throw new Exception("Expected most recent jobs first and existing selection");
+                Console.WriteLine("PASS detached job discovery, recency, progress, stop request, terminal receipt fixture");
             }
         }
         finally { Directory.Delete(parent,true); }

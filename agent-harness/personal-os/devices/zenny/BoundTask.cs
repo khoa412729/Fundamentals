@@ -17,6 +17,7 @@ internal sealed class BoundTask
 {
     readonly Map plan;
     readonly string operation;
+    readonly string edgeClaim;
     int consumed;
 
     static string Value(Map m, string key)
@@ -55,6 +56,7 @@ internal sealed class BoundTask
         else if (operation == "edge" && plan.Count == 3)
         {
             Value(plan, "destination");
+            edgeClaim = Path.Combine(Path.GetDirectoryName(file), ".zh-edge-" + expected + ".claim");
             var steps = plan["steps"] as IList;
             if (steps == null || steps.Count == 0) throw new ArgumentException();
             foreach (var entry in steps)
@@ -93,6 +95,29 @@ internal sealed class BoundTask
             }
             foreach (Map step in (IList)plan["steps"])
                 if (Value(step, "op") == "upload") guard.Bind(Value(step, "source"), false);
+
+            // A new stdio process may be a reconnect after losing the first
+            // reply. Claim the reviewed bytes before Edge sees the plan.
+            // Keep even an empty or partial marker: it is never proof of
+            // delivery. Copy already checks existing bytes without rewriting.
+            try
+            {
+                guard.Bind(edgeClaim, true);
+                using (var claim = new FileStream(edgeClaim, FileMode.CreateNew, FileAccess.Write,
+                    FileShare.Read, 4096, FileOptions.WriteThrough))
+                {
+                    claim.WriteByte(1);
+                    claim.Flush(true);
+                }
+            }
+            catch (IOException)
+            {
+                return Mcp.Result(new { status = "RECONCILE" }, true);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Mcp.Result(new { status = "RECONCILE" }, true);
+            }
 
             // Send the pinned task on the private pipe, never on argv.
             using (var child = Browser.Start(false, true))
