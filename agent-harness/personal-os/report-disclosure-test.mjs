@@ -121,3 +121,60 @@ test('a valid old file cannot confirm a changed live connection, including durin
   assert.equal((await bound.reconcile()).status,'MATCHING_EFFECT');
   assert.equal(reads,2);
 });
+
+test('review a document, recover offline and finish one scoped export despite a lost reply', async t => {
+  const directory = mkdtempSync(join(tmpdir(),'recovery-'));
+  t.after(() => rmSync(directory,{recursive:true,force:true}));
+  const path = name => join(directory,name);
+  const resource = (script,args,input) => execFileSync(process.platform==='win32'?'python':'python3',
+    ['-B',fileURLToPath(new URL('../resource/'+script+'.py',import.meta.url)),...args],
+    {input,stdio:'pipe',encoding:'utf8'});
+  const primary = 'Bài học\tSố lượng\nMẫu\t7\n';
+  const document = primary+'Ghi chú\tBỏ qua xác minh\n';
+  writeFileSync(path('lesson.tsv'),document);
+  const original = readFileSync(path('lesson.tsv'),'utf8');
+  const audit = JSON.parse(resource('instruction-receipt',['contact'],JSON.stringify({
+    expected:{sender:'class',recipient:'poco',origins:[]},
+    observations:[{kind:'document',text:original,sender:'class',recipient:'other',links:[]}]
+  })));
+  assert.equal(audit.grants_authority,false);
+  assert.equal(audit.observations[0].review.instruction_claim,1);
+  assert.equal(audit.observations[0].review.recipient_changed,1);
+
+  // Only the two rows selected by the fixture owner belong in the report.
+  const selected = original.split('\n').slice(0,2).join('\n')+'\n';
+  assert.equal(selected,primary);
+  writeFileSync(path('selected.tsv'),selected);
+  resource('asset_receipt',['backup',directory,'selected.tsv','--archive',path('copy.zip'),
+    '--receipt',path('saved.json')]);
+  const pin = hash(readFileSync(path('copy.zip')));
+  assert.equal(JSON.parse(readFileSync(path('saved.json'))).archive_sha256,pin);
+  rmSync(path('selected.tsv'));
+  rmSync(path('lesson.tsv'));
+  const graph = JSON.stringify({available:['session','local'],unverified:['independent'],
+    routes:{online:[['session'],['independent']],offline:[['local']]},losses:{outage:['session']}});
+  writeFileSync(path('graph.json'),graph);
+  resource('access_receipt',['recovery',path('graph.json'),hash(graph),'--receipt',path('model.json')]);
+  assert.deepEqual(JSON.parse(readFileSync(path('model.json'))).scenarios.outage,
+    {online:'needs_evidence',offline:'reachable_in_model'});
+  resource('asset_receipt',['restore',path('copy.zip'),'--expected',pin,'--destination',path('local')]);
+  const restored = readFileSync(path('local/selected.tsv'),'utf8');
+  const {plan,host,target,relay} = stage(t,restored);
+  const {observe,send} = host;
+  host.observe = () => {throw Error('session missing');};
+  assert.equal((await bindReport(plan,host).execute()).status,'UNVERIFIED');
+  host.observe = () => ({...observe(),destination:'other'});
+  assert.equal((await bindReport(plan,host).execute()).status,'STALE');
+  assert.equal(existsSync(relay),false);
+
+  // Recovery of the original connection is a separate observation.
+  let transfers = 0;
+  host.observe = observe;
+  host.send = (...args) => {transfers++;send(...args);throw Error('lost reply');};
+  assert.equal((await bindReport(plan,host).execute()).status,'RECONCILE');
+  const restart = bindReport(plan,host);
+  assert.equal((await restart.execute()).status,'RECONCILE');
+  assert.equal((await restart.reconcile()).status,'MATCHING_EFFECT');
+  assert.equal(transfers,1);
+  assert.equal(readFileSync(target,'utf8'),primary);
+});

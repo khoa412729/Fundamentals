@@ -4,7 +4,7 @@
 
 ## Delivery roadmap
 
-1 January 2027 ICT. SS-00–06 retain their recorded scope. [SS-07–27 delivery evidence](#delivery-evidence) covers scoped implementations, controlled exercises, live integrations and remaining gaps. SS-20 is a draft only. Recheck the relevant route on source, installation or grant changes.
+1 January 2027 ICT. SS-00–06 retain their recorded scope. [SS-07–27 delivery evidence](#delivery-evidence) covers scoped implementations, controlled exercises, live integrations and remaining gaps. See [SS-28–60 ecosystem evidence](#ecosystem-evidence) for account, host and recovery checks. SS-20 is a draft only. Recheck the relevant route on source, installation or grant changes.
 
 Inbound covers what enters an agent and what it can execute. Outbound covers both authorized delivery and material exposed to external readers. SS-10 and SS-14 connect the two. Use existing launchers, adapters, CI and recovery procedures. Preserve UE-01–06, cross-client operation and local-first execution. Avoid recurring paid dependencies, mandatory model calls and duplicate approval steps.
 
@@ -151,6 +151,76 @@ excluding Git and CLI. Twelve alternating six-selection samples measured
 five-sample median in-process inventory took 45.9 ms and a one-file export rehearsal
 with scanning took 85.4 ms. These are separate local workloads. No provider usage
 or subscription savings inferred. Keep UE-01–06 and use the controls on demand.
+
+## Ecosystem evidence
+
+1 January 2027 ICT · SS-28–60 · PARTIAL. The rows record the intended control, implementation and specific checks. PR numbers refer to the [verified revisions](#ecosystem-revisions). Local exercises use synthetic inputs unless explicitly identified as observations. A temporary run on an installed host verifies that invocation only. Direct provider calls, client memory, signed-in browser actions and independent transports can bypass these adapters. No change to account rights, sharing, distribution or licensing.
+
+| ID | Control and implementation | Local evidence and PR | Device or service observation | Still open |
+|---|---|---|---|---|
+| SS-28 | Match exact workflow, run, attempt, revision and all expected jobs | Missing job, different device and head · 248 | GitHub run and job records | A matching record alone cannot establish deployment |
+| SS-29 | Inventory selected ownership, access and dependencies | Missing pages, cycles, separate direct grants · 237 | Drive metadata and repository snapshots | Other owners, unseen groups and incomplete ancestry |
+| SS-30 | Distinguish available native capabilities from unknowns | Partial and denied observations · 240, 244 | Windows and guest checks | Host policy and service coverage vary |
+| SS-31 | Compare runtime, worker and rollback files | Pin and child drift · 240, POCO 114 | Installed Windows files and guest build | Loaded code and independent build trust |
+| SS-32 | Rehearse loss of identity factors | Cycles and combined losses · 237 | Dependency model only | Independent sign-in and recovery |
+| SS-33 | Track applications, grants, sessions and observed rights separately | Synthetic reads, denials and revocation · 249 | Selected connected-service metadata | Complete grants and server-side revocation |
+| SS-34 | Observe Windows posture and release consistency | Mismatched worker and backup · 240 | Windows runtime and native status | No new Windows rules or full rollback |
+| SS-35 | Check release inputs, separate temporary build state | Substitution, smoke and offline fixtures · POCO 114 | Unsigned build on POCO Debian | Shared-user isolation and signed deployment |
+| SS-36 | Count active firewall and profile scope | Partial policy observations · 244 | Windows effective rules and guest state | Reachability, network transitions and IPv6 |
+| SS-37 | Preserve remote job and destination identity | Wrong target, stale task · 238, 240, POCO 114 | RDC-mediated test transfers | ADB reset and full remote grant lifecycle |
+| SS-38 | Compare static extension declarations | Changed declarations · 244 | Installed manifests and two disposable Edge profiles | Enabled grants, sync and account binding |
+| SS-39 | Bind actions at participating hosts | Changed identity, concurrent attempts · 238, 242, 247 | GitHub PR and Windows test transport | Direct apps and connectors |
+| SS-40 | Treat OCR, QR, transcript, sheet and document text as evidence | Untrusted instructions and changed destinations · 238, 243, 251 | Local English OCR fixture and scoped handoff | Other media and model behavior |
+| SS-41 | Review activation inputs and release lineage | Editor, container, dependency and artifact drift · 243, POCO 114 | Git snapshots and unsigned guest build | Publisher and transitive advisory completeness |
+| SS-42 | Bind handoff to revision, task, turn, owner, device, job and effect | Forged summary and stale context · 238, 246 | Separate local processes | Native client memory and hidden context |
+| SS-43 | Bind exact payload to account, recipient and destination | Recheck scope at readback, reject stale packets · 242, 247 | PR host and disposable Windows report | Real recipient ACLs and delivery outside the host |
+| SS-44 | Reconcile before replay across devices | Missing ACK and edited output · 237, 240 | Windows ↔ Debian synthetic TSV | Common sync or identity compromise |
+| SS-45 | Relate pinned observations with explicit gaps | Duplicates, skew and missing anchors · 241 | Native event metadata and GitHub observations | Retention and inaccessible logs |
+| SS-46 | Compare observed writer and endpoint signals | Partial snapshots and controlled changes · 241, 247 | Repeated metadata reads | Unknown false-positive and miss rates |
+| SS-47 | Recover earlier selected files after bulk changes | Two generations and preserved edits · 239 | Native status and restore drill | No measured malware prevention or immutable medium |
+| SS-48 | Compare identities, origins and changed instructions | Benign and changed requests · 243 | Local text fixtures | Sender authentication and voice or image identity |
+| SS-49 | Reconcile ambiguous actions without redispatch | Crash after write, missing ID and cancellation · 238, 246 | GitHub GET and local Windows readback | Incident response outside these routes |
+| SS-50 | Verify pinned sources and separate incomplete evidence | Altered evidence, missing page, wrong pin · 239, 241, 248 | Source and CI readbacks | Independent protection of anchors |
+| SS-51 | Retain prior work and avoid repeated execution | Simulated I/O error, interruption and contention · 239, 246 | Long guest build | Actual exhaustion and provider billing |
+| SS-52 | Save local work and continue after interruption | Simulated service error, fresh process · 246 | Offline CLI | Real quota exhaustion or client switch |
+| SS-53 | Recover without a remote fetch | Missing Git objects and source removal · 239, 246 | Isolated Python in Debian | Complete disconnected host |
+| SS-54 | Review ownership, history and document structure | Pinned Office files, hidden and embedded parts · 237, 250 | Four repositories, Drive and local document libraries | Opaque content and reader intent |
+| SS-55 | Create, restore and verify selected plaintext snapshots | Corrupt, interrupted and duplicate restores · 239 | Guest readback of synthetic data | Separate trusted copy of owner data |
+| SS-56 | Map device loss to remaining local and remote routes | Combined dependency loss · 237, 239 | Tabletop and offline recovery only | Independent replacement device and lock channels |
+| SS-57 | Compare recovery, linked app and forwarding changes | Simulated grant replacement with independent principal · 249 | No live account mutation | Provider-specific recovery |
+| SS-58 | Start from a clean directory with selected tools | Verify, restore and reopen without source · 239 | Guest restore and offline build inputs | Full system bootstrap |
+| SS-59 | Verify portable delivery on both devices | Wrong recipient, deletion, missing ACK and restart · 240, 242, 247 | Round trip and separate Windows sender drill | Cross-model task completion |
+| SS-60 | Exercise document selection through interrupted export | Local backup, lost session, changed destination, single effect · 251 | Separate live component drills | End-to-end provider outage and independent recovery |
+
+### Ecosystem revisions
+
+The table identifies the reviewed PR head checks and the corresponding merge on main. For rechecks use [observation-receipt.py](../resource/observation-receipt.py) with `route --help`. Compare both Actions responses to separately retained pins and the expected jobs from the reviewed workflow. Inspect the underlying outcome of any device record. Recheck only affected layers on change.
+
+| Repository and PR | Merged revision | PR CI | Main CI |
+|---|---|---|---|
+| [Fundamentals #237](https://github.com/khoa412729/Fundamentals/pull/237) | [`b1d61cc`](https://github.com/khoa412729/Fundamentals/commit/b1d61cc23d96b06fce9141c65fbf1806710266e3) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53090766277) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53091049629) |
+| [Fundamentals #238](https://github.com/khoa412729/Fundamentals/pull/238) | [`62e2b07`](https://github.com/khoa412729/Fundamentals/commit/62e2b07536ab037f8577e5049c9a646197c64f59) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53090968707) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53091303628) |
+| [Fundamentals #239](https://github.com/khoa412729/Fundamentals/pull/239) | [`21e6704`](https://github.com/khoa412729/Fundamentals/commit/21e67045c8e822cce4018c117572a8ee37d35540) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53091101266) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53091456257) |
+| [Fundamentals #240](https://github.com/khoa412729/Fundamentals/pull/240) | [`baaebb1`](https://github.com/khoa412729/Fundamentals/commit/baaebb1769ed6978d9c67db9a93e0c58ec67b88e) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53091267447) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53091554462) |
+| [Fundamentals #241](https://github.com/khoa412729/Fundamentals/pull/241) | [`1eba1c8`](https://github.com/khoa412729/Fundamentals/commit/1eba1c8ebb1db692dd6d5cff085ffa3688bff610) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53091591653) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53091950510) |
+| [Fundamentals #242](https://github.com/khoa412729/Fundamentals/pull/242) | [`ebc4bfc`](https://github.com/khoa412729/Fundamentals/commit/ebc4bfce08764de5b4a7f9db9a61b2e560d2eb7a) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53091637760) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53091988133) |
+| [Fundamentals #243](https://github.com/khoa412729/Fundamentals/pull/243) | [`2bc24cc`](https://github.com/khoa412729/Fundamentals/commit/2bc24cc832fcbf0f8e6845161976de7d97187a98) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53092010174) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53092345100) |
+| [Fundamentals #244](https://github.com/khoa412729/Fundamentals/pull/244) | [`38ff483`](https://github.com/khoa412729/Fundamentals/commit/38ff48369d18419b9691ec4f67559bff005a8850) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53092147649) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53092831451) |
+| [Fundamentals #246](https://github.com/khoa412729/Fundamentals/pull/246) | [`e775229`](https://github.com/khoa412729/Fundamentals/commit/e7752292d64c699b9197c1d96809188046ccc146) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53092276263) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53092798727) |
+| [Fundamentals #247](https://github.com/khoa412729/Fundamentals/pull/247) | [`b159707`](https://github.com/khoa412729/Fundamentals/commit/b1597070c09a7fde01f1910ffac9463f052b0c1e) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53092691325) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53092990354) |
+| [Fundamentals #248](https://github.com/khoa412729/Fundamentals/pull/248) | [`7fd4ae1`](https://github.com/khoa412729/Fundamentals/commit/7fd4ae17a74921c0ec999bd917ee324899d6152d) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53093035657) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53093430987) |
+| [Fundamentals #249](https://github.com/khoa412729/Fundamentals/pull/249) | [`e08aaf2`](https://github.com/khoa412729/Fundamentals/commit/e08aaf2385c4bcc792dd50cf1d0993c42b540a32) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53093163138) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53093505256) |
+| [Fundamentals #250](https://github.com/khoa412729/Fundamentals/pull/250) | [`0a5ce79`](https://github.com/khoa412729/Fundamentals/commit/0a5ce79833d70570a8aba69bb13b468b21a55aa1) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53093259831) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53093595689) |
+| [Fundamentals #251](https://github.com/khoa412729/Fundamentals/pull/251) | [`fdf7a32`](https://github.com/khoa412729/Fundamentals/commit/fdf7a32a454a2f02d3c88bc00a8382ce8b58a591) | [PR](https://github.com/khoa412729/Fundamentals/actions/runs/53093284273) | [main](https://github.com/khoa412729/Fundamentals/actions/runs/53093660226) |
+| [POCO #114](https://github.com/khoa412729/POCO/pull/114) | [`5c70631`](https://github.com/khoa412729/POCO/commit/5c706315ca3106c5c8e31fbb3cd88cfaf383a71a) | [PR](https://github.com/khoa412729/POCO/actions/runs/53091244518) | [main](https://github.com/khoa412729/POCO/actions/runs/53091330029) |
+
+### Operational use and recovery
+
+* For private inventories and account comparisons use [asset and access receipts](../resource/ASSET-RECEIPTS.md). Read the latest provider state before acting. A visible ancestor alone cannot establish the source of a grant. A disconnected UI alone cannot establish revocation.
+* Use [offline recovery](../resource/OFFLINE-RECOVERY.md) for selected nonsecret files. Keep independent pins and generations outside the affected write scope. Inspect documents locally. Preserve an edited destination, restore to a fresh location and compare. Recheck matching effects before resuming a job. No automatic credential restore, remote retry or account change.
+* Use [context handoff](../resource/README.md#task-handoff-and-user-memory) for pinned decisions. Use [portable reports](../personal-os/report-disclosure.mjs) only through a trusted host with a stable private claim store and authoritative recipient lookup. Keep model summaries and incoming text separate from authorization.
+* Local checks run on demand. Seven small checkpoint samples had median offline save and resume times of about 125 and 113 ms. In a five-generation synthetic trial, median backup and restore were about 186 and 121 ms. Timing includes process startup and depends on host and data. No scheduler, per-action model call or background scan was added. No inference about provider quotas follows.
+* Next verify the remaining recovery paths and actual audiences with independent evidence. Keep private snapshots off Git. Reconfirm both components of a rollback before replacing any runtime. See [POCO maintenance](POCO-PRE-UXUI.md#current-state) for the installed baseline.
 
 ## Runtime enforcement and adversarial resilience
 

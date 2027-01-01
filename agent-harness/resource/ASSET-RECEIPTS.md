@@ -102,3 +102,35 @@ session. Only model routes with meaningful dependencies.
 A reachable route is a model result. Verify the actual fallback with benign
 data and a clean destination. Neither command changes grants, connects to a
 provider, resets a factor or attempts to use a credential.
+
+### Compare account projections · SS-33 and SS-57
+
+    python3 -B access_receipt.py accounts AFTER AFTER_SHA256 --prior BEFORE BEFORE_SHA256 --receipt NEW
+
+Supply two **raw private snapshots** with independent pins and increasing
+sequence numbers under one stable scope. Use aliases for principals, recovery
+methods, applications, resources, rules and grants. Change the alias when a
+rule destination, recovery method or grant identity changes. Never include
+addresses, credential values, session identifiers or recovery codes.
+
+~~~json
+{"scope":"sample","sequence":1,"complete":true,"principals":{
+  "p1":{"recovery":["r1"],"apps":["a1"],"forwarding":[],"grants":{
+    "g1":{"app":"a1","resource":"d1","rights":["read"],
+          "ui":"disconnected","session":"expired","grant":"active",
+          "refresh":"available","read":"allowed","write":"denied"}}}}}
+~~~
+
+Record UI state (connected/disconnected), session (active/expired/closed),
+grant (active/expired/revoked) and refresh (available/disabled) separately.
+Use `unknown` when a state is unobserved. Use `null` for an unavailable list,
+grant map or rights. Set `complete` false for a partial selection. Read and
+write outcomes apply to that exact grant and resource. Record allowed,
+denied, untested or unavailable from authorized evidence. Do not attempt
+a write merely to populate a field.
+
+The private output uses principal positions in AFTER, starting at 1.
+Signals identify discrepancies for review. An item missing from view
+does not prove removal. A denial can reflect account or resource policy.
+The offline exercise in `access_receipt_test.py` checks independent synthetic
+accounts and a replacement grant. It makes no provider changes or calls.
