@@ -115,6 +115,9 @@ class Monitor:
         except Exception:
             self.missed += 1
 
+    def observe_message(self, msg):
+        pass
+
     def sample(self):
         msg = w.MSG()
         while self.user.PeekMessageW(c.byref(msg), None, 0, 0, 1):
@@ -122,6 +125,7 @@ class Monitor:
             # this message-only window. Never open the clipboard.
             if self.updates is not None and msg.hWnd == self.window and msg.message == 0x031D:
                 self.updates += 1
+            self.observe_message(msg)
             self.user.DispatchMessageW(c.byref(msg))
         info = LastInput(c.sizeof(LastInput), 0)
         require(self.user.GetLastInputInfo(c.byref(info)))
@@ -227,11 +231,11 @@ def inspect_output(path, text, check):
         return "UNVERIFIED"
 
 
-def run(exe, pin):
+def run(exe, pin, monitor_type=Monitor):
     require(digest(exe) == pin)
     text = Path(__file__).with_name("DeskDive-NOTICE.txt").read_text(encoding="utf-8-sig").rstrip("\n")
     require(text and "\t" not in text)
-    monitor = Monitor()
+    monitor = monitor_type()
     root = Path(tempfile.mkdtemp(prefix="ZennyIsolation-")).resolve()
     source = root / "Ghi công.txt"
     source.write_bytes(text.encode())
@@ -257,12 +261,20 @@ def run(exe, pin):
                         reply = json.loads(data)
                         if type(reply.get("code")) is int:
                             diagnostics[office_app]["launcherHresult"] = reply["code"]
+                        if reply.get("error") == "ExcelFailure":
+                            diagnostics[office_app].update(
+                                workerPhase=reply["phase"], workerMs=reply["workerMs"],
+                                phaseMs=reply["phaseMs"], published=reply["published"])
                     except (ValueError, AttributeError):
                         pass
             require(process.returncode == 0)
             if office_app:
                 phases[office_app] = "response"
-            return json.loads(data)
+            reply = json.loads(data)
+            if office_app == "excel" and "excelMs" in reply:
+                diagnostics[office_app].update({key: reply.get(key) for key in (
+                    "excelMs", "sharingRetries", "recoveredReadHresult", "recoveredStageHresult")})
+            return reply
 
     def idle():
         row = call("desktop", "idle", str(Path(sys.executable).resolve()), source, sha)
@@ -314,6 +326,8 @@ def run(exe, pin):
             monitor.sample()
             time.sleep(.02)
     row = monitor.summary(max(t[0] for t in intervals.values()), min(t[1] for t in intervals.values()))
+    if "excelMs" in diagnostics.get("excel", {}):
+        row["excel"] = diagnostics["excel"]
     row["elapsedMs"] = round((time.monotonic() - start) * 1000, 1)
     row["errors"] = {key: type(job.exception()).__name__ for key, job in jobs.items() if job.exception()}
     for app, ext, check in (("excel", "xlsx", check_xlsx), ("word", "docx", check_docx)):

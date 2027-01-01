@@ -21,6 +21,7 @@ def call(*args, expected):
     result = subprocess.run([sys.executable, "-B", SCRIPT, *args], capture_output=True, timeout=20)
     assert not result.stderr and PRIVATE.encode() not in result.stdout
     body = json.loads(result.stdout)
+    assert "payload" not in body
     assert body["status"] in expected, body
     ok = body["status"] in ("PREPARED", "IMPORTED", "VERIFIED", "ACKNOWLEDGED")
     assert result.returncode == (0 if ok else 1)
@@ -31,6 +32,102 @@ def call(*args, expected):
 
 def snapshot(*paths):
     return [(p.stat().st_mtime_ns, sha(p)) for p in paths]
+
+
+def interrupt(after, *args):
+    """Stop a real client between durable writes, without a runtime test switch."""
+    program = """
+import os, runpy, sys
+script, after, *args = sys.argv[1:]
+sys.argv = [script, *args]
+main = runpy.run_path(script)["main"]
+publish = main.__globals__["publish"]
+def cut(path, data):
+    publish(path, data)
+    if str(path) == after:
+        os._exit(71)
+main.__globals__["publish"] = cut
+main()
+"""
+    child = subprocess.run([sys.executable, "-I", "-B", "-c", program, SCRIPT, after, *args],
+                           capture_output=True, timeout=20)
+    assert child.returncode == 71 and not (child.stdout or child.stderr)
+
+
+def interrupted_exchange(root):
+    sender = root / "sender"
+    receiver = root / "receiver"
+    receiver.mkdir()
+    output = root / "delivered"
+    source = root / "fixture.txt"
+    source.write_bytes((PRIVATE + " — Tổng cộng 24").encode())
+    packet, incoming = sender / "packet.json", receiver / "packet.json"
+    ack, returned = receiver / "ack.json", sender / "ack.json"
+    report = output / "report.txt"
+    send = ("send", source, sha(source), "poco", sender)
+    interrupt(packet, *send)
+    initial = snapshot(packet)
+    offer = call(*send, expected={"PREPARED"})
+    pin = offer["packetSha256"]
+    assert pin == sha(packet) and snapshot(packet) == initial
+    accept = ("accept", incoming, pin, "poco", output)
+    call(*accept, expected={"PENDING_PACKET"})
+    assert not output.exists()
+    incoming.write_bytes(packet.read_bytes())
+    call("accept", incoming, pin, "zenny", output, expected={"WRONG_RECIPIENT"})
+    call("accept", incoming, "0" * 64, "poco", output, expected={"PIN_MISMATCH"})
+    assert not output.exists() and not ack.exists()
+
+    interrupt(report, *accept)
+    unchanged = snapshot(report)
+    assert report.read_bytes() == source.read_bytes() and not ack.exists()
+    other = root / "different"
+    call(*accept[:-1], other, expected={"CONFLICT"})
+    assert not other.exists()
+    interrupt(receiver / ".verified.sha256", *accept)
+    assert not ack.exists() and snapshot(report) == unchanged
+    interrupt(ack, *accept)
+    saved = snapshot(report, ack, output / "ack.json")
+    accepted = call(*accept, expected={"IMPORTED"})
+    assert snapshot(report, ack, output / "ack.json") == saved
+    assert accepted["ackSha256"] == sha(ack)
+    assert PRIVATE.encode() not in ack.read_bytes()
+    finish = (*send, accepted["ackSha256"])
+    call(*finish, expected={"PENDING_ACK"})
+    # The authenticated relay publishes only the two requested files.
+    with ThreadPoolExecutor(1) as pool:
+        waiting = pool.submit(call, *finish, "10", expected={"ACKNOWLEDGED"})
+        staged = sender / "staged"
+        staged.write_bytes(ack.read_bytes())
+        staged.rename(returned)
+        verified = waiting.result()
+    assert verified == dict(accepted, status="ACKNOWLEDGED")
+    call(*send, "0" * 64, expected={"PIN_MISMATCH"})
+    assert call(*finish, expected={"ACKNOWLEDGED"}) == verified
+    call(*send[:3], "zenny", sender, accepted["ackSha256"], expected={"CONFLICT"})
+    source.write_bytes(b"revised")
+    call(*finish, expected={"PIN_MISMATCH"})
+    assert snapshot(packet) == initial
+    returned.write_bytes(b"other")
+    source.write_bytes(report.read_bytes())
+    call(*send, sha(returned), expected={"RECEIPT_MISMATCH"})
+    call(*send, expected={"CONFLICT"})
+    assert returned.read_bytes() == b"other"
+    packet.unlink()
+    call(*send, expected={"MISSING_PACKET"})
+    assert not packet.exists()
+
+    # Losing the relay copy is recoverable, deleting local work is not.
+    ack.unlink()
+    assert call(*accept, expected={"IMPORTED"}) == accepted
+    assert snapshot(report) == unchanged
+    ack.unlink()
+    report.write_bytes(b"later work")
+    call(*accept, expected={"CONFLICT"})
+    assert report.read_bytes() == b"later work" and not ack.exists()
+    report.unlink()
+    call(*accept, expected={"MISSING_REPORT"})
+    assert not report.exists() and not ack.exists()
 
 
 def round_trip(root):
@@ -158,4 +255,5 @@ if __name__ == "__main__":
         round_trip(root)
         reject_untrusted_fields(root)
         compete(root)
-    print("PASS portable handoff, recipient and byte pins, recovery, changed files and competing imports")
+        interrupted_exchange(root)
+    print("PASS portable handoff, pins, competing imports and interrupted send/accept/ack")

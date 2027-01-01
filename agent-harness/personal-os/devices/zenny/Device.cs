@@ -64,9 +64,20 @@ static class Device
         bool handoff = request.Length > 0 && request[0] == "handoff";
         if (handoff)
         {
-            if (request.Length != 6 ||
-                (request[1] != "prepare" && request[1] != "import" && request[1] != "ack"))
-                throw new ArgumentException();
+            if (request.Length < 6) throw new ArgumentException();
+            switch (request[1])
+            {
+                case "prepare": case "import": case "verify": case "ack":
+                    if (request.Length != 6) throw new ArgumentException();
+                    break;
+                case "send":
+                    if (request.Length > 8) throw new ArgumentException();
+                    break;
+                case "accept":
+                    if (request.Length > 7) throw new ArgumentException();
+                    break;
+                default: throw new ArgumentException();
+            }
         }
         else if (request.Length < 2 || request[0] != "child" ||
                  !(request.Length == 2 && (Queries.Contains(request[1]) ||

@@ -5,6 +5,8 @@ using System.Xml;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Diagnostics;
+using Phase = Office.ExcelPhase;
 
 internal static class Excel
 {
@@ -113,13 +115,15 @@ internal static class Excel
                     Array matrix = data as Array;
                     if (matrix == null && count * columns != 1)
                         throw new InvalidDataException("Expected range");
+                    int firstRow = matrix == null ? 0 : matrix.GetLowerBound(0);
+                    int firstColumn = matrix == null ? 0 : matrix.GetLowerBound(1);
                     for (int i = 0; i < count; i++)
                     {
                         string[] row = rows[start + i];
                         for (int j = 0; j < columns; j++)
                         {
                             object actual = matrix == null ? data :
-                                matrix.GetValue(i + matrix.GetLowerBound(0), j + matrix.GetLowerBound(1));
+                                matrix.GetValue(i + firstRow, j + firstColumn);
                             string expected = j < row.Length && row[j].Length != 0 ? row[j] : null;
                             if (!Object.Equals(actual, expected))
                                 throw new InvalidDataException("Cell differs");
@@ -306,6 +310,7 @@ internal static class Excel
         {
             Invoke(app, "Visible", Set, false);
             Invoke(app, "DisplayAlerts", Set, false);
+            Invoke(app, "ScreenUpdating", Set, false);
             Invoke(app, "EnableEvents", Set, false);
             Invoke(app, "AutomationSecurity", Set, 3);
             books = Invoke(app, "Workbooks", Get);
@@ -318,51 +323,116 @@ internal static class Excel
         }
     }
 
-    static int? VerifyPublished(string target, string expected, Action readOnly)
+    sealed class Readback
     {
-        // Keep writers and replacement out through both readbacks. Check
-        // the bytes before opening in Excel, including on a recovery read.
-        using (var file = File.OpenRead(target))
+        readonly Stopwatch clock = Stopwatch.StartNew();
+        internal readonly System.Collections.Generic.Dictionary<string, long> times =
+            new System.Collections.Generic.Dictionary<string, long>();
+        Phase phase;
+        internal Readback(Phase first = Phase.Writer) { phase = first; }
+        long start;
+        internal int? recoveredReadHresult;
+        internal int? recoveredStageHresult;
+        internal int sharingRetries;
+
+        internal void Enter(Phase next)
         {
-            if (Zenny.Hash(file) != expected) throw new InvalidDataException("Published workbook differs");
-            int? recovered = null;
-            try { readOnly(); }
-            catch (Exception error)
-            {
-                recovered = BusyCode(error);
-                if (!recovered.HasValue) throw;
-                System.Threading.Thread.Sleep(150);
-                if (Zenny.Hash(file) != expected) throw new InvalidDataException("Published workbook changed");
-                readOnly();
-            }
-            if (Zenny.Hash(file) != expected) throw new InvalidDataException("Published workbook changed");
-            return recovered;
+            long now = clock.ElapsedMilliseconds;
+            if (phase != next) times[phase.ToString()] = now - start;
+            phase = next;
+            start = now;
+        }
+
+        internal void Complete()
+        {
+            long now = clock.ElapsedMilliseconds;
+            times[phase.ToString()] = now - start;
+            times["Total"] = now;
+        }
+
+        internal Office.ExcelFailure Failure(Exception error)
+        {
+            long now = clock.ElapsedMilliseconds;
+            return new Office.ExcelFailure(phase, error.GetBaseException().HResult,
+                (int)now, (int)(now - start));
         }
     }
 
-    static int? Publish(string target, Action<object, string> write, Action<object, string> verify)
+    // A just-closed workbook can still have an incompatible open handle.
+    // Retry only acquiring our read handle. Never retry a save or a move.
+    static FileStream OpenRead(string path, Readback result)
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            try { return File.OpenRead(path); }
+            catch (IOException error)
+            {
+                if (error.HResult != unchecked((int)0x80070020) || attempt == 3) throw;
+                result.sharingRetries++;
+                System.Threading.Thread.Sleep(20 << attempt);
+            }
+        }
+    }
+
+    // The first stage read reuses the writer. A refused read always gets
+    // a new session. A normal published read also has its own fresh session.
+    static string VerifyPinned(FileStream file, string expected, Action<bool> readOnly, out int? recovered)
+    {
+        string digest = Zenny.Hash(file);
+        if (expected != null && digest != expected) throw new InvalidDataException("Workbook differs");
+        recovered = null;
+        try { readOnly(false); }
+        catch (Exception error)
+        {
+            recovered = BusyCode(error);
+            if (!recovered.HasValue) throw;
+            System.Threading.Thread.Sleep(150);
+            if (Zenny.Hash(file) != digest) throw new InvalidDataException("Workbook changed");
+            readOnly(true);
+        }
+        if (Zenny.Hash(file) != digest) throw new InvalidDataException("Workbook changed");
+        return digest;
+    }
+
+    static Readback Publish(string target, Action<object, string> write, Action<object, string> verify)
     {
         string stage = Path.Combine(Path.GetDirectoryName(target),
             ".zh-" + Guid.NewGuid().ToString("N") + ".xlsx");
         string digest = null;
+        var result = new Readback();
         try
         {
-            WithBooks(delegate(object books) {
-                write(books, stage);
-                using (var file = File.OpenRead(stage))
+            FileStream held = null;
+            try
+            {
+                try
                 {
-                    verify(books, stage);
-                    digest = Zenny.Hash(file);
+                    WithBooks(delegate(object books) {
+                        result.Enter(Phase.Write);
+                        write(books, stage);
+                        result.Enter(Phase.StageRead);
+                        held = OpenRead(stage, result);
+                        digest = VerifyPinned(held, null, delegate(bool fresh) {
+                            if (!fresh) verify(books, stage);
+                            else WithBooks(delegate(object other) { verify(other, stage); });
+                        }, out result.recoveredStageHresult);
+                        result.Enter(Phase.WriterClose);
+                    });
                 }
-            });
-            File.Move(stage, target);
+                finally { if (held != null) held.Dispose(); }
+                result.Enter(Phase.Publish);
+                File.Move(stage, target);
+            }
+            finally { if (File.Exists(stage)) File.Delete(stage); }
+            result.Enter(Phase.PublishedRead);
+            using (var file = OpenRead(target, result))
+                VerifyPinned(file, digest, delegate {
+                    WithBooks(delegate(object books) { verify(books, target); });
+                }, out result.recoveredReadHresult);
+            result.Complete();
+            return result;
         }
-        finally { if (File.Exists(stage)) File.Delete(stage); }
-        // A fresh Excel session reads the published name. Neither SaveAs,
-        // SaveCopyAs nor the non-replacing move is inside the retry path.
-        return VerifyPublished(target, digest, delegate {
-            WithBooks(delegate(object books) { verify(books, target); });
-        });
+        catch (Exception error) { throw result.Failure(error); }
     }
 
     internal static object Replace(string source, string target, int row, int column,
@@ -381,13 +451,16 @@ internal static class Excel
         using (var input = File.OpenRead(source))
         {
             CheckPackage(input);
-            int? recoveredReadHresult = Publish(target,
+            var result = Publish(target,
                 delegate(object books, string stage) { EditCell(books, source, address, expected, desired, stage); },
                 delegate(object books, string path) {
-                    using (var copy = File.OpenRead(path)) CheckPackage(copy);
+                    // The published bytes must match this checked package.
+                    if (path != target)
+                        using (var copy = File.OpenRead(path)) CheckPackage(copy);
                     EditCell(books, path, address, desired, null, null);
                 });
-            return new { status = "VERIFIED", row, column, recoveredReadHresult };
+            return new { status = "VERIFIED", row, column, result.recoveredReadHresult,
+                result.recoveredStageHresult, result.sharingRetries, excelMs = result.times };
         }
     }
 
@@ -401,13 +474,25 @@ internal static class Excel
         if (inspect && !File.Exists(target)) throw new FileNotFoundException();
         int columns;
         string[][] rows = Read(source, out columns);
-        int? recoveredReadHresult = null;
+        Readback result;
         if (inspect)
-            WithBooks(delegate(object books) { Workbook(books, target, rows, columns, false); });
+        {
+            result = new Readback(Phase.Inspect);
+            try
+            {
+                using (var file = OpenRead(target, result))
+                    VerifyPinned(file, null, delegate {
+                        WithBooks(delegate(object books) { Workbook(books, target, rows, columns, false); });
+                    }, out result.recoveredReadHresult);
+                result.Complete();
+            }
+            catch (Exception error) { throw result.Failure(error); }
+        }
         else
-            recoveredReadHresult = Publish(target,
+            result = Publish(target,
                 delegate(object books, string path) { Workbook(books, path, rows, columns, true); },
                 delegate(object books, string path) { Workbook(books, path, rows, columns, false); });
-        return new { status = "VERIFIED", rows = rows.Length, columns, inspect, recoveredReadHresult };
+        return new { status = "VERIFIED", rows = rows.Length, columns, inspect, result.recoveredReadHresult,
+            result.recoveredStageHresult, result.sharingRetries, excelMs = result.times };
     }
 }
