@@ -3,7 +3,15 @@
 Open **Art Studio** for a study, project or analysis job. Choose **Guides**
 to browse embedded references and **Assets** for an explicitly selected
 catalog request. Projects retain editable sources in their job folder.
-[Release scope and recovery](ART-STUDIO.md). On 1 January 2027 ICT, Desktop and Start
+[Release scope and recovery](ART-STUDIO.md). The
+[1.4.0 acceptance run](../ZENNY.md#art-studio-140--release-work) includes
+Desktop and Start launches and a wet study selected, prepared and run in
+Vietnamese. Use Related studies on a completed image to compare local
+observations. Recheck cache in Assets verifies matching files offline.
+
+## 1.3.0 · First studio workspace
+
+On 1 January 2027 ICT, Desktop and Start
 each opened the installed 1.3.0 workspace. The UI test rendered eight pages
 at 192 DPI. The Vietnamese dashboard listed an active Krita job. Art Studio
 prepared and ran a 1,000-stroke dry study. CLI readback verified its export.
