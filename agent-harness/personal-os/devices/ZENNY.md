@@ -2,11 +2,11 @@
 
 ## Operational baseline
 
-**1.3.0 · Art Studio, Windows workspace and Material Maker**
+**1.4.0 · Art Studio, Windows workspace and Material Maker**
 
-Desktop and Start both launched 1.3.0 on 1 January 2027 ICT.
-[Release checks](#art-studio-130--release-work) cover the main Windows session.
-Keep 1.2.0 with its matching Krita plugin and shortcut backups for rollback.
+Desktop and Start both launched 1.4.0 on 1 January 2027 ICT.
+[Release checks](#art-studio-140--release-work) cover the main Windows session.
+Keep 1.3.0 with its matching Krita plugin and shortcut backups for rollback.
 
 The [Material Maker integration](zenny/README.md#material-maker-18) shares one exporter across
 the toolbox, CLI and full local MCP. Keep the older 1.1.2 workspace.
@@ -63,13 +63,39 @@ empty queue. All six lifecycle files were archived with matching hashes. The CLI
 correctly reported `BLOCKED` while stopped. A successful sign-in is still pending.
 
 For an owner-requested start, use **Start → Zenny Child** on Zenny when ready
-to sign in. The optional shortcut targets the verified 1.3.0 `Start-ZennyChild.ps1`
+to sign in. The optional shortcut targets the verified 1.4.0 `Start-ZennyChild.ps1`
 and passed argument readback and a separate `-CheckOnly` preflight. Recheck this
 versioned target on upgrades. Leave its PowerShell window open. Complete Windows
 consent and sign-in locally within the login window.
 Before dispatch, use [the CLI](zenny/README.md#installed-session-and-upgrade)
 to confirm a live idle worker, matching identity, fresh heartbeat, sufficient lease,
 denied listener and clear queue. The main window and login prompt do not prove readiness.
+
+## Art Studio 1.4.0 · release work
+
+[PR 277](https://github.com/khoa412729/Fundamentals/pull/277) at 68d7802
+matched the Git tree of merge 8298ebc. Windows built and provisioned a
+separate installation. The current and rollback runtime manifests matched
+25 parent and 142 child files each. The Krita pair and two main shortcuts
+were each switched, restored and switched again. Keep their private backups,
+the 1.3.0 installation and earlier recovery files. See the
+[upgrade sequence](zenny/ART-STUDIO.md#specialist-routes-and-recovery).
+The optional Child shortcut has its own backup. Its verified viewer passed
+check-only migration. No sign-in, reboot or unattended soak was performed.
+The worker was stopped with zero pending and unresolved current jobs.
+
+| Main session on Zenny, 1 January 2027 ICT | Evidence |
+|---|---|
+| Dashboard and clients | Both shortcuts launched 1.4.0. Eight pages rendered at 192 DPI. The Vietnamese UI ran the 147-stroke wet example and produced the same layered ORA hash as CLI. Scoped Codex app-server and Claude Code each completed a 202-stroke job. Nine guides, asset search, offline lookup, PNG readback, prepare, plate, derive, note, recall and related ran via stdio. Cloud chat used the existing device bridge. No dedicated ChatGPT connector was installed. |
+| Art review | A rectangular grade left a visible halo. After inspecting the result, a fitted polygon changed 5,968 pixels and none outside its mask. Compared original, rejected and revised crops. Krita glaze preserved the outer selection. Spectral.js and Inkscape supplied a new emblem to Krita. A mismatched canvas failed on the Blender handoff. A fresh plan matching the 480 by 360 render succeeded. |
+| Hosts | Blender 5.3.1 loaded all eight previously installed extensions. Runtime probe passed. An edited arm reopened with matching geometry. Godot 4.8 verified blink and animated wrist and load travel in two five-second GLBs. The character has simplified fingers, rigid hair and no automatic IK/FK pose matching. The pendulum is a small-angle approximation. |
+| Performance | On the same 640 by 480 Cycles scene at eight samples, CPU took 4.08 and 2.83 seconds, Arc 130T oneAPI took 7.73 and 2.11 seconds. Keep CPU as the default. A candidate oneAPI job rendered 80 frames at 384 by 288 in 103.57 seconds including job overhead. FFprobe verified 16 fps and audio. These short samples do not establish sustained throughput. |
+| Interchange | Material Maker 1.8 passed both exporter tests. Chrome loaded the offline Three.js viewer, paused, orbited and toggled wireframe. Signal captured launch, pickup, impact, boost and completion on Arc. The Windows export ran headless for 90 frames. Audacity 4 opened the stereo effects mix. A separate Godot replay using the mix passed. Native multitrack automation and listening quality remain unverified. |
+
+Use [Art Studio](zenny/ART-STUDIO.md) for the current studies and
+[research record](zenny/ART-RESEARCH.md) for upstream decisions. The wet
+model runs inside the local art worker. No separate Physical Paint application
+was found on this installation.
 
 ## Art Studio 1.3.0 · release work
 
