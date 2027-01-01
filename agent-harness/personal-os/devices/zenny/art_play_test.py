@@ -45,6 +45,45 @@ class PlayStudy(unittest.TestCase):
                 art_play.game(self.root / "bad", bad)
         self.assertFalse((self.root / "bad").exists())
 
+    def test_contact_geometry(self):
+        out = self.root / "unreachable"
+        for target in [[600, 700], [600, 506], [600, 46], [4, 110], [12, 58]]:
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, "36 px"):
+                art_play.game(out, {"relays": [target], "mines": []})
+            self.assertFalse(out.exists())
+        # The hull may still collect outside its movement rectangle.
+        for target in [[600, 505], [600, 47], [5, 110], [15, 57]]:
+            art_play.settings({"relays": [target], "mines": []})
+        for mine in [[600, 301], [168, 270]]:
+            with self.assertRaisesRegex(ValueError, "lethal"):
+                art_play.settings({"relays": [[600, 300]], "mines": [mine], "hull": 1})
+        art_play.settings({"relays": [[600, 300]], "mines": [[600, 301]], "hull": 2})
+
+    def test_chart_proof(self):
+        def chart(route):
+            return {"mode": "harbor", "levels": [{"name": "Twin tides", "route": route}]}
+
+        for route in ("", 222, "RDLU", "LR", "RU?", "0"):
+            with self.subTest(route=route), self.assertRaises(ValueError):
+                art_play.game(self.root / "bad", chart(route))
+        with self.assertRaisesRegex(ValueError, "PNG strip"):
+            art_play.game(self.root / "bad", chart("U"), sprite="absent.png")
+        self.assertFalse((self.root / "bad").exists())
+        scene = art_play.game(self.root / "harbor", chart("LLUURR"))
+        self.assertIn("res://harbor.tscn", scene.read_text())
+        self.assertEqual(set(p.name for p in scene.parent.iterdir()),
+                         set(art_play.HARBOR_FILES) | {"impact.wav", "relay.wav", "flight.json"})
+        self.assertEqual(art_play.route_cells("LLUURR")[0, -2], 6)
+
+    def test_decoder_feedback(self):
+        for decoder in ("EXT_meshopt_compression", "KHR_texture_basisu", "KHR_draco_mesh_compression"):
+            raw = json.dumps({"extensionsRequired": [decoder]}).encode()
+            raw += b" " * (-len(raw) % 4)
+            model = self.root / "compressed.glb"
+            model.write_bytes(struct.pack("<4sIII4s", b"glTF", 2, len(raw) + 20, len(raw), b"JSON") + raw)
+            with self.assertRaisesRegex(ValueError, decoder):
+                art_play.check_glb(model)
+
     def make_clip(self, name, count=10, rate=1000, channels=1):
         with wave.open(str(self.root / name), "wb") as wav:
             wav.setparams((channels, 2, rate, count, "NONE", "PCM"))
