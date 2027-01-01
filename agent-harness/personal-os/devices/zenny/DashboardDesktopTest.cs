@@ -375,17 +375,29 @@ static class DashboardDesktopTest
             "Overlapping reads or expired lease accepted");
         foreach (var scenario in new [] { "missing", "review", "mismatch", "failed", "normal" })
         {
+            before = worker.reads;
             worker.mode = scenario;
             refresh.PerformClick();
-            WaitUntil(() => timer.Enabled, "Manual worker refresh");
-            Require(health.Text.Contains("Ready") == (scenario == "normal"), "Readiness " + scenario);
+            WaitUntil(() => worker.reads > before && timer.Enabled, "Manual worker refresh " + scenario);
+            Require(worker.reads == before + 1 && health.Text.Contains("Ready") == (scenario == "normal"),
+                "Readiness " + scenario + " " + health.Text);
             if (scenario == "missing") Require(health.Text.Contains("Lease unknown"), "Missing lease");
-            if (scenario == "review") Require(health.Text.Contains("Unresolved 1"), "Unresolved count");
+            if (scenario == "review") Require(health.Text.Contains("Unresolved 1"), "Unresolved count " + health.Text);
             if (scenario == "failed") Require(health.Text.Contains("unavailable") &&
                 !health.Text.Contains("private") && !health.Text.Contains("Heartbeat"), "Failed sample left stale state");
         }
         Require(search.Focused && query == search.Text && content == result.Text &&
             tasks.SelectedItem == selection, "Refresh interrupted keyboard focus or activity");
+    }
+
+    // DoEvents can uninstall an automatic WinForms context between calls.
+    // Keep a single explicit STA target throughout the worker: async health
+    // completions and timer handles must never migrate to a pool thread.
+    static void PumpOnSta()
+    {
+        WindowsFormsSynchronizationContext.AutoInstall = false;
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+        Control.CheckForIllegalCrossThreadCalls = true;
     }
 
     static string stage = "initialize";
@@ -399,6 +411,7 @@ static class DashboardDesktopTest
             .GetMethod("EnableHighDpi", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
         Awareness(IntPtr.Zero, scaled);
         Application.EnableVisualStyles();
+        PumpOnSta();
         var worker = new Worker();
         using (var form = worker.Open(app))
         {
@@ -551,6 +564,7 @@ static class DashboardDesktopTest
     {
         Require((bool)Desktop(app, "Current", desktop), "Worker desktop");
         InitDisplay(app);
+        PumpOnSta();
         var screens = Screen.AllScreens;
         int checkedMoves = 0, mixed = 0;
         uint start = 0, other = 0;
