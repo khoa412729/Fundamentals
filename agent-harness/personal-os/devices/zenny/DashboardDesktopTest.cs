@@ -192,7 +192,7 @@ static class DashboardDesktopTest
             " viewport=" + form.ClientRectangle);
     }
 
-    static string Exercise(Assembly app, string desktop, bool scaled)
+    static string Exercise(Assembly app, string desktop, bool scaled, bool minimized)
     {
         Require((bool)Desktop(app, "Current", desktop), "Worker desktop");
         // Exercise the shipped launch helper. A test-only DPI override would
@@ -204,13 +204,22 @@ static class DashboardDesktopTest
         using (var form = (Form)Activator.CreateInstance(app.GetType("Dashboard", true)))
         {
             form.ShowInTaskbar = false;
+            if (minimized) form.WindowState = FormWindowState.Minimized;
             form.Show();
+            if (minimized)
+            {
+                Application.DoEvents();
+                Require(form.WindowState == FormWindowState.Minimized, "Expected minimized launch");
+                form.WindowState = FormWindowState.Normal;
+                Application.DoEvents();
+            }
             Layout(form);
             uint dpi = GetDpiForWindow(form.Handle);
             var monitor = new MonitorInfo { size = Marshal.SizeOf(typeof(MonitorInfo)) };
             Require((scaled ? dpi > 0 : dpi == 96) && GetMonitorInfo(MonitorFromWindow(form.Handle, 0), ref monitor),
                 "Monitor and DPI");
             var tasks = (ComboBox)Field(form, "activity");
+            Require(Math.Abs(tasks.DropDownWidth - 538.0 * dpi / 96) <= 1, "Activity dropdown DPI");
             var search = (TextBox)Field(form, "search");
             var result = (TextBox)Field(form, "result");
             string main = Measure(form, search, scaled, dpi, monitor);
@@ -269,7 +278,7 @@ static class DashboardDesktopTest
             Require((bool)Desktop(app, "Current", desktop) && IsWindowVisible(form.Handle), "Final desktop");
             return String.Format("PASS dashboard visible, mode={0} dpi={1} monitorOrigin=({2},{3}) " +
                 "Unicode={4} caret=1 scroll={5}->{6} Escape, resize, compact-scroll monitor={7}x{8} {9} {10} {11}",
-                scaled ? "PMv2" : "default", dpi, monitor.left, monitor.top, term.Length, top, after,
+                minimized ? "PMv2-restored" : scaled ? "PMv2" : "default", dpi, monitor.left, monitor.top, term.Length, top, after,
                 monitor.right - monitor.left, monitor.bottom - monitor.top, main, reports, jobs);
         }
     }
@@ -286,6 +295,7 @@ static class DashboardDesktopTest
         try
         {
             var startup = new Startup { size = Marshal.SizeOf(typeof(Startup)), desktop = name };
+            if (mode == "minimized") { startup.flags = 1; startup.show = 7; }
             var args = new StringBuilder("\"" + exe + "\" \"" + app.Location + "\" " + name + " " + mode);
             if (!CreateProcess(exe, args, IntPtr.Zero, IntPtr.Zero, false, 0x08000000,
                 IntPtr.Zero, Path.GetDirectoryName(exe), ref startup, out child)) throw new Win32Exception();
@@ -321,6 +331,7 @@ static class DashboardDesktopTest
             {
                 Run(app, "default");
                 Run(app, "scaled");
+                Run(app, "minimized");
                 return 0;
             }
             catch (Exception e) { Console.Error.WriteLine(e.Message); return 1; }
@@ -328,7 +339,8 @@ static class DashboardDesktopTest
         Guid id;
         if (!args[1].StartsWith("Zenny-") || !Guid.TryParseExact(args[1].Substring(6), "N", out id)) return 2;
         string report;
-        try { report = Exercise(app, args[1], args[2] == "scaled"); }
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+        try { report = Exercise(app, args[1], args[2] != "default", args[2] == "minimized"); }
         catch (Exception e) { report = "FAIL " + e.GetType().Name + " " + e.Message; }
         using (var f = File.Open(Path.Combine(Path.GetTempPath(), args[1] + ".txt"), FileMode.CreateNew, FileAccess.Write))
         using (var writer = new StreamWriter(f)) writer.Write(report);
