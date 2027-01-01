@@ -47,6 +47,10 @@ def produce(data):
     if op == 'check_route':
         settings(recipe['settings'])
         return {'valid': True}
+    if op == 'material':
+        return material_task(recipe,paths,out)
+    if op == 'proofs':
+        return proofs(recipe,paths,out)
     if op == 'vector':
         return vector_set(tools['inkscape'], recipe, paths, out)
     if op == 'mix':

@@ -141,7 +141,7 @@ partial class Workspace
         // path is a navigation target. Actual content verification is on demand.
         static readonly string[] Publications = {
             "editable.ora","soundtrack.aup4","motion.mp4","editable.svg",
-            "surface/surface.blend","test.json","credits.json"
+            "surface/surface.blend","test.json","credits.json","orm.png","material.ptex","revised.ptex","graph.json","proofs.png"
         };
 
         static WorkItem Revision(DirectoryInfo dir)

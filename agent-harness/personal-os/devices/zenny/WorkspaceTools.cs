@@ -332,6 +332,7 @@ partial class Workspace
         var source=ToolPath(v,T("Choose material","Chọn vật liệu"),"Material Maker|*.ptex",delegate { reset(); });
         var format=ToolChoice(v,T("Target","Định dạng"),"Godot 4 Standard","Blender");
         var size=ToolChoice(v,T("Texture size (px)","Kích thước texture (px)"),"1024","2048","4096","512","256","8192");
+        size.IsEditable=true;
         var driver=ToolChoice(v,T("Driver","Trình điều khiển"),"Vulkan","D3D12");
         Button open=null;
         reset=delegate { output=null; open.IsEnabled=false; v.Status.Text=""; v.Receipt.Visibility=Visibility.Collapsed; };
@@ -341,7 +342,7 @@ partial class Workspace
             string path=source.Text;
             if(String.IsNullOrEmpty(path)) { v.Status.Text=T("Choose a material.","Chọn một vật liệu."); return; }
             string profile=format.SelectedIndex==0?"godot":"blender";
-            string pixels=(string)size.SelectedItem;
+            string pixels=size.Text.Trim();
             string backend=driver.SelectedIndex==0?"vulkan":"d3d12";
             var receipt=await Perform(v,"Material Maker",profile,delegate {
                 return MaterialMaker.Export(path,MaterialMaker.Digest(path),profile,pixels,backend);

@@ -80,6 +80,20 @@ internal static partial class Art
         catch (Exception e) { return e.GetType().Name; }
     }
 
+    static object Host(bool blender)
+    {
+        try
+        {
+            using(var guard=new BoundTask.LocalFiles())
+            {
+                var path=Find(blender,guard);
+                return new {version=FileVersionInfo.GetVersionInfo(path).ProductVersion,
+                    occupied=Process.GetProcessesByName(blender?"blender":"krita").Length>0};
+            }
+        }
+        catch(Exception e) { return e.GetType().Name; }
+    }
+
     internal static object Capabilities()
     {
         string python = Dependency("PHYSICAL_PAINT");
@@ -89,7 +103,7 @@ internal static partial class Art
         catch(Exception e) { three=e.GetType().Name; }
         return new { version=2, checks, GODOT_PROJECT=checks.ContainsKey("godot")?checks["godot"]:"NOT_PROBED",
             THREE_VIEWER=three, ART_DIRECTION=checks.ContainsKey("cv2")?checks["cv2"]:"NOT_PROBED",
-            hostOccupied=new {krita=Process.GetProcessesByName("krita").Length,blender=Process.GetProcessesByName("blender").Length},
+            hosts=new {krita=Host(false),blender=Host(true)},
             guides=Guides, studies=new[]{"wet","glaze","focus","grade","courier","damper","signal","harbor"}, MS_PAINT_NATIVE="BLOCKED_NO_DOCUMENT_BINDING",
             KRITA_NATIVE=Dependency("KRITA_NATIVE"), BLENDER_NATIVE=Dependency("BLENDER_NATIVE"),
             PHYSICAL_PAINT=python, MATERIAL_MAKER_18=MaterialMaker.Doctor(), fallback=false };
@@ -326,6 +340,37 @@ internal static partial class Art
             }
         }
         catch(Exception) { return null; }
+    }
+
+    // An invocation inside an authenticated child session can operate on a
+    // prepared document. Never dispatch user commands into another session.
+    internal static object ChildStudio(string op,string id,string expected)
+    {
+        var state=Device.Invoke(new[]{"child","reliability-status"},false);
+        if(!Equals(state["status"],"READY")) return new {status="BLOCKED",readiness=state};
+        var snap=(Map)state["snapshot"];
+        var health=(Map)snap["health"];
+        int session=Process.GetCurrentProcess().SessionId;
+        if(!Equals(snap["live"],true) || !Equals(snap["identity_ok"],true) || !Equals(snap["listener_denied"],true)
+            || Convert.ToInt32(health["session"])!=session || Convert.ToInt32(health["parent"])==session)
+            throw new InvalidOperationException("Use the authenticated child desktop");
+        using(var guard=new BoundTask.LocalFiles())
+        {
+            string dir=Folder(id),intent=Path.Combine(dir,"intent.json");
+            guard.Bind(intent,false);
+            if(Digest(intent)!=expected) throw new InvalidDataException("Changed child intent");
+            var name="child-"+Guid.NewGuid().ToString("N")+".json";
+            object result;
+            if(op=="run") result=Run(id);
+            else if(op=="edit") result=Edit(id,"edit");
+            else if(op=="inspect") result=Verify(id);
+            else throw new ArgumentException("Use run, edit or inspect");
+            var record=new {job=id,operation=op,session,intentSha256=expected,utc=DateTime.UtcNow.ToString("o"),result};
+            var path=Path.Combine(dir,name);
+            guard.Bind(path,true);
+            New(path,Zenny.Json(record));
+            return new {status="RECORDED",name,sha256=Digest(path),record};
+        }
     }
 
     internal static Map Run(string id)

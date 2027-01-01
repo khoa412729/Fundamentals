@@ -8,7 +8,7 @@ $compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $dir = New-Item -Force -ItemType Directory -Path $OutputDirectory
 $exe = Join-Path $dir.FullName 'ZennyHarness.exe'
 $wpf = Join-Path (Split-Path $compiler) 'WPF'
-$resources = @('art_plan.py','art_krita.py','art_blender.py','art_physical.py','art_play.py','art_direction.py','art_project.py','art_assets.py','art_audacity.py','art_media.py','art_paint.py','art_edit.py','art_production.py','art_vector.py','art_video.py','art_surface.py','art_preview.py') | ForEach-Object { "/resource:$PSScriptRoot\$_,$_" }
+$resources = @('art_plan.py','art_krita.py','art_blender.py','art_physical.py','art_play.py','art_direction.py','art_project.py','art_assets.py','art_audacity.py','art_media.py','art_paint.py','art_edit.py','art_production.py','art_material.py','art_vector.py','art_video.py','art_surface.py','art_preview.py') | ForEach-Object { "/resource:$PSScriptRoot\$_,$_" }
 foreach ($topic in 'direction','painting','form','assets','layout','landscape','figures','materials','production','critique') {
     $resources += "/resource:$PSScriptRoot\technique\$topic.md,guide-$topic"
 }

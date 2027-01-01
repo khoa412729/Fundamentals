@@ -44,3 +44,21 @@ using the same path and sha256 fields. Never put executables in a recipe.
 Use art layers JOB INDEX OPACITY ORA SHA256 or art edit JOB ORA SHA256 for
 a selected revision, including a manually saved compatible ORA. Recheck
 the hash after saving. Preserve original and intermediate files.
+
+Use **proofs** for reference, alternatives or motion samples. Provide pinned
+PNG inputs, order as an array of their names, width at delivery size, optional
+ground RGB, focus rectangle and motion true for successive frames. Rows follow
+order. Columns show the image, value groups, local Lab contrast and optional
+spectral heat. Review the centre of edge energy and weighted tangent histogram
+against the intended directional rhythm. Flow is measured in preview pixels,
+including camera motion. The three magnitudes are median, P90 and P99.
+Inspect the corresponding pixels for occlusion and foot sliding. Large cuts,
+noise and reflections can confuse flow.
+
+Use **material** with modes create, inspect, revise or orm. See the materials
+guide. Use the dedicated exporter separately for a trusted editable graph.
+For a live idle child use art child run JOB INTENT_SHA256 from inside the
+authenticated child. Use inspect for a verified export and edit for interactive
+Physical Paint. The child session must match the live worker and differ from
+its parent. Keep the resulting child receipt. No automatic login or dispatch
+from a parent process. After an interruption recheck status and evidence.

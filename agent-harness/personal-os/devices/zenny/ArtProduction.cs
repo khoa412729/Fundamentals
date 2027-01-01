@@ -85,6 +85,8 @@ internal static partial class Art
                 tools["inkscape"]=ProgramPath("inkscape",g);
                 modules=new[]{"art_vector.py"};
             }
+            else if(op=="material") modules=new[]{"art_material.py"};
+            else if(op=="proofs") modules=new[]{"art_direction.py"};
             else if(op=="mix") modules=new[]{"art_media.py","art_audacity.py"};
             else if(op=="package") modules=new[]{"art_assets.py"};
             else if(op=="surface")
@@ -145,6 +147,8 @@ internal static partial class Art
             result["summary"]=main;
             result["sha256"]=Digest(main);
             result["recipeSha256"]=hash;
+            if(job!=null) result["job"]=recipe["job"];
+            result["revision"]=Path.GetFileName(folder);
             result["status"]="VERIFIED";
             New(Path.Combine(folder,"handoff.json"),Zenny.Json(result));
             return result;

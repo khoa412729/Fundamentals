@@ -151,13 +151,20 @@ internal static class MaterialMaker
             row["pid"]=p.Id;
             var stdout=p.StandardOutput.ReadToEndAsync();
             var stderr=p.StandardError.ReadToEndAsync();
-            bool timedOut=!p.WaitForExit(300000);
-            if(timedOut && !p.HasExited) p.Kill();
-            p.WaitForExit();
+            var watch=Stopwatch.StartNew();
+            while(!p.WaitForExit(250))
+            {
+                if(!File.Exists(Path.Combine(job,"cancel"))) continue;
+                if(!p.HasExited) p.Kill();
+                p.WaitForExit();
+                row["cancelRequested"]=true;
+                break;
+            }
+            row["elapsedMs"]=watch.ElapsedMilliseconds;
             row["exitCode"]=p.ExitCode;
             Save(Path.Combine(job,"stdout.txt"),stdout.Result);
             Save(Path.Combine(job,"stderr.txt"),stderr.Result);
-            if(timedOut) throw new TimeoutException("Material Maker export timed out");
+            if(row.ContainsKey("cancelRequested")) throw new OperationCanceledException("Inspect partial output");
             if(p.ExitCode!=0) throw new InvalidDataException("Material Maker exited with 0x"+p.ExitCode.ToString("X8"));
             if(!stdout.Result.Contains("MM18: RenderingDevice ready") || !Regex.IsMatch(stdout.Result,@"(?m)^Done\r?$") ||
                 Regex.IsMatch(stdout.Result+"\n"+stderr.Result,
@@ -212,7 +219,7 @@ internal static class MaterialMaker
     internal static Map Export(string source,string sha256,string target,string resolution,string driver)
     {
         int size;
-        if(!Int32.TryParse(resolution,out size) || size<16 || size>8192 ||
+        if(!Int32.TryParse(resolution,out size) || size<=0 ||
            (driver!="vulkan" && driver!="d3d12") || (target!="godot" && target!="blender") ||
            !Regex.IsMatch(sha256,@"\A[0-9a-fA-F]{64}\z") ||
            !String.Equals(Path.GetExtension(source),".ptex",StringComparison.OrdinalIgnoreCase) ||
