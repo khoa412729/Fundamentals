@@ -1,7 +1,7 @@
 // On-demand extensions to git-context. Trust comes from the receiving host's
 // current task, independent checkpoint digest and verified source checkout.
 import {createHash} from 'node:crypto';
-import {readFile, writeFile, lstat} from 'node:fs/promises';
+import fs, {readFile, writeFile, lstat} from 'node:fs/promises';
 import {isDeepStrictEqual} from 'node:util';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -79,6 +79,20 @@ async function memory([commit, path, expected, output], gitContext) {
     result.candidate = hash(candidate);
   }
   return result;
+}
+
+// Never truncate the previous packet. An interrupted generation stays untrusted
+// until compared with a separately retained digest or reconstructed from source.
+export async function saveCheckpoint(path, packet) {
+  const raw = JSON.stringify(packet) + '\n';
+  const file = await fs.open(path,'wx',0o600);
+  try {
+    await file.writeFile(raw);
+    await file.sync();
+  } finally { await file.close(); }
+  const sha256 = hash(raw);
+  if (hash(await readFile(path)) !== sha256) throw Error('checkpoint readback');
+  return {sha256, bytes:Buffer.byteLength(raw)};
 }
 
 export async function handoffCLI([op,...args], gitContext) {
