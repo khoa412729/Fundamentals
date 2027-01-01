@@ -1,4 +1,32 @@
-# Windows workspace 1.1.1
+# Windows workspace 1.1.2
+
+## 1.1.2 · Windows follow-up
+
+* Reproduced a lost image selection after following its job. Jobs and
+  Outputs now have independent in-memory view state. Narrow windows use
+  a list and a full-width detail view. Enter opens a selection and Escape
+  returns to the list. Navigation and quick links use stable job and file keys.
+* Command search uses the same tool descriptions and aliases as Toolbox.
+  Vietnamese search folds tone marks and đ. Titles rank ahead of descriptions.
+  Empty command results offer a route back to the full catalog.
+* Diagnostics explains a requested finish, separates the current queue from
+  historical checks and links to the stopped archive subset. Raw receipts
+  remain available under details. The archive check no longer inserts a job.
+* Jobs merge a local submission with the corresponding detached record
+  only for a matching directory and job ID. The export form shows the
+  expected files and follows a submission to its verified PDF.
+* AI agents separates process counts from tracked jobs. Successful background
+  launches through the general MCP server can carry a recognized client label
+  from initialization. This applies to bundle start, desktop PDF, browser and
+  readback launches. The UI only reads jobs already in scope. Client labels
+  are self-reported, never trusted for identity or authorization. The volatile
+  per-user SessionJobClients registry key stores a label under a digest of the
+  folder and job ID. No arguments or paths are stored there. These hints
+  expire when the hive unloads. Older and unlabelled jobs stay unattributed.
+* On Zenny, the installed binary rendered all eight pages at 192 DPI.
+  JobIndexTest passed the lifecycle, folder and job matching, saved product
+  and Vietnamese search checks. Both shortcuts were switched with a rollback
+  receipt. The child session stayed stopped. Retain 1.1.1 for rollback.
 
 ## Product decisions and implementation
 

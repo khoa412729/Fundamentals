@@ -1,19 +1,21 @@
-# Zenny Harness 1.1.1
+# Zenny Harness 1.1.2
 
 [Workspace design and Windows verification](WORKSPACE.md) · [Operational baseline](../ZENNY.md#operational-baseline) · [Art Studio](ART-STUDIO.md)
 
 Open **Zenny Harness** from Desktop or Start. Use **Settings / Cài đặt**
 to switch English and Vietnamese, choose System, Light or Dark, and set
 the close and notification behavior. The initial language is Vietnamese.
-The version is in Settings and Diagnostics. A window already open during
+The expanded sidebar, Settings and Diagnostics show the version. A window already open during
 an upgrade keeps its original version.
 
 | To | Use |
 |---|---|
 | Check the child session | Overview → worker arrow. Confirm readiness again before child work. |
-| Find a command | Ctrl+K, type, then arrows and Enter. Alt+1 through Alt+8 select pages. F5 refreshes. |
-| Track a report or browser batch | Jobs → Link folder. Select the job directory or its parent. Use Ctrl+F, filter or sort. Drag the divider for more room. |
-| Check a result | Outputs → select the file → preview, open, reveal or copy the path. Related job shows the recorded outcome. Verify again if bytes may have changed. |
+| Find a command | Ctrl+K, type a tool or page name, then arrows and Enter. Try Excel or ket qua. Alt+1 through Alt+8 select pages. F5 refreshes. |
+| Track a report or browser batch | Jobs → Link folder. Select the job directory or its parent. Use Ctrl+F, filter or sort. Drag the divider for more room. In narrow windows open a row and press Esc to return. |
+| Check a result | Outputs → select the file → preview, open, reveal or copy the path. Related job opens the recorded outcome. Back to outputs restores the selected file and filters. Verify again if bytes may have changed. |
+| Check AI activity | AI agents shows tracked launches labelled by the MCP client where available. These names are self-reported. Expand Process details for PIDs. |
+| Inspect archived stops | Diagnostics → Check archived receipts → View stopped jobs. Check actual effects before taking further action. |
 | Use a tool | Toolbox opens independent windows. Drop a file into Copy file. Use Art Studio to prepare a study before running it. |
 | Diagnose an interrupted write | Inspect the saved receipt, source and destination. Use the matching recovery tool only after checking the effect. |
 | Keep the dashboard out of the way | Use the tray button. Double-click Pearl or choose a page in its menu to return. Exit closes the dashboard. Detached work and the child worker have their own lifetimes. |

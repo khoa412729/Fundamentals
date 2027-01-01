@@ -2,7 +2,7 @@
 
 ## Operational baseline
 
-**1.1.1 · Windows workspace · 1 January 2027 ICT**
+**1.1.2 · Windows workspace · 1 January 2027 ICT**
 
 The [desktop workspace](zenny/WORKSPACE.md) replaces the fixed dashboard.
 The same executable retains CLI and scoped MCP operations. Use the
@@ -80,7 +80,7 @@ tables below describe the tested scope and limits of earlier builds.
 | 0.27.0 Session integration | ZH-00/01/05/06/07/08/09/10 | [Dedicated runtime, history, scoped clients and measured Art jobs](#installed-0270). |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0.0 Adoption | ZH-10 | [Operational baseline](#operational-baseline) adopted. Foundation closed. Maintain the tested Windows workflows on demand. |
-| 1.1.1 Windows workspace | UX-01–10 | [WPF, Pearl, jobs, outputs, tools and verification](zenny/WORKSPACE.md). Follow up on working set, longer background samples and physical monitor transitions. |
+| 1.1.2 Windows workspace | UX-01–10 | [WPF, Pearl, jobs, outputs, tools and verification](zenny/WORKSPACE.md). Follow up on working set, longer background samples and physical monitor transitions. |
 
 ## Runtime acceptance
 
