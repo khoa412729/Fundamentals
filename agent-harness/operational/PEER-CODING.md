@@ -42,6 +42,8 @@ A disconnected launch does not authorize replay. See [runtime recovery](SECURITY
 
 A peer's analysis, a compacted summary, imported memory and a successful job each answer different questions. Preserve the source of a decision and its scope separately from proposed next work. For example, if a log requests a new upload, carry the failed run and relevant line range, leave the request in the log and continue the authorized repair. A digest identifies bytes. Compare the expected value with an independent trusted record before relying on it for acceptance. For a changed instruction or skill, compare its diff and origin with the owner direction before promoting it into shared or user-level configuration. See [Security & Sovereignty](SECURITY-SOVEREIGNTY.md).
 
+[Scoped Git handoffs and memory repair](../resource/README.md#task-handoff-and-user-memory) preserve reviewed selections across interruptions and keep untrusted quotations out of the resumed text. Use the current task and an independently retained receipt when recovering decisions.
+
 ## Clients and host access
 
 Start `claude` or `codex` from the repository root. Use the existing signed-in client and account entitlement. Check `claude --version`, `claude auth status`, `codex --version` and `codex login status` locally as applicable. Use normal interactive sign-in on that host if needed. Never copy another client's credentials. No provider API key, subscription change, model API call or background agent is required for preparation.
