@@ -24,7 +24,7 @@ partial class Workspace : Window
     string LabelAt(int i) { return vietnamese?vietnam[i]:english[i]; }
     readonly bool testing;
     string route="overview";
-    bool compact,closed,exitRequested;
+    bool compact,shortRail,closed,exitRequested;
     readonly ContentControl body=new ContentControl {HorizontalContentAlignment=HorizontalAlignment.Stretch, VerticalContentAlignment=VerticalAlignment.Stretch};
     readonly DispatcherTimer pulse=new DispatcherTimer {Interval=TimeSpan.FromSeconds(15)};
     readonly DispatcherTimer notice=new DispatcherTimer {Interval=TimeSpan.FromSeconds(6)};
@@ -63,7 +63,15 @@ partial class Workspace : Window
         main.shell.UpdateLayout();
         var bmp=new RenderTargetBitmap(1060,720,96,96,PixelFormats.Pbgra32);
         bmp.Render(main.shell);
-        var result=new { status="RENDERED", controls=main.links.Count, dpi=Dashboard.WindowDpi(handle),perMonitorV2=Dashboard.NativeDpi(handle) };
+        foreach(string page in routes.Skip(1))
+        {
+            main.Go(page);
+            main.shell.Measure(new Size(710,470));
+            main.shell.Arrange(new Rect(0,0,710,470));
+            main.shell.UpdateLayout();
+            bmp.Render(main.shell);
+        }
+        var result=new { status="RENDERED", pages=routes.Length, controls=main.links.Count, dpi=Dashboard.WindowDpi(handle),perMonitorV2=Dashboard.NativeDpi(handle) };
         main.Close();
         app.Shutdown();
         return result;
@@ -94,7 +102,7 @@ partial class Workspace : Window
         IsVisibleChanged+=delegate { Monitor(); };
         StateChanged+=delegate { Monitor(); };
         SizeChanged+=delegate {
-            if(compact!=Compact()) LayoutRail();
+            if(compact!=Compact() || shortRail!=ShortRail()) LayoutRail();
         };
         Activated+=delegate {
             if(Pref("Theme","system")=="system" && SystemDark()!=dark) Rebuild();
@@ -153,7 +161,7 @@ partial class Workspace : Window
         palette.Margin=new Thickness(0,0,8,0); actions.Children.Add(palette);
         refresh=Plain(T("Refresh · F5","Làm mới · F5"),"\uE72C",Poll);
         actions.Children.Add(refresh);
-        actions.Children.Add(Plain(T("Hide to tray","Ẩn xuống khay hệ thống"),"\uE896",HideToTray));
+        actions.Children.Add(Plain(T("Hide to tray","Ẩn xuống khay hệ thống"),"\uE921",HideToTray));
         heading=Txt("",26,"Ink",true); top.Children.Add(heading);
         running=Btn("",()=>Go("jobs"));
         running.Margin=new Thickness(0,0,0,12); running.Background=B("Tint");
@@ -167,12 +175,13 @@ partial class Workspace : Window
         LayoutRail(); Go(route); JobsChanged();
     }
     bool Compact() { return (ActualWidth>0?ActualWidth:Width)<960 || Pref("Compact")=="1"; }
+    bool ShortRail() { return (ActualHeight>0?ActualHeight:Height)<600; }
     void LayoutRail()
     {
-        compact=Compact();
+        compact=Compact(); shortRail=ShortRail();
         nav.Children.Clear(); foot.Children.Clear(); links.Clear();
         rail.Width=new GridLength(compact?68:211);
-        var brand=new StackPanel { Orientation=Orientation.Horizontal, Margin=new Thickness(compact?16:20,19,0,23)};
+        var brand=new StackPanel { Orientation=Orientation.Horizontal, Margin=new Thickness(compact?16:20,shortRail?8:19,0,shortRail?9:23)};
         brand.Children.Add(Pearl(35));
         if(!compact)
         {
@@ -184,7 +193,8 @@ partial class Workspace : Window
             int index=i;
             var b=Btn(LabelAt(i),()=>Go(routes[index]));
             b.ToolTip=LabelAt(i)+"   Alt+"+(i+1);
-            b.Margin=new Thickness(10,2,10,2); b.Padding=new Thickness(0); b.MinHeight=42;
+            b.Margin=new Thickness(compact?6:10,1,compact?6:10,1);
+            b.Padding=new Thickness(0); b.MinHeight=shortRail?36:44;
             b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
             links.Add(b); (i>=6?foot:nav).Children.Add(b);
         }
@@ -192,7 +202,7 @@ partial class Workspace : Window
         var status=Ends(healthLine,Plain(T("Collapse or expand navigation","Thu gọn hoặc mở rộng thanh điều hướng"),"\uE700",delegate {
             Save("Compact",Pref("Compact")=="1"?"0":"1"); LayoutRail();
         }));
-        status.Margin=new Thickness(compact?10:21,7,10,10); foot.Children.Add(status);
+        status.Margin=new Thickness(compact?14:21,shortRail?2:7,10,shortRail?2:10); foot.Children.Add(status);
         Highlight(); UpdateHealth();
     }
     void Highlight()
@@ -205,7 +215,8 @@ partial class Workspace : Window
             var s=new DockPanel();
             s.Children.Add(new Border {Width=3,Height=21,Background=selected?B("Accent"):Brushes.Transparent,CornerRadius=new CornerRadius(2)});
             var icon=Glyph(icons[i],18,selected?"Accent":"Muted");
-            icon.Margin=new Thickness(11,0,12,0);
+            icon.Margin=compact?new Thickness(0,0,3,0):new Thickness(11,0,12,0);
+            if(compact) icon.HorizontalAlignment=HorizontalAlignment.Center;
             s.Children.Add(icon);
             if(!compact) s.Children.Add(Txt(LabelAt(i),14,selected?"Accent":"Ink",selected));
             b.Content=s;
@@ -238,6 +249,7 @@ partial class Workspace : Window
     void JobsChanged()
     {
         if(closed) return;
+        if(!monitoring && RunningCount>0 && !testing) pulse.Start();
         string text=RunningCount+T(" active · View jobs"," đang hoạt động · Xem tiến trình");
         running.Content=text;
         AutomationProperties.SetName(running,text);
@@ -308,7 +320,9 @@ partial class Workspace : Window
                 ContextMenuStrip=new Forms.ContextMenuStrip()};
             tray.DoubleClick+=delegate { Restore(); };
         }
-        UpdateTray(); tray.Visible=true; Hide();
+        tray.Visible=true; Hide();
+        if(!IsLoaded) RefreshJobs();
+        UpdateTray();
     }
     void Restore()
     {
@@ -319,8 +333,8 @@ partial class Workspace : Window
     }
     void UpdateTray()
     {
-        if(tray==null || closed) return;
-        string text="Zenny · "+WorkerTitle()+" · "+RunningCount+T(" active"," hoạt động");
+        if(tray==null || closed || tray.ContextMenuStrip.Visible) return;
+        string text="Zenny · "+(monitoring?WorkerTitle():T("In tray","Đang ẩn"))+" · "+RunningCount+T(" active"," hoạt động");
         tray.Text=text.Substring(0,Math.Min(text.Length,63));
         var items=tray.ContextMenuStrip.Items;
         while(items.Count>0) { var item=items[0]; items.RemoveAt(0); item.Dispose(); }

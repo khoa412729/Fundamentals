@@ -139,6 +139,7 @@ partial class Workspace
             View=new Window { Owner=app, Title=title+"  ·  Zenny Harness", WindowStartupLocation=WindowStartupLocation.CenterOwner,
                 Icon=app.Icon, FontFamily=app.FontFamily, FontSize=14, UseLayoutRounding=true,
                 Width=640,Height=570,MinWidth=360,MinHeight=280, ShowInTaskbar=true };
+            View.Height=Math.Min(View.Height,SystemParameters.WorkArea.Height);
             View.SetResourceReference(Window.BackgroundProperty,"Canvas");
             View.SetResourceReference(Window.ForegroundProperty,"Ink");
             View.Closing+=delegate(object sender,System.ComponentModel.CancelEventArgs e) {

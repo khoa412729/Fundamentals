@@ -61,6 +61,7 @@ partial class Workspace
         else
         {
             StopObservation();
+            if(stone!=null) stone.BeginAnimation(OpacityProperty,null);
             if(RunningCount>0) pulse.Start();
         }
     }
@@ -126,8 +127,11 @@ partial class Workspace
             var lease=Dashboard.Seconds(Dashboard.Value(snapshot,"lease_remaining"));
             leaseLine.Text=lease>0?T("Lease remaining   ","Thời hạn còn lại   ")+Dashboard.Duration(lease):"";
             checkedLine.Text=ObservedAt();
+            if(snapshot!=null && !healthy)
+                subline.Text=T("Review the session in Diagnostics. Local tools remain available.",
+                    "Xem phiên trong Chẩn đoán. Vẫn dùng được công cụ cục bộ.");
             clientLine.Text=ClientSummary();
-            bool moving=SystemParameters.ClientAreaAnimation && (checking || (healthy && "BUSY".Equals(Dashboard.Value(Dashboard.Value(snapshot,"health") as Map,"state"))));
+            bool moving=monitoring && SystemParameters.ClientAreaAnimation && (checking || (healthy && "BUSY".Equals(Dashboard.Value(Dashboard.Value(snapshot,"health") as Map,"state"))));
             stone.BeginAnimation(OpacityProperty,moving?new DoubleAnimation(.68,1,TimeSpan.FromSeconds(1.2)) {
                 AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever }:null);
         }
@@ -174,6 +178,7 @@ partial class Workspace
         if(link!=null)
         {
             var button=Btn(T("View all","Xem tất cả"),()=>Go(link));
+            System.Windows.Automation.AutomationProperties.SetName(button,T("View all ","Xem tất cả ")+label);
             button.BorderThickness=new Thickness(0); button.Background=Brushes.Transparent;
             button.Foreground=B("Accent"); button.Padding=new Thickness(9,3,9,3); button.MinHeight=30;
             header=Ends(title,button);
@@ -189,7 +194,7 @@ partial class Workspace
         foreach(int diameter in new[]{114,98})
             orb.Children.Add(new System.Windows.Shapes.Ellipse {Width=diameter,Height=diameter,Stroke=B("Crystal"),Opacity=.28});
         stone=Pearl(82); orb.Children.Add(stone); hero.Children.Add(orb);
-        var more=Plain(LabelAt(6),"\uE76C",()=>Go("diagnostics"));
+        var more=Plain(T("Worker diagnostics","Chẩn đoán worker"),"\uE76C",()=>Go("diagnostics"));
         more.Content=Glyph("\uE76C",16,"Ivory"); more.VerticalAlignment=VerticalAlignment.Center;
         DockPanel.SetDock(more,Dock.Right); hero.Children.Add(more);
         var metrics=Stack(leaseLine,Space(checkedLine,6));
@@ -219,7 +224,7 @@ partial class Workspace
             var group=Section(outputs?T("Recent outputs","Kết quả gần đây"):T("Recent activity","Hoạt động gần đây"),content,outputs?"outputs":"jobs");
             group.Margin=new Thickness(6,0,6,0); recent.Children.Add(group);
         }
-        var clientButton=Btn(LabelAt(3),()=>Go("agents"));
+        var clientButton=Btn(T("Inspect detected apps","Xem ứng dụng đã phát hiện"),()=>Go("agents"));
         clientButton.HorizontalContentAlignment=HorizontalAlignment.Stretch;
         var clientsRow=new DockPanel();
         var label=Txt(T("Detected apps","Ứng dụng đã phát hiện"),14,"Ink",true);
@@ -266,6 +271,15 @@ partial class Workspace
         {
             rows.Children.Add(Row("\uE7F4",T("Windows child session","Phiên Windows con"),WorkerTitle()+"   ·   "+ObservedAt(),
                 page=="diagnostics"?(Action)Poll:()=>Go("diagnostics")));
+            if(page=="diagnostics" && snapshot!=null)
+            {
+                double age=Dashboard.Seconds(Dashboard.Value(snapshot,"heartbeat_age"));
+                double lease=Dashboard.Seconds(Dashboard.Value(snapshot,"lease_remaining"));
+                rows.Children.Add(Row("\uE9D9",T("At last check","Lần kiểm tra gần nhất"),
+                    T("Heartbeat age ","Tuổi tín hiệu ")+(age>=0?Dashboard.Duration(age):"—")+
+                    T("   ·   Lease ","   ·   Thời hạn ")+(lease>=0?Dashboard.Duration(lease):"—")+"\n"+
+                    CountLabel("pending_jobs")+T(" pending"," đang chờ")+"   ·   "+CountLabel("unresolved_current_jobs")+T(" unresolved"," cần xử lý")));
+            }
             if(page=="environments")
             {
                 rows.Children.Add(Row("\uE770",T("Current desktop","Màn hình nền hiện tại"),T("Observe an app window in this session.","Quan sát cửa sổ trong phiên này."),()=>LaunchTool("window")));
@@ -288,7 +302,8 @@ partial class Workspace
             resourceLine=Txt("",14,"Muted");
             list.Children.Add(Space(resourceLine,14));
             technical=new TextBox {IsReadOnly=true,TextWrapping=TextWrapping.Wrap,MaxHeight=245,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
-            list.Children.Add(Section(T("Worker details","Chi tiết worker"),technical));
+            System.Windows.Automation.AutomationProperties.SetName(technical,T("Worker details","Chi tiết worker"));
+            list.Children.Add(Space(new Expander {Header=T("Worker details","Chi tiết worker"), Foreground=B("Ink"), Content=Space(technical,8)},14));
             var receipts=new TextBox {IsReadOnly=true,TextWrapping=TextWrapping.Wrap,Visibility=Visibility.Collapsed};
             var read=Btn(T("Check archived receipts","Kiểm tra biên nhận lưu trữ"),ReadArchive,false,"\uE8A5");
             asyncArchive=receipts; archiveButton=read;

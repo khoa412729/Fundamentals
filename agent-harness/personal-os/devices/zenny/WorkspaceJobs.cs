@@ -153,7 +153,7 @@ partial class Workspace
     string WorkName(WorkItem job)
     {
         if (job.Source=="Session") return job.Name;
-        if (job.Source=="Archive") return T("Archive","Lưu trữ")+" · "+job.Place.Replace('_',' ');
+        if (job.Source=="Archive") return T("Archive","Lưu trữ")+" · "+(job.Place ?? job.Id).Replace('_',' ');
         string title=job.Name;
         if (title=="Report") title=T("Report","Báo cáo");
         if (title=="Detached") title=T("Background job","Tác vụ nền");
@@ -189,7 +189,7 @@ partial class Workspace
             if (!outputs)
             {
                 yield return new Listing { Job=job, Title=WorkName(job),
-                    Caption=WorkStatus(job.State)+"   ·   "+stamp, Tone=B(WorkTone(job)) };
+                    Caption=(job.Source=="Archive" && job.State=="STOPPED"?T("Stopped · unconfirmed","Đã dừng · chưa xác minh"):WorkStatus(job.State))+"   ·   "+stamp, Tone=B(WorkTone(job)) };
                 continue;
             }
             foreach(var file in job.Files)
@@ -316,7 +316,7 @@ partial class Workspace
             menu.Items.Add(link);
             foreach(var path in JobFolders())
             {
-                var item=new MenuItem {Header=Txt(T("Unlink  ","Bỏ liên kết  ")+path)};
+                var item=new MenuItem {Header=T("Unlink  ","Bỏ liên kết  ")+path};
                 item.Click+=delegate{
                     Save("JobFolders",String.Join("|",JobFolders().Where(p=>p!=path)));
                     RefreshJobs();
@@ -596,6 +596,8 @@ partial class Workspace
                     body.Children.Add(new ProgressBar {Height=5,Minimum=0,Maximum=count,Value=n,Foreground=B("Accent")});
             }
         }
+        if (item.Source=="Archive" && item.State=="STOPPED")
+            body.Children.Add(Space(Txt(T("Unconfirmed effect. Do not replay.","Chưa xác minh tác động. Không chạy lại."),14,"Warn",true),10));
         if (item.Source=="Archive")
             body.Children.Add(Space(Txt(T("Historical record only. Use Diagnostics to check the archive.",
                 "Dữ liệu lưu trữ. Dùng Chẩn đoán để kiểm tra bản lưu."),13,"Muted"),10));
