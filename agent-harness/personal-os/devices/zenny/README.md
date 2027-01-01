@@ -1,4 +1,9 @@
-# Zenny Harness 0.27.0
+# Zenny Harness 1.0.0
+
+**Operational / maintenance** since 1 January 2027. This release promotes
+the tested 0.27.0 feature set for daily use on Zenny. See the
+[operational baseline](../ZENNY.md#operational-baseline) for supported
+workflows, prerequisites and known limits.
 
 [Art Studio](ART-STUDIO.md) covers desktop controls, native painting and Blender, local worker setup, receipts, benchmarks, limitations and rollback. See the [source and license review](ART-RESEARCH.md).
 

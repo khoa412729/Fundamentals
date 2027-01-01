@@ -18,6 +18,7 @@ def run(*args, code=0):
 
 status = run("status")
 assert status["nativeCopy"]
+assert status["version"] == run("native-status")["version"] == run("skill-context")["version"]
 print("status", status)
 ui = run("ui-test")
 assert ui["controls"] >= 7 and ui["dpi"] >= 96 and ui["perMonitorV2"], ui
