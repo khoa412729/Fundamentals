@@ -22,19 +22,41 @@ partial class Workspace
     WorkIndex index;
     event Action WorkChanged;
     bool scanningJobs, scanAgain;
+    sealed class HistoryPosition
+    {
+        internal string Query="", Selected, Focus, ReturnTo;
+        internal int Filter, Sort, Caret;
+        internal double ListOffset, DetailOffset;
+        internal bool Drill;
+    }
+    readonly HistoryPosition jobPosition=new HistoryPosition(), filePosition=new HistoryPosition();
     string jobTarget, fileTarget;
+
+    void ShowStoppedArchive() { OpenJobList(4,"diagnostics"); }
+    void ShowAllJobs() { OpenJobList(0,null); }
+    void OpenJobList(int filter,string origin)
+    {
+        jobPosition.Query="";
+        jobPosition.Filter=filter;
+        jobPosition.Selected=null;
+        jobPosition.Drill=false;
+        jobPosition.ListOffset=jobPosition.DetailOffset=0;
+        jobPosition.ReturnTo=origin;
+        jobPosition.Focus="list";
+        jobTarget=null;
+        Go("jobs");
+    }
+    static void BindSubmission(WorkItem job,string dir,Map response)
+    {
+        WorkIndex.BindSubmission(job,dir,response);
+    }
 
     IEnumerable<WorkItem> WorkHistory
     {
         get
         {
             if (index==null) return sessionJobs;
-            // An in-process Art launch and its on-disk progress represent one job.
-            var linked=new HashSet<string>(index.Rows.Where(j=>j.Source=="Art" && j.State!="PLANNED").Select(j=>j.Id));
-            var starting=new HashSet<string>(sessionJobs.Where(j=>j.Active).Select(j=>j.Id));
-            return sessionJobs.Where(j=>!linked.Contains(j.Id))
-                .Concat(index.Rows.Where(j=>j.State!="PLANNED" || !starting.Contains(j.Id)))
-                .OrderByDescending(j=>j.Updated);
+            return WorkIndex.Merge(sessionJobs,index.Rows);
         }
     }
     int RunningCount { get { return WorkHistory.Count(j=>j.Active); } }
@@ -114,7 +136,7 @@ partial class Workspace
                 prior.Rows.Where((j,i)=> {
                     var current=next.Rows[i];
                     return j.Key!=current.Key || j.Updated!=current.Updated || j.State!=current.State ||
-                        j.Details!=current.Details || !j.Files.SequenceEqual(current.Files);
+                        j.Client!=current.Client || j.Details!=current.Details || !j.Files.SequenceEqual(current.Files);
                 }).Any()) InvalidateHistory();
         }
         catch(Exception e) { Notify(e.Message); }
@@ -132,6 +154,7 @@ partial class Workspace
             case "PAUSED": return T("Paused","Tạm dừng");
             case "PAUSE_REQUESTED": return T("Pause requested","Đã yêu cầu tạm dừng");
             case "STOP_REQUESTED": return T("Stopping","Đang dừng");
+            case "STOPPED_UNCONFIRMED_NO_RETRY": return T("Stopped · unconfirmed","Đã dừng · chưa xác minh");
             case "STOPPED": case "CANCELLED": return T("Stopped","Đã dừng");
             case "INTERRUPTED": return T("Interrupted","Gián đoạn");
             case "RECONCILE": return T("Needs review","Cần kiểm tra");
@@ -176,7 +199,7 @@ partial class Workspace
         public Brush Tone {get;set;}
         internal WorkItem Job;
         internal string File;
-        internal string Key { get { return File ?? Job.Key; } }
+        internal string Key { get { return File==null ? Job.Key : Job.Key+"|"+File; } }
         public override string ToString() { return Title+", "+Caption; }
     }
 
@@ -189,7 +212,7 @@ partial class Workspace
             if (!outputs)
             {
                 yield return new Listing { Job=job, Title=WorkName(job),
-                    Caption=(job.Source=="Archive" && job.State=="STOPPED"?T("Stopped · unconfirmed","Đã dừng · chưa xác minh"):WorkStatus(job.State))+"   ·   "+stamp, Tone=B(WorkTone(job)) };
+                    Caption=WorkStatus(job.State)+"   ·   "+stamp, Tone=B(WorkTone(job)) };
                 continue;
             }
             foreach(var file in job.Files)
@@ -200,6 +223,8 @@ partial class Workspace
 
     void FollowWork(bool output,string key)
     {
+        var target=output ? filePosition : jobPosition;
+        target.ReturnTo=(route=="jobs" || route=="outputs") ? route : null;
         if (output) fileTarget=key; else jobTarget=key;
         Go(output?"outputs":"jobs");
     }
@@ -287,11 +312,39 @@ partial class Workspace
         }
     }
 
+    static TElement FindHistoryChild<TElement>(DependencyObject root, string name=null) where TElement : FrameworkElement
+    {
+        var element=root as TElement;
+        if (element!=null && (name==null || AutomationProperties.GetName(element)==name)) return element;
+        for (int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++)
+        {
+            var found=FindHistoryChild<TElement>(VisualTreeHelper.GetChild(root,i),name);
+            if (found!=null) return found;
+        }
+        return null;
+    }
+
     FrameworkElement JobsPage(bool outputs)
     {
+        var position=outputs ? filePosition : jobPosition;
+        var requested=outputs ? fileTarget : jobTarget;
+        if (outputs) fileTarget=null; else jobTarget=null;
         var page=new DockPanel();
+        var navigation=new WrapPanel();
+        DockPanel.SetDock(navigation,Dock.Top);
+        page.Children.Add(navigation);
+        if (position.ReturnTo!=null)
+        {
+            string origin=position.ReturnTo;
+            var back=Btn(origin=="outputs" ? T("Back to outputs","Quay lại kết quả") :
+                origin=="diagnostics" ? T("Back to diagnostics","Quay lại chẩn đoán") : T("Back to jobs","Quay lại tiến trình"),
+                delegate { position.ReturnTo=null; Go(origin); },false,"\uE72B");
+            back.Margin=new Thickness(0,0,8,8);
+            navigation.Children.Add(back);
+        }
         var actions=new WrapPanel();
         var search=new TextBox{Width=175,VerticalContentAlignment=VerticalAlignment.Center,MinHeight=34};
+        search.Text=position.Query;
         var hint=Txt(T("Search…","Tìm kiếm…"),14,"Muted");
         hint.IsHitTestVisible=false;
         hint.Margin=new Thickness(10,0,0,0);
@@ -302,9 +355,9 @@ partial class Workspace
         find.Children.Add(hint);
         var filter=new ComboBox { ItemsSource=outputs ?
             new[]{T("All files","Tất cả tệp"),T("Images","Hình ảnh"),T("Documents & media","Tài liệu và media"),T("Receipts","Biên nhận")} :
-            new[]{T("All states","Mọi trạng thái"),T("Active","Đang xử lý"),T("Finished","Đã xong"),T("Review","Cần kiểm tra")},
-            SelectedIndex=0, MinHeight=34 };
-        var sort=new ComboBox{ItemsSource=new[]{T("Newest","Mới nhất"),T("Oldest","Cũ nhất"),T("Name","Tên")},SelectedIndex=0,MinHeight=34};
+            new[]{T("All states","Mọi trạng thái"),T("Active","Đang xử lý"),T("Finished","Đã xong"),T("Review","Cần kiểm tra"),T("Stopped archive","Lưu trữ đã dừng")},
+            SelectedIndex=position.Filter, MinHeight=34 };
+        var sort=new ComboBox{ItemsSource=new[]{T("Newest","Mới nhất"),T("Oldest","Cũ nhất"),T("Name","Tên")},SelectedIndex=position.Sort,MinHeight=34};
         AutomationProperties.SetName(filter,T("Filter","Lọc"));
         AutomationProperties.SetName(sort,T("Sort","Sắp xếp"));
         var add=Btn(T("Link folder","Thêm thư mục"),PickHistory,true,"\uE8F4");
@@ -345,7 +398,8 @@ partial class Workspace
         AutomationProperties.SetName(list,outputs?T("Outputs","Kết quả"):T("Jobs","Tiến trình"));
         ScrollViewer.SetHorizontalScrollBarVisibility(list,ScrollBarVisibility.Disabled);
         VirtualizingPanel.SetVirtualizationMode(list,VirtualizationMode.Recycling);
-        columns.Children.Add(Card(list,4));
+        var master=Card(list,4);
+        columns.Children.Add(master);
         var split=new GridSplitter { Width=6,HorizontalAlignment=HorizontalAlignment.Center,
             Background=Brushes.Transparent,ResizeBehavior=GridResizeBehavior.PreviousAndNext };
         Grid.SetColumn(split,1);
@@ -355,28 +409,126 @@ partial class Workspace
         Grid.SetColumn(detail,2);
         columns.Children.Add(detail);
         page.Children.Add(columns);
-        list.SelectionChanged+=delegate{
+        bool narrow=false, rebuilding=false, restoring=false, first=true;
+        int revision=0;
+        var toList=Btn(T("Back to list","Quay lại danh sách"),delegate{},false,"\uE72B");
+        toList.Margin=new Thickness(0,0,8,8);
+        navigation.Children.Insert(0,toList);
+        Action layout=delegate {
+            narrow=page.ActualWidth<650;
+            bool drill=narrow && position.Drill && list.SelectedItem!=null;
+            bool showDetail=drill || !narrow || list.Items.Count==0;
+            actions.Visibility=note.Visibility=drill?Visibility.Collapsed:Visibility.Visible;
+            master.Visibility=narrow && showDetail ? Visibility.Collapsed:Visibility.Visible;
+            detail.Visibility=showDetail ? Visibility.Visible:Visibility.Collapsed;
+            split.Visibility=narrow ? Visibility.Collapsed:Visibility.Visible;
+            toList.Visibility=drill ? Visibility.Visible:Visibility.Collapsed;
+            Grid.SetColumnSpan(master,narrow?3:1);
+            Grid.SetColumn(detail,narrow?0:2);
+            Grid.SetColumnSpan(detail,narrow?3:1);
+        };
+        page.SizeChanged+=delegate { layout(); };
+        Action focusList=delegate {
+            list.Focus();
+            if (list.SelectedItem==null) return;
+            var container=list.ItemContainerGenerator.ContainerFromItem(list.SelectedItem) as ListBoxItem;
+            if (container!=null) container.Focus();
+        };
+        Action returnToList=delegate {
+            position.Drill=false;
+            position.Focus="list";
+            double offset=position.ListOffset;
+            layout();
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,new Action(delegate {
+                if (body.Content!=page || !master.IsVisible) return;
+                focusList();
+                var scroll=FindHistoryChild<ScrollViewer>(list);
+                if (scroll!=null) scroll.ScrollToVerticalOffset(offset);
+            }));
+        };
+        toList.Click+=delegate { returnToList(); };
+        Action drillIn=delegate {
+            if (!narrow || list.SelectedItem==null) return;
+            position.Drill=true;
+            layout();
+            toList.Focus();
+        };
+        list.PreviewMouseLeftButtonUp+=(sender,args)=>{
+            if (ItemsControl.ContainerFromElement(list,args.OriginalSource as DependencyObject)!=null) drillIn();
+        };
+        list.PreviewKeyDown+=(sender,args)=>{
+            if (narrow && (args.Key==Key.Enter || args.Key==Key.Space)) { drillIn(); args.Handled=true; }
+        };
+        page.GotKeyboardFocus+=delegate {
+            if (restoring || rebuilding) return;
+            var focused=Keyboard.FocusedElement as FrameworkElement;
+            position.Focus=search.IsKeyboardFocusWithin ? "search" : filter.IsKeyboardFocusWithin ? "filter" :
+                sort.IsKeyboardFocusWithin ? "sort" : list.IsKeyboardFocusWithin ? "list" :
+                focused==null ? null : AutomationProperties.GetName(focused);
+        };
+        search.SelectionChanged+=delegate { if (!restoring) position.Caret=search.CaretIndex; };
+        list.AddHandler(ScrollViewer.ScrollChangedEvent,new ScrollChangedEventHandler((sender,args)=>{
+            if (!restoring && !rebuilding && list.IsVisible && body.Content==page)
+                position.ListOffset=args.VerticalOffset;
+        }));
+        view.ScrollChanged+=(sender,args)=>{
+            if (!restoring && !rebuilding && view.IsVisible && body.Content==page && args.OriginalSource==view)
+                position.DetailOffset=args.VerticalOffset;
+        };
+        list.SelectionChanged+=delegate {
             var selected=list.SelectedItem as Listing;
-            if (selected==null) return;
+            if (rebuilding || selected==null) return;
+            position.Selected=selected.Key;
+            position.DetailOffset=0;
             view.Content=WorkDetails(selected);
             view.ScrollToTop();
         };
-        Action display=delegate {
-            hint.Visibility=search.Text.Length==0 ? Visibility.Visible : Visibility.Collapsed;
+        Action<bool> fill=edited=>{
+            if (rebuilding) return;
+            bool jump=requested!=null;
+            string key=requested ?? position.Selected;
+            bool restoreFocus=first || list.IsKeyboardFocusWithin;
             var old=list.SelectedItem as Listing;
-            string requested=outputs ? fileTarget : jobTarget;
-            string key=requested ?? (old==null ? null : old.Key);
-            var entries=Listings(outputs).Where(row=>{
+            var all=Listings(outputs).ToList();
+            Func<Listing,bool> include=row=>{
                 int group=!outputs ? row.Job.Group : WorkIndex.ImageType.IsMatch(row.File) ? 1 :
                     Path.GetExtension(row.File).Equals(".json",StringComparison.OrdinalIgnoreCase) ? 3 : 2;
-                return (filter.SelectedIndex==0 || group==filter.SelectedIndex) &&
-                    (row+" "+row.Job.Id+" "+row.Job.State+" "+row.File+" "+row.Job.Folder+" "+row.Job.Place)
-                    .IndexOf(search.Text.Trim(),StringComparison.CurrentCultureIgnoreCase)>=0;
-            }).ToList();
-            if (sort.SelectedIndex==1) entries.Reverse();
-            if (sort.SelectedIndex==2) entries.Sort((a,b)=>String.Compare(a.Title,b.Title,StringComparison.CurrentCultureIgnoreCase));
+                bool category=filter.SelectedIndex==4 ? row.Job.StoppedUnconfirmed :
+                    filter.SelectedIndex==0 || group==filter.SelectedIndex;
+                return category && Matches(row+" "+row.Job.Id+" "+row.Job.State+" "+row.File+" "+
+                    row.Job.Folder+" "+row.Job.Place+" "+row.Job.Client,search.Text.Trim());
+            };
+            var selected=all.Find(e=>String.Equals(e.Key,key,StringComparison.OrdinalIgnoreCase));
+            rebuilding=true;
+            if (jump && selected!=null && !include(selected))
+            {
+                search.Clear();
+                filter.SelectedIndex=0;
+            }
+            position.Query=search.Text;
+            position.Filter=filter.SelectedIndex;
+            position.Sort=sort.SelectedIndex;
+            hint.Visibility=search.Text.Length==0 ? Visibility.Visible : Visibility.Collapsed;
+            var entries=all.Where(include).ToList();
+            if (position.Sort==1) entries.Reverse();
+            if (position.Sort==2) entries=entries.OrderBy(e=>e.Title,StringComparer.CurrentCultureIgnoreCase).ToList();
+            bool missing=!edited && key!=null && selected==null && index!=null;
+            if (selected==null || !include(selected)) selected=missing ? null : entries.FirstOrDefault();
+            if (jump || edited) position.ListOffset=0;
+            if (jump)
+            {
+                position.Drill=true;
+                position.Focus="list";
+            }
+            if (edited || selected!=null) position.Selected=selected==null?null:selected.Key;
+            if (selected==null || !String.Equals(key,selected.Key,StringComparison.OrdinalIgnoreCase)) position.DetailOffset=0;
+            if (selected!=null || index!=null) requested=null;
+            restoring=true;
             list.ItemsSource=entries;
+            list.SelectedItem=selected;
             note.Text=entries.Count+T(" shown   ·   Session, worker, Art Studio and linked folders"," mục   ·   Phiên, worker, Art Studio và thư mục đã thêm");
+            if (position.Filter==4)
+                note.Text=entries.Count+T(" stopped archive jobs with unconfirmed effects"," tác vụ lưu trữ đã dừng, chưa xác minh");
             if (index!=null && index.Errors.Count>0)
             {
                 note.Text+="   ·   "+index.Errors.Count+T(" read errors"," lỗi đọc");
@@ -384,32 +536,69 @@ partial class Workspace
                 note.Foreground=B("Warn");
             }
             else { note.ToolTip=null; note.Foreground=B("Muted"); }
-            if (entries.Count==0)
+            if (missing)
             {
+                note.Text=outputs ? T("The selected file is no longer listed. Choose another file.",
+                    "Tệp đã chọn không còn trong danh sách. Hãy chọn tệp khác.") :
+                    T("This job is no longer listed. Choose another job.","Tác vụ không còn trong danh sách. Hãy chọn tác vụ khác.");
+                note.Foreground=B("Warn");
+                view.Content=Txt(note.Text,14,"Warn");
+            }
+            else if (selected==null)
                 view.Content=Txt(index==null ? T("Reading history…","Đang đọc lịch sử…") :
                     filter.SelectedIndex!=0 || search.Text.Length>0 ?
                     T("No matches. Try a different filter.","Không có kết quả. Hãy thử bộ lọc khác.") :
                     T("Link a job folder to see reports, browser activity and saved files here.",
                       "Thêm thư mục tác vụ để xem báo cáo, hoạt động trình duyệt và các tệp đã lưu."),14,"Muted");
-                return;
-            }
-            list.SelectedItem=entries.Find(e=>e.Key==key) ?? entries[0];
-            if (requested!=null)
-            {
-                list.ScrollIntoView(list.SelectedItem);
-                if (outputs) fileTarget=null; else jobTarget=null;
-            }
+            else if (old==null || old.Key!=selected.Key || old.Job.State!=selected.Job.State ||
+                     old.Job.Client!=selected.Job.Client || old.Job.Details!=selected.Job.Details || !old.Job.Files.SequenceEqual(selected.Job.Files) ||
+                     selected.Job.Source=="Session")
+                view.Content=WorkDetails(selected);
+            layout();
+            rebuilding=false;
+            first=false;
+            int token=++revision;
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,new Action(delegate {
+                if (revision!=token || body.Content!=page) return;
+                if (restoreFocus && !edited)
+                {
+                    if (toList.IsVisible && position.Focus=="list") toList.Focus();
+                    else if (position.Focus=="search" && search.IsVisible)
+                    {
+                        search.Focus(); search.CaretIndex=Math.Min(position.Caret,search.Text.Length);
+                    }
+                    else if (position.Focus=="filter") filter.Focus();
+                    else if (position.Focus=="sort") sort.Focus();
+                    else if (position.Focus=="list" && master.IsVisible) focusList();
+                    else if (!String.IsNullOrEmpty(position.Focus))
+                    {
+                        var button=FindHistoryChild<Button>(page,position.Focus);
+                        if (button!=null && button.IsVisible) button.Focus();
+                    }
+                }
+                var scroll=FindHistoryChild<ScrollViewer>(list);
+                if (scroll!=null) scroll.ScrollToVerticalOffset(position.ListOffset);
+                if (jump && selected!=null) list.ScrollIntoView(selected);
+                view.ScrollToVerticalOffset(position.DetailOffset);
+                restoring=false;
+            }));
         };
+        Action display=delegate { fill(false); };
         page.PreviewKeyDown+=(s,e)=>{
             if (e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control)
             {
+                position.Drill=false; layout();
                 search.Focus(); search.SelectAll(); e.Handled=true;
             }
+            else if (e.Key==Key.Escape && toList.IsVisible)
+            {
+                returnToList(); e.Handled=true;
+            }
         };
-        search.TextChanged+=delegate{display();};
+        search.TextChanged+=delegate{fill(true);};
         search.KeyDown+=(s,e)=>{if(e.Key==Key.Escape) {search.Clear(); e.Handled=true;}};
-        sort.SelectionChanged+=delegate{display();};
-        filter.SelectionChanged+=delegate{display();};
+        sort.SelectionChanged+=delegate{fill(true);};
+        filter.SelectionChanged+=delegate{fill(true);};
         // Watch the active view between normal shell polls. A fresh launch
         // can be acknowledged before the worker creates its first marker.
         var watch=new System.Windows.Threading.DispatcherTimer { Interval=TimeSpan.FromSeconds(2) };
@@ -504,6 +693,16 @@ partial class Workspace
         };
         body.Children.Add(Txt(row.Title,19,"Ink",true));
         body.Children.Add(Space(Txt(WorkStatus(item.State)+"   ·   "+item.Updated.ToString("g"),14,WorkTone(item),true),5,12));
+        if (!String.IsNullOrWhiteSpace(item.Client))
+            body.Children.Add(Space(Txt("MCP · "+item.Client+T(" (self-reported)"," (tự khai báo)"),14,"Muted"),0,10));
+        if (row.File==null && item.State=="VERIFIED")
+        {
+            var pdf=item.Files.FirstOrDefault(path=>String.Equals(Path.GetExtension(path),".pdf",StringComparison.OrdinalIgnoreCase));
+            if (pdf!=null) action(T("Open PDF","Mở PDF"),()=>FileAction(delegate {
+                if (!WorkIndex.Ordinary(pdf)) throw new FileNotFoundException();
+                Process.Start(new ProcessStartInfo(pdf){UseShellExecute=true});
+            }),true);
+        }
         if (row.File!=null)
         {
             string file=row.File;
@@ -596,7 +795,7 @@ partial class Workspace
                     body.Children.Add(new ProgressBar {Height=5,Minimum=0,Maximum=count,Value=n,Foreground=B("Accent")});
             }
         }
-        if (item.Source=="Archive" && item.State=="STOPPED")
+        if (item.StoppedUnconfirmed)
             body.Children.Add(Space(Txt(T("Unconfirmed effect. Do not replay.","Chưa xác minh tác động. Không chạy lại."),14,"Warn",true),10));
         if (item.Source=="Archive")
             body.Children.Add(Space(Txt(T("Historical record only. Use Diagnostics to check the archive.",
@@ -612,7 +811,7 @@ partial class Workspace
             body.Children.Add(Space(Txt(T("Files","Tệp")+"   ·   "+item.Files.Count,14,"Ink",true),14,3));
             foreach(var file in item.Files)
             {
-                var b=Btn(Path.GetFileName(file),()=>FollowWork(true,file));
+                var b=Btn(Path.GetFileName(file),()=>FollowWork(true,item.Key+"|"+file));
                 b.Content=Txt(Path.GetFileName(file),13,"Accent");
                 b.HorizontalContentAlignment=HorizontalAlignment.Left;
                 b.ToolTip=file;

@@ -38,6 +38,27 @@ partial class Workspace
         if(!healthy) return T("Check child session","Cần kiểm tra phiên con");
         return state=="BUSY"?T("Worker busy","Worker đang làm việc"):T("Zenny is ready","Zenny sẵn sàng");
     }
+    bool Stopped()
+    {
+        return false.Equals(Dashboard.Value(snapshot,"live")) &&
+            "STOPPED".Equals(Dashboard.Value(Dashboard.Value(snapshot,"health") as Map,"state"));
+    }
+    string SessionAdvice()
+    {
+        if(Stopped())
+        {
+            string reason=Dashboard.Value(Dashboard.Value(snapshot,"health") as Map,"stop_reason") as string;
+            return (reason=="FINISH_FLAG"?
+                T("The worker received a request to finish.","Worker đã nhận yêu cầu kết thúc."):
+                T("The worker has stopped. See details for its last recorded state.","Worker đã dừng. Xem trạng thái cuối trong Chi tiết worker."))+
+                T(" Local tools still work. For child tasks, start the Windows child session and press F5.",
+                  " Vẫn dùng được công cụ cục bộ. Để chạy tác vụ trong phiên con, hãy mở lại phiên Windows con rồi nhấn F5.");
+        }
+        if(healthy) return T("The session passed its last check.","Phiên đã qua lần kiểm tra gần nhất.");
+        if(!observed.HasValue) return ObservedAt();
+        return T("Local tools still work. Check the child session and press F5 before sending it work.",
+            "Vẫn dùng được công cụ cục bộ. Kiểm tra phiên con rồi nhấn F5 trước khi giao việc cho phiên này.");
+    }
     string CountLabel(string key)
     {
         var n=Dashboard.Value(snapshot,key);
@@ -128,7 +149,8 @@ partial class Workspace
             leaseLine.Text=lease>0?T("Lease remaining   ","Thời hạn còn lại   ")+Dashboard.Duration(lease):"";
             checkedLine.Text=ObservedAt();
             if(snapshot!=null && !healthy)
-                subline.Text=T("Review the session in Diagnostics. Local tools remain available.",
+                subline.Text=Stopped()?T("Local tools still work. Only child tasks need this session.",
+                    "Vẫn dùng được công cụ cục bộ. Chỉ tác vụ trong phiên con cần worker."):T("Review the session in Diagnostics. Local tools remain available.",
                     "Xem phiên trong Chẩn đoán. Vẫn dùng được công cụ cục bộ.");
             clientLine.Text=ClientSummary();
             bool moving=monitoring && SystemParameters.ClientAreaAnimation && (checking || (healthy && "BUSY".Equals(Dashboard.Value(Dashboard.Value(snapshot,"health") as Map,"state"))));
@@ -137,7 +159,8 @@ partial class Workspace
         }
         if(inspectLive!=null && (route=="agents" || route=="environments" || route=="diagnostics"))
         {
-            inspectLive.Content=LiveInfo(route);
+            if(route=="agents") UpdateClients();
+            else inspectLive.Content=LiveInfo(route);
             if(route=="diagnostics" && technical!=null)
             {
                 string details=issue ?? (observation==null?T("No worker snapshot","Không có dữ liệu worker"):Zenny.Json(observation));
@@ -252,32 +275,81 @@ partial class Workspace
             if(interval.ElapsedMilliseconds>=1000 || !interval.IsRunning) { lastCpu=cpu; interval.Restart(); }
         }
     }
+    readonly Dictionary<string,TextBlock> appLabels=new Dictionary<string,TextBlock>();
+    TextBlock pidText;
+    void UpdateClients()
+    {
+        var details=new List<string>();
+        foreach(var pair in appLabels)
+        {
+            int[] ids;
+            bool known=clients.TryGetValue(pair.Key,out ids) && ids!=null;
+            pair.Value.Text=!known?T("Unverified","Chưa xác minh"):ids.Length==0?T("No process seen","Chưa thấy tiến trình"):
+                T("Open","Đang mở")+"  ·  "+ids.Length+T(ids.Length==1?" process":" processes"," tiến trình");
+            if(known && ids.Length>0) details.Add(pair.Key+"  ·  PID "+String.Join(", ",ids));
+        }
+        if(pidText!=null) pidText.Text=details.Count==0?ClientSummary():String.Join("\n",details);
+    }
+
+    FrameworkElement AgentPanel()
+    {
+        appLabels.Clear();
+        var apps=Stack();
+        foreach(var name in clientNames)
+        {
+            var label=Txt("",13,"Muted");
+            appLabels[name]=label;
+            apps.Children.Add(Space(Ends(Txt(name,14,"Ink",true),label),5,5));
+        }
+        pidText=Txt("",13,"Muted");
+        apps.Children.Add(Space(new Expander {Header=T("Process details","Chi tiết tiến trình"),
+            Foreground=B("Ink"),Content=Space(pidText,8)},7));
+        var tasks=Stack();
+        BindHistory(tasks,delegate {
+            tasks.Children.Clear();
+            var jobs=WorkHistory.ToList();
+            var linked=jobs.Where(j=>j.Client!=null).OrderByDescending(j=>j.Active).ToList();
+            if(linked.Count==0)
+                tasks.Children.Add(Space(Txt(T("No tracked job has an MCP client label. An open app alone does not identify who started a job.",
+                    "Chưa có tác vụ nào ghi nhận tên ứng dụng gửi qua MCP. Chỉ biết ứng dụng đang mở thì chưa đủ để xác định ai giao việc."),14,"Muted"),5,8));
+            foreach(var job in linked)
+                tasks.Children.Add(Row("\uE716",job.Client+"  ·  "+WorkName(job),
+                    WorkStatus(job.State)+T("  ·  MCP client name (self-reported)","  ·  Tên ứng dụng do máy khách MCP khai báo"),
+                    ()=>FollowWork(false,job.Key)));
+            var other=jobs.Where(j=>j.Client==null && j.Active).ToList();
+            if(other.Count>0)
+            {
+                tasks.Children.Add(Space(Txt(T("Active jobs without a client label","Đang chạy, chưa rõ ứng dụng gửi"),14,"Ink",true),6));
+                foreach(var job in other)
+                    tasks.Children.Add(Row("\uE823",WorkName(job),WorkStatus(job.State),()=>FollowWork(false,job.Key)));
+            }
+            else if(!jobs.Any(j=>j.Active))
+                tasks.Children.Add(Txt(index==null?T("Checking jobs…","Đang kiểm tra tác vụ…"):
+                    T("No active job observed in the tracked folders.","Chưa thấy tác vụ đang chạy trong các thư mục theo dõi."),13,"Muted"));
+        });
+        var panel=Stack(Ends(Txt(T("Tracked jobs","Tác vụ theo dõi"),16,"Ink",true),
+                Btn(T("View jobs","Xem tiến trình"),ShowAllJobs,false,"\uE8FD")),
+            Space(Card(tasks,14),10),Section(T("Windows apps","Ứng dụng trên Windows"),Card(apps,15)),
+            Space(Txt(T("Process counts do not verify sign-in or a connection to Harness.",
+                "Số tiến trình không xác nhận đăng nhập hoặc kết nối với Harness."),13,"Muted"),9),
+            Space(Row("\uE968","MCP · Zenny Harness",T("Open the agent guide","Mở tài liệu tác nhân"),()=>LaunchTool("guide")),10));
+        UpdateClients();
+        return panel;
+    }
     FrameworkElement LiveInfo(string page)
     {
         var rows=Stack();
-        if(page=="agents")
         {
-            foreach(var name in clientNames)
-            {
-                int[] ids;
-                bool known=clients.TryGetValue(name,out ids) && ids!=null;
-                string description=!known?T("Unverified","Chưa xác minh"):ids.Length==0?T("No process observed","Chưa thấy tiến trình"):
-                    T("Detected on Windows · PID ","Đã thấy trên Windows · PID ")+String.Join(", ",ids);
-                rows.Children.Add(Row("\uE716",name,description));
-            }
-            rows.Children.Add(Row("\uE968","MCP · Zenny Harness",T("Local stdio server on demand. Open the agent guide.","Máy chủ stdio cục bộ theo yêu cầu. Mở tài liệu tác nhân."),()=>LaunchTool("guide")));
-        }
-        else
-        {
-            rows.Children.Add(Row("\uE7F4",T("Windows child session","Phiên Windows con"),WorkerTitle()+"   ·   "+ObservedAt(),
+            rows.Children.Add(Row("\uE7F4",page=="diagnostics"?T("Recheck child session","Kiểm tra lại phiên con"):T("Windows child session","Phiên Windows con"),
+                WorkerTitle()+"   ·   "+ObservedAt()+"\n"+SessionAdvice(),
                 page=="diagnostics"?(Action)Poll:()=>Go("diagnostics")));
             if(page=="diagnostics" && snapshot!=null)
             {
                 double age=Dashboard.Seconds(Dashboard.Value(snapshot,"heartbeat_age"));
                 double lease=Dashboard.Seconds(Dashboard.Value(snapshot,"lease_remaining"));
-                rows.Children.Add(Row("\uE9D9",T("At last check","Lần kiểm tra gần nhất"),
-                    T("Heartbeat age ","Tuổi tín hiệu ")+(age>=0?Dashboard.Duration(age):"—")+
-                    T("   ·   Lease ","   ·   Thời hạn ")+(lease>=0?Dashboard.Duration(lease):"—")+"\n"+
+                rows.Children.Add(Row("\uE9D9",T("Current child queue","Hàng đợi phiên con hiện tại"),
+                    (Stopped()?"":T("Heartbeat age ","Tuổi tín hiệu ")+(age>=0?Dashboard.Duration(age):"—")+
+                    T("   ·   Lease ","   ·   Thời hạn ")+(lease>=0?Dashboard.Duration(lease):"—")+"\n")+
                     CountLabel("pending_jobs")+T(" pending"," đang chờ")+"   ·   "+CountLabel("unresolved_current_jobs")+T(" unresolved"," cần xử lý")));
             }
             if(page=="environments")
@@ -285,7 +357,7 @@ partial class Workspace
                 rows.Children.Add(Row("\uE770",T("Current desktop","Màn hình nền hiện tại"),T("Observe an app window in this session.","Quan sát cửa sổ trong phiên này."),()=>LaunchTool("window")));
                 rows.Children.Add(Row("\uE774",T("Headless Edge","Edge không giao diện"),T("Separate browser profile. Uses the current Windows account.","Hồ sơ trình duyệt riêng. Dùng chung tài khoản Windows."),()=>LaunchTool("browser")));
                 rows.Children.Add(Row("\uE8B9",T("Separate desktop","Màn hình nền riêng"),T("Separate windows on this account. Files and permissions are shared.","Cửa sổ riêng trên cùng tài khoản. Dùng chung tệp và quyền."),()=>LaunchTool("batch")));
-                rows.Children.Add(Row("\uE823",T("Background work","Tác vụ chạy nền"),T("Inspect jobs and their recorded execution environments.","Xem tác vụ và môi trường thực thi đã ghi nhận."),()=>Go("jobs")));
+                rows.Children.Add(Row("\uE823",T("Background work","Tác vụ chạy nền"),T("Inspect jobs and their recorded execution environments.","Xem tác vụ và môi trường thực thi đã ghi nhận."),ShowAllJobs));
             }
         }
         return Card(rows,5);
@@ -294,9 +366,7 @@ partial class Workspace
     {
         inspectLive=new ContentControl {HorizontalContentAlignment=HorizontalAlignment.Stretch};
         var list=Stack(inspectLive);
-        if(page=="agents")
-            list.Children.Add(Space(Txt(T("Process names show which apps are open. Sign-in, connection to Harness and task ownership are unverified.",
-                "Tên tiến trình cho biết ứng dụng nào đang mở. Chưa xác minh đăng nhập, kết nối tới Harness hoặc tác vụ thuộc về ứng dụng nào."),14,"Muted"),14));
+        if(page=="agents") inspectLive.Content=AgentPanel();
         if(page=="diagnostics")
         {
             resourceLine=Txt("",14,"Muted");
@@ -304,10 +374,10 @@ partial class Workspace
             technical=new TextBox {IsReadOnly=true,TextWrapping=TextWrapping.Wrap,MaxHeight=245,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
             System.Windows.Automation.AutomationProperties.SetName(technical,T("Worker details","Chi tiết worker"));
             list.Children.Add(Space(new Expander {Header=T("Worker details","Chi tiết worker"), Foreground=B("Ink"), Content=Space(technical,8)},14));
-            var receipts=new TextBox {IsReadOnly=true,TextWrapping=TextWrapping.Wrap,Visibility=Visibility.Collapsed};
             var read=Btn(T("Check archived receipts","Kiểm tra biên nhận lưu trữ"),ReadArchive,false,"\uE8A5");
-            asyncArchive=receipts; archiveButton=read;
-            list.Children.Add(Space(read,14,8)); list.Children.Add(receipts);
+            archiveResult=Stack(); archiveButton=read;
+            list.Children.Add(Section(T("Archived work","Lịch sử lưu trữ"),Stack(read,archiveResult)));
+            if(archiveLoaded) ShowArchive();
             list.Children.Add(Space(Txt(T("An absent receipt needs review. Check the destination before repeating a write.",
                 "Nếu thiếu biên nhận, hãy kiểm tra đích trước khi ghi lại."),13,"Muted"),9));
             list.Children.Add(Space(Btn(T("Inspect background jobs","Kiểm tra tác vụ nền"),()=>LaunchTool("receipts")),12));
@@ -315,18 +385,57 @@ partial class Workspace
         return Scroll(list);
     }
     Button archiveButton;
-    TextBox asyncArchive;
+    StackPanel archiveResult;
+    Map archiveData;
+    bool archiveLoaded,archiveChecking;
+    string ArchiveLabel(string key)
+    {
+        switch(key)
+        {
+            case "STOPPED_UNCONFIRMED_NO_RETRY": return T("Stopped, unconfirmed. Do not retry.","Đã dừng, chưa xác minh. Không chạy lại.");
+            case "COPY_MATCHES_RECEIPT": return T("Archived copy matches its receipt","Bản sao lưu trữ khớp biên nhận");
+            case "RECEIPT_ONLY": return T("Receipt only","Chỉ có biên nhận");
+            case "REQUEST_ONLY": return T("Missing receipt","Thiếu biên nhận");
+            case "UNAVAILABLE": return T("Archived data unavailable","Không đọc được dữ liệu lưu trữ");
+            case "MISMATCH": return T("Mismatched evidence","Dữ liệu không khớp");
+            default: return T("Needs review","Cần kiểm tra thêm");
+        }
+    }
+    void ShowArchive()
+    {
+        archiveButton.IsEnabled=!archiveChecking;
+        var panel=archiveResult;
+        panel.Children.Clear();
+        var counts=Dashboard.Value(archiveData,"counts") as Map;
+        if(archiveChecking || counts==null || counts.Count==0)
+        {
+            panel.Children.Add(Space(Txt(archiveChecking?T("Checking…","Đang kiểm tra…"):
+                counts==null?T("Archive unavailable","Kho lưu trữ không khả dụng"):
+                T("No archived jobs","Chưa có tác vụ lưu trữ")),10));
+            return;
+        }
+        foreach(var pair in counts.OrderByDescending(x=>x.Key=="STOPPED_UNCONFIRMED_NO_RETRY"))
+        {
+            string label=pair.Value+"  ·  "+ArchiveLabel(pair.Key);
+            if(pair.Key=="STOPPED_UNCONFIRMED_NO_RETRY" && !0.Equals(pair.Value))
+                panel.Children.Add(Space(Row("\uE7BA",T("View stopped jobs","Xem tác vụ đã dừng"),label,ShowStoppedArchive),5));
+            else panel.Children.Add(Space(Txt(label),7));
+        }
+        panel.Children.Add(Space(new Expander {Header=T("Receipt details","Chi tiết biên nhận"),Foreground=B("Ink"),
+            Content=Space(Txt(Zenny.Json(archiveData),13,"Muted"),8)},10));
+    }
     async void ReadArchive()
     {
-        var output=asyncArchive; var button=archiveButton;
-        button.IsEnabled=false; output.Visibility=Visibility.Visible; output.Text=T("Checking…","Đang kiểm tra…");
-        try {
-            var data=await Task.Run(()=>Dashboard.ReadAgent(true));
-            output.Text=data==null?T("Archive unavailable","Kho lưu trữ không khả dụng"):Zenny.Json(data);
-            if(!closed) RecordJob(T("Archived receipts","Biên nhận lưu trữ"),data==null?"UNVERIFIED":"OBSERVED",output.Text);
+        if(archiveChecking) return;
+        archiveLoaded=archiveChecking=true;
+        ShowArchive();
+        try { archiveData=await Task.Run(()=>Dashboard.ReadAgent(true)); }
+        catch(Exception) { archiveData=null; }
+        finally
+        {
+            archiveChecking=false;
+            if(!closed && route=="diagnostics") ShowArchive();
         }
-        catch(Exception e) { output.Text=e.Message; }
-        finally { button.IsEnabled=true; }
     }
 
     FrameworkElement Settings()

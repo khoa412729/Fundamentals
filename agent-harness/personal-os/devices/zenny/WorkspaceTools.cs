@@ -18,10 +18,50 @@ partial class Workspace
 {
     int activeTools;
 
+    string toolQuery="";
+    sealed class ToolEntry
+    {
+        internal readonly string Id, Icon, Title, Description, Category, Keywords;
+        internal ToolEntry(string category,string id,string icon,string title,string description,string aliases)
+        {
+            Category=category; Id=id; Icon=icon; Title=title; Description=description;
+            Keywords=String.Join(" ",category,title,description,id,aliases);
+        }
+    }
+
+    IEnumerable<ToolEntry> ToolCatalog()
+    {
+        string files=T("Files & documents","Tệp và tài liệu");
+        yield return new ToolEntry(files,"report","\uE9F9",T("Export reports","Xuất báo cáo"),
+            T("Create or inspect a PDF, Word and Excel bundle from text.","Tạo hoặc kiểm tra bộ PDF, Word và Excel từ văn bản."), "pdf docx xlsx report export bao cao");
+        yield return new ToolEntry(files,"copy","\uE8C8",T("Copy file","Sao chép tệp"),
+            T("Match both files by SHA-256. Keep existing files intact.","So sánh SHA-256 của hai tệp. Giữ nguyên tệp đã có."), "file sao chep tep");
+        yield return new ToolEntry(files,"plan","\uE9D5",T("Copy plan","Kế hoạch sao chép"),
+            T("Inspect destinations, run or resume a batch with two workers.","Kiểm tra đích, chạy hoặc tiếp tục sao chép với hai tiến trình song song."), "manifest ke hoach");
+        yield return new ToolEntry(files,"word","\uE8A5",T("Word document","Tài liệu Word"),
+            T("Convert UTF-8 text to DOCX without Office.","Chuyển văn bản UTF-8 sang DOCX mà không cần Office."), "docx tai lieu");
+        yield return new ToolEntry(files,"excel","\uE9F9",T("Excel workbook","Sổ làm việc Excel"),
+            T("Turn tab-separated rows into an XLSX file without Office.","Chuyển bảng phân tách bằng tab sang XLSX mà không cần Office."), "xlsx tsv spreadsheet so lam viec");
+        string apps=T("Creative & desktop","Sáng tạo và màn hình");
+        yield return new ToolEntry(apps,"art","\uE790","Art Studio",T("Paint with Krita or the dry simulator, or render a 3D model in Blender.",
+            "Vẽ với Krita hoặc bộ mô phỏng màu khô, dựng hình 3D trong Blender."), "Krita Blender 3D ve");
+        yield return new ToolEntry(apps,"window","\uE7B3",T("Window preview","Xem trước cửa sổ"),
+            T("Capture just the selected app’s client area in memory.","Chỉ chụp vùng nội dung của ứng dụng đã chọn vào bộ nhớ."), "UIA screenshot chup cua so");
+        string web=T("Browser & automation","Trình duyệt và tự động hóa");
+        yield return new ToolEntry(web,"browser","\uE774",T("Headless Edge","Edge không giao diện"),
+            T("Inspect a web page or save it to PDF in a fresh profile.","Kiểm tra trang web hoặc lưu PDF bằng hồ sơ mới."), "web URL Edge trinh duyet");
+        yield return new ToolEntry(web,"batch","\uE8A9",T("Browser batch","Chuỗi thao tác web"),
+            T("Start an existing Edge plan on a separate desktop.","Chạy kế hoạch Edge có sẵn trên màn hình nền riêng."), "Edge automation tu dong hoa");
+        yield return new ToolEntry(web,"receipts","\uE81C",T("Detached job recovery","Khôi phục tác vụ chạy nền"),
+            T("Check an interrupted browser action against its saved witness.","Đối chiếu thao tác web bị gián đoạn với điều kiện đã lưu."), "recovery bien nhan");
+        yield return new ToolEntry(web,"guide","\uE943",T("Agent reference","Tài liệu cho tác tử"),
+            T("Browse the embedded interaction guide, controls and app cards.","Xem hướng dẫn tương tác, điều khiển và thẻ ứng dụng tích hợp."), "agent reference huong dan");
+    }
+
     FrameworkElement ToolsPage()
     {
         var page = new StackPanel();
-        var search = new TextBox { Margin = new Thickness(0,0,0,8) };
+        var search = new TextBox { Text=toolQuery, Margin = new Thickness(0,0,0,8) };
         var label = T("Find a tool", "Tìm công cụ");
         AutomationProperties.SetName(search, label);
         page.Children.Add(Txt(label,13,"Muted"));
@@ -33,9 +73,11 @@ partial class Workspace
             list.Children.Clear();
             var group = "";
             StackPanel rows = null;
-            Action<string,string,string,string,string> item = (category,id,icon,title,description) => {
-                if ((category+" "+title+" "+description+" "+id).IndexOf(search.Text.Trim(),
-                    StringComparison.CurrentCultureIgnoreCase)<0) return;
+            toolQuery=search.Text;
+            foreach(var tool in ToolCatalog())
+            {
+                if (!Matches(tool.Keywords,toolQuery.Trim())) continue;
+                string category=tool.Category, id=tool.Id, icon=tool.Icon, title=tool.Title, description=tool.Description;
                 if (group!=category)
                 {
                     var heading=Txt(category,15,"Ink",true);
@@ -71,35 +113,13 @@ partial class Workspace
                 button.Background=Brushes.Transparent;
                 button.Padding=new Thickness(12,10,12,10);
                 rows.Children.Add(button);
-            };
-            string files=T("Files & documents","Tệp và tài liệu");
-            item(files,"report","\uE9F9",T("Export reports","Xuất báo cáo"),
-                T("Create or inspect a PDF, Word and Excel bundle from text.","Tạo hoặc kiểm tra bộ PDF, Word và Excel từ văn bản."));
-            item(files,"copy","\uE8C8",T("Copy file","Sao chép tệp"),
-                T("Match both files by SHA-256. Keep existing files intact.","So sánh SHA-256 của hai tệp. Giữ nguyên tệp đã có."));
-            item(files,"plan","\uE9D5",T("Copy plan","Kế hoạch sao chép"),
-                T("Inspect destinations, run or resume a batch with two workers.","Kiểm tra đích, chạy hoặc tiếp tục sao chép với hai tiến trình song song."));
-            item(files,"word","\uE8A5",T("Word document","Tài liệu Word"),
-                T("Convert UTF-8 text to DOCX without Office.","Chuyển văn bản UTF-8 sang DOCX mà không cần Office."));
-            item(files,"excel","\uE9F9",T("Excel workbook","Sổ làm việc Excel"),
-                T("Turn tab-separated rows into an XLSX file without Office.","Chuyển bảng phân tách bằng tab sang XLSX mà không cần Office."));
-            string apps=T("Creative & desktop","Sáng tạo và màn hình");
-            item(apps,"art","\uE790","Art Studio",T("Paint with Krita or the dry simulator, or render a 3D model in Blender.",
-                "Vẽ với Krita hoặc bộ mô phỏng màu khô, dựng hình 3D trong Blender."));
-            item(apps,"window","\uE7B3",T("Window preview","Xem trước cửa sổ"),
-                T("Capture just the selected app’s client area in memory.","Chỉ chụp vùng nội dung của ứng dụng đã chọn vào bộ nhớ."));
-            string web=T("Browser & automation","Trình duyệt và tự động hóa");
-            item(web,"browser","\uE774",T("Headless Edge","Edge không giao diện"),
-                T("Inspect a web page or save it to PDF in a fresh profile.","Kiểm tra trang web hoặc lưu PDF bằng hồ sơ mới."));
-            item(web,"batch","\uE8A9",T("Browser batch","Chuỗi thao tác web"),
-                T("Start an existing Edge plan on a separate desktop.","Chạy kế hoạch Edge có sẵn trên màn hình nền riêng."));
-            item(web,"receipts","\uE81C",T("Detached job recovery","Khôi phục tác vụ chạy nền"),
-                T("Check an interrupted browser action against its saved witness.","Đối chiếu thao tác web bị gián đoạn với điều kiện đã lưu."));
-            item(web,"guide","\uE943",T("Agent reference","Tài liệu cho tác tử"),
-                T("Browse the embedded interaction guide, controls and app cards.","Xem hướng dẫn tương tác, điều khiển và thẻ ứng dụng tích hợp."));
+            }
             if (rows==null) list.Children.Add(Txt(T("No matching tools.","Không tìm thấy công cụ phù hợp."),14,"Muted"));
         };
         search.TextChanged+=delegate {render();};
+        search.KeyDown+=(sender,e)=>{
+            if(e.Key==System.Windows.Input.Key.Escape) {search.Clear();e.Handled=true;}
+        };
         render();
         return new ScrollViewer { Content=page, VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
     }
@@ -133,6 +153,7 @@ partial class Workspace
         internal readonly WrapPanel Actions=new WrapPanel();
         internal readonly TextBlock Status;
         internal readonly TextBox Receipt;
+        internal Expander Details;
         internal bool Busy;
         internal ToolView(Workspace app,string title,string hint)
         {
@@ -166,6 +187,34 @@ partial class Workspace
             Body.Children.Add(Receipt);
             View.Content=new ScrollViewer {Content=Body, VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         }
+
+        internal void Validation(Control field,string message)
+        {
+            Status.Text=message;
+            Status.SetResourceReference(TextBlock.ForegroundProperty,"Warn");
+            Receipt.Visibility=Visibility.Collapsed;
+            AutomationProperties.SetHelpText(field,message);
+            field.Focus();
+            field.BringIntoView();
+        }
+
+        // Keep the technical response copyable without expanding it on each run.
+        internal void ShowReceipt(string label,string text)
+        {
+            if (Details==null)
+            {
+                int index=Body.Children.IndexOf(Receipt);
+                Body.Children.Remove(Receipt);
+                Details=new Expander { Header=label, Content=Receipt };
+                Details.SetResourceReference(Control.ForegroundProperty,"Ink");
+                Details.SetBinding(UIElement.VisibilityProperty,
+                    new System.Windows.Data.Binding("Visibility") {Source=Receipt});
+                Body.Children.Insert(index,Details);
+            }
+            Details.IsExpanded=false;
+            Receipt.Text=text;
+            Receipt.Visibility=Visibility.Visible;
+        }
     }
 
     Button ToolButton(Panel panel,string text,Action click,bool primary=false)
@@ -195,7 +244,7 @@ partial class Workspace
         var line=new DockPanel {Margin=new Thickness(0,3,0,4)};
         var value=Txt("",13,"Muted");
         value.VerticalAlignment=VerticalAlignment.Center;
-        ToolButton(line,caption,delegate {
+        var choose=ToolButton(line,caption,delegate {
             string path;
             if (filter==null)
             {
@@ -216,6 +265,7 @@ partial class Workspace
             v.Receipt.Visibility=Visibility.Collapsed;
             if (reset!=null) reset();
         });
+        value.Tag=choose;
         line.Children.Add(value);
         v.Fields.Children.Add(line);
         return value;
@@ -227,7 +277,8 @@ partial class Workspace
     }
     static Map ToolRow(object data) { return data as Map ?? ToolData(Zenny.Json(data)); }
 
-    async Task<Map> Perform(ToolView v,string name,string env,Func<Map> run,string target=null,Button stop=null)
+    async Task<Map> Perform(ToolView v,string name,string env,Func<Map> run,string target=null,Button stop=null,
+        string detachedDir=null)
     {
         if (v.Busy) return null;
         var job=BeginJob(name,env);
@@ -254,14 +305,14 @@ partial class Workspace
             T("Submitted. Check Jobs for progress.","Đã gửi. Theo dõi trong Tiến trình.") :
             state=="STOPPED" ? T("Stopped","Đã dừng") :
             state=="OBSERVED" ? T("Inspected","Đã kiểm tra") :
-            T("Review the result before trying again.","Kiểm tra kết quả trước khi thử lại.")+"  ·  "+state;
+            T("Check the result and details before trying again.","Kiểm tra kết quả và chi tiết trước khi thử lại.");
         if (row.ContainsKey("summary")) message+="  ·  "+row["summary"];
-        if (row.ContainsKey("error")) message+="  ·  "+row["error"];
+        if (row.ContainsKey("error") && detachedDir==null) message+="  ·  "+row["error"];
         if (ok && target!=null) message+="\n"+target;
         v.Status.SetResourceReference(TextBlock.ForegroundProperty,ok?"Good":state=="STARTED" || state=="OBSERVED"?"Accent":"Warn");
         v.Status.Text=message;
-        v.Receipt.Text=Zenny.Json(row);
-        v.Receipt.Visibility=Visibility.Visible;
+        v.ShowReceipt(T("Technical details","Chi tiết kỹ thuật"),Zenny.Json(row));
+        if (detachedDir!=null) BindSubmission(job,detachedDir,row);
         EndJob(job,state,v.Receipt.Text,ok && target!=null ? new[]{target}:new string[0]);
         return row;
     }
@@ -290,7 +341,7 @@ partial class Workspace
         }
         ToolButton(v.Actions,T("Choose destination…","Chọn đích…"),async delegate {
             string src=source.Text;
-            if (src=="") { v.Status.Text=T("Choose a source file first.","Chọn tệp nguồn trước."); return; }
+            if (src=="") { v.Validation((Button)source.Tag,T("Choose a source file first.","Chọn tệp nguồn trước.")); return; }
             var picker=new SaveFileDialog {FileName=copy?Path.GetFileName(src):Path.ChangeExtension(Path.GetFileName(src),ext),
                 Filter=copy?"*.*|*.*":ext+"|*"+ext,OverwritePrompt=false,RestoreDirectory=true};
             if (picker.ShowDialog(v.View)!=true) return;
@@ -317,7 +368,7 @@ partial class Workspace
         Button stop=null;
         Action<bool> execute=async inspect=>{
             string file=path.Text;
-            if(file=="") { v.Status.Text=T("Choose a plan first.","Chọn kế hoạch trước."); return; }
+            if(file=="") { v.Validation((Button)path.Tag,T("Choose a plan first.","Chọn kế hoạch trước.")); return; }
             string pin=hash;
             hash=null;
             var result=await Perform(v,inspect?T("Inspect plan","Kiểm tra kế hoạch"):title,"Windows",delegate {
@@ -376,39 +427,145 @@ partial class Workspace
     {
         var title=batch ? T("Browser batch","Chuỗi thao tác web") : T("Export reports","Xuất báo cáo");
         var v=new ToolView(this,title,batch ?
-            T("Choose a trusted Edge plan and a dedicated local folder. Steps may submit data. Check any previous effects before running.",
+            T("Choose a trusted Edge plan and a dedicated local folder. Steps may submit data. Check previous effects before starting.",
               "Chọn kế hoạch Edge tin cậy và thư mục cục bộ riêng. Các bước có thể gửi dữ liệu. Kiểm tra kết quả lần trước trước khi chạy.") :
-            T("Choose a UTF-8 source and a dedicated local folder. For recovery, inspect the original source, folder and format together.",
-              "Chọn tệp UTF-8 và thư mục cục bộ riêng. Để khôi phục, kiểm tra cùng tệp nguồn, thư mục và định dạng ban đầu."));
-        var source=ToolPath(v,batch?T("Choose plan","Chọn kế hoạch"):T("Choose source","Chọn nguồn"),batch?"JSON|*.json":"UTF-8|*.txt;*.tsv");
-        var destination=ToolPath(v,T("Job folder","Thư mục tác vụ"),null);
+            T("Start with a UTF-8 text file (.txt or .tsv). Use a separate folder to keep the report and its verification files together.",
+              "Chọn tệp văn bản UTF-8 (.txt hoặc .tsv). Dùng thư mục riêng để lưu báo cáo cùng các tệp xác minh."));
+        Action update=null;
+        var source=ToolPath(v,batch?T("Choose plan","Chọn kế hoạch"):T("Choose text file","Chọn tệp văn bản"),
+            batch?"JSON|*.json":"UTF-8|*.txt;*.tsv",delegate { update(); });
+        var destination=ToolPath(v,batch?T("Job folder","Thư mục tác vụ"):T("Choose empty folder","Chọn thư mục trống"),
+            null,delegate { update(); });
         var format=batch ? null : ToolChoice(v,T("Format","Định dạng"),"PDF","PDF + Word","PDF + Word + Excel",
             T("PDF on a separate desktop","PDF trên màn hình nền riêng"));
-        v.Fields.Children.Add(Txt(T("Background work continues after closing. A separate desktop still shares this user session.",
-            "Tác vụ nền tiếp tục sau khi đóng. Màn hình nền riêng vẫn dùng chung phiên người dùng."),13,"Muted"));
-        Action<bool> execute=async inspect=>{
+        var expected=Txt("",13,"Muted");
+        var context=Txt("",13,"Muted");
+        v.Fields.Children.Add(expected);
+        v.Fields.Children.Add(context);
+        string key=null;
+        Button submit=null, inspect=null, recovery=null;
+        var follow=ToolButton(v.Actions,T("View jobs","Xem tiến trình"),delegate {
+            FollowWork(false,key);
+            v.View.Close();
+            Activate();
+        },true);
+        var open=ToolButton(v.Actions,T("Open PDF","Mở PDF"),delegate {
+            try
+            {
+                string pdf=Path.Combine(destination.Text,"report.pdf");
+                if(!WorkIndex.Ordinary(pdf)) throw new FileNotFoundException();
+                Process.Start(new ProcessStartInfo(pdf){UseShellExecute=true});
+            }
+            catch(Exception ex)
+            {
+                v.Status.Text=T("Could not open the PDF. Check the output folder.",
+                    "Không mở được PDF. Kiểm tra thư mục xuất.");
+                v.Status.ToolTip=ex.Message;
+            }
+        },true);
+        var watch=new System.Windows.Threading.DispatcherTimer { Interval=TimeSpan.FromSeconds(2) };
+        watch.Tick+=delegate { RefreshJobs(); };
+        v.View.Closed+=delegate { watch.Stop(); };
+        Action progress=delegate {
+            if(key==null || v.Busy) return;
+            var job=WorkHistory.FirstOrDefault(j=>j.Key==key);
+            if(job==null || job.State=="STARTED") return;
+            bool done=job.State=="VERIFIED";
+            if(!job.Active) watch.Stop();
+            if(!String.IsNullOrEmpty(job.Details)) v.Receipt.Text=job.Details;
+            v.Status.SetResourceReference(TextBlock.ForegroundProperty,done?"Good":job.Active?"Accent":"Warn");
+            v.Status.Text=done ?
+                (batch ? T("Browser batch verified.","Đã xác minh chuỗi thao tác web.") :
+                    T("Report verified.","Đã xác minh báo cáo.")+"\n"+Path.Combine(destination.Text,"report.pdf")) :
+                job.Active ? WorkStatus(job.State)+T(" in the background. You can close this window.",
+                    " trong nền. Bạn có thể đóng cửa sổ này.") :
+                T("Open Jobs to check the result before trying again.",
+                  "Mở Tiến trình để kiểm tra kết quả trước khi thử lại.");
+            open.Visibility=done && !batch ? Visibility.Visible:Visibility.Collapsed;
+            if(!job.Active && !done)
+            {
+                recovery.Visibility=batch ? Visibility.Collapsed:Visibility.Visible;
+                inspect.Visibility=batch ? Visibility.Collapsed:Visibility.Visible;
+            }
+        };
+        BindHistory(v.View,progress);
+        Action<bool> execute=async inspectOnly=>{
             string file=source.Text,dir=destination.Text;
-            if(file=="" || dir=="" || dir==Path.GetPathRoot(dir))
-            { v.Status.Text=T("Select a source and a dedicated subfolder.","Chọn nguồn và một thư mục con riêng."); return; }
+            if(!File.Exists(file))
+            {
+                v.Validation((Button)source.Tag,batch ? T("Choose a plan to start.","Chọn kế hoạch để bắt đầu.") :
+                    T("Choose a .txt or .tsv file first.","Chọn tệp .txt hoặc .tsv trước."));
+                return;
+            }
+            if(!Directory.Exists(dir) || dir==Path.GetPathRoot(dir))
+            {
+                v.Validation((Button)destination.Tag,T("Choose a dedicated subfolder for the output.",
+                    "Chọn thư mục con riêng để lưu kết quả."));
+                return;
+            }
             bool separate=batch || format.SelectedIndex==3;
             string mode=batch ? "browser" : new[]{"pdf","both","office","pdf"}[format.SelectedIndex];
-            var row=await Perform(v,inspect?T("Inspect report","Kiểm tra báo cáo"):title,
-                inspect?"Windows":separate?T("Separate desktop","Màn hình nền riêng"):T("Background","Chạy nền"),delegate {
+            var row=await Perform(v,inspectOnly?T("Inspect report","Kiểm tra báo cáo"):title,
+                inspectOnly?"Windows":separate?T("Separate desktop","Màn hình nền riêng"):T("Background","Chạy nền"),delegate {
                 using(var input=File.OpenRead(file))
                 {
                     string pin=Zenny.Hash(input);
-                    var result=inspect ? Bundle.Run(file,dir,pin,mode,true) : ToolRow(Bundle.Start(file,dir,pin,mode,separate));
+                    var result=inspectOnly ? Bundle.Run(file,dir,pin,mode,true) : ToolRow(Bundle.Start(file,dir,pin,mode,separate));
                     result["sha256"]=pin;
                     return result;
                 }
-            });
-            if(row!=null && (row.ContainsKey("job") || inspect)) TrackFolder(dir);
+            },detachedDir:inspectOnly?null:dir);
+            if(row==null) return;
+            if(!row.ContainsKey("job"))
+            {
+                if(inspectOnly) TrackFolder(dir);
+                return;
+            }
+            key=dir+"|"+row["job"];
+            submit.Visibility=inspect.Visibility=recovery.Visibility=Visibility.Collapsed;
+            follow.Visibility=Visibility.Visible;
+            follow.Focus();
+            watch.Start();
+            TrackFolder(dir);
+            progress();
         };
-        ToolButton(v.Actions,batch?T("Start batch","Chạy chuỗi"):T("Run / Resume","Chạy / Tiếp tục"),()=>execute(false),true);
-        if(!batch) ToolButton(v.Actions,T("Inspect","Kiểm tra"),()=>execute(true));
-        ToolButton(v.Actions,T("View jobs","Xem tiến trình"),delegate {Go("jobs"); v.View.Close(); Activate();});
-        if(!batch) ToolButton(v.Actions,T("Legacy recovery","Khôi phục báo cáo cũ"),()=>Legacy(new Dashboard.ReportDialog()));
+        submit=ToolButton(v.Actions,"",()=>execute(false));
+        inspect=ToolButton(v.Actions,T("Inspect","Kiểm tra"),()=>execute(true));
+        recovery=ToolButton(v.Actions,T("Recover report…","Khôi phục báo cáo…"),()=>Legacy(new Dashboard.ReportDialog()));
+        update=delegate {
+            key=null;
+            watch.Stop();
+            open.Visibility=follow.Visibility=Visibility.Collapsed;
+            submit.Visibility=Visibility.Visible;
+            v.Status.Text="";
+            v.Receipt.Visibility=Visibility.Collapsed;
+            AutomationProperties.SetHelpText((Button)source.Tag,"");
+            AutomationProperties.SetHelpText((Button)destination.Tag,"");
+            bool selected=destination.Text!="";
+            bool ready=selected && source.Text!="";
+            bool existing=!batch && selected && File.Exists(Path.Combine(destination.Text,"intent.txt"));
+            recovery.Visibility=inspect.Visibility=existing?Visibility.Visible:Visibility.Collapsed;
+            int index=batch || format.SelectedIndex==3?0:format.SelectedIndex;
+            string label=batch ? T("Start batch","Chạy chuỗi") :
+                (existing ? T("Resume ","Tiếp tục xuất ") : T("Export ","Xuất "))+format.Items[index];
+            submit.Content=label;
+            AutomationProperties.SetName(submit,label);
+            submit.SetResourceReference(BackgroundProperty,ready?"Accent":"Surface");
+            submit.SetResourceReference(BorderBrushProperty,ready?"Accent":"Line");
+            submit.SetResourceReference(ForegroundProperty,ready?"OnAccent":"Ink");
+            expected.Text=batch ? "" : existing ?
+                T("Existing report. Inspect it with the original source and format before resuming.",
+                  "Đã có báo cáo. Kiểm tra với tệp nguồn và định dạng ban đầu trước khi tiếp tục.") :
+                T("Saved in the selected folder","Lưu trong thư mục đã chọn")+"  ·  report.pdf"+
+                (index>0?"  ·  report.docx":"")+(index>1?"  ·  report.xlsx":"")+"  ·  report.html";
+            context.Text=batch || format.SelectedIndex==3 ?
+                T("A separate desktop shares the Windows user session.",
+                  "Màn hình nền riêng vẫn dùng chung phiên Windows.") : "";
+        };
+        if(!batch) format.SelectionChanged+=delegate { update(); };
+        update();
         v.View.Show();
+        ((Button)source.Tag).Focus();
     }
 
     void WebTool()
@@ -418,13 +575,24 @@ partial class Workspace
             "Kiểm tra thông tin điều khiển hoặc in một trang. Mỗi yêu cầu dùng hồ sơ mới chưa đăng nhập."));
         var url=new TextBox { Margin=new Thickness(0,4,0,8) };
         AutomationProperties.SetName(url,"URL");
-        v.Fields.Children.Add(Txt("URL  ·  https://",13,"Muted"));
+        v.Fields.Children.Add(Txt(T("Page URL","Địa chỉ trang web"),13,"Muted"));
         v.Fields.Children.Add(url);
+        v.Fields.Children.Add(Txt(T("Example  ·  https://example.org","Ví dụ  ·  https://example.org"),13,"Muted"));
+        url.TextChanged+=delegate {
+            v.Receipt.Visibility=Visibility.Collapsed;
+            v.Status.Text="";
+            AutomationProperties.SetHelpText(url,"");
+        };
         Action<bool> open=async pdf=>{
             Uri address;
             if(!Uri.TryCreate(url.Text.Trim(),UriKind.Absolute,out address) ||
                 (address.Scheme!="https" && address.Scheme!="http"))
-            { v.Status.Text=T("Enter an HTTP or HTTPS URL.","Nhập URL HTTP hoặc HTTPS."); return; }
+            {
+                v.Validation(url,T("Enter a full address such as https://example.org.",
+                    "Nhập địa chỉ đầy đủ, ví dụ https://example.org."));
+                url.SelectAll();
+                return;
+            }
             string dest=null;
             if(pdf)
             {
