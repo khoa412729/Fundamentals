@@ -1,4 +1,62 @@
-# Zenny Harness 0.22.0
+# Zenny Harness 0.23.0
+
+## Device entry point and report handoff
+
+For the integrated Windows install pass the trusted interpreter and three
+independently reviewed, space-separated SHA-256 digests in this order.
+
+```powershell
+$pins = "$manifestHash $childManifestHash $backendHash"
+./install.ps1 -Directory $dir -PythonPath $python -PythonSha256 $pythonHash -RuntimePins $pins
+```
+
+Keep the existing private UTF-8 python.path beside the installed EXE. The
+sibling ZennyUniversalAgent directory provides manifest.json, child-manifest.json,
+child_backend.py, dependencies and history. The integrated build runs the
+dispatcher directly without invoking agent.py. A configured installation requires
+pins on later upgrades. Keep the previous image and its dependencies for rollback.
+
+Use `native-status` for a local check, `status` for a summary, `receipts` for
+history and `child status` to inspect the worker. These commands do not start
+a session. Run further operations only for the requested work in an available
+session. The [explicit routes](Device.cs) retain the worker's existing plan,
+receipt and session checks. Reconcile uncertain effects with the destination
+before retrying. These routes are unavailable through the task MCP server.
+
+For one reviewed TXT, TSV, PDF, DOCX or XLSX, use absolute local paths and
+the expected recipient name. Obtain the pins from the trusted launchers.
+On Windows use the following commands, substituting the actual receiver.
+On POCO Debian replace `ZennyHarness.exe handoff` with
+`python3 -I -B portable_handoff.py` from the matching checkout.
+
+```text
+ZennyHarness.exe handoff prepare SOURCE SOURCE_SHA256 poco PACKET
+ZennyHarness.exe handoff import PACKET PACKET_SHA256 poco OUTPUT_DIR
+ZennyHarness.exe handoff ack PACKET PACKET_SHA256 ACK_FILE ACK_SHA256
+```
+
+Transfer the exact packet through an authenticated private channel to the
+recipient between steps one and two. Return OUTPUT_DIR/ack.json to the
+sender before step three. Packets include all document bytes and metadata.
+The receipt establishes readback at import time. It cannot identify the peer
+or prove a later effect. Use one private output directory per packet. After
+interruption reuse the same packet, pin and directory. A different transfer
+requires a fresh packet path. Conflicting outputs are preserved.
+
+## Continuity checks
+
+- [DashboardDesktopTest](DashboardDesktopTest.cs) targets controls with window
+  messages on a separate Windows desktop. It tests Unicode history search,
+  caret position, scrolling, clearing and layout at both reported DPI values.
+- [ExcelVerificationTest](ExcelVerificationTest.cs) accepts `EXE --excel`
+  for an Office machine. The simulated transient read refusal must recover
+  with one write. A persistent failure, changed bytes or cell mismatch must
+  remain visible. The harness never repeats the edit on a read failure.
+- [reboot_test.ps1](reboot_test.ps1) prepares a disposable partial report.
+  Retain the returned checkpoint digest separately. Verify with that digest,
+  the same executable pin and directory after a separately authorized
+  Windows restart. The script never restarts Windows or signs in. Use
+  `-Practice` with a separate fixture to test same-boot recovery.
 
 ## Launch a single task from Codex or Claude Code
 
@@ -250,7 +308,7 @@ Launch the EXE for the dashboard. The Move to tray button keeps the application 
 
 Copy takes a readable ordinary source file and an exact destination filename in an existing directory. Content only. A same-directory temporary file is flushed and hashed before a non-replacing move. The final destination is read back. Matching content returns ALREADY_MATCHES. Different content returns failure without overwriting. After interruption check the final file before retry. A hard stop can leave a .zh- temporary file. JSON success is on stdout, failures return nonzero. No file names or data are included in copy output.
 
-For the existing device layout place the EXE under Runtime/ZennyHarness alongside the ZennyUniversalAgent directory under Runtime. For legacy diagnostics only, python.path beside the EXE contains the absolute path to the trusted Python interpreter, UTF-8. Keep both the install directory and interpreter under owner control. Never distribute this local file. The packaged readers use isolated Python and return compact results. Without integration, status returns agent null and receipts is unavailable. The receipts view counts existing agent jobs, not the new GUI copies.
+For the existing device layout place the EXE under Runtime/ZennyHarness alongside the ZennyUniversalAgent directory under Runtime. For integrated or legacy diagnostics, python.path beside the EXE contains the absolute path to the trusted Python interpreter, UTF-8. Keep both the install directory and interpreter under owner control. Never distribute this local file. The packaged readers use isolated Python and return compact results. Without integration, status returns agent null and receipts is unavailable. The receipts view counts existing agent jobs, not the new GUI copies.
 
 To update, build and verify in staging, exit the previous app, preserve the prior binary and local binding and replace the executable. Restore the prior binary for rollback. For first-install removal exit the app and remove its shortcut and installation directory only. Keep the sibling runtime and jobs.
 
@@ -334,7 +392,7 @@ hashing. Omit --previous for a first install only. An existing unpinned backup
 returns PARTIAL. The 0.20.0 audit invokes native-status without Python. A legacy image with
 a configured interpreter fails this audit with its version unverified. No rollback is performed.
 
-For an existing agent diagnostic, supply `-PythonPath PATH -PythonSha256 HASH
+For an older installation using agent.py, supply `-PythonPath PATH -PythonSha256 HASH
 -AgentSha256 HASH` at build or install. Compare the canonical interpreter
 path and both SHA-256 digests against trusted installation and manifest
 evidence before use. Keep python.path on device. A mismatch leaves the

@@ -1,0 +1,157 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using System.Web.Script.Serialization;
+using Map = System.Collections.Generic.Dictionary<string, object>;
+
+// Explicit CLI entry points only. Do not expose the device worker or a file
+// receiver through the single-purpose MCP servers.
+static class Device
+{
+    static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
+    static readonly string Runtime = Path.GetFullPath(Path.Combine(Root, @"..\ZennyUniversalAgent"));
+    static readonly string[] Components = { "manifest.json", "child-manifest.json", "child_backend.py" };
+    static readonly HashSet<string> Queries = new HashSet<string> {
+        "status", "engine-status", "adaptive-status", "interaction-status", "reliability-status"
+    };
+    static readonly HashSet<string> Plans = new HashSet<string> {
+        "workflow-status", "workflow-start", "workflow-resume", "interaction-profile",
+        "execute-plan", "execute-isolated", "execute-adaptive", "execute-interaction"
+    };
+
+    internal static string[] Pins()
+    {
+        using (var data = Assembly.GetExecutingAssembly().GetManifestResourceStream("diagnostics.pins"))
+        {
+            if (data == null) return null;
+            using (var reader = new StreamReader(data)) return reader.ReadToEnd().Split(' ');
+        }
+    }
+
+    static void Hold(BoundTask.LocalFiles guard, string path, string expected)
+    {
+        guard.Bind(path, false);
+        using (var stream = File.OpenRead(path))
+            if (Zenny.Hash(stream) != expected) throw new InvalidDataException("Device binding changed");
+    }
+
+    static string Interpreter(BoundTask.LocalFiles guard, string[] pins)
+    {
+        if (pins == null || (pins.Length != 3 && pins.Length != 5)) throw new InvalidOperationException();
+        string cfg = Path.Combine(Root, "python.path");
+        guard.Bind(cfg, false);
+        string path = File.ReadAllText(cfg).Trim();
+        using (var data = new MemoryStream(Encoding.UTF8.GetBytes(path)))
+            if (Zenny.Hash(data) != pins[0]) throw new InvalidDataException();
+        Hold(guard, path, pins[1]);
+        return path;
+    }
+
+    static string Quote(string s)
+    {
+        // Only command words, absolute paths, IDs and digests are expected.
+        if (String.IsNullOrEmpty(s) || s.IndexOfAny(new [] {'"', '\r', '\n', '\0'}) >= 0)
+            throw new ArgumentException();
+        int trailing = s.Length - s.TrimEnd('\\').Length;
+        return "\"" + s + new string('\\', trailing) + "\"";
+    }
+
+    internal static Map Invoke(string[] request, bool summary = false)
+    {
+        bool handoff = request.Length > 0 && request[0] == "handoff";
+        if (handoff)
+        {
+            if (request.Length != 6 ||
+                (request[1] != "prepare" && request[1] != "import" && request[1] != "ack"))
+                throw new ArgumentException();
+        }
+        else if (request.Length < 2 || request[0] != "child" ||
+                 !(request.Length == 2 && (Queries.Contains(request[1]) ||
+                     request[1] == "probe" || request[1] == "notepad-test") ||
+                   request.Length == 3 && Plans.Contains(request[1])))
+            throw new ArgumentException();
+
+        var pins = Pins();
+        using (var guard = new BoundTask.LocalFiles())
+        {
+            string py = Interpreter(guard, pins);
+            int parentCount = 0;
+            var json = new JavaScriptSerializer();
+            if (!handoff)
+            {
+                if (pins.Length != 5) throw new InvalidOperationException("Worker not bound");
+                for (int i = 0; i < Components.Length; i++)
+                    Hold(guard, Path.Combine(Runtime, Components[i]), pins[i + 2]);
+                var manifest = json.Deserialize<Map>(File.ReadAllText(Path.Combine(Runtime, Components[0])));
+                var files = (Map)manifest["pins"];
+                if (files.Count == 0) throw new InvalidDataException();
+                foreach (var pair in files)
+                    Hold(guard, pair.Key, pair.Value as string);
+                parentCount = files.Count;
+            }
+            var command = new StringBuilder("-I -B -S -X utf8 ");
+            command.Append(handoff ? "-" : Quote(Path.Combine(Runtime, Components[2])));
+            for (int i = 1; i < request.Length; ++i)
+            {
+                bool file = handoff && (i == 2 || i == (request[1] == "ack" ? 4 : 5));
+                command.Append(" " + Quote(file ? Path.GetFullPath(request[i]) : request[i]));
+            }
+            var info = new ProcessStartInfo(py, command.ToString()) {
+                UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Root,
+                RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8
+            };
+            WorkerEnvironment.Apply(info);
+            using (var p = Process.Start(info))
+            {
+                var output = p.StandardOutput.ReadToEndAsync();
+                p.StandardError.BaseStream.CopyToAsync(Stream.Null);
+                if (handoff)
+                    using (var program = Assembly.GetExecutingAssembly().GetManifestResourceStream("handoff.py"))
+                        program.CopyTo(p.StandardInput.BaseStream);
+                p.StandardInput.Close();
+                // Only the non-mutating dashboard query has an outer deadline.
+                // The installed dispatcher owns workflow timeouts and receipts.
+                if (summary && !p.WaitForExit(30000))
+                {
+                    try { p.Kill(); } catch (InvalidOperationException) { }
+                    throw new TimeoutException();
+                }
+                p.WaitForExit();
+                // The worker may already have committed a change. Lost or
+                // truncated output cannot be treated as permission to retry.
+                Map result;
+                try
+                {
+                    if (!output.Wait(3000) || (p.ExitCode != 0 && !handoff)) throw new IOException();
+                    result = json.Deserialize<Map>(output.Result);
+                    if (result == null || !(result["status"] is string)) throw new InvalidDataException();
+                }
+                catch
+                {
+                    if (summary) throw;
+                    return new Map { {"status","RECONCILE"} };
+                }
+                if (!summary) return result;
+                var state = result.ContainsKey("state") ? result["state"] as Map : null;
+                bool verified = p.ExitCode == 0 && "VERIFIED".Equals(result["status"]) && state != null;
+                object health, live, mode;
+                live = mode = null;
+                if (verified)
+                {
+                    state.TryGetValue("live", out live);
+                    if (state.TryGetValue("health", out health) && health is Map)
+                        ((Map)health).TryGetValue("state", out mode);
+                }
+                string worker = false.Equals(live) ? "OFFLINE" : !true.Equals(live) ? "UNVERIFIED" :
+                    "READY".Equals(mode) ? "LIVE_READY_REPORTED" : "LIVE_HEALTH_UNCONFIRMED";
+                return new Map { {"parent_verified",true}, {"pins",parentCount},
+                    {"child_query_verified",verified}, {"worker",worker},
+                    {"stopped_reported",verified && "STOPPED".Equals(mode)}, {"entrypoint","harness"} };
+            }
+        }
+    }
+}

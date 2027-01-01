@@ -14,6 +14,8 @@ sealed class Dashboard : Form
     readonly Button refresh, copy, jobs, inspect, runPlan, stopPlan;
     readonly ComboBox activity = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList,
         AccessibleName = "This session's file tasks and agent receipt checks", Enabled = false };
+    readonly List<Record> history = new List<Record>();
+    readonly TextBox search = new TextBox { AccessibleName = "Search session activity", Enabled = false };
     readonly Timer sampling = new Timer { Interval = 2000 };
     readonly Stopwatch sample = new Stopwatch();
     TimeSpan lastCpu;
@@ -42,6 +44,9 @@ sealed class Dashboard : Form
     }
     public Dashboard()
     {
+        SuspendLayout();
+        AutoScaleDimensions = new SizeF(96, 96);
+        AutoScaleMode = AutoScaleMode.Dpi;
         Text = "Zenny Harness";
         Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(245, 248, 250);
@@ -72,17 +77,28 @@ sealed class Dashboard : Form
             using (var dialog = new DetachedDialog()) dialog.ShowDialog(this);
         };
         Line("Session activity", 24, 244, 147, 27, 10, true);
-        activity.SetBounds(174, 240, 538, 30);
+        activity.SetBounds(174, 240, 312, 30);
+        activity.DropDownWidth = 538;
         activity.Anchor = Wide;
         activity.SelectedIndexChanged += delegate {
             var item = activity.SelectedItem as Record;
             if (item != null) result.Text = item.Details;
         };
         Controls.Add(activity);
+        var searchLabel = Line("Search", 498, 244, 64, 27, 10);
+        searchLabel.Anchor = search.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        search.SetBounds(563, 240, 149, 30);
+        search.TextChanged += delegate { FilterHistory(); };
+        search.KeyDown += delegate(object sender, KeyEventArgs e) {
+            if (e.KeyCode != Keys.Escape) return;
+            search.Clear();
+            e.SuppressKeyPress = true;
+        };
+        Controls.Add(search);
         result = new TextBox {
             Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
             Location = new Point(24, 278), Size = new Size(688, 134),
-            Anchor = Wide | AnchorStyles.Bottom, AccessibleName = "Task details",
+            Anchor = Wide, AccessibleName = "Task details",
             BackColor = Color.White, ForeColor = Ink, BorderStyle = BorderStyle.FixedSingle,
             Text = "Copy files without overwriting existing content. Choose a trusted JSON plan below for a batch.\r\n\r\nUse View jobs for detached browser and report workers, or Export reports for report history."
         };
@@ -141,12 +157,25 @@ sealed class Dashboard : Form
         icon.ContextMenuStrip.Items.Add("Open", null, delegate { RestoreWindow(); });
         icon.ContextMenuStrip.Items.Add("Exit", null, delegate { Application.Exit(); });
         FormClosed += delegate { Application.ExitThread(); };
+        ResumeLayout(true);
     }
+    protected override void OnLayout(LayoutEventArgs e)
+    {
+        base.OnLayout(e);
+        // Framework WinForms can scale a multiline edit's bottom anchor
+        // twice at 200%. Use the actual scaled form and footer positions.
+        if (result == null || planName == null) return;
+        int gap = Math.Max(1, Font.Height);
+        int height = planName.Top - gap - result.Top;
+        if (height > 0 && result.Height != height) result.Height = height;
+    }
+
     void SetIdle(bool idle)
     {
         jobs.Enabled = copy.Enabled = inspect.Enabled = idle;
+        search.Enabled = idle && history.Count != 0;
+        if (!idle) { search.Clear(); activity.SelectedIndex = -1; }
         activity.Enabled = idle && activity.Items.Count != 0;
-        if (!idle) activity.SelectedIndex = -1;
         runPlan.Enabled = idle && inspectedHash != null;
         stopPlan.Enabled = false;
     }
@@ -156,12 +185,31 @@ sealed class Dashboard : Form
         public override string ToString() { return Summary; }
     }
 
+    void FilterHistory()
+    {
+        string term = search.Text;
+        activity.BeginUpdate();
+        try
+        {
+            activity.Items.Clear();
+            foreach (var item in history)
+                if (item.Summary.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    item.Details.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0)
+                    activity.Items.Add(item);
+            if (activity.Items.Count > 0) activity.SelectedIndex = 0;
+            else result.Text = "No matching activity. Press Esc to clear the search.";
+            activity.Enabled = search.Enabled && activity.Items.Count > 0;
+        }
+        finally { activity.EndUpdate(); }
+    }
+
     void RecordResult(string operation, string state, string details)
     {
         var item = new Record {
             Summary = DateTime.Now.ToString("T") + "    " + operation + "    " + state,
             Details = details
         };
+        history.Insert(0, item);
         activity.Items.Insert(0, item);
         activity.SelectedIndex = 0;
     }

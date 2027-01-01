@@ -1,7 +1,7 @@
 # Run from a trusted checkout. Build and verify beside the target on the same volume.
 param([Parameter(Mandatory=$true)][string]$Directory, [switch]$Rollback,
       [string]$ExpectedSha256, [string]$PythonPath, [string]$PythonSha256, [string]$AgentSha256,
-      [switch]$Recover)
+      [switch]$Recover, [string]$RuntimePins)
 $ErrorActionPreference = 'Stop'
 if ($Rollback -and $Recover) { throw 'Choose either -Rollback or -Recover' }
 if ($Rollback -and $ExpectedSha256 -notmatch '\A[0-9a-f]{64}\z') {
@@ -84,16 +84,23 @@ try {
     } else {
         $config = Join-Path $root 'python.path'
         $agent = Join-Path (Split-Path $root -Parent) 'ZennyUniversalAgent\agent.py'
-        if ($PythonPath -or $PythonSha256 -or $AgentSha256 -or
-            ([IO.File]::Exists($config) -and [IO.File]::Exists($agent))) {
+        if ($RuntimePins) {
+            $dir = Split-Path $agent -Parent
+            $verified = foreach ($component in 'manifest.json','child-manifest.json','child_backend.py') {
+                (Get-FileHash -LiteralPath (Join-Path $dir $component)).Hash
+            }
+            if (($verified -join ' ') -ne $RuntimePins -or $AgentSha256) { throw 'Device binding mismatch' }
+        }
+        if ($PythonPath -or $PythonSha256 -or $AgentSha256 -or $RuntimePins -or
+            [IO.File]::Exists($config)) {
             if ($PythonPath -notmatch '\A[A-Za-z]:\\[^:]+\z' -or
                 $PythonPath -cne [IO.File]::ReadAllText($config).Trim() -or
                 $PythonSha256 -ne (Get-FileHash -LiteralPath $PythonPath).Hash -or
-                $AgentSha256 -ne (Get-FileHash -LiteralPath $agent).Hash) {
-                throw 'Preserving the configured diagnostic requires its reviewed interpreter path and Python and agent pins'
+                (!$RuntimePins -and $AgentSha256 -ne (Get-FileHash -LiteralPath $agent).Hash)) {
+                throw 'Preserving a configured installation requires the reviewed Python path, interpreter digest and runtime or agent pins'
             }
         }
-        $digest = & "$PSScriptRoot/build.ps1" $stage -PythonPath $PythonPath -PythonSha256 $PythonSha256 -AgentSha256 $AgentSha256 | Select-Object -Last 1
+        $digest = & "$PSScriptRoot/build.ps1" $stage -PythonPath $PythonPath -PythonSha256 $PythonSha256 -AgentSha256 $AgentSha256 -RuntimePins $RuntimePins | Select-Object -Last 1
         $notices = Join-Path $root ("notices-" + $digest)
         [void][IO.Directory]::CreateDirectory($notices)
         foreach ($name in 'DeskDive-LICENSE-APACHE.txt','DeskDive-LICENSE-MIT.txt','DeskDive-NOTICE.txt','MiniSkydive-LICENSE.txt','RESEARCH.md') {

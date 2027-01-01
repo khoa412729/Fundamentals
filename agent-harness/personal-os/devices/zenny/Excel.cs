@@ -171,8 +171,7 @@ internal static class Excel
         {
             Release(sheet);
             Release(sheets);
-            try { Invoke(book, "Close", Call, false); }
-            finally { Release(book); }
+            Finish(book, "Close", false);
         }
     }
 
@@ -256,9 +255,114 @@ internal static class Excel
             Release(cell);
             Release(sheet);
             Release(sheets);
-            try { Invoke(book, "Close", Call, false); }
-            finally { Release(book); }
+            Finish(book, "Close", false);
         }
+    }
+
+    // Office can reject a call while busy. Do not treat generic Excel
+    // errors, transport loss or a semantic mismatch as a transient refusal.
+    static int? BusyCode(Exception error)
+    {
+        while (error is TargetInvocationException && error.InnerException != null)
+            error = error.InnerException;
+        var com = error as COMException;
+        if (com == null) return null;
+        switch (unchecked((uint)com.ErrorCode))
+        {
+            case 0x80010001: // RPC_E_CALL_REJECTED
+            case 0x8001010A: // RPC_E_SERVERCALL_RETRYLATER
+            case 0x800AC472: // Excel VBA_E_IGNORE
+                return com.ErrorCode;
+            default: return null;
+        }
+    }
+
+    static void Finish(object owner, string operation, params object[] args)
+    {
+        try
+        {
+            try { Invoke(owner, operation, Call, args); }
+            catch (Exception error)
+            {
+                if (!BusyCode(error).HasValue) throw;
+                System.Threading.Thread.Sleep(150);
+                Invoke(owner, operation, Call, args);
+            }
+        }
+        catch (Exception error)
+        {
+            // A failing finally must never turn a cell mismatch into a
+            // retryable read, or let another session hide failed cleanup.
+            throw new InvalidOperationException("Excel cleanup failed", error);
+        }
+        finally { Release(owner); }
+    }
+
+    static void WithBooks(Action<object> action)
+    {
+        object app = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application", true));
+        object books = null;
+        try
+        {
+            Invoke(app, "Visible", Set, false);
+            Invoke(app, "DisplayAlerts", Set, false);
+            Invoke(app, "EnableEvents", Set, false);
+            Invoke(app, "AutomationSecurity", Set, 3);
+            books = Invoke(app, "Workbooks", Get);
+            action(books);
+        }
+        finally
+        {
+            Release(books);
+            Finish(app, "Quit");
+        }
+    }
+
+    static int? VerifyPublished(string target, string expected, Action readOnly)
+    {
+        // Keep writers and replacement out through both readbacks. Check
+        // the bytes before opening in Excel, including on a recovery read.
+        using (var file = File.OpenRead(target))
+        {
+            if (Zenny.Hash(file) != expected) throw new InvalidDataException("Published workbook differs");
+            int? recovered = null;
+            try { readOnly(); }
+            catch (Exception error)
+            {
+                recovered = BusyCode(error);
+                if (!recovered.HasValue) throw;
+                System.Threading.Thread.Sleep(150);
+                if (Zenny.Hash(file) != expected) throw new InvalidDataException("Published workbook changed");
+                readOnly();
+            }
+            if (Zenny.Hash(file) != expected) throw new InvalidDataException("Published workbook changed");
+            return recovered;
+        }
+    }
+
+    static int? Publish(string target, Action<object, string> write, Action<object, string> verify)
+    {
+        string stage = Path.Combine(Path.GetDirectoryName(target),
+            ".zh-" + Guid.NewGuid().ToString("N") + ".xlsx");
+        string digest = null;
+        try
+        {
+            WithBooks(delegate(object books) {
+                write(books, stage);
+                using (var file = File.OpenRead(stage))
+                {
+                    verify(books, stage);
+                    digest = Zenny.Hash(file);
+                }
+            });
+            File.Move(stage, target);
+        }
+        finally { if (File.Exists(stage)) File.Delete(stage); }
+        // A fresh Excel session reads the published name. Neither SaveAs,
+        // SaveCopyAs nor the non-replacing move is inside the retry path.
+        return VerifyPublished(target, digest, delegate {
+            WithBooks(delegate(object books) { verify(books, target); });
+        });
     }
 
     internal static object Replace(string source, string target, int row, int column,
@@ -274,37 +378,16 @@ internal static class Excel
             throw new ArgumentException();
         if (File.Exists(target)) throw new IOException("Destination exists");
         string address = Column(column) + row.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        string stage = Path.Combine(Path.GetDirectoryName(target),
-            ".zh-" + Guid.NewGuid().ToString("N") + ".xlsx");
         using (var input = File.OpenRead(source))
         {
             CheckPackage(input);
-            object app = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application", true));
-            object books = null;
-            try
-            {
-                Invoke(app, "Visible", Set, false);
-                Invoke(app, "DisplayAlerts", Set, false);
-                Invoke(app, "EnableEvents", Set, false);
-                Invoke(app, "AutomationSecurity", Set, 3);
-                books = Invoke(app, "Workbooks", Get);
-                try
-                {
-                    EditCell(books, source, address, expected, desired, stage);
-                    using (var copy = File.OpenRead(stage)) CheckPackage(copy);
-                    EditCell(books, stage, address, desired, null, null);
-                    File.Move(stage, target);
-                }
-                finally { if (File.Exists(stage)) File.Delete(stage); }
-                EditCell(books, target, address, desired, null, null);
-                return new { status = "VERIFIED", row, column };
-            }
-            finally
-            {
-                Release(books);
-                try { Invoke(app, "Quit", Call); }
-                finally { Release(app); }
-            }
+            int? recoveredReadHresult = Publish(target,
+                delegate(object books, string stage) { EditCell(books, source, address, expected, desired, stage); },
+                delegate(object books, string path) {
+                    using (var copy = File.OpenRead(path)) CheckPackage(copy);
+                    EditCell(books, path, address, desired, null, null);
+                });
+            return new { status = "VERIFIED", row, column, recoveredReadHresult };
         }
     }
 
@@ -318,35 +401,13 @@ internal static class Excel
         if (inspect && !File.Exists(target)) throw new FileNotFoundException();
         int columns;
         string[][] rows = Read(source, out columns);
-        string stage = Path.Combine(Path.GetDirectoryName(target),
-            ".zh-" + Guid.NewGuid().ToString("N") + ".xlsx");
-        object app = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application", true));
-        object books = null;
-        try
-        {
-            Invoke(app, "Visible", Set, false);
-            Invoke(app, "DisplayAlerts", Set, false);
-            Invoke(app, "EnableEvents", Set, false);
-            Invoke(app, "AutomationSecurity", Set, 3);
-            books = Invoke(app, "Workbooks", Get);
-            if (!inspect)
-            {
-                try
-                {
-                    Workbook(books, stage, rows, columns, true);
-                    Workbook(books, stage, rows, columns, false);
-                    File.Move(stage, target);
-                }
-                finally { if (File.Exists(stage)) File.Delete(stage); }
-            }
-            Workbook(books, target, rows, columns, false);
-            return new { status = "VERIFIED", rows = rows.Length, columns, inspect };
-        }
-        finally
-        {
-            Release(books);
-            try { Invoke(app, "Quit", Call); }
-            finally { Release(app); }
-        }
+        int? recoveredReadHresult = null;
+        if (inspect)
+            WithBooks(delegate(object books) { Workbook(books, target, rows, columns, false); });
+        else
+            recoveredReadHresult = Publish(target,
+                delegate(object books, string path) { Workbook(books, path, rows, columns, true); },
+                delegate(object books, string path) { Workbook(books, path, rows, columns, false); });
+        return new { status = "VERIFIED", rows = rows.Length, columns, inspect, recoveredReadHresult };
     }
 }

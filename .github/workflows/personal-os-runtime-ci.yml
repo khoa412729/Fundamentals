@@ -141,3 +141,25 @@ jobs:
           }
           python -B "$app/session_isolation_test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'Session isolation failed' }
+  zenny-continuity:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $app = 'agent-harness/personal-os/devices/zenny'
+          $out = Join-Path $env:RUNNER_TEMP 'ZennyContinuity'
+          & "$app/build.ps1" $out
+          foreach ($name in 'ExcelVerificationTest','DashboardDesktopTest') {
+            & "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$out\$name.exe" (Resolve-Path "$app/$name.cs").Path
+            if ($LASTEXITCODE) { throw "$name compilation failed" }
+            & "$out\$name.exe" "$out\ZennyHarness.exe"
+            if ($LASTEXITCODE) { throw "$name failed" }
+          }
+          foreach ($name in 'device','portable_handoff') {
+            python -B "$app/${name}_test.py"
+            if ($LASTEXITCODE) { throw "$name failed" }
+          }
