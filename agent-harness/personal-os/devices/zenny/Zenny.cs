@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.22.0.0")]
+[assembly: AssemblyVersion("0.23.0.0")]
 
 static class Zenny
 {
@@ -117,12 +117,16 @@ static class Zenny
     {
         stage = "BINDING";
         var assembly = Assembly.GetExecutingAssembly();
-        string[] pins;
-        using (var binding = assembly.GetManifestResourceStream("diagnostics.pins"))
+        var pins = Device.Pins();
+        if (pins == null || (pins.Length != 3 && pins.Length != 5)) return null;
+        if (pins.Length == 5 && !receipts)
         {
-            if (binding == null) return null;
-            using (var reader = new StreamReader(binding)) pins = reader.ReadToEnd().Split(' ');
-            if (pins.Length != 3) return null;
+            stage = "DEVICE";
+            var clock = Stopwatch.StartNew();
+            var result = Device.Invoke(new [] { "child", "status" }, true);
+            stage = "RESULT";
+            result["elapsed_ms"] = (int)clock.ElapsedMilliseconds;
+            return result;
         }
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string agent = Path.GetFullPath(Path.Combine(root, @"..\ZennyUniversalAgent\agent.py"));
@@ -180,7 +184,7 @@ static class Zenny
         try { return Agent(receipts); } catch (Exception) { return null; }
     }
 
-    internal const string Version = "0.22.0";
+    internal const string Version = "0.23.0";
     internal static object Status(bool diagnostic = true)
     {
         return new { version = Version, processors = Environment.ProcessorCount,
@@ -198,6 +202,16 @@ static class Zenny
     {
         try
         {
+            if (args.Length > 0 && (args[0] == "child" || args[0] == "handoff"))
+            {
+                var result = Device.Invoke(args);
+                Print(result);
+                switch (result["status"] as string)
+                {
+                    case "VERIFIED": case "PREPARED": case "IMPORTED": case "ACKNOWLEDGED": return 0;
+                    default: return 1;
+                }
+            }
             if (args.Length == 4 && args[0] == "office-worker" && args[3] == "edit")
             {
                 using (var watchdog = Office.EditWatchdog())
@@ -309,7 +323,7 @@ static class Zenny
                     Print(new { status = "RENDERED", controls = form.Controls.Count });
                 }
             }
-            else { Print(new { usage = "dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word-pdf SOURCE.docx TARGET.pdf SHA256 | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | mcp-task PLAN SHA256 | mcp-report SOURCE DIRECTORY SHA256 pdf|both|office | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | native-status | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "child OP [PLAN] | handoff prepare/import/ack | dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word-pdf SOURCE.docx TARGET.pdf SHA256 | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | mcp-task PLAN SHA256 | mcp-report SOURCE DIRECTORY SHA256 pdf|both|office | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | native-status | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Exception e) { Print(new { status = "FAILED", error = e.GetType().Name, code = e.HResult }); return 1; }

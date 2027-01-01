@@ -128,6 +128,15 @@ class ReportDialogTest
             if (history.Items.Count != 5 || !history.Enabled) throw new Exception("Missing activity history");
             history.SelectedIndex = 2;
             if (!Field("result").Text.Contains("Plan changed")) throw new Exception("Recall failed");
+            Field("search").Text = "changed";
+            if (!history.Enabled || history.Items.Count != 1 || !Field("result").Text.Contains("Plan changed"))
+                throw new Exception("Activity search");
+            Field("search").Text = "no such task";
+            if (history.Enabled || !Field("search").Enabled || !Field("result").Text.Contains("No matching"))
+                throw new Exception("Empty search");
+            Field("search").Text = "";
+            if (history.Items.Count != 5 || !history.Enabled || !Field("result").Text.Contains("1/1 verified"))
+                throw new Exception("Clear activity search");
             Console.WriteLine("PASS hidden dashboard layout, resize, resource sampling, worker status, activity and copy plan binding");
         }
     }

@@ -41,10 +41,36 @@
 | 0.20.0 Runtime safeguards | ZH-03/05/06/07/08/10 | [Scoped task invocation](zenny/README.md#launch-a-single-task-from-codex-or-claude-code), worker environment, diagnostic and rollback pins. Previous version. [Device checks and remaining limits](#runtime-acceptance). |
 | 0.21.0 Disclosure | ZH-03/07/08/10 | [Selection screening](zenny/README.md#disclosure-checks-in-0210) and separate temporary directories. Audited, retained as the rollback image. |
 | 0.22.0 Operations | ZH-06/07/10 | [Upgrade recovery and reconnect claims](https://github.com/khoa412729/Fundamentals/pull/228). Scoped Edge checks passed on the installed build. |
+| 0.23.0 Continuity | ZH-04/05/06/07/08/10 | [Harness worker dispatch, portable reports, dashboard input, Excel readback and restart verification](zenny/README.md#device-entry-point-and-report-handoff). |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
 ## Runtime acceptance
+
+### 0.23.0 continuity checks
+
+**1 January 2027 ICT · staging.** The integrated Harness queried the stopped
+worker, checked 25 parent pins and read the prior receipt counts. A disposable
+installation without agent.py rejected changed dependencies, a missing
+binding on upgrade and unsupported commands. Keep the shared worker, local
+history and rollback files. Live session actions remain outside this check.
+
+- A visible test window on a separate desktop exposed a layout overlap at
+  192 DPI. After the fix the 96 and 192 DPI runs passed Vietnamese search,
+  caret placement, wheel scrolling, Escape and resize using targeted Win32
+  messages. Physical keyboard and pointer input on the main desktop were
+  outside the test.
+- A real Excel workbook was published once and verified in a fresh session
+  after an injected busy read. Checks rejected changed bytes and mismatched
+  cells. The original intermittent failure has no confirmed cause.
+- Zenny and POCO exchanged a synthetic TSV over the existing relay. POCO
+  imported it twice without rewriting it, appended a readback row and sent
+  a new packet back. Each sender checked the corresponding receipt and the
+  returned content matched. This was an operator-mediated data transfer.
+- A practice run rejected same-boot verification and then resumed just the
+  missing workbook under the practice flag. Real restart evidence requires a
+  later Windows boot and a check of the preserved files.
+
 
 **1 January 2027 ICT · 0.22.0 observed after a separate upgrade.**
 Following [#228](https://github.com/khoa412729/Fundamentals/pull/228) at `c04d836`,
@@ -238,10 +264,10 @@ The status command projects only selected fields. Exit success means the project
 | ZH-04 PARTIAL | Word and Excel reopened real exports. Word PDF print and external IDLE Open verified on pinned copies. The live issue with empty fields was resolved for new exports. Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
 | ZH-05 PARTIAL | Four overlapping application requests verified with independent output checks. No foreground events or clipboard update messages in the observed intervals | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
 | ZH-06 PARTIAL | Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
-| ZH-07 PARTIAL | Codex bound copy and a synthetic POCO round trip. Claude Code found the bound tool but hit a usage limit before invoking it. | Verify the bound Claude invocation when usage is available. Persistent adoption and unattended device handoff unverified. |
-| ZH-08 PARTIAL | Hidden tests covered dashboard layout and resize, session activity, resource sampling, worker states, stale plans, progress and job history. | Confirm visible use at the owner's display scale. |
+| ZH-07 PARTIAL | Codex bound copy and a two-way POCO report transfer with acknowledgements. Claude Code found the bound tool but hit a usage limit before invoking it. | Verify the bound Claude invocation when usage is available. Persistent adoption and unattended device handoff unverified. |
+| ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. | Verify physical input in normal use. |
 | ZH-09 PARTIAL | Concurrent print and release checks took 7.74 s once. Cooperative recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
-| ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. Universal Agent retained. | Verify normal adoption, sustained coexistence and parity before migration. Check reboot recovery in a suitable maintenance window. |
+| ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. Direct worker dispatch verified on staging. | Verify live-session parity before retiring the shared runtime. Check reboot recovery in a suitable maintenance window. |
 
 ## Technical references
 
