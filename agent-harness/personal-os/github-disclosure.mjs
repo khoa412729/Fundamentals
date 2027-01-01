@@ -1,23 +1,16 @@
 // Trusted launcher only. The model gets execute/cancel, never a token, the
 // constructor, the receipt store, a mutable request or an unrestricted fetch.
 import {bindDisclosure} from './disclosure.mjs';
+import {recordAttempt as record} from './disclosure-claim.mjs';
 import inspect from './devices/zenny/Sensitive.cjs';
 import {createHash} from 'node:crypto';
-import {openSync, closeSync, writeFileSync, fsyncSync, readFileSync, existsSync} from 'node:fs';
+import {readFileSync, existsSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 
 const sha = s => createHash('sha256').update(s).digest('hex');
 const commit = /^[a-f0-9]{40}$/;
 const label = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
 const stages = ['observed','selected','attempted','sent','committed'];
-
-function record(path, data) {
-  const fd = openSync(path, 'wx', 0o600);
-  try {
-    writeFileSync(fd, JSON.stringify(data));
-    fsyncSync(fd);
-  } finally { closeSync(fd); }
-}
 
 // A reservation survives network loss and process restart. Receipts are local
 // evidence only. Reconciliation always reads the actual service.
