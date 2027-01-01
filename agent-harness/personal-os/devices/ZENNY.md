@@ -96,6 +96,56 @@ against its manifest. Kept installation digests and recovery copies locally.
 
 Keep the independent pre-upgrade 0.19.0 digest and use the [installer rollback procedure](zenny/README.md#installation-from-trusted-source) only after checking active work and the previous image. Do not overwrite later changes.
 
+## 0.22.0 deployment and workflow checks
+
+**1 January 2027 ICT · 0.22.0 installed · PARTIAL for production.** Both
+[Windows and Linux CI](https://github.com/khoa412729/Fundamentals/actions/runs/53079996687)
+passed for [#228](https://github.com/khoa412729/Fundamentals/pull/228).
+Compared 64 source files, including the diagnostic readers, with the reviewed
+Git blobs after restoring their original line endings. Verified the prior
+interpreter and agent pins, Python signature and idle client state before
+installation. The audit matched the installed image, previous 0.21.0 image,
+five notices and version. No recovery marker remained. The parent verified
+25 pins. The child remained stopped. For rollback use the independently
+recorded pre-upgrade 0.21.0 digest with the
+[installer](zenny/README.md#installation-from-trusted-source) after checking
+active work. Earlier recovery instructions apply to their dated builds only.
+
+- **Recovery.** A disposable installer exited after replacing the live image.
+  A wrong pin left the files unchanged. Recovery restored the original,
+  retained the displaced image and handled both missing and already restored
+  live files. Upgrade with a mapped worker, rollback and restore also passed.
+  These checks did not restart the machine or roll back the live installation.
+- **Dashboard.** Hidden Windows tests checked resize and layout, CPU and
+  memory sampling, worker status, session history, stale plan rejection and
+  recent job ordering. Visible use by the owner remains unverified.
+- **Handoff.** A fresh client inspected an exported PDF, reconciled a copy
+  after losing the reply and detected a later edit. A second Edge process
+  using the same plan in the same directory did not repeat the loopback POST.
+  The claim only records an attempt. Verify the destination before authorizing
+  a fresh plan. Codex app-server invoked a scoped copy and refused replay.
+  POCO generated a synthetic UTF-8 fixture and verified the bytes returned
+  through the cloud-assisted relay after the staging copy. This covered one
+  explicit round trip. Claude Code connected and discovered the bound tool
+  on a preliminary build but hit its usage limit before invoking it.
+- **Office.** A staging concurrency check failed on its seventh run with an
+  Excel error and one unattributed foreground event. Both independent XML
+  inspection and a fresh Excel read verified all 134 rows of the same file.
+  Its digest and write time were unchanged. The cause remains open.
+  [The concurrency check](zenny/isolation_test.py) now reports the failure
+  phase, available launcher code and a separate XML check. It preserves the
+  failed result and never retries the export.
+  On the installed image one interruption test missed its timing window.
+  A fresh run terminated only its own launcher, preserved the pending Word
+  file, reused the verified PDF, and completed the missing workbook.
+  Independent Office XML readback matched the source.
+- **Installed concurrency.** All 12 four-application batches passed on the
+  installed 0.22.0. IDLE, Edge, Word and Excel requests overlapped for
+  1.38–2.48 seconds per batch. No foreground events, clipboard notifications or input activity
+  during the overlap were recorded. The raw clipboard sequence was unavailable.
+  This does not establish coexistence
+  during sustained human input. Keep Universal Agent until parity is verified.
+
 ## 31 December 2026 local workflow acceptance
 
 **Earlier baseline.** The installed version at this checkpoint was 0.19.0 from
@@ -188,10 +238,10 @@ The status command projects only selected fields. Exit success means the project
 | ZH-04 PARTIAL | Word and Excel reopened real exports. Word PDF print and external IDLE Open verified on pinned copies. The live issue with empty fields was resolved for new exports. Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
 | ZH-05 PARTIAL | Four overlapping application requests verified with independent output checks. No foreground events or clipboard update messages in the observed intervals | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
 | ZH-06 PARTIAL | Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
-| ZH-07 PARTIAL | Cloud via RDC, local MCP reconnect, GitHub CLI and independent browser job. [Bound report check](zenny/README.md#inspect-one-report-from-a-client) invoked by both signed-in clients | Persistent adoption and cross-device jobs unverified. No automatic peer switch. |
-| ZH-08 PARTIAL | TSV picker and recovery controls delivered. Hidden event handlers tested for pinned readback, stale plans, progress and detached job discovery. Visible user interaction unverified | Use the unified app roadmap above for the current UI plan. |
+| ZH-07 PARTIAL | Codex bound copy and a synthetic POCO round trip. Claude Code found the bound tool but hit a usage limit before invoking it. | Verify the bound Claude invocation when usage is available. Persistent adoption and unattended device handoff unverified. |
+| ZH-08 PARTIAL | Hidden tests covered dashboard layout and resize, session activity, resource sampling, worker states, stale plans, progress and job history. | Confirm visible use at the owner's display scale. |
 | ZH-09 PARTIAL | Concurrent print and release checks took 7.74 s once. Cooperative recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
-| ZH-10 PARTIAL | Three real local workflows and audited upgrade. Universal Agent retained | Verify ordinary user adoption, sustained input coexistence and application parity before migration. |
+| ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. Universal Agent retained. | Verify normal adoption, sustained coexistence and parity before migration. Check reboot recovery in a suitable maintenance window. |
 
 ## Technical references
 

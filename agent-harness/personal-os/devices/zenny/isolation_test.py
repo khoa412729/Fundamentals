@@ -14,6 +14,8 @@ interval only. No claim of private clipboard or concurrent human input.
 The measured overlap is between outstanding requests, not CPU execution.
 No input injection, clipboard contents, window titles or input payloads.
 Failed workers leave ZennyIsolation-* under the local temporary directory.
+A separate XML readback of an existing output never turns a failure into
+a pass. The failure phase distinguishes the launcher from file validation.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -29,6 +31,7 @@ import tempfile
 import time
 from xml.etree import ElementTree as ET
 import zipfile
+import zlib
 
 
 def require(condition):
@@ -209,6 +212,21 @@ def check_xlsx(path, text):
         require(actual == {"A" + str(i): s for i, s in enumerate(text.split("\n"), 1) if s})
 
 
+def inspect_output(path, text, check):
+    """Only inspect the generated fixture. Never open Office or retry the export."""
+    try:
+        before = (path.stat().st_mtime_ns, digest(path))
+        check(path, text)
+        if (path.stat().st_mtime_ns, digest(path)) != before:
+            return "CHANGED"
+        return "MATCH"
+    except FileNotFoundError:
+        return "MISSING"
+    except (ValueError, KeyError, IndexError, TypeError, ET.ParseError,
+            zipfile.BadZipFile, EOFError, zlib.error, OSError, RuntimeError):
+        return "UNVERIFIED"
+
+
 def run(exe, pin):
     require(digest(exe) == pin)
     text = Path(__file__).with_name("DeskDive-NOTICE.txt").read_text(encoding="utf-8-sig").rstrip("\n")
@@ -219,8 +237,10 @@ def run(exe, pin):
     source.write_bytes(text.encode())
     sha = digest(source)
     intervals = {}
+    phases = {}
+    diagnostics = {}
 
-    def call(*args):
+    def call(*args, office_app=None):
         with subprocess.Popen([exe, *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.DEVNULL) as process:
             monitor.pids.add(process.pid)
@@ -229,7 +249,19 @@ def run(exe, pin):
             except subprocess.TimeoutExpired:
                 process.kill()
                 raise
+            if office_app:
+                phases[office_app] = "launcher"
+                diagnostics[office_app] = dict(exitCode=process.returncode)
+                if process.returncode:
+                    try:
+                        reply = json.loads(data)
+                        if type(reply.get("code")) is int:
+                            diagnostics[office_app]["launcherHresult"] = reply["code"]
+                    except (ValueError, AttributeError):
+                        pass
             require(process.returncode == 0)
+            if office_app:
+                phases[office_app] = "response"
             return json.loads(data)
 
     def idle():
@@ -261,7 +293,9 @@ def run(exe, pin):
 
     def office(app, ext, check):
         target = root / ("notice." + ext)
-        require(call(app, source, target)["status"] == "VERIFIED")
+        phases[app] = "start-or-wait"
+        require(call(app, source, target, office_app=app)["status"] == "VERIFIED")
+        phases[app] = "file-readback"
         check(target, text)
 
     def timed(key, action, *args):
@@ -282,6 +316,12 @@ def run(exe, pin):
     row = monitor.summary(max(t[0] for t in intervals.values()), min(t[1] for t in intervals.values()))
     row["elapsedMs"] = round((time.monotonic() - start) * 1000, 1)
     row["errors"] = {key: type(job.exception()).__name__ for key, job in jobs.items() if job.exception()}
+    for app, ext, check in (("excel", "xlsx", check_xlsx), ("word", "docx", check_docx)):
+        if app in row["errors"]:
+            detail = diagnostics.get(app, {})
+            detail["phase"] = phases.get(app, "unknown")
+            detail["xmlAfterRun"] = inspect_output(root / ("notice." + ext), text, check)
+            row.setdefault("officeFailures", {})[app] = detail
     row["effectsVerified"] = [key for key in jobs if key not in row["errors"]]
     row["distinctDesktops"] = len(monitor.desktops) == 2 and monitor.original not in monitor.desktops
     row["inputsIntact"] = digest(source) == sha and digest(exe) == pin
