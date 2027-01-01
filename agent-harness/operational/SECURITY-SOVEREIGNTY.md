@@ -192,6 +192,18 @@ or subscription savings inferred. Keep UE-01–06 and use the controls on demand
 | SS-59 | Verify portable delivery on both devices | Wrong recipient, deletion, missing ACK and restart · 240, 242, 247 | Round trip and separate Windows sender drill | Cross-model task completion |
 | SS-60 | Exercise document selection through interrupted export | Local backup, lost session, changed destination, single effect · 251 | Separate live component drills | End-to-end provider outage and independent recovery |
 
+### Runtime follow-up
+
+1 January 2027 ICT. Keep SS-00–06 and the earlier evidence above in scope. These additions narrow individual gaps. Recheck only changed inputs. Keep account and endpoint observations private.
+
+* **SS-31, 34, 36, 47.** [#254](https://github.com/khoa412729/Fundamentals/pull/254) adds separate Windows IP-family counts, resolver template observations, active threat totals and secondary boot and volume indicators. Checked the PowerShell projection on Windows and exercised unavailable and disconnected inputs. A configured template cannot establish encrypted traffic. A secondary indication cannot certify firmware or disk status.
+* **SS-39, 43, 49.** [#256](https://github.com/khoa412729/Fundamentals/pull/256) screens one reviewed Git commit before creating a new branch. The [bound GitHub route](../personal-os/GITHUB-DISCLOSURE.md#publishing-a-fresh-branch) published fresh branches with exact ref readback. PR verification rechecks the actor and repository. Tests cover changed account, recipient, branch, credentials, stale decisions and interruption at the relevant layers. Other Git clients and direct model or connector calls remain independent.
+* **SS-41.** [POCO #115](https://github.com/khoa412729/POCO/pull/115) at `e6065d5` passed [main CI](https://github.com/khoa412729/POCO/actions/runs/53095300420). [POCO #116](https://github.com/khoa412729/POCO/pull/116) exercises scoped updates through workbook, archive, enrollment and tool schema fixtures. Fresh scripts-disabled installs verified registry signatures on the installed platform selection. Record attestation coverage separately. Repeat on changed pins. The main branch and the installed phone application have separate identities.
+* **SS-42, 52, 59.** A synthetic checkpoint from Codex with pinned Git objects resumed offline in a fresh Debian process. Seven mismatches were rejected. The installed Claude Code SDK reported the selected disposable memory file in isolated context. This proves availability only. No model turn, provider change or quota event was exercised.
+* **SS-54.** [#255](https://github.com/khoa412729/Fundamentals/pull/255) adds aggregate classification to the [existing private history scan](../resource/ASSET-RECEIPTS.md#private-history-review--ss-14-ss-18). Rechecked all four repository snapshots with the same aggregate verdicts before and after triage. Test-looking aliases, file signatures and reserved example addresses never authorize publication. Inspect uncertain results locally.
+
+Keep the private attempt store across interrupted sessions. For a new target or changed account, reconcile any earlier effect first. Revert scoped changes through a reviewed commit. Preserve installed software, current device sessions, account grants and repository visibility during evidence collection.
+
 ### Ecosystem revisions
 
 The table identifies the reviewed PR head checks and the corresponding merge on main. For rechecks use [observation-receipt.py](../resource/observation-receipt.py) with `route --help`. Compare both Actions responses to separately retained pins and the expected jobs from the reviewed workflow. Inspect the underlying outcome of any device record. Recheck only affected layers on change.

@@ -21,6 +21,8 @@ Use a distinct inventory per repository. Supply `private`, `internal`, `mixed` o
 
 ## Private history review · SS-14, SS-18
 
+Add `--triage` to the history command below for private counts by signal, historical name category and format hint. It rechecks flagged and opaque content even on a cache hit. The highest applicable category can hide other matches. A file can have several names. The test-name indicator summarizes all observed aliases. Keep the trusted cache, repository, paths and results local. A hint does not establish readability, credential validity or permission to publish.
+
 ```sh
 python3 -B "$tool" history "$REPO" "$PIN" --receipt "$PRIVATE/history.json" --cache "$PRIVATE/history-cache.json"
 ```
