@@ -50,6 +50,8 @@ def main():
         client = None
         connect()
         assert len(rpc("tools/list", {})["result"]["tools"]) == 37
+        for name in ("zenny_child_status", "zenny_child_workflow_start", "zenny_handoff_prepare", "zenny_art_run"):
+            assert rpc("tools/call", dict(name=name, arguments={}))["error"]["code"] == -32602
         assert tool("art", {})["fallback"] is False
         assert tool("status", {})["nativeCopy"]
         assert rpc("tools/call", dict(name="missing"))["error"]["code"] == -32602

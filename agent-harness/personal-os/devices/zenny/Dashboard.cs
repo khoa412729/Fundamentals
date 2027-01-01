@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Map = System.Collections.Generic.Dictionary<string, object>;
 
 // WinForms on the inbox Framework does not automatically retarget the
 // original form layout on a monitor change. Keep one measured baseline so
@@ -411,7 +412,7 @@ sealed class Dashboard : ViewportForm
     }
 
     readonly NotifyIcon icon = new NotifyIcon();
-    readonly Label health, resources;
+    readonly Label workerTitle, health, resources;
     readonly TextBox result, planName;
     readonly Button refresh, copy, jobs, inspect, runPlan, stopPlan;
     readonly ComboBox activity = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList,
@@ -420,6 +421,10 @@ sealed class Dashboard : ViewportForm
     readonly TextBox search = new TextBox { AccessibleName = "Search session activity", Enabled = false };
     readonly Timer sampling = new Timer { Interval = 2000 };
     readonly Stopwatch sample = new Stopwatch();
+    readonly Timer healthTimer = new Timer { Interval = 15000 };
+    readonly Func<bool, Map> readAgent;
+    bool busy, monitoring, checking, closing;
+    int observation;
     TimeSpan lastCpu;
     string manifest, inspectedHash;
     const string StopTag = "Zenny Harness dashboard stop";
@@ -448,8 +453,19 @@ sealed class Dashboard : ViewportForm
         Controls.Add(b);
         return b;
     }
-    public Dashboard()
+    static Map ReadAgent(bool receipts)
     {
+        if (receipts) return Zenny.Probe(true);
+        var pins = Device.Pins();
+        if (pins == null) return null;
+        if (pins.Length == 3) return Zenny.Probe(); // Legacy agent only.
+        return Device.Invoke(new [] { "child", "reliability-status" }, false);
+    }
+
+    public Dashboard() : this(ReadAgent) { }
+    internal Dashboard(Func<bool, Map> reader)
+    {
+        readAgent = reader;
         StartLayout(this);
         Text = "Zenny Harness";
         Font = new Font("Segoe UI", 10);
@@ -462,7 +478,7 @@ sealed class Dashboard : ViewportForm
         refresh = ActionButton("&Refresh", 450, 16, 116);
         var hide = ActionButton("Move to &tray", 576, 16, 136);
         refresh.Anchor = hide.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-        Line("Local worker", 24, 72, 330, 25, 10, true);
+        workerTitle = Line("Local worker", 24, 72, 330, 25, 10, true);
         health = Line("Checking local worker...", 24, 99, 334, 68, 10);
         health.AccessibleName = "Local worker connection";
         Line("Dashboard process", 370, 72, 342, 25, 10, true);
@@ -472,7 +488,7 @@ sealed class Dashboard : ViewportForm
         copy = ActionButton("&Copy file...", 24, 182, 148, true);
         var bundles = ActionButton("&Export reports...", 182, 182, 176);
         var detached = ActionButton("View &jobs...", 368, 182, 168);
-        jobs = ActionButton("Agent rece&ipts", 546, 182, 166);
+        jobs = ActionButton("Legacy rece&ipts", 546, 182, 166);
         jobs.Anchor = Wide;
         bundles.Click += delegate {
             using (var dialog = new ReportDialog()) dialog.ShowDialog(this);
@@ -509,14 +525,23 @@ sealed class Dashboard : ViewportForm
         Controls.Add(result);
         jobs.Click += async delegate {
             SetIdle(false);
-            result.Text = "Reading agent receipts...";
+            result.Text = "Reading legacy agent receipts...";
             try
             {
-                var data = await Task.Run(() => Zenny.Probe(true));
-                if (!IsDisposed) RecordResult("Agent receipts", data == null ? "Unavailable" : "Read",
-                    data == null ? "Agent receipts unavailable" : Zenny.Json(data));
+                Map data = null;
+                try { data = await Task.Run(() => readAgent(true)); }
+                catch (Exception) { } // A failed read is not an empty history.
+                if (closing || IsDisposed) return;
+                var counts = Value(data, "counts") as Map;
+                bool available = counts != null && !counts.ContainsKey("UNAVAILABLE");
+                if (available)
+                    foreach (object n in counts.Values)
+                        if (!(n is int) || (int)n < 0) available = false;
+                RecordResult("Legacy receipts", !available ? "Unavailable" : counts.Count == 0 ? "Empty" : "Read",
+                    !available ? "Legacy receipt history unavailable. Current worker jobs are separate." :
+                    counts.Count == 0 ? "No legacy receipts found." : "Legacy agent receipts\r\n" + Zenny.Json(counts));
             }
-            finally { if (!IsDisposed) SetIdle(true); }
+            finally { if (!closing && !IsDisposed) SetIdle(true); }
         };
         Line("File plan", 24, 439, 108, 28, 10, true).Anchor = Foot;
         planName = new TextBox { ReadOnly = true, Location = new Point(134, 435), Width = 578,
@@ -552,11 +577,10 @@ sealed class Dashboard : ViewportForm
         refresh.Click += delegate { UpdateStatus(); };
         hide.Click += delegate { StartTray(); Hide(); };
         sampling.Tick += delegate { SampleResources(); };
-        VisibleChanged += delegate {
-            sampling.Enabled = Visible;
-            sample.Reset();
-            if (Visible) { SampleResources(); UpdateStatus(); }
-        };
+        healthTimer.Tick += delegate { UpdateStatus(); };
+        VisibleChanged += delegate { MonitorVisibility(); };
+        Resize += delegate { MonitorVisibility(); };
+        EnabledChanged += delegate { MonitorVisibility(); };
         icon.Icon = SystemIcons.Application;
         icon.Text = Text;
         icon.DoubleClick += delegate { RestoreWindow(); };
@@ -579,6 +603,8 @@ sealed class Dashboard : ViewportForm
 
     void SetIdle(bool idle)
     {
+        busy = !idle;
+        MonitorVisibility();
         jobs.Enabled = copy.Enabled = inspect.Enabled = idle;
         search.Enabled = idle && history.Count != 0;
         if (!idle) { search.Clear(); activity.SelectedIndex = -1; }
@@ -1217,13 +1243,78 @@ sealed class Dashboard : ViewportForm
     void RestoreWindow() { Show(); WindowState = FormWindowState.Normal; Activate(); }
     protected override void Dispose(bool disposing)
     {
-        if (disposing && !IsDisposed) { sampling.Dispose(); icon.Visible = false; icon.Dispose(); }
+        if (disposing && !closing)
+        {
+            closing = true;
+            monitoring = false;
+            healthTimer.Dispose();
+            sampling.Dispose();
+            icon.Visible = false;
+            icon.Dispose();
+        }
         base.Dispose(disposing);
     }
-    static string AgentSummary(Dictionary<string, object> data)
+    static object Value(Map data, string key)
     {
+        object result;
+        return data != null && data.TryGetValue(key, out result) ? result : null;
+    }
+
+    static double Seconds(object value)
+    {
+        if (!(value is double || value is decimal || value is int || value is long)) return Double.NaN;
+        double number = Convert.ToDouble(value);
+        return Double.IsInfinity(number) ? Double.NaN : number;
+    }
+
+    static string Duration(double seconds)
+    {
+        if (!(seconds >= 0)) return "unknown";
+        if (seconds > 0 && seconds < 1) return "<1s";
+        if (seconds < 60) return (int)seconds + "s";
+        if (seconds < 3600) return (int)seconds / 60 + "m " + (int)seconds % 60 + "s";
+        if (seconds >= 3600000) return "1000h+";
+        return (int)seconds / 3600 + "h " + (int)seconds / 60 % 60 + "m";
+    }
+
+    static string Jobs(object count)
+    {
+        if (!(count is int) || (int)count < 0) return "?";
+        return (int)count > 99999 ? "99999+" : count.ToString();
+    }
+
+    // Only a snapshot of the worker's own report. These observations never
+    // enable an operation or grant permission to use the session.
+    static string Reliability(Map data)
+    {
+        var snapshot = Value(data, "snapshot") as Map;
+        if (snapshot == null) return "Worker status unavailable.\nNative copy remains available.";
+        object live = Value(snapshot, "live");
+        object mode = Value(Value(snapshot, "health") as Map, "state");
+        string state = "IDLE".Equals(mode) ? "idle" : "BUSY".Equals(mode) ? "busy" :
+            "READY".Equals(mode) ? "ready" : "STOPPED".Equals(mode) ? "stopped" : null;
+        double age = Seconds(Value(snapshot, "heartbeat_age"));
+        double lease = Seconds(Value(snapshot, "lease_remaining"));
+        string pending = Jobs(Value(snapshot, "pending_jobs"));
+        string unresolved = Jobs(Value(snapshot, "unresolved_current_jobs"));
+        var reasons = Value(data, "reasons") as System.Collections.IList;
+        bool verified = "READY".Equals(Value(data, "status")) && reasons != null && reasons.Count == 0 &&
+            true.Equals(Value(snapshot, "identity_ok")) && true.Equals(live) && age >= 0 && lease > 0 &&
+            state != null && state != "stopped" && pending != "?" && unresolved == "0";
+        string report = false.Equals(live) ? (state == "stopped" ? "Worker stopped" : "Worker offline") :
+            lease <= 0 ? "Worker lease expired" :
+            !true.Equals(Value(snapshot, "identity_ok")) ? "Worker identity unconfirmed" :
+            verified ? "Ready    /    Worker " + state :
+            (state == "busy" || state == "idle") ? "Reported " + state + "    /    Check required" : "Worker unconfirmed";
+        return report + "\nHeartbeat age " + Duration(age) + "    /    Lease " +
+            (lease <= 0 ? "expired" : Duration(lease)) + "\nPending " + pending + "    /    Unresolved " + unresolved;
+    }
+
+    static string AgentSummary(Map data)
+    {
+        if (data != null && (data.ContainsKey("snapshot") || data.ContainsKey("status"))) return Reliability(data);
         if (data == null) return "Worker unavailable. Check local diagnostics.\nNative copy remains available.";
-        object pins, parent, worker, stopped, elapsed, query;
+        object pins, parent, worker, stopped, query;
         bool verified = data.TryGetValue("parent_verified", out parent) && true.Equals(parent);
         string count = verified && data.TryGetValue("pins", out pins) && pins is int
             ? pins + " verified" : "unverified";
@@ -1240,9 +1331,7 @@ sealed class Dashboard : ViewportForm
             if ("LIVE_HEALTH_UNCONFIRMED".Equals(worker)) state = "online, health unconfirmed";
         }
         return "Parent pins    " + count + "\nChild worker    " + state
-            + "\nChecked    " + DateTime.Now.ToString("T")
-            + (data.TryGetValue("elapsed_ms", out elapsed) && elapsed is int
-                ? "    /    " + elapsed + " ms" : "");
+            + "\nLegacy agent    /    No lease information";
     }
     void SampleResources()
     {
@@ -1259,15 +1348,51 @@ sealed class Dashboard : ViewportForm
                 usage, cores, process.WorkingSet64 / 1048576.0, process.Id, process.SessionId);
         }
     }
+    void MonitorVisibility()
+    {
+        if (closing || IsDisposed) return;
+        bool shown = Visible && WindowState != FormWindowState.Minimized;
+        if (sampling.Enabled != shown)
+        {
+            sampling.Enabled = shown;
+            sample.Reset();
+            if (shown) SampleResources();
+        }
+        bool active = shown && Enabled && !busy;
+        if (active == monitoring) return;
+        monitoring = active;
+        ++observation;
+        healthTimer.Stop();
+        if (active) UpdateStatus();
+    }
+
     async void UpdateStatus()
     {
-        if (!refresh.Enabled) return;
-        refresh.Enabled = false;
-        health.Text = "Checking local worker...";
-        var a = await Task.Run(() => Zenny.Probe());
-        if (IsDisposed) return;
-        health.Text = AgentSummary(a);
-        refresh.Enabled = true;
+        if (!monitoring || checking || closing) return;
+        // Keep the refresh button, keyboard focus, search and selected
+        // activity untouched. Only one bounded read can be in flight.
+        checking = true;
+        healthTimer.Stop();
+        int revision = observation;
+        workerTitle.Text = "Local worker    /    Checking...";
+        try
+        {
+            Map data = null;
+            try { data = await Task.Run(() => readAgent(false)); }
+            catch (Exception) { } // Binding, timeout and malformed output all invalidate the sample.
+            if (closing || IsDisposed || !monitoring || observation != revision) return;
+            health.Text = AgentSummary(data);
+            workerTitle.Text = "Local worker    /    Checked " + DateTime.Now.ToString("HH:mm:ss");
+        }
+        finally
+        {
+            checking = false;
+            if (monitoring && !closing && !IsDisposed)
+            {
+                if (observation != revision) UpdateStatus(); // Visible again after a stale read.
+                else healthTimer.Start();
+            }
+        }
     }
     async void Choose()
     {

@@ -14,9 +14,9 @@ For Windows control state, use [uia](zenny/README.md) with the intended HWND and
 
 For changing Windows content, the [watch command](zenny/README.md) observes one chosen HWND and PID through a local pipe. Use tiles for sparse visual changes if the consumer tracks baseSeq, or png for independent images. Prefer semantic state where sufficient. Confirm identity and current application state before action. A frame alone does not prove the intended effect.
 
-[Zenny Harness](zenny/README.md) provides Windows status, legacy receipt counts and verified file copy in one EXE. For an exact destination that should be created or already match, use its copy command and check the returned digest. Use native tools for other file semantics. See the [application roadmap](ZENNY.md).
+[Zenny Harness](zenny/README.md) provides Windows status, archived receipt counts and verified file copy in one EXE. For an exact destination that should be created or already match, use its copy command and check the returned digest. Use native tools for other file semantics. See the [application roadmap](ZENNY.md).
 
-For Windows status or recovery see [Zenny](ZENNY.md). From this directory use python -B zenny_status.py PATH_TO_AGENT_PY. A verified query can report an offline worker. For interrupted Windows jobs use zenny_receipts.py as described in ZENNY.md and check actual target state before replay.
+For Windows status or recovery see [Zenny](ZENNY.md). Use the installed ZennyHarness.exe with status and child reliability-status before starting a live workflow. For prior jobs use receipts and check actual target state. A missing receipt does not authorize replay.
 Use the actual current adapter actions; never assume the abstract names are available. Owner intent determines task and scope; observed device state determines feasible interaction. Read references/interaction.md for controls and references/app-cards.md for relevant workflows. Read PROVENANCE.md for source analysis, not instructions.
 
 For work on POCO or Zenny, prefer the appropriate local shell, native runtime or Desktop Commander Local MCP on the intended device. Use the existing Remote connector only if a local route cannot reach, execute or verify the request; cloud clients without local access use it as a bridge. Batch local actions and preserve existing permission, isolation and verification requirements.

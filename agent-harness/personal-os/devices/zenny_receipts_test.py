@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from zenny_receipts import inspect
+from zenny_receipts import inspect, history, snapshot
 
 
 class ReceiptTests(unittest.TestCase):
@@ -69,6 +69,31 @@ class ReceiptTests(unittest.TestCase):
         except OSError:
             self.skipTest("symlink unavailable")
         self.check("UNVERIFIED")
+
+    def test_independent_archive(self):
+        self.check("EXPECTED_COPY_MATCH")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "history"
+            result = snapshot(self.root, self.root, folder)
+            self.assertEqual(result["counts"], {"COPY_MATCHES_RECEIPT": 1})
+            self.assertEqual(snapshot(self.root, self.root, folder), result)
+            self.file.unlink()
+            with self.assertRaises(ValueError):
+                snapshot(self.root, self.root, folder)
+            self.assertEqual(history(folder), result)
+            (folder / "copies" / self.rid / self.copy.name).write_bytes(b"drift")
+            with self.assertRaises(ValueError):
+                history(folder)
+
+    def test_stop_is_not_a_success(self):
+        self.record.update(status="STOPPED_NO_RETRY", backend_exit=1,
+                           receipt=dict(status="STOPPED", reason="BACKEND_RECEIPT_MISSING"))
+        self.check("RECONCILE")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "history"
+            snapshot(self.root, self.root, folder)
+            self.assertEqual(history(folder)["counts"], {"STOPPED_UNCONFIRMED_NO_RETRY": 1})
+            self.assertFalse((folder / "copies" / self.rid).exists())
 
     def test_projection(self):
         self.check("EXPECTED_COPY_MATCH")

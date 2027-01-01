@@ -13,6 +13,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
+using Map = System.Collections.Generic.Dictionary<string, object>;
 
 static class DashboardDesktopTest
 {
@@ -301,6 +302,92 @@ static class DashboardDesktopTest
         Require(!form.AutoScroll && (last.Anchor & AnchorStyles.Bottom) != 0, "Expanded anchors");
     }
 
+    // Only the data source is substituted. Exercise real timer, visibility,
+    // click and async completion paths without contacting an installed agent.
+    sealed class Worker
+    {
+        internal readonly ManualResetEventSlim release = new ManualResetEventSlim();
+        internal volatile string mode = "normal";
+        internal int reads;
+        internal Map Read(bool receipts)
+        {
+            if (receipts) return new Map { { "counts", new Map { { "UNAVAILABLE", 1 } } } };
+            string scenario = mode;
+            Interlocked.Increment(ref reads);
+            if (scenario == "blocked" && !release.Wait(5000)) throw new TimeoutException();
+            if (scenario == "failed") throw new IOException("private failure");
+            var snapshot = new Map {
+                { "live", true }, { "identity_ok", scenario != "mismatch" },
+                { "health", new Map { { "state", "IDLE" } } }, { "heartbeat_age", 5.01m },
+                { "lease_remaining", scenario == "blocked" ? -1 : 5115.54 },
+                { "pending_jobs", 2 }, { "unresolved_current_jobs", 0 }
+            };
+            if (scenario == "missing") snapshot.Remove("lease_remaining");
+            if (scenario == "review") snapshot["unresolved_current_jobs"] = 1;
+            return new Map { { "status", "READY" }, { "reasons", new object[0] }, { "snapshot", snapshot } };
+        }
+        internal Form Open(Assembly app)
+        {
+            return (Form)Activator.CreateInstance(app.GetType("Dashboard", true), Private, null,
+                new object[] { new Func<bool, Map>(Read) }, null);
+        }
+    }
+
+    static void WaitUntil(Func<bool> condition, string reason)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!condition() && watch.ElapsedMilliseconds < 6000)
+        {
+            Application.DoEvents();
+            Thread.Sleep(10);
+        }
+        Require(condition(), reason);
+    }
+
+    static System.Windows.Forms.Timer PollTimer(Form form)
+    {
+        return (System.Windows.Forms.Timer)form.GetType().GetField("healthTimer", Private).GetValue(form);
+    }
+
+    static void CheckWorker(Form form, Worker worker)
+    {
+        var timer = PollTimer(form);
+        var refresh = (Button)Field(form, "refresh");
+        var health = Field(form, "health");
+        var search = Field(form, "search");
+        var tasks = (ComboBox)Field(form, "activity");
+        var result = Field(form, "result");
+        var selection = tasks.SelectedItem;
+        string query = search.Text, content = result.Text;
+        int interval = timer.Interval, before = worker.reads;
+        worker.mode = "blocked";
+        timer.Interval = 100;
+        try
+        {
+            WaitUntil(() => worker.reads > before && !timer.Enabled, "Timed worker refresh");
+            timer.Interval = interval;
+            refresh.PerformClick();
+            refresh.PerformClick();
+        }
+        finally { worker.release.Set(); }
+        WaitUntil(() => timer.Enabled, "Blocked read completion");
+        Require(worker.reads == before + 1 && health.Text.Contains("expired") && !health.Text.Contains("Ready"),
+            "Overlapping reads or expired lease accepted");
+        foreach (var scenario in new [] { "missing", "review", "mismatch", "failed", "normal" })
+        {
+            worker.mode = scenario;
+            refresh.PerformClick();
+            WaitUntil(() => timer.Enabled, "Manual worker refresh");
+            Require(health.Text.Contains("Ready") == (scenario == "normal"), "Readiness " + scenario);
+            if (scenario == "missing") Require(health.Text.Contains("Lease unknown"), "Missing lease");
+            if (scenario == "review") Require(health.Text.Contains("Unresolved 1"), "Unresolved count");
+            if (scenario == "failed") Require(health.Text.Contains("unavailable") &&
+                !health.Text.Contains("private") && !health.Text.Contains("Heartbeat"), "Failed sample left stale state");
+        }
+        Require(search.Focused && query == search.Text && content == result.Text &&
+            tasks.SelectedItem == selection, "Refresh interrupted keyboard focus or activity");
+    }
+
     static string Exercise(Assembly app, string desktop, bool scaled, bool minimized)
     {
         Require((bool)Desktop(app, "Current", desktop), "Worker desktop");
@@ -310,7 +397,8 @@ static class DashboardDesktopTest
             .GetMethod("EnableHighDpi", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
         Awareness(IntPtr.Zero, scaled);
         Application.EnableVisualStyles();
-        using (var form = (Form)Activator.CreateInstance(app.GetType("Dashboard", true)))
+        var worker = new Worker();
+        using (var form = worker.Open(app))
         {
             form.ShowInTaskbar = false;
             if (minimized) form.WindowState = FormWindowState.Minimized;
@@ -327,6 +415,10 @@ static class DashboardDesktopTest
             var monitor = new MonitorInfo { size = Marshal.SizeOf(typeof(MonitorInfo)) };
             Require((scaled ? dpi > 0 : dpi == 96) && GetMonitorInfo(MonitorFromWindow(form.Handle, 0), ref monitor),
                 "Monitor and DPI");
+            var health = Field(form, "health");
+            WaitUntil(() => PollTimer(form).Enabled && health.Text.Contains("Worker idle"), "Initial worker health");
+            Require(health.Text.Contains("Heartbeat age 5s") && health.Text.Contains("Lease 1h 25m") &&
+                health.Text.Contains("Pending 2") && health.Text.Contains("Unresolved 0"), "Worker metrics");
             var tasks = (ComboBox)Field(form, "activity");
             Require(Math.Abs(tasks.DropDownWidth - 538.0 * dpi / 96) <= 1, "Activity dropdown DPI");
             var search = (TextBox)Field(form, "search");
@@ -352,6 +444,7 @@ static class DashboardDesktopTest
             Require(GetWindowText(search.Handle, text, text.Capacity) == term.Length &&
                 text.ToString() == term && tasks.Items.Count == 1 && result.Text == detail.ToString(),
                 "Unicode filtering");
+            CheckWorker(form, worker);
 
             // EM_POSFROMCHAR gives this exact control's current client geometry.
             // A targeted click must move the caret, independently read via EM_GETSEL.
@@ -386,9 +479,18 @@ static class DashboardDesktopTest
             SmallWorkArea(form, monitor);
             Transition(form, dpi, monitor, search);
             Require(tasks.Items.Count == 2 && result.Text == "Second item", "Transition changed activity");
+            var legacy = (Button)Field(form, "jobs");
+            legacy.PerformClick();
+            WaitUntil(() => legacy.Enabled && PollTimer(form).Enabled, "Legacy receipt completion");
+            Require(tasks.Text.Contains("Unavailable") && result.Text.Contains("history unavailable"),
+                "Unavailable legacy receipts reported as read");
+            form.Hide();
+            Require(!PollTimer(form).Enabled, "Background health polling");
+            form.Show();
+            WaitUntil(() => PollTimer(form).Enabled, "Resume health polling");
             Require((bool)Desktop(app, "Current", desktop) && IsWindowVisible(form.Handle), "Final desktop");
             return String.Format("PASS dashboard visible, mode={0} dpi={1} monitorOrigin=({2},{3}) " +
-                "Unicode={4} caret=1 scroll={5}->{6} Escape, resize, wheel-xy, pan-points, compact-scroll, simulated-DPI-return monitor={7}x{8} {9} {10} {11}",
+                "Unicode={4} caret=1 scroll={5}->{6} Escape, resize, live-health-fixture, legacy-receipts, wheel-xy, pan-points, compact-scroll, simulated-DPI-return monitor={7}x{8} {9} {10} {11}",
                 minimized ? "PMv2-restored" : scaled ? "PMv2" : "default", dpi, monitor.left, monitor.top, term.Length, top, after,
                 monitor.right - monitor.left, monitor.bottom - monitor.top, main, reports, jobs);
         }
@@ -441,7 +543,8 @@ static class DashboardDesktopTest
         var screens = Screen.AllScreens;
         int checkedMoves = 0, mixed = 0;
         uint start = 0, other = 0;
-        using (var form = (Form)Activator.CreateInstance(app.GetType("Dashboard", true)))
+        var worker = new Worker();
+        using (var form = worker.Open(app))
         {
             form.ShowInTaskbar = false;
             form.Show();
