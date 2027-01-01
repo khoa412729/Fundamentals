@@ -12,6 +12,7 @@ import time
 
 def main():
     exe, fixture = map(Path, sys.argv[1:])
+    version = json.loads(subprocess.check_output([exe, "native-status"], timeout=10))["version"]
     with ExitStack() as cleanup:
         def start(*args):
             p = subprocess.Popen(args, stdin=-1, stdout=-1)
@@ -39,6 +40,7 @@ def main():
             init = rpc("initialize", dict(protocolVersion="2025-06-18", capabilities={},
                        clientInfo=dict(name="test", version="1")), 0)["result"]
             assert init["protocolVersion"] == "2025-06-18"
+            assert init["serverInfo"] == {"name": "zenny-harness", "version": version}
             send("notifications/initialized", {})
             assert rpc("ping", {})["result"] == {}
 

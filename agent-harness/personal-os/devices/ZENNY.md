@@ -1,5 +1,30 @@
 # Zenny Harness | Unified Windows application
 
+## Operational baseline
+
+**1.0.0 · OPERATIONAL / MAINTENANCE · 1 January 2027 ICT**
+
+The owner closed foundational development and adopted the
+[0.27.0 feature set](#installed-0270) as 1.0.0. Use the dashboard, CLI and
+scoped MCP tools for ordinary Windows work. Maintain these paths for
+regressions, compatibility changes and concrete requests. The evidence
+tables below describe the tested scope and limits of earlier builds.
+
+* [Install or roll back](zenny/README.md#installed-session-and-upgrade)
+  beside the dedicated worker. Keep 0.27.0 as the rollback image. Continue
+  using the existing interpreter, worker, session and archived history.
+  A version change never authorizes replay of a stopped or uncertain job.
+* Before child work, check identity, lease, heartbeat and pending work with
+  the installed CLI. Windows may show a package access warning at sign-in.
+  Keep Windows permissions unchanged when checking for the known dialog.
+* Use [Art Studio](zenny/ART-STUDIO.md) on demand. Native exports have
+  passed with foreground changes of uncertain origin. Paint input,
+  graphics in the child session and long unattended runs remain unverified.
+  Retain prior workflow evidence and recovery files.
+* Review any new problem against the [acceptance scope](#current-acceptance-scope).
+  Routine maintenance does not require restarting long tests or opening a
+  new development phase.
+
 30 December 2026. Owner direction replaces the diagnostics-only UI plan. Deliver one Windows application analogous to POCO Harness, with Windows-native implementation and independent versioning. One product and installation, with shared operations for GUI, CLI and eventually MCP. A single product may still use separate processes for isolation, installed developer tools and long tasks.
 
 ## Application roadmap
@@ -49,7 +74,7 @@
 | 0.26.0 Art Studio | ZH-03/04/05/06/07/08/09/10 | [Krita, simulation, Blender, verification and open acceptance](zenny/ART-STUDIO.md). No child graphics enrollment. |
 | 0.27.0 Session integration | ZH-00/01/05/06/07/08/09/10 | [Dedicated runtime, history, scoped clients and measured Art jobs](#installed-0270). |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
-| 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
+| 1.0.0 Adoption | ZH-10 | [Operational baseline](#operational-baseline) adopted. Foundation closed. Maintain the tested Windows workflows on demand. |
 
 ## Runtime acceptance
 
