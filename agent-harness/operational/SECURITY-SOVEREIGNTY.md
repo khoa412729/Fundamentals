@@ -1,10 +1,10 @@
 # Security & Sovereignty
 
-31 December 2026 (ICT) · FOUNDATION VERIFIED WITHIN TESTED SCOPE · runtime adoption PARTIAL · Fundamentals baseline [#159](https://github.com/khoa412729/Fundamentals/pull/159) at `618c796`. The owner's goal is to retain control of direction, personal data, accounts, execution, source and durable context while preserving engineering autonomy. Use [portfolio §5](PORTFOLIO.md#5-handover--resume-protocol) for continuity. This record describes evidence and follow-up work. It grants no capabilities.
+1 January 2027 (ICT) · FOUNDATION VERIFIED WITHIN TESTED SCOPE · runtime adoption PARTIAL · Fundamentals baseline [#159](https://github.com/khoa412729/Fundamentals/pull/159) at `618c796`. The owner's goal is to retain control of direction, personal data, accounts, execution, source and durable context while preserving engineering autonomy. Use [portfolio §5](PORTFOLIO.md#5-handover--resume-protocol) for continuity. This record describes evidence and follow-up work. It grants no capabilities.
 
 ## Delivery roadmap
 
-31 December 2026 ICT. SS-00–06 retain their recorded scope. SS-07–11 remain **PARTIAL**. SS-12–27 are **PLANNED**. Priorities order work within each track. Begin with SS-10, SS-12, SS-18/19, SS-14 and SS-15. Advance independent work when a device or provider is unavailable.
+1 January 2027 ICT. SS-00–06 retain their recorded scope. [SS-07–27 delivery evidence](#delivery-evidence) covers scoped implementations, controlled exercises, live integrations and remaining gaps. SS-20 is a draft only. Recheck the relevant route on source, installation or grant changes.
 
 Inbound covers what enters an agent and what it can execute. Outbound covers both authorized delivery and material exposed to external readers. SS-10 and SS-14 connect the two. Use existing launchers, adapters, CI and recovery procedures. Preserve UE-01–06, cross-client operation and local-first execution. Avoid recurring paid dependencies, mandatory model calls and duplicate approval steps.
 
@@ -52,6 +52,97 @@ Inbound covers what enters an agent and what it can execute. Outbound covers bot
 ### Completion evidence
 
 For each increment record the exact revision, route, environment, positive and negative controls, observed effect, recovery and remaining gaps. Separate local mocks, CI, installed-device checks and provider observations. Use private evidence for sensitive details. A passing mock cannot close a live route. This roadmap grants no new account access, external dispatch, publication, tracking or permission changes.
+
+## Delivery evidence
+
+1 January 2027 ICT. [Foundation acceptance](#foundation-acceptance) remains unchanged.
+The [roadmap](#delivery-roadmap) records policy for all rows. This table records the
+specific shipped control, successful local checks, relevant PR CI, actual installation
+and service evidence separately. A blank scope (—) has no new verification. CI numbers
+link to the source groups below. A device test does not establish general provider
+coverage.
+
+| ID | Implemented route | Local check | CI | Installed runtime | Live integration | Remaining gap |
+|---|---|---|---|---|---|---|
+| SS-07 | Scoped MCP, pinned plans, PR host | Changed task, source, account | 223, 227, POCO | Zenny and POCO | One observation, replay refused | Direct CLI, UI, dashboard and raw MCP retain independent authority |
+| SS-08 | Per-browser temp, child settings on job resume | Two jobs and invalid settings | 223, POCO | Two profiles on Windows, two guest jobs | Loopback and local processes | Same-user files and other tools |
+| SS-09 | Lock, signature and process receipts | Substitution and rollback | 224, Rift | Zenny process hash and backup, APK digest | GitHub commit verification and npm attestation | Full transitive runtime and publisher chain |
+| SS-10 | Screened file selection and GitHub PR creation | Scope drift, redirect, cancellation, ambiguity | 223, 227 | Zenny Edge | One local POST and GitHub PR readback | Signed-in browser recipients, mail, direct connectors and races |
+| SS-11 | Mixed session, interruption and restart fixtures | Concurrent jobs, stale plans | 223, 225, 227, POCO | Windows and Debian | Two simultaneous browser profiles | Sustained overlap and real quota handover |
+| SS-12 | Isolated pinned Python blob | Host markers absent, sibling job intact | 224 | — | Linux namespaces and seccomp | Other languages, user namespace availability |
+| SS-13 | Child denies sockets and process creation, host owns completion notice | Only selected loopback sink receives notice | 224 | — | Two real local sockets | No generic OS egress filter |
+| SS-14 | Shared text and attachment scanner | Mislabeled data, opaque format and benign controls | 223, 226 | Zenny | Synthetic local uploads | Encodings, archives, false positives and unknown secrets |
+| SS-15 | Pinned context and memory repair | Substitute, stale turn, forged authority and preserved edits | 225 | Memory readback on POCO | Guest process restart | Hidden model memory and automatic client loading |
+| SS-16 | Lock, build and advisory inventory | Drift, synthetic feed and publisher conflict | 224, Rift | — | Pinned Git and registry evidence | Range evaluation, live advisory freshness and indirect dependencies |
+| SS-17 | Separate decision excerpts from repository, web, tool and peer evidence | Mixed fixtures grant no action | 225 | Claude context inspection on both devices | SDK readback only | Model interpretation and arbitrary prompt injection |
+| SS-18 | Git history and authorized GitHub metadata | Controlled repository inventory | 226 | — | Four repository snapshots | Unobservable grants, audience intent and prior copies |
+| SS-19 | Explicit path ZIP rehearsal | Exclusions and deterministic readback | 226 | — | Local pinned sources only | No distribution, visibility change or recall |
+| SS-20 | Voluntary rights and AI notice drafts | Manual comparison with notices | — | — | — | Owner adoption and jurisdiction-specific review |
+| SS-21 | Aggregate snapshots and 14-day retention | Duplicate buckets, expiry and missing access | 226 | — | Visible collaborator role counts | Unavailable traffic and team endpoints |
+| SS-22 | Inert synthetic marker | Copy detected, preview and scanner also matched | 226 | — | Temporary local files only | No external tracking or attribution |
+| SS-23 | Artifact and source fingerprint receipt | Changed bytes rejected | 226 | Signed APK 145 matched installed bytes on POCO | Public source matched | A hash alone cannot link build to publisher |
+| SS-24 | Exact comparison against authorized samples | Match and unrelated control | 226 | — | Two public source samples | Modified copies and general web discovery |
+| SS-25 | Minimal per-job PR events | Missing, damaged and forged records | 227 | — | GitHub effect readback | Other transports and lost stores |
+| SS-26 | Cancel, claim, reconcile and scoped restore | Test grants, ambiguous reply and unrelated task | 227, 223 | Zenny disposable rollback | Repeat PR attempt suppressed | No account revocation or recall exercised |
+| SS-27 | Verified restart between client roles | Fresh processes and measured comparison | 225 | Debian recovery, Claude SDK on both hosts | Context availability only | No verified cross-model completion or quota savings |
+
+### Source groups and recovery
+
+* [#223](https://github.com/khoa412729/Fundamentals/pull/223) · `9fcba04` · [CI](https://github.com/khoa412729/Fundamentals/actions/runs/53079080643).
+  See [Zenny installation and rollback](../personal-os/devices/ZENNY.md#runtime-acceptance)
+  and [scanner behavior](../personal-os/devices/zenny/README.md#disclosure-checks-in-0210).
+  Edge checks bytes before selection. A page may read them immediately.
+* [#224](https://github.com/khoa412729/Fundamentals/pull/224) · `725fb8c` · [CI](https://github.com/khoa412729/Fundamentals/actions/runs/53079459391).
+  All four inbound cases ran on Ubuntu, including real namespace isolation. Use
+  [instruction receipts](../resource/instruction-receipt.py) from a trusted checkout.
+  Require an independent pin. The launcher has no unsandboxed fallback.
+* [#225](https://github.com/khoa412729/Fundamentals/pull/225) · `b715ddb` · [CI](https://github.com/khoa412729/Fundamentals/actions/runs/53079510304).
+  [Recover only selected evidence](../resource/README.md#task-handoff-and-user-memory).
+  Neither peer summaries nor a reconstructed decision record grant execution authority.
+  Claude Code on Debian and Windows reported the synthetic record in active memory.
+  The model exercises did not complete. Codex CLI on Linux denied a disposable
+  read-only workspace write and allowed the workspace-write control.
+* [#226](https://github.com/khoa412729/Fundamentals/pull/226) · `9d71d06` · [CI](https://github.com/khoa412729/Fundamentals/actions/runs/53079574270).
+  [Private asset receipts and draft notices](../resource/ASSET-RECEIPTS.md).
+  Repeated a README-only export rehearsal on each checkout. The local decoy matched
+  three of four events including two expected false alarms. Keep findings private.
+* [#227](https://github.com/khoa412729/Fundamentals/pull/227) · `3a8e646` · [CI](https://github.com/khoa412729/Fundamentals/actions/runs/53079847577).
+  [Host integration and reconciliation](../personal-os/GITHUB-DISCLOSURE.md).
+  The adapter created #224–227. For #227 a new process verified the PR number and
+  effect, then a second invocation returned RECONCILE without creating a second PR.
+  A missing service ID permits only a matching-effect observation. Stop on ambiguous
+  delivery. No interception of native Git push, agent connectors or GitHub merges.
+* [POCO #113](https://github.com/khoa412729/POCO/pull/113) · `968a17e` · [CI](https://github.com/khoa412729/POCO/actions/runs/53079663857).
+  Updated only the guest job helper after comparing reviewed bytes. Five focused
+  checks passed before and after the atomic installation. On Debian the release
+  fingerprint matched the local signed file, independent digest and installed APK.
+  The exact sample matched and an unrelated file did not. Two controlled commands
+  with separate temporary settings returned distinct markers. For rollback compare
+  current jobs and restore the verified helper from `856692e` under the same lock.
+  The installed read-only pinned observation rejected a changed operation before
+  checkpointing, completed once and rejected a repeat with unchanged checkpoint.
+* [Rift #94](https://github.com/khoa412729/Rift-suite/pull/94) · `9bbe91d` · [CI](https://github.com/khoa412729/Rift-suite/actions/runs/53079380874).
+  Pin checkout and Node setup, discard checkout credentials and install browser
+  test dependencies from a lock without lifecycle scripts. Verified the npm registry
+  signature and SLSA publication evidence for playwright-core 1.63.0. Altering the
+  digest in disposable staging caused an integrity failure.
+
+### Incremental cost
+
+On Linux Node 24, 20 alternating pairs after three warmups compared `d7734ec`
+and `9fcba04`. Median fresh Node plus disclosure import was 43.51 versus 53.36 ms.
+For 500 calls per sample with 4,080 bytes and an in-memory receiver the median
+per call was 0.004 versus 0.074 ms. No mandatory startup import or inference call.
+A successful GitHub PR dispatch uses four parallel metadata reads, one POST and
+one readback. Review mutable state again on recovery.
+
+Nine empty Python launches measured 19.64 ms native versus 34.29 ms isolated
+excluding Git and CLI. Twelve alternating six-selection samples measured
+129.13 versus 136.50 ms wall time, 137.16 versus 137.86 ms CPU and 1,210 versus
+1,475 output bytes for plain versus checked restart. At the roadmap baseline,
+five-sample median in-process inventory took 45.9 ms and a one-file export rehearsal
+with scanning took 85.4 ms. These are separate local workloads. No provider usage
+or subscription savings inferred. Keep UE-01–06 and use the controls on demand.
 
 ## Runtime enforcement and adversarial resilience
 
@@ -105,7 +196,7 @@ These are qualitative priorities. They do not establish compromise.
 | SS-07 | The [v3 read adapter](../personal-os/review-core.mjs) checks content length and SHA-256 pinned independently for each exact catalog blob. Durable projection checks reject forged or stale receipts. [Zenny task MCP](../personal-os/devices/zenny/README.md#launch-a-single-task-from-codex-or-claude-code) binds one copy or Edge operation to a trusted launcher. [POCO pinned plans](https://github.com/khoa412729/POCO/blob/ba77cf8a63d1028f15f5c1af58d847fb2c24ac79/README.md#binding-reviewed-ui-steps-to-a-launch) bind literal UI operations and resolved arguments to reviewed input. | No universal interception of CLI, dashboard, unbound MCP, UI, or arbitrary process launches. User-turn provenance remains a host responsibility. |
 | SS-08 | [Metadata receipts](../resource/README.md#sensitive-or-untrusted-output), typed Windows job fields, selected child environments and separate browser profile. [POCO #109](https://github.com/khoa412729/POCO/pull/109) filters fixed Node helper environments and adds metadata-only job status. | Installed worker parity, providers, unfiltered direct tools, other applications and same-user stores. |
 | SS-09 | Pinned launcher inputs, pre-probe rollback check, changed instruction inventory, fresh npm staging with integrity checks and immutable workflow references. | A matching digest supplied with an artifact cannot establish publisher identity. Verify the installation, SDK, transitive imports and actual running process. |
-| SS-10 | The bound Edge worker limits intercepted requests on its target to the exact destination. The [text binding](../personal-os/disclosure.mjs) validates task, route, account, destination, recipient, class and active state. | Mock adapters only for mail, API, MCP, upload, peer, clipboard and Git. Direct connectors do not automatically call this module. Other browser targets, protocols and server forwarding remain outside the check. |
+| SS-10 | The bound Edge worker limits intercepted requests on its target to the exact destination. The [text binding](../personal-os/disclosure.mjs) validates task, route, account, destination, recipient, class and active state. | See [current adoption](#delivery-evidence) for bound GitHub PR creation and Edge file selection. Mail, generic API, MCP send, peer, clipboard and native Git send fixtures use mocks. Direct connectors do not automatically call this module. Other browser targets, protocols and server forwarding remain outside the check. |
 | SS-11 | [Synthetic disclosure tests](../personal-os/disclosure-test.mjs), local HTTP sinks, replay and cancellation, forged receipts, stale launcher, path and rollback tests. POCO checks direct and adaptive interrupted steps, job metadata and package cache drift. | Real client and native device adoption, real quota interruption, mixed-session interference and long-duration performance. |
 
 **Using the bindings.** Use the existing full interface for authorized work that needs
@@ -127,7 +218,7 @@ that relies on mutable focus. Expose only the resulting execute/cancel methods.
 The observation must come from actual state, never an echo of the proposal.
 Cancel before dispatch to retire the binding. After dispatch reconcile uncertain
 outcomes by service identity before any new task. Keep detailed local evidence.
-The helper neither authenticates a user nor recognizes misclassified secrets.
+The helper screens selected text for known credential and sensitivity markers. Authentication belongs to the adapter. See [scanner limits](../personal-os/devices/zenny/README.md#disclosure-checks-in-0210).
 
 **Persistent inputs.** Compare full reviewed pins using
 `python3 -B agent-harness/resource/instruction-receipt.py OLD NEW` from a
@@ -188,6 +279,8 @@ References for this design include [OWASP agentic risks](https://genai.owasp.org
 [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use).
 
 ### Runtime handoff
+
+Start with [current delivery evidence](#delivery-evidence) before using these earlier checkpoints.
 
 - Baseline Fundamentals `4d3729b2`. [Zenny #214](https://github.com/khoa412729/Fundamentals/pull/214) landed at f3e0982 after [Windows and Ubuntu CI](https://github.com/khoa412729/Fundamentals/actions/runs/52919889596). Windows CI checked the held source and parent, stale pin, filtered environment, rollback and uncertainty readback fixtures. The loopback Chromium fixture saw exactly one authorized payload, zero requests to the alternate recipient and no redirect follow. After reconnecting, [Zenny 0.20.0 passed its live installation audit](../personal-os/devices/ZENNY.md#runtime-acceptance). Previous 0.19.0 retained. Codex verified one synthetic copy and refusal of a duplicate. Claude Code discovered the single tool. See device record for the initial Excel failure, subsequent passes and diagnostic limits.
 - [POCO main da8621f](https://github.com/khoa412729/POCO/commit/da8621f66681e4d2db2775363b7803239585da0f) passed [hosted CI](https://github.com/khoa412729/POCO/actions/runs/52919643059). Release branch remains at b56a277. Android 16 API 36 reported version code 145 and the installed APK digest matched the independent release record. The 10 disclosure tests also passed on Android Node 24 with mock adapters. These tests did not use live recipients or exercise Android native dispatch.
