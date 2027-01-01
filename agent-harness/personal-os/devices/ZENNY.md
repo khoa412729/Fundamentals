@@ -38,11 +38,46 @@
 | 0.18.0 Office reports | ZH-03/04/06/08 | Accept .tsv directly from CLI and dashboard. Check Office input format and worksheet limits before partial publication. |
 | 0.18.1 Excel blanks | ZH-04/06 | Preserve empty TSV fields as blank cells when exporting or clearing a value in a copy. |
 | 0.19.0 Local reports | ZH-03/04/05/06/07/09/10 | Word PDF export, bounded workers, report-only client mode and concurrent application checks. |
-| 0.20.0 Runtime safeguards | ZH-03/05/06/07/08/10 | [Scoped task invocation](zenny/README.md#launch-a-single-task-from-codex-or-claude-code), worker environment, diagnostic and rollback pins. Installed. [Device checks and remaining limits](#runtime-acceptance). |
+| 0.20.0 Runtime safeguards | ZH-03/05/06/07/08/10 | [Scoped task invocation](zenny/README.md#launch-a-single-task-from-codex-or-claude-code), worker environment, diagnostic and rollback pins. Previous version. [Device checks and remaining limits](#runtime-acceptance). |
+| 0.21.0 Disclosure | ZH-03/07/08/10 | [Selection screening](zenny/README.md#disclosure-checks-in-0210) and separate temporary directories. Audited, retained as the rollback image. |
+| 0.22.0 Operations | ZH-06/07/10 | [Upgrade recovery and reconnect claims](https://github.com/khoa412729/Fundamentals/pull/228). Scoped Edge checks passed on the installed build. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
 ## Runtime acceptance
+
+**1 January 2027 ICT · 0.22.0 observed after a separate upgrade.**
+Following [#228](https://github.com/khoa412729/Fundamentals/pull/228) at `c04d836`,
+the live file reported 0.22.0 and the previous image matched the independent
+0.21.0 installation record. The recovery marker was absent. On the live image
+the bound-task test confirmed one authorized local delivery, no alternate POST
+and no duplicate GET or POST on reconnect or an incomplete claim. Two overlapping
+sessions passed the profile, storage, cleanup and output tests again. The first
+barrier took 1.39 s. The executable digest stayed stable through each test.
+Use the recorded 0.21.0 digest for a rollback from this version. These observations
+do not independently certify the 0.22.0 build or other dashboard functions.
+
+**1 January 2027 ICT · 0.21.0 installation checkpoint.** Compared 61 source files after
+line-ending normalization with [9fcba04](https://github.com/khoa412729/Fundamentals/commit/9fcba04d6736694209abd5713c42d23508d90eca).
+Verified the 25 parent pins, existing interpreter and diagnostic bindings,
+and Python publisher signature. Waited for a clear process check before installing.
+The deployment audit matched the executable, version, previous 0.20.0 image and
+five notices. No recovery marker remained. The running MCP image matched the
+installation digest. The additional prior backup stays on the device.
+
+On the installed build the bound-task and upload fixtures passed against loopback
+receivers. Changed selection, mislabeled text, unsupported bytes and a changed
+destination were rejected. Only the intended sink received the selected bytes in the successful case.
+[Two simultaneous Edge sessions](zenny/session_isolation_test.py) kept separate
+same-origin local storage and temporary directories, produced no synthetic marker
+in output and removed both profiles. The first combined barrier took about 1.14 s.
+The disposable upgrade, wrong digest, rollback, restore and diagnostic drift tests
+passed without changing the operational installation. For a real rollback use the
+[installer](zenny/README.md#installation-from-trusted-source) with the independent
+pre-upgrade 0.20.0 digest after settling outstanding tasks. No human desktop,
+external account submission or persistent isolation claim.
+
+### Previous acceptance
 
 **31 December 2026 ICT · 0.20.0 installed · PARTIAL for production.** The
 [reviewed source](https://github.com/khoa412729/Fundamentals/tree/c66e1d19b2b34f5f30517349f8af01cce690b8d2/agent-harness/personal-os/devices/zenny)
@@ -146,7 +181,7 @@ The status command projects only selected fields. Exit success means the project
 
 | Track | Evidence | Next executable work and acceptance |
 |---|---|---|
-| ZH-00 PARTIAL | 0.20.0 and rollback audited. Parent verified 25 pins after upgrade | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
+| ZH-00 PARTIAL | 0.22.0 Edge checks passed. 0.21.0 installation audited, 25 parent pins checked before that upgrade | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
 | ZH-01 PARTIAL | Parent queried the offline worker successfully. No secondary session started | Repeat live app and isolation checks only in an already available suitable session. |
 | ZH-02 VERIFIED for design | Native shell, existing adapters and receipts used by the local workflows | Revisit transport only if a measured job needs it. |
 | ZH-03 VERIFIED for tested paths | Git, GitHub CLI, worktrees, build, release audit and five-file handoff | Exercise app-specific build and debug tools on the next matching workload. |

@@ -75,7 +75,7 @@ jobs:
       - run: python3 -B agent-harness/resource/asset_receipt_test.py
       - run: python3 -B agent-harness/resource/observation-receipt-test.py
   zenny-windows:
-    timeout-minutes: 5
+    timeout-minutes: 7
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -139,3 +139,5 @@ jobs:
             python -B "$app/$($test)_test.py" "$out/ZennyHarness.exe"
             if ($LASTEXITCODE) { throw "$test failed" }
           }
+          python -B "$app/session_isolation_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'Session isolation failed' }
