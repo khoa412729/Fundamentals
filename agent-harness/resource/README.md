@@ -248,6 +248,8 @@ Git blob identity verifies selected content, not deployment lineage by itself. M
 
 Run `python3 -B agent-harness/resource/git-copy-receipt-test.py` for the focused tests. [Actual POCO runtime copy comparison](USAGE-ECONOMY.md#ue-01--ue-02--ue-05--pinned-copy-receipt-on-live-poco-29-december-2026) verified identical classifications for all 40 files against independent direct byte comparison; no inference or subscription savings were measured.
 
+For release candidates and repository visibility, use the [private exposure inventory, public export rehearsal and fingerprint comparison](ASSET-RECEIPTS.md).
+
 ## Focused merged-PR reconciliation in Code Mode
 
 When resuming a completed GitHub checkpoint, distinguish a metadata/changed-path reconciliation from code review or CI acceptance. A full PR and a full commit response can contain duplicated patch text, comments and other large fields. Use the connector's available exact schemas and obtain full responses inside the same Code Mode block, then emit only the necessary receipt. For an actual merged PR, read the PR, all changed filenames, and the commit at its returned `merge_commit_sha`. Never guess a missing SHA, treat an open PR as merged, or infer CI/deployment success from this receipt. The following pure JavaScript is the tested projection (pass the three successful structured connector responses, not error envelopes):

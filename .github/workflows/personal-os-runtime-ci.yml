@@ -71,6 +71,7 @@ jobs:
       - run: python3 -B agent-harness/resource/session-usage-test.py
       - run: python3 -B agent-harness/resource/poco-job-receipt-test.py
       - run: python3 -B agent-harness/resource/git-copy-receipt-test.py
+      - run: python3 -B agent-harness/resource/asset_receipt_test.py
       - run: python3 -B agent-harness/resource/observation-receipt-test.py
   zenny-windows:
     timeout-minutes: 5
