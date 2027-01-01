@@ -56,7 +56,7 @@ def metadata(image):
     return powershell(INSPECT, base64.b64encode(str(image).encode()))
 
 
-def regular(path):
+def regular(path, directory=False):
     if not path.is_absolute() or ".." in path.parts:
         raise ValueError("absolute path required")
     if os.name == "nt" and (not re.fullmatch("[a-zA-Z]:", path.drive) or ":" in str(path)[2:]):
@@ -65,7 +65,7 @@ def regular(path):
         info = part.lstat()
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise ValueError("indirect file")
-    if not stat.S_ISREG(info.st_mode):
+    if not (stat.S_ISDIR if directory else stat.S_ISREG)(info.st_mode):
         raise ValueError("ordinary file required")
 
 
@@ -160,6 +160,41 @@ $signals.controlledFolderAccess = Read-Signal { (Get-MpPreference).EnableControl
 $signals.firewall = Read-Signal {
     Get-NetFirewallProfile -PolicyStore ActiveStore |
         Select-Object Name,Enabled,DefaultInboundAction,DefaultOutboundAction
+}
+$signals.connectionProfiles = Read-Signal {
+    $counts = @{ Private=0; Public=0; DomainAuthenticated=0; other=0 }
+    Get-NetConnectionProfile | ForEach-Object {
+        $key = [string]$_.NetworkCategory
+        if ($counts.ContainsKey($key)) { $counts[$key]++ } else { $counts.other++ }
+    }
+    $counts
+}
+$signals.activeStoreInboundAllow = Read-Signal {
+    $counts = @{ enabled=0; anyProfile=0; includesPublic=0; publicOnly=0 }
+    Get-NetFirewallRule -PolicyStore ActiveStore -Direction Inbound -Enabled True -Action Allow |
+        ForEach-Object {
+            $counts.enabled++
+            $profile = [string]$_.Profile
+            if ($profile -eq 'Any') { $counts.anyProfile++ }
+            if ($profile -eq 'Any' -or $profile -match 'Public') { $counts.includesPublic++ }
+            if ($profile -eq 'Public') { $counts.publicOnly++ }
+        }
+    $counts
+}
+$signals.localPolicyInboundAllow = Read-Signal {
+    $counts = @{ enabled=0; includesPublic=0; anyRemote=0; publicAnyRemote=0; publicAnyRemoteNoAppService=0 }
+    foreach ($rule in (New-Object -ComObject HNetCfg.FwPolicy2).Rules) {
+        if (!$rule.Enabled -or $rule.Direction -ne 1 -or $rule.Action -ne 1) { continue }
+        $counts.enabled++
+        $public = [bool]($rule.Profiles -band 4)
+        if ($public) { $counts.includesPublic++ }
+        if ($rule.RemoteAddresses -ne '*') { continue }
+        $counts.anyRemote++
+        if (!$public) { continue }
+        $counts.publicAnyRemote++
+        if (!$rule.ApplicationName -and !$rule.ServiceName) { $counts.publicAnyRemoteNoAppService++ }
+    }
+    $counts
 }
 $signals.systemDriveProtection = Read-Signal {
     $filter = "DriveLetter='$env:SystemDrive'"
