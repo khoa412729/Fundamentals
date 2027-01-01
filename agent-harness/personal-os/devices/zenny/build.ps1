@@ -8,7 +8,7 @@ $compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $dir = New-Item -Force -ItemType Directory -Path $OutputDirectory
 $exe = Join-Path $dir.FullName 'ZennyHarness.exe'
 $wpf = Join-Path (Split-Path $compiler) 'WPF'
-$resources = @()
+$resources = @('art_plan.py','art_krita.py','art_blender.py','art_physical.py') | ForEach-Object { "/resource:$PSScriptRoot\$_,$_" }
 if ($PythonPath -or $PythonSha256 -or $AgentSha256 -or $RuntimePins) {
     if ($RuntimePins) {
         if ($AgentSha256 -or $RuntimePins -notmatch '\A[0-9a-f]{64}( [0-9a-f]{64}){2}\z') {
@@ -31,6 +31,6 @@ if ($PythonPath -or $PythonSha256 -or $AgentSha256 -or $RuntimePins) {
     [IO.File]::WriteAllText($binding, "$pathPin $PythonSha256 $bindingPins".ToLowerInvariant())
     $resources += "/resource:$binding,diagnostics.pins"
 }
-& $compiler @resources /nologo "/resource:$PSScriptRoot\portable_handoff.py,handoff.py" "/r:$wpf\UIAutomationClient.dll" "/r:$wpf\UIAutomationTypes.dll" "/r:$wpf\WindowsBase.dll" /target:winexe "/resource:$PSScriptRoot\Browser.js,Browser.js" "/resource:$PSScriptRoot\Sensitive.cjs,Sensitive.cjs" /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll "/resource:$PSScriptRoot\..\zenny_status.py,status.py" "/resource:$PSScriptRoot\..\zenny_receipts.py,receipts.py" "/out:$exe" "$PSScriptRoot\Zenny.cs" "$PSScriptRoot\Device.cs" "$PSScriptRoot\WorkerEnvironment.cs" "$PSScriptRoot\BoundTask.cs" "$PSScriptRoot\Dashboard.cs" "$PSScriptRoot\Realtime.cs" "$PSScriptRoot\Tiles.cs" "$PSScriptRoot\Feedback.cs" "$PSScriptRoot\TextControl.cs" "$PSScriptRoot\Browser.cs" "$PSScriptRoot\Mcp.cs" "$PSScriptRoot\Gpu.cs" "$PSScriptRoot\Word.cs" "$PSScriptRoot\TextDocument.cs" "$PSScriptRoot\Excel.cs" "$PSScriptRoot\Spreadsheet.cs" "$PSScriptRoot\Office.cs" "$PSScriptRoot\Desktop.cs" "$PSScriptRoot\Dialog.cs" "$PSScriptRoot\Bundle.cs"
+& $compiler @resources /nologo "/resource:$PSScriptRoot\portable_handoff.py,handoff.py" "/r:$wpf\UIAutomationClient.dll" "/r:$wpf\UIAutomationTypes.dll" "/r:$wpf\WindowsBase.dll" /target:winexe "/resource:$PSScriptRoot\Browser.js,Browser.js" "/resource:$PSScriptRoot\Sensitive.cjs,Sensitive.cjs" /optimize+ /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll "/resource:$PSScriptRoot\..\zenny_status.py,status.py" "/resource:$PSScriptRoot\..\zenny_receipts.py,receipts.py" "/out:$exe" "$PSScriptRoot\Zenny.cs" "$PSScriptRoot\Art.cs" "$PSScriptRoot\ArtDesktop.cs" "$PSScriptRoot\ArtDialog.cs" "$PSScriptRoot\ArtPaint.cs" "$PSScriptRoot\ArtReview.cs" "$PSScriptRoot\Device.cs" "$PSScriptRoot\WorkerEnvironment.cs" "$PSScriptRoot\BoundTask.cs" "$PSScriptRoot\Dashboard.cs" "$PSScriptRoot\Realtime.cs" "$PSScriptRoot\Tiles.cs" "$PSScriptRoot\Feedback.cs" "$PSScriptRoot\TextControl.cs" "$PSScriptRoot\Browser.cs" "$PSScriptRoot\Mcp.cs" "$PSScriptRoot\Gpu.cs" "$PSScriptRoot\Word.cs" "$PSScriptRoot\TextDocument.cs" "$PSScriptRoot\Excel.cs" "$PSScriptRoot\Spreadsheet.cs" "$PSScriptRoot\Office.cs" "$PSScriptRoot\Desktop.cs" "$PSScriptRoot\Dialog.cs" "$PSScriptRoot\Bundle.cs"
 if ($LASTEXITCODE) { throw 'Compilation failed' }
 Get-FileHash -LiteralPath $exe | Select-Object -ExpandProperty Hash

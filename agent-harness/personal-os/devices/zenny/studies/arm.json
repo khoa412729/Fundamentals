@@ -1,0 +1,1 @@
+{"version":1,"backend":"BLENDER_NATIVE","assembly":"arm","lengths":[2.2,2.3],"finish":"jade","views":["hero","front","side","rear"],"engine":"cycles","width":960,"samples":8,"seconds":0,"exports":["glb","obj","fbx"]}

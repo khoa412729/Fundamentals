@@ -41,10 +41,12 @@ internal static class WorkerEnvironment
 
     // CreateProcessW requires a sorted, double-NUL-terminated UTF-16 block.
     internal const uint Unicode = 0x400;
-    internal static byte[] Block()
+    internal static byte[] Block(string art = null, string desktop = null)
     {
         var block = new StringBuilder();
-        foreach (var entry in Values())
+        var values = Values();
+        if (art != null) { values["ZENNY_ART"] = art; values["ZENNY_DESKTOP"] = desktop; }
+        foreach (var entry in values)
             block.Append(entry.Key).Append('=').Append(entry.Value).Append('\0');
         return Encoding.Unicode.GetBytes(block.Append('\0').ToString());
     }

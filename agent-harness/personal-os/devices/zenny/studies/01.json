@@ -1,0 +1,7 @@
+{"version":1,"backend":"KRITA_NATIVE","space":"normalized","seed":390,"canvas":[800,500],"batch":100,"ops":[
+ {"op":"wash","layer":"Ground","width":17,"count":100,"colors":["13283c","0e4254","428383"]},
+ {"op":"stroke","layer":"Orbit","width":178,"colors":["ed784c"],"path":[[0.61,0.43],[0.62,0.43]]},
+ {"op":"stroke","layer":"Orbit","width":19,"colors":["ffdfa1"],"path":[[0.05,0.7],[0.38,0.69],[0.61,0.3],[0.96,0.27]],"curve":"bezier"},
+ {"op":"hatch","layer":"Refraction","width":3,"count":96,"box":[0.31,0.28,0.28,0.6],"colors":["182537","ffc472","f15246"]},
+ {"op":"stroke","layer":"Key","width":7,"colors":["fff4c8"],"path":[[0.12,0.86],[0.81,0.16]]}
+]}

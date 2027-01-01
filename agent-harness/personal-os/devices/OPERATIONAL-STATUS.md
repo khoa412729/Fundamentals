@@ -2,6 +2,8 @@
 
 **POCO is no longer tracked here.** Its [plan](../../../agent-harness/operational/POCO-PRE-UXUI.md#current-state) has the installed version and what comes next. The POCO results below are from DroidPilot, the app that AI Connector replaced, and are kept as history. For ways into both devices see [peer access](../../../agent-harness/operational/PEER-CODING.md#actual-peer-handoff-on-19-december-2026).
 
+**Art Studio** · 1 January 2027 ICT · [0.26.0 scope and measured studies](zenny/ART-STUDIO.md). Staged on Windows with a private desktop for Krita, local bristles and background Blender. Recheck the actual image and active worker package before use. Paint input and child graphics remain unaccepted.
+
 **Zenny:** [1 January runtime acceptance](ZENNY.md#worker-and-report-reliability). [Session migration](ZENNY.md#session-startup-and-measurements) verified 25 parent and 142 child files and a fresh child sign-in. Retain 0.24.1 for rollback and existing jobs. Paired report transfer recovered a lost acknowledgement. The child viewer was verified at 2304 × 1440. Native input, visual checks and all 13 Notepad and Explorer steps passed. Recheck the time-limited session before reuse. Report recovery and the deployment audit passed after a Windows restart. All 21 staging batches passed, six with concurrent input activity. Earlier acceptance below is historical.
 
 Date: 2026-12-15 ICT. Owner accepted provisional closure of foundational capability development for both devices and transition to operational use and demand-driven maintenance. Status: OPERATIONAL_LIMITED_SCOPE (both devices). This is historical acceptance evidence, not a live connectivity signal, a new runtime release or an authorization grant.
