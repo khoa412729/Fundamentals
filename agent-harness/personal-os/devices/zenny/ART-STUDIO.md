@@ -1,5 +1,15 @@
 # Art Studio | ZH-03 to ZH-10
 
+## Current integration
+
+The [0.27.0 device checks](../ZENNY.md#installed-0270) verified scoped Art
+jobs from Codex and Claude Code on the dry simulator. The default MCP
+continues to offer discovery. For a reviewed job, use the separate
+[bound client](README.md#scoped-client-operations) for run, status or export.
+Native jobs still require local dependencies. Read the observer report for
+foreground, clipboard and resource counts. Do not infer isolation from a
+successful export.
+
 ## Discovery and plan · 1 January 2027 ICT
 
 Baseline 0bf1ecc (PR 253), live 0.24.1, installed independent worker, 25+141 verified pins. The ordinary checkout still had 0.23.2. Preserve that tree and the running child. Recheck branch, install and lease separately.
@@ -91,4 +101,4 @@ Install from the verified Git tree with [the existing installer](README.md#devic
 
 Keep a verified prior EXE, package, attribution and plugin backup. For rollback use install.ps1 with -Directory, -Rollback and -ExpectedSha256 from the independent previous-image receipt, then run deployment_audit.py and status. A side-by-side installation also permits returning to the prior verified directory. To uninstall the plugin disable it in Krita, exit, remove only the matched descriptor and its own module directory, or restore the prior copies. Keep project data. No new service requires shutdown.
 
-Handoff for either client starts with the installed version, `art doctor`, `child reliability-status`, local catalog and `art export JOB` for the selected artifact. Recheck the pinned source and PR head. Do not replace a live package or repeat an uncertain job. Further evidence needed for worker loss, child expiration, two Paint windows, real mixed DPI, mid-stroke focus, resize, closed or frozen documents, stuck dialogs, unsaved work and long sessions. Parent foreground counters changed during several studies, and clipboard sequence changed during L4. No clipboard contents were accessed. Causation and zero-interference are unproven. Remaining 3D work includes texture and UV exchange, sketch planes, multi-pass compositing, Geometry Nodes, subdivision, physical simulation, linked asset management, stronger topology and collision tests, true perspective review and adaptive quality. Production and visual acceptance remain partial.
+Handoff for either client starts with the installed version, `art doctor`, `child reliability-status`, local catalog and `art export JOB` for the selected artifact. Recheck the pinned source and PR head. Do not replace a live package or repeat an uncertain job. Further evidence needed for worker loss, child expiration, two Paint windows, mid-stroke focus, resize, closed or frozen documents, stuck dialogs, unsaved work and long sessions. Parent foreground counters changed during several studies, and clipboard sequence changed during L4. No clipboard contents were accessed. Causation and zero-interference are unproven. Remaining 3D work includes texture and UV exchange, sketch planes, multi-pass compositing, Geometry Nodes, subdivision, physical simulation, linked asset management, stronger topology and collision tests, true perspective review and adaptive quality. Production and visual acceptance remain partial.

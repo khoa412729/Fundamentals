@@ -23,7 +23,8 @@ def call(*args, ok=True):
 
 
 with tempfile.TemporaryDirectory(prefix="Zenny independent ") as home:
-    root = Path(home).resolve()
+    root = Path(home).resolve() / "Runtime"
+    root.mkdir()
     app = root / "ZennyHarness"
     worker = root / "ZennyUniversalAgent"
     app.mkdir()
@@ -179,6 +180,29 @@ print(json.dumps({"status":"VERIFIED","state":{"live":True,"health":{"state":"ID
     assert checked["status"] == "VERIFIED", checked
     status = call("status")["agent"]
     assert status["packaged_engine"] and status["worker"] == "LIVE_IDLE_REPORTED"
+    skill = call("skill-context")["skill"]
+    assert skill["available"] and "ZennyHarness.exe" in skill["instructions"]
+    assert all(skill["references"][key] for key in ("interaction", "app_cards"))
+    assert call("receipts")["counts"] == {"UNAVAILABLE": 1}
+    # Migrate a permanent stop once. Both inputs can then go offline.
+    old = worker / "jobs" / "archived01"
+    old.mkdir(parents=True)
+    old_copies = root.parent / "Sandbox" / "zenny-universal-runtime-candidate-v28" / "jobs"
+    # The runtime normally lives one directory below the workspace. This
+    # test must never write outside its own temporary tree.
+    assert root.parent == Path(home).resolve()
+    old_copies.mkdir(parents=True)
+    (old / "request.json").write_bytes(b'{"id":"archived01","op":"verified_file_copy"}')
+    (old / "receipt.json").write_bytes(json.dumps(dict(
+        id="archived01", operation="verified_file_copy", status="STOPPED_NO_RETRY",
+        backend_exit=1, receipt=dict(status="STOPPED", reason="BACKEND_RECEIPT_MISSING"))).encode())
+    expected = dict(source="ARCHIVE", counts=dict(STOPPED_UNCONFIRMED_NO_RETRY=1))
+    assert call("import-history") == call("import-history") == expected
+    worker.rename(root / "offline-history")
+    old_copies.rename(old_copies.with_name("prior"))
+    assert call("receipts") == expected
+    assert call("status")["agent"]["packaged_engine"]
+    assert call("skill-context")["skill"] == skill
     (private / "shadow").mkdir()
     for extra in (private / "shadow" / "__init__.py", private / "shadow.DLL", private / "shadow.pyc"):
         extra.touch()

@@ -47,6 +47,7 @@
 | 0.24.1 Worker and report reliability | ZH-01/04/05/06/07/08/09/10 | [Dedicated dispatcher, verified Open XML reports, paired transfer recovery, per-monitor layout and gesture handling](#worker-and-report-reliability). |
 | 0.25.1 Session packaging | ZH-01/04/05/06/08/09/10 | [Session startup, hardware scrolling and local batch measurements](#session-startup-and-measurements). |
 | 0.26.0 Art Studio | ZH-03/04/05/06/07/08/09/10 | [Krita, simulation, Blender, verification and open acceptance](zenny/ART-STUDIO.md). No child graphics enrollment. |
+| 0.27.0 Session integration | ZH-00/01/05/06/07/08/09/10 | [Dedicated runtime, history, scoped clients and measured Art jobs](#installed-0270). |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
@@ -62,6 +63,55 @@ transfers reach the intended destination. The five-second measurement in
 the [local test](zenny/sustained_test.py) covers only the four applications
 on Zenny.
 
+### Installed 0.27.0
+
+On 1 January 2027 [the integrated release](https://github.com/khoa412729/Fundamentals/pull/263)
+was installed alongside 0.26.0 using the Windows build inputs from 88ab19e.
+The rollback image, both sets of notices and all 25 parent and 142 child
+inputs passed checks. The running worker was dedicated and the child
+reported READY. Both user shortcuts resolved to 0.27.0 in Windows Explorer.
+The existing session remained open. The transferred viewer passed its
+preflight. The live child check found no matching CrossDeviceResume
+warning and no console. Windows reported the signed CBS component as
+healthy, but the AppModel log contained access-denied errors (0x80070005)
+during CBS process creation. Those events alone do not identify the
+affected executable. Package permissions and startup policy were left
+intact. Recurrence after a future sign-in remains possible.
+
+[Upgrade and client protocol](zenny/README.md#installed-session-and-upgrade).
+The dedicated build reads its own archive and embeds the guide and app cards.
+It preserves old job evidence separately from current work. Of four older
+requests, one copy matched its receipt, one had receipt evidence only and
+two stopped without backend receipts. Neither stopped ID had output in the
+checked candidate stores. Both remain unconfirmed and cannot be replayed
+from the archive. [Checkpoint inspection](zenny/workflow_history.py) matched
+24 stage digests across 13 historical workflows. Eleven recorded completion,
+one recorded no stage and one stopped after an uncertain effect. The
+latter two remain in history. No pending or unresolved work was reported
+by the live session at this checkpoint.
+
+The dashboard refresh and focus checks passed at 96 and 192 DPI. The
+[scoped client test](zenny/scoped_client_test.py) used an ephemeral Codex
+app-server and a separate Claude Code turn. Each produced a 202-stroke
+dry image and passed an independent 144,000-pixel check. Claude used
+one tool call. The reported token counts were 4 input, 51 output, 4,139
+cache creation and 3,939 cache read. These counts describe one turn.
+They cannot establish subscription savings or remaining quota.
+
+The [Art observer](zenny/art_observe.py) checked fresh exports on Zenny.
+CPU time can exceed elapsed time when work runs on multiple threads.
+
+| Job | Elapsed incl. checks | Worker CPU | Peak MB | Foreground and clipboard |
+|---|---:|---:|---:|---|
+| Physical paint, 1,000 strokes | 1.26 s | 0.50 s | 20.8 | No changes observed |
+| Krita, 1,000 strokes | 56.56 s | 51.47 s | 666.1 | 10 switches to existing windows, no clipboard update |
+| Blender, four views and three exports | 36.14 s | 177.66 s | 971.9 | 3 switches to existing windows, no clipboard update |
+
+The two native exports passed. Their isolation verdict remains partial
+because the observer cannot attribute the foreground changes. These runs
+used a private Krita desktop and background Blender. Child graphics
+and Paint input remain outside the verified paths.
+
 ### Local test results
 
 On 1 January 2027 at 13:38 ICT the owner stopped the two scheduled trials
@@ -72,6 +122,7 @@ The short check used [the same four local operations](zenny/isolation_test.py).
 
 | Windows version | Test | Verified batches | Observations |
 |---|---|---|---|
+| 0.27.0 | Short check | 3 of 3 | All 12 results verified in 3.32 to 3.77 seconds per batch. |
 | 0.26.0 | Short check | 3 of 3 | All 12 results verified in 2.16 to 2.50 seconds per batch. No endurance run started. |
 | 0.25.1 | Stopped after 6 minutes | 4 of 4 | All 16 results verified. |
 | 0.24.1 | Stopped after 56 minutes | 27 of 29 | All 116 results verified. Two batches remain partial because the foreground observer could not identify a window. |
@@ -527,7 +578,7 @@ The status command projects only selected fields. Exit success means the project
 
 | Track | Evidence | Next executable work and acceptance |
 |---|---|---|
-| ZH-00 PARTIAL | [Dedicated worker package](#worker-and-report-reliability) and a separate rollback binding. Verified 25 parent and 141 child pins. | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
+| ZH-00 PARTIAL | [Dedicated worker package](#worker-and-report-reliability) and a separate rollback binding. The 0.27.0 installation verified 25 parent and 142 child inputs. | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
 | ZH-01 PARTIAL | Verified offline status and a [live child session](#child-session-display-and-input) with native input, Notepad and Explorer. | Recheck session identity and available time before each workflow. |
 | ZH-02 VERIFIED for design | Native shell, existing adapters and receipts used by the local workflows | Revisit transport only if a measured job needs it. |
 | ZH-03 VERIFIED for tested paths | Git, GitHub CLI, worktrees, build, release audit and five-file handoff | Exercise app-specific build and debug tools on the next matching workload. |
@@ -535,9 +586,9 @@ The status command projects only selected fields. Exit success means the project
 | ZH-05 PARTIAL | 21 four-application staging batches, six with concurrent input. No observed foreground or clipboard events in staging. No parent input or focus changes observed during the completed child tests. | Verify sustained use with simultaneous physical input. |
 | ZH-06 PARTIAL | A partial report resumed across a Windows restart. Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Check the original output and downstream acknowledgements after interruption. |
 | ZH-07 VERIFIED for tested handoff | [Codex and Claude Code bound copies and POCO round trip](#verified-client-handoff-on-0251) with byte checks and lost acknowledgement recovery. | Check destination evidence before retrying a different workflow. Unattended operation outside this flow remains unverified. |
-| ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. The child viewer fit a 2304 × 1440 session and tracked resizing at 192 DPI. Compact layout and simulated cross-monitor returns passed. | Verify physical input in normal use. |
+| ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. The child viewer fit a 2304 × 1440 session and tracked resizing at 192 DPI. The dashboard polls session health and distinguishes unavailable history. Compact layout and simulated cross-monitor returns passed. | Verify physical input in normal use. |
 | ZH-09 PARTIAL | Concurrent print and release checks took 7.74 s once. Cooperative recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
-| ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. Verified stopped status across a Windows restart and live interactions after a separate child restart. | Check remaining live workflows before retiring the shared runtime. Test other interrupted workflows when needed. |
+| ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. Verified stopped status across a Windows restart and live interactions after a separate child restart. | Retain old runtime files for historical evidence and rollback. Reconcile uncertain legacy effects without replay. Test other interrupted workflows when needed. |
 
 ## Technical references
 

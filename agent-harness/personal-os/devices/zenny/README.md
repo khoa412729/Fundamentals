@@ -1,6 +1,105 @@
-# Zenny Harness 0.26.0
+# Zenny Harness 0.27.0
 
 [Art Studio](ART-STUDIO.md) covers desktop controls, native painting and Blender, local worker setup, receipts, benchmarks, limitations and rollback. See the [source and license review](ART-RESEARCH.md).
+
+## Installed session and upgrade
+
+Use the versioned ZennyHarness.exe selected by the user's shortcuts. The
+dashboard reads live worker health after the form opens and every 15 seconds
+after a refresh while visible. The result includes heartbeat age, remaining
+lease, pending jobs and unresolved work. A stale or failed observation
+cannot authorize a new job. For the current session use the CLI.
+
+    & $exe skill-context | ConvertFrom-Json
+    & $exe status | ConvertFrom-Json
+    & $exe child reliability-status | ConvertFrom-Json
+    & $exe receipts | ConvertFrom-Json
+
+The guide, interaction reference and app cards are UTF-8 resources in the
+EXE. Both reference values are text. The dedicated image reads archived
+receipt counts from its sibling ZennyHarness.History directory. Without
+an archive it reports UNAVAILABLE. A new installation can still use native
+copy and the available child routes.
+
+Use [provision.ps1](provision.ps1) in a trusted checkout on Windows. Point
+the destination at a new directory beside the verified worker package.
+For an upgrade, supply the known original EXE and its independently recorded
+digest. The script checks the installed binding, interpreter, notices and
+package, builds in staging, checks the new and rollback images, then publishes
+the new directory. No running process or queue is replaced.
+
+    $result = ./provision.ps1 -SourceExe $prior -ExpectedSha256 $priorSha -Directory $new
+    $exe = Join-Path $new 'ZennyHarness.exe'
+    & $exe status | ConvertFrom-Json
+    & $exe child reliability-status | ConvertFrom-Json
+
+For a first installation without an earlier EXE, supply the provisioned
+interpreter and verified package described below.
+
+    ./provision.ps1 -Directory $new -PythonPath $python -PythonSha256 $pythonSha -WorkerId $set.workerId -RuntimePins $set.runtimePins
+
+Both modes require Windows PowerShell, the Framework compiler, the selected
+Python environment and the device-specific worker inputs. Install the art
+tools and Krita integration separately where required. A clean Windows
+image without those prerequisites cannot bootstrap from the EXE alone.
+
+* Migrate the local signed-off launch scripts with [migrate_viewer.ps1](migrate_viewer.ps1).
+  Supply SourceDirectory, Directory, SourceSha256, ExpectedSha256,
+  LauncherSha256 and CheckSha256. Only the reviewed pin literals change.
+  CheckOnly validates the new viewer without triggering a login.
+* Run [switch_shortcuts.ps1](switch_shortcuts.ps1) with SourceExe,
+  SourceSha256, TargetExe, ExpectedSha256 and a new BackupDirectory after
+  verifying the release. It checks both old links and stages both replacements.
+  Keep the returned receiptSha256 separately. To restore, pass the same
+  parameters plus -Rollback and -ReceiptSha256. Changed links need inspection.
+* A fresh queue cannot indicate whether an earlier request completed. Use
+  import-history once with the dedicated build to snapshot the original
+  requests, receipts and matched copies. Reusing the same snapshot compares
+  the inventory and rejects changes. No legacy dispatcher is started.
+  STOPPED_UNCONFIRMED_NO_RETRY means the backend receipt is missing and
+  the request was stopped. Check the actual destination before any new work.
+* For historical sessions run
+  `python -I -B -S workflow_history.py ARCHIVE --from-session ORIGINAL`.
+  Recheck with `python -I -B -S workflow_history.py ARCHIVE --inspect`.
+  This copies the recorded states, verified recipe inputs where available
+  and matched stage receipts into a private evidence directory. Recorded
+  completion is historical. No plan is dispatched and no queue is restored.
+  Retain the originals for unselected files, compatibility and rollback.
+
+## Scoped client operations
+
+The trusted launcher writes a UTF-8 JSON array of strings into a private
+directory and supplies the plan and its independently verified SHA-256 to
+`ZennyHarness.exe mcp-scoped PLAN SHA256`. Use lowercase digests and absolute
+local paths. The server offers one tool with no arguments. Its name starts
+with zenny_ and uses the first two values joined by an underscore, with
+hyphens replaced by underscores. Discovery performs no action. The default
+MCP and mcp-task entry points keep their previous scopes.
+
+| Example binding | Operation |
+|---|---|
+| `["child","reliability-status"]` | Read the current lease and job counts. The status route returns a worker summary. |
+| `["child","workflow-start",SPEC,SPEC_SHA]` | Submit a checked specification. execute-interaction and execute-adaptive bind a reviewed JSON plan in the same way. |
+| `["child","workflow-status",FOLDER,RECIPE_SHA]` | Inspect the controller's state. Use workflow-resume only after reconciling earlier effects. |
+| `["handoff","prepare",SOURCE,SOURCE_SHA,"poco",PACKET]` | Bind one existing handoff command. Also supports import, verify, ack, accept and send. Transport uses the existing authenticated relay. |
+| `["art","run",JOB,INTENT_SHA]` | Execute the approved job from art plan. Bind status or export separately for readback. Use the digest of its intent.json. |
+
+A write claims the plan digest in its original directory before dispatch.
+Keep that directory and claim across reconnects. An uncertain response
+requires inspection of the destination, worker receipt or export. Moving
+a binding or creating a different plan can defeat duplicate detection.
+The client receives a selected result without paths or document contents.
+
+Run `python -B scoped_mcp_test.py` with no arguments on a disposable Windows
+fixture. With a trusted installed EXE argument it reads child state and
+exercises a local synthetic exchange and dry job. For installed clients,
+`python -B scoped_client_test.py EXE SHA256 --claude` invokes Codex app-server
+and one signed-in Claude Code turn. No client is registered permanently.
+The [Art observer](art_observe.py) records local worker costs and counts
+foreground and clipboard changes. Pass an explicit matching backend for
+native work. Inspect a saved job with --inspect instead of repeating a run.
+A measured change alone cannot establish its cause. Unknown quota and usage
+remain unknown.
 
 ## Display scaling
 
@@ -214,7 +313,7 @@ Use the absolute installed executable as the server command with one argument, m
 | Tool | Required string arguments | Evidence |
 |---|---|---|
 | zenny_status | none | Application version, logical CPU count and optional agent projection |
-| zenny_receipts | none | Aggregate legacy job counts if available |
+| zenny_receipts | none | Aggregate archived job counts if available |
 | zenny_copy | source, target | Absolute paths. Digest readback. Existing unequal destination preserved. |
 | zenny_word_pdf | source, target, sha256 | Export a trusted DOCX using hidden Word. New PDF only. Compare page counts and file digests. |
 | zenny_word_replace | source, target, expected, desired | Replace one unique literal in a trusted DOCX main story. New target only. |
@@ -402,7 +501,7 @@ Launch the EXE for the dashboard. The Move to tray button keeps the application 
 
 Copy takes a readable ordinary source file and an exact destination filename in an existing directory. Content only. A same-directory temporary file is flushed and hashed before a non-replacing move. The final destination is read back. Matching content returns ALREADY_MATCHES. Different content returns failure without overwriting. After interruption check the final file before retry. A hard stop can leave a .zh- temporary file. JSON success is on stdout, failures return nonzero. No file names or data are included in copy output.
 
-For the existing device layout place the EXE under Runtime/ZennyHarness alongside the ZennyUniversalAgent directory under Runtime. For integrated or legacy diagnostics, python.path beside the EXE contains the absolute path to the trusted Python interpreter, UTF-8. Keep both the install directory and interpreter under owner control. Never distribute this local file. The packaged readers use isolated Python and return compact results. Without integration, status returns agent null and receipts is unavailable. The receipts view counts existing agent jobs, not the new GUI copies.
+Use the [current installation procedure](#installed-session-and-upgrade) for a dedicated worker. Legacy installations may still use a sibling ZennyUniversalAgent directory. For integrated or legacy diagnostics, python.path beside the EXE contains the absolute path to the trusted Python interpreter, UTF-8. Keep both the install directory and interpreter under owner control. Never distribute this local file. The packaged readers use isolated Python and return compact results. Without integration, status returns agent null and receipts is unavailable. The receipts view counts existing agent jobs, not the new GUI copies.
 
 To update, build and verify in staging, exit the previous app, preserve the prior binary and local binding and replace the executable. Restore the prior binary for rollback. For first-install removal exit the app and remove its shortcut and installation directory only. Keep the sibling runtime and jobs.
 

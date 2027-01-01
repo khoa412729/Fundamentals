@@ -191,7 +191,8 @@ jobs:
           if ($LASTEXITCODE) { throw 'Document readback failed' }
           python -B "$app/spreadsheet_test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'Spreadsheet readback failed' }
-          foreach ($name in 'device','portable_handoff','pack_worker','batch_latency','scoped_mcp','provision','migrate_viewer','art_observe') {
+          foreach ($name in 'device','portable_handoff','pack_worker','batch_latency','scoped_mcp','provision','migrate_viewer','art_observe','workflow_history') {
             python -B "$app/${name}_test.py"
             if ($LASTEXITCODE) { throw "$name failed" }
           }
+          & "$app/switch_shortcuts_test.ps1"

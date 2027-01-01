@@ -40,7 +40,7 @@ class Measurement(unittest.TestCase):
         self.plan = STUDIES / "physical_paint.json"
         self.plan_pin = art.digest(self.plan)
         self.record = dict(job=JOB, plan=self.plan_pin, png="e" * 64, journal="c" * 64,
-                           status="EXPORTED", backend="PHYSICAL_PAINT", strokes=1000,
+                           status="EXPORTED", backend="PHYSICAL_PAINT", strokes=1000, canvas=[480, 300],
                            resources=dict(cpuMs=64, elapsedMs=75, peakBytes=321, pid=19),
                            detail="private-marker")
         self.seen = Monitor()
@@ -112,6 +112,83 @@ class Measurement(unittest.TestCase):
         self.assertEqual(result["worker"]["cpuMs"], "UNKNOWN")
         self.assertEqual(result["usage"], dict(source="CALLER_REPORTED", inputTokens=0,
                                                 outputTokens="UNKNOWN", quotaUsedPct=.5))
+
+    def native(self, name, patch_record=None):
+        self.plan = STUDIES / (name + ".json")
+        self.plan_pin = art.digest(self.plan)
+        spec = json.loads(self.plan.read_bytes())
+        record = dict(self.record, backend=spec["backend"], plan=self.plan_pin)
+        if record["backend"] == "KRITA_NATIVE":
+            desktop = "ZennyArt" + "6" * 32
+            record.update(pid=19, desktop=desktop, kra="d" * 64, method="native-brush")
+            record["resources"].update(desktop=desktop, foregroundChanges=0, clipboardChanged=False)
+        else:
+            record.update(engine=spec["engine"], blend="b" * 64, issues=[],
+                          views={face: {"sha256": record["png"]} for face in spec["views"]},
+                          exports={fmt: "c" * 64 for fmt in spec["exports"]})
+            if spec["seconds"]:
+                record["frames"] = ["9" * 64] * 80
+            for key in ("strokes", "canvas", "journal"):
+                del record[key]
+        if patch_record:
+            patch_record(record)
+        self.invoke.reset_mock()
+        self.invoke.side_effect = [{"job": JOB}, record, record.copy()]
+        return self.fresh(backend=spec["backend"])
+
+    def test_native_opt_in_and_exact_export_sets(self):
+        for name in ("krita_native", "arm", "sentinel", "motion"):
+            with self.subTest(name=name):
+                result = self.native(name)
+                self.assertEqual(result["status"], "VERIFIED")
+                self.assertEqual(self.commands(), ["plan", "run", "export"])
+                if name == "krita_native":
+                    self.assertEqual(result["strokes"], 1000)
+                    self.assertNotIn("ZennyArt", json.dumps(result))
+                else:
+                    self.assertEqual(result["views"], 1 if name == "motion" else 4)
+                    self.assertEqual(result["exports"], 3 if name == "arm" else 0)
+                    self.assertEqual(result["frames"], 80 if name == "motion" else 0)
+                    self.assertNotIn("strokes", result)
+
+    def test_refuse_native_without_exact_opt_in(self):
+        for name, wrong in (("arm", "KRITA_NATIVE"), ("krita_native", "BLENDER_NATIVE")):
+            self.plan = STUDIES / (name + ".json")
+            self.plan_pin = art.digest(self.plan)
+            self.assertEqual(self.fresh()["status"], "FAILED")
+            self.assertEqual(self.fresh(backend=wrong)["status"], "FAILED")
+        self.invoke.assert_not_called()
+        self.Monitor.assert_not_called()
+
+    def test_invalid_native_receipts_never_trigger_rerun(self):
+        cases = [("krita_native", lambda r: r.pop("kra")),
+                 ("krita_native", lambda r: r.update(pid=112)),
+                 ("krita_native", lambda r: r.update(method="render-composite")),
+                 ("arm", lambda r: r["exports"].pop("obj")),
+                 ("arm", lambda r: r["views"].pop("rear")),
+                 ("arm", lambda r: r.update(issues=["private-marker"])),
+                 ("arm", lambda r: r.update(blend="bad")),
+                 ("motion", lambda r: r["frames"].pop())]
+        for name, mutate in cases:
+            with self.subTest(name=name):
+                result = self.native(name, mutate)
+                self.assertEqual(result["status"], "RECONCILE")
+                self.assertFalse(result["exportVerified"])
+                self.assertEqual(self.commands(), ["plan", "run"])
+                self.assertNotIn("private-marker", json.dumps(result))
+
+    def test_native_counter_disagrees_with_listener(self):
+        result = self.native("krita_native", lambda r: r["resources"].update(clipboardChanged=True))
+        self.assertTrue(result["exportVerified"])
+        self.assertEqual(result["recordedChanges"]["clipboardChanged"], True)
+        self.assertEqual(result["isolation"]["verdict"], "UNATTRIBUTED_CHANGE")
+        self.assertEqual(result["status"], "PARTIAL")
+
+    def test_worker_failure_preserved_without_replay(self):
+        result = self.native("arm", lambda r: r["resources"].update(exit=3))
+        self.assertEqual(result["status"], "RECONCILE")
+        self.assertEqual(result["workerFailure"], dict(exitCode=3, status="FAILED"))
+        self.assertEqual(self.commands(), ["plan", "run"])
 
     def test_no_dispatch_for_unpinned_or_nonlocal_work(self):
         for path, pin in ((self.plan, "0" * 64),
