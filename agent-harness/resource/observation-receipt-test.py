@@ -103,6 +103,31 @@ console.log(JSON.stringify(incident(directory,plan.taskId)));
         self.assertIn("sharing_partial", partial["gaps"])
         self.assertIn("sharing_scope_changed", partial["gaps"])
 
+    def test_partial_role_visibility_preserves_presence_and_writer_sightings(self):
+        from access_receipt import sharing
+
+        def snapshot(role, visible, audience="anyone"):
+            item = dict(kind="document", parents=[], shared=True, can_share=visible,
+                        roles=[dict(type=audience, role=role, discover=False)])
+            packet = sharing(dict(scope="fixture", complete=True, items={"private-marker": item}))
+            return self.snapshot("sharing", dict(packet, kind="sharing", reviewed_at="2027-01-01T12:00:00Z"))
+
+        reader = snapshot("reader", True)
+        writer = snapshot("writer", True)
+        for audience in ("anyone", "domain"):
+            limited = snapshot("writer", False, audience)
+            result = mod.correlate([reader, limited, limited, writer])
+            self.assertEqual(result["review"], {"partial_writer_observed": 1})
+            self.assertEqual(result["gaps"], {"sharing_partial": 2})
+            self.assertEqual(result["counts"]["items_no_longer_observed"], 0)
+            self.assertEqual(result["counts"]["newly_seen_broad_writers"], 0)
+            self.assertNotIn("private-marker", json.dumps(result))
+        for unknown in (snapshot("reader", False), snapshot("writer", None, "user")):
+            result = mod.correlate([reader, unknown, reader])
+            self.assertFalse(result["review"])
+            self.assertEqual(result["counts"]["items_no_longer_observed"], 0)
+            self.assertIn("sharing_partial", result["gaps"])
+
     def test_native_signal_projection(self):
         def event(record, code, stamp=None):
             return dict(ProviderName="Microsoft-Windows-Windows Defender",

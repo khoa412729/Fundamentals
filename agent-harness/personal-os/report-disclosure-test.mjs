@@ -97,3 +97,27 @@ test('reject changed attachment, false public label, opaque metadata and active 
     assert.equal(existsSync(blocked.relay),false);
   }
 });
+
+test('a valid old file cannot confirm a changed live connection, including during readback', async t => {
+  const {plan,host} = stage(t);
+  let current = {...plan.scope}, reads = 0, driftDuringRead = true;
+  const verify = host.verify;
+  host.observe = () => current;
+  host.verify = (...args) => {
+    reads++;
+    const result = verify(...args);
+    if (driftDuringRead) current = {...current,account:'changed'};
+    return result;
+  };
+  const bound = bindReport(plan,host);
+  assert.equal((await bound.execute()).status,'RECONCILE');
+  driftDuringRead = false;
+  for (const key of ['recipient','destination','account','taskId','classification']) {
+    current = {...plan.scope,[key]:key==='classification'?'internal':'changed'};
+    assert.equal((await bound.reconcile()).status,'RECONCILE');
+    assert.equal(reads,1);
+  }
+  current = {...plan.scope};
+  assert.equal((await bound.reconcile()).status,'MATCHING_EFFECT');
+  assert.equal(reads,2);
+});
