@@ -1,5 +1,7 @@
 # Art Studio 1.4.1 · mechanisms and provenance
 
+See the [1.5 source review and disposition](ART-RESEARCH-150.md) for the latest reinspection.
+
 PR #268 (7306716) added reference-guided corrections. PR #270 (96304e8)
 coupled the dock SVG, pigment, mesh and contact exercise. PRs #271 and
 #272 already cover Material Maker 1.8 startup and grouped Windows shortcuts.

@@ -1,4 +1,6 @@
-# Zenny Harness 1.4.1
+# Zenny Harness 1.5.0
+
+Use [Production](technique/production.md) for pinned local recipes and [art direction](technique/critique.md) to review the result.
 
 [Art Studio](ART-STUDIO.md) adds project generation, image analysis, asset
 search and local lessons. See [upgrade and recovery](ART-STUDIO.md#specialist-routes-and-recovery)

@@ -142,7 +142,9 @@ internal static partial class Art
             g.Bind(Path.Combine(folder,"recipe.json"),true);
             File.Copy(file,Path.Combine(folder,"recipe.json"));
             var result=PythonTask(g,new {tools,inputs,recipe,folder,job,expected,script},modules);
-            string main=Path.Combine(folder,(string)result["main"]);
+            // Receipts use portable paths. Bind only a canonical, local descendant.
+            string main=Path.Combine(folder,((string)result["main"]).Replace('/',Path.DirectorySeparatorChar));
+            if(!main.StartsWith(folder+Path.DirectorySeparatorChar,StringComparison.Ordinal)) throw new InvalidDataException();
             g.Bind(main,false);
             result["summary"]=main;
             result["sha256"]=Digest(main);
