@@ -760,7 +760,7 @@ partial class Workspace
             T("English reference included with this build.","Tài liệu tiếng Anh đi kèm bản dựng này."));
         var choice=ToolChoice(v,T("Document","Tài liệu"),"interaction-guide.md","interaction.md","app-cards.md",
             "guide-direction","guide-painting","guide-form","guide-play","guide-assets",
-            "guide-layout","guide-landscape","guide-figures","guide-materials","guide-production","guide-critique");
+            "guide-layout","guide-landscape","guide-figures","guide-materials","guide-production","guide-critique","guide-archive","guide-cuts","guide-derivatives","guide-comparison","guide-taste");
         v.Receipt.MaxHeight=600;
         v.Receipt.Visibility=Visibility.Visible;
         Action show=delegate {

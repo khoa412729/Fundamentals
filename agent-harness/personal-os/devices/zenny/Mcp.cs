@@ -53,6 +53,7 @@ static class Mcp
         Tool("art_derive", "Prepare a JSON plan from an exported parent job. Use viewer, image analysis, sprite or Krita plan.", false, "source","sha256","parent"),
         Tool("art_prepare", "Prepare a local pinned JSON plan. Run via job-bound MCP or CLI.", false, "source","sha256"),
         Tool("art_plate", "Prepare a Krita, Godot sprite or OpenCV job with a pinned local PNG.", false, "source","sha256","image","imageSha256"),
+        Tool("art_inspect","View the verified PNG of a comparison board or ORA revision. Supply its revision ID.",true,"revision"),
         Tool("art_picture", "Read a verified Art job receipt and PNG for visual inspection.", true, "job"),
         Tool("art_note", "Attach pinned local JSON observation to an export. Does not set preferences.", false, "job","source","sha256"),
         Tool("art_related", "Find verified prior job observations by visual layout. Check relevance, do not infer preferences.", true, "job"),
@@ -235,7 +236,7 @@ static class Mcp
                 var step = item as Map;
                 if (step == null || !step.TryGetValue("arguments", out raw) || !(raw is Map)) throw new ArgumentException();
                 string op = Field(step, "name");
-                if (op == "zenny_art_picture" || op == "zenny_gpu" || op == "zenny_preview" || op == "zenny_frame" || op == "zenny_changes") throw new ArgumentException();
+                if (op == "zenny_art_inspect" || op == "zenny_art_picture" || op == "zenny_gpu" || op == "zenny_preview" || op == "zenny_frame" || op == "zenny_changes") throw new ArgumentException();
                 var receipt = (Receipt)Single(op, (Map)raw);
                 results.Add(receipt.data);
                 failed = receipt.isError;
@@ -274,6 +275,7 @@ static class Mcp
         if (name == "zenny_art_assets" && args.Count==4)
             return Result(Art.Assets(Field(args,"action"),Field(args,"source"),Field(args,"key"),Field(args,"variant")),false);
         if (name == "zenny_art_guide" && args.Count==1) return Result(Art.Guide(Field(args,"topic")),false);
+        if (name=="zenny_art_inspect" && args.Count==1) return Art.InspectRevision(Field(args,"revision"));
         if (name == "zenny_art_picture" && args.Count==1) return Art.Picture(Field(args,"job"));
         if (name == "zenny_art_derive" && args.Count==3)
             return Result(Art.Prepared(Art.Plan(Field(args,"source"),Field(args,"sha256"),Field(args,"parent"))),false);

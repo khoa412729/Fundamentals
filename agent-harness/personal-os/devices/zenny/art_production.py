@@ -37,6 +37,22 @@ def doctor(tools):
     return checks
 
 
+def vector_style(recipe, source):
+    """Reuse design tokens only. Never replay a previous recipe's operations."""
+    saved = json.loads(source.read_text(encoding='utf-8-sig'))
+    palette = saved.get('palette', {})
+    styles = saved.get('typography', {}).get('styles', {})
+    if not isinstance(palette,dict) or not isinstance(styles,dict) or not (palette or styles):
+        raise ValueError('Select a vector palette or named type styles')
+    current = dict(recipe)
+    if palette:
+        current['palette'] = {**palette, **recipe.get('palette', {})}
+    if styles and 'typography' in recipe:
+        spec = recipe['typography']
+        current['typography'] = dict(spec, styles={**styles, **spec.get('styles', {})})
+    return current
+
+
 def produce(data):
     tools = data['tools']
     if 'recipe' not in data:
@@ -47,11 +63,19 @@ def produce(data):
     if op == 'check_route':
         settings(recipe['settings'])
         return {'valid': True}
+    if op in ('archive','restore'):
+        return archive(recipe, paths, out)
+    if op == 'compare':
+        return compare(recipe, paths, out)
+    if op == 'cut':
+        return cut(Path(tools['ffmpeg']), Path(tools['ffprobe']), recipe, paths, out)
     if op == 'material':
         return material_task(recipe,paths,out)
     if op == 'proofs':
         return proofs(recipe,paths,out)
     if op == 'vector':
+        if 'style' in paths:
+            recipe = vector_style(recipe,paths.pop('style'))
         return vector_set(tools['inkscape'], recipe, paths, out)
     if op == 'mix':
         src = out / 'sources'
@@ -79,11 +103,15 @@ def produce(data):
                          recipe.get('exportWindows') is True, expected=data['expected'])
         (out/'test.json').write_text(json.dumps(result), encoding='utf8')
         return dict(main='test.json', playtest=result)
-    if op == 'surface':
+    if op in ('surface','derive'):
         script = data['script']
         args = [tools['blender'], '-b', '--factory-startup', '--disable-autoexec', '--offline-mode',
-                '--python-exit-code', '1', '--python-expr', 'exec(compile(__import__("sys").stdin.read(), "art_surface.py", "exec"))',
-                '--', str(out/'surface')]
+                '--python-exit-code', '1', '--python-expr', 'exec(compile(__import__("sys").stdin.buffer.read(), "art_surface.py", "exec"))',
+                '--', str(out/op)]
+        if op == 'derive':
+            if set(paths) != {'model'} or type(recipe.get('ratio',0.5)) not in (float,int):
+                raise ValueError('Use one embedded GLB model and a numeric ratio')
+            args.extend(['--derive','--ratio',str(recipe.get('ratio',0.5))])
         for key, path in paths.items():
             if key not in ('model','color','roughness','metallic','normal','hdri'):
                 raise ValueError('Unknown map')
@@ -91,19 +119,25 @@ def produce(data):
             if path.suffix.lower() not in suffixes:
                 raise ValueError('Unexpected file type')
             args.extend(['--'+key, str(path)])
-        for key in ('slot','object','normal-format'):
+        for key in (('slot','object','normal-format') if op=='surface' else ()):
             if key in recipe:
                 args.append('--'+key+'='+str(recipe[key]))
-        with (out/'surface.log').open('xb') as log:
-            subprocess.run(args, input=script.encode('utf8'), check=True, stdout=log, stderr=log)
+        log_path=out/(op+'.log')
+        with log_path.open('xb') as log:
+            process=subprocess.run(args, input=script.encode('utf8'), stdout=log, stderr=log)
+        if process.returncode:
+            raise RuntimeError(f'Blender failed. Inspect {log_path}')
+        files = ({ext:'surface.'+ext for ext in ('png','blend','glb')} if op=='surface'
+                 else {name:name for name in ('game.blend','game.glb','collision.glb','game.png','game.json')})
         records = {}
-        for ext in ('png','blend','glb'):
-            path = out/'surface'/('surface.'+ext)
+        for key,name in files.items():
+            path=out/op/name
             if not path.stat().st_size:
-                raise ValueError('Empty surface output')
+                raise ValueError('Empty Blender output')
             with path.open('rb') as f:
-                records[ext] = hashlib.file_digest(f,'sha256').hexdigest()
-        return dict(main='surface/surface.blend', artifacts=records)
+                records[key]=hashlib.file_digest(f,'sha256').hexdigest()
+        main='surface/surface.blend' if op=='surface' else 'derive/game.blend'
+        return dict(main=main,artifacts=records)
     if op == 'package':
         records = []
         root = out.parent.parent/'assets'

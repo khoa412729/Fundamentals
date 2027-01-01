@@ -102,6 +102,51 @@ partial class Workspace
         v.View.Show();
     }
 
+    void ProductionResult(ToolView v,Map result)
+    {
+        if(result==null || !result.ContainsKey("summary")) return;
+        var file=(string)result["summary"];
+        v.Status.Text=file;
+        if(!result.ContainsKey("main") || !Equals(result["main"],"board.png")) return;
+        try
+        {
+            var preview=new Image {Stretch=Stretch.Uniform};
+            using(var guard=new BoundTask.LocalFiles())
+            {
+                guard.Bind(file,false);
+                using(var f=File.OpenRead(file))
+                {
+                    if(!Equals(Zenny.Hash(f),result["sha256"])) throw new InvalidDataException();
+                    f.Position=0;
+                    preview.Source=ToolImage(f);
+                }
+            }
+            var area=new ScrollViewer {Content=preview,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,
+                VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+            var controls=new WrapPanel();
+            ToolButton(controls,T("Fit width","Vừa chiều ngang"),delegate {
+                preview.Width=Double.NaN;
+                area.HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled;
+            });
+            ToolButton(controls,T("Actual pixels","Điểm ảnh thật"),delegate {
+                var source=PresentationSource.FromVisual(preview);
+                if(source==null) return;
+                area.HorizontalScrollBarVisibility=ScrollBarVisibility.Auto;
+                preview.Width=((BitmapSource)preview.Source).PixelWidth/source.CompositionTarget.TransformToDevice.M11;
+            });
+            var panel=new DockPanel();
+            DockPanel.SetDock(controls,Dock.Top);
+            panel.Children.Add(controls);
+            panel.Children.Add(area);
+            var window=new Window {Owner=v.View,Content=panel,Icon=Icon,
+                Title=T("Compare images","So sánh ảnh"),Width=Math.Min(1100,SystemParameters.WorkArea.Width),
+                Height=Math.Min(800,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner};
+            window.SetResourceReference(Window.BackgroundProperty,"Canvas");
+            window.Show();
+        }
+        catch(Exception e) { v.Status.Text=file+" · "+e.Message; }
+    }
+
     void ProductionTool()
     {
         var v=new ToolView(this,T("Production","Sản xuất"),T(
@@ -127,10 +172,33 @@ partial class Workspace
                         Art.Edit(id,"layers",n,a,source,sha):Art.Produce(source,sha);
                 }
             });
-            if(result!=null && result.ContainsKey("summary")) v.Status.Text=Convert.ToString(result["summary"]);
+            ProductionResult(v,result);
         });
+        ToolButton(v.Actions,T("Compare images","So sánh ảnh"),()=>SelectedProduction(v,"compare"));
+        ToolButton(v.Actions,T("Archive files","Đóng gói tệp"),()=>SelectedProduction(v,"archive"));
+        ToolButton(v.Actions,T("Restore project","Mở gói dự án"),()=>SelectedProduction(v,"restore"));
+        ToolButton(v.Actions,T("Game copy from GLB","Tạo bản game từ GLB"),()=>SelectedProduction(v,"derive"));
         ToolButton(v.Actions,T("Guides","Hướng dẫn"),GuideTool);
         v.View.Show();
+    }
+
+    async void SelectedProduction(ToolView v,string op)
+    {
+        try
+        {
+            if(v.Busy) return;
+            var picker=new Microsoft.Win32.OpenFileDialog {RestoreDirectory=true,
+                Multiselect=op=="archive" || op=="compare",Filter=op=="compare"?"PNG|*.png":op=="derive"?"GLB|*.glb":op=="restore"?"ZIP|*.zip":"*.*|*.*",
+                Title=op=="compare"?T("Select PNG alternatives","Chọn các phương án PNG"):
+                    op=="archive"?T("Select only the files to archive","Chọn các tệp cần đóng gói"):
+                    op=="derive"?T("Select embedded GLB for a half-detail copy","Chọn GLB để tạo bản giảm khoảng nửa số tam giác"):
+                        T("Restore a Studio archive into a new folder","Khôi phục gói Studio vào thư mục mới")};
+            if(picker.ShowDialog(v.View)!=true) return;
+            string[] files=picker.FileNames;
+            var result=await Perform(v,"Art Studio",op,()=>Art.Selection(op,files));
+            ProductionResult(v,result);
+        }
+        catch(Exception ex) { v.Status.Text=ex.Message; }
     }
 
     void StudioTool()
