@@ -83,15 +83,29 @@ def selection_bytes(vertices, w, h):
 def expand(raw):
     require(len(raw) <= 262144, 'payload')
     p = json.loads(raw, object_pairs_hook=unique)
-    require(type(p) is dict and set(p)-{'through','selection'} == {'version','backend','seed','canvas','space','batch','ops'}
+    require(type(p) is dict and set(p)-{'through','selection','wet','layerStyles'} == {'version','backend','seed','canvas','space','batch','ops'}
             and integer(p['version'], 1, 1) and p['space'] == 'normalized', 'schema')
     require(p['backend'] in (NATIVE, PHYSICAL), 'unavailable backend')
     require(type(p['canvas']) is list and len(p['canvas'])==2,'dimensions')
     w, h = p['canvas']
     integer(w, 64, 2048)
     integer(h, 64, 2048)
+    if 'wet' in p:
+        wet = p['wet']
+        require(p['backend'] == PHYSICAL and type(wet) is dict and
+                set(wet) <= {'paper', 'grain', 'drying', 'diffusion'}, 'wet medium')
+        require(re.fullmatch('[0-9a-fA-F]{6}', wet.get('paper', 'f3e8d4')), 'paper')
+        for key in wet.keys() - {'paper'}:
+            number(wet[key])
+    if 'layerStyles' in p:
+        require(p['backend'] == NATIVE and type(p['layerStyles']) is dict, 'native layers')
+        for style in p['layerStyles'].values():
+            require(type(style) is dict and set(style) <= {'opacity','blend'}, 'layer style')
+            number(style.get('opacity', 1))
+            require(style.get('blend', 'normal') in ('normal','multiply','screen','overlay'),
+                    'layer blend')
     if 'selection' in p:
-        require(p['backend'] == NATIVE, 'selection needs layered host')
+        require(p['backend'] == NATIVE or 'wet' in p, 'selection needs layered host')
         selection_bytes(p['selection'], w, h)
     integer(p['batch'], 1, 5000)
     integer(p['seed'], 0, 2147483647)
@@ -123,6 +137,14 @@ def expand(raw):
                 style['preset'] = preset
             if 'flow' in op:
                 style['flow'] = number(op['flow'])
+            if 'rotation' in op:
+                style['rotation'] = degrees(op['rotation'])
+        elif 'wet' in p:
+            for key in ('load', 'water', 'pickup', 'tilt'):
+                extra.add(key)
+                if key in op:
+                    style[key] = number(op[key])
+            extra.add('rotation')
             if 'rotation' in op:
                 style['rotation'] = degrees(op['rotation'])
         angle = math.radians(degrees(op.get('rotate', 0)))
@@ -227,6 +249,7 @@ def expand(raw):
                      size*rand(.24,.82),opacity*.48)
         else:
             raise ValueError('unknown operation')
+    require(set(p.get('layerStyles', {})) <= layers, 'unknown layer style')
     limit = integer(p.get('through',len(strokes)),1,len(strokes))
     require(math.ceil(limit/p['batch']) <= 100, 'checkpoint budget')
     return p, strokes[:limit]

@@ -2,6 +2,8 @@
 import hashlib
 from io import BytesIO
 import json
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -86,7 +88,100 @@ class Brushes(unittest.TestCase):
             self.assertLess(mark["path"][0][2], mark["path"][1][2])
 
 
+class WetPaint(unittest.TestCase):
+    """Exercise the isolated installed worker, without PIL or NumPy in its process."""
+    def setUp(self):
+        base = Path(__file__).parent
+        self.code = (base/'art_plan.py').read_bytes()+b'\n'+(base/'art_physical.py').read_bytes()
+        self.plan = dict(version=1,backend="PHYSICAL_PAINT",seed=16,canvas=[88,70],
+                         space="normalized",batch=2,wet=dict(grain=.4),ops=[
+            dict(op='stroke',layer='Silk',colors=['317899'],width=25,path=[[.4,.1],[.4,.9]]),
+            dict(op='stroke',layer='Silk',colors=['d39916'],width=12,path=[[.05,.42],[.95,.52]])])
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def paint(self, name, plan, cancel=False):
+        root = self.root/name
+        root.mkdir()
+        (root/'plan.json').write_text(json.dumps(plan))
+        if cancel:
+            (root/'cancel').touch()
+        subprocess.run([sys.executable,'-I','-B','-S','-',str(root)],input=self.code,check=True)
+        report = json.loads((root/'done.json').read_bytes())
+        if cancel:
+            self.assertEqual(report['status'],'CANCELLED')
+            for f in ('editable.ora','final.png'):
+                self.assertFalse((root/f).exists())
+            return
+        for path,key in [('editable.ora','ora'),('final.png','png'),('journal.jsonl','journal')]:
+            self.assertEqual(hashlib.sha256((root/path).read_bytes()).hexdigest(),report[key])
+        return report
+
+    def test_materials(self):
+        report = self.paint('wet',self.plan)
+        self.paint('cancel',self.plan,True)
+        self.assertEqual(report['ora'],self.paint('again',self.plan)['ora'])
+        for patch in [dict(wet=dict(drying=1)),dict(wet=dict(diffusion=0)),
+                      *[dict(ops=[self.plan['ops'][0],dict(self.plan['ops'][1],**change)])
+                        for change in [dict(load=.5),dict(pickup=0),dict(water=0),
+                                       dict(tilt=.7,rotation=75)]]]:
+            with self.subTest(patch=patch):
+                self.assertNotEqual(report['png'],
+                                    self.paint(str(len(list(self.root.iterdir()))),
+                                               dict(self.plan,**patch))['png'])
+
+    def test_mask_and_layers(self):
+        self.plan.update(selection=[[0,0],[.5,0],[.5,1],[0,1]])
+        self.plan['ops'][-1]['layer']='Gold'
+        report = self.paint('masked',self.plan)
+        self.assertEqual(report['outsideSelectionChanged'],0)
+        self.assertEqual(report['layers'],['Gold','Silk','Paper'])
+        with ZipFile(self.root/'masked'/'editable.ora') as layers:
+            stack = ET.fromstring(layers.read('stack.xml')).find('stack')
+            image = Image.new('RGBA',(88,70))
+            for item in reversed(stack):
+                image.alpha_composite(Image.open(BytesIO(layers.read(item.get('src')))).convert('RGBA'))
+            merged = Image.open(BytesIO(layers.read('mergedimage.png')))
+            self.assertEqual(image.convert('RGB').tobytes(),merged.tobytes())
+            self.assertEqual(merged.crop((44,0,88,70)).getcolors(),[(44*70,(243,232,212))])
+
+    def test_schema(self):
+        for bad in [dict(wet=None),dict(wet=dict(source='file')),
+                    dict(wet=dict(grain=False)),dict(backend='KRITA_NATIVE'),
+                    dict(layerStyles={}),dict(ops=[dict(self.plan['ops'][0],water=-1)])]:
+            with self.assertRaises(ValueError):
+                expand(json.dumps(dict(self.plan,**bad)))
+        style = json.loads((Path(__file__).parent/'studies/glaze.json').read_bytes())
+        expand(json.dumps(style))
+        for bad in [dict(Study=dict(blend='no')),dict(Study=dict(opacity=2)),dict(Unknown={})]:
+            with self.assertRaises(ValueError):
+                expand(json.dumps(dict(style,layerStyles=bad)))
+
+
 class Plugin(unittest.TestCase):
+    def test_upgrade_130_and_reject_mixed_pair(self):
+        with TemporaryDirectory() as temp:
+            folder = Path(temp).resolve()
+            backup = folder/'archive'
+            pair = {key: (key+" 1.3\r\n").encode() for key in plugin.PARTS}
+            def digest(data):
+                return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+            pins = {key:digest(value) for key,value in pair.items()}
+            old = {key:digest(b"1.2") for key in pair}
+            with patch.object(plugin, 'STUDIO_130', pins), patch.object(plugin, 'PRIOR', old):
+                for key,value in pair.items():
+                    (folder/key).write_bytes(value)
+                (folder/'__init__.py').write_bytes(b"1.2")
+                with self.assertRaises(ValueError):
+                    plugin.update(folder, backup)
+                self.assertFalse(backup.exists())
+                (folder/'__init__.py').write_bytes(pair['__init__.py'])
+                plugin.update(folder, backup)
+                self.assertEqual(plugin.read_pair(backup),pair)
+                plugin.update(folder, backup,rollback=True)
+                self.assertEqual(plugin.read_pair(folder),pair)
+
     def test_recovery(self):
         with TemporaryDirectory() as temp:
             folder = Path(temp).resolve()

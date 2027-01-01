@@ -1,4 +1,4 @@
-"""Replace a known 1.2.0 Zenny Art pair, or restore it from a private backup."""
+"""Replace a known 1.2.0 or 1.3.0 Zenny Art pair, or restore it from a private backup."""
 import argparse
 import hashlib
 import os
@@ -15,6 +15,13 @@ PRIOR = {
 }
 
 
+# Git blobs at e02ccf0. A mixture of releases is never a known installed pair.
+STUDIO_130 = {
+    "art_plan.py": "00a1b37f149c5cfa9027aa387f16d84de1d8ed1a6e87df9d3097de53f3df15d8",
+    "__init__.py": "6a3e58c57eef5e00822ea496785fe35b7b5e9c404a65f28061213719c2cc8070",
+}
+
+
 def read_pair(directory):
     if directory.resolve() != directory.absolute():
         raise ValueError("Resolve any plugin or backup directory redirects first")
@@ -28,9 +35,10 @@ def read_pair(directory):
 
 
 def verified_prior(pair):
-    for name, expected in PRIOR.items():
-        if hashlib.sha256(pair[name].replace(b"\r\n", b"\n")).hexdigest() != expected:
-            raise ValueError("Unrecognized prior " + name + ". Preserve this installation.")
+    pins = {name: hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+            for name, data in pair.items()}
+    if pins not in (PRIOR, STUDIO_130):
+        raise ValueError("Unrecognized prior plugin pair. Preserve this installation.")
 
 
 def replace(path, data):
