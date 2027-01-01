@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("0.25.1.0")]
+[assembly: AssemblyVersion("0.26.0.0")]
 
 static class Zenny
 {
@@ -184,7 +184,7 @@ static class Zenny
         try { return Agent(receipts); } catch (Exception) { return null; }
     }
 
-    internal const string Version = "0.25.1";
+    internal const string Version = "0.26.0";
     internal static object Status(bool diagnostic = true)
     {
         return new { version = Version, processors = Environment.ProcessorCount,
@@ -202,6 +202,21 @@ static class Zenny
     {
         try
         {
+            if (args.Length >= 2 && args[0] == "art")
+            {
+                if (args.Length==6 && (args[1]=="paint-probe" || args[1]=="paint-worker")) Print(ArtPaint.Probe(args));
+                else if ((args.Length==7 && args[1]=="detail") || (args.Length==8 && args[1]=="compare"))
+                    Print(ArtReview.Review(args));
+                else if (args.Length==3 && args[1]=="sheet") Print(ArtReview.Sheet(args[2]));
+                else if (args[1]=="replay" && args.Length==4)
+                    Print(new {job=Art.Replay(args[2],int.Parse(args[3]))});
+                else if (args[1]=="plan" && (args.Length==4 || args.Length==5))
+                    Print(new {job=Art.Plan(args[2],args[3],args.Length==5 ? args[4] : null)});
+                else if (args.Length==3 || (args.Length==2 && (args[1]=="doctor" || args[1]=="capabilities")))
+                    Print(Art.Command(args[1],args.Length==3 ? args[2] : null));
+                else throw new ArgumentException();
+                return 0;
+            }
             if (args.Length > 0 && (args[0] == "child" || args[0] == "handoff"))
             {
                 var result = Device.Invoke(args);
@@ -326,7 +341,7 @@ static class Zenny
                         dpi = Dashboard.WindowDpi(form.Handle), perMonitorV2 = Dashboard.NativeDpi(form.Handle) });
                 }
             }
-            else { Print(new { usage = "child OP [PLAN] | handoff prepare/import/verify/ack/send/accept | dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word-pdf SOURCE.docx TARGET.pdf SHA256 | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | mcp-task PLAN SHA256 | mcp-report SOURCE DIRECTORY SHA256 pdf|both|office | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | native-status | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "art doctor|plan FILE SHA256 [RENDER_JOB]|sheet JOB|detail JOB X Y W H|compare JOB OTHER X Y W H|replay JOB COUNT|run|status|preview|pause|resume|cancel|export JOB | child OP [PLAN] | handoff prepare/import/verify/ack/send/accept | dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word-pdf SOURCE.docx TARGET.pdf SHA256 | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | mcp-task PLAN SHA256 | mcp-report SOURCE DIRECTORY SHA256 pdf|both|office | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | native-status | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Office.ExcelFailure e) { Print(e.Report()); return 1; }

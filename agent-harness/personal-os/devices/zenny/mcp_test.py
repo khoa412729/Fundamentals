@@ -49,7 +49,8 @@ def main():
 
         client = None
         connect()
-        assert len(rpc("tools/list", {})["result"]["tools"]) == 36
+        assert len(rpc("tools/list", {})["result"]["tools"]) == 37
+        assert tool("art", {})["fallback"] is False
         assert tool("status", {})["nativeCopy"]
         assert rpc("tools/call", dict(name="missing"))["error"]["code"] == -32602
         client.stdin.write(b"{\n")
