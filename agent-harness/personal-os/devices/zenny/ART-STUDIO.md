@@ -133,3 +133,5 @@ surface detail. For game VFX compare a still and a moving view in the
 [Godot particle demo](https://github.com/godotengine/godot-demo-projects/tree/master/3d/particles).
 Check if the player's action remains readable through the effect. These
 are review techniques, not installed third-party skills.
+
+For an editable vector layout, spectral palette, Blender blockout and interactive Godot contact test, see the [dock study](scene_study/README.md).
