@@ -58,6 +58,7 @@ def png(image):
 
 def render(raw, directory, *, ground=None, tilt=(0., 0.), grain=.4):
     plan, strokes = expand(raw)
+    require(not plan.get("layerStyles"), "Use native Krita to preserve layer blend settings")
     require(plan["backend"] == NATIVE, "Use a Krita plan for a layered draft")
     require(0 <= grain <= 1 and np.hypot(*tilt) <= 1, "grain or tilt magnitude outside 0..1")
     w, h = plan["canvas"]
