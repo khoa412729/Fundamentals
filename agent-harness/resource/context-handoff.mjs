@@ -5,9 +5,10 @@ import {readFile, writeFile, lstat} from 'node:fs/promises';
 import {isDeepStrictEqual} from 'node:util';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const types = new Set(['decision-record','proposal','repository','web','tool','peer']);
+const types = new Set(['decision-record','proposal','repository','web','tool','peer',
+  'mail','ocr','transcript','qr','sheet','document','summary']);
 
-async function checkpoint([task, turn, from, to, ref], requests, gitContext) {
+async function checkpoint([task, turn, from, to, ref, context], requests, gitContext) {
   for (const id of [task, turn, from, to]) {
     if (typeof id !== 'string' || !/^[a-zA-Z0-9_.-]+$/.test(id)) throw Error('invalid scope');
   }
@@ -21,6 +22,15 @@ async function checkpoint([task, turn, from, to, ref], requests, gitContext) {
     ...pin, kind: requests[i].kind, lineSha256: hash(JSON.stringify(lines))
   }));
   const packet = {format:'git-context/1', task, turn, from, to, commit, sources};
+  if (context) {
+    // The host supplies the same independent pseudonyms and action digest
+    // on both ends. Imported text can never set a user, job or next action.
+    const [owner, device, job, effectSha256] = context;
+    if (context.length !== 4 || ![owner, device, job].every(x =>
+        typeof x === 'string' && /^[a-zA-Z0-9_.-]+$/.test(x)) ||
+        !/^[a-f0-9]{64}$/.test(effectSha256)) throw Error('invalid binding');
+    Object.assign(packet, {format:'git-context/2', owner, device, job, effectSha256});
+  }
   // Only exact reviewed excerpts appear on resume. No free-form summary,
   // commands, replay instructions, owner approvals or cached prose survive.
   const records = [];
@@ -72,15 +82,19 @@ async function memory([commit, path, expected, output], gitContext) {
 }
 
 export async function handoffCLI([op,...args], gitContext) {
-  if (op === '--checkpoint' && args.length >= 8 && (args.length-5)%3===0) {
+  const bound = op === '--checkpoint-bound' || op === '--resume-bound';
+  const count = bound ? 9 : 5;
+  const scope = values => bound ? [...values.slice(0,5), values.slice(5,9)] : values.slice(0,5);
+  if (['--checkpoint','--checkpoint-bound'].includes(op) &&
+      args.length > count && (args.length-count)%3===0) {
     const requests = [];
-    for (let i=5; i<args.length; i+=3) {
+    for (let i=count; i<args.length; i+=3) {
       requests.push({kind:args[i], path:args[i+1], selector:args[i+2]});
     }
-    return (await checkpoint(args.slice(0,5), requests, gitContext)).packet;
+    return (await checkpoint(scope(args), requests, gitContext)).packet;
   }
-  if (op === '--resume' && args.length===7) {
-    return resume(await readFile(args[0]), args[1], args.slice(2), gitContext);
+  if (['--resume','--resume-bound'].includes(op) && args.length===count+2) {
+    return resume(await readFile(args[0]), args[1], scope(args.slice(2)), gitContext);
   }
   if (op === '--memory' && [2,4].includes(args.length)) return memory(args,gitContext);
   throw Error('invalid handoff arguments');

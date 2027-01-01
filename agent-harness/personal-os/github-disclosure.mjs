@@ -102,7 +102,7 @@ export function pullRequest(plan, {directory, credential, active, request = fetc
   });
   return Object.freeze({
     async execute() {
-      if (existsSync(file('attempted')) || delivered()) return {status:'RECONCILE'};
+      if (existsSync(file('selected')) || existsSync(file('attempted')) || delivered()) return {status:'RECONCILE'};
       const result = await binding.execute();
       return number ? {...result, number} : result;
     },
@@ -117,7 +117,25 @@ export function pullRequest(plan, {directory, credential, active, request = fetc
     async reconcile(id) {
       try {
         const receipt = readFileSync(file('attempted'), 'utf8');
-        if (receipt === JSON.stringify({...identity, pin, stage:'attempted'}) && await verify(null,null,id))
+        if (receipt !== JSON.stringify({...identity, pin, stage:'attempted'})) throw Error();
+        const evidence = incident(directory, taskId);
+        if (evidence.status !== 'LOCAL_EVIDENCE' ||
+            !['observed','selected','attempted'].every(k => evidence.events.includes(k))) throw Error();
+        const actor = await call('/user');
+        if (actor.login !== account || actor.id !== accountId) throw Error();
+        if (id === undefined) {
+          id = evidence.number;
+          if (id === undefined) {
+            // Two rows are enough to demonstrate ambiguity. Never select
+            // the newest match or infer non-delivery from an empty page.
+            const query = new URLSearchParams({state:'all', base, per_page:'2',
+              head:repository.split('/')[0] + ':' + head});
+            const candidates = await call(api + '/pulls?' + query);
+            if (!Array.isArray(candidates) || candidates.length !== 1) throw Error();
+            id = candidates[0].number;
+          }
+        }
+        if (await verify(null,null,id))
           return {status:existsSync(file('sent')) ? 'VERIFIED' : 'MATCHING_EFFECT', number:id};
       } catch {}
       return {status:'RECONCILE'};

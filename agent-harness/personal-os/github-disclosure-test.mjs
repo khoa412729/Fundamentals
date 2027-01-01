@@ -101,3 +101,47 @@ test('ignore a second identical PR and stop after partial receipt loss', async t
   assert.equal(incident(options.directory,plan.taskId).status,'UNVERIFIED');
   assert.equal(effects.length,2);
 });
+
+test('lost ID lookup is read-only and needs one exact candidate and the same account', async t => {
+  const {options,effects,actor} = fixture(t);
+  const request = options.request;
+  let candidates = [];
+  options.request = async (url, init) => {
+    if (init.method === 'GET' && new URL(url).pathname.endsWith('/pulls')) {
+      assert.deepEqual(Object.fromEntries(new URL(url).searchParams),
+        {state:'all',base:'main',per_page:'2',head:'owner:ss/work'});
+      return {status:200,json:async()=>candidates};
+    }
+    const response = await request(url,init);
+    if (response.status === 201) throw Error('lost result');
+    return response;
+  };
+  assert.equal((await pullRequest(plan,options).execute()).status,'RECONCILE');
+  const restart = pullRequest(plan,options);
+  for (const rows of [[],[{number:1},{number:2}],[{number:99}]]) {
+    candidates = rows;
+    assert.deepEqual(await restart.reconcile(),{status:'RECONCILE'});
+  }
+  candidates = [{number:1}];
+  actor.id = 7;
+  assert.deepEqual(await restart.reconcile(), {status:'RECONCILE'});
+  actor.id = 3;
+  assert.deepEqual(await restart.reconcile(), {status:'MATCHING_EFFECT',number:1});
+  assert.equal(effects.length,1);
+  assert.equal((await restart.execute()).status,'RECONCILE');
+});
+
+test('selected payload survives missing claim without a second dispatch', async t => {
+  const {options,effects} = fixture(t);
+  const request = options.request;
+  options.request = async (...args) => {
+    const response = await request(...args);
+    if (response.status === 201) throw Error('lost result');
+    return response;
+  };
+  await pullRequest(plan,options).execute();
+  const name = readdirSync(options.directory).find(item => item.endsWith('.attempted'));
+  rmSync(join(options.directory,name));
+  assert.deepEqual(await pullRequest(plan,options).execute(),{status:'RECONCILE'});
+  assert.equal(effects.length,1);
+});
