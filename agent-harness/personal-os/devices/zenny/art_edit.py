@@ -6,7 +6,8 @@ from pathlib import Path
 
 def finish(payload):
     data = json.loads(base64.b64decode(payload))
-    src, output = Path(data['src']), Path(data['output'])
+    src = Path(data['src']) if data['src'] else None
+    output = Path(data['output'])
     if data['action'] == 'edit':
         edit(src)
         result = dict(status='OBSERVED', summary='Physical Paint')

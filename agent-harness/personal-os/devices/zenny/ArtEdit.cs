@@ -40,9 +40,9 @@ internal static partial class Art
                 !double.TryParse(opacity,NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out value) ||
                 !(value>=0 && value<=1)) throw new ArgumentException("Layer number and opacity 0..1 required");
         }
-        var receipt=Verify(id);
-        string dir=Folder(id);
-        string src=Path.Combine(dir,audio?"project":"editable.ora");
+        bool blank=id==null && action=="edit";
+        var receipt=blank ? null : Verify(id);
+        string src=blank ? null : Path.Combine(Folder(id),audio?"project":"editable.ora");
         string parent=Path.Combine(Root,"edits");
         string output=Path.Combine(parent,Guid.NewGuid().ToString("N"));
         using(var guard=new BoundTask.LocalFiles())
@@ -57,7 +57,7 @@ internal static partial class Art
                     if(!Equals(Digest(p),((Map)receipt["files"])[name])) throw new InvalidDataException();
                 }
             }
-            else
+            else if(!blank)
             {
                 if(!Equals(receipt["backend"],"PHYSICAL_PAINT") || !receipt.ContainsKey("ora"))
                     throw new ArgumentException("Choose a paint job with editable.ora");

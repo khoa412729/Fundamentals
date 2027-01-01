@@ -270,6 +270,12 @@ partial class Workspace
         },true);
         ToolButton(v.Actions,T("Edit layers / audio","Sửa lớp / âm thanh"),async delegate {
             string current=id;
+            if(current==null && !v.Busy)
+            {
+                await Perform(v,"Physical Paint","",()=>Art.Edit(null,"edit"));
+                run.IsEnabled=false;
+                return;
+            }
             if(current==null || run.IsEnabled)
             {
                 v.Status.Text=T("Run a paint or Godot study first.","Chạy một bài màu khô, màu ướt hoặc Godot trước.");
