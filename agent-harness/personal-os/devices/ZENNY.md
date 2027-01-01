@@ -42,10 +42,23 @@
 | 0.21.0 Disclosure | ZH-03/07/08/10 | [Selection screening](zenny/README.md#disclosure-checks-in-0210) and separate temporary directories. Audited, retained as the rollback image. |
 | 0.22.0 Operations | ZH-06/07/10 | [Upgrade recovery and reconnect claims](https://github.com/khoa412729/Fundamentals/pull/228). Scoped Edge checks passed on the installed build. |
 | 0.23.0 Continuity | ZH-04/05/06/07/08/10 | [Harness worker dispatch, portable reports, dashboard input, Excel readback and restart verification](zenny/README.md#device-entry-point-and-report-handoff). |
+| 0.23.1 Display scaling | ZH-04/08/10 | [Native DPI at GUI startup](zenny/README.md#display-scaling) and scrollable forms on smaller screens. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
 ## Runtime acceptance
+
+### 0.23.1 display checks
+
+The 0.23.0 window on a 2880 × 1800 desktop at 200% reported 96 DPI and
+DPI virtualization. The previous 192 DPI test had switched only its own
+thread. The new checks use the GUI startup path and inspect window and edit
+control awareness, native font heights, work area, control geometry and
+text extents. On Zenny, staging passed at 96 and 192 DPI. The 192 DPI
+dashboard client was 1472 × 1160 pixels and all three forms used 27-pixel
+edit fonts, compared with 13 pixels at 96 DPI. The small viewport test
+reached the lower-right control by scrolling. Moving between physical
+monitors with different scales remains untested.
 
 ### 0.23.0 continuity checks
 

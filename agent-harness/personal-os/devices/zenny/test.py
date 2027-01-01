@@ -19,7 +19,8 @@ def run(*args, code=0):
 status = run("status")
 assert status["nativeCopy"]
 print("status", status)
-assert run("ui-test")["controls"] >= 7
+ui = run("ui-test")
+assert ui["controls"] >= 7 and ui["dpi"] >= 96 and ui["perMonitorV2"], ui
 with tempfile.TemporaryDirectory() as t:
     root = Path(t)
     src = root / "Ti\u1ebfng Vi\u1ec7t.txt"

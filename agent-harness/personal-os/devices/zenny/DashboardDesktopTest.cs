@@ -43,7 +43,14 @@ static class DashboardDesktopTest
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-    [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+    [StructLayout(LayoutKind.Sequential)]
+    struct Rect { public int left, top, right, bottom; }
+    [DllImport("user32.dll")] static extern IntPtr GetThreadDpiAwarenessContext();
+    [DllImport("user32.dll")] static extern IntPtr GetWindowDpiAwarenessContext(IntPtr h);
+    [DllImport("user32.dll")] static extern bool AreDpiAwarenessContextsEqual(IntPtr first, IntPtr second);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect bounds);
+    [DllImport("gdi32.dll", EntryPoint = "GetObjectW")]
+    static extern int ReadFont(IntPtr font, int size, [Out] byte[] data);
     [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
     [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint flags);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -108,10 +115,91 @@ static class DashboardDesktopTest
         }
     }
 
+    static void Awareness(IntPtr window, bool scaled)
+    {
+        IntPtr context = new IntPtr(scaled ? -4 : -1); // PER_MONITOR_AWARE_V2 or UNAWARE
+        Require(AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(), context), "Thread DPI awareness");
+        if (window != IntPtr.Zero)
+            Require(AreDpiAwarenessContextsEqual(GetWindowDpiAwarenessContext(window), context), "Window DPI awareness");
+    }
+
+    static string Measure(Form form, Control edit, bool scaled, uint dpi, MonitorInfo monitor)
+    {
+        Awareness(form.Handle, scaled);
+        Awareness(edit.Handle, scaled);
+        string name = form.GetType().Name;
+        Require(GetDpiForWindow(form.Handle) == dpi && GetDpiForWindow(edit.Handle) == dpi,
+            name + " changed monitor DPI");
+        Rect native;
+        Require(GetWindowRect(form.Handle, out native), name + " native bounds unavailable");
+        var outer = Rectangle.FromLTRB(native.left, native.top, native.right, native.bottom);
+        var work = Rectangle.FromLTRB(monitor.workLeft, monitor.workTop, monitor.workRight, monitor.workBottom);
+        var client = form.RectangleToScreen(form.ClientRectangle);
+        Require(outer == form.Bounds && outer.Contains(client) && work.Contains(client),
+            name + " window " + outer + " client " + client + " work area " + work);
+
+        // WM_GETFONT identifies the font the native EDIT actually uses.
+        // LOGFONTW.lfHeight is the first signed 32-bit value, in pixels.
+        IntPtr font = SendMessage(edit.Handle, 0x31, IntPtr.Zero, IntPtr.Zero);
+        var data = new byte[92];
+        Require(font != IntPtr.Zero && ReadFont(font, data.Length, data) == data.Length, name + " EDIT font");
+        int pixels = Math.Abs(BitConverter.ToInt32(data, 0));
+        double expected = edit.Font.SizeInPoints * dpi / 72.0;
+        Require(Math.Abs(pixels - expected) <= 1, name + " font " + pixels + "px, expected " + expected);
+        foreach (Control control in form.Controls)
+        {
+            if (!(control is Label) && !(control is Button)) continue;
+            var flags = TextFormatFlags.NoPadding | TextFormatFlags.WordBreak;
+            if (control is Label && !((Label)control).UseMnemonic) flags |= TextFormatFlags.NoPrefix;
+            Size text = TextRenderer.MeasureText(control.Text, control.Font,
+                new Size(control.ClientSize.Width, int.MaxValue), flags);
+            Require(text.Width <= control.ClientSize.Width && text.Height <= control.ClientSize.Height,
+                name + " text " + text + " clipped in " + Geometry(control));
+        }
+        return String.Format("{0}={1}x{2},client={3}x{4},font={5}px", name, outer.Width, outer.Height,
+            client.Width, client.Height, pixels);
+    }
+
+    static string Dialog(Assembly app, Form owner, string name, bool scaled, uint dpi, MonitorInfo monitor)
+    {
+        using (var dialog = (Form)Activator.CreateInstance(app.GetType("Dashboard+" + name, true)))
+        {
+            dialog.ShowInTaskbar = false;
+            dialog.Show(owner);
+            Layout(dialog);
+            return Measure(dialog, Field(dialog, "output"), scaled, dpi, monitor);
+        }
+    }
+
+    static void SmallWorkArea(Form form, MonitorInfo monitor)
+    {
+        // Shrink only this test window. A nonzero origin catches code that
+        // centers relative to the primary screen instead of the work area.
+        var area = new Rectangle(monitor.workLeft + 12, monitor.workTop + 18,
+            form.Width * 3 / 4, form.Height * 2 / 3);
+        form.GetType().GetMethod("FitWorkArea", BindingFlags.Static | BindingFlags.NonPublic)
+            .Invoke(null, new object[] { form, area });
+        Application.DoEvents();
+        Require(form.AutoScroll && area.Contains(form.Bounds),
+            "Work area " + area + " did not constrain " + form.Bounds);
+        var last = Field(form, "stopPlan");
+        form.ScrollControlIntoView(last);
+        Application.DoEvents();
+        var center = new Point(last.Left + last.Width / 2, last.Top + last.Height / 2);
+        Require(form.AutoScrollPosition.X < 0 && form.AutoScrollPosition.Y < 0 &&
+            form.ClientRectangle.Contains(last.Bounds) && form.GetChildAtPoint(center) == last,
+            "Last button " + Geometry(last) + " scroll=" + form.AutoScrollPosition +
+            " viewport=" + form.ClientRectangle);
+    }
+
     static string Exercise(Assembly app, string desktop, bool scaled)
     {
         Require((bool)Desktop(app, "Current", desktop), "Worker desktop");
-        if (scaled) Require(SetThreadDpiAwarenessContext(new IntPtr(-4)) != IntPtr.Zero, "Per-monitor v2");
+        // Exercise the shipped launch helper. A test-only DPI override would
+        // hide regressions where production still runs DPI-virtualized.
+        if (scaled) app.GetType("Dashboard", true)
+            .GetMethod("EnableHighDpi", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+        Awareness(IntPtr.Zero, scaled);
         Application.EnableVisualStyles();
         using (var form = (Form)Activator.CreateInstance(app.GetType("Dashboard", true)))
         {
@@ -120,11 +208,12 @@ static class DashboardDesktopTest
             Layout(form);
             uint dpi = GetDpiForWindow(form.Handle);
             var monitor = new MonitorInfo { size = Marshal.SizeOf(typeof(MonitorInfo)) };
-            Require(dpi > 0 && GetMonitorInfo(MonitorFromWindow(form.Handle, 0), ref monitor),
+            Require((scaled ? dpi > 0 : dpi == 96) && GetMonitorInfo(MonitorFromWindow(form.Handle, 0), ref monitor),
                 "Monitor and DPI");
             var tasks = (ComboBox)Field(form, "activity");
             var search = (TextBox)Field(form, "search");
             var result = (TextBox)Field(form, "result");
+            string main = Measure(form, search, scaled, dpi, monitor);
             var type = form.GetType();
             var add = type.GetMethod("RecordResult", Private);
             const string term = "Ti\u1ebfng Vi\u1ec7t";
@@ -174,10 +263,14 @@ static class DashboardDesktopTest
             Message(search, 0x100, 27, 1);
             Message(search, 0x101, 27, unchecked((int)0xc0000001));
             Require(search.TextLength == 0 && tasks.Items.Count == 2 && result.Text == "Second item", "Escape");
+            string reports = Dialog(app, form, "ReportDialog", scaled, dpi, monitor);
+            string jobs = Dialog(app, form, "DetachedDialog", scaled, dpi, monitor);
+            SmallWorkArea(form, monitor);
             Require((bool)Desktop(app, "Current", desktop) && IsWindowVisible(form.Handle), "Final desktop");
             return String.Format("PASS dashboard visible, mode={0} dpi={1} monitorOrigin=({2},{3}) " +
-                "Unicode={4} caret=1 scroll={5}->{6} Escape, resize", scaled ? "PMv2" : "default",
-                dpi, monitor.left, monitor.top, term.Length, top, after);
+                "Unicode={4} caret=1 scroll={5}->{6} Escape, resize, compact-scroll monitor={7}x{8} {9} {10} {11}",
+                scaled ? "PMv2" : "default", dpi, monitor.left, monitor.top, term.Length, top, after,
+                monitor.right - monitor.left, monitor.bottom - monitor.top, main, reports, jobs);
         }
     }
 

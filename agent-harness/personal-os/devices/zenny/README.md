@@ -1,4 +1,15 @@
-# Zenny Harness 0.23.0
+# Zenny Harness 0.23.1
+
+## Display scaling
+
+The GUI and tray entry points enable per-monitor DPI awareness v2 before
+creating any windows. The dashboard, job viewer and report dialog scale
+from a 96 DPI design. For displays smaller than the scaled form, scroll to
+reach controls outside the viewport. Run `ZennyHarness.exe ui-test` to
+inspect the rendered window DPI and `perMonitorV2` flag. An already open
+window keeps its original DPI context until it is reopened. The setting
+is local to the GUI thread and leaves other programs and Windows display
+preferences unchanged.
 
 ## Device entry point and report handoff
 
