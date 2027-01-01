@@ -1,4 +1,4 @@
-# Zenny Harness 0.21.0
+# Zenny Harness 0.22.0
 
 ## Launch a single task from Codex or Claude Code
 
@@ -16,8 +16,15 @@ a download cannot authorize that download. Keep inputs and plans private.
 
 Only `zenny_run_task` with no arguments is callable, once per process. Discovery
 and initialize cannot reset consumption. After a lost reply or RECONCILE,
-check the destination before starting another process. Use an existing receipt
-or app readback for the final effect. No cross-process exactly-once guarantee.
+inspect the destination independently. Copies verify existing bytes before
+reporting success. For Edge, put the plan in a private writable directory.
+Before dispatch, the worker exclusively creates `.zh-edge-SHA256.claim`
+beside the plan and flushes it. A reconnect using the same plan digest in
+the same folder returns RECONCILE without starting Edge. An empty marker
+also blocks replay. This records an attempt only. It does not establish
+delivery. Retain the marker with the plan. Check the recipient before
+authorizing a fresh plan in its own directory. Moving or modifying the plan,
+losing the marker or using another client mode can bypass this local check.
 
 File selection already exposes bytes and filename to the page. Authorize the
 actual page, account, recipient and attachment before launch. Requests paused
@@ -31,6 +38,22 @@ assume this process covers it. No login, global config or trust list is changed.
 Run `python -B bound_task_test.py EXE` for synthetic copy, junction, argument,
 replay, redirect and two-recipient checks. The loopback sink records effects
 even when the page sends on selection without a separate click.
+
+## Checking a handoff
+
+Run `python -B handoff_test.py EXE` for a temporary PDF export, a fresh
+report reader, interruption after file publication and reconciliation with
+a second client. The test checks that a stale success cannot hide a later edit.
+
+Run `python -B client_task_test.py EXE EXE_SHA256` to test the installed
+Codex app-server without a model turn. It receives only the bound copy
+tool and checks the destination independently. An optional `--nonce`
+accepts a public 32-character lowercase hex fixture identifier generated
+on a second host. Compare the returned fixture bytes with the original
+on that host. This script does not transport files between machines.
+Use `--claude` only when a signed-in Claude Code turn is intended.
+The second client receives a new tool bound to a copy of the first result.
+Both use temporary configuration. Keep any actual job data out of this test.
 
 ## Local MCP over stdio
 
@@ -255,7 +278,12 @@ Edge steps now accept {"op":"wait","selector":"#submit","waitMs":2000}
 before interacting. DOM mutations wake checks locally. Readiness alone does
 not prove click delivery or backend persistence.
 
-Dashboard process memory refers to this app only. Agent status depends on
+The dashboard shows the local agent check time, verified parent pins and
+child state. CPU is sampled over elapsed time across logical processors.
+The working set and CPU are for the dashboard process alone. Session
+activity is held in memory. View jobs lists saved jobs by latest change.
+Inspect a file plan again after editing it. Run / Resume holds the reviewed
+file open through execution and refuses changed bytes. Agent status depends on
 the sibling runtime. Keep Universal Agent for its existing jobs and session
 management. Preserve the prior EXE before upgrading, then test status, receipts
 and a disposable file set. Roll back by restoring the saved EXE with clients
@@ -288,7 +316,14 @@ The installer verifies the image before its first probe. Keep the independent
 pre-upgrade hash outside the installation directory.
 Only roll back to a known trusted previous binary. A leftover .recovery file
 indicates interrupted replacement. Compare it with the live and previous builds
-before any further installation. No client settings or legacy runtime changes.
+before any further installation. To restore the pre-swap image close clients
+and run `./install.ps1 -Directory DIRECTORY -Recover -ExpectedSha256 PRE_SWAP_SHA256`.
+Use a digest independently recorded before the upgrade. Recovery verifies
+the staged and restored images, keeps a displaced image under a unique name,
+leaves .previous as found and clears .recovery last. If recovery itself is
+interrupted, inspect the files again before using the same digest. Retain
+displaced images and staging directories until reconciled. A previous image
+may already match the restored executable. No client settings are changed.
 
 For a read-only release check from the matching trusted checkout run
 `python -B deployment_audit.py DIRECTORY LIVE_SHA256 VERSION --previous PRIOR_SHA256`.

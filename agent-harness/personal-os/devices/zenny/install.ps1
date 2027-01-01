@@ -1,11 +1,16 @@
 # Run from a trusted checkout. Build and verify beside the target on the same volume.
 param([Parameter(Mandatory=$true)][string]$Directory, [switch]$Rollback,
-      [string]$ExpectedSha256, [string]$PythonPath, [string]$PythonSha256, [string]$AgentSha256)
+      [string]$ExpectedSha256, [string]$PythonPath, [string]$PythonSha256, [string]$AgentSha256,
+      [switch]$Recover)
 $ErrorActionPreference = 'Stop'
+if ($Rollback -and $Recover) { throw 'Choose either -Rollback or -Recover' }
 if ($Rollback -and $ExpectedSha256 -notmatch '\A[0-9a-f]{64}\z') {
     throw 'Rollback requires -ExpectedSha256 from the independent installation record'
 }
-if ($ExpectedSha256 -and !$Rollback) { throw 'ExpectedSha256 is only for rollback' }
+if ($Recover -and $ExpectedSha256 -notmatch '\A[0-9a-f]{64}\z') {
+    throw 'Recovery requires -ExpectedSha256 from the independent pre-swap record'
+}
+if ($ExpectedSha256 -and !$Rollback -and !$Recover) { throw 'ExpectedSha256 is only for rollback or recovery' }
 $root = (New-Item -Force -ItemType Directory -Path $Directory).FullName
 $live = Join-Path $root 'ZennyHarness.exe'
 $previous = "$live.previous"
@@ -49,14 +54,32 @@ function Test-HarnessBinary([string]$Path, [string]$Expected, [string]$Action) {
         } finally { $p.Dispose() }
     } finally { $stream.Dispose() }
 }
-[void][IO.Directory]::CreateDirectory($stage)
+function Remove-HarnessRecovery {
+    $retired = "$live.retired-" + [Guid]::NewGuid().ToString('N')
+    [IO.File]::Move($save,$retired)
+    try { [IO.File]::Delete($retired) }
+    catch [System.IO.IOException] { Write-Warning "Retained prior image until app exits: $retired" }
+    catch [System.UnauthorizedAccessException] { Write-Warning "Retained prior image: $retired" }
+}
 $lock = [IO.File]::Open("$live.install-lock", 'OpenOrCreate', 'ReadWrite', 'None')
 $changed = $false
 try {
-    if (Test-Path -LiteralPath $save) { throw "Inspect interrupted installation at $save" }
+    [void][IO.Directory]::CreateDirectory($stage)
+    if (!$Recover -and (Test-Path -LiteralPath $save)) { throw "Inspect interrupted installation at $save" }
     if ($Rollback -and ![IO.File]::Exists($live)) { throw 'No live installation' }
-    if ($Rollback) {
-        [IO.File]::Copy($previous, $next)
+    if ($Rollback -or $Recover) {
+        $source = $previous
+        if ($Recover) {
+            if (![IO.File]::Exists($save)) { throw 'No interrupted installation to recover' }
+            foreach ($path in $save,$live) {
+                if ((Test-Path -LiteralPath $path) -and
+                    ([IO.File]::GetAttributes($path) -band ([IO.FileAttributes]::Directory -bor [IO.FileAttributes]::ReparsePoint))) {
+                    throw 'Recovery requires ordinary installation files'
+                }
+            }
+            $source = $save
+        }
+        [IO.File]::Copy($source, $next)
         $digest = $ExpectedSha256.ToUpperInvariant()
     } else {
         $config = Join-Path $root 'python.path'
@@ -82,10 +105,26 @@ try {
             }
         }
     }
-    # A legacy rollback image can delegate status to the installed Python.
+    # A legacy image can delegate status to the installed Python.
     # Run it only in empty staging. Verify its live location by digest alone.
     $version = Test-HarnessBinary $next $digest 'status'
-    $action = if ($Rollback -and [version]$version -lt [version]'0.20.0') { '' } else { 'native-status' }
+    $action = if (($Rollback -or $Recover) -and [version]$version -lt [version]'0.20.0') { '' } else { 'native-status' }
+    if ($Recover) {
+        # Preserve both the marker and any displaced image through verification.
+        # On interruption, the next recovery can finish without swapping twice.
+        $displaced = $null
+        if (![IO.File]::Exists($live)) {
+            [IO.File]::Move($next,$live)
+        } elseif ((Get-FileHash -LiteralPath $live).Hash -ne $digest) {
+            $displaced = "$live.displaced-" + [Guid]::NewGuid().ToString('N')
+            Replace-HarnessFile $next $live $displaced
+        }
+        $restored = Test-HarnessBinary $live $digest $action
+        if ($action -and $restored -ne $version) { throw 'Recovery verification failed' }
+        Test-HarnessBinary $save $digest ''
+        Remove-HarnessRecovery
+        return [pscustomobject]@{ version=$version; sha256=$digest; path=$live; displaced=$displaced }
+    }
     if ([IO.File]::Exists($live)) {
         if ((Get-FileHash $live).Hash -eq $digest) {
             Test-HarnessBinary $live $digest $action
@@ -108,20 +147,16 @@ try {
         else { [IO.File]::Move($copy,$previous) }
         # Both live and rollback are committed. Never undo them for cleanup.
         $changed = $false
-        $retired = "$live.retired-" + [Guid]::NewGuid().ToString('N')
-        [IO.File]::Move($save,$retired)
-        try { [IO.File]::Delete($retired) }
-        catch [System.IO.IOException] { Write-Warning "Retained prior image until app exits: $retired" }
-        catch [System.UnauthorizedAccessException] { Write-Warning "Retained prior image: $retired" }
+        Remove-HarnessRecovery
     }
     $changed = $false
     [pscustomobject]@{ version=$version; sha256=$digest; path=$live }
 } finally {
     try {
-    if ($changed) {
-        if ([IO.File]::Exists($save)) { Replace-HarnessFile $save $live (Join-Path $stage 'failed.exe') }
-        else { [IO.File]::Move($live,(Join-Path $stage 'failed.exe')) }
-    }
-    Remove-Item -LiteralPath $stage -Recurse -Force
+        if ($changed) {
+            if ([IO.File]::Exists($save)) { Replace-HarnessFile $save $live (Join-Path $stage 'failed.exe') }
+            else { [IO.File]::Move($live,(Join-Path $stage 'failed.exe')) }
+        }
+        if ([IO.Directory]::Exists($stage)) { Remove-Item -LiteralPath $stage -Recurse -Force }
     } finally { $lock.Dispose() }
 }
