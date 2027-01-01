@@ -82,7 +82,33 @@ try {
     if (!$verified.rolledBack -or ($before -join ' ') -ne ((Get-FixtureHashes) -join ' ')) {
         throw 'Rollback failed to restore original bytes'
     }
-    'PASS two disposable shortcuts, refusal, mid-swap rollback, exact backup and pinned restore'
+    foreach ($invalid in '..','..\Old','Old\New','C:\Old') {
+        $bad = $options.Clone()
+        $bad.DesktopSubfolder = $invalid
+        $bad.BackupDirectory = Join-Path $temp 'invalid'
+        Assert-Refused $testScript $bad
+    }
+    $group = 'My tools'
+    $dir = Join-Path $temp "Desktop\$group"
+    [void][IO.Directory]::CreateDirectory($dir)
+    Set-FixtureLink "Desktop\$group" ''
+    $nested = Join-Path $dir 'Zenny Harness.lnk'
+    $original = (Get-FileHash -LiteralPath $nested).Hash
+    $options.DesktopSubfolder = $group
+    $options.BackupDirectory = Join-Path $temp 'nested'
+    $result = & $testScript @options
+    if ($shell.CreateShortcut($nested).TargetPath -ne $new -or (Get-FixtureHashes)[0] -ne $before[0]) {
+        throw 'Expected only the selected Desktop shortcut to change'
+    }
+    $options.Rollback = $true
+    $options.ReceiptSha256 = $result.receiptSha256
+    $wrongFolder = $options.Clone()
+    $wrongFolder.Remove('DesktopSubfolder')
+    Assert-Refused $testScript $wrongFolder
+    $verified = & $testScript @options
+    if (!$verified.rolledBack -or (Get-FileHash -LiteralPath $nested).Hash -ne $original -or
+        ($before -join ' ') -ne ((Get-FixtureHashes) -join ' ')) { throw 'Nested restore failed' }
+    'PASS root and nested shortcuts, refusal, mid-swap rollback, exact backup and pinned restore'
 } finally {
     [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell)
     Remove-Item -LiteralPath $temp -Recurse -Force
