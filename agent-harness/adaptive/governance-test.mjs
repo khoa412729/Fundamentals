@@ -3,7 +3,7 @@ import {adaptive} from './engine.mjs';
 import {experienceEngine} from '../experience/engine.mjs';
 async function runGovernanceTests(g=governed(),a=adaptive(),reg,inputs){
  const out=[],check=async(name,fn)=>{try{out.push({name,passed:!!await fn()})}catch(e){out.push({name,passed:false,error:String(e)})}},reject=async fn=>{try{await fn();return false}catch{return true}};
- const r='khoa412729/Fundamentals',b='a'.repeat(40),id='adaptive-ops',z=g.m.init(g.owner),s=g.registerOps(z,b,id),held=g.step(s,b,id,'start',{id:'observe'},'ops'),grant={repo:r,goalId:id,taskId:'observe',authorized:true,accRead:true};
+ const r='khoa412729/Fundamentals',b='a'.repeat(40),id='adaptive-ops',z=g.m.init(g.owner),s=g.restoreOpsState(z,b,id),held=g.step(s,b,id,'start',{id:'observe'},'ops'),grant={repo:r,goalId:id,taskId:'observe',authorized:true,accRead:true};
  await check('unified PGE link',()=>g.u.verifyLink(z,b,s)&&g.u.verifyLink(s,b,held));
  await check('historical state cannot reach an adapter',()=>reject(()=>g.u.route(held,g.owner,id,'observe',held.pge.goals[0].unified.bindings[0],grant)));
  const body={goal:id,state:held.digest,status:'PASS'},receipt={...body,digest:g.p.sha256(g.p.canonical(body))};

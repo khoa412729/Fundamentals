@@ -21,8 +21,14 @@ function unified(m=orchestrator(),p=persistentGoalEngine()){
  }
  function validate(s){m.validate(s);s.pge.goals.forEach((g,i)=>validateRecord(g,s.meta[i]));return true;}
  function select(s,actor){validate(s);return m.select(s,actor);}
- function apply(s,ctx){validate(s);const c=ctx.command;if(c.op==='register')validateRecord(c.record,c.schedule);const n=m.apply(s,ctx);validate(n);return n;}
- function verifyLink(a,blob,b){validate(a);validate(b);m.verifyLink(a,blob,b);need(same(apply(a,{actor:b.operation.actor,expectedDigest:a.digest,parentBlob:blob,command:b.operation.command}),b),'unified replay');return true;}
+ function apply(s,ctx){
+  if(ctx.command?.op==='register'){
+   need(ctx.command.record?.unified?.bindings?.every(b=>b.adapter==='github'),'retired adapter');
+  }
+  return transition(s,ctx);
+ }
+ function transition(s,ctx){validate(s);const c=ctx.command;if(c.op==='register')validateRecord(c.record,c.schedule);const n=m.apply(s,ctx);validate(n);return n;}
+ function verifyLink(a,blob,b){validate(a);validate(b);m.verifyLink(a,blob,b);need(same(transition(a,{actor:b.operation.actor,expectedDigest:a.digest,parentBlob:blob,command:b.operation.command}),b),'unified replay');return true;}
  function route(s,actor,goalId,taskId,request,grant){
   validate(s);need(actor===s.owner&&grant?.repo===REPO&&grant?.goalId===goalId&&grant?.taskId===taskId&&grant?.authorized===true,'fresh user scope required');
   const next=m.select(s,actor);need(next.kind==='RECOVER'&&next.goalId===goalId&&next.taskId===taskId,'no held task');

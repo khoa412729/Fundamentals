@@ -22,5 +22,18 @@ test('old register commands verify but cannot be submitted even to their origina
   assert.throws(()=>o.apply(chain[i-1],blob(texts[i-1]),chain[i].event),/retired/);
  }
 });
+test('bootstrap omits terminal and retired work while preserving active context',()=>{
+ const view=i=>os.bootstrapView(chain[i],{path:'agent-harness/operational/registry.json',ref:'a'.repeat(40),blob:blob(texts[i])});
+ const last=view(chain.length-1);
+ assert.deepEqual(last.active,[]);
+ assert.ok(!Object.hasOwn(last.packet.packet.fields,'event'));
+ for(const id of ['v21-acc-health','v30-domain-review','acc-v2-unified-operations-review']){
+  const i=chain.findIndex(s=>s.event?.op==='register'&&s.event.id===id);
+  assert.ok(!JSON.stringify(view(i)).includes(id));
+ }
+ const i=chain.findIndex(s=>s.event?.op==='start'&&s.event.id==='v21-lesson-review');
+ assert.ok(view(i).active.some(j=>j.id==='v21-lesson-review'));
+ assert.equal(view(i).packet.packet.fields.event.id,'v21-lesson-review');
+});
 console.log(JSON.stringify({total:results.length,passed:results.filter(x=>x.passed).length,failed:results.filter(x=>!x.passed)}));
 if(results.some(x=>!x.passed))process.exitCode=1;

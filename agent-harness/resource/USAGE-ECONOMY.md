@@ -14,7 +14,9 @@ Increase useful, verified completed work per existing AI subscription allowance,
 
 ### Device handoff
 
-Verified POCO Harness 6.0.3-poco/146 and Zenny Harness shortcuts at 1.2.0. [#266](https://github.com/khoa412729/Fundamentals/pull/266) already delivered the bilingual Pearl workspace and job supervision. [#273](https://github.com/khoa412729/Fundamentals/pull/273) merged Art Studio 1.3.0 source. A separate session owns release verification. Do not install over it. Reconcile the installation receipt and live shortcuts before updating the baseline. The operational ledger at revision 34 has eight completed jobs. Do not replay their effects.
+At the start of the comparison we verified POCO Harness 6.0.3-poco/146 and Zenny Harness shortcuts at 1.2.0. [#266](https://github.com/khoa412729/Fundamentals/pull/266) already delivered the bilingual Pearl workspace and job supervision. [#273](https://github.com/khoa412729/Fundamentals/pull/273) merged Art Studio 1.3.0 source. A separate session owns release verification. Do not install over it. Reconcile the installation receipt and live shortcuts before updating the baseline. The operational ledger at revision 34 has eight completed jobs. Do not replay their effects.
+
+At 17:35 ICT both shortcuts resolved to the same new executable and its status command reported 1.3.0. The child check returned BLOCKED with no live session and failed identity, idle, heartbeat and lease checks. The [release record](../personal-os/devices/zenny/ART-STUDIO.md) and a fresh status check take precedence over this observation. No second install or child restart was attempted.
 
 ### Measurements
 
@@ -46,6 +48,10 @@ Zenny and POCO independently generated [scoped checkpoints](README.md#task-hando
 The exact candidate Codex session on Zenny resumed with the POCO Claude conclusion and the verified portfolio excerpt. The POCO Claude session resumed with the Zenny Codex conclusion and the device excerpt. Both identified that a workspace shortcut cannot establish a component install. Use **Zenny Harness** for the workspace and verify the installer receipt and live target before adopting Art Studio. The first replies had the operational numbers and deployment ordering but several conflated product names. Human or agent verification still matters.
 
 Codex resume consumed 23,918 input including 23,590 cached, 328 uncached and 159 output after subtracting the previous counters from the session totals. Claude resume consumed 4 ordinary, 491 created, 25,469 read and 436 output. This validates a real read-only exchange under the owner’s task. It does not establish recovery of in-flight inference, a quota-driven cross-provider switch, a cloud-to-cloud session transfer or uninterrupted background operation.
+
+The candidate’s 47 usage and 16 Git context and handoff tests passed on Windows and Debian. On POCO the existing persistent job reported running before disconnect, then a separate call followed its ID to done, exit 0, one run, zero repeats. This exercises detached completion, without a reboot or provider failure.
+
+The revision 34 bootstrap included a terminal event for a withdrawn workflow. Retaining the event only for current active jobs reduced the same preflight packet from 591 to 475 bytes. Full predecessor verification remains available. The live alias, mixed-batch, register and dispatch paths no longer select that workflow.
 
 ### Continue here
 

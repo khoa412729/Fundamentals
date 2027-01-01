@@ -31,7 +31,10 @@ function runUPAHTests(u=unified(),m=orchestrator(),h=controller(),p=persistentGo
  check('no task binding mismatch',()=>reject(()=>reg(z,'one',{...b,taskId:'other'})));
  check('ACC submit prohibited',()=>reject(()=>reg(z,'one',{...a,mode:'write'})));
  check('ACC arbitrary range denied',()=>reject(()=>reg(z,'one',{...a,target:'Data!A1:Z1000'})));
- const ar=reg(z,'one',a),as=go(ar,{id:'one',op:'start',args:{id:'work'}});
+ check('historical bindings cannot be registered',()=>reject(()=>reg(z,'one',a)));
+ const ar=m.apply(z,{actor,expectedDigest:z.digest,parentBlob:blob,command:{id:'one',op:'register',record:g('one',a),schedule:{id:'one',priority:1,depends:[],resources:[{path:'acc-readonly/system',mode:'read'}]}}});
+ check('historical registration still verifies',()=>u.verifyLink(z,blob,ar));
+ const as=go(ar,{id:'one',op:'start',args:{id:'work'}});
  check('ACC disabled by default',()=>reject(()=>route(as,a)));
  check('historical binding cannot dispatch with an explicit grant',()=>reject(()=>route(as,a,{...gr,accRead:true})));
  check('ACC virtual path not GitHub',()=>reject(()=>route(as,b,{...gr,accRead:true})));

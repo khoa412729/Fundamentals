@@ -12,9 +12,10 @@ function documentCapability(p, core, catalog) {
   const plan=os.storedPlan(req.texts,grant);need(plan.digest===req.planDigest,"document plan digest");
   const sort=x=>x.map(y=>p.canonical(y)).sort();need(same(sort(grant.pins),sort(plan.uniquePins)),"exact document grant scope");return plan;
  }
+ function current(plan){return plan.items.every(item=>item.domain!=="operations");}
  function validateNewRequest(req,grant){
   const plan=validateRequest(req,grant);
-  need(plan.items.every(item=>item.domain!=="operations"),"retired document route");
+  need(current(plan),"retired document route");
   return plan;
  }
  function registration(id,texts,grant,priority=10){const plan=os.plan(texts,grant),request={id,intent:"review-domain-batch",domain:"cross-domain",mode:"read",texts,planDigest:plan.digest};validateRequest(request,grant);return {op:"register",id,priority,request,grant};}
@@ -49,7 +50,7 @@ function documentCapability(p, core, catalog) {
   catch{return seal({goal:j.id,state:j.state.digest,planDigest:plan.digest,status:"BLOCKED",result:null,errorClass:"READ_OR_REVIEW_FAILURE",calls});}
   const x=seal({goal:j.id,state:j.state.digest,planDigest:plan.digest,status:"PASS",result,calls});verifyReceipt(j,x);return x;
  }
- return {validateRequest,validateNewRequest,registration,verifyReceipt,run};
+ return {validateRequest,validateNewRequest,current,registration,verifyReceipt,run};
 }
 function createDocumentCapability(p=persistentGoalEngine()){return documentCapability(p,domainReviewCore,catalogV3());}
 export {createDocumentCapability};
