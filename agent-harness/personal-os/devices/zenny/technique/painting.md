@@ -32,7 +32,7 @@ Try [glaze.json](../studies/glaze.json) for native glazing. The optional top-lev
 
 ## Wet passes on the local CPU
 
-Run [wet.json](../studies/wet.json) through the same Art Studio plan/run pathway. In a PHYSICAL_PAINT plan, top-level `"wet":{}` opts into an independent local worker model. It runs without the external Physical Paint application. All controls below except colour and angles use fractions from zero to one.
+Run [wet.json](../studies/wet.json) through the same Art Studio plan/run pathway. In a PHYSICAL_PAINT plan, top-level `"wet":{}` opts into an independent local worker model. It uses the same brush model as the companion editor below. All controls below except colour and angles use fractions from zero to one.
 
 - Set the paper RGB hex value (`paper`, default `f3e8d4`), tooth (`grain`, 0.42), moisture loss per logical stroke (`drying`, 0.09) and local edge exchange (`diffusion`, 0.65) inside `wet`. A pause does not advance drying.
 - Per operation, set `load` (1), `water` (0.7), `pickup` (0.38), `tilt` (0 for round) and `rotation` (degrees). Pull the brush across a still wet contrasting mark to drag its pigment along the stroke. Use low load and high tilt for broken, narrow highlights. Pressure varies both the footprint and deposit.
@@ -55,6 +55,38 @@ The region file holds a polygon such as `[[0.2,0.2],[0.6,0.2],[0.55,0.8],[0.2,0.
 Retouch uses registered opaque views. In follow-form mode a smoothed structure tensor estimates a local axis without dependence on gradient sign. A trace stops when carrying the seed colour is less useful than keeping the local study. Seeds stay inside the polygon and the final mask clips marks. Exact pixel matches do not seed corrections. To protect important matches from neighbouring brush footprints, exclude them from the polygon. Compare Value and Chroma layers separately. An identical pair emits no plan.
 
 Open `editable.ora` in Krita. The draft stores separate RGBA layers and a ground. It includes a merged PNG and a thumbnail. The original plan is adjacent. The draft models a tilted elliptical tip, hair loading, grain and pressure. Tilt is a two-dimensional vector of magnitude at most one, grain a fraction from zero to one. The draft uses the same paths and layer order, with its own tip model and opacity approximation. Only the native worker uses actual preset resources. Save the chosen draft as a fresh KRA for subsequent edits.
+
+## Reopen and paint
+
+Physical Paint is the local Zenny brush engine introduced in [PR 260](https://github.com/khoa412729/Fundamentals/pull/260).
+In 1.4.1 both dry and wet jobs produce editable.ora. Existing dry receipts remain readable.
+Replay an older dry plan into a new job to obtain layers. Every change of layer
+starts a new pass. Dry layers reconstruct straight colour using bristle coverage
+and the before and after RGB, retaining the original dry projection exactly.
+The live strokes in the editor mix on their own wet layer. Prior passes are sealed.
+
+From this source directory use Python with Pillow, plus Tk for the window.
+
+```text
+python -B art_paint.py edit --size 800 600
+python -B art_paint.py edit STUDY/editable.ora
+python -B art_paint.py revise STUDY/editable.ora NEW --opacity 0 0.6 --hide 1
+python -B art_paint.py revise NEW/editable.ora NEXT --add OTHER/editable.ora
+```
+
+Drag to paint. Colour, width and water affect new marks. The final wet mark
+replaces the guide line on release. Use the layer controls to hide, fade or
+reorder passes. Save into a **new folder** before closing. It contains
+editable.ora, final.png and revision.json with input and output digests.
+The editor never changes the job receipt. Reopen the ORA in Krita and
+save a KRA copy for native effects. Keep the original. Native rounding can
+shift RGB by one level after applying layer opacity.
+
+Layer indices start at zero on top, after additions. Adding a same-size study
+places the paint above existing layers without its Paper. Only the flat,
+full-canvas, normal-blend ORA files created here are supported by this editor.
+Open other archives in the appropriate host. For a scriptable check run
+`python -B art_paint_test.py`.
 
 ## Emblem from an illustration
 
