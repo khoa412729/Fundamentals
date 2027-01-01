@@ -54,6 +54,62 @@ class Assets(unittest.TestCase):
         with self.assertRaises(ValueError):
             assets.inventory(self.repo, "HEAD", "unknown")
 
+    def test_history_and_incremental_review(self):
+        # A flagged blob is replaced under the same path. Another is later deleted.
+        (self.repo / "public.txt").write_bytes(b"ordinary text")
+        (self.repo / "empty.txt").write_bytes(b"")
+        (self.repo / "archive.bin").write_bytes(b"\0" * 140000)
+        (self.repo / "removed.txt").write_bytes(b"access_token=" + b"Y" * 18)
+        self.git("add", "-A")
+        self.git("commit", "-qm", "revisions")
+        (self.repo / "removed.txt").unlink()
+        self.git("commit", "-qam", "removed")
+        pin = self.git("rev-parse", "HEAD")
+        cache = {}
+        cold = assets.history(self.repo, pin, cache)
+        self.assertEqual(cold["verdicts"]["history_only"]["BLOCKED"], 2)
+        self.assertEqual(cold["verdicts"]["current"]["UNSUPPORTED"], 2)
+        self.assertEqual(cold["reused"], 0)
+        with patch.object(assets, "historical_content", side_effect=AssertionError):
+            warm = assets.history(self.repo, pin, cache)
+            self.assertEqual(warm["reused"], cold["unique_blobs"])
+            self.assertEqual(warm["verdicts"], cold["verdicts"])
+        (self.repo / ".env").write_bytes(b"ordinary text")
+        (self.repo / "new.txt").write_bytes(b"another version")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "alias and new object")
+        pin = self.git("rev-parse", "HEAD")
+        revised = assets.history(self.repo, pin, cache)
+        self.assertEqual(revised["reused"], cold["unique_blobs"])
+        self.assertEqual(revised["unique_blobs"], cold["unique_blobs"] + 1)
+        self.assertEqual(revised["verdicts"]["current"]["BLOCKED"], 1)
+        with patch.object(assets, "scanner_revision", return_value="new-version"):
+            self.assertEqual(assets.history(self.repo, pin, cache)["reused"], 0)
+        for value in ("ordinary text", ".env", "removed.txt", "access_token"):
+            self.assertNotIn(value, json.dumps([cache, revised]))
+
+    def test_interrupted_history_stream(self):
+        result = subprocess.run(["node", assets.HISTORY_SCANNER],
+                                input=b"a" * 40 + b" blob 100\ntruncated", capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout + result.stderr, b"")
+        with patch.object(assets, "scanner_revision", side_effect=["old", "changed"]):
+            cache = {}
+            with self.assertRaises(ValueError):
+                assets.history(self.repo, self.pin, cache)
+            self.assertFalse(cache)
+
+    def test_history_cli(self):
+        receipt, cache = self.root / "summary", self.root / "cache"
+        args = ["history", self.repo, self.pin, "--receipt", receipt, "--cache"]
+        self.assertNotEqual(self.cli(*args, self.repo / "tracked").returncode, 0)
+        self.assertNotEqual(self.cli(*args, receipt).returncode, 0)
+        done = self.cli(*args, cache)
+        self.assertEqual(done.returncode, 0)
+        self.assertNotIn(b"public.txt", done.stdout + done.stderr + cache.read_bytes() + receipt.read_bytes())
+        self.assertNotIn(b"password", done.stdout + done.stderr + cache.read_bytes() + receipt.read_bytes())
+        self.assertNotIn("blobs", json.loads(receipt.read_text()))
+
     def test_zip_and_readback(self):
         # Inspect the actual transient archive independently of its reported manifest.
         data = []
