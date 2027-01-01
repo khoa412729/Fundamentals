@@ -44,6 +44,15 @@ class ViewportForm : Form, IMessageFilter
         filtering = true;
     }
 
+    void RememberSize()
+    {
+        // A compact viewport and the transient size while removing its
+        // scrollbars can both be smaller than the requested content.
+        if (adjusting || AutoScroll || ClientSize == lastClient) return;
+        userClient = new Size((int)Math.Round(ClientSize.Width * (double)initialDpi / currentDpi),
+            (int)Math.Round(ClientSize.Height * (double)initialDpi / currentDpi));
+    }
+
     void Unfold()
     {
         if (!AutoScroll) return;
@@ -60,6 +69,7 @@ class ViewportForm : Form, IMessageFilter
     {
         if (area.Width <= 0 || area.Height <= 0 || WindowState != FormWindowState.Normal) return;
         if (initialDpi == 0) Snapshot();
+        RememberSize();
         bool folded = AutoScroll;
         SuspendLayout();
         try
@@ -81,6 +91,9 @@ class ViewportForm : Form, IMessageFilter
         }
         finally { ResumeLayout(true); }
         if (folded && !AutoScroll) RestoreAnchors();
+        // Windows may have capped the outer frame to the monitor. Compare
+        // later user resizes with the settled client, never the requested one.
+        lastClient = ClientSize;
     }
 
     void RestoreAnchors()
@@ -93,6 +106,7 @@ class ViewportForm : Form, IMessageFilter
     internal void Retarget(int dpi, Rectangle suggested, Rectangle area)
     {
         if (dpi <= 0 || initialDpi == 0 || adjusting || WindowState != FormWindowState.Normal) return;
+        RememberSize();
         adjusting = true;
         try
         {
@@ -106,11 +120,6 @@ class ViewportForm : Form, IMessageFilter
                     double ratio = (double)dpi / initialDpi;
                     Func<int, int> scale = n => (int)Math.Round(n * ratio);
                     int w = scale(initialClient.Width), h = scale(initialClient.Height);
-                    // Only a real resize changes the user's preferred size. Never
-                    // derive a round trip from an already rounded destination.
-                    if (ClientSize != lastClient)
-                        userClient = new Size((int)Math.Round(ClientSize.Width * (double)initialDpi / currentDpi),
-                            (int)Math.Round(ClientSize.Height * (double)initialDpi / currentDpi));
                     var target = new Size(Math.Max(w, scale(userClient.Width)), Math.Max(h, scale(userClient.Height)));
                     var oldFonts = new List<Font>(scaledFonts.Values);
                     scaledFonts.Clear();
@@ -151,7 +160,6 @@ class ViewportForm : Form, IMessageFilter
                         pair.Key.DropDownWidth = Math.Max(1, (int)Math.Round(pair.Value * dpi / 96.0));
                     foreach (Font font in oldFonts) font.Dispose();
                     currentDpi = dpi;
-                    lastClient = ClientSize;
                     Location = suggested.Location;
                 }
                 finally { ResumeLayout(true); }

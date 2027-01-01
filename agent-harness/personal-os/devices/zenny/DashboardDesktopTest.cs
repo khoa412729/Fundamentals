@@ -209,8 +209,21 @@ static class DashboardDesktopTest
             Require(Math.Abs(FontPixels(edit) - expected) <= 1 && edit.Text == input,
                 "Transition " + form.Name + " target=" + next + " font=" + FontPixels(edit) + " expected=" + expected);
             if (form.GetType().Name == "Dashboard")
+            {
                 Require(Math.Abs(((ComboBox)Field(form, "activity")).DropDownWidth - 538.0 * next / 96) <= 1,
                     "Transition dropdown " + next);
+                // Reproduce the short CI desktop even on a high-resolution
+                // monitor. Return directly from a scrolled, constrained form.
+                if (next == target)
+                {
+                    var area = new Rectangle(monitor.workLeft, monitor.workTop, form.Width * 3 / 4, form.Height * 2 / 3);
+                    form.GetType().GetMethod("FitWorkArea", BindingFlags.Static | BindingFlags.NonPublic)
+                        .Invoke(null, new object[] { form, area });
+                    form.ScrollControlIntoView(Field(form, "stopPlan"));
+                    Application.DoEvents();
+                    Require(form.AutoScroll && area.Contains(form.Bounds), "Expected compact transition");
+                }
+            }
         }
         Require(form.ClientSize == saved && !form.AutoScroll,
             "DPI round trip " + form.GetType().Name + " expected " + saved + " got " + form.ClientSize);

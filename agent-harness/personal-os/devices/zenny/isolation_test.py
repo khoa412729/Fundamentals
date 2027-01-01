@@ -330,6 +330,7 @@ def run(exe, pin, monitor_type=Monitor):
     if "engine" in diagnostics.get("excel", {}):
         row["excel"] = diagnostics["excel"]
     row["elapsedMs"] = round((time.monotonic() - start) * 1000, 1)
+    row["appMs"] = {key: round((b - a) * 1000, 1) for key, (a, b) in intervals.items()}
     row["errors"] = {key: type(job.exception()).__name__ for key, job in jobs.items() if job.exception()}
     for app, ext, check in (("excel", "xlsx", check_xlsx), ("word", "docx", check_docx)):
         if app in row["errors"]:
