@@ -62,3 +62,32 @@ storage, power-loss durability of directory entries, different stores and
 arbitrary direct sends are outside its guarantee. Run the
 [fixture suite](github-disclosure-test.mjs) with node --test for cancellation,
 handoff, parallel jobs, failed acknowledgement and service changes.
+
+## Publishing a fresh branch
+
+For a single reviewed ordinary commit on the verified base, the trusted host can
+first call [branchPublication](github-branch.mjs). Use the same GitHub identity
+fields and pins as the PR, plus a trusted checkout, an independently reviewed
+author identity in Git name and angle-bracket email format, and the private
+host directory, credential and active callback. The author is also the committer.
+Keep the credential out of commands and the receipt store.
+
+```js
+const branch = branchPublication(plan, {checkout, author, directory, credential, active});
+const result = await branch.execute();
+```
+
+This path checks the parent, commit message, selected ref and complete changed
+regular files from Git objects. It refuses extra parents, unsupported commit
+headers, symlinks, gitlinks, opaque files and flagged content. Review missing
+coverage separately. Use a trusted Git configuration, environment, helper tools
+and hooks. The transport expects the canonical GitHub HTTPS origin and GitHub CLI.
+The explicit empty expected value in the lease allows only a new ref. A verified
+branch and the PR have separate claims. After ambiguity, call branch.reconcile()
+with the original plan to check the current remote ref without pushing again.
+The branch may already have been deleted after a merge. Inspect the PR and main
+history separately. A failed readback cannot recall published content.
+
+The host rechecks account and repository at PR readback. Neither Git nor the REST
+API atomically freezes visibility or account membership for this operation.
+This adapter does not intercept other Git clients, release workflows or hooks.
