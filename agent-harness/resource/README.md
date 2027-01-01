@@ -619,3 +619,27 @@ coverage. Zero recognized inputs does not establish an empty dependency tree.
 Run `python3 -B agent-harness/resource/inbound-test.py` for disposable
 fixtures. Unsupported namespace tests report a skip. The tests use a
 temporary test signer and local sinks with synthetic data.
+
+### Bound handoff for interrupted work
+
+For a job spanning accounts, devices or provider sessions, use the existing
+git-context CLI with the trusted task record and the same selection triples.
+
+    node git-context.mjs --checkpoint-bound TASK TURN FROM TO REF OWNER DEVICE JOB EFFECT_SHA256 KIND PATH SELECTOR ...
+    node git-context.mjs --resume-bound PACKET PACKET_SHA256 TASK TURN FROM TO REF OWNER DEVICE JOB EFFECT_SHA256
+
+OWNER and DEVICE are private, stable aliases for the intended account and
+receiving device. JOB is the original operation ID. EFFECT_SHA256 binds the
+host's exact intended effect, including target and payload version. Keep
+that record and the expected packet digest independent of the packet. A
+changed account, job, consumer or effect requires reconciling with the
+current task and actual destination. Never infer permission to send again.
+Legacy unbound packets remain usable only on the original unbound path.
+
+Extracted mail, ocr, transcript, qr, sheet, document and summary are
+additional evidence kinds. Select already extracted text in an authorized
+pinned Git tree. Only decision-record excerpts are returned as text. Keep
+personal data out of shared trees. This checks provenance and omission,
+not OCR accuracy or hidden provider memory. A decision excerpt is context
+and grants no authority. Do not mark received third-party material as a
+decision. Use an independent effect check on resume, even after quota loss.

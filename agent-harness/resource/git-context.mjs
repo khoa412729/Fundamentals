@@ -234,7 +234,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const stablePrefix=argv[0]==='--stable-prefix';
   if(stablePrefix)argv.shift();
   let packet;
-  if(['--checkpoint','--resume','--memory'].includes(argv[0])){
+  if(['--checkpoint','--resume','--checkpoint-bound','--resume-bound','--memory'].includes(argv[0])){
    try{
     const {handoffCLI}=await import('./context-handoff.mjs');
     packet=await handoffCLI(argv,gitContext);

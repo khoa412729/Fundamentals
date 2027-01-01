@@ -40,7 +40,12 @@ condition on this endpoint. Coordinate writers. Readback detects some races
    sent means GitHub returned a creation ID and committed means matching readback.
    A missing later event does not prove non-delivery. A local receipt does
    not authenticate a sender. Treat an incomplete or restored store as uncertain.
-3. From the trusted host, locate the existing PR with read-only GitHub queries.
+3. From the trusted host call `await delivery.reconcile()`. This checks
+   the current account and local evidence, then reads a recorded PR ID or
+   looks up the exact head owner, branch and base across all states. It only
+   follows a single candidate and checks the entire PR identity again.
+   An empty, ambiguous or failed lookup leaves the result unresolved. If an
+   independent trusted record provides a specific ID, use that ID instead.
    Call await delivery.reconcile(number) with the original plan to verify the
    service record. With a lost creation ID, MATCHING_EFFECT means a matching
    resource exists. The creating attempt is unknown. Ref movement, a body edit,
