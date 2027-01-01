@@ -14,6 +14,139 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 
+class TestCorrelation(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.seq = 0
+
+    def snapshot(self, kind, data):
+        self.seq += 1
+        path = self.root / f"private-marker-{self.seq}"
+        path.write_text(json.dumps(data))
+        return kind, path, mod.digest(path.read_bytes())
+
+    def test_real_incident_projection_and_provider_disagreement(self):
+        # Exercise the existing adapter and stage store. All HTTP responses are local fixtures.
+        module = SCRIPT.resolve().parents[1] / "personal-os/github-disclosure.mjs"
+        code = """
+const {incident, pullRequest} = await import(process.argv[1]);
+const plan = {taskId:'private-marker', account:'owner',accountId:3,repository:'owner/example',
+  repositoryId:4,visibility:'public',head:'topic',base:'main',source:'a'.repeat(40),
+  target:'b'.repeat(40),title:'Review',body:'Ordinary text'};
+const directory = process.argv[2], user = {login:'owner',id:3};
+const repo = {id:4,full_name:plan.repository,visibility:plan.visibility};
+const pr = {number:42,user,title:plan.title,body:plan.body,
+  head:{ref:plan.head,sha:plan.source,repo},base:{ref:plan.base,sha:plan.target,repo}};
+const adapter = pullRequest(plan,{directory,credential:'inert',active:()=>true,
+  async request(url, init) {
+    const p = new URL(url).pathname;
+    const data = p === '/user' ? user : p.endsWith('/example') ? repo :
+      p.includes('/git/ref/') ? {ref:'refs/heads/'+p.split('/').pop(),
+        object:{sha:p.endsWith('/topic') ? plan.source : plan.target}} : pr;
+    return {status:init.method === 'POST'?201:200,json:async()=>data};
+  }});
+await adapter.execute();
+console.log(JSON.stringify(incident(directory,plan.taskId)));
+"""
+        row = json.loads(subprocess.check_output(
+            ["node", "--input-type=module", "-e", code, module.as_uri(), self.root]))
+        self.assertEqual(row["events"][-1], "committed")
+        remote = dict(number=42, head=dict(sha="a" * 40, repo=dict(id=4)),
+                      base=dict(sha="b" * 40, repo=dict(id=4)))
+        local = self.snapshot("pr", row)
+        other = self.snapshot("github", remote)
+        result = mod.correlate([local, local, other])
+        self.assertEqual(result["pr_disposition"], "local_readback_with_matching_metadata")
+        self.assertEqual(result["counts"]["pr_repeated_snapshot"], 1)
+        self.assertFalse(result["review"])
+        self.assertEqual(result["actions_taken"], 0)
+        for hidden in (row["identity"]["job"], "private-marker", "a" * 40):
+            self.assertNotIn(hidden, json.dumps(result))
+        drift = self.snapshot("github", dict(remote, number=43))
+        conflict = mod.correlate([local, drift])
+        self.assertEqual(conflict["provider_match"], "conflict")
+        self.assertEqual(conflict["pr_disposition"], "reconcile")
+        altered = dict(row, identity=dict(row["identity"], source="c" * 40))
+        self.assertIn("pr_identity_changed", mod.correlate([local, self.snapshot("pr", altered)])["review"])
+        row.pop("number")
+        row["events"] = ["observed", "selected", "attempted"]
+        attempt = self.snapshot("pr", row)
+        lost = mod.correlate([attempt, other])
+        self.assertEqual(lost["provider_match"], "candidate_without_local_id")
+        self.assertEqual(lost["pr_disposition"], "reconcile")
+        self.assertIn("pr_creation_ack_missing", lost["gaps"])
+        revoked = self.snapshot("pr", dict(row, events=["revoked"]))
+        self.assertEqual(mod.correlate([revoked])["pr_disposition"], "locally_revoked")
+        self.assertIn("pr_stage_conflict", mod.correlate([attempt, revoked])["gaps"])
+        self.assertEqual(mod.correlate([revoked, other])["pr_disposition"], "reconcile")
+        committed = self.snapshot("pr", dict(row, events=["committed"]))
+        self.assertIn("pr_invalid_projection", mod.correlate([committed])["gaps"])
+
+    def test_sharing_delta_with_stable_aliases(self):
+        from access_receipt import sharing
+        def project(role, scope="fixture", complete=True):
+            data = dict(scope=scope, complete=complete, items={"private-marker": dict(
+                kind="document", parents=[], shared=True, can_share=True,
+                roles=[dict(type="anyone", role=role, discover=False)])})
+            row = sharing(data)
+            return self.snapshot("sharing", dict(row, kind="sharing", reviewed_at="2027-01-01T12:00:00Z"))
+
+        old = project("reader")
+        changed = project("writer")
+        result = mod.correlate([old, changed, changed])
+        self.assertEqual(result["review"], {"broad_writer_increase": 1})
+        self.assertNotIn("private-marker", json.dumps(result))
+        self.assertFalse(mod.correlate([old, project("commenter")])["review"])
+        partial = mod.correlate([old, project("writer", complete=False), project("reader", "other")])
+        self.assertIn("sharing_partial", partial["gaps"])
+        self.assertIn("sharing_scope_changed", partial["gaps"])
+
+    def test_native_signal_projection(self):
+        def event(record, code, stamp=None):
+            return dict(ProviderName="Microsoft-Windows-Windows Defender",
+                        RecordId=record, Id=code, TimeCreated=stamp)
+        benign = [event(1,1000,"2027-01-01T09:00:00.0000000+07:00"), event(2,1001,"2027-01-01T02:01:00Z"),
+                  event(3,5007,"2027-01-01T02:02:00Z")]
+        initial = self.snapshot("defender", benign)
+        self.assertFalse(mod.correlate([initial])["review"])
+        self.assertFalse(mod.correlate([initial])["gaps"])
+        disabled = event(6,5001,"2027-01-01T02:00:00Z")
+        other = self.snapshot("defender", [disabled, disabled, event(None,1001), event(7,1116), event(7,1117), event(1,5000)])
+        result = mod.correlate([initial, other], [("defender", "rotated"), ("github", "denied"),
+                                                  ("sharing", "missing_page")])
+        self.assertEqual(result["review"], {"real_time_disabled": 1, "threat_reported": 1})
+        self.assertEqual(result["counts"]["duplicate_records"], 1)
+        for gap in ("defender_clock_reversed", "defender_clock_unknown", "defender_rotated",
+                    "defender_gap", "defender_id_conflict", "defender_missing_id", "defender_reset_or_reordered",
+                    "sharing_missing_page", "github_denied"):
+            self.assertIn(gap, result["gaps"])
+
+    def test_source_tampering_loss_and_redaction(self):
+        altered = self.snapshot("pr", {})
+        altered[1].write_text("private-marker")
+        missing = self.snapshot("github", {})
+        missing[1].unlink()
+        unpinned = "sharing", altered[1], "-"
+        duplicate = self.root / "duplicate"
+        duplicate.write_text('[{"Id":1,"Id":2}]')
+        invalid = "defender", duplicate, mod.digest(duplicate.read_bytes())
+        command = [sys.executable, "-B", SCRIPT, "correlate"]
+        for artifact in (altered, missing, unpinned, invalid):
+            command.extend(["--artifact", *artifact])
+        result = subprocess.run(command, capture_output=True, check=True)
+        self.assertNotIn(b"private-marker", result.stdout + result.stderr)
+        self.assertNotIn(altered[2].encode(), result.stdout)
+        data = json.loads(result.stdout)
+        self.assertEqual([x["status"] for x in data["observations"]],
+                         ["digest_mismatch", "unavailable", "unanchored", "invalid_projection"])
+        self.assertEqual(data["pr_disposition"], "reconcile")
+        bad = subprocess.run([*command, "--gap", "pr", "private-marker"], capture_output=True)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertNotIn(b"private-marker", bad.stdout + bad.stderr)
+
+
 class TestReceipt(unittest.TestCase):
     def test_handoff_preserves_order_pins_and_masked_hits(self):
         with tempfile.TemporaryDirectory() as tmp:
