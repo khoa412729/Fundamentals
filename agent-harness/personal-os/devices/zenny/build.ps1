@@ -1,6 +1,9 @@
 param([Parameter(Mandatory=$true)][string]$OutputDirectory,
-      [string]$PythonPath, [string]$PythonSha256, [string]$AgentSha256, [string]$RuntimePins)
+      [string]$PythonPath, [string]$PythonSha256, [string]$AgentSha256, [string]$RuntimePins, [string]$WorkerId)
 $ErrorActionPreference = 'Stop'
+if ($WorkerId -and (!$RuntimePins -or $WorkerId -cnotmatch '\A[0-9a-f]{64}\z')) {
+    throw 'Dedicated worker requires runtime pins and the exact lowercase package ID'
+}
 $compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $dir = New-Item -Force -ItemType Directory -Path $OutputDirectory
 $exe = Join-Path $dir.FullName 'ZennyHarness.exe'
@@ -12,6 +15,7 @@ if ($PythonPath -or $PythonSha256 -or $AgentSha256 -or $RuntimePins) {
             throw 'Provide exactly three independent runtime pins instead of the legacy pin'
         }
         $bindingPins = $RuntimePins
+        if ($WorkerId) { $bindingPins += " $WorkerId" }
     } else {
         if ($AgentSha256 -notmatch '\A[0-9a-f]{64}\z') { throw 'Agent pin missing' }
         $bindingPins = $AgentSha256

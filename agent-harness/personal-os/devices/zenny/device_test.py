@@ -41,6 +41,12 @@ assert "ZENNY_FIXTURE_MARKER" not in os.environ
 if sys.argv[1:] == ["execute-plan", "test"]:
     print("{")
     sys.exit(1)
+if sys.argv[1:] == ["workflow-resume", "uncertain"]:
+    print(json.dumps({"status": "BLOCKED_PENDING_RECEIPT_NO_REPLAY"}))
+    sys.exit(2)
+if sys.argv[1:] == ["status"] and Path(__file__).parent.name.startswith("ZennyHarness.Worker-"):
+    print(json.dumps({"status":"VERIFIED","state":{"live":True,"health":{"state":"IDLE"}}}))
+    sys.exit(0)
 assert sys.argv[1:] == ["status"]
 try:
     with Path(__file__).with_name("sample").open("ab"):
@@ -107,4 +113,28 @@ print(json.dumps({"status":"VERIFIED","state":{"live":False,"health":{"state":"S
     assert call("handoff", "ack", packet, digest(packet), directory / "ack.json",
                 receipt["ackSha256"])["status"] == "ACKNOWLEDGED"
     assert not flag.exists()
+    assert call("child", "workflow-resume", "uncertain", ok=False)["status"] == "BLOCKED_PENDING_RECEIPT_NO_REPLAY"
+    assert call("handoff", "verify", packet, digest(packet), "poco", directory)["status"] == "VERIFIED"
+    out = root / "exchange"
+    first = call("handoff", "send", source, digest(source), "poco", out)
+    imported = call("handoff", "accept", out / "packet.json", first["packetSha256"], "poco", root / "received")
+    assert call("handoff", "send", source, digest(source), "poco", out, imported["ackSha256"])["status"] == "ACKNOWLEDGED"
+    # This fixture uses an external engine and a private queue adapter.
+    engine = root / "engine"
+    engine.write_bytes(b"synthetic")
+    parent.write_bytes(json.dumps(dict(pins={str(engine): digest(engine)})).encode())
+    child.write_bytes(json.dumps(dict(pins={str(backend): digest(backend), str(engine): digest(engine)})).encode())
+    packer = installer.with_name("pack_worker.py")
+    package = json.loads(subprocess.check_output([py, "-I", "-B", "-S", packer, worker, *map(digest, components)]))
+    worker.rename(root / "disconnected")
+    subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File", installer,
+                    "-Directory", app, "-PythonPath", py, "-PythonSha256", digest(py),
+                    "-RuntimePins", package["runtimePins"], "-WorkerId", package["workerId"]], check=True, timeout=90)
+    checked = deployment_audit.audit(app, digest(exe), call("native-status")["version"], before, runtime=True)
+    assert checked["status"] == "VERIFIED" and checked["runtime"]["profile"] == "DEDICATED", checked
+    status = call("status")["agent"]
+    assert status["worker"] == "LIVE_IDLE_REPORTED" and status["dedicated"] and status["child_pins"] == 2
+    engine.write_bytes(b"changed")
+    assert call("status")["agent"] is None
+    call("child", "status", ok=False)
 print("PASS independent runtime, changed bindings, unsupported route and embedded handoff")

@@ -1158,6 +1158,8 @@ sealed class Dashboard : ViewportForm
             if ("OFFLINE".Equals(worker))
                 state = data.TryGetValue("stopped_reported", out stopped) && true.Equals(stopped)
                     ? "stopped" : "offline";
+            if ("LIVE_IDLE_REPORTED".Equals(worker)) state = "online, idle";
+            if ("LIVE_BUSY_REPORTED".Equals(worker)) state = "online, busy";
             if ("LIVE_READY_REPORTED".Equals(worker)) state = "reported ready";
             if ("LIVE_HEALTH_UNCONFIRMED".Equals(worker)) state = "online, health unconfirmed";
         }

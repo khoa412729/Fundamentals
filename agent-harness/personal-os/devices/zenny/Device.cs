@@ -12,7 +12,6 @@ using Map = System.Collections.Generic.Dictionary<string, object>;
 static class Device
 {
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
-    static readonly string Runtime = Path.GetFullPath(Path.Combine(Root, @"..\ZennyUniversalAgent"));
     static readonly string[] Components = { "manifest.json", "child-manifest.json", "child_backend.py" };
     static readonly HashSet<string> Queries = new HashSet<string> {
         "status", "engine-status", "adaptive-status", "interaction-status", "reliability-status"
@@ -40,7 +39,7 @@ static class Device
 
     static string Interpreter(BoundTask.LocalFiles guard, string[] pins)
     {
-        if (pins == null || (pins.Length != 3 && pins.Length != 5)) throw new InvalidOperationException();
+        if (pins == null || (pins.Length != 3 && pins.Length != 5 && pins.Length != 6)) throw new InvalidOperationException();
         string cfg = Path.Combine(Root, "python.path");
         guard.Bind(cfg, false);
         string path = File.ReadAllText(cfg).Trim();
@@ -89,22 +88,33 @@ static class Device
         using (var guard = new BoundTask.LocalFiles())
         {
             string py = Interpreter(guard, pins);
-            int parentCount = 0;
+            int parentCount = 0, childCount = 0;
+            string runtime = null;
             var json = new JavaScriptSerializer();
             if (!handoff)
             {
-                if (pins.Length != 5) throw new InvalidOperationException("Worker not bound");
+                if (pins.Length < 5) throw new InvalidOperationException("Worker not bound");
+                if (pins.Length == 6 && !System.Text.RegularExpressions.Regex.IsMatch(pins[5], @"\A[a-f0-9]{64}\z"))
+                    throw new InvalidDataException("Invalid worker binding");
+                string folder = pins.Length == 6 ? "ZennyHarness.Worker-" + pins[5] : "ZennyUniversalAgent";
+                runtime = Path.GetFullPath(Path.Combine(Root, "..", folder));
                 for (int i = 0; i < Components.Length; i++)
-                    Hold(guard, Path.Combine(Runtime, Components[i]), pins[i + 2]);
-                var manifest = json.Deserialize<Map>(File.ReadAllText(Path.Combine(Runtime, Components[0])));
-                var files = (Map)manifest["pins"];
-                if (files.Count == 0) throw new InvalidDataException();
-                foreach (var pair in files)
-                    Hold(guard, pair.Key, pair.Value as string);
-                parentCount = files.Count;
+                    Hold(guard, Path.Combine(runtime, Components[i]), pins[i + 2]);
+                // Pin the transitive worker inputs for the entire operation,
+                // including the interval after the dispatcher's own preflight.
+                for (int i = 0; i < 2; i++)
+                {
+                    var manifest = json.Deserialize<Map>(File.ReadAllText(Path.Combine(runtime, Components[i])));
+                    var files = (Map)manifest["pins"];
+                    if (files.Count == 0) throw new InvalidDataException();
+                    foreach (var pair in files)
+                        Hold(guard, pair.Key, pair.Value as string);
+                    if (i == 0) parentCount = files.Count;
+                    else childCount = files.Count;
+                }
             }
             var command = new StringBuilder("-I -B -S -X utf8 ");
-            command.Append(handoff ? "-" : Quote(Path.Combine(Runtime, Components[2])));
+            command.Append(handoff ? "-" : Quote(Path.Combine(runtime, Components[2])));
             for (int i = 1; i < request.Length; ++i)
             {
                 bool file = handoff && (i == 2 || i == (request[1] == "ack" ? 4 : 5));
@@ -137,9 +147,23 @@ static class Device
                 Map result;
                 try
                 {
-                    if (!output.Wait(3000) || (p.ExitCode != 0 && !handoff)) throw new IOException();
+                    if (!output.Wait(3000)) throw new IOException();
                     result = json.Deserialize<Map>(output.Result);
                     if (result == null || !(result["status"] is string)) throw new InvalidDataException();
+                    if (p.ExitCode != 0 && !handoff)
+                    {
+                        // The controller deliberately exits 2 for these durable
+                        // outcomes. Preserve the receipt so it can be reconciled.
+                        switch (result["status"] as string)
+                        {
+                            case "STOPPED_NO_RETRY": case "PARTIAL_SUPPORTED_SUBSET":
+                            case "BLOCKED_RECONCILIATION": case "BLOCKED_NO_RETRY":
+                            case "BLOCKED_PENDING_RECEIPT_NO_REPLAY":
+                                if (p.ExitCode == 2 && !summary) return result;
+                                break;
+                        }
+                        throw new IOException();
+                    }
                 }
                 catch
                 {
@@ -158,8 +182,11 @@ static class Device
                         ((Map)health).TryGetValue("state", out mode);
                 }
                 string worker = false.Equals(live) ? "OFFLINE" : !true.Equals(live) ? "UNVERIFIED" :
+                    "IDLE".Equals(mode) ? "LIVE_IDLE_REPORTED" :
+                    "BUSY".Equals(mode) ? "LIVE_BUSY_REPORTED" :
                     "READY".Equals(mode) ? "LIVE_READY_REPORTED" : "LIVE_HEALTH_UNCONFIRMED";
                 return new Map { {"parent_verified",true}, {"pins",parentCount},
+                    {"child_pins",childCount}, {"dedicated",pins.Length == 6},
                     {"child_query_verified",verified}, {"worker",worker},
                     {"stopped_reported",verified && "STOPPED".Equals(mode)}, {"entrypoint","harness"} };
             }

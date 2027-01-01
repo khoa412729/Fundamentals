@@ -118,8 +118,8 @@ static class Zenny
         stage = "BINDING";
         var assembly = Assembly.GetExecutingAssembly();
         var pins = Device.Pins();
-        if (pins == null || (pins.Length != 3 && pins.Length != 5)) return null;
-        if (pins.Length == 5 && !receipts)
+        if (pins == null || (pins.Length != 3 && pins.Length != 5 && pins.Length != 6)) return null;
+        if (pins.Length >= 5 && !receipts)
         {
             stage = "DEVICE";
             var clock = Stopwatch.StartNew();

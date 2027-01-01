@@ -1,8 +1,11 @@
 # Run from a trusted checkout. Build and verify beside the target on the same volume.
 param([Parameter(Mandatory=$true)][string]$Directory, [switch]$Rollback,
       [string]$ExpectedSha256, [string]$PythonPath, [string]$PythonSha256, [string]$AgentSha256,
-      [switch]$Recover, [string]$RuntimePins)
+      [switch]$Recover, [string]$RuntimePins, [string]$WorkerId)
 $ErrorActionPreference = 'Stop'
+if ($WorkerId -and (!$RuntimePins -or $WorkerId -cnotmatch '\A[0-9a-f]{64}\z')) {
+    throw 'Dedicated worker requires runtime pins and the exact lowercase package ID'
+}
 if ($Rollback -and $Recover) { throw 'Choose either -Rollback or -Recover' }
 if ($Rollback -and $ExpectedSha256 -notmatch '\A[0-9a-f]{64}\z') {
     throw 'Rollback requires -ExpectedSha256 from the independent installation record'
@@ -86,6 +89,7 @@ try {
         $agent = Join-Path (Split-Path $root -Parent) 'ZennyUniversalAgent\agent.py'
         if ($RuntimePins) {
             $dir = Split-Path $agent -Parent
+            if ($WorkerId) { $dir = Join-Path (Split-Path $root -Parent) ("ZennyHarness.Worker-" + $WorkerId) }
             $verified = foreach ($component in 'manifest.json','child-manifest.json','child_backend.py') {
                 (Get-FileHash -LiteralPath (Join-Path $dir $component)).Hash
             }
@@ -100,7 +104,7 @@ try {
                 throw 'Preserving a configured installation requires the reviewed Python path, interpreter digest and runtime or agent pins'
             }
         }
-        $digest = & "$PSScriptRoot/build.ps1" $stage -PythonPath $PythonPath -PythonSha256 $PythonSha256 -AgentSha256 $AgentSha256 -RuntimePins $RuntimePins | Select-Object -Last 1
+        $digest = & "$PSScriptRoot/build.ps1" $stage -PythonPath $PythonPath -PythonSha256 $PythonSha256 -AgentSha256 $AgentSha256 -RuntimePins $RuntimePins -WorkerId $WorkerId | Select-Object -Last 1
         $notices = Join-Path $root ("notices-" + $digest)
         [void][IO.Directory]::CreateDirectory($notices)
         foreach ($name in 'DeskDive-LICENSE-APACHE.txt','DeskDive-LICENSE-MIT.txt','DeskDive-NOTICE.txt','MiniSkydive-LICENSE.txt','RESEARCH.md') {
