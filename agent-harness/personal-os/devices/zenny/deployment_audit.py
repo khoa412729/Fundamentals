@@ -175,7 +175,15 @@ def main():
     parser.add_argument("--previous-version", help="check the rollback image with the current dependencies")
     parser.add_argument("--observe", action="store_true", help="Windows local consistency only, omit SHA arguments")
     parser.add_argument("--posture", action="store_true", help="project Windows security indicators separately")
+    parser.add_argument("--extensions", nargs=2, action="append", default=[], metavar=("BROWSER", "EXTENSIONS_DIR"),
+                        help="read static Chrome or Edge extension manifests at explicit local roots")
+    parser.add_argument("--extension-baseline", nargs=2, metavar=("REPORT", "SHA256"),
+                        help="compare a private, pinned prior audit of the same extension roots")
     args = parser.parse_args()
+    roots = vars(args).pop("extensions")
+    baseline = vars(args).pop("extension_baseline")
+    if any(browser not in ("chrome", "edge") for browser, _ in roots) or (baseline and not roots):
+        parser.error("supply --extensions chrome or --extensions edge with an Extensions directory")
     include_posture = vars(args).pop("posture")
     try:
         report = audit(**vars(args))
@@ -184,6 +192,9 @@ def main():
     if include_posture:
         from runtime_audit import posture
         report["posture"] = posture()
+    if roots:
+        from extension_audit import review
+        report["extensions"] = review(roots, baseline)
     print(json.dumps(report, sort_keys=True))
     return 0 if report["status"] == "VERIFIED" else 1
 

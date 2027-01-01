@@ -9,6 +9,7 @@ import tempfile
 from unittest.mock import patch
 
 import deployment_audit as audit
+from extension_audit import review
 import runtime_audit
 
 
@@ -142,6 +143,58 @@ def runtime_checks(folder):
         assert audit.audit(root, good, VERSION, runtime=True)["live"] == "CONFLICT"
 
 
+def browser_checks(folder):
+    root = folder / "Extensions"
+    selections = [("chrome", root), ("chrome", root)]
+    primary = root / ("a" * 32) / "1.0_0" / "manifest.json"
+    secondary = root / ("b" * 32) / "1_0" / "manifest.json"
+    for path in (primary, secondary):
+        path.parent.mkdir(parents=True)
+    (folder / "Preferences").write_text("private-fixture")
+    (root / "unrelated").write_text("inert")
+    one = {"manifest_version": 3, "name": "private-fixture", "permissions": ["nativeMessaging"],
+           "host_permissions": ["https://*.example.invalid/*"], "optional_permissions": ["proxy"],
+           "optional_host_permissions": ["*://*/*"], "content_scripts": [{"matches": ["http://*/*"]}],
+           "update_url": "https://clients2.google.com/service/update2/crx"}
+    two = {"manifest_version": 2, "permissions": ["<all_urls>", "downloads"],
+           "update_url": "https://example.invalid/update"}
+    primary.write_text(json.dumps(one))
+    secondary.write_text(json.dumps(two))
+    initial = review(selections)
+    raw = json.dumps({"extensions": initial}).encode()
+    assert all(k not in raw for k in (b"private-fixture", b"example.invalid", b"a"*32, b"b"*32))
+    result = initial["browsers"]["chrome"]
+    assert result["manifests"] == 2 and result["roots"] == 1 and result["errors"] == 0
+    assert result["counts"]["anyAllHosts"] == 2
+    for key in ("required_nativeMessaging", "optional_proxy", "required_downloads",
+                "required_subdomains", "required_allHosts", "optional_allHosts",
+                "contentScripts_allHosts", "update_chrome", "update_other"):
+        assert result["counts"][key] == 1
+    assert initial["activeGrants"] == "UNVERIFIED"
+    prior = folder / "baseline.json"
+    prior.write_bytes(raw)
+    baseline = (prior, audit.digest(prior))
+    def changes():
+        return review(selections, baseline)["comparison"]
+    assert changes()["chrome"] == dict(hostSet=False, manifestSet=False)
+    primary.write_text(json.dumps(dict(one, name="new")))
+    assert changes()["chrome"] == dict(hostSet=False, manifestSet=True)
+    primary.write_text(json.dumps(two))
+    secondary.write_text(json.dumps(one))
+    assert changes()["chrome"] == dict(hostSet=True, manifestSet=True)
+    primary.write_text('{"manifest_version":2,"manifest_version":3}')
+    assert changes() == "UNVERIFIED"
+    assert review(selections)["browsers"]["chrome"]["status"] == "PARTIAL"
+    primary.write_text(json.dumps(one))
+    assert review([("chrome", folder / "missing" / "Extensions")], baseline)["comparison"] == "UNVERIFIED"
+    prior.write_bytes(raw + b" ")
+    assert changes() == "UNVERIFIED"
+    if sys.platform != "win32":
+        primary.unlink()
+        primary.symlink_to(secondary)
+        assert review(selections)["browsers"]["chrome"]["errors"] == 1
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="Zenny audit ") as folder:
         if len(sys.argv) > 1:
@@ -151,6 +204,7 @@ if __name__ == "__main__":
                 exercise(Path(folder), None)
     with tempfile.TemporaryDirectory() as folder:
         runtime_checks(Path(folder).resolve())
+        browser_checks(Path(folder).resolve())
     with patch.object(runtime_audit, "powershell", side_effect=OSError()):
         assert runtime_audit.posture() == "UNKNOWN"
     with patch.object(runtime_audit, "powershell", return_value={"secureBoot": "UNKNOWN", "build": 1}):

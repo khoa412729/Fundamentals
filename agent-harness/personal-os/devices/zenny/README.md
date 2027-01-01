@@ -458,9 +458,48 @@ remain independent of this check.
 Optional `--posture` projects native security indicators separately from
 the deployment verdict. It changes no settings. Missing access or commands
 leave UNKNOWN. The latest reported hotfix and update service state cannot
-establish patch coverage. The extension counters cover only the Windows
-Chrome and Edge force-install policy lists. No browser profile is read.
-Active grants remain unverified. Run these checks on demand.
+establish patch coverage. Connection profile totals, enabled inbound allows
+from ActiveStore and Windows Firewall COM policy counts cover different
+observations. Do not add them. The COM counters flag wildcard remote scope on
+Public rules and the subset without application or service conditions. Other
+conditions can still apply. Counts do not establish socket reachability.
+No address, application name, interface identity or rule label is printed.
+
+#### Extension declarations
+
+The normal posture report reads only Chrome and Edge force-install policy
+counts. To review static extension manifests, append one or more explicit
+local Extensions directories to a deployment audit. For example, substitute
+the current installation and browser directories in these PowerShell commands.
+
+```powershell
+python -EsB deployment_audit.py $app $version --observe --extensions chrome $chrome --extensions edge $edge
+python -EsB deployment_audit.py $app $version --observe --extensions chrome $chrome --extensions edge $edge --extension-baseline $privateReport $reviewedSha256
+```
+
+Use the same selection as the prior review. Keep that entire JSON report
+privately as UTF-8, with a separately retained SHA-256 of the actual file.
+The comparison reports changes to the selected manifests and declared host
+patterns independently. Renaming, moving or updating a package can change
+the result. A missing or changed baseline, different roots or an incomplete
+read leave the comparison UNVERIFIED. The deployment exit status still
+describes the application check.
+
+The reader visits only the standard extension ID and numeric version folder
+layout. Multiple versions can be present. Counts are per parsed manifest,
+including Manifest V2 host declarations in permission arrays. Required,
+optional and content-script categories overlap. All-host patterns include
+`<all_urls>` and wildcard hosts across a scheme. Domain wildcards are
+separate. Content-script exclusions may narrow access. Update URL labels only
+recognize two literal store endpoints and do not authenticate a publisher.
+The report omits extension names, IDs and URLs. Even aggregate fingerprints
+can identify a collection and belong outside Git.
+
+No profile settings, browsing history or session data are read. Check actual
+enabled versions, site access, incognito access and sync independently in
+the intended browser. READ means the selected manifest files were inspected.
+It cannot establish coverage of unpacked extensions, other locations or
+grants. Stop passing the optional flags to omit these on-demand checks.
 
 ### 0.10.0 hardware and report workflows
 
