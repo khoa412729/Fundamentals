@@ -264,7 +264,7 @@ def parse(raw):
     design = p.get('design', {})
     fields = {'arm':(), 'joint':(), 'sentinel':(), 'gantry':('poses','ribs','pendulum'),
               'pilot':('height','look','reach','acting','gesture','wrist','hair','uniform','stance'), 'quay':('poses','ribs','seed','pendulum'),
-              'alloy':('profile','blades'),'character':('rig','bones','offsets'),'compose':('materials','parts','camera','lights','clearance')}
+              'alloy':('profile','blades'),'character':('rig','bones','offsets','targets','figure','point','curl'),'compose':('materials','parts','camera','lights','clearance')}
     name = p['assembly']
     valid(name in fields and type(design) is dict,'assembly')
     allowed=set(fields[name])|{'direction','center','scale','compute'}
@@ -296,7 +296,32 @@ def parse(raw):
     if name=='character':
         valid(design.get('rig') in ('game_engine','rigify.human'),'MPFB rig')
         valid(all(type(design.get(k,{})) is dict for k in ('bones','offsets')),'bone tracks')
-        for bone,rows in [*design.get('bones',{}).items(),*design.get('offsets',{}).items()]:
+        figure=design.get('figure',{})
+        valid(type(figure) is dict and set(figure)<={'skin','hair','scarf','coat','trousers','hem','wind','gaze','brow'},'figure')
+        for k in figure.keys() & {'skin','hair','scarf','coat','trousers'}:
+            valid(color_code(figure[k]),'figure color')
+        for k in ('wind','brow','hem'):
+            valid(number(figure.get(k,0)),k)
+        valid(0<figure.get('hem',.74)<.88,'hem above ground and below hip panel')
+        gaze=figure.get('gaze',[0,0])
+        valid(type(gaze) is list and len(gaze)==2 and all(map(number,gaze)),'gaze')
+        targets=design.get('targets',{})
+        valid(type(targets) is dict and set(targets)<={'torso','hand_ik.L','hand_ik.R','foot_ik.L','foot_ik.R'}
+              and (not targets or design['rig']=='rigify.human'),'Rigify targets')
+        valid(not targets.keys() & design.get('offsets',{}).keys(),'target and offset on same control')
+        for key,n in [('point',5),('curl',6)]:
+            tracks=design.get(key,{})
+            valid(type(tracks) is dict and set(tracks)<={'L','R'}
+                  and (not tracks or design['rig']=='rigify.human'),key)
+            for side,rows in tracks.items():
+                valid(type(rows) is list and rows and all(type(row) is list and len(row)==n
+                      and type(row[0]) is int and all(map(number,row[1:]))
+                      and (key!='point' or any(row[1:4])) for row in rows)
+                      and all(a[0]<b[0] for a,b in zip(rows,rows[1:])),key)
+                valid(not any((key=='point' and bone=='hand_ik.'+side) or
+                      (key=='curl' and bone.startswith(('f_','thumb.')) and bone.endswith('.'+side))
+                      for bone in design.get('bones',{})),key+' duplicates rotation')
+        for bone,rows in [*design.get('bones',{}).items(),*design.get('offsets',{}).items(),*targets.items()]:
             valid(bone and type(rows) is list and rows and all(type(row) is list and len(row)==4 and
                   type(row[0]) is int and all(map(number,row[1:])) for row in rows)
                   and all(a[0]<b[0] for a,b in zip(rows,rows[1:])), 'bone keyframes')
@@ -1227,36 +1252,146 @@ def character(root,d):
         return bind(obj,bone)
 
     hips,torso,head=('DEF-spine','DEF-spine.003','DEF-spine.006') if rigify else ('pelvis','spine_03','head')
-    shell('Coat',hips,paint,[(.688,.24,.159,0),(.725,.245,.164,0),(.88,.203,.14,0),(.991,.16,.133,0)])
-    shell('Sash',hips,brass,[(.916,.198,.158,0),(.988,.18,.157,0)])
-    shell('Plastron',torso,paint,[(.958,.156,.139,0),(1.1,.169,.141,-.015),
-          (1.227,.205,.163,-.026),(1.322,.205,.149,-.02),(1.39,.101,.112,-.02)])
-    shell('Welt',hips,brass,[(.693,.245,.165,0),(.708,.246,.166,0)])
-    dome('Buckle',hips,black,(0,-.156,.953),(.061,.013,.051))
-    dome('Seal',hips,brass,(0,-.163,.953),(.046,.013,.038))
-    for z in (1.04,1.093):
-        dome('Stud',torso,brass,(0,-.152,z),(.014,.018,.014))
-    shell('Gorget',torso,brass,[(1.37,.123,.132,-.02),(1.41,.106,.114,-.02)])
-    dome('Clasp',torso,brass,(0,-.184,1.24),(.062,.019,.063))
-    dome('Lens',torso,light,(0,-.199,1.24),(.04,.01,.04))
-    dome('Crest',head,paint,(0,.025,1.66),(.064,.073,.114))
-    dome('Cowl',head,black,(0,-.025,1.588),(.113,.118,.117))
-    shell('Coronet',head,brass,[(1.576,.118,.129,-.025),(1.603,.117,.127,-.025)])
-    for side in (-1,1):
-        suffix='.L' if side==1 else '.R'
-        arm='DEF-upper_arm'+suffix if rigify else ('upperarm_l' if side==1 else 'upperarm_r')
-        shin='DEF-shin'+suffix if rigify else ('calf_l' if side==1 else 'calf_r')
-        foot='DEF-foot'+suffix if rigify else ('foot_l' if side==1 else 'foot_r')
-        dome('Boot',foot,black,(side*.18,-.083,.061),(.071,.157,.062))
-        dome('Knee',shin,brass,(side*.142,-.094,.474),(.056,.035,.072))
-        shell('Greave',shin,paint,[(.091,.062,.073,-.025),(.306,.086,.092,-.012),
-              (.392,.075,.084,-.012)],side*.164)
-        shell('Trim',shin,brass,[(.375,.08,.089,-.012),(.401,.078,.086,-.012)],side*.164)
-        dome('Mantle',arm,ivory,(side*.197,0,1.31),(.117,.135,.09))
-        dome('Border',arm,brass,(side*.197,0,1.293),(.12,.14,.055))
-        dome('Eye',head,black,(side*.03,-.137,1.55),(.017,.012,.011))
-        dome('Iris',head,light,(side*.03,-.148,1.55),(.005,.005,.006))
-        dome('Receiver',head,brass,(side*.098,-.036,1.534),(.022,.043,.052))
+    if 'figure' in d:
+        # Work on the actual MPFB topology. Preserve the full skin weights and
+        # mask, separating cloth from skin by rest-space anatomical landmarks.
+        f=d['figure']
+        skin=material('Complexion',f.get('skin','ab6847'),0,.54)
+        hair=material('Hair',f.get('hair','2c1822'),0,.54)
+        wool=material('Wool',f.get('coat','1b565c'),0,.68)
+        cloth=material('Twill',f.get('trousers','202837'),0,.72)
+        scarf=material('Scarf',f.get('scarf','bf3523'),0,.56)
+        lips=material('Mouth','793036',0,.56)
+        base.data.materials.clear()
+        for mat in (cloth,wool,skin,lips):
+            base.data.materials.append(mat)
+        for face in base.data.polygons:
+            x,y,z=face.center
+            # Use a plane across the forearm, rather than a global X cutoff,
+            # to keep thumb and palm on the same side of the cuff.
+            hand=abs(x)>.348 and (abs(x)-.42)*.51-(y+.14)*.68-(z-1.05)*.52>0
+            lip=y<-.147 and abs(x)<.024 and abs(z-1.478)<.006
+            face.material_index=(3 if lip else 2 if (z>1.395 and abs(x)<.09) or hand else
+                                 1 if z>.97 else 0)
+
+        # Suppress the shirt under the rigidly attached front panel. Keep
+        # the source vertices, weights and helper mask intact for editing.
+        hidden=base.vertex_groups.new(name='Inside jacket')
+        hidden.add([v.index for v in base.data.vertices if
+                    abs(v.co.x)<.126 and .943<v.co.z<1.209],1,'REPLACE')
+        lining=base.modifiers.new('Jacket lining','MASK')
+        lining.vertex_group=hidden.name
+        lining.invert_vertex_group=True
+
+        def strand(label,bone,mat,path,radii):
+            # Vary the cross section along a transported frame. Hair tips,
+            # seams and brows can taper without introducing zero-area faces.
+            valid(len(path)==len(radii),'strand radii')
+            rings=cable(path,1,12)
+            for ring,point,radius in zip(rings,path,radii):
+                c=Vector(point)
+                for j,v in enumerate(ring):
+                    ring[j]=c+(v-c)*radius
+            return bind(loft(label,None,(0,0,0),rings,mat,0,True),bone)
+
+        # Shape the coat around the waist, not around the world origin.
+        hem=f.get('hem',.74)
+        if 'hem' in f:
+            shell('Skirt panels',hips,wool,[(hem,.257,.222,-.025),(.88,.21,.142,0),(.995,.149,.116,0)])
+        shell('Waist belt',hips,black,[(.929,.186,.151,0),(.989,.174,.15,0),(1.011,.158,.137,0)])
+        shell('Jacket',torso,wool,[(.966,.147,.126,0),(1.075,.152,.125,-.004),(1.158,.173,.151,-.009),(1.192,.183,.162,-.011),
+              (1.223,.19,.166,-.015),(1.255,.19,.162,-.014),(1.31,.183,.138,-.012),(1.38,.079,.079,-.012)])
+        shell('Neckerchief',torso,scarf,[(1.297,.121,.123,-.018),(1.342,.14,.132,-.017),
+              (1.398,.087,.093,-.017),(1.417,.08,.082,-.024)])
+        dome('Knot',torso,scarf,(-.098,-.081,1.34),(.047,.041,.034))
+        wind=f.get('wind',0)
+        if wind:
+            # A thin ribbon with changing windward edge and a second echo.
+            for length,drop in ((1,0),(.71,.06)):
+                rings=[]
+                for i in range(49):
+                    u=i/48
+                    t=math.tau*u
+                    center=Vector((wind*length*u,.038+.32*u+.026*math.sin(t),
+                                   1.356+.04*math.sin(1.54*t)-(.055+drop)*u))
+                    roll=.83*math.sin(1.3*t)
+                    width=(.041-.021*u+.009*math.sin(1.9*t))*(1-.65*u**8)
+                    v=Vector((0,math.sin(roll),math.cos(roll)))*width
+                    w=Vector((0,-math.cos(roll),math.sin(roll)))*math.copysign(.005,wind)
+                    rings.append([center+v*math.cos(a)+w*math.sin(a)
+                                  for a in (j*math.tau/12 for j in range(12))])
+                bind(loft('Streamer',None,(0,0,0),rings,scarf,0,True),torso)
+        for z,y in [(1.055,-.123),(1.123,-.143),(1.193,-.169),(1.258,-.17)]:
+            dome('Frog',torso,brass,(-.048,y,z),(.009,.009,.009))
+        strand('Placket',torso,paint,[(-.024,-.122,.983),(-.024,-.128,1.075),(-.024,-.158,1.158),
+               (-.024,-.173,1.192),(-.024,-.181,1.223),(-.024,-.176,1.255),(-.024,-.149,1.305)],[.004]*7)
+        dome('Belt clasp',hips,brass,(-.034,-.147,.969),(.031,.012,.022))
+        # Skull cap tilts up over the brow and follows the occiput behind.
+        rings=[]
+        for z,rx,ry,slope in [(1.516,.086,.109,.068),(1.582,.093,.121,.023),
+                              (1.648,.076,.094,.008),(1.674,.047,.061,0),(1.684,.015,.021,0)]:
+            rings.append([(rx*math.cos(t),-.045+ry*math.sin(t),z-slope*math.sin(t))
+                          for t in (math.tau*i/40 for i in range(40))])
+        bind(loft('Hairline',None,(0,0,0),rings,hair,0,True),head)
+        dome('Chignon',head,hair,(-.018,.053,1.658),(.068,.066,.066))
+        for side in (-1,1):
+            suffix='.L' if side==1 else '.R'
+            foot='DEF-foot'+suffix if rigify else ('foot_l' if side==1 else 'foot_r')
+            shin='DEF-shin'+suffix if rigify else ('calf_l' if side==1 else 'calf_r')
+            arm='DEF-forearm'+suffix+'.001' if rigify else ('lowerarm_l' if side==1 else 'lowerarm_r')
+            start=Vector((side*.331,-.020,1.14))
+            axis=Vector((side*.453,-.183,1.016))-start
+            for label,mat,a,b,r in [('Sleeve cuff',paint,.665,.925,.038),('Piping',brass,.86,.89,.039)]:
+                rings=cable([start+t*axis for t in (a,b)],r,24)
+                bind(loft(label,None,(0,0,0),rings,mat,.001,True),arm)
+            shell('Ankle boot',foot,black,[(.0005,.055,.136,-.084),(.034,.057,.141,-.084),
+                  (.074,.057,.117,-.071),(.119,.05,.068,-.022)],side*.181)
+            shell('Spat',shin,black,[(.068,.046,.054,-.021),(.094,.054,.071,-.021),(.194,.065,.067,-.018),
+                  (.238,.066,.071,-.016),(.25,.061,.066,-.016)],side*.17)
+            shell('Spat binding',shin,brass,[(.228,.067,.073,-.016),(.237,.068,.073,-.016)],side*.17)
+            strand('Temple',head,hair,[(side*.028,-.12,1.613),(side*.062,-.123,1.582),
+                   (side*.076,-.092,1.548),(side*.072,-.102,1.505)],[.002,.019,.013,.0015])
+            strand('Brow',head,hair,[(side*.014,-.15,1.566+f.get('brow',0)),
+                   (side*.034,-.149,1.57),(side*.054,-.137,1.564)],[.002,.0035,.0007])
+            dome('Eye',head,ivory,(side*.031,-.126,1.546),(.014,.010,.007))
+            strand('Upper lid',head,hair,[(side*.018,-.134,1.545),(side*.026,-.135,1.551),
+                   (side*.035,-.134,1.551),(side*.046,-.128,1.547)],[.0006,.001,.0013,.0004])
+            yaw,pitch=map(math.radians,f.get('gaze',[0,0]))
+            direction=Vector((math.sin(yaw)*math.cos(pitch),-math.cos(yaw)*math.cos(pitch),math.sin(pitch)))
+            eye=Vector((side*.031,-.126,1.546))+.0095*direction
+            dome('Iris',head,hair,eye,(.0054,.0017,.0054))
+            dome('Catchlight',head,ivory,eye+.0018*direction+Vector((-.001,0,.002)),(.0013,)*3)
+    else:
+        shell('Coat',hips,paint,[(.688,.24,.159,0),(.725,.245,.164,0),(.88,.203,.14,0),(.991,.16,.133,0)])
+        shell('Sash',hips,brass,[(.916,.198,.158,0),(.988,.18,.157,0)])
+        shell('Plastron',torso,paint,[(.958,.156,.139,0),(1.1,.169,.141,-.015),
+              (1.227,.205,.163,-.026),(1.322,.205,.149,-.02),(1.39,.101,.112,-.02)])
+        shell('Welt',hips,brass,[(.693,.245,.165,0),(.708,.246,.166,0)])
+        dome('Buckle',hips,black,(0,-.156,.953),(.061,.013,.051))
+        dome('Seal',hips,brass,(0,-.163,.953),(.046,.013,.038))
+        for z in (1.04,1.093):
+            dome('Stud',torso,brass,(0,-.152,z),(.014,.018,.014))
+        shell('Gorget',torso,brass,[(1.37,.123,.132,-.02),(1.41,.106,.114,-.02)])
+        dome('Clasp',torso,brass,(0,-.184,1.24),(.062,.019,.063))
+        dome('Lens',torso,light,(0,-.199,1.24),(.04,.01,.04))
+        dome('Crest',head,paint,(0,.025,1.66),(.064,.073,.114))
+        dome('Cowl',head,black,(0,-.025,1.588),(.113,.118,.117))
+        shell('Coronet',head,brass,[(1.576,.118,.129,-.025),(1.603,.117,.127,-.025)])
+        for side in (-1,1):
+            suffix='.L' if side==1 else '.R'
+            arm='DEF-upper_arm'+suffix if rigify else ('upperarm_l' if side==1 else 'upperarm_r')
+            shin='DEF-shin'+suffix if rigify else ('calf_l' if side==1 else 'calf_r')
+            foot='DEF-foot'+suffix if rigify else ('foot_l' if side==1 else 'foot_r')
+            dome('Boot',foot,black,(side*.18,-.083,.061),(.071,.157,.062))
+            dome('Knee',shin,brass,(side*.142,-.094,.474),(.056,.035,.072))
+            shell('Greave',shin,paint,[(.091,.062,.073,-.025),(.306,.086,.092,-.012),
+                  (.392,.075,.084,-.012)],side*.164)
+            shell('Trim',shin,brass,[(.375,.08,.089,-.012),(.401,.078,.086,-.012)],side*.164)
+            dome('Mantle',arm,ivory,(side*.197,0,1.31),(.117,.135,.09))
+            dome('Border',arm,brass,(side*.197,0,1.293),(.12,.14,.055))
+            dome('Eye',head,black,(side*.03,-.137,1.55),(.017,.012,.011))
+            dome('Iris',head,light,(side*.03,-.148,1.55),(.005,.005,.006))
+            dome('Receiver',head,brass,(side*.098,-.036,1.534),(.022,.043,.052))
     for name,rows in d.get('offsets',{}).items():
         valid(name in rig.pose.bones,'unknown bone '+name)
         bone=rig.pose.bones[name]
@@ -1270,6 +1405,62 @@ def character(root,d):
         for frame,*angles in rows:
             bone.rotation_euler=tuple(map(math.radians,angles))
             bone.keyframe_insert('rotation_euler',frame=frame)
+    for name,rows in d.get('targets',{}).items():
+        control=rig.pose.bones[name]
+        for frame,*target in rows:
+            # Rigify's default IK parents are in assembly space. Use the
+            # rest basis, preserving any independently keyed wrist rotation.
+            control.location=Vector(target)-control.bone.head_local
+            if control.bone.use_local_location:
+                control.location=control.bone.matrix_local.to_3x3().inverted() @ control.location
+            control.keyframe_insert('location',frame=frame)
+    for side,rows in d.get('point',{}).items():
+        from mathutils import Quaternion
+        wrist=rig.pose.bones['hand_ik.'+side]
+        wrist.rotation_mode='QUATERNION'
+        rest=wrist.bone.matrix_local.to_quaternion()
+        previous=None
+        for frame,x,y,z,roll in rows:
+            direction=Vector((x,y,z)).normalized()
+            swing=(rest @ Vector((0,1,0))).rotation_difference(direction)
+            q=rest.inverted() @ Quaternion(direction,math.radians(roll)) @ swing @ rest
+            if previous and previous.dot(q)<0:
+                q.negate()
+            previous=q
+            wrist.rotation_quaternion=q
+            wrist.keyframe_insert('rotation_quaternion',frame=frame)
+    for side,rows in d.get('curl',{}).items():
+        for frame,*degrees in rows:
+            for finger,angle in zip(('thumb','f_index','f_middle','f_ring','f_pinky'),degrees):
+                for joint,weight in enumerate((.36,.42,.22),1):
+                    bone=rig.pose.bones[f'{finger}.{joint:02d}.{side}']
+                    bone.rotation_mode='XYZ'
+                    bone.rotation_euler=(math.radians(angle*weight),0,0)
+                    bone.keyframe_insert('rotation_euler',frame=frame)
+    if d.get('targets'):
+        # Record what Rigify actually produced, including stretch. These are
+        # measurements, not a pose score or a guarantee of physical balance.
+        scene=bpy.context.scene
+        requests={}
+        for control,rows in d['targets'].items():
+            for frame,*xyz in rows:
+                requests.setdefault(frame,{})[control]=Vector(xyz)
+        readings=[]
+        for frame,targets in sorted(requests.items()):
+            scene.frame_set(frame)
+            error={}
+            for control,target in targets.items():
+                bone='DEF-'+control.replace('_ik','') if control!='torso' else control
+                error[control]=(rig.pose.bones[bone].head-target).length
+            lengths={}
+            for limb in ('upper_arm','forearm','thigh','shin'):
+                for side in ('L','R'):
+                    key=limb+'.'+side
+                    segments=[rig.pose.bones['DEF-'+key+suffix] for suffix in ('','.001')]
+                    lengths[key]=sum(b.length for b in segments)/sum(b.bone.length for b in segments)
+            readings.append(dict(frame=frame,errorMetres=error,lengthRatio=lengths))
+        scene.frame_set(1)
+        root['actor']=json.dumps(dict(json.loads(root['actor']),ik=readings))
     return [root,rig,base]+[o for o in rig.children if o!=base and o.type=='MESH']
 
 
