@@ -2,10 +2,14 @@
 
 ## Operational baseline
 
-**1.2.0 · Windows workspace and Material Maker**
+**1.3.0 · Art Studio, Windows workspace and Material Maker**
+
+Desktop and Start both launched 1.3.0 on 1 January 2027 ICT.
+[Release checks](#art-studio-130--release-work) cover the main Windows session.
+Keep 1.2.0 with its matching Krita plugin and shortcut backups for rollback.
 
 The [Material Maker integration](zenny/README.md#material-maker-18) shares one exporter across
-the toolbox, CLI and full local MCP. Preserve 1.1.2 as the previous workspace.
+the toolbox, CLI and full local MCP. Keep the older 1.1.2 workspace.
 
 The [desktop workspace](zenny/WORKSPACE.md) replaces the fixed dashboard.
 The same executable retains CLI and scoped MCP operations. Use the
@@ -37,12 +41,22 @@ tables below describe the tested scope and limits of earlier builds.
 
 ## Art Studio 1.3.0 · release work
 
-[Current source and handoff](zenny/ART-STUDIO.md) extends the existing studio
-and local job catalog. [Evidence by upstream](zenny/ART-RESEARCH.md). Preserve
-1.2.0 and its Material Maker export. The owner reported the device powered off.
-Pending live checks include checkout drift, active jobs, interpreter packages,
-extension inventory, paired Krita plugin, staged EXE, both MCP clients and
-workspace operations. Keep the operational baseline above until verified.
+[Art Studio](zenny/ART-STUDIO.md) · [Upstream review and reuse](zenny/ART-RESEARCH.md).
+The Windows build came from [PR 273](https://github.com/khoa412729/Fundamentals/pull/273)
+at 26a616a. A separate worktree preserved existing checkouts. Runtime audit
+verified the installed 1.3.0 image and the 1.2.0 rollback. Keep the original
+Krita pair and Blender preferences with the private recovery files.
+The child worker remained stopped with no pending or unresolved work.
+
+| Zenny check, 1 January 2027 ICT | Observed result |
+|---|---|
+| CLI and local MCP | Dry paint and replay, nine guides, asset lookup and cached MPFB, verified PNG readback, new plans, image plates, derivation and observation recall. Codex app-server and signed-in Claude Code each completed a scoped 202-stroke job with verified pixels. No persistent client setup. |
+| Blender 5.3.1 | Six form tests, editable arm reopened and recolored with unchanged geometry. Cycles and EEVEE rendered the 960 × 540 probe in 4.42 s and 1.80 s. Cycles detected CPU and Intel Arc 130T via oneAPI. This probe did not benchmark oneAPI rendering. |
+| Extensions | Enabled bundled Rigify and Node Wrangler. Retained LoopTools 4.7.7 and Extra Mesh Objects 0.4.1. Installed F2 1.8.5, TinyCAD 1.3.3, Bool Tool 2.1.0 and MPFB 2.0.18 from verified Blender archives. All eight loaded after restart. Rigify created a 159-bone metarig. MPFB created a 19,158-vertex mesh with a 53-bone game rig and armature modifier. Background production jobs use factory settings. |
+| Painting | Inkscape 1.4.4 rasterized a Spectral.js emblem. Krita 5.3.5 painted on the emblem and on a Blender render. Four KRA documents reopened. Selection check found zero outside pixel changes. A 4,824-stroke painting took 176 s and peaked at about 1 GiB. Seven foreground changes occurred during concurrent testing. Clipboard stayed unchanged. OpenCV 4.14 produced a value sheet. |
+| Materials | Material Maker 1.8 exported two 1024 px examples through Vulkan CLI and D3D12 MCP. Blender used brick color and normal maps with a Poly Haven HDRI. Godot imported the GLB in a project and resolved both textures. A separate standalone GLTFDocument probe crashed during initialization. Use project import for this asset. |
+| Audio | Audacity 4.0.2 failed to import LOF. Used the [aligned PCM option](zenny/technique/assets.md#bridges-from-source), mixed two effects with FFmpeg and exported a local 44.1 kHz mono WAV in Audacity. Godot passed the flight test with a byte-identical copy of that WAV as the pickup sound. Listening quality remains unassessed. |
+| Motion and play | FFmpeg and FFprobe confirmed 80 frames at 16 fps with audio. Chrome loaded Three.js 0.188.0 offline, paused, orbited and toggled wireframe. Godot 4.8 verified animated GLBs, input, pickup, collision, recoil, sparks, camera lead, completion, a Krita sprite variant and pack export. Reviewed five gameplay captures on the Arc device. The exported Windows executable also completed a 90-frame headless smoke test. |
 
 ## Application roadmap
 

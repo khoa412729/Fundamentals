@@ -2,8 +2,7 @@
 
 ## 1.3.0 · Art direction and production
 
-The live baseline recorded in [ZENNY.md](../ZENNY.md) remains 1.2.0 pending
-device verification. Start with [direction](technique/direction.md) and open
+See [Windows installation and measurements](../ZENNY.md#art-studio-130--release-work). Start with [direction](technique/direction.md) and open
 only the relevant guide. The workspace now offers expressive strokes, pilot,
 gantry, quay and alloy studies, a Godot project, a Three.js viewer and an
 OpenCV value sheet. The Assets and Guides buttons open the catalog and

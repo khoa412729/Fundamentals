@@ -41,8 +41,9 @@ an ambientCG ZIP and an OFL font. A wood swatch went through Blender and
 Godot. The first gray thumbnail lost the silhouette. Retained the grain and
 changed camera fill, key, rim and backdrop. Inspect the shadow for sampling
 noise. Tested Inkscape rasterization, FFmpeg/FFprobe video and audio, and LOF
-generation. Windows controls, Audacity import, actual application versions,
-Krita profile, plugins and Zenny performance still require device evidence.
+generation. For the subsequent Windows tests, including device versions,
+extensions, native rendering and audio limits, see the
+[installation record](../ZENNY.md#art-studio-130--release-work).
 Personal assets, generated projects and prior versions stay outside Git.
 
 # Art Studio upstream review · 1 January 2027 ICT

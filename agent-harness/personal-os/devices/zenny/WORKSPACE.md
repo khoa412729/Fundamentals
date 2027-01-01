@@ -3,8 +3,13 @@
 Open **Art Studio** for a study, project or analysis job. Choose **Guides**
 to browse embedded references and **Assets** for an explicitly selected
 catalog request. Projects retain editable sources in their job folder.
-[Release scope and recovery](ART-STUDIO.md). The device measurements below
-belong to earlier builds.
+[Release scope and recovery](ART-STUDIO.md). On 1 January 2027 ICT, Desktop and Start
+each opened the installed 1.3.0 workspace. The UI test rendered eight pages
+at 192 DPI. The Vietnamese dashboard listed an active Krita job. Art Studio
+prepared and ran a 1,000-stroke dry study. CLI readback verified its export.
+A separate dry job paused, resumed and cancelled without publishing a final
+image. See [Art Studio results](../ZENNY.md#art-studio-130--release-work).
+The sections below record the earlier builds.
 
 ## 1.2.0 · Material Maker
 
