@@ -13,6 +13,7 @@ partial class Workspace
     sealed class WorkItem
     {
         internal string Id, Name, State, Details, Place, Folder, Source, Client;
+        internal string Primary, PrimaryHash, ParentJob;
         internal DateTime Updated, Started;
         internal readonly List<string> Files = new List<string>();
         internal string Key { get { return (Source=="Art" ? null : Folder) + "|" + Id; } }
@@ -78,7 +79,7 @@ partial class Workspace
             if (!Ordinary(path)) throw new InvalidDataException();
             using (var stream = File.Open(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite | FileShare.Delete))
             using (var reader = new StreamReader(stream))
-                return new JavaScriptSerializer().Deserialize<Map>(reader.ReadToEnd());
+                return new JavaScriptSerializer { MaxJsonLength=int.MaxValue }.Deserialize<Map>(reader.ReadToEnd());
         }
         static string Field(Map row, string key)
         {
@@ -88,7 +89,8 @@ partial class Workspace
         static void Assets(WorkItem job)
         {
             foreach (var file in new DirectoryInfo(job.Folder).EnumerateFiles())
-                if ((ImageType.IsMatch(file.Name) || DocumentType.IsMatch(file.Name)) &&
+                if ((ImageType.IsMatch(file.Name) || DocumentType.IsMatch(file.Name) ||
+                     job.Source=="Art" && file.Name=="editable.ora") &&
                     (file.Attributes & FileAttributes.ReparsePoint)==0) job.Files.Add(file.FullName);
             job.Files.Sort(StringComparer.OrdinalIgnoreCase);
             string final=Path.Combine(job.Folder,"final.png");
@@ -133,6 +135,85 @@ partial class Workspace
             Rows.Add(item);
             Assets(item);
             if (Ordinary(done)) item.Files.Add(done);
+        }
+
+        // Only use fixed publication slots. Neither summary, baseFile, nor a recipe
+        // path is a navigation target. Actual content verification is on demand.
+        static readonly string[] Publications = {
+            "editable.ora","soundtrack.aup4","motion.mp4","editable.svg",
+            "surface/surface.blend","test.json","credits.json"
+        };
+
+        static WorkItem Revision(DirectoryInfo dir)
+        {
+            if(!Ordinary(dir) || dir.Parent==null || dir.Parent.Name!="edits" || !Ordinary(dir.Parent) ||
+                !Regex.IsMatch(dir.Name,@"\A[a-f0-9]{32}\z")) return null;
+            var receipt=Path.Combine(dir.FullName,"handoff.json");
+            if(!Ordinary(receipt)) return null; // the producer may still be writing
+            var record=Read(receipt);
+            var item=new WorkItem {Source="Revision",Name="Art Studio",Id=dir.Name,Folder=dir.FullName,
+                State="UNVERIFIED",Updated=File.GetLastWriteTime(receipt),Started=dir.CreationTime};
+            string slot=Field(record,"main");
+            if(!record.ContainsKey("main")) // 1.4 paint and Audacity handoffs
+                slot=record.ContainsKey("ora") ? "editable.ora" :
+                     record.ContainsKey("tracks") ? "soundtrack.aup4" : "";
+            var known=Array.IndexOf(Publications,slot);
+            var hash=Field(record,"sha256");
+            var parent=Field(record,"job");
+            if(Regex.IsMatch(parent,@"\A[a-f0-9]{32}\z")) item.ParentJob=parent;
+            if(known>=0)
+            {
+                item.Place=Publications[known];
+                var file=Path.Combine(dir.FullName,item.Place.Replace('/',Path.DirectorySeparatorChar));
+                if(Ordinary(new DirectoryInfo(Path.GetDirectoryName(file))) && Ordinary(file))
+                {
+                    item.Files.Add(file);
+                    if(Field(record,"status")=="VERIFIED" && Regex.IsMatch(hash,@"\A[a-f0-9]{64}\z") &&
+                       (!record.ContainsKey("revision") || Field(record,"revision")==item.Id))
+                    {
+                        item.State="EXPORTED";
+                        item.Primary=file;
+                        item.PrimaryHash=hash;
+                    }
+                }
+                if(slot=="editable.svg")
+                    foreach(var proof in dir.EnumerateFiles("*.png").OrderBy(f=>f.Name))
+                        if(Regex.IsMatch(proof.Name,@"\A[0-9]+(-[a-fA-F0-9]{6})?\.png\z") &&
+                           Ordinary(proof.FullName)) item.Files.Add(proof.FullName);
+                string sub=slot=="surface/surface.blend" ? "surface" : slot=="soundtrack.aup4" ? "audio" :
+                    slot=="test.json" ? "playtest" : "";
+                var folder=new DirectoryInfo(Path.Combine(dir.FullName,sub));
+                if(Ordinary(folder))
+                {
+                    var names=sub=="surface" ? new[]{"surface.png","surface.glb"} : sub=="audio" ?
+                        new[]{"mix.wav"} : sub=="playtest" ? new[]{"pilot.png","crossing-0.png","play.json"} :
+                        slot=="editable.ora" ? new[]{"final.png","revision.json"} : new string[0];
+                    foreach(var name in names)
+                    {
+                        var path=Path.Combine(folder.FullName,name);
+                        if(Ordinary(path)) item.Files.Add(path);
+                    }
+                }
+            }
+            item.Files.Add(receipt);
+            var recipe=Path.Combine(dir.FullName,"recipe.json");
+            if(Ordinary(recipe)) item.Files.Add(recipe);
+            item.Details=Zenny.Json(new {revision=item.Id,job=item.ParentJob,output=item.Place,sha256=item.PrimaryHash});
+            return item;
+        }
+
+        internal static bool RevisionMatches(WorkItem item)
+        {
+            if(item.Source!="Revision" || item.Primary==null) return false;
+            using(var guard=new BoundTask.LocalFiles())
+            {
+                guard.Bind(Path.Combine(item.Folder,"handoff.json"),false);
+                guard.Bind(item.Primary,false);
+                var current=Revision(new DirectoryInfo(item.Folder));
+                if(current==null || current.Primary!=item.Primary || current.PrimaryHash!=item.PrimaryHash)
+                    return false;
+                using(var stream=File.OpenRead(item.Primary)) return Zenny.Hash(stream)==item.PrimaryHash;
+            }
         }
 
         void Reports(DirectoryInfo dir)
@@ -278,6 +359,13 @@ partial class Workspace
                 foreach (var dir in art.EnumerateDirectories())
                     if (Regex.IsMatch(dir.Name,@"\A[a-f0-9]{32}\z") && Ordinary(dir))
                         Try(dir.FullName,()=>Studio(dir));
+                var edits=new DirectoryInfo(Path.Combine(art.FullName,"edits"));
+                if(Ordinary(edits))
+                    foreach(var dir in edits.EnumerateDirectories())
+                        Try(dir.FullName,delegate {
+                            var revision=Revision(dir);
+                            if(revision!=null) Rows.Add(revision);
+                        });
             });
             var pins=Device.Pins();
             if (pins!=null && pins.Length==6 && Regex.IsMatch(pins[5],@"\A[a-f0-9]{64}\z"))
