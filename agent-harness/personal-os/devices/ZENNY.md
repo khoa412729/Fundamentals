@@ -39,6 +39,38 @@ tables below describe the tested scope and limits of earlier builds.
 
 30 December 2026. Owner direction replaces the diagnostics-only UI plan. Deliver one Windows application analogous to POCO Harness, with Windows-native implementation and independent versioning. One product and installation, with shared operations for GUI, CLI and eventually MCP. A single product may still use separate processes for isolation, installed developer tools and long tasks.
 
+## Child session recovery
+
+On 1 January 2027 the installed 1.3.0 launcher stopped at `Previous session needs review`.
+The admin receipt showed restoration and successful logoff but lacked the host finish
+signal. The viewer recorded user close and disconnect, the worker stopped gracefully
+and the task was deleted. The live OS check found no child, launcher, host, worker or
+matching task. Child access was disabled, the listener denied and both job counts zero.
+
+After verifying the installed package, the operator rechecked closure under the launcher
+lock and preserved all eight lifecycle files in a private archive with matching hashes.
+No job moved or ran. Keep the original `host_finished=false` as evidence. A missing
+signal alone cannot establish closure. If the OS and receipts disagree, reconcile
+the actual session and jobs before retrying.
+
+The next start reached Windows sign-in. After 145 seconds it returned
+`NO_READY_CHILD` with no login, registered task or worker. Only the expired viewer
+was stopped after checking process ancestry and OS state. The launcher exited
+without signaling the waiting watchdog. The operator recorded and signaled the
+verified exit separately. The watchdog reported `RESTORED`. Independent checks
+confirmed disabled child access, denied listener, no child or trial task and an
+empty queue. All six lifecycle files were archived with matching hashes. The CLI
+correctly reported `BLOCKED` while stopped. A successful sign-in is still pending.
+
+For an owner-requested start, use **Start → Zenny Child** on Zenny when ready
+to sign in. The optional shortcut targets the verified 1.3.0 `Start-ZennyChild.ps1`
+and passed argument readback and a separate `-CheckOnly` preflight. Recheck this
+versioned target on upgrades. Leave its PowerShell window open. Complete Windows
+consent and sign-in locally within the login window.
+Before dispatch, use [the CLI](zenny/README.md#installed-session-and-upgrade)
+to confirm a live idle worker, matching identity, fresh heartbeat, sufficient lease,
+denied listener and clear queue. The main window and login prompt do not prove readiness.
+
 ## Art Studio 1.3.0 · release work
 
 [Art Studio](zenny/ART-STUDIO.md) · [Upstream review and reuse](zenny/ART-RESEARCH.md).
