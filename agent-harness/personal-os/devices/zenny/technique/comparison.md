@@ -1,0 +1,78 @@
+# Comparing alternatives at delivery size
+
+State a question the picture can answer. For instance, does a viewer see the
+face before the glowing architecture at phone size? Choose comparable exports
+and a deliberate exception to the reference, such as a warm lamp in a cool
+scene. Change one cause if feasible. Keep the editable branches.
+
+Use [Production](production.md), `art produce FILE SHA256` or
+`zenny_art_produce` with the recipe path and digest. Replace the example paths
+and digests with verified local PNGs. The pinned Python needs Pillow, NumPy
+and OpenCV.
+
+```json
+{
+  "operation": "compare",
+  "inputs": {
+    "old": {"path": "D:/Work/old.png", "sha256": "OLD_DIGEST"},
+    "trial": {"path": "D:/Work/trial.png", "sha256": "TRIAL_DIGEST"},
+    "guide": {"path": "D:/Work/guide.png", "sha256": "GUIDE_DIGEST"}
+  },
+  "order": ["trial", "guide", "old"],
+  "reference": "guide",
+  "width": 320,
+  "ground": "f7f3ea",
+  "intent": "Separate the face from the lit tower",
+  "focus": [0.35, 0.1, 0.51, 0.36],
+  "protected": [418, 98, 477, 144],
+  "blind": true
+}
+```
+
+Only operation and inputs are required. The default width is the smaller of
+320 and the narrowest source width. Specify an integer width that fits every
+source. For icons use the actual icon width. Order defaults to the received
+input order. Specify every key exactly once to make it portable. The first
+non-reference row is the comparison baseline. A reference may differ in size.
+Run again on a second ground for translucent art. The default is 808080.
+
+For a blind review send only **board.png** and the question. Choose the order
+yourself. Labels A, B, C follow that order. Record the first read before
+opening **observations.json** for the answerKey. The board hides intent,
+input names, roles, original sizes and protected detail. Visible signatures,
+framing and recognizable content can still reveal identity. Keep the recipe,
+notes and source paths private.
+
+## Reading the board
+
+* View at 100%. Examine the delivery column first. Look for accidental
+  tangencies, lost overlaps, competing highlights and changes of expression.
+  These previews assume sRGB. For a print or HDR decision also review the
+  color-managed original. Use single stills from motion proofs for a cut,
+  then watch the sequence at speed.
+* Three equal ranges of Lab lightness show the broad value structure.
+  The shape mask uses alpha at half coverage when transparency reaches that
+  threshold. Otherwise Otsu's split selects the light or dark mass opposite
+  the border majority. The selected side can flip between variants. Check
+  the caption and actual silhouette before interpreting a shifted centroid.
+* Teal maps broad Lab gradients after blur. Amber shows excess fine gradient
+  strength. Both can respond to color changes. A normalized focus rectangle
+  [left, top, right, bottom] compares its area with its share of contrast.
+  A high share can come from noise. Check whether edges actually support the
+  gesture. When no contrast exists the share is null.
+* Equal-width color chips show up to eight representative colors by coverage
+  sampling and k-means refinement. Read estimated fractions in the JSON.
+  Look at the painting to confirm small but important accents. Signed
+  minusReference deltas describe shifts in lightness, chroma and edges.
+  Only the brief and visual review can decide whether the shift helps.
+* Protected coordinates use original pixels with right and bottom excluded.
+  All non-reference canvases must match in size. Exact counts and bounds
+  compare decoded RGBA including hidden RGB, using 16-bit little-endian
+  channels and multiplying 8-bit samples by 257. The crop shown on the board
+  is enlarged or reduced for viewing. A reference uses the focus detail
+  instead. A match says nothing about layer content or pixels outside the box.
+
+Record what visibly improved and what was lost, the rejected option, the
+source hashes and the smallest next change. Preserve the successful region
+and compare again. Use [critique](critique.md) for a deeper review. Keep a
+hypothesis separate from an owner statement and from a permanent preference.
