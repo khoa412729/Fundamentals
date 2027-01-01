@@ -102,3 +102,34 @@ Install from the verified Git tree with [the existing installer](README.md#devic
 Keep a verified prior EXE, package, attribution and plugin backup. For rollback use install.ps1 with -Directory, -Rollback and -ExpectedSha256 from the independent previous-image receipt, then run deployment_audit.py and status. A side-by-side installation also permits returning to the prior verified directory. To uninstall the plugin disable it in Krita, exit, remove only the matched descriptor and its own module directory, or restore the prior copies. Keep project data. No new service requires shutdown.
 
 Handoff for either client starts with the installed version, `art doctor`, `child reliability-status`, local catalog and `art export JOB` for the selected artifact. Recheck the pinned source and PR head. Do not replace a live package or repeat an uncertain job. Further evidence needed for worker loss, child expiration, two Paint windows, mid-stroke focus, resize, closed or frozen documents, stuck dialogs, unsaved work and long sessions. Parent foreground counters changed during several studies, and clipboard sequence changed during L4. No clipboard contents were accessed. Causation and zero-interference are unproven. Remaining 3D work includes texture and UV exchange, sketch planes, multi-pass compositing, Geometry Nodes, subdivision, physical simulation, linked asset management, stronger topology and collision tests, true perspective review and adaptive quality. Production and visual acceptance remain partial.
+
+## Reference-guided corrections (optional source tool)
+
+From this directory with NumPy, OpenCV and Pillow, run
+`python -B art_retouch.py target.png current.png corrections.json`.
+Use aligned opaque RGB views with the same framing and color space. Use a fresh
+filename. Identical views produce no file. Run the resulting plan with the
+existing art plan/run/export commands above. For a tighter pass try
+`--widths 10 4 --count 24`. Count is per brush width. Existing v1 plan
+limits apply. Run `python -B art_retouch_test.py` for synthetic checks.
+
+This is a separate Krita study. Copy only Value and Chroma into the original
+at the same coordinates. The white Background in the exported PNG hides
+the study underneath. Inspect the result at thumbnail size and at actual
+size. Toggle Value to assess the light masses and Chroma to assess color.
+Keep intentional deviations. A smaller numerical error need not improve
+a painting. Seeds exclude unchanged pixels but brush footprints may cross
+a boundary. This is not a masked edit. The reference is never modified.
+
+Independent implementation using published ideas, no upstream source or
+art copied. [PainterlyBrush](https://github.com/rgcesar/painterlybrush)
+motivated coarse-to-fine error placement and tangents. Here each mark uses
+two short traced arms and a shared coverage mask. [ArtKrit](https://github.com/doodlelab/ArtKrit)
+inspired separating value and color review. Check composition first.
+For vector work [Draw Better SVG](https://github.com/arlinamid/draw-better-svg)
+suggests judging at delivery size. For 3D use the silhouette review in
+[BlendSmith](https://github.com/brianchenanimator/blendsmith) before adding
+surface detail. For game VFX compare a still and a moving view in the
+[Godot particle demo](https://github.com/godotengine/godot-demo-projects/tree/master/3d/particles).
+Check if the player's action remains readable through the effect. These
+are review techniques, not installed third-party skills.
