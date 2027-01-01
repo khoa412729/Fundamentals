@@ -107,7 +107,7 @@ sealed class ArtDialog : ViewportForm
                 if(row.ContainsKey(k)) info+=k+" "+row[k]+"    ";
             detail.Text=info;
             string file=(string)row["status"]=="EXPORTED" ? "final.png" : row.ContainsKey("preview") ? (string)row["preview"] : "";
-            if(System.Text.RegularExpressions.Regex.IsMatch(file,@"\A(step-[0-9]{4}|final|side|front|rear)\.png\z"))
+            if(System.Text.RegularExpressions.Regex.IsMatch(file,@"\A(step-[0-9]{4,}|final|side|front|rear)\.png\z"))
                 ShowImage(Path.Combine(Art.Folder(id),file));
         }
         catch(Exception e) { detail.Text="Inspect job  /  "+e.GetType().Name; }

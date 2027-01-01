@@ -15,7 +15,7 @@ def run(*args):
 
 
 def movie(frames, destination, fps, sound=None):
-    # Use a rational frame rate for the 80-frame studies. Keep partial outputs on failure.
+    # Use a rational frame rate when assembling animation. Keep partial outputs on failure.
     args = ['ffmpeg', '-v', 'error', '-nostdin', '-n', '-framerate', fps, '-start_number', '1',
             '-i', str(frames.resolve() / '%04d.png')]
     if sound:
@@ -25,7 +25,7 @@ def movie(frames, destination, fps, sound=None):
     info = json.loads(run('ffprobe', '-v', 'error', '-count_frames', '-show_streams', '-of', 'json',
                           str(destination.resolve())))
     video = next(s for s in info['streams'] if s['codec_type'] == 'video')
-    if int(video['nb_read_frames']) != len(list(frames.glob('[0-9][0-9][0-9][0-9].png'))):
+    if int(video['nb_read_frames']) != sum(p.stem.isdecimal() for p in frames.glob('*.png')):
         raise ValueError("Check frame gaps")
     if sound and not any(s['codec_type'] == 'audio' for s in info['streams']):
         raise ValueError("Missing audio stream")
@@ -86,7 +86,7 @@ def _number(value):
 
 
 def _cue(row, inputs):
-    fields = {'file', 'offset', 'fade_in', 'fade_out', 'automation'}
+    fields = {'file', 'offset', 'fade_in', 'fade_out', 'automation', 'in', 'out'}
     if not isinstance(row, dict) or row.keys() - fields:
         raise ValueError('Unexpected cue field')
     # File names are local to the selected input folder. Never interpret a filter graph.
@@ -98,6 +98,10 @@ def _cue(row, inputs):
         channels, width, rate, count = src.getparams()[:4]
         if channels not in (1, 2) or width != 2 or not count or not rate:
             raise ValueError('Use mono or stereo PCM16 WAV')
+    start = round(rate * _number(row.get('in', 0)))
+    stop = round(rate * _number(row['out'])) if 'out' in row else count
+    if not 0 <= start < stop <= count:
+        raise ValueError('Trim outside source')
     keys = row.get('automation', [[0, 0, 0]])
     if not isinstance(keys, list) or not keys:
         raise ValueError('Missing automation points')
@@ -112,7 +116,7 @@ def _cue(row, inputs):
     fade_in, fade_out = [_number(row.get(k, 0)) for k in ('fade_in', 'fade_out')]
     if min(fade_in, fade_out) < 0:
         raise ValueError('Negative fade length')
-    return dict(file=name, frames=count, channels=channels, rate=rate, automation=points,
+    return dict(file=name, source_start=start, frames=stop-start, channels=channels, rate=rate, automation=points,
                 offset=_number(row.get('offset', 0)), fade_in=fade_in, fade_out=fade_out)
 
 
@@ -121,9 +125,10 @@ def _samples(cue, inputs):
     keys, rate = cue['automation'], cue['rate']
     attack, tail = cue['fade_in'] * rate, cue['fade_out'] * rate
     with wave.open(str(inputs / cue['file']), 'rb') as src:
+        src.setpos(cue["source_start"])
         pos = index = 0
         while pos < cue['frames']:
-            raw = src.readframes(8192)
+            raw = src.readframes(min(8192, cue["frames"] - pos))
             if not raw:
                 raise ValueError('Truncated WAV')
             for samples in struct.iter_unpack('<' + 'h' * cue['channels'], raw):

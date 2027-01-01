@@ -28,7 +28,7 @@ internal static partial class Art
         }
     }
 
-    internal static Map Edit(string id,string action,string setting="",string opacity="")
+    internal static Map Edit(string id,string action,string setting="",string opacity="",string revision=null,string expected=null)
     {
         bool audio=action=="soundtrack";
         if(!audio && action!="layers" && action!="edit") throw new ArgumentException();
@@ -47,7 +47,15 @@ internal static partial class Art
         string output=Path.Combine(parent,Guid.NewGuid().ToString("N"));
         using(var guard=new BoundTask.LocalFiles())
         {
-            if(audio)
+            if(revision!=null)
+            {
+                if(blank || audio || Path.GetExtension(revision).ToLowerInvariant()!=".ora" ||
+                    !"PHYSICAL_PAINT".Equals(receipt["backend"])) throw new ArgumentException("Select a paint job and ORA revision");
+                guard.Bind(revision,false);
+                if(Digest(revision)!=expected) throw new InvalidDataException("Changed revision");
+                src=revision;
+            }
+            else if(audio)
             {
                 if(!Equals(receipt["backend"],"GODOT_PROJECT")) throw new ArgumentException("Choose a Godot job");
                 foreach(var name in new[]{"impact.wav","relay.wav"})
@@ -99,6 +107,10 @@ internal static partial class Art
                 if(action=="edit") return result;
                 string main=Path.Combine(output,audio?"soundtrack.aup4":"editable.ora");
                 guard.Bind(main,false);
+                if(!audio && !Equals(result["ora"],Digest(main))) throw new InvalidDataException();
+                result["revision"]=Path.GetFileName(output);
+                result["baseFile"]=src;
+                result["baseSha256"]=revision==null ? (audio?null:receipt["ora"]) : expected;
                 result["sha256"]=Digest(main);
                 result["summary"]=main;
                 result["status"]="VERIFIED";

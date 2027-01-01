@@ -47,7 +47,7 @@ class Commander:
 
     def connect(self):
         result = self.send("initialize", dict(protocolVersion="2025-06-18",
-                           capabilities={}, clientInfo=dict(name="zenny-studio", version="1.4.2")))
+                           capabilities={}, clientInfo=dict(name="zenny-studio", version="1.5.0")))
         self.send("notifications/initialized", {}, True)
         names = set()
         params = {}

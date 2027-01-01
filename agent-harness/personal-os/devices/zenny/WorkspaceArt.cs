@@ -43,7 +43,7 @@ partial class Workspace
 
     static BitmapImage StudioPreview(string id,string file)
     {
-        if(file==null || !Regex.IsMatch(file,@"\A(step-[0-9]{4}|final|side|front|rear)\.png\z")) return null;
+        if(file==null || !Regex.IsMatch(file,@"\A(step-[0-9]{4,}|final|side|front|rear)\.png\z")) return null;
         using(var guard=new BoundTask.LocalFiles())
         {
             string path=Path.Combine(Art.Folder(id),file);
@@ -107,6 +107,37 @@ partial class Workspace
         v.View.Show();
     }
 
+    void ProductionTool()
+    {
+        var v=new ToolView(this,T("Production","Sản xuất"),T(
+            "Choose a production recipe or branch from an editable paint revision. Open the production guide for fields.",
+            "Chọn công thức sản xuất hoặc tạo nhánh từ bản vẽ đã sửa. Xem hướng dẫn production để biết các trường."));
+        var path=ToolPath(v,T("Recipe or revision","Công thức hoặc bản sửa"),"JSON, ORA|*.json;*.ora",delegate {});
+        foreach(var hint in new[]{T("Paint job ID for ORA","Mã tác vụ vẽ cho ORA")})
+            v.Fields.Children.Add(Txt(hint,13,"Muted"));
+        var job=new TextBox();
+        v.Fields.Children.Add(job);
+        var layer=new TextBox {Text="0"};
+        var opacity=new TextBox {Text="1"};
+        v.Fields.Children.Add(Txt(T("Layer index and opacity (0 to 1)","Chỉ số lớp và độ đục (0 đến 1)"),13,"Muted"));
+        v.Fields.Children.Add(layer);
+        v.Fields.Children.Add(opacity);
+        ToolButton(v.Actions,T("Create revision","Tạo bản mới"),async delegate {
+            string source=path.Text,id=job.Text.Trim(),n=layer.Text,a=opacity.Text;
+            var result=await Perform(v,"Art Studio",source,()=>{
+                using(var f=File.OpenRead(source))
+                {
+                    var sha=Zenny.Hash(f);
+                    return source.EndsWith(".ora",StringComparison.OrdinalIgnoreCase)?
+                        Art.Edit(id,"layers",n,a,source,sha):Art.Produce(source,sha);
+                }
+            });
+            if(result!=null && result.ContainsKey("summary")) v.Status.Text=Convert.ToString(result["summary"]);
+        });
+        ToolButton(v.Actions,T("Guides","Hướng dẫn"),GuideTool);
+        v.View.Show();
+    }
+
     void StudioTool()
     {
         var v=new ToolView(this,"Art Studio",T(
@@ -132,7 +163,7 @@ partial class Workspace
             T("OpenCV  ·  Local grade example","OpenCV  ·  Ví dụ sửa màu cục bộ"),
             T("Blender  ·  Courier","Blender  ·  Người đưa thư"),
             T("Blender  ·  Damper","Blender  ·  Bộ giảm chấn"),
-            T("Godot  ·  Signal","Godot  ·  Tín hiệu"));
+            T("Godot  ·  Signal","Godot  ·  Tín hiệu"),T("Godot  ·  Harbor","Godot  ·  Cảng biển"));
         string id=null, previewFile=null;
         Button run=null;
         var preview=new Image { MaxHeight=300, Stretch=Stretch.Uniform };
@@ -146,13 +177,14 @@ partial class Workspace
         customPlate.SetResourceReference(Control.ForegroundProperty,"Ink");
         v.Fields.Children.Add(customPlate);
         customPlate.Click+=delegate { reset(); };
-        var parentLabel=Txt(T("Blender job ID with GLB","Mã tác vụ Blender có GLB"),13,"Muted");
+        var parentLabel=Txt(T("Parent job ID (viewer requires Blender GLB)","Mã tác vụ gốc (trình xem cần Blender GLB)"),13,"Muted");
         var parentJob=new TextBox();
         parentJob.TextChanged+=delegate { reset(); };
         v.Fields.Children.Add(parentLabel);
         v.Fields.Children.Add(parentJob);
         var health=Txt(T("Checking engines…","Đang kiểm tra công cụ…"),13,"Muted");
         v.Fields.Children.Add(health);
+        ToolButton(v.Actions,T("Production","Sản xuất"),ProductionTool);
         ToolButton(v.Actions,"Material Maker",MaterialTool);
         ToolButton(v.Actions,T("Assets","Tài nguyên"),AssetTool);
         ToolButton(v.Actions,T("Guides","Hướng dẫn"),GuideTool);
@@ -166,7 +198,7 @@ partial class Workspace
             previewFile=null;
             v.Receipt.Visibility=Visibility.Collapsed;
             v.Status.Text="";
-            parentLabel.Visibility=parentJob.Visibility=choices.SelectedIndex==11?Visibility.Visible:Visibility.Collapsed;
+            parentLabel.Visibility=parentJob.Visibility=choices.SelectedIndex==11 || choices.SelectedIndex==3?Visibility.Visible:Visibility.Collapsed;
             picker.Visibility=customPlate.Visibility=choices.SelectedIndex==3?Visibility.Visible:Visibility.Collapsed;
             platePicker.Visibility=choices.SelectedIndex==5 || choices.SelectedIndex==14 || choices.SelectedIndex==15 || (choices.SelectedIndex==3 && customPlate.IsChecked==true)
                 ? Visibility.Visible:Visibility.Collapsed;
@@ -200,8 +232,8 @@ partial class Workspace
             string source=path.Text;
             string resource=new[]{"physical_paint.json","01.json","arm.json",null,"flight.json","values.json",
                 "pilot.json","gantry.json","alloy.json","quay.json","brush.json","viewer.json",
-                "wet.json","glaze.json","focus.json","grade.json","courier.json","damper.json","signal.json"}[choices.SelectedIndex];
-            string parent=choices.SelectedIndex==11 ? parentJob.Text.Trim() : null;
+                "wet.json","glaze.json","focus.json","grade.json","courier.json","damper.json","signal.json","harbor.json"}[choices.SelectedIndex];
+            string parent=(choices.SelectedIndex==11 || choices.SelectedIndex==3 && customPlate.IsChecked!=true && parentJob.Text.Trim()!="") ? parentJob.Text.Trim() : null;
             string image=platePicker.Visibility==Visibility.Visible ? plate.Text : null;
             if(image=="") { v.Status.Text=T("Choose a PNG.","Chọn ảnh PNG."); return; }
             if(resource==null && source=="") { v.Status.Text=T("Choose a plan.","Chọn kế hoạch."); return; }

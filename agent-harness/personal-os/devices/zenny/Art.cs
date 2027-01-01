@@ -83,8 +83,14 @@ internal static partial class Art
     internal static object Capabilities()
     {
         string python = Dependency("PHYSICAL_PAINT");
-        return new { version=1, GODOT_PROJECT=python, THREE_VIEWER="Requires pinned Python + local three.path", ART_DIRECTION="Requires pinned Python + OpenCV + NumPy",
-            guides=Guides, studies=new[]{"wet","glaze","focus","grade","courier","damper","signal"}, MS_PAINT_NATIVE="BLOCKED_NO_DOCUMENT_BINDING",
+        var checks=Probe();
+        string three;
+        try { using(var g=new BoundTask.LocalFiles()) { Three(g,null,null); three="FILES_PRESENT"; } }
+        catch(Exception e) { three=e.GetType().Name; }
+        return new { version=2, checks, GODOT_PROJECT=checks.ContainsKey("godot")?checks["godot"]:"NOT_PROBED",
+            THREE_VIEWER=three, ART_DIRECTION=checks.ContainsKey("cv2")?checks["cv2"]:"NOT_PROBED",
+            hostOccupied=new {krita=Process.GetProcessesByName("krita").Length,blender=Process.GetProcessesByName("blender").Length},
+            guides=Guides, studies=new[]{"wet","glaze","focus","grade","courier","damper","signal","harbor"}, MS_PAINT_NATIVE="BLOCKED_NO_DOCUMENT_BINDING",
             KRITA_NATIVE=Dependency("KRITA_NATIVE"), BLENDER_NATIVE=Dependency("BLENDER_NATIVE"),
             PHYSICAL_PAINT=python, MATERIAL_MAKER_18=MaterialMaker.Doctor(), fallback=false };
     }
@@ -94,8 +100,7 @@ internal static partial class Art
         using (var s = new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read|FileShare.Delete))
         using (var r = new StreamReader(s,Utf))
         {
-            if (s.Length>262144) throw new InvalidDataException();
-            return new JavaScriptSerializer { RecursionLimit=16 }.Deserialize<Map>(r.ReadToEnd());
+            return new JavaScriptSerializer { MaxJsonLength=int.MaxValue }.Deserialize<Map>(r.ReadToEnd());
         }
     }
 
@@ -117,7 +122,8 @@ internal static partial class Art
         {
             g.Bind(source,false);
             if (Digest(source)!=digest || Path.GetExtension(source)!=".json") throw new InvalidDataException();
-            string backend = (string)Read(source)["backend"];
+            var spec=Read(source);
+            string backend = (string)spec["backend"];
             if (backend!="KRITA_NATIVE" && backend!="BLENDER_NATIVE" && backend!="PHYSICAL_PAINT" && backend!="GODOT_PROJECT" && backend!="THREE_VIEWER" && backend!="ART_DIRECTION")
                 throw new NotSupportedException();
             if (parent!=null && plate!=null) throw new ArgumentException();
@@ -134,6 +140,22 @@ internal static partial class Art
                 using (var image=Image.FromFile(plate))
                     if (image.RawFormat.Guid!=System.Drawing.Imaging.ImageFormat.Png.Guid) throw new InvalidDataException();
             }
+            var origin=parent==null ? null : Verify(parent);
+            bool native=backend=="KRITA_NATIVE" && spec.ContainsKey("nativeSource") && Equals(spec["nativeSource"],true);
+            if(native && (origin==null || !"KRITA_NATIVE".Equals(origin["backend"]) || spec.ContainsKey("plateFit")))
+                throw new ArgumentException("nativeSource requires a verified Krita parent and no plateFit");
+            if(backend=="KRITA_NATIVE" && (origin!=null || plate!=null))
+            {
+                string input=plate ?? Path.Combine(Folder(parent),"final.png");
+                g.Bind(input,false);
+                var size=(System.Collections.IList)spec["canvas"];
+                string fit=spec.ContainsKey("plateFit")?(string)spec["plateFit"]:"exact";
+                if(fit!="exact" && fit!="contain" && fit!="cover" && fit!="stretch") throw new ArgumentException("Unknown plateFit");
+                using(var im=Image.FromFile(input))
+                    if(fit=="exact" && (im.Width!=Convert.ToInt32(size[0]) || im.Height!=Convert.ToInt32(size[1])))
+                        throw new ArgumentException("Input "+im.Width+"x"+im.Height+" vs canvas "+size[0]+"x"+size[1]+
+                            ". Match canvas"+(native?" for KRA.":" or set plateFit to contain, cover or stretch."));
+            }
             Directory.CreateDirectory(Root);
             g.Bind(Path.Combine(Root,"probe"),true);
             string id = Guid.NewGuid().ToString("N");
@@ -149,11 +171,18 @@ internal static partial class Art
                 New(plan,Zenny.Json(copy));
                 digest=Digest(plan);
             }
-            string model=null;
+            string model=null,sourceKra=null;
             Map libraries=null;
             if (parent!=null)
             {
-                var origin=Verify(parent);
+                if(native)
+                {
+                    var kra=Path.Combine(Folder(parent),"editable.kra");
+                    g.Bind(kra,false);
+                    sourceKra=(string)origin["kra"];
+                    if(Digest(kra)!=sourceKra) throw new InvalidDataException();
+                    File.Copy(kra,Path.Combine(dir,"source.kra"));
+                }
                 if (backend=="THREE_VIEWER")
                 {
                     if (!"BLENDER_NATIVE".Equals(origin["backend"])) throw new ArgumentException();
@@ -171,7 +200,7 @@ internal static partial class Art
                 File.Copy(img,Path.Combine(dir,"render.png"));
             }
             if (plate!=null) File.Copy(plate,Path.Combine(dir,"render.png"));
-            New(Path.Combine(dir,"intent.json"),Zenny.Json(new {job=id,backend,plan=digest,parent,replay,model,libraries,
+            New(Path.Combine(dir,"intent.json"),Zenny.Json(new {job=id,backend,plan=digest,parent,replay,model,libraries,sourceKra,generation=2,
                 render=parent==null && plate==null ? null : Digest(Path.Combine(dir,"render.png"))}));
             return id;
         }
@@ -191,6 +220,12 @@ internal static partial class Art
         {
             guard.Bind(plate,false);
             if (Digest(plate)!=(string)intent["render"]) throw new InvalidDataException();
+        }
+        if(intent.ContainsKey("sourceKra") && intent["sourceKra"]!=null)
+        {
+            var kra=Path.Combine(dir,"source.kra");
+            guard.Bind(kra,false);
+            if(!Equals(Digest(kra),intent["sourceKra"])) throw new InvalidDataException();
         }
         if ("THREE_VIEWER".Equals(intent["backend"]))
         {
@@ -236,10 +271,11 @@ internal static partial class Art
             p.BeginErrorReadLine();
             if (code!=null) p.StandardInput.Write(code);
             p.StandardInput.Close();
+            TrackWorker(dir,p);
             long peak=0;
             while (!p.WaitForExit(150))
             {
-                if (clock.ElapsedMilliseconds>3600000) { p.Kill(); throw new TimeoutException(); }
+                if (File.Exists(Path.Combine(dir,"abort"))) { p.Kill(); p.WaitForExit(); throw new OperationCanceledException(); }
                 try
                 {
                     p.Refresh();
@@ -258,6 +294,33 @@ internal static partial class Art
         }
     }
 
+    internal static void TrackWorker(string dir,Process p)
+    {
+        try
+        {
+            New(Path.Combine(dir,"worker.json"),Zenny.Json(new {pid=p.Id,start=p.StartTime.ToUniversalTime().Ticks}));
+        }
+        catch(InvalidOperationException) { if(!p.HasExited) throw; }
+    }
+
+    static object WorkerState(string dir)
+    {
+        try
+        {
+            var rec=Read(Path.Combine(dir,"worker.json"));
+            using(var p=Process.GetProcessById(Convert.ToInt32(rec["pid"])))
+            {
+                if(p.StartTime.ToUniversalTime().Ticks!=Convert.ToInt64(rec["start"])) return null;
+                string file=Path.Combine(dir,"progress.json");
+                return new {pid=p.Id,cpuMs=(long)p.TotalProcessorTime.TotalMilliseconds,workingBytes=p.WorkingSet64,
+                    elapsedMs=(long)(DateTime.UtcNow-p.StartTime.ToUniversalTime()).TotalMilliseconds,
+                    checkpointUtc=File.Exists(file)?File.GetLastWriteTimeUtc(file).ToString("o"):null,
+                    pauseRequested=File.Exists(Path.Combine(dir,"pause")),cancelRequested=File.Exists(Path.Combine(dir,"cancel"))};
+            }
+        }
+        catch(Exception) { return null; }
+    }
+
     internal static Map Run(string id)
     {
         using (var g=new BoundTask.LocalFiles())
@@ -272,7 +335,7 @@ internal static partial class Art
             try
             {
                 if (Directory.GetDirectories(dir).Length!=0 ||
-                    Directory.GetFiles(dir).Length!=(backend=="THREE_VIEWER" ? 4 : intent["render"]==null ? 2 : 3))
+                    Directory.GetFiles(dir).Length!=(backend=="THREE_VIEWER" || (intent.ContainsKey("sourceKra") && intent["sourceKra"]!=null) ? 4 : intent["render"]==null ? 2 : 3))
                     throw new InvalidOperationException("Inspect existing job");
                 if (!project && (Process.GetProcessesByName("krita").Length!=0 || Process.GetProcessesByName("blender").Length!=0))
                     throw new InvalidOperationException("Host occupied");
@@ -303,7 +366,7 @@ internal static partial class Art
         }
     }
 
-    internal static Map Verify(string id)
+    internal static Map Verify(string id,bool inspectLegacy=false)
     {
         using (var g=new BoundTask.LocalFiles())
         {
@@ -321,7 +384,7 @@ internal static partial class Art
                 if (Digest(path)!=(string)data[key]) throw new InvalidDataException();
             };
             verify("final.png","png");
-            if ((string)data["backend"]=="KRITA_NATIVE") verify("editable.kra","kra");
+            if ((string)data["backend"]=="KRITA_NATIVE") { verify("editable.kra","kra"); if(data.ContainsKey("catalog")) verify("presets.json","catalog"); }
             if ((string)data["backend"]=="BLENDER_NATIVE")
             {
                 verify("editable.blend","blend");
@@ -342,8 +405,25 @@ internal static partial class Art
                     g.Bind(path,false);
                     if (Digest(path)!=(string)exports[fmt]) throw new InvalidDataException();
                 }
-                if (Convert.ToInt32(plan["seconds"])>0)
+                if (Convert.ToDouble(plan["seconds"])>0)
                 {
+                    int expected=plan.ContainsKey("fps") ? checked((int)Math.Round(Convert.ToDouble(plan["seconds"])*Convert.ToDouble(plan["fps"]))) : 80;
+                    if(expected<=0) throw new InvalidDataException();
+                    if(!data.ContainsKey("frames") && inspectLegacy && !intent.ContainsKey("generation") &&
+                        !plan.ContainsKey("fps") && Convert.ToInt32(data["frame"])==expected)
+                    {
+                        for(int i=1;i<=expected;i++)
+                        {
+                            string frame=Path.Combine(dir,"frames",i.ToString("D4")+".png");
+                            g.Bind(frame,false);
+                            using(var im=Image.FromFile(frame))
+                                if(im.RawFormat.Guid!=System.Drawing.Imaging.ImageFormat.Png.Guid) throw new InvalidDataException();
+                        }
+                        data["status"]="LEGACY_UNVERIFIED";
+                        data["missing"]="original frame hashes";
+                    }
+                    else
+                    {
                     int n=0;
                     foreach (string hash in (System.Collections.IEnumerable)data["frames"])
                     {
@@ -351,7 +431,8 @@ internal static partial class Art
                         g.Bind(path,false);
                         if (Digest(path)!=hash) throw new InvalidDataException();
                     }
-                    if (n!=80) throw new InvalidDataException();
+                    if (n!=expected || (data.ContainsKey("frame") && Convert.ToInt32(data["frame"])!=n)) throw new InvalidDataException();
+                    }
                 }
             }
             else if ((string)data["backend"]=="GODOT_PROJECT" || (string)data["backend"]=="THREE_VIEWER")
@@ -366,7 +447,7 @@ internal static partial class Art
                 }
                 else
                 {
-                    required.AddRange(GameFiles);
+                    required.AddRange(GameSources(dir));
                     if (intent["render"]!=null) required.Add("ship.png");
                 }
                 foreach (var name in required)
@@ -397,6 +478,13 @@ internal static partial class Art
             using (var image=Image.FromFile(Path.Combine(dir,"final.png")))
                 if (image.RawFormat.Guid!=System.Drawing.Imaging.ImageFormat.Png.Guid) throw new InvalidDataException();
             string metric=Path.Combine(dir,"metrics.json");
+            if(!File.Exists(metric) && inspectLegacy && !intent.ContainsKey("generation") &&
+                "PHYSICAL_PAINT".Equals(data["backend"]) && !data.ContainsKey("ora"))
+            {
+                data["status"]="LEGACY_UNVERIFIED";
+                data["missing"]="original worker metrics";
+                return data;
+            }
             g.Bind(metric,false);
             var resources=Read(metric);
             if (resources.ContainsKey("exit") && Convert.ToInt32(resources["exit"])!=0)
@@ -418,12 +506,22 @@ internal static partial class Art
         {
             var intent=Bind(id,g);
             var dir=Folder(id);
+            if (op=="retry")
+            {
+                if(Active(dir) || WorkerState(dir)!=null || !File.Exists(Path.Combine(dir,"claimed")))
+                    throw new InvalidOperationException("Check worker before retry");
+                var done=Path.Combine(dir,"done.json");
+                if(!File.Exists(done) || !"CANCELLED".Equals(Read(done)["status"]))
+                    throw new InvalidOperationException("Only confirmed cancellation can be retried. Inspect uncertain effects.");
+                string input=intent["parent"]==null && intent["render"]!=null ? Path.Combine(dir,"render.png") : null;
+                return Prepared(Plan(Path.Combine(dir,"plan.json"),(string)intent["plan"],(string)intent["parent"],0,null,input,(string)intent["render"]));
+            }
             if (op=="status" || op=="preview")
             {
                 bool active=Active(dir);
                 bool claimed=File.Exists(Path.Combine(dir,"claimed"));
                 if (!active && claimed && !File.Exists(Path.Combine(dir,"done.json")))
-                    return new {job=id,status="RECONCILE"};
+                    return new {job=id,status="RECONCILE",reason="Interrupted or orphaned worker",worker=WorkerState(dir)};
                 foreach (var name in new[]{"done.json","progress.json"})
                 {
                     var path=Path.Combine(dir,name);
@@ -431,19 +529,26 @@ internal static partial class Art
                     var row=Read(path);
                     if ((string)row["status"]=="EXPORTED" && !active)
                     {
-                        try { return Verify(id); }
-                        catch { return new {job=id,status="RECONCILE"}; }
+                        try { return Verify(id,true); }
+                        catch(Exception ex) { return new {job=id,status="RECONCILE",reason="Missing, changed or invalid export",error=ex.GetType().Name}; }
                     }
                     if ((string)row["status"]=="EXPORTED") row["status"]="VERIFYING";
+                    if(active) row["worker"]=WorkerState(dir);
+                    if("RECONCILE".Equals(row["status"]) && "KRITA_NATIVE".Equals(intent["backend"]) && intent["render"]!=null)
+                    {
+                        using(var im=Image.FromFile(Path.Combine(dir,"render.png")))
+                            row["inputSize"]=new[]{im.Width,im.Height};
+                        row["canvas"]=Read(Path.Combine(dir,"plan.json"))["canvas"];
+                    }
                     return row;
                 }
-                return new {job=id,status=File.Exists(Path.Combine(dir,"claimed"))?"CHECK_WORKER":"PLANNED"};
+                return new {job=id,status=active?"RUNNING":"PLANNED",worker=active?WorkerState(dir):null};
             }
-            if (op=="pause" || op=="cancel" || op=="resume")
+            if (op=="abort" || op=="pause" || op=="cancel" || op=="resume")
             {
                 if (!Active(dir) || File.Exists(Path.Combine(dir,"done.json")))
                     throw new InvalidOperationException();
-                var path=Path.Combine(dir,op=="cancel"?"cancel":"pause");
+                var path=Path.Combine(dir,op=="cancel" || op=="abort" ? op : "pause");
                 if (op=="resume") File.Delete(path);
                 else New(path,id);
                 return new {job=id,request=op};
