@@ -495,6 +495,60 @@ def correlate(artifacts, gaps=()):
                 clock_trust="unverified", source_authenticity="unverified", actions_taken=0)
 
 
+def _pinned_json(artifact):
+    path, expected = artifact
+    path = Path(path)
+    _require(not path.is_symlink() and path.is_file())
+    data = path.read_bytes()
+    _require(digest(data) == expected)
+    value = json.loads(data, object_pairs_hook=_unique)
+    _require(type(value) is dict)
+    return value
+
+
+def route_receipt(run, jobs, *, repository, workflow, event, branch, revision,
+                  run_id, attempt, required, device=None, observation=None):
+    """Match independent records, never infer installation from CI or vice versa."""
+    _require(all(_id(n) for n in [repository, run_id, attempt]))
+    _require(re.fullmatch("[0-9a-f]{40}", revision))
+    _require(required and all(required) and len(required) == len(set(required)))
+    _require((device is None) == (observation is None))
+    result = {"ci": "unverified", "device_record": "absent", "grantsAuthority": False}
+    try:
+        r, page = _pinned_json(run), _pinned_json(jobs)
+        for field in ("repository", "head_repository"):
+            _require(_id(r[field]["id"]) and r[field]["id"] == repository)
+        _require(_id(r["id"]) and r["id"] == run_id and r["path"] == workflow)
+        _require(r["event"] == event and r["head_branch"] == branch)
+        rows = page["jobs"]
+        _require(type(rows) is list and _id(page["total_count"]))
+        _require(len(rows) == page["total_count"] == len(required))
+        _require(len({j["id"] for j in rows if _id(j["id"])}) == len(rows))
+        _require({j["name"] for j in rows} == set(required))
+        for j in rows:
+            _require(_id(j["run_id"]) and j["run_id"] == run_id)
+            _require(type(j["steps"]) is list and j["steps"])
+            for step in j["steps"]:
+                _require(step["status"] == "completed" and step["conclusion"] == "success")
+        for row in [r] + rows:
+            _require(row["head_sha"] == revision and _id(row["run_attempt"]))
+            _require(row["run_attempt"] == attempt and row["status"] == "completed")
+            _require(row["conclusion"] == "success")
+        result["ci"] = "matched"
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
+        pass
+    if device is not None:
+        result["device_record"] = "unverified"
+        try:
+            record = _pinned_json(observation)
+            _require(device and record["device"] == device and record["revision"] == revision)
+            _require(_id(record["repository"]) and record["repository"] == repository)
+            result["device_record"] = "matched"
+        except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
+            pass
+    return result
+
+
 def main(argv=None):
     parser = ReceiptParser(description=__doc__)
     sub = parser.add_subparsers(dest="operation", required=True)
@@ -525,6 +579,23 @@ def main(argv=None):
             output = item.add_mutually_exclusive_group()
             metadata_option(output)
             output.add_argument("--verbose", action="store_true", help="include complete raw output")
+    route = sub.add_parser("route", help="compare independently pinned Actions and optional device records",
+        description="""Read GitHub Actions run JSON and the complete jobs response for that attempt.
+        Supply the exact expected job names for the reviewed workflow. Missing pages, steps with
+        non-success conclusions and partial reruns require inspection. For a device record include
+        repository (numeric ID), revision (full commit) and device (private alias) alongside the
+        original observations. A match identifies a record only. Inspect its scope, age and outcome
+        separately. Keep evidence and pins independent. No provider calls or payload output.""")
+    for key in ("run", "jobs", "observation"):
+        route.add_argument("--" + key, nargs=2, metavar=("FILE", "SHA256"), required=key != "observation")
+    for key in ("repository", "run-id", "attempt"):
+        route.add_argument("--" + key, type=int, required=True)
+    for key in ("workflow", "branch", "revision"):
+        route.add_argument("--" + key, required=True)
+    route.add_argument("--event", choices=("push", "pull_request"), required=True)
+    route.add_argument("--job", action="append", dest="required", required=True)
+    route.add_argument("--device")
+    route.set_defaults(metadata_only=True)
     incident = sub.add_parser(
         "correlate", help="redacted review of pinned event and receipt projections",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -571,7 +642,10 @@ invocation means the review ran. No provider, retry or containment action.""")
     batch.add_argument("--mask", action="append", default=[], help="omit excerpts for this source")
     args = parser.parse_args(argv)
     try:
-        if args.operation == "correlate":
+        if args.operation == "route":
+            value = route_receipt(**{k: v for k, v in vars(args).items()
+                                     if k not in ("metadata_only", "operation")})
+        elif args.operation == "correlate":
             value = correlate(args.artifact, args.gap)
         elif args.operation == "handoff":
             value = handoff(args.artifact, args.literal, args.regex, args.context, args.mask,
