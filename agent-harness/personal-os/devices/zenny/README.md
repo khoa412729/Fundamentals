@@ -1,4 +1,4 @@
-# Zenny Harness 0.23.1
+# Zenny Harness 0.23.2
 
 ## Display scaling
 

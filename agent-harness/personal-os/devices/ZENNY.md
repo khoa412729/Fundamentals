@@ -43,10 +43,22 @@
 | 0.22.0 Operations | ZH-06/07/10 | [Upgrade recovery and reconnect claims](https://github.com/khoa412729/Fundamentals/pull/228). Scoped Edge checks passed on the installed build. |
 | 0.23.0 Continuity | ZH-04/05/06/07/08/10 | [Harness worker dispatch, portable reports, dashboard input, Excel readback and restart verification](zenny/README.md#device-entry-point-and-report-handoff). |
 | 0.23.1 Display scaling | ZH-04/08/10 | [Native DPI at GUI startup](zenny/README.md#display-scaling) and scrollable forms on smaller screens. |
+| 0.23.2 Minimized startup | ZH-04/08/10 | Restore the dashboard at native DPI after launching minimized. |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
 ## Runtime acceptance
+
+### 0.23.2 minimized startup
+
+On Zenny the 0.23.1 install passed the image, notices and rollback audit
+but launch into the taskbar exposed a zero-width dropdown during Load.
+0.23.2 derives the dropdown from the design width and current DPI. The
+window waits for normal bounds before fitting the work area. A dedicated
+desktop test now requests minimized startup, restores the form and repeats
+the entire interaction and layout suite. At 192 DPI both normal and restored
+launch paths produced a 1472 × 1160 client and 27-pixel edit fonts in all
+three windows. The 96 DPI run also passed. No display settings changed.
 
 ### 0.23.1 display checks
 

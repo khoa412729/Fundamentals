@@ -58,7 +58,18 @@ sealed class Dashboard : Form
         form.SuspendLayout();
         form.AutoScaleDimensions = new SizeF(96, 96);
         form.AutoScaleMode = AutoScaleMode.Dpi;
-        form.Load += delegate { FitWorkArea(form, Screen.FromHandle(form.Handle).WorkingArea); };
+        // Windows may create a minimized window with a zero-size client.
+        // Fit only when normal bounds exist, without moving a taskbar icon.
+        EventHandler fit = null;
+        fit = delegate {
+            if (form.WindowState != FormWindowState.Normal || form.ClientSize.IsEmpty) return;
+            form.Resize -= fit;
+            FitWorkArea(form, Screen.FromHandle(form.Handle).WorkingArea);
+        };
+        form.Load += delegate {
+            form.Resize += fit;
+            fit(form, EventArgs.Empty);
+        };
     }
 
     readonly NotifyIcon icon = new NotifyIcon();
@@ -133,7 +144,7 @@ sealed class Dashboard : Form
         };
         Line("Session activity", 24, 244, 147, 27, 10, true);
         activity.SetBounds(174, 240, 312, 30);
-        Load += delegate { activity.DropDownWidth = result.Width * 538 / 688; };
+        Load += delegate { activity.DropDownWidth = (int)Math.Round(538 * CurrentAutoScaleDimensions.Width / 96); };
         activity.Anchor = Wide;
         activity.SelectedIndexChanged += delegate {
             var item = activity.SelectedItem as Record;
@@ -583,7 +594,7 @@ sealed class Dashboard : Form
             Place(new Label { Text = "Stop takes effect between exports. Closing this dialog leaves the process running.\nTo recover, select the same file, folder and formats, then inspect or resume." }, 20, 420, 620, 58);
             Place(browse, 20, 478, 135, 34);
             Place(history, 165, 482, 475, 30);
-            Load += delegate { history.DropDownWidth = output.Width; };
+            Load += delegate { history.DropDownWidth = (int)Math.Round(620 * CurrentAutoScaleDimensions.Width / 96); };
             history.AccessibleName = "Report history";
             path.AccessibleName = "Report source";
             destination.AccessibleName = "Report job folder";
