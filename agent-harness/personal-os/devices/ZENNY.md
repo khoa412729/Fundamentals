@@ -49,7 +49,34 @@
 
 ### 0.23.0 continuity checks
 
-**1 January 2027 ICT · staging.** The integrated Harness queried the stopped
+**1 January 2027 ICT · 0.23.0 installed and audited.** All three
+[checks](https://github.com/khoa412729/Fundamentals/actions/runs/53085990482)
+passed for [#233](https://github.com/khoa412729/Fundamentals/pull/233).
+The release directory matched all 72 Git blobs from `13d2592`. The other
+71 files besides the README also matched staging after line-ending
+normalization. Checked the prior interpreter binding, signature, 25 parent
+and 141 child pins and idle Harness state. The installed version, image,
+five notices and previous 0.22.0 image matched. No recovery marker remained.
+Keep the independent 0.22.0 digest for [rollback](zenny/README.md#installation-from-trusted-source).
+
+The live build reported the Harness entry point and a stopped worker.
+It repeated both dashboard DPI tests, the Excel fault test, both transfer
+receipt checks and one four-app batch with 2.15 s of overlap. The byte
+digests matched at both ends. POCO Debian has the matching script in the
+repository. No new background service or peer registration was added.
+
+**Concurrent use.** The first staging pass had 20 successful batches before
+a rebuild changed the pinned image and invalidated the last check. With a
+fixed staging image all 21 batches at 15-second intervals passed over five
+minutes. IDLE, Edge, Word and Excel produced 84 verified outcomes. The four
+requests overlapped for 1.36–2.21 s per batch. Last-input timestamps changed
+during six overlaps. No foreground events or clipboard notifications were
+observed, and the input files and executable stayed intact. Timestamps alone
+do not establish input source or whether a person noticed latency. Observation
+covered the batches, with gaps between them. Disposable Character Map and IDLE
+tests passed, as did independent XML checks of paired Word and Excel edits.
+
+**Staging and limits.** The integrated Harness queried the stopped
 worker, checked 25 parent pins and read the prior receipt counts. A disposable
 installation without agent.py rejected changed dependencies, a missing
 binding on upgrade and unsupported commands. Keep the shared worker, local
@@ -68,8 +95,20 @@ history and rollback files. Live session actions remain outside this check.
   a new packet back. Each sender checked the corresponding receipt and the
   returned content matched. This was an operator-mediated data transfer.
 - A practice run rejected same-boot verification and then resumed just the
-  missing workbook under the practice flag. Real restart evidence requires a
-  later Windows boot and a check of the preserved files.
+  missing workbook under the practice flag.
+
+**Windows restart passed.** After a separate checkpoint on the installed
+build, one authorized restart without forced application closure produced a
+new Windows boot after preparation. A fresh invocation of
+[reboot_test.ps1](zenny/reboot_test.ps1) checked the independent image and
+checkpoint pins and returned `REBOOT_VERIFIED`. The source, intent, HTML,
+preserved conflict, PDF, DOCX and prior sidecars kept their hashes and write
+times. Only the missing XLSX was published. Independent XML inspection
+matched all six cells and found no formulas. All three report digests matched
+their sidecars. The deployment audit, worker query and both handoff receipt
+checks passed again after restart. This verifies explicit resume from disk
+after reconnecting to Windows. It does not establish unattended login,
+automatic scheduling or exactly-once delivery to another service.
 
 
 **1 January 2027 ICT · 0.22.0 observed after a separate upgrade.**
@@ -233,11 +272,13 @@ Windows evidence on the development build: dashboard rendered offscreen, Unicode
 
 ## Run locally
 
-From Fundamentals in PowerShell, set $agent to the installed agent.py path.
+From Fundamentals in PowerShell, set $exe to the verified installed Harness path.
 
     $d = 'agent-harness/personal-os/devices'
-    python $agent skill-context
-    python -B "$d/zenny_status.py" $agent
+    & $exe native-status
+    & $exe status
+    & $exe receipts
+    & $exe child status
     python -B "$d/zenny_status_test.py"
     python -B "$d/zenny_smoke.py"
     node "$d/self-test.mjs"
@@ -257,17 +298,17 @@ The status command projects only selected fields. Exit success means the project
 
 | Track | Evidence | Next executable work and acceptance |
 |---|---|---|
-| ZH-00 PARTIAL | 0.22.0 Edge checks passed. 0.21.0 installation audited, 25 parent pins checked before that upgrade | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
+| ZH-00 PARTIAL | 0.23.0 installed and audited. Verified 25 parent and 141 child pins. Preserved 0.22.0 for rollback. | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
 | ZH-01 PARTIAL | Parent queried the offline worker successfully. No secondary session started | Repeat live app and isolation checks only in an already available suitable session. |
 | ZH-02 VERIFIED for design | Native shell, existing adapters and receipts used by the local workflows | Revisit transport only if a measured job needs it. |
 | ZH-03 VERIFIED for tested paths | Git, GitHub CLI, worktrees, build, release audit and five-file handoff | Exercise app-specific build and debug tools on the next matching workload. |
 | ZH-04 PARTIAL | Word and Excel reopened real exports. Word PDF print and external IDLE Open verified on pinned copies. The live issue with empty fields was resolved for new exports. Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
-| ZH-05 PARTIAL | Four overlapping application requests verified with independent output checks. No foreground events or clipboard update messages in the observed intervals | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Simultaneous human input remains unverified. |
-| ZH-06 PARTIAL | Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
+| ZH-05 PARTIAL | 21 four-application batches over five minutes on staging. Concurrent input activity in six. No observed foreground events or clipboard notifications. | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Longer use with confirmed physical input remains unverified. |
+| ZH-06 PARTIAL | A partial report resumed across a Windows restart. Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
 | ZH-07 PARTIAL | Codex bound copy and a two-way POCO report transfer with acknowledgements. Claude Code found the bound tool but hit a usage limit before invoking it. | Verify the bound Claude invocation when usage is available. Persistent adoption and unattended device handoff unverified. |
 | ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. | Verify physical input in normal use. |
 | ZH-09 PARTIAL | Concurrent print and release checks took 7.74 s once. Cooperative recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
-| ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. Direct worker dispatch verified on staging. | Verify live-session parity before retiring the shared runtime. Check reboot recovery in a suitable maintenance window. |
+| ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. The installed Harness queried the stopped worker directly before and after a Windows restart. | Verify live-session parity before retiring the shared runtime. Test other interrupted workflows when needed. |
 
 ## Technical references
 
