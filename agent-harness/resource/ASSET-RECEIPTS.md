@@ -1,0 +1,50 @@
+# Asset receipts
+
+Use [asset_receipt.py](asset_receipt.py) from a trusted checkout for an on-demand review. The commands use local Git objects, Python standard library and the same Node disclosure scanner as the runtime. Only inventory with `--github` makes network requests. It uses the current GitHub CLI identity and GET requests. No launch hooks, scheduler, uploads, visibility changes or license changes.
+
+Run examples from the repository root with `REPO` set to the trusted checkout, `PIN` to a full commit independently read from GitHub, `SLUG` to its owner/repository and `PRIVATE` to an existing owner-only directory outside version control. Keep receipts, file arguments and shell history private. A local path or digest can identify material. Choose a new output for each operation except a refresh of the same GitHub inventory. Ensure the directory supports hard links for atomic creation. Serialize refreshes to a shared file.
+
+## Exposure and observation · SS-18, SS-21
+
+```sh
+tool=agent-harness/resource/asset_receipt.py
+python3 -B "$tool" inventory "$REPO" "$PIN" --github "$SLUG" --audience unknown --receipt "$PRIVATE/inventory.json"
+```
+
+Use a distinct inventory per repository. Supply `private`, `internal`, `mixed` or `public` when intended readership is known. Derive intent from the owner. Treat current visibility as an observation. Review a public mismatch, uncertain intent or `main_matches` other than true before drawing conclusions about main. Omitting `--github` restricts the review to local evidence.
+
+* The local receipt counts current paths by approximate type, files influencing clients, candidate notices, reachable commits and removed paths absent at the pin. It reuses the copy manifest and instruction groups. Renames count as removals. This traversal misses old content under retained names, some merge-only changes, unmerged refs, and history outside shallow clones. It does not scan historical payloads for secrets.
+* The authenticated snapshot records current visibility, GitHub license detection, fork count, visible release and asset counts, Actions artifact totals, and collaborator and team role counts separately. Role sets can overlap. Unknown or denied endpoints do not imply zero. Missing license detection does not settle rights. App access, cached downloads, hidden settings, snapshots elsewhere and off-platform copies remain unknown.
+* Repeat the same command to refresh. Daily views, clones and grant snapshots use UTC days and a rolling 14-day window pruned on refresh. Later observations replace the same bucket. Check `traffic_access` before interpreting retained counts. Uniques can overlap across days. Traffic cannot establish who read material, AI usage or wrongdoing. Investigate an unexpected aggregate change against the original authorized source.
+
+## Public export rehearsal · SS-19
+
+```sh
+python3 -B "$tool" preview "$REPO" "$PIN" README.md --receipt "$PRIVATE/candidate.json"
+```
+
+Select exact, reviewed, repository-relative paths. The command reads original Git blobs, ignores local edits, scans the selection in one Node subprocess and builds a temporary ZIP entirely in memory. It verifies the member list and contents on readback. Only the receipt persists. No history, current workspace metadata, source dates, user names from Git, executable modes or unselected files are copied. Symlinks, submodules, dot paths, colliding names, flagged content and unsupported formats fail the rehearsal. Names and bytes inside selected material remain intact. Review embedded metadata, attribution, license obligations, business logic and false positives separately. A successful rehearsal grants no publication authority and does not intercept native Git or releases.
+
+Before any owner-directed migration, map prior clones, caches, forks, releases, mirrors and artifacts. Consider keeping a private source of truth and publishing selected snapshots with required notices to a separate destination. An alternative is to retain the existing public history and develop future sensitive work separately. Neither approach recalls old copies. For suspected secret exposure, contain the specific grant and reconcile dependent jobs before any history rewrite.
+
+## Notices for owner review only · SS-20
+
+**Draft rights notice.** “Copyright © [year] [rights holder] for original contributions where applicable. Existing licenses, third-party notices and applicable law govern use of each component. Preserve attribution and supply source or notices where required. This statement makes no additional grant and changes no existing permission.”
+
+**Draft external AI guidance.** “Please use the published snapshot and retain its provenance. Please avoid submitting non-public contributions, credentials, personal data or private support records to external models. For optional bulk training or dataset reuse, we welcome prior contact. These voluntary requests do not limit rights under applicable law or licenses.”
+
+Review component scope before adopting any text, including the Zenny third-party license files, POCO upstream license and bundled notices, and Rift Suite vendor notices. No repository-wide license is inferred. These drafts implement no crawler controls.
+
+## Synthetic signals and matching · SS-22–24
+
+```sh
+python3 -B "$tool" decoy-lab
+python3 -B "$tool" fingerprint "$REPO" "$PIN" "$RELEASE" "$ARTIFACT" "$EXPECTED_SHA256" --receipt "$PRIVATE/release.json"
+python3 -B "$tool" compare "$PRIVATE/release.json" "$AUTHORIZED_SAMPLE" --receipt "$PRIVATE/comparison.json"
+```
+
+The lab generates a local temporary file with a synthetic marker. A simulated preview and scanner both trigger false positives. The labeled copy matches and an unrelated sample does not. No external tracking, callback or executable decoy.
+
+Supply a release identifier and reviewed SHA-256 from an independent record. For a source file add `--source-path PATH` to compare the release bytes to a specific pinned Git blob. For builds verify workflow identity, source-to-artifact linkage and signatures separately. A receipt is local evidence and can be forged. Compare only locally held authorized public samples against a trusted receipt. The comparison also accepts a candidate receipt for the whole ZIP or individual members. Exact matches require human review. Common files can match, edits evade exact matching, and the result establishes neither authorship nor misuse. No automated search, attribution or takedown.
+
+Run `python3 -B agent-harness/resource/asset_receipt_test.py` for local controls. Stop invoking the tool to roll back. Retain private evidence while needed, then remove only the corresponding local receipts.
