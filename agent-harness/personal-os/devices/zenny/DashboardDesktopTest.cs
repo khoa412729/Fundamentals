@@ -1,5 +1,6 @@
-// Windows integration test. Never switches desktops, drives global input,
-// changes the clipboard or needs the owner's physical desktop for rendering.
+// Default and --monitors run on a separate desktop. --scroll SECONDS
+// explicitly opens a visible test surface on the current desktop. No mode
+// switches desktops, drives global input or changes Windows settings.
 // Compile with csc /r:System.Drawing.dll /r:System.Windows.Forms.dll DashboardDesktopTest.cs
 // Run DashboardDesktopTest.exe <path-to-built-ZennyHarness.exe>.
 using System;
@@ -151,7 +152,8 @@ static class DashboardDesktopTest
             name + " window " + outer + " client " + client + " work area " + work);
 
         int pixels = FontPixels(edit);
-        double expected = edit.Font.SizeInPoints * dpi / 72.0;
+        double expected = edit.Font.Unit == GraphicsUnit.Pixel ? edit.Font.Size :
+            edit.Font.SizeInPoints * dpi / 72.0;
         Require(Math.Abs(pixels - expected) <= 1, name + " font " + pixels + "px, expected " + expected);
         foreach (Control control in form.Controls)
         {
@@ -231,6 +233,9 @@ static class DashboardDesktopTest
 
     static void Scrolls(Form form)
     {
+        var observer = form.GetType().BaseType.GetProperty("ScrollEffect", Private);
+        var effects = new Effects();
+        observer.SetValue(form, new Action<string, string, bool, bool>(effects.Count), null);
         var point = form.PointToScreen(new Point(12, 12));
         int xy = Pack(point);
         // A precision stream's total movement must equal one full detent.
@@ -252,6 +257,13 @@ static class DashboardDesktopTest
         Message(form, 0x20a, (30 << 16) | 4, xy);
         Require(form.AutoScrollPosition.X == 0, "Shift wheel reverse");
         form.AutoScrollPosition = Point.Empty;
+        var outside = System.Windows.Forms.Message.Create(form.Handle, 0x20e,
+            new IntPtr(120 << 16), new IntPtr(Pack(form.PointToScreen(new Point(-20, -20)))));
+        Require(!((IMessageFilter)form).PreFilterMessage(ref outside) && form.AutoScrollPosition == Point.Empty,
+            "Out-of-viewport wheel");
+        observer.SetValue(form, null, null);
+        Require(effects.horizontal > 0 && effects.vertical > 0 && effects.fractional > 0 &&
+            effects.Status == "NOT_OBSERVED", "Synthetic input counted as touchpad hardware or effects missing");
         // GESTUREINFO handles belong to User32. Use the decoded points for
         // direct pan tests; no global touch or pointer injection.
         var pan = form.GetType().BaseType.GetMethod("Pan", Private);
@@ -382,6 +394,189 @@ static class DashboardDesktopTest
         }
     }
 
+    static string Json(Assembly app, object result)
+    {
+        return (string)app.GetType("Zenny", true).GetMethod("Json",
+            BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { result });
+    }
+
+    static void InitDisplay(Assembly app)
+    {
+        app.GetType("Dashboard", true).GetMethod("EnableHighDpi",
+            BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+        Awareness(IntPtr.Zero, true);
+        Application.EnableVisualStyles();
+    }
+
+    // Move a real form between enumerated monitors. Do not send WM_DPICHANGED
+    // or call Fit/Retarget in this path. Require Windows to report new DPI.
+    static uint CheckScreen(Form form, Screen screen, float points)
+    {
+        Layout(form);
+        var edit = Field(form, "search");
+        var items = (ComboBox)Field(form, "activity");
+        uint dpi = GetDpiForWindow(form.Handle);
+        var monitor = new MonitorInfo { size = Marshal.SizeOf(typeof(MonitorInfo)) };
+        Require(GetMonitorInfo(MonitorFromWindow(form.Handle, 0), ref monitor) && dpi != 0 &&
+            Rectangle.FromLTRB(monitor.left, monitor.top, monitor.right, monitor.bottom) == screen.Bounds,
+            "Monitor target");
+        Measure(form, edit, true, dpi, monitor);
+        Require(Math.Abs(points * dpi / 72.0 - FontPixels(edit)) <= 1 &&
+            Math.Abs(items.DropDownWidth - 538.0 * dpi / 96) <= 1, "Monitor scaling");
+        return dpi;
+    }
+
+    static uint MoveTo(Form form, Screen screen, float points)
+    {
+        var work = screen.WorkingArea;
+        form.Location = new Point(work.Left + (work.Width - form.Width) / 2,
+                                  work.Top + (work.Height - form.Height) / 2);
+        return CheckScreen(form, screen, points);
+    }
+
+    static string Monitors(Assembly app, string desktop)
+    {
+        Require((bool)Desktop(app, "Current", desktop), "Worker desktop");
+        InitDisplay(app);
+        var screens = Screen.AllScreens;
+        int checkedMoves = 0, mixed = 0;
+        uint start = 0, other = 0;
+        using (var form = (Form)Activator.CreateInstance(app.GetType("Dashboard", true)))
+        {
+            form.ShowInTaskbar = false;
+            form.Show();
+            var home = Screen.FromHandle(form.Handle);
+            float points = Field(form, "search").Font.SizeInPoints;
+            start = CheckScreen(form, home, points);
+            Size original = form.ClientSize;
+            foreach (var candidate in screens)
+            {
+                if (candidate.Bounds == home.Bounds) continue;
+                uint dpi = MoveTo(form, candidate, points);
+                Require(MoveTo(form, home, points) == start && form.ClientSize == original,
+                    "Monitor return");
+                checkedMoves++;
+                if (dpi != start) { mixed++; other = dpi; }
+            }
+        }
+        Require((bool)Desktop(app, "Current", desktop), "Worker desktop after move");
+        return Json(app, new { status = mixed > 0 ? "VERIFIED" : "NOT_OBSERVED", monitorCount = screens.Length,
+            roundTrips = checkedMoves, mixedDpiRoundTrips = mixed, startDpi = start, otherDpi = other });
+    }
+
+    sealed class Effects
+    {
+        internal int horizontal, vertical, touchpadX, touchpadY, pan, fractional, otherHardware, injected, unknown;
+        internal void Count(string source, string kind, bool x, bool y)
+        {
+            if (x) horizontal++;
+            if (y) vertical++;
+            if (kind == "PAN") pan++;
+            if (kind == "FRACTIONAL") fractional++;
+            if (source == "TOUCHPAD")
+            {
+                if (x) touchpadX++;
+                if (y) touchpadY++;
+            }
+            else if (source == "OTHER_HARDWARE") otherHardware++;
+            else if (source == "INJECTED") injected++;
+            else unknown++;
+        }
+
+        internal string Status
+        {
+            get { return touchpadX > 0 && touchpadY > 0 ? "VERIFIED" :
+                touchpadX > 0 || touchpadY > 0 ? "PARTIAL" : "NOT_OBSERVED"; }
+        }
+    }
+
+    // This opt-in fixture instantiates only the app's scrolling base form.
+    // No file actions, agent, external windows, input injection, keyboard or
+    // clipboard access. Print aggregate effects only. No history is stored.
+    static int LiveScroll(Assembly app, int seconds)
+    {
+        InitDisplay(app);
+        var counts = new Effects();
+        int mismatches = 0;
+        var clock = new Stopwatch();
+        using (var font = new Font("Segoe UI", 11))
+        using (var form = (Form)Activator.CreateInstance(app.GetType("ViewportForm", true)))
+        using (var timer = new System.Windows.Forms.Timer { Interval = 200 })
+        {
+            form.SuspendLayout();
+            form.AutoScaleDimensions = new SizeF(96, 96);
+            form.AutoScaleMode = AutoScaleMode.Dpi;
+            form.FormBorderStyle = FormBorderStyle.FixedDialog;
+            form.MaximizeBox = false;
+            form.StartPosition = FormStartPosition.CenterScreen;
+            form.Font = font;
+            form.ClientSize = new Size(540, 320);
+            var surface = new Panel { Size = new Size(1080, 640), BackColor = Color.FromArgb(238, 246, 246) };
+            form.Controls.Add(surface);
+            form.ResumeLayout(true);
+            surface.Paint += delegate(object sender, PaintEventArgs e) {
+                int step = Math.Max(24, form.Font.Height * 2);
+                using (var brush = new SolidBrush(Color.FromArgb(154, 202, 201)))
+                {
+                    for (int x = 0; x < surface.Width; x += step)
+                        for (int y = 0; y < surface.Height; y += step)
+                            e.Graphics.FillEllipse(brush, x, y, 5, 5);
+                }
+                var area = form.ClientRectangle;
+                area.Offset(-surface.Left, -surface.Top);
+                string tip = "Cu\u1ed9n hai ng\u00f3n tay tr\u00ean b\u00e0n di chu\u1ed9t\n" +
+                    "theo chi\u1ec1u d\u1ecdc v\u00e0 chi\u1ec1u ngang.\n\n" +
+                    "D\u1ecdc   " + counts.vertical + "        Ngang   " + counts.horizontal;
+                TextRenderer.DrawText(e.Graphics, tip, form.Font, area, Color.FromArgb(12, 70, 70),
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            };
+            var observer = form.GetType().GetProperty("ScrollEffect", Private);
+            Action<string, string, bool, bool> onScroll = delegate(string source, string kind, bool x, bool y) {
+                if (clock.Elapsed.TotalSeconds >= seconds || Form.ActiveForm != form) return;
+                Rect rect;
+                if (!GetWindowRect(surface.Handle, out rect) ||
+                    form.PointToClient(new Point(rect.left, rect.top)) != form.AutoScrollPosition)
+                {
+                    mismatches++;
+                    return;
+                }
+                counts.Count(source, kind, x, y);
+                surface.Invalidate();
+            };
+            form.Shown += delegate {
+                var area = Screen.FromHandle(form.Handle).WorkingArea;
+                form.Size = new Size(Math.Min(area.Width, form.Width), Math.Min(area.Height, form.Height));
+                form.Location = new Point(area.Left + (area.Width - form.Width) / 2, area.Top + (area.Height - form.Height) / 2);
+                form.GetType().GetMethod("TrackScrolling", Private).Invoke(form,
+                    new object[] { (int)GetDpiForWindow(form.Handle) });
+                form.AutoScroll = true;
+                form.AutoScrollMinSize = surface.Size;
+                form.AutoScrollPosition = new Point((surface.Width - form.ClientSize.Width) / 2,
+                                                     (surface.Height - form.ClientSize.Height) / 2);
+                observer.SetValue(form, onScroll, null);
+                clock.Start();
+                timer.Start();
+            };
+            timer.Tick += delegate {
+                int left = seconds - (int)clock.Elapsed.TotalSeconds;
+                if (left <= 0) { form.Close(); return; }
+                form.Text = "Zenny Harness  /  Touchpad  /  " + left + " s  /  " + counts.Status;
+            };
+            Application.Run(form);
+            timer.Stop();
+            clock.Stop();
+        }
+        Console.WriteLine(Json(app, new {
+            status = mismatches > 0 ? "FAILED" : counts.Status, elapsedMs = clock.ElapsedMilliseconds,
+            horizontalEffects = counts.horizontal, verticalEffects = counts.vertical,
+            windowsTouchpadX = counts.touchpadX, windowsTouchpadY = counts.touchpadY,
+            panEffects = counts.pan, fractionalEffects = counts.fractional,
+            otherHardware = counts.otherHardware, unknownSource = counts.unknown,
+            injected = counts.injected, readbackMismatches = mismatches
+        }));
+        return mismatches == 0 ? 0 : 1;
+    }
+
     // Bind before the STA creates any HWNDs. Only the test process is launched.
     static void Run(Assembly app, string mode)
     {
@@ -407,7 +602,9 @@ static class DashboardDesktopTest
             uint code;
             if (!GetExitCodeProcess(child.process, out code)) throw new Win32Exception();
             var evidence = File.ReadAllText(output);
-            Console.WriteLine("{0} foregroundEndpointsEqual={1}", evidence, foreground == GetForegroundWindow());
+            if (mode == "monitors" && code == 0 && evidence.StartsWith("PASS "))
+                Console.WriteLine(evidence.Substring(5));
+            else Console.WriteLine("{0} foregroundEndpointsEqual={1}", evidence, foreground == GetForegroundWindow());
             Require(code == 0 && evidence.StartsWith("PASS "), "Worker " + mode);
         }
         finally
@@ -422,8 +619,24 @@ static class DashboardDesktopTest
     [STAThread]
     static int Main(string[] args)
     {
-        if (args.Length != 1 && args.Length != 3) return 2;
+        if (args.Length < 1 || args.Length > 3) return 2;
         var app = Assembly.LoadFrom(Path.GetFullPath(args[0]));
+        if (args.Length == 2 || (args.Length == 3 && args[1] == "--scroll"))
+        {
+            try
+            {
+                if (args.Length == 2 && args[1] == "--monitors") Run(app, "monitors");
+                else
+                {
+                    int seconds;
+                    if (args.Length != 3 || !int.TryParse(args[2], out seconds) || seconds < 1 || seconds > 300) return 2;
+                    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+                    return LiveScroll(app, seconds);
+                }
+                return 0;
+            }
+            catch (Exception e) { Console.Error.WriteLine("Display observation failed " + e.GetType().Name); return 1; }
+        }
         if (args.Length == 1)
         {
             try
@@ -439,8 +652,9 @@ static class DashboardDesktopTest
         if (!args[1].StartsWith("Zenny-") || !Guid.TryParseExact(args[1].Substring(6), "N", out id)) return 2;
         string report;
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
-        try { report = Exercise(app, args[1], args[2] != "default", args[2] == "minimized"); }
-        catch (Exception e) { report = "FAIL " + e.GetType().Name + " " + e.Message; }
+        try { report = args[2] == "monitors" ? "PASS " + Monitors(app, args[1]) :
+            Exercise(app, args[1], args[2] != "default", args[2] == "minimized"); }
+        catch (Exception e) { report = "FAIL " + e.GetType().Name + (args[2] == "monitors" ? "" : " " + e.Message); }
         using (var f = File.Open(Path.Combine(Path.GetTempPath(), args[1] + ".txt"), FileMode.CreateNew, FileAccess.Write))
         using (var writer = new StreamWriter(f)) writer.Write(report);
         return report.StartsWith("PASS ") ? 0 : 1;

@@ -19,8 +19,8 @@ def worker_id(values):
     return digest(" ".join(values).lower().encode("ascii"))
 
 
-def invoke(values, ok):
-    process = subprocess.run([sys.executable, "-I", "-B", "-S", script, source, *values],
+def invoke(values, ok, folder=None):
+    process = subprocess.run([sys.executable, "-I", "-B", "-S", script, folder or source, *values],
                              capture_output=True, timeout=30)
     assert process.returncode == (0 if ok else 1), (process.returncode, process.stdout, process.stderr)
     result = json.loads(process.stdout)
@@ -113,3 +113,122 @@ with tempfile.TemporaryDirectory() as temp:
         for key, expected_digest in json.loads(manifest.read_bytes())["pins"].items():
             assert digest(Path(key).read_bytes()) == expected_digest
 print("PASS anchored worker, dependency drift, isolated backend remap, idempotence and no overwrite")
+
+
+def reviewed(path):
+    return {"path": str(path), "sha256": digest(path.read_bytes())}
+
+
+with tempfile.TemporaryDirectory(prefix="worker migration ") as temp:
+    root = Path(temp).resolve()
+    source = root / "dispatcher"
+    shared = root / "shared"
+    source.mkdir()
+    shared.mkdir()
+    components = [source / name for name in ("manifest.json", "child-manifest.json", "child_backend.py")]
+    parent, child, backend = components
+    backend.write_bytes(b'raise AssertionError("original dispatcher")')
+    controller = shared / "controller.py"
+    controller.write_bytes(b'raise AssertionError("original controller")')
+    helper = shared / "queue.py"
+    helper.write_bytes(b'READY = True')
+    fixture = shared / "InputFixture.exe"
+    fixture.write_bytes(b"reviewed fixture")
+    evidence = shared / "prior.json"
+    evidence.write_bytes(b"archival evidence")
+    secret = shared / "account.json"
+    secret.write_bytes(b"must stay in original directory")
+    files = [helper, controller]
+    for suffix in ("exe", "json", "cs"):
+        static = shared / ("engine." + suffix)
+        static.write_bytes(suffix.encode())
+        files.append(static)
+    parent.write_bytes(encode({"pins": {str(f): digest(f.read_bytes()).upper() for f in (helper, evidence)}}))
+    child.write_bytes(encode({"pins": {str(f): digest(f.read_bytes()) for f in (backend, *files)}}))
+    expected = pins()
+    legacy = invoke(expected, True)
+    old = root / ("ZennyHarness.Worker-" + legacy["workerId"])
+    old_files = {p: p.read_bytes() for p in old.iterdir()}
+    adapted = root / "new.py"
+    adapted.write_bytes(b'''from pathlib import Path
+import runpy
+runpy.run_path(str(Path(__file__).parent / "engine" / "controller.py"))
+''')
+    replacement = root / "compat.py"
+    replacement.write_bytes(b'''from pathlib import Path
+import runpy
+root = Path(__file__).parent
+assert runpy.run_path(str(root / "queue.py"))["READY"]
+assert (root / "InputFixture.exe").read_bytes() == b"reviewed fixture"
+print("READY")
+''')
+    plan = root / "engine-map.json"
+    config = dict(files={str(f): f.name for f in files},
+                  dispatcher=reviewed(adapted), overrides={str(controller): reviewed(replacement)},
+                  extras={fixture.name: reviewed(fixture)}, evidence=[str(evidence)])
+
+    def migrate(row, ok=False):
+        plan.write_bytes(encode(row))
+        return invoke([*expected, "--engine-map", plan, digest(plan.read_bytes())], ok)
+
+    for bad in ([str(evidence)] * 2, [str(secret)], [str(helper)], [str(controller)]):
+        assert migrate(dict(config, evidence=bad))["error"] == "INVALID_EVIDENCE"
+    for bad in ({"other.exe": reviewed(fixture)}, {fixture.name: reviewed(helper)}, [],
+                {fixture.name: dict(reviewed(fixture), sha256="0" * 64)}):
+        migrate(dict(config, extras=bad))
+    for path, relative in ((secret, secret.name), (helper, "../escape.py"), (helper, "alias.py")):
+        migrate(dict(config, files={**config["files"], str(path): relative}))
+    assert not (root / "escape.py").exists()
+    for path in (adapted, replacement, fixture, helper, evidence, controller):
+        original = path.read_bytes()
+        path.write_bytes(b"changed")
+        migrate(config)
+        path.write_bytes(original)
+    invoke([*expected, "--engine-map", plan, "0" * 64], False)
+    assert list(root.glob("ZennyHarness.Worker-*")) == [old]
+    result = migrate(config, True)
+    assert result["workerId"] != legacy["workerId"]
+    assert result["engineFiles"] == 6 and result["evidenceFiles"] == 1
+    assert result["dependencies"] == {
+        "parent": {"total": 2, "external": 0, "externalPython": 0},
+        "child": {"total": 7, "external": 0, "externalPython": 0},
+    }
+    folder = root / ("ZennyHarness.Worker-" + result["workerId"])
+    engine = folder / "engine"
+    assert {f.name for f in engine.iterdir()} == {f.name for f in (*files, fixture)}
+    assert (folder / "evidence" / "0000.bin").read_bytes() == evidence.read_bytes()
+    check = [*result["runtimePins"].split(), "--check"]
+    assert invoke(check, True, folder)["dependencies"] == result["dependencies"]
+    logs = engine / "jobs"
+    logs.mkdir()
+    documents = engine / "apps-job-42"
+    documents.mkdir()
+    (documents / "result.arbitrary").write_bytes(b"example document")
+    (engine / "run-background.flag").write_bytes(b"ready")
+    (logs / "snapshot.part").write_bytes(b"pending")
+    journal = logs / "progress.jsonl"
+    journal.write_bytes(b"existing journal")
+    stamp = journal.stat().st_mtime_ns
+    assert migrate(config, True) == result and journal.stat().st_mtime_ns == stamp
+    assert pins() == expected and all(p.read_bytes() == data for p, data in old_files.items())
+    for path in (engine / "shadow.py", logs / "library.DLL", engine / "app.runtimeconfig.json",
+                 logs / "__init__.py", engine / "shadow.pyc"):
+        path.write_bytes(b"unexpected")
+        invoke(check, False, folder)
+        migrate(config)
+        assert path.read_bytes() == b"unexpected"
+        path.unlink()
+    for path in (engine / "controller.py", engine / fixture.name, folder / "evidence" / "0000.bin"):
+        original = path.read_bytes()
+        path.write_bytes(b"changed")
+        invoke(check, False, folder)
+        path.write_bytes(original)
+    # Exercise the fixture dispatcher only after the original programs have
+    # gone offline. No installed worker, session engine or device is invoked.
+    source.rename(root / "offline")
+    shared.rename(root / "history")
+    assert invoke(check, True, folder)["dependencies"] == result["dependencies"]
+    assert subprocess.check_output([sys.executable, "-I", "-B", "-S", folder / backend.name],
+                                   timeout=10).strip() == b"READY"
+    assert journal.read_bytes() == b"existing journal"
+print("PASS isolated engine, reviewed adaptations, extra pin, archived parent evidence and retained journals")

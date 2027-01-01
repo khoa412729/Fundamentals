@@ -3,6 +3,9 @@
 Run in a fresh Python process, not in an application with its own raw-input
 registrations. Read RID_HEADER only. No keys, buttons, coordinates, device
 identities, titles or clipboard data. Device events can include virtual HID.
+
+Use --summary RUN.jsonl to report the recorded batches including misses and
+unverified observations. Percentiles cover verified concurrent batches only.
 """
 import argparse
 import ctypes as c
@@ -11,6 +14,7 @@ from datetime import datetime, timezone
 import json
 import math
 from pathlib import Path
+import sys
 import time
 
 import isolation_test as iso
@@ -84,6 +88,8 @@ def exercise(exe, sha, seconds, interval, receipt):
                 time.sleep(min(1., max(0., due - time.monotonic())))
                 if receipt.with_suffix(".stop").exists():
                     return 2
+            if receipt.with_suffix(".stop").exists():
+                return 2
             try:
                 row = iso.run(exe, sha, monitor_type=DeviceMonitor)
             except Exception as error:
@@ -100,8 +106,54 @@ def exercise(exe, sha, seconds, interval, receipt):
             due = min(start + seconds, max(now, due + interval))
 
 
+def percentiles(values):
+    """Nearest-rank percentiles in milliseconds, including slow successes."""
+    ordered = sorted(values)
+    if not ordered:
+        return None
+    return dict(p50=ordered[math.ceil(len(ordered) * .50) - 1],
+                p95=ordered[math.ceil(len(ordered) * .95) - 1], maximum=ordered[-1])
+
+
+def summarize(lines):
+    # Never echo a receipt, an unexpected field, or timestamps. An incomplete
+    # final line and older receipts without process evidence stay in the count.
+    total = met = 0
+    batches = []
+    paths = {name: [] for name in iso.TASKS}
+    for line in lines:
+        total += 1
+        try:
+            row = json.loads(line)
+            timing = row["latency"]
+            ns = timing["totalNs"]
+            iso.require(row["status"] == "VERIFIED" and set(row["effectsVerified"]) == set(iso.TASKS)
+                        and row["requestOverlapMs"] > 0 and timing["processSamples"] > 0
+                        and type(ns) is int and ns > 0)
+            hit = ns <= 5_000_000_000
+            iso.require(timing["local5s"] == ("MET" if hit else "MISSED"))
+            values = [timing["paths"][name]["durationMs"] for name in paths]
+            iso.require(all(type(ms) in (int, float) and math.isfinite(ms)
+                            and 0 <= ms <= round(ns / 1e6, 3) for ms in values))
+        except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
+            continue
+        met += hit
+        batches.append(round(ns / 1e6, 3))
+        for name, value in zip(paths, values):
+            paths[name].append(value)
+    return dict(recorded=total, met5s=met, missed5s=len(batches) - met,
+                unverified=total - len(batches), allRecordedMet=bool(total and met == total),
+                localBatchMs=percentiles(batches), pathMs={name: percentiles(v) for name, v in paths.items()})
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    if sys.argv[1:2] == ["--summary"]:
+        parser.add_argument("--summary", type=Path, required=True)
+        with parser.parse_args().summary.open("rb") as source:
+            summary = summarize(source)
+        print(json.dumps(summary))
+        raise SystemExit(0 if summary["allRecordedMet"] else 2)
     parser.add_argument('exe', type=Path)
     parser.add_argument('sha256')
     parser.add_argument('receipt', type=Path)

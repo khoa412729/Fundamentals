@@ -31,7 +31,10 @@ class ViewportForm : Form, IMessageFilter
     protected void Dropdown(ComboBox box, int width)
     {
         dropdowns.Add(box, width);
-        Load += delegate { box.DropDownWidth = Math.Max(1, (int)Math.Round(width * CurrentAutoScaleDimensions.Width / 96)); };
+        Load += delegate {
+            double dpi = currentDpi == 0 ? CurrentAutoScaleDimensions.Width : currentDpi;
+            box.DropDownWidth = Math.Max(1, (int)Math.Round(width * dpi / 96));
+        };
     }
 
     void Snapshot()
@@ -40,6 +43,15 @@ class ViewportForm : Form, IMessageFilter
         initialClient = userClient = lastClient = ClientSize;
         foreach (Control c in Controls)
             layout.Add(c, new Item { Bounds = c.Bounds, Anchor = c.Anchor, Font = c.Font });
+        TrackScrolling(initialDpi);
+    }
+
+    // A scrollable surface can also use the wheel/gesture router without
+    // enabling the adaptive form layout or rewriting its AutoScroll bounds.
+    internal void TrackScrolling(int dpi)
+    {
+        currentDpi = dpi;
+        if (filtering) return;
         Application.AddMessageFilter(this);
         filtering = true;
     }
@@ -170,11 +182,24 @@ class ViewportForm : Form, IMessageFilter
         finally { adjusting = false; }
     }
 
+    // Framework autoscaling can start with the primary display's DPI when
+    // the first window is on another monitor. Reconcile with this HWND.
+    internal void SyncMonitor()
+    {
+        if (initialDpi == 0 || !IsHandleCreated || adjusting || WindowState != FormWindowState.Normal) return;
+        int actual;
+        try { actual = (int)Dashboard.WindowDpi(Handle); }
+        catch (EntryPointNotFoundException) { return; }
+        if (actual > 0 && actual != currentDpi)
+            Retarget(actual, Bounds, Screen.FromHandle(Handle).WorkingArea);
+    }
+
     protected override void OnResizeEnd(EventArgs e)
     {
         base.OnResizeEnd(e);
         if (initialDpi != 0 && !adjusting && WindowState == FormWindowState.Normal)
         {
+            SyncMonitor();
             var area = Screen.FromHandle(Handle).WorkingArea;
             if (AutoScroll || Size.Width > area.Width || Size.Height > area.Height) Fit(area);
         }
@@ -195,6 +220,26 @@ class ViewportForm : Form, IMessageFilter
     static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] static extern bool GetGestureInfo(IntPtr handle, ref GestureInfo info);
     [DllImport("user32.dll")] static extern bool CloseGestureInfoHandle(IntPtr handle);
+
+    // Optional integration-test observer on one form. Do not inspect input
+    // origin without a subscriber. Report only effects, never positions.
+    internal Action<string, string, bool, bool> ScrollEffect { get; set; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct Source { public uint device, origin; }
+    [DllImport("user32.dll")] static extern bool GetCurrentInputMessageSource(out Source source);
+
+    static string InputSource()
+    {
+        Source source;
+        try { if (!GetCurrentInputMessageSource(out source)) return "UNKNOWN"; }
+        catch (EntryPointNotFoundException) { return "UNKNOWN"; }
+        if (source.origin == 2) return "INJECTED"; // IMO_INJECTED
+        if (source.origin != 1) return "UNKNOWN"; // IMO_HARDWARE required
+        // Some drivers identify touchpad wheels as a mouse. Never infer a
+        // touchpad from a fractional delta or from installed devices.
+        return source.device == 0x10 ? "TOUCHPAD" : "OTHER_HARDWARE";
+    }
 
     void MoveBy(int dx, int dy)
     {
@@ -258,14 +303,33 @@ class ViewportForm : Form, IMessageFilter
 
     bool ScrollMessage(ref Message m)
     {
-        if (!AutoScroll) return false;
-        if (m.Msg == Wheel || m.Msg == HorizontalWheel)
-            return ScrollWheel(m.Msg, (int)(m.WParam.ToInt64() & 0xffff), unchecked((short)(m.WParam.ToInt64() >> 16)));
-        if (m.Msg != Gesture) return false;
-        var info = new GestureInfo { size = (uint)Marshal.SizeOf(typeof(GestureInfo)) };
-        if (!GetGestureInfo(m.LParam, ref info) || info.id != 4) return false; // GID_PAN
-        try { Pan(new Point(info.x, info.y), (info.flags & 1) != 0, (info.flags & 4) != 0); }
-        finally { CloseGestureInfoHandle(m.LParam); }
+        if (!AutoScroll || (m.Msg != Wheel && m.Msg != HorizontalWheel && m.Msg != Gesture)) return false;
+        var observe = ScrollEffect;
+        string kind = "PAN", source;
+        var before = observe == null ? Point.Empty : AutoScrollPosition;
+        if (m.Msg == Gesture)
+        {
+            var info = new GestureInfo { size = (uint)Marshal.SizeOf(typeof(GestureInfo)) };
+            if (!GetGestureInfo(m.LParam, ref info) || info.id != 4) return false; // GID_PAN
+            source = observe == null ? null : InputSource();
+            try { Pan(new Point(info.x, info.y), (info.flags & 1) != 0, (info.flags & 4) != 0); }
+            finally { CloseGestureInfoHandle(m.LParam); }
+        }
+        else
+        {
+            long xy = m.LParam.ToInt64();
+            var point = PointToClient(new Point(unchecked((short)xy), unchecked((short)(xy >> 16))));
+            if (!ClientRectangle.Contains(point)) return false;
+            source = observe == null ? null : InputSource();
+            int delta = unchecked((short)(m.WParam.ToInt64() >> 16));
+            if (!ScrollWheel(m.Msg, (int)(m.WParam.ToInt64() & 0xffff), delta)) return false;
+            kind = delta % 120 == 0 ? "WHEEL" : "FRACTIONAL";
+        }
+        if (observe != null)
+        {
+            var after = AutoScrollPosition;
+            if (before != after) observe(source, kind, before.X != after.X, before.Y != after.Y);
+        }
         return true;
     }
 
@@ -338,6 +402,7 @@ sealed class Dashboard : ViewportForm
             if (form.WindowState != FormWindowState.Normal || form.ClientSize.IsEmpty) return;
             form.Resize -= fit;
             FitWorkArea(form, Screen.FromHandle(form.Handle).WorkingArea);
+            ((ViewportForm)form).SyncMonitor();
         };
         form.Load += delegate {
             form.Resize += fit;

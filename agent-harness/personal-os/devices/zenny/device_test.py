@@ -134,7 +134,59 @@ print(json.dumps({"status":"VERIFIED","state":{"live":False,"health":{"state":"S
     assert checked["status"] == "VERIFIED" and checked["runtime"]["profile"] == "DEDICATED", checked
     status = call("status")["agent"]
     assert status["worker"] == "LIVE_IDLE_REPORTED" and status["dedicated"] and status["child_pins"] == 2
+    assert not status["packaged_engine"]
     engine.write_bytes(b"changed")
     assert call("status")["agent"] is None
     call("child", "status", ok=False)
-print("PASS independent runtime, changed bindings, unsupported route and embedded handoff")
+    # Switch to an engine that can run with all shared source paths gone.
+    before = digest(exe)
+    worker.mkdir()
+    module = root / "queue_cli.py"
+    module.write_bytes(b"READY = True")
+    backend.write_text("""import json, os, runpy, sys
+from pathlib import Path
+assert sys.argv[1:] == ["status"]
+assert os.environ.get("PYTHONDONTWRITEBYTECODE") == "1"
+module = Path(__file__).parent / "engine" / "queue_cli.py"
+assert runpy.run_path(str(module))["READY"]
+try:
+    with module.open("ab"):
+        raise AssertionError("engine left writable during dispatch")
+except PermissionError:
+    pass
+print(json.dumps({"status":"VERIFIED","state":{"live":True,"health":{"state":"IDLE"}}}))
+""", encoding="utf-8")
+    parent.write_bytes(json.dumps(dict(pins={str(module): digest(module)})).encode())
+    child.write_bytes(json.dumps(dict(pins={str(backend): digest(backend), str(module): digest(module)})).encode())
+    plan = root / "engine-plan.json"
+    plan.write_bytes(json.dumps(dict(files={str(module): module.name})).encode())
+    package = json.loads(subprocess.check_output([py, "-I", "-B", "-S", packer, worker,
+                                                 *map(digest, components), "--engine-map", plan, digest(plan)]))
+    assert not any(row["external"] for row in package["dependencies"].values())
+    worker.rename(root / "retired")
+    module.unlink()
+    subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File", installer,
+                    "-Directory", app, "-PythonPath", py, "-PythonSha256", digest(py),
+                    "-RuntimePins", package["runtimePins"], "-WorkerId", package["workerId"]], check=True, timeout=90)
+    private = root / ("ZennyHarness.Worker-" + package["workerId"]) / "engine"
+    (private / "apps-job-42").mkdir()
+    (private / "apps-job-42" / "output.arbitrary").touch()
+    journal = private / "jobs.jsonl"
+    journal.write_bytes(b"journal")
+    (private / "finish.flag").touch()
+    (private / "record.part").touch()
+    checked = deployment_audit.audit(app, digest(exe), call("native-status")["version"], before, runtime=True)
+    assert checked["status"] == "VERIFIED", checked
+    status = call("status")["agent"]
+    assert status["packaged_engine"] and status["worker"] == "LIVE_IDLE_REPORTED"
+    (private / "shadow").mkdir()
+    for extra in (private / "shadow" / "__init__.py", private / "shadow.DLL", private / "shadow.pyc"):
+        extra.touch()
+        call("child", "status", ok=False)
+        assert call("status")["agent"] is None
+        extra.unlink()
+    assert call("child", "status")["status"] == "VERIFIED"
+    (private / module.name).write_bytes(b"READY = False")
+    call("child", "status", ok=False)
+    assert journal.read_bytes() == b"journal"
+print("PASS independent runtime, packaged engine, changed bindings, unsupported route and embedded handoff")

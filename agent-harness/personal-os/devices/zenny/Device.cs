@@ -37,6 +37,53 @@ static class Device
             if (!String.Equals(Zenny.Hash(stream), expected, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Device binding changed");
     }
 
+    // Session journals may change independently of the package. Inspect
+    // names and attributes only, while executable inputs stay hash-locked.
+    // Keep the accepted data suffixes aligned with pack_worker.check_state.
+    static readonly HashSet<string> StateTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
+        ".json", ".jsonl", ".log", ".txt", ".tmp", ".lock", ".bak", ".pid",
+        ".csv", ".tsv", ".png", ".bmp", ".jpg", ".jpeg", ".webp", ".db",
+        ".sqlite", ".sqlite3", ".pending", ".partial", ".done", ".ready",
+        ".lease", ".marker", ".sha256", ".md", ".bin", ".flag", ".part",
+        ".docx", ".xlsx", ".pptx", ".pdf", ".rtf", ".zip"
+    };
+
+    static void CheckEngine(string engine, HashSet<string> pinned)
+    {
+        var dirs = new Stack<DirectoryInfo>();
+        dirs.Push(new DirectoryInfo(engine));
+        while (dirs.Count > 0)
+        {
+            var directory = dirs.Pop();
+            FileSystemInfo[] entries;
+            try { entries = directory.GetFileSystemInfos(); }
+            catch (DirectoryNotFoundException)
+            {
+                if (directory.FullName == engine) throw;
+                continue; // Transient state disappeared. Pinned files are held above.
+            }
+            foreach (var item in entries)
+            {
+                if (pinned.Contains(item.FullName)) continue;
+                string name = item.Name.ToLowerInvariant();
+                if ((item.Attributes & FileAttributes.ReparsePoint) != 0 ||
+                    name.TrimEnd('.', ' ') != name || name == "__pycache__" ||
+                    name.EndsWith(".local", StringComparison.Ordinal) ||
+                    name.EndsWith(".deps.json", StringComparison.Ordinal) ||
+                    name.EndsWith(".runtimeconfig.json", StringComparison.Ordinal))
+                    throw new InvalidDataException("Unexpected worker entry");
+                if (item is DirectoryInfo)
+                {
+                    // Generated output folders like apps-job-* cannot be named
+                    // in a Python import statement. Leave their contents alone.
+                    if (!name.Contains("-")) dirs.Push((DirectoryInfo)item);
+                }
+                else if (!StateTypes.Contains(item.Extension) && name != "stop" && name != "ready")
+                    throw new InvalidDataException("Unexpected worker file");
+            }
+        }
+    }
+
     static string Interpreter(BoundTask.LocalFiles guard, string[] pins)
     {
         if (pins == null || (pins.Length != 3 && pins.Length != 5 && pins.Length != 6)) throw new InvalidOperationException();
@@ -90,6 +137,7 @@ static class Device
             string py = Interpreter(guard, pins);
             int parentCount = 0, childCount = 0;
             string runtime = null;
+            bool packagedEngine = false;
             var json = new JavaScriptSerializer();
             if (!handoff)
             {
@@ -102,16 +150,24 @@ static class Device
                     Hold(guard, Path.Combine(runtime, Components[i]), pins[i + 2]);
                 // Pin the transitive worker inputs for the entire operation,
                 // including the interval after the dispatcher's own preflight.
+                string engine = Path.Combine(runtime, "engine");
+                var pinned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 for (int i = 0; i < 2; i++)
                 {
                     var manifest = json.Deserialize<Map>(File.ReadAllText(Path.Combine(runtime, Components[i])));
                     var files = (Map)manifest["pins"];
                     if (files.Count == 0) throw new InvalidDataException();
                     foreach (var pair in files)
+                    {
                         Hold(guard, pair.Key, pair.Value as string);
+                        if (pins.Length == 6 && String.Equals(Path.GetDirectoryName(pair.Key), engine,
+                            StringComparison.OrdinalIgnoreCase)) pinned.Add(pair.Key);
+                    }
                     if (i == 0) parentCount = files.Count;
                     else childCount = files.Count;
                 }
+                packagedEngine = pinned.Count > 0;
+                if (packagedEngine) CheckEngine(engine, pinned);
             }
             var command = new StringBuilder("-I -B -S -X utf8 ");
             command.Append(handoff ? "-" : Quote(Path.Combine(runtime, Components[2])));
@@ -126,6 +182,7 @@ static class Device
                 StandardOutputEncoding = Encoding.UTF8
             };
             WorkerEnvironment.Apply(info);
+            if (packagedEngine) info.EnvironmentVariables["PYTHONDONTWRITEBYTECODE"] = "1";
             using (var p = Process.Start(info))
             {
                 var output = p.StandardOutput.ReadToEndAsync();
@@ -186,7 +243,7 @@ static class Device
                     "BUSY".Equals(mode) ? "LIVE_BUSY_REPORTED" :
                     "READY".Equals(mode) ? "LIVE_READY_REPORTED" : "LIVE_HEALTH_UNCONFIRMED";
                 return new Map { {"parent_verified",true}, {"pins",parentCount},
-                    {"child_pins",childCount}, {"dedicated",pins.Length == 6},
+                    {"child_pins",childCount}, {"dedicated",pins.Length == 6}, {"packaged_engine",packagedEngine},
                     {"child_query_verified",verified}, {"worker",worker},
                     {"stopped_reported",verified && "STOPPED".Equals(mode)}, {"entrypoint","harness"} };
             }
