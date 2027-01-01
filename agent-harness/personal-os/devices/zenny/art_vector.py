@@ -47,6 +47,120 @@ def silhouette(path, tolerance):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><path fill-rule="evenodd" d="{" ".join(shape)}"/></svg>'
 
 
+def _vector_palette(root, colors):
+    # Simultaneous replacement leaves references, text and IDs alone.
+    if not all(isinstance(c, str) and re.fullmatch('#[0-9a-fA-F]{6}', c)
+               for pair in colors.items() for c in pair):
+        raise ValueError('Palette entries must use #RRGGBB')
+    replacements = {a.lower(): b for a, b in colors.items()}
+    if len(replacements) != len(colors):
+        raise ValueError('Ambiguous palette entry')
+    for element in root.iter():
+        for paint in ('fill', 'stroke', 'stop-color'):
+            key = element.get(paint, '').lower()
+            if key in replacements:
+                element.set(paint, replacements[key])
+
+
+def _vector_type(inkscape, config, root, ids, ns, out):
+    """Fit live text using ink bearings from the same renderer as the proofs."""
+    import tempfile
+    import unicodedata
+
+    def numbers(values, count):
+        if (not isinstance(values, list) or len(values) != count
+                or any(type(x) not in (int, float) or not math.isfinite(x) for x in values)):
+            raise ValueError('Expected finite typography dimensions')
+        return values
+
+    def alignment(kind, choices):
+        if kind not in choices:
+            raise ValueError('Choose ' + ', '.join(choices))
+        return choices.index(kind) / 2
+
+    sheet = ET.Element(ns+'svg')
+    jobs, scales = [], {}
+    for block in config['blocks']:
+        name, role = block['id'], block['style']
+        if (not isinstance(name, str) or not re.fullmatch(r'[\w.-]+', name)
+                or name in ids or role not in config['styles']):
+            raise ValueError('Specify a new block id and a declared style')
+        ids.add(name)
+        style = config['styles'][role]
+        family, fill = style['family'], style['fill']
+        size, tracking, word, leading = numbers([style['size'], style.get('tracking', 0),
+                                                style.get('wordSpacing', 0), style.get('leading', 1.2)], 4)
+        weight, italic = style.get('weight', 400), style.get('italic', False)
+        if (not re.fullmatch(r'[\w .-]+', family) or not family.strip()
+                or not re.fullmatch('#[0-9a-fA-F]{6}', fill)
+                or type(weight) is not int or weight not in range(100, 901, 100)
+                or type(italic) is not bool or size <= 0 or leading <= 0):
+            raise ValueError('Check font family, color, weight, italic, size and leading')
+        x, y, w, h = numbers(block['box'], 4)
+        dx, dy = numbers(block.get('nudge', [0, 0]), 2)
+        ax = alignment(block.get('align', 'left'), ['left', 'center', 'right'])
+        ay = alignment(block.get('vertical', 'top'), ['top', 'middle', 'bottom'])
+        baseline = numbers([block['baseline']], 1)[0] + dy if 'baseline' in block else None
+        copy = unicodedata.normalize('NFC', block['text']).splitlines()
+        if not copy or not all(line.strip() for line in copy) or min(w, h) <= 0:
+            raise ValueError('Use nonempty text lines and a positive box')
+        lines = []
+        for line in copy:
+            attrs = {'font-family': family, 'font-size': str(size), 'font-weight': str(weight),
+                     'font-style': 'italic' if italic else 'normal', 'letter-spacing': str(size*tracking),
+                     'word-spacing': str(size*word), 'text-anchor': 'start', 'stroke': 'none', 'fill': fill}
+            node = ET.SubElement(sheet, ns+'text', attrs, id=f'ink{len(sheet)}', x='0', y='0')
+            node.text = line
+            lines.append(node)
+        jobs.append(dict(name=name, role=role, lines=lines, size=size, step=size*leading,
+                         x=x+dx, y=y+dy, w=w, h=h, ax=ax, ay=ay, baseline=baseline))
+    if not jobs:
+        raise ValueError('Specify text blocks')
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        probe = Path(tmp)/'type.svg'
+        ET.ElementTree(sheet).write(probe, encoding='utf-8')
+        query = subprocess.run([inkscape, str(probe), '--query-all'], check=True,
+                               stdin=subprocess.DEVNULL, capture_output=True).stdout
+    ink = {}
+    for row in query.decode('utf8').splitlines():
+        key, *values = row.split(',')
+        if key.startswith('ink'):
+            ink[key] = numbers(list(map(float, values)), 4)
+    for job in jobs:
+        name, role, lines, step = job['name'], job['role'], job['lines'], job['step']
+        if any(t.get('id') not in ink for t in lines):
+            raise ValueError('Missing text in Inkscape query for ' + name)
+        bounds = [ink[t.get('id')] for t in lines]
+        width = max(b[2] for b in bounds)
+        top = min(b[1]+i*step for i,b in enumerate(bounds))
+        height = max(b[1]+b[3]+i*step for i,b in enumerate(bounds)) - top
+        if min(width, height) <= 0:
+            raise ValueError('No measurable type in ' + name)
+        scales[role] = min(scales.get(role, 1), job['w']/width, job['h']/height)
+        job.update(bounds=bounds, width=width, top=top, height=height)
+
+    evidence = []
+    for job in jobs:
+        name, role, lines, step = job['name'], job['role'], job['lines'], job['step']
+        bounds, width, top, height = job['bounds'], job['width'], job['top'], job['height']
+        scale, ax = scales[role], job['ax']
+        left = job['x'] + (job['w']-scale*width)*ax
+        upper = job['y'] + (job['h']-scale*height)*job['ay']
+        if job['baseline'] is not None:
+            upper = job['baseline'] + scale*top
+        group = ET.SubElement(root, ns+'g', id=name, transform=f'translate({left} {upper}) scale({scale})')
+        for i, (node, (bearing, _, span, _)) in enumerate(zip(lines, bounds)):
+            del node.attrib['id']
+            node.set('x', str((width-span)*ax-bearing))
+            node.set('y', str(i*step-top))
+            group.append(node)
+        gaps = [step+b[1]-a[1]-a[3] for a,b in zip(bounds, bounds[1:])]
+        evidence.append(dict(id=name, style=role, size=job['size']*scale, baseline=upper-scale*top,
+                             ink=[left, upper, scale*width, scale*height],
+                             lineGaps=[gap*scale for gap in gaps]))
+    return evidence
+
+
 def vector_set(inkscape, recipe, inputs, out):
     from PIL import Image, ImageStat
     svg = (inputs['svg'].read_text(encoding='utf-8-sig') if 'svg' in inputs else
@@ -78,8 +192,11 @@ def vector_set(inkscape, recipe, inputs, out):
                 name=='href' and not re.fullmatch(r'#[\w.-]+',v) or
                 re.search(r'url|[\\:@]|/\*',clean,re.I)):
                 raise ValueError('Use presentation attributes and local fragment references')
+    typography = (_vector_type(inkscape, recipe['typography'], root, ids, ns, out)
+                  if 'typography' in recipe else [])
+    _vector_palette(root, recipe.get('palette', {}))
     path = out/'editable.svg'
-    ET.ElementTree(root).write(path,encoding='utf8')
+    ET.ElementTree(root).write(path,encoding='utf-8')
     def invoke(*args):
         return subprocess.run([inkscape,str(path),*args],check=True,stdin=subprocess.DEVNULL,
                               capture_output=True).stdout
@@ -142,4 +259,4 @@ def vector_set(inkscape, recipe, inputs, out):
                                    lumaDeviation=ImageStat.Stat(flat.convert('L')).stddev[0]))
     if not proofs:
         raise ValueError('Choose delivery sizes and backgrounds')
-    return dict(main='editable.svg',bounds=bounds,proofs=proofs,booleans=performed)
+    return dict(main='editable.svg',bounds=bounds,proofs=proofs,booleans=performed,typography=typography)
