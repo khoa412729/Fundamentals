@@ -26,9 +26,23 @@ Run [studies/brush.json](../studies/brush.json) through the installed Art Studio
 | `taper` | Fraction 0–1 of a sinusoidal pressure envelope across samples. A two-point line receives a midpoint. Custom per-vertex pressure and opacity still apply. |
 | `op: "marks"` | `paths` holds a list of paths following the existing `stroke` convention. Shares style, chooses a seeded palette entry per mark, supports `line`, `spline` and cubic `bezier`. Each mark is a logical stroke for replay and cancellation. |
 
-Use `rotate`, `taper` and `marks` in PHYSICAL_PAINT too. The default dry worker still rejects native parameters and selection. A wet plan adds selection and its own tip angle. A Krita plan with a verified Blender parent can place the correction over that render. For an existing painting, use a registered PNG ground in the draft below, or move only the correction layers into a copy of the KRA. Do not paint on the locked original.
+Use `rotate`, `taper` and `marks` in PHYSICAL_PAINT too. Dry painting accepts a polygon selection and its own bristle settings. A wet plan adds selection and its own tip angle. A Krita plan with a verified Blender parent can place the correction over that render. For an existing painting, use a registered PNG ground in the draft below, or move only the correction layers into a copy of the KRA. Do not paint on the locked original.
 
 Try [glaze.json](../studies/glaze.json) for native glazing. The optional top-level `layerStyles` map uses exact plan layer names, for example `{"Study":{"opacity":0.75,"blend":"multiply"}}`. Choose normal, multiply, screen or overlay. Opacity scales the entire painted pass, including overlapping strokes. The worker sets the composite mode and rounded byte opacity on each styled paint layer, reads them back, and saves the KRA. Check that the screen pass keeps colour in the highlights. Use the native worker for styled plans.
+
+## Revisions and large canvases
+
+For a PNG whose dimensions differ from the canvas, choose the frame first. Omit `plateFit` for an exact match. Use `contain` for a centered image with transparent margins, `cover` to crop from the center or `stretch` to scale axes independently. The plan canvas determines stroke placement and brush widths. Preserve the source. Compare face shape and horizon before accepting any stretch.
+
+To continue a verified Krita job use `art plan FILE SHA256 PARENT` with matching `canvas` and `"nativeSource":true`. The worker opens the copied KRA, checks the projection against the parent PNG, clears any old active selection on the copy and paints into a fresh revision group. It does not merge or repaint parent layers. For an alternative branch reuse the parent. New jobs record available preset names in `presets.json`. Inspect that local file before choosing a brush. A native job can include the following style on a layer named Light.
+
+```json
+{"layerStyles":{"Light":{"group":"Reflections","blend":"screen","opacity":0.6,"mask":[[0,0.6],[1,0.6],[1,1],[0,1]]}}}
+```
+
+A layer mask keeps the underlying stroke editable. A plan selection clips new paint and verifies unchanged pixels outside. Name groups in stacking order. Further strokes on a layer reuse its place. No tablet tilt is simulated in Krita. Check `parentReopened`, the source digest, the group and individual mask in the new KRA. Preserve an unexpected projection and inspect the job before retrying.
+
+For dry bristles vary `load` (1), `grain` (.45), `split` (0) and `drag` (0) from zero to one. Drag carries a little underlying color forward independently along each hair. Split breaks a wide stroke into streaks. Try short, dense, low-split marks at an eye and longer, more depleted marks along a turning wing. Reduce pressure where a contour should disappear against similar values. Keep a recognizable silhouette at thumbnail size. At 4K increase widths to match the design scale and select a batch interval useful for review. Checkpoints are previews. Inspect final.png or individual ORA passes for actual detail.
 
 ## Wet passes on the local CPU
 
@@ -40,6 +54,8 @@ Run [wet.json](../studies/wet.json) through the same Art Studio plan/run pathway
 - Inspect the poppy silhouettes at thumbnail size before adding anthers. In this study the first pass needed stronger orange petal edges and a connected stem. Protect the paper gaps while making that correction. Compare the dark centre with the competing stems.
 
 The nib samples pre-stroke colour across its width and carries pigment between dabs. Mixing uses an RGB density approximation. Local exchange moves premultiplied colour between neighbours. The model omits spectral transport, paper relief and full fluid dynamics. Heavy overlapping marks cost CPU time. Probe a small swatch before committing to a large study.
+
+A wet plan may carry a local MyPaint v3 JSON definition as `brushes.NAME` and set `"brush":"NAME"` on an operation. Include the parsed object, never a filename. Preserve the original resource and license locally. Omit width for the preset diameter or specify the diameter at full pressure. The worker reads logarithmic radius and opacity pressure curves, ellipse ratio, angle, hardness and smudge. Per-operation water, pickup, rotation and tilt override those last parameters. Test a swatch. Inputs such as speed, random variation and tablet direction, custom dynamics, erasing and the MyPaint engine's exact response are not reproduced. [Engineering and upstream notes](../ART-PAINT-150.md).
 
 ## Layered drafts and targeted correction
 
@@ -71,10 +87,10 @@ From this source directory use Python with Pillow, plus Tk for the window.
 python -B art_paint.py edit --size 800 600
 python -B art_paint.py edit STUDY/editable.ora
 python -B art_paint.py revise STUDY/editable.ora NEW --opacity 0 0.6 --hide 1
-python -B art_paint.py revise NEW/editable.ora NEXT --add OTHER/editable.ora
+python -B art_paint.py revise NEW/editable.ora NEXT --add OTHER/editable.ora --blend 0 screen --offset 0 5 -2
 ```
 
-Drag to paint. Colour, width and water affect new marks. The final wet mark
+Drag to paint. Colour, width, water, load, tilt and angle affect new marks. Choose New paint layer to seal the current pass on the next stroke. The final wet mark
 replaces the guide line on release. Use the layer controls to hide, fade or
 reorder passes. Save into a **new folder** before closing. It contains
 editable.ora, final.png and revision.json with input and output digests.
@@ -84,7 +100,7 @@ shift RGB by one level after applying layer opacity.
 
 Layer indices start at zero on top, after additions. Adding a same-size study
 places the paint above existing layers without its Paper. Only the flat,
-full-canvas, normal-blend ORA files created here are supported by this editor.
+full-canvas ORA layers created here are supported by this editor. Offsets keep source pixels intact. Choose normal, multiply, screen or overlay in the blend list.
 Open other archives in the appropriate host. For a scriptable check run
 `python -B art_paint_test.py`.
 
@@ -112,7 +128,7 @@ In a local 1200×800 study, distant mist cut a horizontal gap through a sail and
 
 ## Upgrade and recovery
 
-Use the [existing installation procedure](../ART-STUDIO.md#test-install-and-continue) for new profiles. For a known 1.2.0 or 1.3.0 plugin use the same trusted checkout and line endings as the new build. Finish active jobs and close Krita first. From that checkout run the following with an unused private backup directory outside the repository and plugin. The script checks both prior source digests, saves their exact bytes, replaces only those two files, and checks readback. It leaves the descriptor and other plugins alone.
+Use the [existing installation procedure](../ART-STUDIO.md#test-install-and-continue) for new profiles. For a known 1.2.0, 1.3.0 or 1.4.x plugin use the same trusted checkout and line endings as the new build. Finish active jobs and close Krita first. From that checkout run the following with an unused private backup directory outside the repository and plugin. The script checks both prior source digests, saves their exact bytes, replaces only those two files, and checks readback. It leaves the descriptor and other plugins alone.
 
 ```powershell
 & $python -B upgrade_art_plugin.py upgrade $backup
@@ -136,6 +152,6 @@ These are source samples and independent implementations. No third-party artwork
 | [FairCat-GD/krita-art-mcp](https://github.com/FairCat-GD/krita-art-mcp/tree/5999fe81873b15507fe001d6cb5ef64678dba7a8) · GPL-3.0-or-later | `krita_adapter/painting.py`, `selections.py` and `tests/plugin/test_painting.py` motivate checking preset state, masks and target. Check compositing on re-open, since `bridge_core/saving.py` illustrates the risks of intermediate ORA conversion. Implement directly with PyKrita in the existing private worker. No MCP server, socket or second document manager. |
 | [Coly010/rtistree](https://github.com/Coly010/rtistree/tree/d79258ee6707cbc4809f0eb6d636c6c65159ffbf) · MIT core, separate third-party notices | `src/raster-studio.ts` interpolates pressure for dabs. The wet worker carries leftover spacing across path segments, interpolating pressure and flow at travelled distance. Masked-vase benchmark separates before, after and evidence. Implement independent ellipse sweeps, seeded hair loading and an editable ORA stack. Omit its canvas runtime and bundled resources. |
 | [yak1234/toska](https://github.com/yak1234/toska/tree/87f1b6a251458d486764c18469525366d46cca5a) · GPL-3.0-or-later application, mixed component licenses | `gesture-strokes.ts` separates form, taper and region. `libs/libkis/Node.cpp` carries tilt in a richer polyline method. Use a tensor field and tapered marks locally. The distinction between optical and RGB mixing in `colour-mixing/mix.ts` informs our independent density approximation. Omit third-party lookup tables. Keep stock Krita. No fork or claims of native tablet tilt. |
-| [mypaint/libmypaint](https://github.com/mypaint/libmypaint/tree/d5a88fbe6649d5ec776bc42ec8c1f4bb29d7fd7f) · ISC | `mypaint-brush.c` separates brush state and smudge buckets. Follow the role of `update_smudge_color` in refreshing a carried colour. Independently sample three taps across the nib, decay moisture by stroke age, and exchange pigment only inside the pass. Native MyPaint brush files remain unsupported. No extra C library. |
+| [mypaint/libmypaint](https://github.com/mypaint/libmypaint/tree/d5a88fbe6649d5ec776bc42ec8c1f4bb29d7fd7f) · ISC | `mypaint-brush.c` separates brush state and smudge buckets. Follow the role of `update_smudge_color` in refreshing a carried colour. Independently sample three taps across the nib, decay moisture by stroke age, and exchange pigment only inside the pass. Current v3 subset and limitations appear above. No extra C library. |
 
 Run `python -B art_brush_test.py`, `python -B art_retouch_test.py`, `python -B art_test.py` and `node scene_study/emblem_test.cjs`. The source tests cover mask bytes, reconstruction from individual ORA layers, rejection, replay inputs and recovery after a failed second file replacement. They cannot establish the active Windows plugin state.
