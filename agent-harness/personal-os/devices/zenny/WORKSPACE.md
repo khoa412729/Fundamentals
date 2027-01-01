@@ -1,4 +1,4 @@
-# Windows workspace 1.3.0
+# Windows workspace 1.4.0
 
 Open **Art Studio** for a study, project or analysis job. Choose **Guides**
 to browse embedded references and **Assets** for an explicitly selected

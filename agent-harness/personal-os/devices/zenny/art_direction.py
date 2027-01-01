@@ -54,7 +54,7 @@ def revise(root, options):
     """Apply a local Lab grade. The artist chooses the region and intent."""
     options = dict(options)
     edit = options.pop('revision')
-    if set(edit) - {'lightness', 'chroma', 'feather', 'preserve'}:
+    if set(edit) - {'lightness', 'chroma', 'feather', 'preserve', 'polygon'}:
         raise ValueError('Unknown revision parameter')
     lift, chroma, feather = [edit.get(k, default) for k, default in
                              [('lightness', 0), ('chroma', 1), ('feather', 0)]]
@@ -70,6 +70,17 @@ def revise(root, options):
     x, y, r, b = rect(options['focus'], w, h)
     mask = np.zeros((h, w), np.uint8)
     mask[y:b, x:r] = 1
+    if 'polygon' in edit:
+        points = edit['polygon']
+        if (not isinstance(points, list) or len(points) < 3
+                or any(not isinstance(pt, list) or len(pt) != 2
+                       or any(type(n) not in (float, int) or not 0 <= n <= 1 for n in pt)
+                       for pt in points)):
+            raise ValueError('Expected normalized vertices in image coordinates')
+        ring = np.minimum(np.array(points) * [w, h], [w-1, h-1]).astype(np.int32)
+        if not cv2.contourArea(ring):
+            raise ValueError('Empty polygon')
+        mask &= cv2.fillPoly(np.zeros_like(mask), [ring], 1)
     for box in edit.get('preserve', []):
         i, j, k, l = rect(box, w, h)
         mask[j:l, i:k] = 0
@@ -80,6 +91,8 @@ def revise(root, options):
         distance = cv2.distanceTransform(np.pad(mask, 1), cv2.DIST_L2, cv2.DIST_MASK_PRECISE)[1:-1, 1:-1]
         t = np.minimum(distance / feather, 1)
         amount = t*t*(3-2*t)
+    weight = np.rint(amount*255).astype(np.uint8)
+    amount = weight.astype(np.float32) / 255
     color = raw[y:b, x:r, :3]
     lab = cv2.cvtColor(color.astype(np.float32)/255, cv2.COLOR_BGR2Lab)
     mix = amount[y:b, x:r]
@@ -91,22 +104,22 @@ def revise(root, options):
         result[y:b, x:r, :3][mix>0] = graded[mix>0]
     changed = np.any(raw != result, axis=2)
     view = root / 'mask.png'
-    view.write_bytes(cv2.imencode('.png', np.rint(amount*255).astype(np.uint8))[1].tobytes())
-    final = root / 'final.png'
+    with view.open('xb') as f:
+        f.write(cv2.imencode('.png', weight)[1].tobytes())
     data = cv2.imencode('.png', result)[1].tobytes()
-    with final.open('xb') as f:
-        f.write(data)
-    after, updated = analyze(final, **options)
+    after, updated = analyze(data, **options)
     # Compare at the same delivery scale. Both images are already encoded PNG.
     panels = [cv2.imdecode(np.frombuffer(s, np.uint8), cv2.IMREAD_COLOR) for s in (sheet, updated)]
-    (root/'review.png').write_bytes(cv2.imencode('.png', np.vstack(panels))[1].tobytes())
+    with (root/'review.png').open('xb') as f:
+        f.write(cv2.imencode('.png', np.vstack(panels))[1].tobytes())
     return dict(before=before, after=after, changed=int(changed.sum()),
-                outsideChanged=int(changed[mask==0].sum())), data
+                outsideChanged=int(changed[weight==0].sum())), data
 
 
 def analyze(source, width, ground="808080", focus=None):
     # Reading via bytes also handles non-ASCII paths on Windows.
-    img = cv2.imdecode(np.frombuffer(Path(source).read_bytes(), np.uint8), cv2.IMREAD_UNCHANGED)
+    data = source if isinstance(source, bytes) else Path(source).read_bytes()
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_UNCHANGED)
     if img is None or img.dtype != np.uint8:
         raise ValueError("Expected an 8-bit image")
     if img.ndim == 2:

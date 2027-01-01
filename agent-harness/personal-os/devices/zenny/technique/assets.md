@@ -43,15 +43,30 @@ python art_assets.py add PACK SOURCE_PAGE LICENSE "Author and required credit"
   For an actual need, Bool Tool assists cuts, F2 fills topology, TinyCAD
   resolves intersections and MPFB supplies editable human assets. Inspect
   each asset pack license separately. Avoid duplicate LoopTools and Extra Mesh.
-- For `find kenney`, `quaternius`, `opengameart`, `material` or `krita`, use
-  the returned catalog and choose the file locally. Import the selected ZIP,
-  GLB, animation, brush bundle or graph with add and copy with use.
-  Kenney games and packs have different distribution terms. Check each pack.
-  Quaternius Universal Animation Library lists CC0. OpenGameArt allows multiple
-  license choices and separate preview terms. Retain the selected license
-  text, title, author, source, changes and any share-alike obligations.
-  Material Maker community graphs include CC-BY, CC0 and CC-BY-SA.
-  Do not treat a brush, graph, archive or add-on as trusted by extension.
+- Search Kenney, Quaternius and Krita Artists with find. Use list for the
+  original pack page or brush topic. Choose the file there and use add
+  with the actual license and credit. The brush index covers the current
+  category page. Do not infer redistribution rights from availability.
+- OpenGameArt list reads the author, stated license choices, credit and
+  supported art attachments. Select a file ID, check the item terms and
+  keep the chosen license, changes and any share-alike obligations.
+- Material searches MIT example graphs at a fixed upstream revision.
+  Get retains LICENSE.md and checks both Git blobs. Community graphs can
+  carry other terms. Inspect dependencies separately before opening.
+- In the installed CLI, for example
+
+```text
+art assets find opengameart rock
+art assets list opengameart rock-tileset
+art assets get opengameart rock-tileset 26492
+art assets list material bricks
+art assets get material bricks bricks.ptex
+art assets reuse material brick
+```
+
+Reuse verifies matching cached files offline and reports skipped entries.
+The standalone Python reuse command is a path index only. Run use to verify
+and copy into a new project. Treat every downloaded asset as untrusted.
 
 ## Bridges from source
 

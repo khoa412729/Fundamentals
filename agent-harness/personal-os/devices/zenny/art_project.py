@@ -80,9 +80,8 @@ def project(root):
                 files[p.relative_to(root / 'project').as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
         receipt.update(files=files)
     checkpoint(root)
-    if 'review' not in receipt:
-        with (root / 'final.png').open('xb') as f:
-            f.write(image)
+    with (root / 'final.png').open('xb') as f:
+        f.write(image)
     receipt['png'] = hashlib.sha256(image).hexdigest()
     with (root / 'done.json').open('x') as f:
         json.dump(receipt, f)

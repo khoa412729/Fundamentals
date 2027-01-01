@@ -1,1 +1,11 @@
-{"version":1,"backend":"ART_DIRECTION","settings":{"width":160,"focus":[0.46,0.48,0.62,0.77],"revision":{"lightness":8,"chroma":1.15,"feather":18,"preserve":[[0.54,0.52,0.61,0.72]]}}}
+{
+  "version":1,"backend":"ART_DIRECTION",
+  "settings":{
+    "width":160,"focus":[0.46,0.48,0.62,0.77],
+    "revision":{
+      "lightness":6,"chroma":1.23,"feather":7,
+      "polygon":[[0.479,0.709],[0.494,0.632],[0.514,0.569],[0.535,0.515],[0.540,0.681]],
+      "preserve":[[0.54,0.52,0.61,0.72]]
+    }
+  }
+}

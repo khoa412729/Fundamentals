@@ -116,7 +116,7 @@ class ProjectTest(unittest.TestCase):
         path = self.root / 'render.png'
         path.write_bytes(cv2.imencode('.png', image)[1].tobytes())
         options = dict(width=120, focus=[.2, .2, .8, .8],
-                       revision=dict(lightness=15, feather=5, preserve=[[.25,.25,.4,.4]]))
+                       revision=dict(lightness=15, feather=5, polygon=[[.2,.2],[.8,.2],[.8,.8],[.45,.8]], preserve=[[.25,.25,.4,.4]]))
         obs, png = revise(self.root, options)
         after = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_UNCHANGED)
         self.assertGreater(obs['changed'], 0)
@@ -124,6 +124,10 @@ class ProjectTest(unittest.TestCase):
         self.assertTrue(np.array_equal(image[:, :, 3], after[:, :, 3]))
         self.assertTrue(np.array_equal(image[25:34,41:59], after[25:34,41:59]))
         self.assertTrue(np.array_equal(image[38:47,81:86], after[38:47,81:86]))
+        mask = cv2.imread(str(self.root/'mask.png'), cv2.IMREAD_GRAYSCALE)
+        self.assertFalse((self.root/'final.png').exists())  # published only by the worker
+        self.assertTrue(np.array_equal(image[mask==0], after[mask==0]))
+        self.assertEqual(mask[66, 40], 0)
         self.assertTrue((self.root / 'review.png').is_file())
         self.assertGreater(obs['after']['attention']['separationL'], obs['before']['attention']['separationL'])
         with self.assertRaises(ValueError):

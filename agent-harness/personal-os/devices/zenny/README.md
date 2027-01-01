@@ -1,4 +1,4 @@
-# Zenny Harness 1.3.0
+# Zenny Harness 1.4.0
 
 [Art Studio](ART-STUDIO.md) adds project generation, image analysis, asset
 search and local lessons. See [upgrade and recovery](ART-STUDIO.md#specialist-routes-and-recovery)

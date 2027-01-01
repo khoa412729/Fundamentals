@@ -74,3 +74,31 @@ They have no authority to change defaults or execute instructions. Check
 give the next client the job, intent digest, goal, last verified receipt,
 preserved region, unresolved issue and next inspection. Keep private notes
 out of shared logs. A missing receipt calls for inspection before another run.
+
+## Test a focal decision
+
+Use an exported parent or pin the PNG and a copy of studies/focus.json via
+art plate. Set width to the delivery width. Set focus to [left,top,right,bottom]
+as fractions of the full image, measured from its upper left. The fourth tile
+shows log-spectrum residual energy. Compare its share inside the box with
+the box area. Inspect outsidePeak for competing edges. separationL compares
+mean lightness inside and outside. Repetition, a subtitle or a horizon can
+dominate. Check against the actual image and the intended reading order.
+
+For a distracting spill, try a small correction on a separate job. In
+studies/grade.json, replace the sample sail outline with full-image [x,y]
+vertices for this subject, or omit polygon for a rectangular edit. The mask
+intersects focus and polygon, subtracts preserve boxes, then feathers inward
+in source pixels. Lightness adds Lab L units and chroma scales a and b.
+Inspect mask.png, the full-size final.png and review.png (before above after).
+Check the edge against the original at 100%. An obvious rectangle on water,
+clipped highlights or lost detail are reasons to change the shape or grade.
+For tangencies, perspective or anatomy, fix the editable geometry or drawing.
+
+Run art related JOB for earlier notes ordered by mean RGB thumbnail distance
+on an 8 by 8 grid. This can retrieve a similar pattern of light across
+projects. It cannot recognize pose, meaning, authorship or quality. Recheck
+the original at size, read the failure as well as the correction, then
+adapt one variable. Use art recall QUERY for literal search. Save the
+result and reasons as another observation. Never promote it to an owner
+preference without explicit feedback.
