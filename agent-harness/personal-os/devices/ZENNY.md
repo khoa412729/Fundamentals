@@ -45,10 +45,53 @@
 | 0.23.1 Display scaling | ZH-04/08/10 | [Native DPI at GUI startup](zenny/README.md#display-scaling) and scrollable forms on smaller screens. |
 | 0.23.2 Minimized startup | ZH-04/08/10 | Restore the dashboard at native DPI after launching minimized. |
 | 0.24.1 Worker and report reliability | ZH-01/04/05/06/07/08/09/10 | [Dedicated dispatcher, verified Open XML reports, paired transfer recovery, per-monitor layout and gesture handling](#worker-and-report-reliability). |
+| 0.25.1 Session packaging | ZH-01/04/05/06/08/09/10 | [Session startup, hardware scrolling and local batch measurements](#session-startup-and-measurements). |
 | Operations | ZH-06/08/09 | Task history, recovery, resource and connection views, update and rollback. Measure actual completion, resources, local calls and available usage in normal work. |
 | 1.0 Adoption | ZH-10 | Package a reproducible install and upgrade. Exercise rollback, interrupted installation, sustained concurrent use and independent handoff. Migrate remaining live capabilities before removing equivalent legacy paths. |
 
 ## Runtime acceptance
+
+### Session startup and measurements
+
+Installed 0.25.1 alongside the previous 0.24.1 image. The new image and
+its rollback passed deployment checks with all declared inputs verified.
+The [0.25 series](https://github.com/khoa412729/Fundamentals/pull/258) packages
+the reviewed session files with the dispatcher. On 1 January 2027 the new
+package verified 25 parent inputs and 142 child inputs, all local to the
+package. The original worker stopped gracefully. A fresh Windows login
+reached READY on the new viewer and started its worker. The windowed
+interpreter removes the dependency on a console window for startup.
+An initial attempt exposed different Windows file owners for the elevated
+writer and the reader. New packages give the installing user read access
+to immediate engine files created by the writer. No system-wide setting
+or external RDP listener is required.
+
+Keep the previous package for old jobs, historical receipts, checkpoint
+handoff and rollback. A fresh queue must never replay a job based only on
+absence from that queue. The dependency counts cover the manifest files.
+Windows, the Python installation, application installations and historical
+workflows still require their respective environments.
+
+* UI Automation identified the previously missed Windows access dialog as
+  CrossDeviceResume.exe in the Windows Client package. It used DirectUI.
+  The child check verified the shell process, full path, access message and
+  sole OK button before dismissal. The error recurred on the next
+  sign-in. A bounded check in the verified child closed the matching dialog
+  and independently confirmed zero remaining matches. The Windows component's own access failure is separate from the viewer.
+* The owner confirmed using the physical touchpad. Windows reported 29
+  horizontal and 30 vertical hardware movements. All 59 matched independent
+  window geometry, with zero injected movements. Windows classified the
+  source as generic hardware. One display was attached. The real
+  mixed-DPI transition remains unobserved.
+* Office showed an informational privacy page. Excel and Word readback,
+  paired edits on copies, blank cells, formula-like text, refusal of stale
+  edits and independent XML validation passed on the device.
+* Five measured batches on the previous image with the revised observer
+  took at most 3.46 seconds including verification and cleanup. A subsequent
+  run under contention exceeded 10 seconds and one PDF remained pending
+  after Edge had rendered it. The new recovery path distinguishes profile
+  cleanup from a missing reply. Retain unverified runs in the counts.
+  These measurements do not establish an end-to-end messaging deadline.
 
 ### Worker and report reliability
 

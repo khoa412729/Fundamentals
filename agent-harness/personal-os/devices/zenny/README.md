@@ -1,4 +1,4 @@
-# Zenny Harness 0.24.1
+# Zenny Harness 0.25.1
 
 ## Display scaling
 
@@ -45,6 +45,23 @@ must match on reuse. The worker ID derives from the original inputs. The
 installed image binds the new triplet separately and holds both manifests'
 dependencies during dispatch. A missing private worker stops the operation.
 The EXE never falls back to a different dispatcher to retry an action.
+
+For a fresh session, append `--engine-map PLAN PLAN_SHA256` to the packer
+command. The [map format](pack_worker.py) selects individual pinned files.
+Use `evidence` for an explicit array of parent-only paths to preserve as
+numbered binary snapshots outside the Python import directory. The packer
+rechecks each original digest and binds the same bytes in the new location.
+The plan hash participates in the worker ID. Existing jobs remain in their
+original directories. Never move a running worker or replay an old request
+into an empty queue.
+
+Run `python -I -B -S pack_worker.py WORKER PARENT_SHA CHILD_SHA BACKEND_SHA --check`
+with the **installed** pins. The two external counts describe only declared
+dependencies. Verify separately that the dispatcher resolves the new engine,
+that the session starts with the right interpreter and that the worker can
+complete a controlled job. Keep Python bytecode caching disabled for every
+launcher in the package. Unlisted executable inputs in the import directory
+block dispatch. Store job output under its own job directory.
 
 Keep the session engine, compatibility files and earlier package for existing
 history, session transitions and rollback. Verify both images with
@@ -112,6 +129,17 @@ Keep using trusted local directories and a separately authenticated channel.
 - [DashboardDesktopTest](DashboardDesktopTest.cs) targets controls with window
   messages on a separate Windows desktop. It tests Unicode history search,
   caret position, scrolling, clearing and layout at both reported DPI values.
+  Pass `EXE --monitors` to move the form across available displays and back.
+  Pass `EXE --scroll 90` to open a visible test surface for 90 seconds.
+  Scroll vertically and horizontally. It compares movement with native
+  window geometry. Windows may report a touchpad as generic hardware.
+  The counters distinguish that case from an explicit touchpad source.
+- [Sustained checks](sustained_test.py) accept `EXE SHA256 RUN.jsonl --seconds 30 --interval 6`.
+  Use `--summary RUN.jsonl` to read the local p50, p95 and missed targets.
+  A measured batch includes setup, concurrent requests, independent
+  validation and cleanup. The observer must see all four processes alive
+  together. This experiment measures IDLE, Edge, DOCX and XLSX locally.
+  It excludes network transfer, messaging and model response time.
 - [ExcelVerificationTest](ExcelVerificationTest.cs) accepts `EXE --excel`
   for an Office machine. The simulated transient read refusal must recover
   with one write. A persistent failure, changed bytes or cell mismatch must

@@ -34,6 +34,10 @@ static class Bundle
         if (File.ReadAllText(path, Utf8) != value) throw new InvalidDataException();
     }
 
+    static readonly HashSet<string> CleanupCodes = new HashSet<string> {
+        "EBUSY", "EPERM", "EACCES", "ENOTEMPTY", "EMFILE", "ENFILE", "OTHER"
+    };
+
     static string Render(string html, string output, string content, string desktop, Map evidence)
     {
         using (var child = Browser.Start())
@@ -51,18 +55,36 @@ static class Bundle
             try
             {
                 var line = child.StandardOutput.ReadLine();
-                if (line == null) throw new IOException();
+                if (line == null) throw new EndOfStreamException();
                 var row = new JavaScriptSerializer().Deserialize<Map>(line);
-                if (!"VERIFIED".Equals(row["status"])) throw new IOException();
+                if (!"VERIFIED".Equals(row["status"]))
+                {
+                    evidence["renderStatus"] = Outcomes.Contains(row["status"] as string) ? row["status"] : "UNVERIFIED";
+                    throw new IOException();
+                }
                 var results = (System.Collections.IList)row["results"];
                 var pdf = (Map)results[2];
                 if (desktop != null)
                     evidence["edgeThreads"] = Desktop.Witness((int)pdf["browserPid"], desktop);
                 hash = (string)pdf["sha256"];
+                byte[] finish = Utf8.GetBytes("finish-pdf\n");
+                child.StandardInput.BaseStream.Write(finish, 0, finish.Length);
+                child.StandardInput.BaseStream.Flush();
             }
             finally { child.StandardInput.Close(); }
             child.WaitForExit();
-            if (child.ExitCode != 0) throw new IOException();
+            if (child.ExitCode != 0)
+            {
+                evidence["renderExit"] = child.ExitCode;
+                const string prefix = "PROFILE_PENDING ";
+                string detail = child.StandardOutput.ReadLine();
+                if (child.ExitCode != 73 || detail == null || !detail.StartsWith(prefix, StringComparison.Ordinal)
+                    || !CleanupCodes.Contains(detail.Substring(prefix.Length)) || child.StandardOutput.ReadLine() != null)
+                    throw new IOException();
+                evidence["phase"] = "pdf";
+                evidence["error"] = "ProfileCleanupPending";
+                evidence["cleanupCode"] = detail.Substring(prefix.Length);
+            }
             return hash;
         }
     }
@@ -90,9 +112,13 @@ static class Bundle
             WriteOnce(receipt, hash);
         }
         string expected = File.ReadAllText(receipt);
+        // An explicit cleanup-only failure preserves the verified stage.
+        // Never publish this run. Normal recovery rechecks the receipt.
+        bool cleanupPending = row.ContainsKey("cleanupCode");
+        if (File.Exists(file) && cleanupPending) return "RECONCILE";
         if (File.Exists(file)) return Digest(file) == expected ? "MATCH" : "CONFLICT";
         if (!File.Exists(stage) || Digest(stage) != expected) return "RECONCILE";
-        if (inspect) return "STAGED";
+        if (inspect || cleanupPending) return "STAGED";
         File.Move(stage, file);
         return Digest(file) == expected ? "PUBLISHED" : "CONFLICT";
     }
@@ -231,7 +257,7 @@ static class Bundle
     static readonly HashSet<string> Errors = new HashSet<string> {
         "OfficeRequiresTxtOrTsv", "InvalidDocumentText", "ExcelRowLimit", "ExcelColumnLimit", "InvalidCell", "ExcelCellLimit",
         "ArgumentException", "InvalidOperationException", "InvalidDataException", "FileNotFoundException",
-        "IOException", "UnauthorizedAccessException", "DirectoryNotFoundException", "Win32Exception",
+        "ProfileCleanupPending", "IOException", "UnauthorizedAccessException", "DirectoryNotFoundException", "Win32Exception",
         "KeyNotFoundException", "TimeoutException", "DecoderFallbackException", "EndOfStreamException", "COMException"
     };
 
@@ -240,7 +266,8 @@ static class Bundle
         if (value == null) return false;
         switch (field)
         {
-            case "status": return Outcomes.Contains(value);
+            case "cleanupCode": return CleanupCodes.Contains(value);
+            case "renderStatus": case "status": return Outcomes.Contains(value);
             case "desktop": return String.Equals(value, "Zenny-" + id, StringComparison.OrdinalIgnoreCase);
             case "planHash": return Regex.IsMatch(value, @"\A[a-f0-9]{64}\z");
             case "parentJob": return Regex.IsMatch(value, @"\A[a-fA-F0-9]{32}\z");
@@ -312,6 +339,11 @@ static class Bundle
                 result = new JavaScriptSerializer().Deserialize<Map>(reader.ReadToEnd());
             }
             if (result == null || !result.ContainsKey("status")) return Unconfirmed(id);
+            if (result.ContainsKey("renderExit"))
+            {
+                if (!(result["renderExit"] is int)) return Unconfirmed(id);
+                row["renderExit"] = result["renderExit"];
+            }
             foreach (var field in new [] { "edgeThreads", "completed", "steps", "ms", "checkedStep" })
             {
                 object value;
@@ -320,7 +352,7 @@ static class Bundle
                     return Unconfirmed(id);
                 row[field] = value;
             }
-            foreach (var field in new [] { "desktop", "status", "planHash", "parentJob", "effect", "html", "docx", "xlsx", "pdf", "phase", "error" })
+            foreach (var field in new [] { "desktop", "status", "planHash", "parentJob", "effect", "html", "docx", "xlsx", "pdf", "phase", "error", "cleanupCode", "renderStatus" })
             {
                 object value;
                 if (!result.TryGetValue(field, out value)) continue;

@@ -2,6 +2,7 @@
 import ctypes
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -205,3 +206,55 @@ with tempfile.TemporaryDirectory(prefix="Zenny docs ") as temp:
     assert pdf.read_bytes() == b"conflict"
     after = endpoints()
     print("PASS bundle recovery", args[-1], "focus/clipboard endpoints", before[0] == after[0], before[1] == after[1])
+
+
+# Hold a disposable profile entry without FILE_SHARE_DELETE through Edge
+# shutdown. Windows scanners can cause the same transient sharing violation.
+for persistent in (False, True):
+    with tempfile.TemporaryDirectory(prefix="Zenny profile ") as temp:
+        root = Path(temp).resolve()
+        src = root / "source.txt"
+        src.write_bytes(b"Disposable report")
+        digest = hashlib.sha256(src.read_bytes()).hexdigest()
+        args = [src, root, digest, "pdf"]
+        pending = root / "pending-report.pdf"
+        pdf = root / "report.pdf"
+        receipt = root / "report.pdf.sha256"
+        job = "a" * 32
+        env = dict(os.environ, TEMP=str(root), TMP=str(root))
+        with subprocess.Popen([exe, "bundle-worker", *args, job], env=env) as p:
+            deadline = time.monotonic() + 45
+            while not (profiles := list(root.glob("ZennyBrowser-*"))):
+                assert p.poll() is None and time.monotonic() < deadline
+                time.sleep(.01)
+            profile, = profiles
+            with (profile / "fixture.lock").open("xb"):
+                if persistent:
+                    assert p.wait(timeout=60) == 1
+                else:
+                    while not pending.exists():
+                        assert p.poll() is None and time.monotonic() < deadline
+                        time.sleep(.01)
+                    time.sleep(.6)
+            assert p.wait(timeout=60) == int(persistent)
+        result = run("bundle-status", root, job)
+        if not persistent:
+            assert result["status"] == "VERIFIED" and not profile.exists(), result
+            assert result["pdf"] == "PUBLISHED" and not pending.exists()
+        else:
+            assert result["status"] == "RECONCILE" and result["pdf"] == "STAGED", result
+            assert result["error"] == "ProfileCleanupPending" and result["phase"] == "pdf"
+            assert result["renderExit"] == 73 and result["cleanupCode"] in {
+                "EPERM", "EBUSY", "EACCES", "ENOTEMPTY", "OTHER"}
+            assert not pdf.exists() and hashlib.sha256(pending.read_bytes()).hexdigest() == receipt.read_text()
+            assert run("inspect-bundle", *args, code=1)["pdf"] == "STAGED"
+            original = pending.read_bytes()
+            pending.write_bytes(b"changed")
+            assert run("bundle", *args, code=1)["pdf"] == "RECONCILE"
+            assert not pdf.exists()
+            pending.write_bytes(original)
+            stamp = pending.stat().st_mtime_ns
+            assert run("bundle", *args)["pdf"] == "PUBLISHED"
+            assert pdf.stat().st_mtime_ns == stamp and not pending.exists()
+        assert hashlib.sha256(pdf.read_bytes()).hexdigest() == receipt.read_text()
+print("PASS transient profile contention and cleanup-only staged PDF recovery")

@@ -11,7 +11,9 @@ not its source or exact number of actions. Clipboard changes are unattributed.
 Zero sequence numbers are unavailable. A registered listener independently
 counts posted clipboard updates. VERIFIED covers effects and the observed
 interval only. No claim of private clipboard or concurrent human input.
-The measured overlap is between outstanding requests, not CPU execution.
+Request overlap and simultaneous process liveness are distinct. Neither
+measures simultaneous CPU execution. The five-second check covers local run()
+through verification and cleanup, excluding transport and model latency.
 No input injection, clipboard contents, window titles or input payloads.
 Failed workers leave ZennyIsolation-* under the local temporary directory.
 A separate XML readback of an existing output never turns a failure into
@@ -41,6 +43,83 @@ def require(condition):
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+TASKS = ("idle", "edge", "word", "excel")
+
+
+class ProcessGroup:
+    """Retain read-only handles to the four actual Harness processes.
+
+    IDLE, Word and Excel use their CLI launchers, Edge its detached PDF worker.
+    An unsignaled wait-any snapshot proves all were live together. Handles
+    remain valid through process exit and cannot follow a recycled PID.
+    """
+    def __init__(self):
+        self.handles = {}
+        self.ready = None
+        self.samples = self.overlap = 0
+        k = self.kernel = c.WinDLL("kernel32")
+        k.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
+        k.OpenProcess.restype = w.HANDLE
+        k.QueryFullProcessImageNameW.argtypes = [w.HANDLE, w.DWORD, w.LPWSTR, c.POINTER(w.DWORD)]
+        k.CloseHandle.argtypes = [w.HANDLE]
+        k.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
+        k.WaitForMultipleObjects.argtypes = [w.DWORD, c.POINTER(w.HANDLE), w.BOOL, w.DWORD]
+
+    def observe(self, key, pid, exe):
+        # SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION. No control rights.
+        handle = self.kernel.OpenProcess(0x101000, False, pid)
+        if not handle:
+            return
+        try:
+            image = c.create_unicode_buffer(32768)
+            size = w.DWORD(len(image))
+            if (not self.kernel.QueryFullProcessImageNameW(handle, 0, image, c.byref(size))
+                    or not Path(image.value).samefile(exe)):
+                return
+            self.handles[key] = handle
+            if len(self.handles) == len(TASKS):
+                self.ready = time.monotonic_ns()
+        except OSError:
+            pass  # Missing evidence cannot count as a successful latency check.
+        finally:
+            if key not in self.handles:
+                self.kernel.CloseHandle(handle)
+
+    def sample(self):
+        if self.ready is None:
+            return
+        handles = (w.HANDLE * len(TASKS))(*(self.handles[key] for key in TASKS))
+        before = time.monotonic_ns()
+        if self.kernel.WaitForMultipleObjects(len(handles), handles, False, 0) == 258:  # WAIT_TIMEOUT
+            self.samples += 1
+            self.overlap = before - self.ready
+
+    def wait_edge(self):
+        # Avoid repeatedly launching the CLR just to learn RUNNING. Always
+        # inspect the job receipt and actual PDF separately after this wait.
+        handle = self.handles.get("edge")
+        return bool(handle and self.kernel.WaitForSingleObject(handle, 90000) == 0)
+
+    def close(self):
+        for handle in self.handles.values():
+            self.kernel.CloseHandle(handle)
+
+
+def latency(row, begin, end, intervals, stages, group):
+    first = min(a for a, _ in intervals.values())
+    last = max(b for _, b in intervals.values())
+    verified = (row["status"] == "VERIFIED" and set(row["effectsVerified"]) == set(TASKS)
+                and row["requestOverlapMs"] > 0 and group.samples > 0)
+    total = end - begin
+    return dict(totalNs=total, totalMs=round(total / 1e6, 3),
+                setupMs=round((first - begin) / 1e6, 3), finishMs=round((end - last) / 1e6, 3),
+                processSamples=group.samples, processOverlapLowerBoundMs=round(group.overlap / 1e6, 3),
+                local5s=("MET" if total <= 5_000_000_000 else "MISSED") if verified else "UNVERIFIED",
+                paths={key: dict(startMs=round((a - begin) / 1e6, 3), endMs=round((b - begin) / 1e6, 3),
+                                 durationMs=round((b - a) / 1e6, 3), **stages[key])
+                       for key, (a, b) in intervals.items()})
 
 
 class LastInput(c.Structure):
@@ -232,6 +311,7 @@ def inspect_output(path, text, check):
 
 
 def run(exe, pin, monitor_type=Monitor):
+    begin = time.monotonic_ns()
     require(digest(exe) == pin)
     text = Path(__file__).with_name("DeskDive-NOTICE.txt").read_text(encoding="utf-8-sig").rstrip("\n")
     require(text and "\t" not in text)
@@ -241,13 +321,17 @@ def run(exe, pin, monitor_type=Monitor):
     source.write_bytes(text.encode())
     sha = digest(source)
     intervals = {}
+    processes = ProcessGroup()
+    stages = {key: {} for key in TASKS}
     phases = {}
     diagnostics = {}
 
-    def call(*args, office_app=None):
+    def call(*args, office_app=None, tracked=None):
         with subprocess.Popen([exe, *args], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.DEVNULL) as process:
             monitor.pids.add(process.pid)
+            if tracked or office_app:
+                processes.observe(tracked or office_app, process.pid, exe)
             try:
                 data, _ = process.communicate(timeout=110)
             except subprocess.TimeoutExpired:
@@ -278,59 +362,86 @@ def run(exe, pin, monitor_type=Monitor):
             return reply
 
     def idle():
-        row = call("desktop", "idle", str(Path(sys.executable).resolve()), source, sha)
+        row = call("desktop", "idle", str(Path(sys.executable).resolve()), source, sha, tracked="idle")
         proof = row["evidence"]
         monitor.pids.add(proof["pid"])
         monitor.desktops.add(proof["desktop"])
         require(row["status"] == "VERIFIED" and proof["editorTextEqual"] is True
                 and proof["app"] == "IDLE" and proof["desktop"].startswith("Zenny-"))
+        if type(proof.get("elapsedMs")) is int:
+            stages["idle"]["editorMs"] = proof["elapsedMs"]
 
     def edge():
         args = source, root, sha
+        launch = time.monotonic_ns()
         started = call("desktop-pdf", *args)
+        dispatched = time.monotonic_ns()
+        profile = stages["edge"]
+        profile["launchMs"] = round((dispatched - launch) / 1e6, 3)
         require(started["status"] == "STARTED" and started["desktop"].startswith("Zenny-"))
         monitor.pids.add(started["pid"])
         monitor.desktops.add(started["desktop"])
+        processes.observe("edge", started["pid"], exe)
         deadline = time.monotonic() + 90
-        while time.monotonic() < deadline:
+        profile["workerExitObserved"] = processes.wait_edge()
+        profile["statusCalls"] = 0
+        while True:
+            profile["statusCalls"] += 1
             row = call("bundle-status", root, started["job"])
             if row["status"] not in ("RUNNING", "UNKNOWN"):
                 break
+            if time.monotonic() >= deadline:
+                raise TimeoutError("PDF worker did not finish")
             time.sleep(.1)
+        receipt = time.monotonic_ns()
+        profile["waitAndStatusMs"] = round((receipt - dispatched) / 1e6, 3)
         require(row["status"] == "VERIFIED" and row["desktop"] == started["desktop"]
-                and row["edgeThreads"] > 0 and row["pdf"] == "PUBLISHED")
+                and row["job"] == started["job"] and row["edgeThreads"] > 0 and row["pdf"] == "PUBLISHED")
         pdf = root / "report.pdf"
-        require(call("inspect-bundle", *args, "pdf")["pdf"] == "MATCH")
+        inspection = call("inspect-bundle", *args, "pdf")
+        require(inspection["status"] == "VERIFIED" and inspection["pdf"] == "MATCH")
         require(pdf.read_bytes().startswith(b"%PDF-") and
                 digest(pdf) == (root / "report.pdf.sha256").read_text(encoding="utf-8"))
+        profile["readbackMs"] = round((time.monotonic_ns() - receipt) / 1e6, 3)
 
     def office(app, ext, check):
         target = root / ("notice." + ext)
         phases[app] = "start-or-wait"
-        require(call(app, source, target, office_app=app)["status"] == "VERIFIED")
+        launch = time.monotonic_ns()
+        reply = call(app, source, target, office_app=app)
+        received = time.monotonic_ns()
+        stages[app]["exportMs"] = round((received - launch) / 1e6, 3)
+        require(reply["status"] == "VERIFIED")
         phases[app] = "file-readback"
         check(target, text)
+        if reply.get("engine") == "OpenXML":
+            require(digest(target) == reply["sha256"])
+        stages[app]["readbackMs"] = round((time.monotonic_ns() - received) / 1e6, 3)
 
     def timed(key, action, *args):
-        start = time.monotonic()
+        start = time.monotonic_ns()
         try:
             action(*args)
         finally:
-            intervals[key] = start, time.monotonic()
+            intervals[key] = start, time.monotonic_ns()
 
     start = time.monotonic()
-    with monitor, ThreadPoolExecutor(4) as pool:
-        jobs = dict(idle=pool.submit(timed, "idle", idle), edge=pool.submit(timed, "edge", edge),
-                    word=pool.submit(timed, "word", office, "word", "docx", check_docx),
-                    excel=pool.submit(timed, "excel", office, "excel", "xlsx", check_xlsx))
-        while not all(job.done() for job in jobs.values()):
-            monitor.sample()
-            time.sleep(.02)
-    row = monitor.summary(max(t[0] for t in intervals.values()), min(t[1] for t in intervals.values()))
+    try:
+        with monitor, ThreadPoolExecutor(4) as pool:
+            jobs = dict(idle=pool.submit(timed, "idle", idle), edge=pool.submit(timed, "edge", edge),
+                        word=pool.submit(timed, "word", office, "word", "docx", check_docx),
+                        excel=pool.submit(timed, "excel", office, "excel", "xlsx", check_xlsx))
+            while not all(job.done() for job in jobs.values()):
+                monitor.sample()
+                processes.sample()
+                time.sleep(.02)
+    finally:
+        processes.close()
+    row = monitor.summary(max(t[0] for t in intervals.values()) / 1e9, min(t[1] for t in intervals.values()) / 1e9)
     if "engine" in diagnostics.get("excel", {}):
         row["excel"] = diagnostics["excel"]
     row["elapsedMs"] = round((time.monotonic() - start) * 1000, 1)
-    row["appMs"] = {key: round((b - a) * 1000, 1) for key, (a, b) in intervals.items()}
+    row["appMs"] = {key: round((b - a) / 1e6, 1) for key, (a, b) in intervals.items()}
     row["errors"] = {key: type(job.exception()).__name__ for key, job in jobs.items() if job.exception()}
     for app, ext, check in (("excel", "xlsx", check_xlsx), ("word", "docx", check_docx)):
         if app in row["errors"]:
@@ -357,6 +468,7 @@ def run(exe, pin, monitor_type=Monitor):
             row["cleanupPending"] = True
             if row["status"] == "VERIFIED":
                 row["status"] = "PARTIAL"
+    row["latency"] = latency(row, begin, time.monotonic_ns(), intervals, stages, processes)
     return row
 
 

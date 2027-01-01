@@ -408,6 +408,9 @@ async function session(call, input, browserPid, dir) {
 
     for await (const line of input) {
         if (line === 'stop') break
+        // Bundle.Render sends this only after validating the PDF reply
+        // and, for detached jobs, witnessing Edge on the target desktop.
+        if (line === 'finish-pdf') return 'finish-pdf'
         // Private driver handshake, available after the blank target is attached.
         if (line === 'witness') {
             process.stdout.write(String(browserPid)+'\n')
@@ -432,6 +435,21 @@ async function session(call, input, browserPid, dir) {
             }
         } catch {}
         process.stdout.write(JSON.stringify({status, results, ms:Math.round(performance.now()-begin)})+'\n')
+    }
+}
+
+// Edge subprocesses and Windows scanners can briefly retain profile files.
+// Retry the whole tree, with one bounded backoff across all locked entries.
+const profileErrors = ['EBUSY','EPERM','EACCES','ENOTEMPTY','EMFILE','ENFILE']
+async function removeProfile(dir) {
+    for (let attempt = 0; ; ++attempt) {
+        try {
+            fs.rmSync(dir, {recursive:true, force:true})
+            return
+        } catch (error) {
+            if (!profileErrors.includes(error.code) || attempt >= 11) throw error
+            await delay(Math.min(800, 40 * 2 ** attempt))
+        }
     }
 }
 
@@ -461,7 +479,8 @@ async function main() {
     // Dedicated workers wait for every response before closing the pipe.
     // CLI callers may send EOF immediately after writing a batch.
     if (process.argv[1] === 'desktop-worker') process.stdin.once('end', disconnected)
-    try { await session(call, lines, edge.pid, dir) }
+    let finished
+    try { finished = await session(call, lines, edge.pid, dir) }
     finally {
         input.close()
         if (edge.exitCode === null && edge.pid) {
@@ -470,7 +489,15 @@ async function main() {
             await exit
             clearTimeout(timer)
         }
-        fs.rmSync(dir, {recursive:true, force:true, maxRetries:8})
+        try { await removeProfile(dir) }
+        catch (error) {
+            if (finished !== 'finish-pdf') throw error
+            // No profile paths or messages cross the pipe. Both this receipt
+            // and the distinct exit code are required to checkpoint a stage.
+            const code = profileErrors.includes(error.code) ? error.code : 'OTHER'
+            process.stdout.write('PROFILE_PENDING ' + code + '\n')
+            process.exitCode = 73
+        }
     }
 }
 main().catch(() => { process.exitCode = 1; process.stdin.destroy() })
