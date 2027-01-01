@@ -187,6 +187,31 @@ def test(exe, root, synthetic):
     result = scoped(["art", "run", job, intent], "EXPORTED")
     assert result["job"] == job and result["png"] == sha(output / "final.png")
     assert scoped(["art", "export", job, intent], "EXPORTED", read=True)["png"] == result["png"]
+    if synthetic:
+        flight = art.with_name("flight.json")
+        def full(name, **fields):
+            packet = (initialize + request(None, "notifications/initialized") +
+                      request(2, "tools/call", name="zenny_art_"+name, arguments=fields))
+            response = subprocess.check_output([exe, "mcp"], input=packet, timeout=30)
+            row = json.loads(response.splitlines()[-1])["result"]
+            assert not row["isError"], row
+            return row["content"]
+        args = dict(source=str(flight), sha256=sha(flight))
+        game = json.loads(full("prepare", **args)[0]["text"])["job"]
+        folder = output.parent / game
+        pin = sha(folder / "intent.json")
+        assert scoped(["art", "run", game, pin], "EXPORTED")["job"] == game
+        text, image = full("picture", job=game)
+        assert image["type"] == "image" and json.loads(text["text"])["previewKind"] == "level-layout"
+        source = root / "lesson.json"
+        source.write_text(json.dumps(dict(project=game, observation="Keep the relay silhouettes.")))
+        full("note", job=game, source=str(source), sha256=sha(source))
+        assert json.loads(full("recall", query=game)[0]["text"])["results"][0]["job"] == game
+        plate = folder / "final.png"
+        derived = json.loads(full("plate", image=str(plate), imageSha256=sha(plate), **args)[0]["text"])["job"]
+        assert sha(output.parent / derived / "render.png") == sha(plate)
+        (folder / "project/flight.gd").write_bytes(b"changed")
+        scoped(["art", "export", game, pin], "UNVERIFIED", read=True, failed=True)
     print("PASS scoped MCP, restricted calls, no replay, local handoff and dry Art", "fixture" if synthetic else "installed")
 
 

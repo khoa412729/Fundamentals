@@ -23,8 +23,15 @@ for d in sorted(base.iterdir()):
         record=dict(job=d.name,version=plan['version'],backend=plan['backend'],method=receipt['method'],
                     source=receipt['plan'],preset=receipt.get('preset'),layers=receipt.get('layers'),
                     template=plan.get('assembly'),material=plan.get('finish'),parent=descriptor('intent').get('parent'))
-        row=json.dumps(record)
+        record["observations"] = []
+        for note in sorted(d.glob("lesson-*.json")):
+            try:
+                if note.resolve() == note:
+                    record["observations"].append(json.loads(note.read_bytes()))
+            except (OSError, ValueError, RecursionError):
+                continue
+        row=json.dumps(record, ensure_ascii=False)
         if query in row.casefold():
-            print(row)
+            print(json.dumps(record))
     except (KeyError,TypeError,ValueError,OSError,RecursionError,AttributeError):
         continue

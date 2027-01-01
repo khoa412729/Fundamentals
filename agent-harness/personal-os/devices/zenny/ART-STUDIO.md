@@ -1,6 +1,66 @@
 # Art Studio | ZH-03 to ZH-10
 
-## Current integration
+## 1.3.0 · Art direction and production
+
+The live baseline recorded in [ZENNY.md](../ZENNY.md) remains 1.2.0 pending
+device verification. Start with [direction](technique/direction.md) and open
+only the relevant guide. The workspace now offers expressive strokes, pilot,
+gantry, quay and alloy studies, a Godot project, a Three.js viewer and an
+OpenCV value sheet. The Assets and Guides buttons open the catalog and
+specialist references. Custom plan accepts a PNG for a matching Krita canvas,
+Godot sprite strip or OpenCV sheet. Project previews show the game layout or
+parent render. Run the actual exported project to evaluate it.
+
+| Task | Installed CLI after upgrade | Full local MCP |
+|---|---|---|
+| Discover or load a guide | `art doctor`, `art guide TOPIC` | `zenny_art`, `zenny_art_guide` |
+| Prepare a study | `art plan PLAN SHA256 [PARENT_JOB]` | `zenny_art_prepare`, `zenny_art_derive` |
+| Start with an image | `art plate PLAN SHA256 PNG PNG_SHA256` | `zenny_art_plate` |
+| Inspect an export | `art export JOB` and open final.png | `zenny_art_picture` includes PNG |
+| Save or find a local lesson | `art note JOB FILE SHA256`, `art recall QUERY` | `zenny_art_note`, `zenny_art_recall` |
+| Search, list and cache a variant | `art assets find/list/get SOURCE KEY [VARIANT]` | `zenny_art_assets` |
+
+Use absolute paths and lowercase SHA-256. MCP preparation returns job and
+intentSha256. Use the existing [bound launcher](README.md#scoped-client-operations)
+for run, status and export, or use CLI. Full local discovery and the bound
+server have separate tool sets. No plan launches an arbitrary program.
+Render first, then supply the exported job as parent. A Blender parent with
+GLB is required for [viewer.json](studies/viewer.json). Both the viewer
+and [flight.json](studies/flight.json) write editable files in project under
+the job. Check the receipt before editing a working copy. Reopen the .blend,
+.kra, .ora, project.godot or index.html in the matching tool. Keep source plans
+for new iterations. Pause and cancel are cooperative between worker stages.
+For a claimed job without a verified export inspect the folder before retry.
+An interrupted library transfer never publishes a cache entry until complete.
+
+### Specialist routes and recovery
+
+- [Painting](technique/painting.md) covers native presets, grouped strokes, masked
+  correction, OpenRaster, emblem generation and verified plugin migration.
+- [Form](technique/form.md) covers editable lofts, animation, skinning and lighting.
+- [Play](ART-PLAY.md) covers camera response, feedback, sound, GLB checks and viewers.
+- [Assets and media](technique/assets.md) covers material import, attribution,
+  FFmpeg, Audacity tracks and vector preparation. These file conversions are
+  source tools. Run them locally in the reviewed checkout. The asset catalog
+  is also embedded in the installed app.
+- [Research](ART-RESEARCH.md) records provenance, adoption and execution evidence.
+
+Use the [side-by-side upgrade](README.md#installed-session-and-upgrade) with
+the last independently verified EXE. Preserve the active queue, original
+shortcuts and 1.2.0. With Krita closed, use the paired plugin upgrade in
+the painting guide. For the viewer put the absolute path of the trusted
+installed three package directory in a UTF-8 file named three.path under
+LocalAppData/ZennyHarnessArt. Reuse that installation. Its module and license
+hashes bind at plan time. For values.json check that the pinned Python can
+import NumPy and OpenCV with only its standard library and platlib. The dry
+and game workers use the standard library. For an absent optional dependency
+use another already provisioned interpreter for the source command.
+Check status, child reliability-status, art doctor, plugin pins, plan/run/export,
+actual application reopen and shortcuts before adoption. On rollback restore
+the paired plugin and prior verified executable and shortcuts together.
+No startup service, child-worker replacement or dependency auto-install.
+
+## Prior integration
 
 The [0.27.0 device checks](../ZENNY.md#installed-0270) verified scoped Art
 jobs from Codex and Claude Code on the dry simulator. The default MCP
@@ -32,7 +92,7 @@ The staging builds predated the concurrent 0.25.1 release. Reconciled against 09
 
 ### Entry points
 
-Use the current verified executable from the trusted desktop or CLI. In the dashboard choose **Art Studio**, select the exact backend, load the JSON plan and run. The dialog shows identity, checkpoint, latest projection, elapsed time and final worker counters. Verify checks existing output. CLI has additional operations. MCP stdio exposes only read-only discovery through zenny_art with no arguments. The command protocol is the same for Codex and Claude Code. There is no remote script, upload, host-control or model endpoint.
+Use the current verified executable from the trusted desktop or CLI. In the dashboard choose **Art Studio**, select the exact backend, load the JSON plan and run. The dialog shows identity, checkpoint, latest projection, elapsed time and final worker counters. Verify checks existing output. CLI has additional operations. The original zenny_art discovery call takes no arguments. See the current table for other tools. The command protocol is the same for Codex and Claude Code. There is no remote script, upload, host-control or model endpoint.
 
 From this source directory with the installed executable in $exe and approved interpreter in $python, use PowerShell.
 
@@ -57,9 +117,9 @@ $id
 
 ### Contracts and boundaries
 
-* Version 1 painting uses normalized XY, seed, pixel canvas 64–2048 per side, group Studio and up to 24 named layers, a palette of RGB hex triples, brush width in pixels, opacity and optional affine box. Path vertices take x, y, optional pressure and opacity. Choose line, cubic bezier or spline. Pressure uses paintLine endpoints with per-segment mean opacity. Constant profiles use paintPath. The fixed native preset is b) Basic-5 Size. The image edges clip the projection. Boxes transform placement and allow brush bleed. A layer mask, arbitrary brush or extra operation is unsupported. The dry simulator flattens layers and reports that downgrade.
+* Version 1 painting uses normalized XY, seed, pixel canvas 64–2048 per side, group Studio and up to 24 named layers, a palette of RGB hex triples, brush width in pixels, opacity and optional affine box. Path vertices take x, y, optional pressure and opacity. Choose line, cubic bezier or spline. Pressure uses paintLine endpoints with per-segment mean opacity. Constant profiles use paintPath. The default native preset is b) Basic-5 Size. Use [painting](technique/painting.md) for per-operation overrides. The image edges clip the projection. Boxes transform placement and allow brush bleed. A polygon selection clips the new work. This does not edit arbitrary pre-existing layer masks. The dry simulator flattens layers and reports that downgrade.
 * 256 KiB per plan, up to 256 operations, 5,000 logical strokes, 40,000 path samples, 100 projection checkpoints and a length plus width budget bound expansion. These implementation budgets limit local work, not subscription usage. A logical stroke can take several API calls. Use seeded wash, ridge, treeline, pines, haze, hatch, rain and ripples. Load [layout](technique/layout.md), [landscape](technique/landscape.md), [materials](technique/materials.md) or [figures](technique/figures.md) only when relevant. art_studies.py emits new 04–08 JSON files into an empty directory using reusable composition functions.
-* The Blender plan uses its own vocabulary in studies/arm.json. Select joint, arm or sentinel, two link lengths, finish, views, render engine, samples, width and exports. Hero is a three-quarter orthographic view. Front, side and rear are orthographic. Animation is for the arm, 80 frames, 5, 8 or 10 seconds. Mechanical pivot keys are distinct from a skinned armature. Mesh checks cover material presence, manifold edges and signed volume before modifiers. Reopen checks collection size. Exchange bytes are hashed, with no cross-DCC round-trip guarantee. Keep the OBJ material sidecar.
+* The Blender plan uses its own vocabulary in studies/arm.json. Select joint, arm, sentinel, pilot, gantry, alloy or quay. Set lengths, finish, views, engine, samples, width, exports and optional design. See [form](technique/form.md) for proportions, profiles, key poses and host constraints. Arm, gantry, quay and pilot can render 80 frames over a positive integer number of seconds. Mechanical pivot keys are distinct from a skinned armature. Mesh checks cover material presence, manifold edges and signed volume before modifiers. Reopen checks collection size. Exchange bytes are hashed, with no cross-DCC round-trip guarantee. Keep the OBJ material sidecar.
 * New Krita process, private Windows desktop, kill-on-close job, pinned binary, explicit desktop and environment, new document, UUID, active view, HWND, layer, brush, dimensions, color readback and modal checks. No synthetic pointer, clipboard command, screen recording or parent input fallback. Host profiles, other installed plugins, DLLs, fonts and resources remain local trust dependencies. A private desktop shares user privileges and the session. It is not a sandbox or child RDP proof. Run one heavy job at a time. Verify free disk before animation. Storage is retained until reviewed. Do not remove other users' data or work in progress.
 * MS_PAINT_NATIVE remains blocked for input. `art paint-probe HWND PID SESSION START_FILETIME_UTC` is a read-only Windows check with a bounded UIA subprocess. Reject ambiguous targets. Test two same-title windows, per-document identity, modal recovery and canvas calibration including move, zoom and DPI before enabling ink. Do not use generic input as a substitute.
 

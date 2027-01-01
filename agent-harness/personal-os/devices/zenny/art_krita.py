@@ -13,7 +13,7 @@ def paint(root):
     from PyQt5.QtCore import QPoint, Qt
     from PyQt5.QtGui import QColor, QImage, QPainterPath
     from PyQt5.QtWidgets import QApplication
-    from .art_plan import expand, require, NATIVE
+    from .art_plan import expand, require, selection_bytes, NATIVE
 
     def emit(file, data):
         temp = root / (file + '.part')
@@ -72,7 +72,21 @@ def paint(root):
         doc.refreshProjection()
         doc.waitForDone()
     docid = doc.rootNode().uniqueId()
-    preset = app.resources('preset')['b) Basic-5 Size']
+    mask = None
+    if 'selection' in p:
+        from krita import Selection
+        mask = selection_bytes(p['selection'], w, h)
+        region = Selection()
+        region.setPixelData(mask, 0, 0, w, h)
+        doc.setSelection(region)
+        doc.waitForDone()
+        require(bytes(doc.selection().pixelData(0, 0, w, h)) == mask, 'selection readback')
+    default = 'b) Basic-5 Size'
+    catalogue = app.resources('preset')
+    requested = list(dict.fromkeys(s.get('preset', default) for s in strokes))
+    for name in requested:
+        require(name in catalogue, 'unavailable preset: '+name)
+    preset = catalogue[requested[0]]
     view.setCurrentBrushPreset(preset)
     view.setEraserMode(False)
     view.setPaintingFlow(1)
@@ -84,7 +98,7 @@ def paint(root):
     start = time.monotonic()
     report = dict(version=1, job=root.name, backend=NATIVE, method='render-composite' if (root/'render.png').exists() else 'native-brush',
                   pid=os.getpid(), hwnd=hwnd, desktop=expected, document=docid.toString(),
-                  canvas=p['canvas'], preset=preset.name(), plan=digest('plan.json'),
+                  canvas=p['canvas'], preset=preset.name(), presets=requested, plan=digest('plan.json'),
                   total=len(strokes), krita=app.version(), downgrades=[])
 
     def check():
@@ -111,7 +125,14 @@ def paint(root):
             raise InterruptedError()
 
     def draw(s):
+        nonlocal preset
         check()
+        chosen = s.get('preset', default)
+        if chosen != preset.name():
+            preset = catalogue[chosen]
+            view.setCurrentBrushPreset(preset)
+            view.setEraserMode(False)
+            check()
         key = s['layer']
         if key not in layers:
             layers[key] = doc.createNode(key, 'paintlayer')
@@ -125,6 +146,15 @@ def paint(root):
         observed = view.foregroundColor().colorForCanvas(view.canvas())
         require(max(abs(a-b) for a,b in zip(ink.getRgb(),observed.getRgb())) <= 3, 'color')
         view.setBrushSize(s['width'])
+        flow = s.get('flow', 1)
+        view.setPaintingFlow(flow)
+        if 'flow' in s:
+            require(abs(view.paintingFlow()-flow) <= .01, 'flow readback')
+        if 'rotation' in s or preset.name() in original_angles:
+            original_angles.setdefault(chosen, view.brushRotation())
+            rotation = s.get('rotation', original_angles[chosen])
+            view.setBrushRotation(rotation)
+            require(abs((view.brushRotation()-rotation+180)%360-180) <= .01, 'rotation readback')
         path = s['path']
         if all(pt[2] == 1 and pt[3] == path[0][3] for pt in path):
             view.setPaintingOpacity(path[0][3])
@@ -156,7 +186,9 @@ def paint(root):
                 .save(str(target),'PNG'), 'preview')
 
     progress('RUNNING')
+    original_angles = {}
     before = snapshot()
+    initial = before if mask is not None else None
     require((root/'render.png').exists() or measure(before)['bins'] == 1,'initial projection')
     with (root/'journal.jsonl').open('x', encoding='utf8') as journal:
         for start_at in range(0,len(strokes),p['batch']):
@@ -184,6 +216,13 @@ def paint(root):
     control()
     require([n.name() for n in group.childNodes()] == list(layers), 'layer order')
     require(metrics[-1]['range'] > 0,'flat result')
+    if mask is not None:
+        old = initial.bits().asstring(w*h*4)
+        new = frame.bits().asstring(w*h*4)
+        for i, allowed in enumerate(mask):
+            if not allowed and old[4*i:4*i+4] != new[4*i:4*i+4]:
+                raise ValueError('projection changed outside selection')
+        report['outsideSelectionChanged'] = 0
     png, kra = root/'final.png', root/'editable.kra'
     require(not png.exists() and not kra.exists(), 'occupied')
     require(frame.save(str(png),'PNG') and QImage(str(png)).convertToFormat(QImage.Format_ARGB32) == frame,

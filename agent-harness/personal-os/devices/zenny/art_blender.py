@@ -6,9 +6,10 @@ import sys
 import time
 from pathlib import Path
 
-import bpy
-import bmesh
-from mathutils import Vector
+if __name__ == "__main__" or "bpy" in sys.modules:
+    import bpy
+    import bmesh
+    from mathutils import Vector
 
 
 def valid(test, why):
@@ -20,21 +21,60 @@ def parse(raw):
     def unique(pairs):
         valid(len(pairs) == len(dict(pairs)), 'duplicate')
         return dict(pairs)
+
+    def number(v):
+        return type(v) in (int,float) and math.isfinite(v)
+
     p = json.loads(raw, object_pairs_hook=unique)
-    valid(set(p) == {'version','backend','assembly','lengths','finish','views','engine',
-                     'width','samples','seconds','exports'}, 'schema')
+    valid(set(p) - {'design'} == {'version','backend','assembly','lengths','finish','views',
+                                 'engine','width','samples','seconds','exports'}, 'schema')
     valid(type(p['version']) is int and p['version'] == 1 and p['backend']=='BLENDER_NATIVE','version')
-    valid(p['assembly'] in ('arm','joint','sentinel'), 'assembly')
-    valid(len(p['lengths']) == 2 and all(type(v) in (float,int) and 1.6<=v<=3.2 for v in p['lengths']), 'links')
+    design = p.get('design', {})
+    fields = {'arm':(), 'joint':(), 'sentinel':(), 'gantry':('poses','ribs'),
+              'pilot':('height','look','reach'), 'quay':('poses','ribs','seed'),
+              'alloy':('profile','blades')}
+    name = p['assembly']
+    valid(name in fields and type(design) is dict,'assembly')
+    allowed=set(fields[name])|{'direction','center','scale'}
+    if name in ('gantry','pilot','quay','alloy'):
+        allowed.add('cage')
+    valid(set(design)<=allowed,'design')
+    valid(type(design.get('cage',False)) is bool,'cage')
+    for key in design.keys() & {'direction','center','reach'}:
+        v=design[key]
+        valid(type(v) is list and len(v)==3 and all(map(number,v)),key)
+        valid(key!='direction' or any(v),key)
+    valid(number(design.get('scale',1)) and design.get('scale',1)>0,'scale')
+    valid(type(p['lengths']) is list and len(p['lengths']) == 2 and
+          all(number(v) and v>0 for v in p['lengths']), 'lengths')
+    if name in ('arm','sentinel'):
+        valid(min(p['lengths'])>.97,'inlay clearance')
+    if name in ('gantry','quay'):
+        valid(min(p['lengths'])>.5,'fastener clearance')
     valid(p['finish'] in ('jade','oxide','porcelain'), 'finish')
     valid(p['engine'] in ('cycles','eevee','oneapi'), 'engine')
-    for k,lo,hi in [('width',320,1920),('seconds',0,10),('samples',1,64)]:
-        valid(type(p[k]) is int and lo<=p[k]<=hi,k)
+    for k in ('width','samples'):
+        valid(type(p[k]) is int and p[k]>0,k)
     for key, allowed in [('views',{'front','side','rear','hero'}),('exports',{'glb','obj','fbx'})]:
         v = p[key]
         valid(type(v) is list and len(v)==len(set(v)) and set(v)<=allowed,key)
-    valid(p['seconds'] in (0,5,8,10) and (not p['seconds'] or p['assembly']=='arm'),'animation')
+    valid(type(p['seconds']) is int and p['seconds']>=0 and
+          (not p['seconds'] or name in ('arm','gantry','quay','pilot')), 'animation')
     valid(p['views'] and p['views'][0]=='hero','hero first')
+    for key in design.keys() & {'ribs','blades','seed'}:
+        valid(type(design[key]) is int and (key=='seed' or design[key]>=0),key)
+    if 'poses' in design:
+        poses=design['poses']
+        valid(type(poses) is list and poses and all(type(r) is list and len(r)==4 and
+              type(r[0]) is int and all(map(number,r[1:])) for r in poses), 'pose')
+        valid(all(a[0]<b[0] for a,b in zip(poses,poses[1:])), 'pose order')
+    if 'profile' in design:
+        section=design['profile']
+        valid(type(section) is list and len(section)>=2 and all(type(r) is list and len(r)==2
+              and all(map(number,r)) and r[1]>0 for r in section), 'lathe')
+        valid(all(a[0]<b[0] for a,b in zip(section,section[1:])), 'lathe order')
+    valid(number(design.get('height',1)) and design.get('height',1)>0 and
+          number(design.get('look',0)), 'body')
     return p
 
 
@@ -78,21 +118,35 @@ def finish(obj,name,parent,loc,mat=None,bev=0):
 
 
 def pivot(name,parent,loc):
-    bpy.ops.object.empty_add(type='PLAIN_AXES')
-    return finish(bpy.context.object,name,parent,loc)
+    obj=bpy.data.objects.new(name,None)
+    bpy.context.collection.objects.link(obj)
+    return finish(obj,name,parent,loc)
+
+
+def primitive(name,operation,**kwargs):
+    # Adding each fastener with a UI operator would update every existing
+    # dependency repeatedly, especially expensive while attaching the crew.
+    mesh=bpy.data.meshes.new(name)
+    bm=bmesh.new()
+    bm.loops.layers.uv.new('UVMap')
+    operation(bm,calc_uvs=True,**kwargs)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    return obj
 
 
 def box(name,parent,loc,dims,mat,bev=.025):
-    bpy.ops.mesh.primitive_cube_add(size=1)
-    obj = bpy.context.object
-    obj.dimensions = dims
-    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    from mathutils import Matrix
+    obj=primitive(name,bmesh.ops.create_cube,size=1,matrix=Matrix.Diagonal((*dims,1)))
     return finish(obj,name,parent,loc,mat,bev)
 
 
 def disc(parent,loc,r,d,mat,vertical=False,segments=48):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=segments,radius=r,depth=d)
-    obj = finish(bpy.context.object,'Turned '+mat.name,parent,loc,mat,min(.018,d*.18))
+    obj=primitive('Turned',bmesh.ops.create_cone,segments=segments,radius1=r,radius2=r,
+                  depth=d,cap_ends=True)
+    finish(obj,'Turned '+mat.name,parent,loc,mat,min(.018,d*.18))
     if not vertical:
         obj.rotation_euler.x = math.pi/2
     return obj
@@ -237,6 +291,454 @@ def sentinel(root,lengths):
     finish(bpy.context.object,'Aureole',head,(0,.59,.08),brass).rotation_euler.x=math.pi/2
 
 
+def loft(name,parent,at,rings,mat,bevel=0,smooth=False):
+    """Close a stack of correspondingly wound sections. Keep the control cage."""
+    n=len(rings[0])
+    tip=n*(len(rings)-1)
+    faces=[tuple(reversed(range(n))),tuple(range(tip,tip+n))]
+    for base in range(0,tip,n):
+        for i in range(n):
+            a,b=base+i,base+(i+1)%n
+            faces.append((a,b,b+n,a+n))
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata([v for ring in rings for v in ring],[],faces)
+    mesh.update()
+    if smooth:
+        for face in mesh.polygons:
+            face.use_smooth=face.index>=2
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    return finish(obj,name,parent,at,mat,bevel)
+
+
+def turned(name,parent,at,profile,mat,n=48,bev=.009):
+    return loft(name,parent,at,[[(r*math.cos(i*math.tau/n),r*math.sin(i*math.tau/n),z)
+                for i in range(n)] for z,r in profile],mat,bev)
+
+
+def plate(name,parent,at,outline,depth,mat,bevel=.018):
+    return loft(name,parent,at,[[(x,y,z) for x,z in outline] for y in (depth/2,-depth/2)],mat,bevel)
+
+
+def pin(parent,pos,r,depth):
+    disc(parent,pos,r,depth,black)
+    x,y,z=pos
+    for side in (-1,1):
+        for height,width,h,m,n in [(.01,.94,.05,steel,32),(.049,.8,.06,brass,24),
+                                   (.095,.63,.044,black,24),(.13,.45,.05,ivory,8),
+                                   (.166,.19,.03,steel,6)]:
+            disc(parent,(x,y+side*(depth/2+height),z),r*width,h,m,segments=n)
+
+
+def surface(mat,scale,roughness,depth):
+    """Vary microsurface and roughness together, preserving the base metal colour."""
+    nodes=mat.node_tree.nodes
+    links=mat.node_tree.links
+    shader=nodes.get('Principled BSDF')
+    noise=nodes.new('ShaderNodeTexNoise')
+    noise.location=(-800,20)
+    noise.inputs['Scale'].default_value=scale
+    noise.inputs['Detail'].default_value=5
+    remap=nodes.new('ShaderNodeMapRange')
+    remap.location=(-470,240)
+    remap.inputs['To Min'].default_value=roughness[0]
+    remap.inputs['To Max'].default_value=roughness[1]
+    bump=nodes.new('ShaderNodeBump')
+    bump.location=(-460,-70)
+    bump.inputs['Distance'].default_value=depth
+    links.new(noise.outputs['Fac'],remap.inputs['Value'])
+    links.new(noise.outputs['Fac'],bump.inputs['Height'])
+    links.new(bump.outputs['Normal'],shader.inputs['Normal'])
+    links.new(remap.outputs['Result'],shader.inputs['Roughness'])
+
+
+def boom(parent,length,ribs):
+    # Two cheek plates carry the load around the inboard telescopic actuator.
+    L=length
+    for side in (-1,1):
+        plate('Web',parent,(0,side*.22,0),[(-.23,0),(.23,0),(.32,L*.27),
+              (.16,L-.12),(.1,L),(-.16,L),(-.35,L*.33)],.125,paint,.025)
+        plate('Wear strip',parent,(0,side*.285,0),[(-.21,.27),(-.05,.27),
+              (.055,L-.22),(-.10,L-.22),(-.28,.33*L)],.027,ivory,.009)
+        for index in range(ribs):
+            t=(index+.5)/ribs
+            rib=box('Louvre',parent,(.14-.06*t,side*.29,L*(.29+.28*t)),
+                    (.16-.06*t,.024,L*.14/ribs),black,.006)
+            rib.rotation_euler.y=-.36
+        for z in (.25,L-.25):
+            disc(parent,(-.055,.305*side,z),.039,.041,steel,segments=6)
+    for at in (.3,.79):
+        disc(parent,(0,0,L*at),.085,.39,steel)
+
+
+def gantry(root,lengths,design):
+    a,b=lengths
+    turned('Foot',root,(0,0,0),[(0,1.15),(.12,1.15),(.2,1),(.4,.87),(.49,.87)],steel)
+    for z,r,h,m in [(.21,1,.042,brass),(.49,.9,.13,black),(.62,.85,.17,paint)]:
+        disc(root,(0,0,z),r,h,m,True)
+    for i in range(16):
+        t=math.tau*i/16
+        disc(root,(1.05*math.cos(t),1.05*math.sin(t),.15),.051,.09,black,True,6)
+    for side in (-1,1):
+        plate('Cheek',root,(0,side*.32,.67),[(-.68,0),(.6,0),(.24,.63),
+              (-.24,.63),(-.68,.3)],.18,paint,.04)
+    shoulder=pivot('Hoist',root,(0,0,1.22))
+    elbow=pivot('Dipper',shoulder,(0,0,a))
+    head=pivot('Pendant',elbow,(0,0,b))
+    pin(shoulder,(0,0,0),.35,.88)
+    pin(elbow,(0,0,0),.30,.72)
+    pin(head,(0,0,0),.22,.6)
+    for obj,L in ((shoulder,a),(elbow,b)):
+        boom(obj,L,design.get('ribs',6))
+    plate('Counterweight',shoulder,(-.27,0,.50),[(-.68,-.24),(.1,-.24),
+          (.18,.35),(-.50,.42),(-.68,.23)],.77,steel,.048)
+    for i in range(3):
+        plate('Caution',shoulder,(-.86+.18*i,0,.5),[(0,-.18),(.09,-.18),(.23,.23),(.14,.23)],
+              .79,brass,.007)
+    # Spotter pod on one face only, away from the counterweight.
+    disc(elbow,(-.29,-.22,.49),.115,.35,black,True)
+    disc(elbow,(-.29,-.22,.61),.12,.07,light,True)
+    turned('Lamp',head,(0,0,-.88),[(0,.28),(.16,.34),(.35,.28),(.4,.12),(.87,.12)],steel)
+    for z,r,d,m in [(-.85,.33,.12,brass),(-.78,.34,.045,black),
+                    (-.66,.32,.08,paint),(-.48,.15,.05,brass),(-.28,.15,.10,black)]:
+        disc(head,(0,0,z),r,d,m,True)
+    disc(head,(0,0,-.94),.29,.12,light,True)
+    # Both ends of each cylinder are pinned. Bake the ram length and angle so
+    # engines without Blender constraints can reproduce the changing stroke.
+    pistons=[]
+    for side in (-1,1):
+        origin=Vector((.63,side*.48,.65))
+        mount=Vector((.16,side*.48,a*.54))
+        plate('Trunnion',root,(.61,side*.44,.48),[(-.22,0),(.14,0),(.12,.19),
+              (.04,.26),(-.06,.24)],.17,steel)
+        pin(root,origin,.12,.18)
+        pin(shoulder,mount,.108,.21)
+        disc(shoulder,(.16,side*.36,a*.54),.08,.2,steel)
+        barrel=pivot('Hydraulic',root,origin)
+        ram=turned('Piston',barrel,(0,0,0),[(0,.056),(1,.056)],ivory,24,0)
+        turned('Bore',barrel,(0,0,0),[(0,.10),(.17,.112),(.23,.094),(.65,.094)],brass)
+        for z in (.13,.59):
+            disc(barrel,(0,0,z),.113,.072,black,True)
+        pistons.append((barrel,ram,origin,mount))
+    poses=design.get('poses',[(1,-26,131,0),(10,-31,126,-5),(30,5,108,9),
+                              (38,8,111,-6),(48,6,111,2),(57,6,111,0),
+                              (71,-27,132,-8),(77,-26,131,3),(81,-26,131,0)])
+    for frame,angle,bend,swing in poses:
+        for obj,value in ((shoulder,angle),(elbow,bend),(head,swing-angle-bend)):
+            obj.rotation_euler.y=math.radians(value)
+            obj.keyframe_insert('rotation_euler',index=1,frame=frame)
+    scene=bpy.context.scene
+    for frame in range(1,82):
+        scene.frame_set(frame)
+        for barrel,ram,origin,mount in pistons:
+            delta=shoulder.matrix_local @ mount-origin
+            barrel.rotation_euler.y=math.atan2(delta.x,delta.z)
+            barrel.keyframe_insert('rotation_euler',index=1,frame=frame)
+            ram.scale.z=delta.length
+            ram.keyframe_insert('scale',index=2,frame=frame)
+    scene.frame_set(1)
+
+
+def alloy(root,design):
+    surface(steel,115,(.13,.5),.0018)
+    surface(brass,56,(.17,.36),.003)
+    surface(paint,38,(.16,.33),.0025)
+    shader=paint.node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Metallic'].default_value=0
+    shader.inputs['Coat Weight'].default_value=.55
+    # A replaceable bell-shaped cast shroud, stepped hub and pitched vanes.
+    profile=design.get('profile',[(0,1.1),(.1,1.1),(.18,.91),(.66,.84),(.74,.98),(.83,.98)])
+    turned('Shroud',root,(0,0,0),profile,paint,96,.022)
+    z,r=profile[-1]
+    for dz,radius,depth,m in [(.01,1,.045,brass),(.055,.93,.07,steel),
+                              (.115,.89,.05,black),(.20,.42,.23,steel),
+                              (.32,.36,.06,brass),(.37,.23,.08,black),(.43,.15,.08,steel)]:
+        disc(root,(0,0,z+dz*r),radius*r,depth*r,m,True,96)
+    count=design.get('blades',24)
+    for i in range(count):
+        t=math.tau*i/count
+        blade=plate('Vane',root,(0,0,z),[(.37,.14),(.85,.14),(.78,.22),(.39,.31)],
+                    .065,brass,.012)
+        blade.rotation_euler=(.42,0,t)
+        blade.scale=(r,r,r)
+    for i in range(8):
+        t=math.tau*i/8
+        disc(root,(.29*r*math.cos(t),.29*r*math.sin(t),z+.36*r),.035*r,.05*r,ivory,True,6)
+
+
+def pilot(root,design):
+    """A clothed study in metres. Use one weighted skin and separate FK / hand target."""
+    skin=material('Terra','ac6345',0,.51)
+    ink=material('Indigo','18182d',0,.61)
+    lining=material('Saffron','fcad39',0,.5)
+    wool=material('Marine','263c51',0,.75)
+    hide=material('Leather','472c2a',0,.39)
+    hair=material('Chestnut','542931',0,.49)
+    for m in (ivory,paint):
+        m.node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value=0
+    meshes=[]
+    bones={}
+    def bind(obj,bone):
+        g=obj.vertex_groups.new(name=bone)
+        g.add(range(len(obj.data.vertices)),1,'REPLACE')
+        meshes.append(obj)
+        return obj
+
+    def ellipse(bone,name,at,radii,m,tilt=0):
+        obj=primitive(name,bmesh.ops.create_uvsphere,u_segments=20,v_segments=12,radius=1)
+        finish(obj,name,None,at,m)
+        obj.scale=radii
+        obj.rotation_euler.y=tilt
+        for f in obj.data.polygons:
+            f.use_smooth=True
+        return bind(obj,bone)
+
+    def garment(bone,name,sections,m):
+        rings=[[(x+rx*math.cos(i*math.tau/24),y+ry*math.sin(i*math.tau/24),z)
+                for i in range(24)] for x,y,z,rx,ry in sections]
+        return bind(loft(name,None,(0,0,0),rings,m,smooth=True),bone)
+
+    def sleeve(first,second,a,b,c,width,m):
+        # Construct a single bent tube with blended weights across the joint.
+        a,b,c=map(Vector,(a,b,c))
+        rings=[]
+        weights=[]
+        normal=(b-a).cross(c-b).normalized()
+        for t,r,w in [(0,.6,0),(.13,1,0),(.41,.96,0),(.77,.84,0),(.92,.79,.18),
+                      (1,.76,.5),(1.1,.74,.85),(1.29,.79,1),(1.74,.65,1),(2,.49,1)]:
+            p=a.lerp(b,t) if t<=1 else b.lerp(c,t-1)
+            tangent=(b-a).normalized().lerp((c-b).normalized(),w).normalized()
+            axis=tangent.cross(normal)
+            rings.append([p+width*r*(normal*math.cos(i*math.tau/16)+axis*math.sin(i*math.tau/16))
+                          for i in range(16)])
+            weights.append(w)
+        obj=loft('Tailored seam',None,(0,0,0),rings,m,smooth=True)
+        groups=[obj.vertex_groups.new(name=key) for key in (first,second)]
+        for k,w in enumerate(weights):
+            for g,v in zip(groups,(1-w,w)):
+                if v:
+                    g.add(range(k*16,(k+1)*16),v,'REPLACE')
+        meshes.append(obj)
+
+    bones['hips']=((0,0,.83),(0,0,1.01),None)
+    bones['spine']=((0,0,1.01),(0,0,1.44),'hips')
+    bones['head']=((0,0,1.44),(0,0,1.76),'spine')
+    body=garment('spine','Jacket',[(0,0,z,x,y) for z,x,y in
+                 [(.88,.166,.13),(.90,.175,.138),(1.09,.136,.12),(1.17,.133,.105),
+                  (1.31,.176,.122),(1.38,.184,.107),(1.425,.148,.095),(1.445,.073,.081)]],paint)
+    ellipse('hips','Trousers',(0,0,.886),(.16,.12,.126),wool)
+    for z,r,m in [(1,.162,hide),(1.044,.155,hide),(1.066,.15,brass)]:
+        garment('spine','Belt',[(0,0,z,r,.133),(0,0,z+.026,r,.133)],m)
+    bind(box('Clasp',None,(0,-.134,1.04),(.082,.014,.066),brass,.005),'spine')
+    for k in range(4):
+        bind(disc(None,(-.025,-.119,1.13+.065*k),.011,.018,brass,segments=12),'spine')
+    for side in (-1,1):
+        suffix='.L' if side>0 else '.R'
+        hip=(side*.09,0,.89)
+        knee=(side*.125,-.076*side-.06,.493)
+        ankle=(side*.168,-.084*side,.095)
+        shoulder=(side*.181,0,1.369)
+        elbow=(side*.272,-.005 if side>0 else .062,1.077)
+        wrist=(side*.303,-.156,.866)
+        thigh,shin,arm,fore,hand,foot=[s+suffix for s in ('thigh','shin','arm','forearm','hand','foot')]
+        bones[thigh]=(hip,knee,'hips')
+        bones[shin]=(knee,ankle,thigh)
+        bones[foot]=(ankle,(ankle[0],ankle[1]-.15,.035),shin)
+        bones[arm]=(shoulder,elbow,'spine')
+        bones[fore]=(elbow,wrist,arm)
+        bones[hand]=(wrist,(wrist[0],wrist[1]-.045,.76),fore)
+        sleeve(thigh,shin,hip,knee,ankle,.091,wool)
+        sleeve(arm,fore,shoulder,elbow,wrist,.076,paint)
+        ellipse(arm,'Shoulder seam',(side*.191,0,1.356),(.084,.091,.079),ivory)
+        x,y,z=ankle
+        for offset,depth,m in [(0,.03,black),(.03,.067,hide)]:
+            garment(foot,'Boot',[(x+side*.017,y-.053,offset,.065,.129),
+                                  (x+side*.017,y-.053,offset+depth*.55,.068,.13),
+                                  (x+side*.017,y-.042,offset+depth,.063,.11)],m)
+        def calf(z,r):
+            # Fit along the shin center line so the trouser mesh stays inside.
+            u=(z-ankle[2])/(knee[2]-ankle[2])
+            return (x+u*(knee[0]-x),y+u*(knee[1]-y),z,r,r+.004)
+        garment(shin,'Gaiter',[calf(.067,.063),calf(.153,.065),calf(.328,.081)],hide)
+        garment(shin,'Cuff',[calf(.29,.084),calf(.318,.084)],brass)
+        v=Vector(wrist)
+        u=(Vector(elbow)-v).normalized()
+        cuff=turned('Cuff',None,v,[(0,.048),(.041,.052),(.066,.05)],hide,24,.004)
+        cuff.rotation_euler=u.to_track_quat('Z','Y').to_euler()
+        bind(cuff,fore)
+        ellipse(hand,'Glove',v+Vector((0,-.016,-.047)),(.04,.05,.081),hide)
+        ellipse(hand,'Thumb',v+Vector((-side*.024,-.049,-.032)),(.02,.031,.04),hide)
+    bind(box('Tool pouch',None,(-.153,-.09,.974),(.091,.094,.136),hide,.017),'hips')
+    bind(box('Flap',None,(-.153,-.135,.997),(.09,.026,.054),brass,.009),'hips')
+    ellipse('head','Neck',(0,.006,1.482),(.062,.072,.111),skin)
+    for i in range(3):
+        ellipse('spine','Scarf',(0,-.019,1.43+i*.024),(.135-i*.011,.131-i*.006,.043),lining,(-1)**i*.16)
+    ellipse('spine','Knot',(-.107,-.08,1.447),(.044,.05,.042),lining)
+    bind(plate('Silk',None,(-.093,-.129,1.439),[(-.048,-.26),(.03,-.183),
+               (.017,.014),(-.02,.014)],.018,lining,.005),'spine')
+    garment('head','Face',[(0,y,z,rx,ry) for y,z,rx,ry in
+             [(-.049,1.509,.033,.038),(-.025,1.526,.065,.073),(-.006,1.577,.087,.101),
+              (-.009,1.623,.094,.102),(0,1.68,.092,.112),(.012,1.745,.076,.08),
+              (.012,1.756,.04,.04)]],skin)
+    ellipse('head','Nose',(0,-.107,1.593),(.013,.018,.023),skin)
+    ellipse('head','Lip',(0,-.103,1.556),(.026,.004,.003),hide,-.08)
+    ellipse('head','Hair',(0,.039,1.668),(.107,.101,.117),hair)
+    ellipse('head','Bun',(-.04,.127,1.694),(.068,.077,.069),hair)
+    for side in (-1,1):
+        ellipse('head','Side part',(side*.082,-.026,1.681),(.024,.074,.063),hair,.17*side)
+        ellipse('head','Ear',(side*.089,-.001,1.605),(.017,.023,.028),skin)
+        ellipse('head','Eye',(side*.039,-.101,1.619),(.011,.007,.015),ink)
+        ellipse('head','Glint',(side*.039-.004,-.107,1.624),(.003,.002,.003),ivory)
+        ellipse('head','Brow',(side*.039,-.103,1.646),(.026,.006,.006),hair,-side*.18)
+        for y,r,m in [(-.096,.043,hide),(-.112,.039,brass),(-.124,.033,steel)]:
+            bind(disc(None,(side*.047,y,1.716),r,.021,m),'head')
+    ellipse('head','Cap',(0,.003,1.73),(.109,.118,.07),paint)
+    ellipse('head','Swept fringe',(-.026,-.089,1.69),(.089,.03,.027),hair,-.32)
+
+    bpy.ops.object.armature_add(enter_editmode=True)
+    rig=bpy.context.object
+    rig.name='Pilot'
+    rig.parent=root
+    edit=rig.data.edit_bones
+    edit.remove(edit[0])
+    for name,(start,end,parent) in bones.items():
+        bone=edit.new(name)
+        bone.head,bone.tail=start,end
+        if parent:
+            bone.parent=edit[parent]
+            bone.use_connect=(bone.head-bone.parent.tail).length<1e-6
+    bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.object.select_all(action='DESELECT')
+    for mesh in meshes:
+        mesh.select_set(True)
+    bpy.context.view_layer.objects.active=body
+    bpy.ops.object.join()
+    body.name='Flight suit'
+    body.parent=rig
+    body.modifiers.new('Skin','ARMATURE').object=rig
+    head=rig.pose.bones['head']
+    head.rotation_mode='XYZ'
+    target=pivot('Wrist target',root,design.get('reach',(.397,-.32,1.24)))
+    ik=rig.pose.bones['forearm.L'].constraints.new('IK')
+    ik.target=target
+    ik.chain_count=2
+    ik.use_stretch=False
+    # A delayed glance leads the wrist, with an editable still at frame one.
+    for frame,angle in ((1,0),(16,-12),(39,10),(54,6),(81,0)):
+        head.rotation_euler.y=math.radians(design.get('look',16)+angle)
+        head.keyframe_insert('rotation_euler',frame=frame)
+    home=target.location.copy()
+    for frame,dz in ((1,0),(23,-.084),(48,.113),(60,.078),(81,0)):
+        target.location.z=home.z+dz
+        target.keyframe_insert('location',frame=frame)
+    root.scale=(design.get('height',1.8)/1.8,)*3
+
+
+def quay(root,design):
+    """Frame the articulation against an open shipping channel at sunset."""
+    import random
+    rng=random.Random(design.get('seed',17))
+    yard=material('Pier','344159',.21,.57)
+    seawall=material('Breakwater','1d2d41',.12,.62)
+    water=material('Channel','457899',0,.15)
+    water.node_tree.nodes.get('Principled BSDF').inputs['IOR'].default_value=1.333
+    surface(water,80,(.04,.15),.021)
+    graph=water.node_tree
+    generated=graph.nodes.new('ShaderNodeTexCoord')
+    stretch=graph.nodes.new('ShaderNodeVectorMath')
+    stretch.operation='MULTIPLY'
+    stretch.inputs[1].default_value=(1,7,1)
+    generated.location=(-1340,40)
+    stretch.location=(-1080,40)
+    graph.links.new(generated.outputs['Generated'],stretch.inputs[0])
+    graph.links.new(stretch.outputs[0],graph.nodes['Noise Texture'].inputs['Vector'])
+    surface(yard,55,(.18,.59),.004)
+    def glow(name,color,strength):
+        m=material(name,color,0,.5)
+        bsdf=m.node_tree.nodes.get('Principled BSDF')
+        bsdf.inputs['Emission Color'].default_value=m.diffuse_color
+        bsdf.inputs['Emission Strength'].default_value=strength
+        return m
+
+    amber=glow('Harbour lamp','ff802f',4)
+    sky=glow('Afterglow','151935',1)
+    graph=sky.node_tree
+    tc=graph.nodes.new('ShaderNodeTexCoord')
+    separate=graph.nodes.new('ShaderNodeSeparateXYZ')
+    ramp=graph.nodes.new('ShaderNodeValToRGB')
+    tc.location=(-900,300)
+    separate.location=(-670,300)
+    ramp.location=(-400,300)
+    colors=ramp.color_ramp.elements
+    colors[0].color=(1,.2,.06,1)
+    colors[1].color=(.018,.04,.13,1)
+    for z,color in ((.125,(1,.46,.21,1)),(.21,(.71,.19,.12,1)),
+                    (.38,(.19,.09,.19,1)),(.67,(.05,.08,.16,1))):
+        colors.new(z).color=color
+    graph.links.new(tc.outputs['Generated'],separate.inputs[0])
+    graph.links.new(separate.outputs['Z'],ramp.inputs[0])
+    graph.links.new(ramp.outputs[0],graph.nodes['Principled BSDF'].inputs['Emission Color'])
+    box('Sky',root,(0,42,13),(116,.1,32),sky,0)
+    disc(root,(10.93,40,6.47),2.89,.1,glow('Setting sun','ffd279',6),segments=96)
+    box('Channel',root,(0,2,-.93),(120,98,.12),water,0)
+    for i,(y,color) in enumerate(((31,'b56469'),(24,'85566a'),(16,'3e3956'))):
+        ridge=glow('Escarpment',color,.7)
+        # Keep the far bank lower in the navigable gap.
+        trace=[(x,-.37+rng.uniform(.1,.7)+abs(x-8)*rng.uniform(.072,.21))
+               for x in range(32,-33,-2)]
+        plate('Ridge',root,(0,y,0),[(-32,-2),(32,-2),*trace],1,ridge,0)
+        for side in (-1,1):
+            x=(-6 if side<0 else 10)+side*rng.uniform(2,4)
+            h=rng.uniform(2,6)
+            turned('Stack',root,(x,y,0),[(-1,.61),(h*.4,.46),(h*.43,.25),(h,.19)],ridge,10,0)
+            disc(root,(x,y,h),.12,.14,amber,True,8)
+    box('Quay',root,(-5,0,-.72),(13,5,1.24),seawall,.05)
+    for i in range(10):
+        box('Expansion joint',root,(.84-i*1.3,0,-.06),(1.288,5,.12),yard,.009)
+    for i in range(10):
+        box('Line',root,(1.325,-2.3+i*.5,.009),(.145,.31,.015),brass,.004)
+    for i in range(6):
+        x=1-i*1.65
+        box('Bumper',root,(x,-2.51,-.52),(.27,.24,.95),black,.05)
+        box('Strip',root,(x,-2.641,-.22),(.17,.02,.062),amber,.005)
+    for x in (2.85,4.8,6.89):
+        for y in (3.4,4.7):
+            turned('Pile',root,(x,y,0),[(-1,.18),(.19,.18),(.22,.22),(.34,.21)],seawall,12)
+            disc(root,(x,y,.31),.215,.035,amber,True,12)
+    box('Jetty',root,(4.87,4.037,-.05),(4.52,1.5,.17),yard,.03)
+    for x,y,h in ((-3.86,-.32,5.97),(7.18,4.65,3.46)):
+        turned('Telegraph',root,(x,y,0),[(0,.135),(.31,.136),(.35,.09),(h,.067)],black,12)
+        box('Yardarm',root,(x,y,h-.26),(.17,1.34,.094),black,.024)
+        disc(root,(x,y,h),.079,.143,amber,True,12)
+    for side in (-1,1):
+        rings=[]
+        for j in range(33):
+            t=j/32
+            z=5.77-t*2.51-(2.85+.47*side)*t*(1-t)
+            rings.append([(-3.86+11.04*t, -.32+t*4.97+.49*side+dy,z+dz)
+                          for dy,dz in ((-.011,-.011),(.011,-.011),(.011,.011),(-.011,.011))])
+        loft('Catenary',root,(0,0,0),rings,black)
+    crew=pivot('Operator',root,(-2.15,-.65,0))
+    crew.rotation_euler.z=1.05
+    pilot(crew,{'look':18})
+    crew.scale=(1,1,1)
+
+
+def sunset(scene):
+    scene.world=bpy.data.worlds.new('Dusk')
+    scene.world.color=(.018,.038,.105)
+    for pos,aim,energy,size,rgb in [((5,4,5),(1,0,1),1450,4,(1,.32,.074)),
+                                    ((-3,-3,5),(-1,0,1),510,5,(.31,.58,1)),
+                                    ((1,-4,1),(0,0,1),112,4,(.35,.86,1))]:
+        bpy.ops.object.light_add(type='AREA',location=pos)
+        l=bpy.context.object
+        l.rotation_euler=(Vector(aim)-Vector(pos)).to_track_quat('-Z','Y').to_euler()
+        l.data.energy,l.data.size,l.data.color=energy,size,rgb
+    bpy.ops.object.camera_add()
+    scene.camera=bpy.context.object
+    scene.camera.data.lens=44
+
+
 def build(p):
     global steel,paint,black,brass,ivory,light
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -247,7 +749,16 @@ def build(p):
     ivory = material('Ceramic','ede5cd',.15,.32)
     light = material('Signal','6bfff3',.05,.17)
     root = pivot('Assembly',None,(0,0,0))
-    if p['assembly'] == 'sentinel':
+    design=p.get('design',{})
+    if p['assembly'] in ('gantry','quay'):
+        gantry(root,p['lengths'],design)
+        if p['assembly']=='quay':
+            quay(root,design)
+    elif p['assembly']=='alloy':
+        alloy(root,design)
+    elif p['assembly']=='pilot':
+        pilot(root,design)
+    elif p['assembly']=='sentinel':
         sentinel(root,p['lengths'])
     elif p['assembly'] == 'joint':
         bearing(root,.68)
@@ -291,7 +802,7 @@ def inspect():
     return dict(meshes=meshes,issues=bad,objects=len(bpy.context.scene.objects))
 
 
-def camera_setup(scene,center,extent):
+def camera_setup(scene,center,extent,assembly):
     scene.world = bpy.data.worlds.new('Studio')
     scene.world.color=(.14,.18,.25)
     for offset,power,tint in [((-4,-4,6),1250,(1,.84,.7)),((4,-2,2),800,(.62,.83,1)),
@@ -304,18 +815,22 @@ def camera_setup(scene,center,extent):
     scene.camera=bpy.context.object
     scene.camera.data.type='ORTHO'
     scene.camera.data.ortho_scale=extent
-    box('Stage',None,(0,0,-.15 if center.z>1.5 else -.9),(200,200,.3),
+    box('Stage',None,(0,0,-.9 if assembly=='joint' else -.15),(200,200,.3),
         material('Midnight','243345',.05,.55),0)
 
 
 def setup_render(p, scene):
-    scene.render.engine = 'BLENDER_EEVEE' if p['engine']=='eevee' else 'CYCLES'
+    eevee='BLENDER_EEVEE_NEXT' if bpy.app.version < (5,0,0) else 'BLENDER_EEVEE'
+    scene.render.engine = eevee if p['engine']=='eevee' else 'CYCLES'
     scene.render.resolution_percentage=100
     scene.render.resolution_x=p['width']
     scene.render.resolution_y=round(p['width']*.75)
     scene.render.image_settings.file_format='PNG'
+    valid((scene.render.resolution_x,scene.render.resolution_y)==
+          (p['width'],round(p['width']*.75)),'Blender resolution')
     scene.cycles.samples=p['samples']
-    scene.cycles.use_denoising=True
+    import _cycles
+    scene.cycles.use_denoising=getattr(_cycles,'with_openimagedenoise',True)
     if p['engine']=='oneapi':
         prefs=bpy.context.preferences.addons['cycles'].preferences
         prefs.compute_device_type='ONEAPI'
@@ -344,16 +859,46 @@ def main(root):
     report.update(inspect())
     valid(not report['issues'],'mesh')
     center,extent={'arm':((.8,0,2.15),8.1),'joint':((0,0,.65),4.5),
+                   'gantry':((1,0,2),6.7),'quay':((1,0,2),10.4),
+                   'alloy':((0,0,.61),3.7),'pilot':((0,0,.92),3),
                    'sentinel':((0,0,3.15),10.5)}[p['assembly']]
-    center=Vector(center)
-    camera_setup(scene,center,extent)
+    if p['assembly']=='pilot':
+        h=p.get('design',{}).get('height',1.8)
+        center,extent=(0,0,h*.5),h*1.53
+    design=p.get('design',{})
+    if 'profile' in design:
+        bottom=design['profile'][0][0]
+        z,r=design['profile'][-1]
+        top=z+.47*r
+        center=(0,0,(bottom+top)/2)
+        extent=max((top-bottom)*1.7,max(radius for _,radius in design['profile'])*3.36)
+    center=Vector(design.get('center',center))
+    extent=design.get('scale',extent)
+    if p['assembly']=='quay':
+        sunset(scene)
+    else:
+        camera_setup(scene,center,extent,p['assembly'])
     setup_render(p,scene)
     scene.frame_end=80
-    scene.render.fps=round(80/max(1,p['seconds']))
+    duration=p['seconds'] or (5 if p['assembly'] in ('gantry','pilot','quay') else 1)
+    scene.render.fps=max(1,round(80/duration))
+    scene.render.fps_base=scene.render.fps*duration/80
     cam=scene.camera
     for face in p['views']:
         checkpoint('RENDER')
         v=Vector(dict(hero=(4,-10,3),front=(0,-1,0),side=(1,0,0),rear=(0,1,0))[face])
+        if face=='hero' and p['assembly']=='pilot':
+            v=Vector((2,-9,1.75))
+        if face=='hero' and p['assembly']=='alloy':
+            v=Vector((2,-4,3.35))
+        if p['assembly']=='quay':
+            cam.data.type='PERSP' if face=='hero' else 'ORTHO'
+            cam.data.ortho_scale=extent
+            if face=='hero':
+                v=Vector((.7,-12,1.52))
+                cam.data.lens=44*10.4/extent
+        if face=='hero' and 'direction' in design:
+            v=Vector(design['direction'])
         cam.location=center+v.normalized()*15
         cam.rotation_euler=(-v).to_track_quat('-Z','Y').to_euler()
         path=root/('final.png' if face=='hero' else face+'.png')
@@ -378,7 +923,15 @@ def main(root):
     for fmt in p['exports']:
         path=root/('mechanism.'+fmt)
         if fmt=='glb':
-            bpy.ops.export_scene.gltf(filepath=str(path),use_selection=True,export_format='GLB')
+            options={}
+            if p['assembly'] in ('gantry','pilot','quay','alloy'):
+                # One timeline across all actuators, including the return pose.
+                options.update(export_animation_mode='SCENE',export_anim_scene_split_object=False,
+                               export_apply=not design.get('cage',False),
+                               export_anim_slide_to_zero=True)
+                scene.frame_end=81
+            bpy.ops.export_scene.gltf(filepath=str(path),use_selection=True,export_format='GLB',**options)
+            scene.frame_end=80
         elif fmt=='obj':
             bpy.ops.wm.obj_export(filepath=str(path),export_selected_objects=True)
         else:

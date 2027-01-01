@@ -29,6 +29,11 @@ def integer(v, low, high):
     return number(v, low, high)
 
 
+def degrees(value):
+    require(type(value) in (int, float) and math.isfinite(value % 360), 'angle')
+    return value % 360
+
+
 def mix(a, b, t):
     return ''.join('%02x' % round(x + (y-x)*t)
                    for x, y in zip(bytes.fromhex(a), bytes.fromhex(b)))
@@ -57,16 +62,37 @@ def curve(points, kind):
     return out + [points[-1]]
 
 
+def selection_bytes(vertices, w, h):
+    """Even-odd polygon coverage, pixel centres. Canvas edges are 0 and 1."""
+    require(type(vertices) is list and len(vertices) >= 3, 'selection')
+    require(all(type(p) is list and len(p) == 2 for p in vertices), 'selection point')
+    points = [(number(x)*w, number(y)*h) for x, y in vertices]
+    edges = [(a, b, x, y) for (a, b), (x, y) in zip(points, points[1:]+points[:1]) if b != y]
+    out = bytearray(w*h)
+    for row in range(h):
+        v = row+.5
+        cuts = [math.ceil(a + (x-a)*((v-b)/(y-b)) - .5)
+                for a, b, x, y in edges if (b > v) != (y > v)]
+        cuts.sort()
+        for left, right in zip(cuts[::2], cuts[1::2]):
+            out[row*w+left:row*w+right] = b'\xff'*(right-left)
+    require(any(out), 'empty selection')
+    return bytes(out)
+
+
 def expand(raw):
     require(len(raw) <= 262144, 'payload')
     p = json.loads(raw, object_pairs_hook=unique)
-    require(type(p) is dict and set(p)-{'through'} == {'version','backend','seed','canvas','space','batch','ops'}
+    require(type(p) is dict and set(p)-{'through','selection'} == {'version','backend','seed','canvas','space','batch','ops'}
             and integer(p['version'], 1, 1) and p['space'] == 'normalized', 'schema')
     require(p['backend'] in (NATIVE, PHYSICAL), 'unavailable backend')
     require(type(p['canvas']) is list and len(p['canvas'])==2,'dimensions')
     w, h = p['canvas']
     integer(w, 64, 2048)
     integer(h, 64, 2048)
+    if 'selection' in p:
+        require(p['backend'] == NATIVE, 'selection needs layered host')
+        selection_bytes(p['selection'], w, h)
     integer(p['batch'], 1, 5000)
     integer(p['seed'], 0, 2147483647)
     require(type(p['ops']) is list and 1 <= len(p['ops']) <= 256, 'operation count')
@@ -86,33 +112,60 @@ def expand(raw):
         size = number(op['width'], .5, 256)
         opacity = number(op.get('opacity', 1), .01)
         count = integer(op.get('count', 1), 1, 5000)
-        extra = {'path','curve'} if name == 'stroke' else {'count'}
+        extra = {'stroke': {'path','curve'}, 'marks': {'paths','curve'}}.get(name, {'count'})
+        extra |= {'rotate','taper'}
+        style = {}
+        if p['backend'] == NATIVE:
+            extra |= {'preset','flow','rotation'}
+            if 'preset' in op:
+                preset = op['preset']
+                require(type(preset) is str and preset.strip() and preset.isprintable(), 'preset')
+                style['preset'] = preset
+            if 'flow' in op:
+                style['flow'] = number(op['flow'])
+            if 'rotation' in op:
+                style['rotation'] = degrees(op['rotation'])
+        angle = math.radians(degrees(op.get('rotate', 0)))
+        taper = number(op.get('taper', 0))
         require(set(op) <= {'op','layer','colors','box','width','opacity'} | extra, 'unsupported field')
 
         def add(pts, color, width=size, alpha=opacity):
             nonlocal cost, samples
             path = []
-            for u, v, force, flow in pts:
-                path.append([round((x+u*dx)*(w-1), 2), round((y+v*dy)*(h-1), 2),
+            if taper and len(pts) == 2:
+                pts = [pts[0], [(a+b)/2 for a,b in zip(*pts)], pts[1]]
+            for i, (u, v, force, flow) in enumerate(pts):
+                px, py = (x+u*dx)*(w-1), (y+v*dy)*(h-1)
+                if angle:
+                    cx, cy = (x+dx/2)*(w-1), (y+dy/2)*(h-1)
+                    a, b = px-cx, py-cy
+                    px = cx + a*math.cos(angle) - b*math.sin(angle)
+                    py = cy + a*math.sin(angle) + b*math.cos(angle)
+                if taper:
+                    force *= 1-taper + taper*math.sin(math.pi*i/(len(pts)-1))
+                path.append([round(px, 2), round(py, 2),
                              round(min(1, max(.01, force)), 3), round(min(1, max(.01, flow*alpha)), 3)])
             width = round(max(.5, min(256, width)), 2)
             samples += len(path)
             require(samples <= 40000,'path budget')
             cost += sum(math.dist(a[:2], b[:2]) + width for a, b in zip(path, path[1:]))
             require(len(strokes) < 5000 and cost < 2000000, 'expanded work')
-            strokes.append(dict(layer=layer, color=color, width=width, path=path))
+            strokes.append(dict(layer=layer, color=color, width=width, path=path, **style))
 
         def line(a,b,c,d,color,width,alpha=opacity):
             add([(a,b,1,1),(c,d,1,1)],color,width,alpha)
 
         rand = rng.uniform
-        if name == 'stroke':
-            require(len(colors) == 1 and 2 <= len(op['path']) <= 64, 'path')
-            points = []
-            for point in op['path']:
-                require(type(point) is list and 2 <= len(point) <= 4, 'point')
-                points.append([number(n) for n in point] + [1]*(4-len(point)))
-            add(curve(points, op.get('curve','line')), colors[0])
+        if name in ('stroke', 'marks'):
+            paths = [op['path']] if name == 'stroke' else op['paths']
+            require(type(paths) is list and paths and (name == 'marks' or len(colors) == 1), 'paths')
+            for path in paths:
+                require(type(path) is list and 2 <= len(path) <= 64, 'path')
+                points = []
+                for point in path:
+                    require(type(point) is list and 2 <= len(point) <= 4, 'point')
+                    points.append([number(n) for n in point] + [1]*(4-len(point)))
+                add(curve(points, op.get('curve','line')), rng.choice(colors))
         elif name == 'wash':
             require(len(colors) >= 2 and count >= 2, 'gradient')
             for i in range(count):

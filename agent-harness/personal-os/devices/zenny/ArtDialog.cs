@@ -22,7 +22,7 @@ sealed class ArtDialog : ViewportForm
         Font=new Font("Segoe UI",10);
         ClientSize=new Size(820,626);
         MinimumSize=Size;
-        backend.Items.AddRange(new[]{"KRITA_NATIVE","BLENDER_NATIVE","PHYSICAL_PAINT","MS_PAINT_NATIVE"});
+        backend.Items.AddRange(new[]{"KRITA_NATIVE","BLENDER_NATIVE","PHYSICAL_PAINT","GODOT_PROJECT","MS_PAINT_NATIVE"});
         backend.SelectedIndex=0;
         backend.SetBounds(16,16,218,34);
         choose.SetBounds(242,14,124,36);

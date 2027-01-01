@@ -17,13 +17,15 @@ assert not (root/'motion.mp4').exists()
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
 s.frame_start,s.frame_end=1,80
-s.render.fps=round(80/plan['seconds'])
+s.render.fps=max(1,round(80/plan['seconds']))
+s.render.fps_base=s.render.fps*plan['seconds']/80
 s.render.resolution_x=plan['width']
 s.render.resolution_y=round(plan['width']*.75)
 s.render.resolution_percentage=100
 s.view_settings.view_transform='Standard'
 ed=s.sequence_editor_create()
-strip=ed.strips.new_image('Motion',str(paths[0]),1,1)
+strips=ed.strips if hasattr(ed,'strips') else ed.sequences
+strip=strips.new_image('Motion',str(paths[0]),1,1)
 for path in paths[1:]:
     strip.elements.append(path.name)
 strip.frame_final_duration=80

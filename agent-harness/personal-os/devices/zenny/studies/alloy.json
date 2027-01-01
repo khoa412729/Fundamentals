@@ -1,0 +1,1 @@
+{"version":1,"backend":"BLENDER_NATIVE","assembly":"alloy","lengths":[2,2],"finish":"jade","views":["hero"],"engine":"cycles","width":800,"samples":12,"seconds":0,"exports":["glb"],"design":{"profile":[[0,1.1],[0.1,1.1],[0.18,0.91],[0.66,0.84],[0.74,0.98],[0.83,0.98]],"blades":24}}

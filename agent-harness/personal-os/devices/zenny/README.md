@@ -1,4 +1,9 @@
-# Zenny Harness 1.2.0
+# Zenny Harness 1.3.0
+
+[Art Studio](ART-STUDIO.md) adds project generation, image analysis, asset
+search and local lessons. See [upgrade and recovery](ART-STUDIO.md#specialist-routes-and-recovery)
+before switching an installation. Device adoption is tracked separately in
+[ZENNY.md](../ZENNY.md).
 
 [Workspace design and Windows verification](WORKSPACE.md) · [Operational baseline](../ZENNY.md#operational-baseline) · [Art Studio](ART-STUDIO.md)
 

@@ -52,7 +52,9 @@ def main():
         client = None
         connect()
         tools = rpc("tools/list", {})["result"]["tools"]
-        assert len(tools) == 38
+        assert len(tools) == 46
+        assert tool("art_guide", {"topic": "direction"})["role"] == "advisory"
+        assert "results" in tool("art_recall", {"query": "test-placeholder"})
         assert any(t["name"] == "zenny_material_export" for t in tools)
         for name in ("zenny_child_status", "zenny_child_workflow_start", "zenny_handoff_prepare", "zenny_art_run"):
             assert rpc("tools/call", dict(name=name, arguments={}))["error"]["code"] == -32602

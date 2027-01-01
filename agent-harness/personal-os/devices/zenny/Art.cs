@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -9,7 +10,7 @@ using System.Drawing;
 using System.Threading;
 using Map = System.Collections.Generic.Dictionary<string,object>;
 
-internal static class Art
+internal static partial class Art
 {
     const string KritaPin = "451cb0049fe450ba2165310162d5298b64bf89e0ac624388809278e5376d3c47";
     const string BlenderPin = "d576453c48446f461461062eb8ea6c782258b11a76720721dea98da3ae5f6084";
@@ -81,9 +82,11 @@ internal static class Art
 
     internal static object Capabilities()
     {
-        return new { version=1, MS_PAINT_NATIVE="BLOCKED_NO_DOCUMENT_BINDING",
+        string python = Dependency("PHYSICAL_PAINT");
+        return new { version=1, GODOT_PROJECT=python, THREE_VIEWER="Requires pinned Python + local three.path", ART_DIRECTION="Requires pinned Python + OpenCV + NumPy",
+            guides=Guides, MS_PAINT_NATIVE="BLOCKED_NO_DOCUMENT_BINDING",
             KRITA_NATIVE=Dependency("KRITA_NATIVE"), BLENDER_NATIVE=Dependency("BLENDER_NATIVE"),
-            PHYSICAL_PAINT=Dependency("PHYSICAL_PAINT"), MATERIAL_MAKER_18=MaterialMaker.Doctor(), fallback=false };
+            PHYSICAL_PAINT=python, MATERIAL_MAKER_18=MaterialMaker.Doctor(), fallback=false };
     }
 
     static Map Read(string path)
@@ -108,16 +111,29 @@ internal static class Art
         return Path.Combine(Root,id);
     }
 
-    internal static string Plan(string source, string digest, string parent = null, int through = 0, string replay = null)
+    internal static string Plan(string source, string digest, string parent = null, int through = 0, string replay = null, string plate = null, string plateHash = null)
     {
         using (var g = new BoundTask.LocalFiles())
         {
             g.Bind(source,false);
             if (Digest(source)!=digest || Path.GetExtension(source)!=".json") throw new InvalidDataException();
             string backend = (string)Read(source)["backend"];
-            if (backend!="KRITA_NATIVE" && backend!="BLENDER_NATIVE" && backend!="PHYSICAL_PAINT")
+            if (backend!="KRITA_NATIVE" && backend!="BLENDER_NATIVE" && backend!="PHYSICAL_PAINT" && backend!="GODOT_PROJECT" && backend!="THREE_VIEWER" && backend!="ART_DIRECTION")
                 throw new NotSupportedException();
-            if (parent!=null && backend!="KRITA_NATIVE") throw new ArgumentException();
+            if (parent!=null && plate!=null) throw new ArgumentException();
+            if (backend=="THREE_VIEWER" && parent==null) throw new ArgumentException("Choose a Blender export");
+            if ((parent!=null || plate!=null) && backend!="KRITA_NATIVE" && backend!="ART_DIRECTION" &&
+                backend!="THREE_VIEWER" && backend!="GODOT_PROJECT")
+                throw new ArgumentException();
+            if (backend=="ART_DIRECTION" && parent==null && plate==null) throw new ArgumentException("Choose an image");
+            if (plate!=null)
+            {
+                g.Bind(plate,false);
+                if (!String.Equals(Path.GetExtension(plate),".png",StringComparison.OrdinalIgnoreCase)
+                    || Digest(plate)!=plateHash) throw new InvalidDataException();
+                using (var image=Image.FromFile(plate))
+                    if (image.RawFormat.Guid!=System.Drawing.Imaging.ImageFormat.Png.Guid) throw new InvalidDataException();
+            }
             Directory.CreateDirectory(Root);
             g.Bind(Path.Combine(Root,"probe"),true);
             string id = Guid.NewGuid().ToString("N");
@@ -133,17 +149,30 @@ internal static class Art
                 New(plan,Zenny.Json(copy));
                 digest=Digest(plan);
             }
+            string model=null;
+            Map libraries=null;
             if (parent!=null)
             {
                 var origin=Verify(parent);
-                if ((string)origin["backend"]!="BLENDER_NATIVE") throw new ArgumentException();
+                if (backend=="THREE_VIEWER")
+                {
+                    if (!"BLENDER_NATIVE".Equals(origin["backend"])) throw new ArgumentException();
+                    string path=Path.Combine(Folder(parent),"mechanism.glb");
+                    g.Bind(path,false);
+                    model=(string)((Map)origin["exports"])["glb"];
+                    if (Digest(path)!=model) throw new InvalidDataException();
+                    libraries=Three(g,null,null);
+                    File.Copy(path,Path.Combine(dir,"model.glb"));
+                }
+
                 string img=Path.Combine(Folder(parent),"final.png");
                 g.Bind(img,false);
                 if (Digest(img)!=(string)origin["png"]) throw new InvalidDataException();
                 File.Copy(img,Path.Combine(dir,"render.png"));
             }
-            New(Path.Combine(dir,"intent.json"),Zenny.Json(new {job=id,backend,plan=digest,parent,replay,
-                render=parent==null ? null : Digest(Path.Combine(dir,"render.png"))}));
+            if (plate!=null) File.Copy(plate,Path.Combine(dir,"render.png"));
+            New(Path.Combine(dir,"intent.json"),Zenny.Json(new {job=id,backend,plan=digest,parent,replay,model,libraries,
+                render=parent==null && plate==null ? null : Digest(Path.Combine(dir,"render.png"))}));
             return id;
         }
     }
@@ -163,19 +192,26 @@ internal static class Art
             guard.Bind(plate,false);
             if (Digest(plate)!=(string)intent["render"]) throw new InvalidDataException();
         }
+        if ("THREE_VIEWER".Equals(intent["backend"]))
+        {
+            string model=Path.Combine(dir,"model.glb");
+            guard.Bind(model,false);
+            if (Digest(model)!=(string)intent["model"]) throw new InvalidDataException();
+        }
         return intent;
     }
 
     internal static string Replay(string id, int through)
     {
         var data=Verify(id);
-        if ((string)data["backend"]=="BLENDER_NATIVE" || through<1 || through>Convert.ToInt32(data["strokes"]))
+        if (!data.ContainsKey("strokes") || through<1 || through>Convert.ToInt32(data["strokes"]))
             throw new ArgumentException();
         using (var g=new BoundTask.LocalFiles())
         {
             var intent=Bind(id,g);
+            string plate=intent["render"]!=null && intent["parent"]==null ? Path.Combine(Folder(id),"render.png") : null;
             return Plan(Path.Combine(Folder(id),"plan.json"),(string)data["plan"],
-                        (string)intent["parent"],through,id);
+                        (string)intent["parent"],through,id,plate,(string)intent["render"]);
         }
     }
 
@@ -229,15 +265,16 @@ internal static class Art
         {
             var intent=Bind(id,g);
             string dir=Folder(id), backend=(string)intent["backend"];
-            string app=backend=="PHYSICAL_PAINT" ? Device.Interpreter(g,Device.Pins()) : Find(backend=="BLENDER_NATIVE",g);
+            bool project=backend=="GODOT_PROJECT" || backend=="THREE_VIEWER" || backend=="ART_DIRECTION";
+            string app=project || backend=="PHYSICAL_PAINT" ? Device.Interpreter(g,Device.Pins()) : Find(backend=="BLENDER_NATIVE",g);
             try { if (!mutex.WaitOne(0)) throw new InvalidOperationException("Busy"); }
             catch (AbandonedMutexException) { }
             try
             {
                 if (Directory.GetDirectories(dir).Length!=0 ||
-                    Directory.GetFiles(dir).Length!=(intent["parent"]==null ? 2 : 3))
+                    Directory.GetFiles(dir).Length!=(backend=="THREE_VIEWER" ? 4 : intent["render"]==null ? 2 : 3))
                     throw new InvalidOperationException("Inspect existing job");
-                if (Process.GetProcessesByName("krita").Length!=0 || Process.GetProcessesByName("blender").Length!=0)
+                if (!project && (Process.GetProcessesByName("krita").Length!=0 || Process.GetProcessesByName("blender").Length!=0))
                     throw new InvalidOperationException("Host occupied");
                 New(Path.Combine(dir,"claimed"),id);
                 using (var lease=File.OpenRead(Path.Combine(dir,"claimed")))
@@ -251,6 +288,11 @@ internal static class Art
                         g.Bind(script,false);
                         if (File.ReadAllText(script,Utf)!=Resource("art_blender.py")) throw new InvalidDataException();
                         metrics=RunWorker(app,"-b --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 -P \""+script+"\" -- \""+dir+"\"",dir,null);
+                    }
+                    else if (project)
+                    {
+                        if (backend=="THREE_VIEWER") Three(g,(Map)intent["libraries"],dir);
+                        metrics=ProjectWorker(app,dir,backend,g);
                     }
                     else metrics=RunWorker(app,"-I -B -S -X utf8 - \""+dir+"\"",dir,Resource("art_plan.py")+"\n"+Resource("art_physical.py"));
                     New(Path.Combine(dir,"metrics.json"),Zenny.Json(metrics));
@@ -312,7 +354,30 @@ internal static class Art
                     if (n!=80) throw new InvalidDataException();
                 }
             }
-            else verify("journal.jsonl","journal");
+            else if ((string)data["backend"]=="GODOT_PROJECT" || (string)data["backend"]=="THREE_VIEWER")
+            {
+                var files=(Map)data["files"];
+                var required=new List<string>();
+                if ((string)data["backend"]=="THREE_VIEWER")
+                {
+                    required.AddRange(new[]{"index.html","viewer.js","portable.html","study.glb"});
+                    foreach(string key in ThreeFiles)
+                        if (((Map)intent["libraries"]).ContainsKey(key)) required.Add("three/"+key);
+                }
+                else
+                {
+                    required.AddRange(GameFiles);
+                    if (intent["render"]!=null) required.Add("ship.png");
+                }
+                foreach (var name in required)
+                {
+                    string path=Path.Combine(dir,"project",name.Replace('/',Path.DirectorySeparatorChar));
+                    g.Bind(path,false);
+                    if (Digest(path)!=(string)files[name]) throw new InvalidDataException();
+                }
+                if (files.Count!=required.Count) throw new InvalidDataException();
+            }
+            else if ((string)data["backend"]!="ART_DIRECTION") verify("journal.jsonl","journal");
             using (var image=Image.FromFile(Path.Combine(dir,"final.png")))
                 if (image.RawFormat.Guid!=System.Drawing.Imaging.ImageFormat.Png.Guid) throw new InvalidDataException();
             string metric=Path.Combine(dir,"metrics.json");

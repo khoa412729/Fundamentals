@@ -1,11 +1,13 @@
 """Propose editable, contour-aligned corrections for two registered opaque studies."""
 import argparse
+import json
 from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image
 
+from art_plan import selection_bytes
 from art_studies import Study
 
 
@@ -17,7 +19,7 @@ def read(path):
         return np.asarray(rgba.convert("RGB"))
 
 
-def propose(goal, current, widths, count):
+def propose(goal, current, widths, count, selection=None, follow_form=False):
     if goal.shape != current.shape:
         raise ValueError("Match framing and dimensions before comparing")
     h, w = goal.shape[:2]
@@ -25,6 +27,10 @@ def propose(goal, current, widths, count):
     lab = [cv2.cvtColor(a.astype(np.float32) / 255, cv2.COLOR_RGB2Lab)
            for a in (goal, current)]
     occupied = np.all(goal == current, axis=2).astype(np.uint8)
+    if selection is not None:
+        study.plan["selection"] = selection
+        allowed = np.frombuffer(selection_bytes(selection, w, h), dtype=np.uint8).reshape(h, w)
+        occupied[allowed == 0] = 1
     for width in widths:
         if not 0.5 <= width <= 256:
             raise ValueError("Width outside Art v1 brush range")
@@ -34,6 +40,12 @@ def propose(goal, current, widths, count):
         error[occupied != 0] = 0
         light = target[:, :, 0]
         gy, gx = np.gradient(light)
+        if follow_form:
+            # Average *axes* across nearby contours, independent of the sign of the gradient.
+            moment = cv2.GaussianBlur(np.stack([gx*gx - gy*gy, 2*gx*gy], axis=2),
+                                      (0, 0), width / 2)
+            angle = .5 * np.arctan2(moment[:, :, 1], moment[:, :, 0])
+            gx, gy = np.cos(angle), np.sin(angle)
         for _ in range(count):
             _, peak, _, (x, y) = cv2.minMaxLoc(error)
             if peak <= 0:
@@ -50,7 +62,9 @@ def propose(goal, current, widths, count):
                     u, v = np.rint(candidate).astype(int)
                     if not (0 <= u < w and 0 <= v < h and error[v, u] >= peak / 4):
                         break
-                    tip = candidate
+                    if follow_form and np.linalg.norm(target[v, u]-target[y, x]) >= error[v, u]:
+                        break
+                    tip = candidate.clip([0, 0], [w-1, h-1])
                     local = np.array([-gy[v, u], gx[v, u]])
                     norm = np.linalg.norm(local)
                     if norm:
@@ -64,6 +78,8 @@ def propose(goal, current, widths, count):
             rgb = cv2.cvtColor(target[y:y+1, x:x+1], cv2.COLOR_Lab2RGB)
             color = np.rint(rgb.clip(0, 1) * 255).astype(np.uint8).tobytes().hex()
             study.ink(layer, color, width, np.asarray(path) / [w-1, h-1], .75)
+            if follow_form:
+                study.plan["ops"][-1]["taper"] = .8
             line = np.rint(path).astype(np.int32)
             for mask, value in ((error, 0), (occupied, 1)):
                 cv2.polylines(mask, [line], False, value, max(1, round(width)))
@@ -77,10 +93,14 @@ if __name__ == "__main__":
     p.add_argument("plan", type=Path)
     p.add_argument("--widths", type=float, nargs="+", default=[24, 10, 4])
     p.add_argument("--count", type=int, default=48, help="proposals per width")
+    p.add_argument("--selection", type=Path, help="JSON polygon of normalized [x,y] pairs")
+    p.add_argument("--follow-form", action="store_true", help="trace structure tensor and taper")
     args = p.parse_args()
     if args.count < 1:
         p.error("count must be positive")
-    result = propose(read(args.reference), read(args.study), args.widths, args.count)
+    polygon = json.loads(args.selection.read_bytes()) if args.selection else None
+    result = propose(read(args.reference), read(args.study), args.widths, args.count,
+                     polygon, args.follow_form)
     if result.plan["ops"]:
         result.save(args.plan)
     else:

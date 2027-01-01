@@ -9,6 +9,7 @@ from pathlib import Path
 import art_plan
 
 base = Path(__file__).resolve().parent
+subprocess.run([sys.executable, "-B", base / "art_project_test.py"], check=True)
 sample = json.loads((base/'studies/bristle.json').read_bytes())
 
 
@@ -20,7 +21,7 @@ def rejects(payload):
     raise AssertionError('accepted malformed plan')
 
 
-for name in ['01','02','03','04','05','06','07','08','bristle','composite','krita_native','physical_paint']:
+for name in ['01','02','03','04','05','06','07','08','bristle','brush','composite','krita_native','physical_paint']:
     raw=(base/'studies'/(name+'.json')).read_bytes()
     p,one=art_plan.expand(raw)
     assert one==art_plan.expand(raw)[1]
