@@ -5,10 +5,13 @@ import {TextDecoder} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {readFile} from 'node:fs/promises';
 
-function git(cwd,args,input){
+function git(cwd,args,input,offline){
  return new Promise((resolve,reject)=>{
   // Pin the real tree even if this clone has a local history overlay.
-  const child=spawn('git',['--no-replace-objects',...args],{cwd,stdio:['pipe','pipe','pipe']});
+  // Missing promisor objects can make an ordinary cat-file read fetch data.
+  // Limit only these two child processes. Leave explicit online recovery intact.
+  const env=offline?{...process.env,GIT_NO_LAZY_FETCH:'1',GIT_ALLOW_PROTOCOL:'',GIT_TERMINAL_PROMPT:'0'}:process.env;
+  const child=spawn('git',['--no-replace-objects',...args],{cwd,env,stdio:['pipe','pipe','pipe']});
   const stdout=[],stderr=[];
   child.stdout.on('data',b=>stdout.push(b));child.stderr.on('data',b=>stderr.push(b));
   child.on('error',reject);
@@ -40,15 +43,15 @@ function select(text,selector){
  return {selector,first,last,lines:lines.slice(first-1,last)};
 }
 
-async function gitContext(ref,requests,{cwd=process.cwd()}={}){
+async function gitContext(ref,requests,{cwd=process.cwd(),offline=false}={}){
  if(!ref||!requests.length)throw Error('ref and source selectors required');
  for(const {path,selector} of requests){
   if(!path||/[\r\n\0]/.test(path)||typeof selector!=='string')throw Error('invalid source request');
  }
  // Resolve once, including symbolic refs; never read worktree contents.
- const commit=(await git(cwd,['rev-parse','--verify','--end-of-options',ref+'^{commit}'])).toString().trim();
+ const commit=(await git(cwd,['rev-parse','--verify','--end-of-options',ref+'^{commit}'],undefined,offline)).toString().trim();
  const paths=[...new Set(requests.map(r=>r.path))];
- const response=await git(cwd,['cat-file','--batch'],paths.map(p=>commit+':'+p+'\n').join(''));
+ const response=await git(cwd,['cat-file','--batch'],paths.map(p=>commit+':'+p+'\n').join(''),offline);
  const decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
  const sources=new Map();let at=0;
  for(const path of paths){
@@ -231,13 +234,20 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const argv=process.argv.slice(2);
  try{
   let prior=null,deltaMode=false;
+  const offline=argv[0]==='--offline';
+  if(offline)argv.shift();
   const stablePrefix=argv[0]==='--stable-prefix';
   if(stablePrefix)argv.shift();
   let packet;
+  const save=argv[0]==='--save-checkpoint';
+  const output=save?argv.splice(0,2)[1]:null;
+  if(save&&(!output||!['--checkpoint','--checkpoint-bound'].includes(argv[0])))
+   throw Error('--save-checkpoint requires a new file and a checkpoint command');
   if(['--checkpoint','--resume','--checkpoint-bound','--resume-bound','--memory'].includes(argv[0])){
    try{
-    const {handoffCLI}=await import('./context-handoff.mjs');
-    packet=await handoffCLI(argv,gitContext);
+    const {handoffCLI,saveCheckpoint}=await import('./context-handoff.mjs');
+    packet=await handoffCLI(argv,(ref,requests)=>gitContext(ref,requests,{offline}));
+    if(save)packet=await saveCheckpoint(output,packet);
    }catch{
     // Private file names, selectors and Git errors stay out of shared logs.
     throw Error('verify task, turn, clients, current revision, pins, selections and local files');
@@ -249,7 +259,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
    // Bind the entire handoff, including its choice of revision and selections.
    if(argv.length===4&&createHash('sha256').update(raw).digest('hex')!==argv[3].toLowerCase())
     throw Error('handoff SHA-256 mismatch');
-   packet=await recoverContext(JSON.parse(raw.toString('utf8')));
+   packet=await recoverContext(JSON.parse(raw.toString('utf8')),{offline});
   }else{
    const spans=argv[0]==='--spans';
    const patch=spans||argv[0]==='--patch';
@@ -260,7 +270,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
    const [ref,...args]=argv;
    if(args.length%2||!args.length)throw Error('usage: node git-context.mjs [--stable-prefix] [--prior receipt.json | --patch receipt.json | --spans receipt.json] <ref> <path> <selector> [<path> <selector> ...]');
    const requests=[];for(let i=0;i<args.length;i+=2)requests.push({path:args[i],selector:args[i+1]});
-   const current=await gitContext(ref,requests);
+   const current=await gitContext(ref,requests,{offline});
    packet=deltaMode?contextDelta(current,prior,{patch,spans}):current;
   }
   // Keep the caller's selection order. Only move volatile top-level pins.

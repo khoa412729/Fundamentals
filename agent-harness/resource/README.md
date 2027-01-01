@@ -636,6 +636,29 @@ changed account, job, consumer or effect requires reconciling with the
 current task and actual destination. Never infer permission to send again.
 Legacy unbound packets remain usable only on the original unbound path.
 
+For disconnected work, put `--offline` first. This disables Git lazy fetching
+and transport protocols in the context reader's Git children only. It does
+not isolate a client or arbitrary hooks. A partial checkout may lack selected
+blobs. Resume from a verified complete local copy or fetch the missing
+material when an authorized source becomes available. Retry the read only.
+
+    node git-context.mjs --offline --save-checkpoint NEW_FILE --checkpoint-bound TASK TURN FROM TO REF OWNER DEVICE JOB EFFECT_SHA256 KIND PATH SELECTOR ...
+    node git-context.mjs --offline --resume-bound NEW_FILE EXPECTED_SHA256 TASK TURN FROM TO REF OWNER DEVICE JOB EFFECT_SHA256
+
+`--save-checkpoint` also works with `--checkpoint`. Choose a new path in a
+private directory outside Git. Exclusive creation preserves prior generations.
+The command flushes and reads back the packet before emitting its byte count
+and SHA-256. Retain the verified pin separately. If interrupted, a partial
+file can remain. Keep it separate and recover the last verified packet or
+rebuild from reviewed inputs into a new path. A local hash alone cannot
+establish trust. Avoid redirecting over a previous packet.
+
+When a provider or quota is unavailable, continue verified local reads and
+preserve pending work. On a user-selected switch verify the receiving
+account, device, job and effect again. For an ambiguous PR, inspect the
+[original claim and destination](../personal-os/GITHUB-DISCLOSURE.md)
+before another action. A checkpoint carries no delivery acknowledgement.
+
 Extracted mail, ocr, transcript, qr, sheet, document and summary are
 additional evidence kinds. Select already extracted text in an authorized
 pinned Git tree. Only decision-record excerpts are returned as text. Keep
