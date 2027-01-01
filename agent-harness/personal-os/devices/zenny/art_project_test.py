@@ -104,6 +104,84 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(len(lookup['skipped']), 1)
         self.assertFalse(lookup['results'])
 
+    def test_kenney_anonymous_zip(self):
+        page = shelf.CC0 + """<a id='donate-text' data-download-id='1234'
+              data-download-url="https://kenney.nl/download-link">Continue without donating...</a>"""
+        data = io.BytesIO()
+        with shelf.ZipFile(data, 'w') as archive:
+            archive.writestr('license.txt', 'Example')
+        payload = data.getvalue()
+        args = (self.root, 'kenney', 'test', 'test.zip')
+        with patch.object(shelf, 'page_text', return_value=page), patch.object(shelf, 'build_opener') as session:
+            download = io.BytesIO(payload)
+            download.headers = {'Content-Length': str(len(payload)), 'Content-Disposition': 'attachment; filename=test.zip'}
+            session.return_value.open.side_effect = [io.BytesIO(page.encode()),
+                io.BytesIO(b'{"url":"https://kenney.nl/download/abcd/ef01?opaque=1"}'), download]
+            folder, record = shelf.cache(*args)
+            self.assertEqual(shelf.cache(*args)[1], record)
+            self.assertEqual(session.return_value.open.call_count, 3)
+            self.assertNotIn('/download/', (folder/'credit.json').read_text())
+            self.assertEqual(record['files'][0]['sha256'], hashlib.sha256(payload).hexdigest())
+            session.return_value.open.side_effect = [io.BytesIO(page.encode()),
+                io.BytesIO(b'{"url":"https://example.com/file.zip"}')]
+            with self.assertRaises(ValueError):
+                shelf.kenney_download('https://kenney.nl/assets/test')
+        with patch.object(shelf, 'page_text', return_value=page.replace(shelf.CC0, '')):
+            self.assertNotIn('variant', next(shelf.variants('kenney', 'test')))
+
+    def test_quaternius_folder_and_web_response(self):
+        page = shelf.CC0 + """<button onclick="window.open('https://drive.google.com/drive/folders/Root?usp=sharing','_blank');">"""
+        def row(key, label, name):
+            return (f'<tr data-selectable data-id="{key}"><div aria-label="{label}">'
+                    f'<strong>{name}</strong></div><div aria-label="Download"></div></tr>')
+        root = row('one', 'FBX Shared folder', 'FBX')
+        pack = row('two', 'Fish Binary', 'Fish.fbx')
+        with patch.object(shelf, 'page_text', side_effect=[page, root]):
+            key = next(shelf.variants('quaternius', 'fish'))['id']
+        self.assertEqual(key, 'fish--fbx')
+        with patch.object(shelf, 'page_text', side_effect=[page, root]):
+            with self.assertRaises(ValueError):
+                list(shelf.variants('quaternius', 'fish--other'))
+        with patch.object(shelf, 'page_text', side_effect=[page, root, pack]):
+            result = next(shelf.variants('quaternius', key))
+            self.assertEqual(result['variant'], 'Fish.fbx')
+            self.assertIn('id=two&', result['files'][0]['url'])
+        blocked = io.BytesIO(b'<!DOCTYPE html><title>Quota exceeded</title>')
+        blocked.headers = {'Content-Type':'text/html'}
+        cache = self.root/'shelf'
+        with patch.object(shelf, 'page_text', side_effect=[page, root, pack]), patch.object(
+                shelf, 'fetch', return_value=blocked):
+            with self.assertRaises(ValueError):
+                shelf.cache(cache, 'quaternius', key, 'Fish.fbx')
+        self.assertFalse(list(cache.iterdir()))
+
+    def test_pinned_pack_keeps_notice(self):
+        archive = dict(tree=[dict(path='quaternius/street-pack/'+fn, size=8, sha='sample')
+                             for fn in ['FBX/Sign.fbx','License.txt','Other.blend']])
+        with patch.object(shelf, 'page_text', return_value=shelf.CC0), patch.object(
+                shelf, 'query', return_value=archive):
+            variant, = shelf.variants('quaternius', 'modularstreets--mirror')
+            self.assertEqual(variant['revision'], shelf.PACK_REV)
+            self.assertEqual([f['name'] for f in variant['files']], ['Sign.fbx', 'License.txt'])
+        with patch.object(shelf, 'page_text', return_value='Check license'):
+            self.assertNotIn('files', next(shelf.variants('quaternius', 'modularstreets--mirror')))
+
+    def test_brush_original_attachments_only(self):
+        post = dict(username='Artist', cooked="""
+          <a href="https://drive.google.com/file/d/Preset/view?usp=sharing">Pen.kpp</a>
+          <a href="https://krita-artists.org/uploads/default/1/kit.bundle">Kit.bundle</a>
+          <a href="https://evil.example.com/uploads/default/1/kit.bundle">Other.bundle</a>
+          <a href="https://krita-artists.org/uploads/default/1/setup.exe">Unsafe.zip</a>""")
+        topic = dict(id=42, category_id=32, title='Pen', post_stream={'posts':[post,post]})
+        with patch.object(shelf, 'query', return_value=topic):
+            choices = list(shelf.variants('krita', '42'))
+            self.assertEqual([v['variant'] for v in choices], ['Pen.kpp','Kit.bundle'])
+            self.assertEqual(choices[0]['author'], 'Artist')
+            self.assertIn('No redistribution rights', choices[0]['license'])
+            topic['category_id'] = 1
+            with self.assertRaises(ValueError):
+                list(shelf.variants('krita', '42'))
+
     def test_art_revision(self):
         try:
             import cv2

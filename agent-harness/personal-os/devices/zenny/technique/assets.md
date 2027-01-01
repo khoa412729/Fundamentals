@@ -43,10 +43,30 @@ python art_assets.py add PACK SOURCE_PAGE LICENSE "Author and required credit"
   For an actual need, Bool Tool assists cuts, F2 fills topology, TinyCAD
   resolves intersections and MPFB supplies editable human assets. Inspect
   each asset pack license separately. Avoid duplicate LoopTools and Extra Mesh.
-- Search Kenney, Quaternius and Krita Artists with find. Use list for the
-  original pack page or brush topic. Choose the file there and use add
-  with the actual license and credit. The brush index covers the current
-  category page. Do not infer redistribution rights from availability.
+- **Kenney** resolves the free, no-donation ZIP on CC0 asset pages.
+  The temporary download URL and anonymous session stay out of receipts.
+- **Quaternius** lists public Drive files linked by CC0 packs. Choose a
+  returned subfolder ID with list and use the exact variant for get. A
+  single model may require companion textures or MTL files. Keep the same
+  layout and inspect dependencies. The explicit --mirror listings for
+  Modular Streets and Farm Animal use the [community archive](https://github.com/tilakpatell/tilakverse-assets/tree/85064399bbdacc0e8cc50807179490314bc4ff1c/quaternius)
+  with checked pack-specific CC0 notices. Each FBX comes with License.txt.
+  The worker checks both Git blob IDs. This is independent of Drive availability.
+  For store-only packs like Universal
+  Animation Library, follow the store link and choose the free Standard
+  edition there. Use add with the supplied terms.
+- **Krita Artists** lists named KPP, bundle, ABR and ZIP attachments from
+  the original Brushes and Bundles post, including named public Drive
+  files. The index covers the current category page. Use a topic ID for
+  other posts. Read the author's terms before use or redistribution.
+  Keep any notices and the author's credit. Use Krita's resource import
+  on a reviewed copy. Nothing is installed by the downloader.
+- For these providers the first download records observed size and
+  SHA-256 for repeat use. They do not publish a checksum in the listing.
+  A quota message, login screen or other HTML response is not a model.
+  If a listing or free link is unavailable, use the original page and
+  local add when permitted.
+
 - OpenGameArt list reads the author, stated license choices, credit and
   supported art attachments. Select a file ID, check the item terms and
   keep the chosen license, changes and any share-alike obligations.
@@ -56,6 +76,13 @@ python art_assets.py add PACK SOURCE_PAGE LICENSE "Author and required credit"
 - In the installed CLI, for example
 
 ```text
+art assets list kenney space-kit
+art assets get kenney space-kit space-kit.zip
+art assets list quaternius animatedfish
+art assets list quaternius animatedfish--fbx
+art assets get quaternius animatedfish--fbx Fish1.fbx
+art assets list krita 17170
+art assets get krita 17170 "1)_Realistic_Standard_Ballpoint_EXPER_PressureB.kpp"
 art assets find opengameart rock
 art assets list opengameart rock-tileset
 art assets get opengameart rock-tileset 26492
