@@ -234,7 +234,15 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const stablePrefix=argv[0]==='--stable-prefix';
   if(stablePrefix)argv.shift();
   let packet;
-  if(argv[0]==='--recover'){
+  if(['--checkpoint','--resume','--memory'].includes(argv[0])){
+   try{
+    const {handoffCLI}=await import('./context-handoff.mjs');
+    packet=await handoffCLI(argv,gitContext);
+   }catch{
+    // Private file names, selectors and Git errors stay out of shared logs.
+    throw Error('verify task, turn, clients, current revision, pins, selections and local files');
+   }
+  }else if(argv[0]==='--recover'){
    if(argv.length!==2&&!(argv.length===4&&argv[2]==='--sha256'))
     throw Error('usage: node git-context.mjs --recover delta.json [--sha256 HEX]');
    const raw=await readFile(argv[1]);

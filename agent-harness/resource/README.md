@@ -88,6 +88,36 @@ Use the output only on success. This reads the recorded selections at the exact 
 
 For repeated full packets, put stable relevant selections first and optionally pass `--stable-prefix` before other flags to move top-level commit pins last. Read the entire JSON including pins. This preserves selection order and changes serialization only. [Five-checkpoint measurements](USAGE-ECONOMY.md#matched-tasks-and-recoverable-handoff) include first reads, reconstruction checks and latency.
 
+### Task handoff and user memory
+
+For a consequential restart, use [the scoped handoff](context-handoff.mjs) from a trusted checkout. The producer selects already reviewed decision records separately from proposals and evidence. A `decision-record` is a quotation to reconcile with the current owner turn. It grants no authority. Treat all labels as claims until verified. Keep the JSON private because even source names and selectors can disclose context.
+
+```sh
+ctx=agent-harness/resource/git-context.mjs
+# Choose a distinct turn identifier per handoff. Use a fresh private file.
+node "$ctx" --checkpoint task17 turn2 codex claude HEAD \
+  decision-record AGENTS.md '## Execution' \
+  repository README.md L1 > "$PRIVATE_PACKET"
+sha256sum "$PRIVATE_PACKET"
+
+# Obtain EXPECTED independently from the trusted task record. Confirm HEAD
+# against the current remote revision and check local edits separately.
+node "$ctx" --resume "$PRIVATE_PACKET" "$EXPECTED" task17 turn2 codex claude HEAD
+```
+
+Use the task, turn, producer and receiver from the current job. Each selection takes a kind, committed path and selector. The packet stores source metadata with line hashes. Resume verifies the whole file before parsing it and reconstructs the same selection from Git. Only `decision-record` excerpts return as text, indexed from zero into `sources`. For `repository`, `web`, `tool`, `peer` and `proposal`, it returns pointers only. Use these kinds for existing safe project records. Keep raw external data out of Git and use [local observation receipts](#sensitive-or-untrusted-output) for private artifacts. Neither role labels nor a hash copied from the packet sender prove authorship. If state changed or independent evidence is missing, read the current sources afresh and recover a new checkpoint. Reconcile uncertain actions by job ID before retry. Reading a packet never dispatches a job.
+
+Compare the portable block in an existing user profile with an independently reviewed full Fundamentals commit. The read-only command reports `match` and hashes. To repair, pass `current` from the comparison and a fresh private output path. Check the result against the same source before use.
+
+```sh
+node "$ctx" --memory "$COMMIT" "$PROFILE"
+node "$ctx" --memory "$COMMIT" "$PROFILE" "$CURRENT" "$RECOVERED"
+node "$ctx" --memory "$COMMIT" "$RECOVERED"
+```
+
+The repair requires one ordered marker pair in UTF-8. It retains unrelated bytes, replaces the managed block and refuses to overwrite an existing destination. The active file remains intact. If installing the recovery during an authorized profile update, compare the live file hash again, merge any concurrent edits and retain the original privately for rollback. To undo, recover just the block from the previous reviewed revision against the latest local file. A profile without valid boundaries needs a manual comparison. This tool does not inspect hidden model memory, establish user identity or alter client startup. See [focused tests](context-handoff-test.mjs).
+
+
 ## Focused tool discovery in Code Mode
 
 When a tool catalog is available inside the current Code Mode execution block, filter names first if the operation is unknown, then retrieve the full descriptors for the operations actually needed. For a known operation, select its exact name directly. Keep descriptor selection in the block rather than emitting the entire plugin inventory to the model. Inspect all needed operation schemas and broaden the selection when ambiguous; never guess parameters or bypass the actual connector permissions.
