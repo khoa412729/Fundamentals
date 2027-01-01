@@ -56,7 +56,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def run(plan, success=True, wrong_pin=False):
+def run(plan, success=True, wrong_pin=False, reconcile=False):
     data = json.dumps(plan).encode()
     manifest.write_bytes(data)
     if sys.argv[1] == "--node":
@@ -93,6 +93,8 @@ def run(plan, success=True, wrong_pin=False):
     tool, = rows[5]["result"]["tools"]
     assert tool["name"] == "zenny_run_task" and not tool["inputSchema"]["properties"]
     assert rows[6]["result"]["isError"] == (not success), rows[6]
+    if reconcile:
+        assert json.loads(rows[6]["result"]["content"][0]["text"]) == {"status": "RECONCILE"}
     assert rows[7]["result"]["isError"] and "RECONCILE" in rows[7]["result"]["content"][0]["text"]
 
 
@@ -136,7 +138,11 @@ with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0),
     for private in (b"changed", b"Classification: confidential\n", b"ghp_"+b"a"*36, b"\xff\0"):
         source.write_bytes(private)
         bad = edge("/allowed")
-        if private != b"changed":
+        if private == b"changed":
+            # Bind a distinct reviewed plan. An uncertain attempt is never
+            # retried under the same claim after replacing the source.
+            bad["steps"][0]["waitMs"] = 5100
+        else:
             bad["steps"][1].update(sha256=sha(private), classification="public")
         run(bad, False)
     source.write_bytes(CANARY)
@@ -146,6 +152,17 @@ with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0),
     run(edge("/allowed"))
     assert seen == [("GET", "/redirect"), ("GET", "/allowed"), ("POST", "/allowed", CANARY)], seen
     if sys.argv[1] != "--node":
+        # A fresh connection cannot submit the same bytes again, even
+        # when the original reply is unavailable. An empty claim models
+        # interruption between exclusive creation and the first write.
+        run(edge("/allowed"), False, reconcile=True)
+        blocked = edge("/interrupted")
+        claim = root / (".zh-edge-" + sha(json.dumps(blocked).encode()) + ".claim")
+        claim.touch()
+        run(blocked, False, reconcile=True)
+        assert claim.stat().st_size == 0
+        assert seen == [("GET", "/redirect"), ("GET", "/allowed"), ("POST", "/allowed", CANARY)], seen
+        print("PASS reconnect and incomplete claim: no duplicate GET or POST")
         assert leases == ["write", "rename"], leases
         source.write_bytes(b"released")
         source.parent.rename(root / "moved")

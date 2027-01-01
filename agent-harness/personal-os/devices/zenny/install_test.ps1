@@ -44,6 +44,63 @@ try {
     & "$PSScriptRoot/install.ps1" $dir -Rollback -ExpectedSha256 $new
     if ((Get-FileHash $live).Hash -ne $new) { throw 'Restore mismatch' }
     'PASS update, rollback and restore'
+
+    # Exit a disposable installer after the actual swap, before verification.
+    # No production fault switch, timing race or PowerShell finally handlers.
+    $installer = Join-Path $PSScriptRoot 'install.ps1'
+    $child = Join-Path $dir 'interrupt.ps1'
+    [IO.File]::WriteAllText($child, @'
+param([string]$Installer)
+$ErrorActionPreference = 'Stop'
+$line = (Select-String -LiteralPath $Installer -SimpleMatch '$verified = Test-HarnessBinary $live').LineNumber
+Set-PSBreakpoint -Script $Installer -Line $line -Action { [Environment]::Exit(37) } | Out-Null
+& $Installer -Directory $PSScriptRoot
+'@)
+    $shell = if ($PSVersionTable.PSEdition -eq 'Core') { 'pwsh.exe' } else { 'powershell.exe' }
+    $info = [Diagnostics.ProcessStartInfo]::new((Join-Path $PSHOME $shell),
+        ('-NoProfile -NonInteractive -File "{0}" "{1}"' -f $child,$installer))
+    $info.UseShellExecute = $false
+    $process = [Diagnostics.Process]::Start($info)
+    try {
+        if (!$process.WaitForExit(60000)) { $process.Kill(); $process.WaitForExit(); throw 'Installer timed out' }
+        if ($process.ExitCode -ne 37) { throw 'Missed interruption after swap' }
+    } finally { $process.Dispose() }
+    $interrupted = (Get-FileHash -LiteralPath $live).Hash
+    if ($interrupted -eq $new) { throw 'No interrupted upgrade' }
+    function Assert-InstallRejected([hashtable]$Options, [string]$Reason) {
+        try {
+            & $installer -Directory $dir @Options
+            throw 'Unexpected installation'
+        } catch {
+            if ($_.Exception.Message -notmatch $Reason) { throw }
+        }
+    }
+    Assert-InstallRejected @{} 'Inspect interrupted'
+    Assert-InstallRejected @{Rollback=$true; ExpectedSha256=$old} 'Inspect interrupted'
+    Assert-InstallRejected @{Recover=$true} 'Recovery requires'
+    Assert-InstallRejected @{Recover=$true; ExpectedSha256=$old} 'does not match the expected digest'
+    if ((Get-FileHash $live).Hash -ne $interrupted -or (Get-FileHash "$live.recovery").Hash -ne $new -or
+        (Get-FileHash "$live.previous").Hash -ne $old) { throw 'Rejected recovery changed installation' }
+    $result = & $installer $dir -Recover -ExpectedSha256 $new
+    if ($result.sha256 -ne $new -or (Get-FileHash $live).Hash -ne $new -or
+        (Get-FileHash -LiteralPath $result.displaced).Hash -ne $interrupted -or
+        (Get-FileHash "$live.previous").Hash -ne $old -or (Test-Path -LiteralPath "$live.recovery")) {
+        throw 'Interrupted upgrade recovery mismatch'
+    }
+    Assert-InstallRejected @{Recover=$true; ExpectedSha256=$new} 'No interrupted installation'
+    'PASS interrupted upgrade, pin checks, recovery and preserved displaced image'
+
+    # A second interruption may leave the marker beside a restored image.
+    # A partially failed ReplaceFile may instead have removed the live name.
+    foreach ($missing in $false,$true) {
+        [IO.File]::Copy($live, "$live.recovery")
+        if ($missing) { [IO.File]::Delete($live) }
+        $retry = & $installer $dir -Recover -ExpectedSha256 $new
+        if ($retry.displaced -or (Test-Path -LiteralPath "$live.recovery") -or
+            (Get-FileHash $live).Hash -ne $new -or (Get-FileHash "$live.previous").Hash -ne $old -or
+            (Get-FileHash -LiteralPath $result.displaced).Hash -ne $interrupted) { throw 'Recovery retry mismatch' }
+    }
+    'PASS recovery after restore and with missing live image'
 } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
 
 # Bind a synthetic agent in a disposable installation. Verify actual launch

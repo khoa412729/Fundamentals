@@ -1,0 +1,4 @@
+# Keep attribution bytes identical in Git, Windows staging and installation audits.
+DeskDive-*.txt text eol=lf
+MiniSkydive-LICENSE.txt text eol=lf
+RESEARCH.md text eol=lf
