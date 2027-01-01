@@ -5,6 +5,7 @@ The caller retains the original artifact and provides its logical source label.
 """
 import argparse
 import base64
+from collections import Counter
 import hashlib
 import json
 import re
@@ -259,6 +260,229 @@ def line_range(value):
         raise argparse.ArgumentTypeError("use START or START:END (inclusive)") from exc
 
 
+EVIDENCE = ("pr", "github", "sharing", "defender")
+GAPS = ("denied", "missing_page", "rotated", "missing_id", "unknown_clock", "source_lost")
+
+
+def _unique(pairs):
+    row = dict(pairs)
+    if len(row) != len(pairs):
+        raise ValueError("duplicate field")
+    return row
+
+
+def _require(valid):
+    if not valid:
+        raise ValueError("invalid projection")
+
+
+def _id(value):
+    return type(value) is int and value > 0
+
+
+def _clock(raw):
+    from datetime import datetime, timezone
+    if isinstance(raw, str):
+        try:
+            # Windows DateTime.ToString("o") emits seven fractional digits.
+            iso = re.sub(r"(\.\d{6})\d(?=Z|[+-])", r"\1", raw)
+            instant = datetime.fromisoformat(iso.removesuffix("Z") + ("+00:00" if iso.endswith("Z") else ""))
+            if instant.utcoffset() is not None:
+                return instant.astimezone(timezone.utc)
+        except (ValueError, OverflowError):
+            pass
+    return None
+
+
+def _incident(row):
+    # Use the adapter's incident() projection. A stage list is a local observation only.
+    _require(row["status"] == "LOCAL_EVIDENCE")
+    _require(set(row) <= {"identity", "events", "number", "status"})
+    identity, stages, number = row["identity"], row["events"], row.get("number")
+    _require(set(identity) == {"job", "source", "target", "payload", "recipient", "account",
+                               "destination", "visibility"})
+    for field in ("job", "payload", "recipient", "account", "destination"):
+        _require(re.fullmatch("[0-9a-f]{64}", identity[field]))
+    for field in ("source", "target"):
+        _require(re.fullmatch("[0-9a-f]{40}", identity[field]))
+    _require(identity["visibility"] in ("private", "public") and identity["source"] != identity["target"])
+    full = ["observed", "selected", "attempted", "sent", "committed"]
+    # Cancellation wins the same claim as attempted. Missing creation ACK can precede readback.
+    valid = [full[:n] for n in range(1, 6)] + [full[:n] + ["revoked"] for n in range(3)]
+    _require(stages in valid or stages == full[:3] + ["committed"])
+    _require(_id(number) if stages[-1] in ("sent", "committed") else "number" not in row)
+    return identity, stages, number
+
+
+def _github(row):
+    # Only compare the projected PR number, both repository IDs and source/target commits.
+    _require(set(row) == {"head", "base", "number"})
+    head, base = row["head"], row["base"]
+    _require(all(set(r) == {"sha", "repo"} and set(r["repo"]) == {"id"} for r in (head, base)))
+    _require(_id(row["number"]) and _id(head["repo"]["id"]) and _id(base["repo"]["id"]))
+    _require(all(re.fullmatch("[0-9a-f]{40}", item["sha"]) for item in (head, base)))
+    return (row["number"], head["sha"], base["sha"],
+            digest(str(head["repo"]["id"]).encode()), digest(str(base["repo"]["id"]).encode()))
+
+
+def _sharing(row):
+    # Read access_receipt.sharing output. Never infer named-user changes from role counts.
+    _require(row["kind"] == "sharing" and isinstance(row["scope"], str) and row["scope"])
+    _require(type(row["complete"]) is bool)
+    writers = {}
+    for key, item in row["items"].items():
+        roles = item["roles"]
+        _require(all(type(v) is int and v >= 0 for v in roles.values()))
+        if item["status"] in ("reported_unshared", "observed"):
+            writers[key] = (roles.get("anyone/writer", 0), roles.get("domain/writer", 0))
+    return row["scope"], row["complete"], writers, len(row["items"]), _clock(row.get("reviewed_at"))
+
+
+def _defender(rows):
+    # Oldest first in one Operational channel. A gap can also be caused by filtering.
+    _require(isinstance(rows, list))
+    events = []
+    for event in rows:
+        _require(set(event) <= {"ProviderName", "Id", "RecordId", "TimeCreated"})
+        _require(event["ProviderName"] == "Microsoft-Windows-Windows Defender")
+        if not _id(event.get("Id")) or not _id(event.get("RecordId")):
+            events.append(None)
+            continue
+        events.append((event["RecordId"], event["Id"], _clock(event.get("TimeCreated"))))
+    return events
+
+
+def correlate(artifacts, gaps=()):
+    """One task, one sharing scope, one Defender channel. Never dispatch or retry."""
+    decoders = dict(pr=_incident, github=_github, sharing=_sharing, defender=_defender)
+    _require(artifacts or gaps)
+    missing, signals, counts = Counter(), Counter(), Counter()
+    for kind, reason in gaps:
+        _require(kind in EVIDENCE and reason in GAPS)
+        missing[kind + "_" + reason] += 1
+    observations, receipts, providers, grants, events = [], [], set(), [], []
+    buckets = {"pr": receipts, "sharing": grants}
+    for kind, path, expected in artifacts:
+        _require(kind in EVIDENCE)
+        index = len(observations) + 1
+        item = {"source": kind, "index": index}
+        observations.append(item)
+        try:
+            path = Path(path)
+            if not re.fullmatch("[a-fA-F0-9]{64}", expected):
+                item["status"] = "unanchored"
+            elif path.is_symlink() or not path.is_file():
+                item["status"] = "unavailable"
+            else:
+                raw = path.read_bytes()
+                if digest(raw) != expected.lower():
+                    item["status"] = "digest_mismatch"
+                else:
+                    record = decoders[kind](json.loads(raw, object_pairs_hook=_unique))
+                    if kind == "github":
+                        providers.add(record)
+                    elif kind == "defender":
+                        if None in record:
+                            missing["defender_missing_id"] += record.count(None)
+                        events.extend(event for event in record if event is not None)
+                        item["records"] = len(record)
+                        if not record:
+                            missing["defender_empty"] += 1
+                    else:
+                        buckets[kind].append(record)
+                        if kind == "pr":
+                            item["last_stage"] = record[1][-1]
+                    item["status"] = "pin_matched"
+        except (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+            item["status"] = "invalid_projection"
+        except OSError:
+            item["status"] = "unavailable"
+        if item["status"] != "pin_matched":
+            missing[kind + "_" + item["status"]] += 1
+
+    stages, number, identity = [], None, None
+    for current, steps, reference in receipts:
+        if identity is not None:
+            if current != identity or (number is not None and number != reference):
+                signals["pr_identity_changed"] += 1
+                continue
+            if steps[:len(stages)] != stages:
+                missing["pr_stage_conflict"] += 1
+                continue
+            if steps == stages:
+                counts["pr_repeated_snapshot"] += 1
+        identity, stages, number = current, steps, reference
+    match = "unknown"
+    if identity and providers:
+        target = (identity["source"], identity["target"], identity["recipient"], identity["recipient"])
+        matches = [ref for ref, *fields in providers if tuple(fields) == target and (not number or ref == number)]
+        if len(providers) != 1 or not matches or "attempted" not in stages:
+            signals["pr_provider_disagreement"] += 1
+            match = "conflict"
+        else:
+            match = "metadata_only" if number else "candidate_without_local_id"
+    if "attempted" in stages and "sent" not in stages:
+        missing["pr_creation_ack_missing"] += 1
+    if providers and not identity:
+        missing["pr_local_identity_missing"] += 1
+    if "attempted" in stages and not providers:
+        missing["github_readback_missing"] += 1
+
+    disposition = "unobserved"
+    if identity or providers or any(k.startswith(("pr_", "github_")) for k in missing):
+        disposition = "reconcile"
+        if not any(k.startswith(("pr_", "github_")) for k in missing | signals):
+            if "revoked" in stages:
+                disposition = "locally_revoked"
+            elif "committed" in stages and match == "metadata_only":
+                disposition = "local_readback_with_matching_metadata"
+
+    prior, cohort, prior_clock = None, None, None
+    for scope, complete, writers, total, instant in grants:
+        if cohort is not None and scope != cohort:
+            missing["sharing_scope_changed"] += 1
+            continue
+        if not complete or total != len(writers):
+            missing["sharing_partial"] += 1
+        if instant is None:
+            missing["sharing_clock_unknown"] += 1
+        elif prior_clock and instant < prior_clock:
+            missing["sharing_clock_reversed"] += 1
+        if prior is not None:
+            for key in writers.keys() & prior.keys():
+                if any(new > old for new, old in zip(writers[key], prior[key])):
+                    signals["broad_writer_increase"] += 1
+            counts["newly_seen_broad_writers"] += sum(any(writers[k]) for k in writers.keys() - prior.keys())
+            counts["items_no_longer_observed"] += len(prior.keys() - writers.keys())
+        cohort, prior, prior_clock = scope, writers, instant or prior_clock
+
+    seen, record_ids, last, previous_time = set(), set(), None, None
+    for record_id, code, instant in events:
+        if (record_id, code, instant) in seen:
+            counts["duplicate_records"] += 1
+            continue
+        if record_id in record_ids:
+            missing["defender_id_conflict"] += 1
+        if last is not None and last + 1 != record_id:
+            missing["defender_gap" if record_id > last else "defender_reset_or_reordered"] += 1
+        if instant is None:
+            missing["defender_clock_unknown"] += 1
+        elif previous_time and instant < previous_time:
+            missing["defender_clock_reversed"] += 1
+        record_ids.add(record_id)
+        seen.add((record_id, code, instant))
+        last, previous_time = record_id, instant or previous_time
+        if code in (1116, 5001):
+            signals["threat_reported" if code == 1116 else "real_time_disabled"] += 1
+        else:
+            counts[{1117: "action_recorded", 5000: "real_time_enabled", 5007: "configuration_changed",
+                    1000: "scan_started", 1001: "scan_finished"}.get(code, "other_events")] += 1
+
+    return dict(observations=observations, counts=counts, review=signals, gaps=missing,
+                pr_stages=stages, provider_match=match, pr_disposition=disposition, order="caller_supplied",
+                clock_trust="unverified", source_authenticity="unverified", actions_taken=0)
+
+
 def main(argv=None):
     parser = ReceiptParser(description=__doc__)
     sub = parser.add_subparsers(dest="operation", required=True)
@@ -289,6 +513,40 @@ def main(argv=None):
             output = item.add_mutually_exclusive_group()
             metadata_option(output)
             output.add_argument("--verbose", action="store_true", help="include complete raw output")
+    incident = sub.add_parser(
+        "correlate", help="redacted review of pinned event and receipt projections",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="""Read explicit local JSON inputs oldest first. Use one PR job, one sharing
+scope and one Defender Operational channel per invocation. Supply SHA-256
+values retained separately from the projections. A dash marks a missing
+anchor. Keep paths and pins private. The report indexes inputs from 1.
+Pin checks compare bytes only. A gap is never evidence of non-delivery.
+
+  correlate --artifact pr local.json SHA256 --artifact github remote.json SHA256
+  correlate --artifact sharing before.json SHA256 --artifact sharing after.json SHA256
+  correlate --artifact defender events.json SHA256 --gap defender rotated
+
+pr        incident(directory,taskId) from github-disclosure.mjs, serialized
+          locally. Revocation and committed stages describe local evidence.
+github    JSON projection of a separately authorized GET of the PR retaining
+          only number, head.sha, head.repo.id, base.sha and base.repo.id in
+          their original nesting. No title, body or account. Use the original
+          adapter's reconcile for actor, refs and payload. Do not replay.
+sharing   Private sharing output of access_receipt.py with stable aliases.
+          A broad-writer increase compares visible counts, not identity.
+defender  JSON array from Microsoft-Windows-Windows Defender/Operational,
+          oldest first. Keep only ProviderName, RecordId, Id, TimeCreated
+          (ISO 8601 with UTC offset). Filtering can produce record gaps.
+          1116 and 5001 are review signals. 1117 records an action, without
+          proving remediation. 5007 is a configuration observation.
+
+Check gaps and each observation before relying on the summary. A successful
+invocation means the review ran. No provider, retry or containment action.""")
+    incident.add_argument("--artifact", nargs=3, metavar=("KIND", "PATH", "SHA256"),
+                          action="append", default=[], help="pr, github, defender or sharing, oldest first")
+    incident.add_argument("--gap", nargs=2, metavar=("KIND", "REASON"), action="append", default=[],
+                          help="known missing evidence: " + ", ".join(GAPS))
+    incident.set_defaults(metadata_only=True)
     batch = sub.add_parser("handoff", help="project verified observations in supplied order")
     metadata_option(batch)
     batch.add_argument("--artifact", nargs=3, metavar=("SOURCE", "PATH", "SHA256"),
@@ -299,7 +557,9 @@ def main(argv=None):
     batch.add_argument("--mask", action="append", default=[], help="omit excerpts for this source")
     args = parser.parse_args(argv)
     try:
-        if args.operation == "handoff":
+        if args.operation == "correlate":
+            value = correlate(args.artifact, args.gap)
+        elif args.operation == "handoff":
             value = handoff(args.artifact, args.literal, args.regex, args.context, args.mask,
                             metadata_only=args.metadata_only)
         else:
