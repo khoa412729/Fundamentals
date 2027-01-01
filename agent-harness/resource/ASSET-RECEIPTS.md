@@ -60,3 +60,43 @@ The lab generates a local temporary file with a synthetic marker. A simulated pr
 Supply a release identifier and reviewed SHA-256 from an independent record. For a source file add `--source-path PATH` to compare the release bytes to a specific pinned Git blob. For builds verify workflow identity, source-to-artifact linkage and signatures separately. A receipt is local evidence and can be forged. Compare only locally held authorized public samples against a trusted receipt. The comparison also accepts a candidate receipt for the whole ZIP or individual members. Exact matches require human review. Common files can match, edits evade exact matching, and the result establishes neither authorship nor misuse. No automated search, attribution or takedown.
 
 Run `python3 -B agent-harness/resource/asset_receipt_test.py` for local controls. Stop invoking the tool to roll back. Retain private evidence while needed, then remove only the corresponding local receipts.
+
+## Review sharing and recovery dependencies offline
+
+SS-29/32/33/44/54/56/57. Run from this directory on private JSON outside
+Git. Use the SHA-256 of the exact input from a trusted observation. Keeping
+a digest beside an untrusted file alone cannot establish provenance.
+
+    python3 -B access_receipt.py sharing INPUT SHA256 --receipt NEW
+    python3 -B access_receipt.py sharing NEXT SHA256 --prior PREVIOUS PREVIOUS_SHA256 --receipt NEWER
+    python3 -B access_receipt.py recovery GRAPH SHA256 --receipt DRILL
+
+Project provider metadata locally. Omit titles, IDs, links, email, content and
+tokens. Keep a stable private pseudonym map for the same account and query.
+Use a new scope if the map or selection changes. Set complete only when all
+pages of that selection have been read. Include an unknown row when a lookup
+fails. Match ancestors for investigation, never infer inherited rights from
+equal roles. The summary cannot detect a named grantee swap within a role.
+Missing evidence is not revocation. Recheck the provider before any decision.
+
+```json
+{"scope":"sample","complete":true,"items":{
+ "a":{"kind":"folder","parents":[],"shared":true,"can_share":true,
+      "roles":[{"type":"anyone","role":"reader","discover":false}]},
+ "b":{"kind":"document","parents":["a"],"shared":true,"can_share":null,"roles":null}}}
+```
+
+For a loss exercise record available and unverified inputs separately.
+Each listed path needs all its factors. An alternative path needs its own
+evidence. Distinguish loss of a device from loss of a particular account or
+session. Only model routes with meaningful dependencies.
+
+```json
+{"available":["phone","pc"],"unverified":["offline_copy"],
+ "routes":{"local_report":[["pc"]],"data":[["phone","pc"],["offline_copy"]]},
+ "losses":{"baseline":[],"phone_missing":["phone"],"both_missing":["pc","phone"]}}
+```
+
+A reachable route is a model result. Verify the actual fallback with benign
+data and a clean destination. Neither command changes grants, connects to a
+provider, resets a factor or attempts to use a credential.
