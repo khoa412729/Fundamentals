@@ -52,7 +52,8 @@ def main():
         client = None
         connect()
         tools = rpc("tools/list", {})["result"]["tools"]
-        assert len(tools) == 50
+        assert len(tools) == len({t["name"] for t in tools}) == 54
+        assert {"zenny_art_produce","zenny_art_revise","zenny_art_status","zenny_art_reuse"} <= {t["name"] for t in tools}
         assert {"zenny_art_study","zenny_art_layers","zenny_art_soundtrack"} <= {t["name"] for t in tools}
         assert any(t["name"] == "zenny_art_related" for t in tools)
         assert tool("art_guide", {"topic": "direction"})["role"] == "advisory"

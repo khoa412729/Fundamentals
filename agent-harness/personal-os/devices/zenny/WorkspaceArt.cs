@@ -94,11 +94,6 @@ partial class Workspace
                 string source=new[]{"poly","ambient","font","extension","kenney","quaternius","opengameart","krita","material"}[catalog.SelectedIndex];
                 string id=key.Text.Trim(), choice=variant.Text.Trim();
                 if (id=="" && op!="reuse") { v.Validation(key,T("Enter a query or ID.","Nhập từ khóa hoặc ID.")); return; }
-                if (op=="get" && (source=="kenney" || source=="quaternius" || source=="krita"))
-                {
-                    v.Status.Text=T("List the item and open its page to choose a download.","Xem phiên bản và chọn tệp trên trang của tác giả.");
-                    return;
-                }
                 if (op=="get" && choice=="") { v.Validation(variant,T("Choose a variant.","Chọn phiên bản.")); return; }
                 await Perform(v,"Art assets",source,()=>Art.Assets(op,source,id,choice));
                 if (v.Details!=null) v.Details.IsExpanded=true;
@@ -281,8 +276,11 @@ partial class Workspace
                 controls.Visibility=Visibility.Collapsed;
                 prepare.IsEnabled=v.Fields.IsEnabled=true;
             }
+            var receipt=result.ContainsKey("receipt")?result["receipt"] as Map:null;
+            string kind=receipt!=null && receipt.ContainsKey("previewKind")?(string)receipt["previewKind"]:null;
             v.Status.Text=state=="VERIFIED"?
-                ((choices.SelectedIndex==4 || choices.SelectedIndex==18)?T("Project created. Preview shows the level map.","Đã tạo dự án. Hình xem trước là sơ đồ màn chơi."):
+                (kind=="parent-render"?T("Viewer ready. Preview shows the Blender source.","Trình xem đã sẵn sàng. Ảnh từ Blender."):
+                 kind=="level-layout"?T("Project created. Preview shows the level map.","Đã tạo dự án. Hình xem trước là sơ đồ màn chơi."):
                  T("Verified export","Đã xác minh bản xuất"))+"  ·  "+Art.Folder(current):
                 state=="CANCELLED"?T("Cancelled","Đã hủy"):
                 T("Inspect this job before proceeding.","Kiểm tra tác vụ trước khi tiếp tục.")+"  ·  "+(result.ContainsKey("error")?result["error"]:"");

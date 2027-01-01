@@ -140,6 +140,13 @@ internal static partial class Art
                 using (var image=Image.FromFile(plate))
                     if (image.RawFormat.Guid!=System.Drawing.Imaging.ImageFormat.Png.Guid) throw new InvalidDataException();
             }
+            if(backend=="GODOT_PROJECT")
+            {
+                var options=(Map)spec["settings"];
+                if(options.ContainsKey("mode") && Equals(options["mode"],"harbor") && (parent!=null || plate!=null))
+                    throw new ArgumentException("Harbor uses a 3D vessel. Omit the flight sprite.");
+                PythonTask(g,new {tools=new Map(),recipe=new {operation="check_route",settings=options},inputs=new Map(),folder=Root},"art_play.py");
+            }
             var origin=parent==null ? null : Verify(parent);
             bool native=backend=="KRITA_NATIVE" && spec.ContainsKey("nativeSource") && Equals(spec["nativeSource"],true);
             if(native && (origin==null || !"KRITA_NATIVE".Equals(origin["backend"]) || spec.ContainsKey("plateFit")))
@@ -511,7 +518,13 @@ internal static partial class Art
                 if(Active(dir) || WorkerState(dir)!=null || !File.Exists(Path.Combine(dir,"claimed")))
                     throw new InvalidOperationException("Check worker before retry");
                 var done=Path.Combine(dir,"done.json");
-                if(!File.Exists(done) || !"CANCELLED".Equals(Read(done)["status"]))
+                string claimedPath=Path.Combine(dir,"claimed");
+                g.Bind(claimedPath,false);
+                g.Bind(done,false);
+                var cancelled=Read(done);
+                if(File.ReadAllText(claimedPath,Utf)!=id || !"CANCELLED".Equals(cancelled["status"]) ||
+                   cancelled.ContainsKey("job") && !Equals(cancelled["job"],id) ||
+                   cancelled.ContainsKey("plan") && !Equals(cancelled["plan"],intent["plan"]))
                     throw new InvalidOperationException("Only confirmed cancellation can be retried. Inspect uncertain effects.");
                 string input=intent["parent"]==null && intent["render"]!=null ? Path.Combine(dir,"render.png") : null;
                 return Prepared(Plan(Path.Combine(dir,"plan.json"),(string)intent["plan"],(string)intent["parent"],0,null,input,(string)intent["render"]));

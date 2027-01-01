@@ -1,5 +1,27 @@
 # Flight, feedback and model review
 
+## New studies, replay and export
+
+Use `art study harbor` for the 3D Night Ferry puzzle. The equivalent v1
+`GODOT_PROJECT` settings can start with
+`{"mode":"harbor","levels":[{"name":"First light","route":"RRRUULLL"}]}`.
+Each U, D, L or R step visits a fresh dock. The last dock becomes the
+lighthouse. Any complete route that ends there wins. Use arrows or WASD,
+Z to undo, R to restart, Enter to advance, M to toggle motion and F5 / F9
+to save or load. The original plans without mode retain flight gameplay.
+
+After a verified export, use `art produce FILE SHA256` or the Production
+dialog with `{"operation":"playtest","job":"JOB_ID","exportPack":true}`.
+Use `exportWindows` instead for an executable when matching templates are
+installed. Add `"capture":true` on a suitable isolated desktop to save actual
+game frames. Review play.json in the new playtest folder. Flight tests
+steering and harbor replays the solution for each level. A generated
+layout alone does not show gameplay. For the Three.js viewer open
+portable.html, choose a camera, drag the time slider and inspect highlights
+under different lights. The job thumbnail shows the parent Blender image.
+
+See [1.5 production notes](ART-PLAY-150.md) for test commands and source evidence.
+
 ## Play and revise
 
 Use the Art job backend `GODOT_PROJECT` with [the flight plan](studies/flight.json).

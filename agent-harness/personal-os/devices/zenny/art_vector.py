@@ -83,16 +83,42 @@ def vector_set(inkscape, recipe, inputs, out):
     def invoke(*args):
         return subprocess.run([inkscape,str(path),*args],check=True,stdin=subprocess.DEVNULL,
                               capture_output=True).stdout
+    def operands(tree):
+        # Do not select a reference shape inside a mask, symbol or clip definition.
+        shapes = {}
+        for element in tree:
+            if element.tag in (ns+'svg', ns+'g'):
+                shapes.update(operands(element))
+            elif element.get('id') and element.tag in {
+                    ns+t for t in ('path','circle','rect','ellipse','line','polyline','polygon')}:
+                shapes[element.get('id')] = element
+        return shapes
+
+    shapes = operands(root)
+    performed = []
     for boolean in recipe.get('booleans',[]):
         op = boolean['op']
         names = boolean['ids']
-        if op not in ('union','intersection','difference','exclusion') or not all(
-                n in ids and re.fullmatch(r'[\w.-]+',n) for n in names) or len(names)<2:
-            raise ValueError('Choose named paths and a Boolean operation')
+        if (op not in ('union','intersection','difference','exclusion')
+                or not isinstance(names, list) or len(names) < 2
+                or not all(isinstance(n, str) and n in shapes and re.fullmatch(r'[\w.-]+', n)
+                           for n in names) or len(set(names)) != len(names)):
+            raise ValueError('Choose distinct existing shapes and a Boolean operation')
         result = out/'boolean.svg'
-        invoke('--actions=select-by-id:'+','.join(names)+';path-'+op+';export-do',
+        invoke('--actions=select-by-id:'+','.join(names)+';path-'+op,
                '--export-filename='+str(result))
-        ET.parse(result)
+        # Inkscape may exit successfully even if no Boolean was performed.
+        # Require one nonempty result path and re-resolve names for the next edit.
+        updated = operands(ET.parse(result).getroot())
+        survivors = set(names).intersection(updated)
+        if len(survivors) != 1:
+            raise ValueError(f'{op} did not produce one named path. Check selection and overlap.')
+        remaining = survivors.pop()
+        shape = updated[remaining]
+        if shape.tag != ns+'path' or not shape.get('d','').strip():
+            raise ValueError(f'{op} did not produce an editable path')
+        performed.append(dict(op=op, ids=names, result=remaining))
+        shapes = updated
         result.replace(path)
     bounds = invoke('--query-all').decode('utf8',errors='replace').splitlines()
     proofs=[]
@@ -116,4 +142,4 @@ def vector_set(inkscape, recipe, inputs, out):
                                    lumaDeviation=ImageStat.Stat(flat.convert('L')).stddev[0]))
     if not proofs:
         raise ValueError('Choose delivery sizes and backgrounds')
-    return dict(main='editable.svg',bounds=bounds,proofs=proofs)
+    return dict(main='editable.svg',bounds=bounds,proofs=proofs,booleans=performed)

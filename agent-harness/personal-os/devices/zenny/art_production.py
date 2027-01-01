@@ -44,6 +44,9 @@ def produce(data):
     recipe, out = data['recipe'], Path(data['folder'])
     op = recipe['operation']
     paths = {k: Path(v) for k, v in data['inputs'].items()}
+    if op == 'check_route':
+        settings(recipe['settings'])
+        return {'valid': True}
     if op == 'vector':
         return vector_set(tools['inkscape'], recipe, paths, out)
     if op == 'mix':
