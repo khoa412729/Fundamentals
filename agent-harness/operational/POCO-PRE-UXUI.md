@@ -17,13 +17,16 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **01/01/2027 ICT · Bảo trì** · [POCO #114](https://github.com/khoa412729/POCO/pull/114) tại `5c70631` đã qua [CI main](https://github.com/khoa412729/POCO/actions/runs/53091330029), gắn kết quả dựng với mã nguồn và lần chạy, tách thư mục tạm và kiểm lại gói trước khi ký.
-- Debian đã dựng thử từ đúng commit trong vùng riêng, cài ngoại tuyến 638 gói từ cache, đạt 228 kiểm thử JVM, 53 tác vụ Gradle và kiểm tra zipalign, đối chiếu hai bản APK chưa ký rồi dọn vùng thử.
-- Chưa chuyển bản mới sang nhánh phát hành, ký hay cài lại ứng dụng, giữ [bản 145](https://github.com/khoa412729/POCO/actions/runs/52862001778) từ `b56a277` với SHA-256 bản đã ký và cài trùng `8e8cb5b2f675d63f6320c1aed8a8cea124d251a11b92e4741a59207dc754f913`.
-- Các kiểm tra trước trên 145 đã xác nhận Local MCP của Codex và Claude, Bash qua Claude, Remote Control và phiên Debian sau khi nâng cấp từ [144](https://github.com/khoa412729/POCO/issues/3#issuecomment-8178626456).
-- Đã giữ các mô-đun từ [#110](https://github.com/khoa412729/POCO/pull/110), cache từ [#111](https://github.com/khoa412729/POCO/pull/111) và `poco-job` từ [#113](https://github.com/khoa412729/POCO/pull/113) đã kiểm với hai job độc lập.
-- [Diễn tập phục hồi](SECURITY-SOVEREIGNTY.md#ecosystem-evidence) đã đọc lại tệp mẫu khi thiếu nguồn, kiểm sai người nhận và chuyển báo cáo thử hai chiều với Windows mà không ghi đè bản sửa.
-- Giai đoạn 1–4 hoàn tất, giai đoạn 5 đóng, giữ nguyên quyền và lịch chạy, đối chiếu lại thay đổi trên hai nhánh trước lần phát hành kế tiếp.
+- **01/01/2027 ICT · Bảo trì** · [POCO #115](https://github.com/khoa412729/POCO/pull/115) tại `e6065d5` đã qua [CI main](https://github.com/khoa412729/POCO/actions/runs/53095300420), đã kiểm chữ ký registry trên Linux và cài thử ngoại tuyến trên Debian.
+- [POCO #116](https://github.com/khoa412729/POCO/pull/116) bổ sung kiểm thử tương thích cho các phụ thuộc gián tiếp và kiểm tra gói ngoại tuyến trên Linux.
+- [POCO #114](https://github.com/khoa412729/POCO/pull/114) tại `5c70631` đã qua [CI main](https://github.com/khoa412729/POCO/actions/runs/53091330029), gắn kết quả dựng với mã nguồn và lần chạy, tách thư mục tạm và kiểm lại gói trước khi ký.
+- Debian đã dựng thử từ `5c70631` trong vùng riêng, cài ngoại tuyến 638 gói từ cache, đạt 228 kiểm thử JVM, 53 tác vụ Gradle và kiểm tra zipalign, đối chiếu hai bản APK chưa ký rồi dọn vùng thử.
+- Chưa dựng APK cho các phụ thuộc mới, chưa chuyển bản mới sang nhánh phát hành, ký hay cài lại ứng dụng, giữ [bản 145](https://github.com/khoa412729/POCO/actions/runs/52862001778) từ `b56a277` với SHA-256 bản đã ký và cài trùng `8e8cb5b2f675d63f6320c1aed8a8cea124d251a11b92e4741a59207dc754f913`.
+- Trước đó, Local MCP, Bash và Remote Control đã đạt trên 145 sau nâng cấp từ [144](https://github.com/khoa412729/POCO/issues/3#issuecomment-8178626456).
+- Giữ mô-đun từ [#110](https://github.com/khoa412729/POCO/pull/110), cache từ [#111](https://github.com/khoa412729/POCO/pull/111) và `poco-job` từ [#113](https://github.com/khoa412729/POCO/pull/113).
+- [Diễn tập phục hồi](SECURITY-SOVEREIGNTY.md#ecosystem-evidence) đã kiểm đúng người nhận và chuyển tệp thử hai chiều với Windows.
+- Đã mở gói ngữ cảnh Codex ngoại tuyến trong Debian, từ chối bảy biến thể sai và xác nhận Claude Code SDK nhận đúng đoạn quyết định thử.
+- Giai đoạn 1–4 hoàn tất, giai đoạn 5 đóng, giữ nguyên quyền và lịch chạy, đối chiếu lại hai nhánh trước lần phát hành kế tiếp.
 
 ## Peer resume
 
