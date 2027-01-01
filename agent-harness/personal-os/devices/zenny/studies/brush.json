@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "backend": "KRITA_NATIVE",
+  "seed": 210,
+  "canvas": [320, 200],
+  "space": "normalized",
+  "selection": [[0.1,0.1],[0.9,0.1],[0.9,0.75],[0.6,0.9],[0.1,0.9]],
+  "batch": 12,
+  "ops": [
+    {"op":"wash","layer":"Paper","colors":["426888","ffd687"],"width":26,"count":11},
+    {"op":"marks","layer":"Study","colors":["6a3024","cc5133"],"preset":"b) Basic-5 Size","flow":0.8,"rotation":25,"rotate":-8,"curve":"bezier","taper":0.9,"width":19,
+     "paths":[[[0,0.6],[0.4,0.3],[0.7,0.9],[1,0.4]],[[0.1,0.3],[0.3,0.2],[0.5,0.6],[0.8,0.15]]]},
+    {"op":"stroke","layer":"Study","width":8,"colors":["fff0bc"],"path":[[0,0.8,0.1],[0.5,0.72,1],[1,0.5,0.2]]}
+  ]
+}

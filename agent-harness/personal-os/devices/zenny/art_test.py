@@ -20,7 +20,7 @@ def rejects(payload):
     raise AssertionError('accepted malformed plan')
 
 
-for name in ['01','02','03','04','05','06','07','08','bristle','composite','krita_native','physical_paint']:
+for name in ['01','02','03','04','05','06','07','08','bristle','brush','composite','krita_native','physical_paint']:
     raw=(base/'studies'/(name+'.json')).read_bytes()
     p,one=art_plan.expand(raw)
     assert one==art_plan.expand(raw)[1]
