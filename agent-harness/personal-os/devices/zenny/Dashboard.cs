@@ -423,7 +423,7 @@ sealed class Dashboard : ViewportForm
     readonly Stopwatch sample = new Stopwatch();
     readonly Timer healthTimer = new Timer { Interval = 15000 };
     readonly Func<bool, Map> readAgent;
-    bool busy, monitoring, checking, closing;
+    bool initialized, busy, monitoring, checking, closing;
     int observation;
     TimeSpan lastCpu;
     string manifest, inspectedHash;
@@ -578,6 +578,9 @@ sealed class Dashboard : ViewportForm
         hide.Click += delegate { StartTray(); Hide(); };
         sampling.Tick += delegate { SampleResources(); };
         healthTimer.Tick += delegate { UpdateStatus(); };
+        // Resize and VisibleChanged can run inside HWND creation. Wait
+        // until the framework has shown the first complete control tree.
+        Shown += delegate { initialized = true; MonitorVisibility(); };
         VisibleChanged += delegate { MonitorVisibility(); };
         Resize += delegate { MonitorVisibility(); };
         EnabledChanged += delegate { MonitorVisibility(); };
@@ -1350,7 +1353,7 @@ sealed class Dashboard : ViewportForm
     }
     void MonitorVisibility()
     {
-        if (closing || IsDisposed) return;
+        if (!initialized || closing || IsDisposed || !IsHandleCreated) return;
         bool shown = Visible && WindowState != FormWindowState.Minimized;
         if (sampling.Enabled != shown)
         {

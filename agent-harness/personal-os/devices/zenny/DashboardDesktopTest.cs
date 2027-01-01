@@ -388,6 +388,8 @@ static class DashboardDesktopTest
             tasks.SelectedItem == selection, "Refresh interrupted keyboard focus or activity");
     }
 
+    static string stage = "initialize";
+
     static string Exercise(Assembly app, string desktop, bool scaled, bool minimized)
     {
         Require((bool)Desktop(app, "Current", desktop), "Worker desktop");
@@ -402,7 +404,9 @@ static class DashboardDesktopTest
         {
             form.ShowInTaskbar = false;
             if (minimized) form.WindowState = FormWindowState.Minimized;
+            stage = "show";
             form.Show();
+            stage = "initial-layout";
             if (minimized)
             {
                 Application.DoEvents();
@@ -444,7 +448,9 @@ static class DashboardDesktopTest
             Require(GetWindowText(search.Handle, text, text.Capacity) == term.Length &&
                 text.ToString() == term && tasks.Items.Count == 1 && result.Text == detail.ToString(),
                 "Unicode filtering");
+            stage = "refresh";
             CheckWorker(form, worker);
+            stage = "input";
 
             // EM_POSFROMCHAR gives this exact control's current client geometry.
             // A targeted click must move the caret, independently read via EM_GETSEL.
@@ -474,21 +480,26 @@ static class DashboardDesktopTest
             Message(search, 0x100, 27, 1);
             Message(search, 0x101, 27, unchecked((int)0xc0000001));
             Require(search.TextLength == 0 && tasks.Items.Count == 2 && result.Text == "Second item", "Escape");
+            stage = "dialogs";
             string reports = Dialog(app, form, "ReportDialog", scaled, dpi, monitor);
             string jobs = Dialog(app, form, "DetachedDialog", scaled, dpi, monitor);
+            stage = "transition";
             SmallWorkArea(form, monitor);
             Transition(form, dpi, monitor, search);
             Require(tasks.Items.Count == 2 && result.Text == "Second item", "Transition changed activity");
+            stage = "legacy";
             var legacy = (Button)Field(form, "jobs");
             legacy.PerformClick();
             WaitUntil(() => legacy.Enabled && PollTimer(form).Enabled, "Legacy receipt completion");
             Require(tasks.Text.Contains("Unavailable") && result.Text.Contains("history unavailable"),
                 "Unavailable legacy receipts reported as read");
+            stage = "hide-restore";
             form.Hide();
             Require(!PollTimer(form).Enabled, "Background health polling");
             form.Show();
             WaitUntil(() => PollTimer(form).Enabled, "Resume health polling");
             Require((bool)Desktop(app, "Current", desktop) && IsWindowVisible(form.Handle), "Final desktop");
+            stage = "dispose";
             return String.Format("PASS dashboard visible, mode={0} dpi={1} monitorOrigin=({2},{3}) " +
                 "Unicode={4} caret=1 scroll={5}->{6} Escape, resize, live-health-fixture, legacy-receipts, wheel-xy, pan-points, compact-scroll, simulated-DPI-return monitor={7}x{8} {9} {10} {11}",
                 minimized ? "PMv2-restored" : scaled ? "PMv2" : "default", dpi, monitor.left, monitor.top, term.Length, top, after,
@@ -757,7 +768,12 @@ static class DashboardDesktopTest
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         try { report = args[2] == "monitors" ? "PASS " + Monitors(app, args[1]) :
             Exercise(app, args[1], args[2] != "default", args[2] == "minimized"); }
-        catch (Exception e) { report = "FAIL " + e.GetType().Name + (args[2] == "monitors" ? "" : " " + e.Message); }
+        catch (Exception e)
+        {
+            e = e.GetBaseException();
+            report = "FAIL " + e.GetType().Name + " stage=" + stage;
+            if (args[2] != "monitors") report += " " + e.Message + " " + new StackTrace(e, false);
+        }
         using (var f = File.Open(Path.Combine(Path.GetTempPath(), args[1] + ".txt"), FileMode.CreateNew, FileAccess.Write))
         using (var writer = new StreamWriter(f)) writer.Write(report);
         return report.StartsWith("PASS ") ? 0 : 1;

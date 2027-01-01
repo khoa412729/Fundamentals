@@ -516,7 +516,9 @@ static class Mcp
                     Require(op == "send" || op == "accept" || op == "prepare" || op == "import" || op == "verify");
                     Require(args[4] == "poco" || args[4] == "zenny");
                     Local(args[5]);
-                    read = op == "verify" || n == 7;
+                    // send with a pinned acknowledgement can only reconcile
+                    // an existing exchange. The initial send publishes a packet.
+                    read = op == "verify" || (op == "send" && n == 7);
                 }
             }
             else if (args[0] == "art")
@@ -629,9 +631,23 @@ static class Mcp
                 case "EXPORTED": case "PLANNED": case "RUNNING": case "VERIFYING":
                     success = args[0] == "art" && (args[1] == "status" || status == "EXPORTED");
                     break;
-                case "VERIFIED": case "PREPARED": case "IMPORTED": case "ACKNOWLEDGED":
-                    success = args[0] == "child" ? status == "VERIFIED" : args[0] == "handoff";
+                case "COMPLETE":
+                    success = workflow || Name == "child_workflow_start";
                     break;
+                case "VERIFIED":
+                    success = args[0] == "child" || Name == "handoff_verify";
+                    break;
+                case "PREPARED":
+                    success = Name == "handoff_prepare" || (Name == "handoff_send" && !read);
+                    break;
+                case "IMPORTED":
+                    success = Name == "handoff_import" || Name == "handoff_accept";
+                    break;
+                case "ACKNOWLEDGED":
+                    success = Name == "handoff_ack" || (Name == "handoff_send" && read);
+                    break;
+                case "PLAN_REQUIRED": case "CHECKPOINT_WAIT_SESSION": case "CHECKPOINT_BUDGET_BOUNDARY":
+                case "MISSING_CLAIM": case "PENDING_PACKET": case "RECEIPT_MISMATCH":
                 case "STOPPED_NO_RETRY": case "PARTIAL_SUPPORTED_SUBSET":
                 case "BLOCKED_RECONCILIATION": case "BLOCKED_NO_RETRY":
                 case "BLOCKED_PENDING_RECEIPT_NO_REPLAY": case "RECONCILE":
@@ -645,9 +661,12 @@ static class Mcp
             var response = new Map { {"status", status} };
             object value;
             if (args[0] == "art") response["job"] = args[2];
-            foreach (string key in new[] {"sha256", "packetSha256", "ackSha256", "png", "kra", "blend"})
+            if (row.TryGetValue("continuation", out value) &&
+                ("CHECKPOINT_WAIT_SESSION".Equals(value) || "CHECKPOINT_BUDGET_BOUNDARY".Equals(value)))
+                response["continuation"] = value;
+            foreach (string key in new[] {"sha256", "packetSha256", "ackSha256", "png", "kra", "blend", "state_sha256"})
                 if (row.TryGetValue(key, out value) && Pin(value as string)) response[key] = value;
-            foreach (string key in new[] {"bytes", "strokes", "total", "pending", "unresolved", "live"})
+            foreach (string key in new[] {"bytes", "strokes", "total", "pending", "unresolved", "live", "verified_steps", "stages"})
                 if (row.TryGetValue(key, out value) && (value is int || value is long || value is bool))
                     response[key] = value;
             return Result(response, !success);

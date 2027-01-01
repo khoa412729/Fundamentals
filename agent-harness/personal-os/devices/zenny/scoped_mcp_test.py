@@ -42,6 +42,9 @@ elif op in ("workflow-status", "workflow-resume"):
     if op == "workflow-resume":
         print(json.dumps(dict(status="BLOCKED_PENDING_RECEIPT_NO_REPLAY")))
         sys.exit(2)
+    row.update(status="COMPLETE", verified_steps=4, stages=2, state_sha256="1"*64)
+    if (Path(sys.argv[2]) / "wait").exists():
+        row.update(status="PLAN_REQUIRED", continuation="CHECKPOINT_WAIT_SESSION")
 elif op == "reliability-status":
     row.update(status="READY", snapshot={"live":True,"identity_ok":True,"heartbeat_age":5.01,
                "lease_remaining":230.1,"pending_jobs":0,"health":{"state":"IDLE","token":"DO_NOT_RETURN"}})
@@ -130,7 +133,12 @@ def test(exe, root, synthetic):
         recipe = root / "recipe.json"
         recipe.write_bytes(b"{}")
         (root / "state.json").write_bytes(b"{}")
-        scoped(["child", "workflow-status", root, sha(recipe)], "VERIFIED", read=True)
+        inspect = ["child", "workflow-status", root, sha(recipe)]
+        progress = scoped(inspect, "COMPLETE", read=True)
+        assert progress == dict(status="COMPLETE", verified_steps=4, stages=2, state_sha256="1"*64)
+        (root / "wait").touch()
+        pending = scoped(inspect, "PLAN_REQUIRED", read=True, failed=True)
+        assert pending["continuation"] == "CHECKPOINT_WAIT_SESSION"
         scoped(["child", "workflow-resume", root, sha(recipe)], "BLOCKED_PENDING_RECEIPT_NO_REPLAY", failed=True)
     source, packet, target = root / "private-source.txt", root / "packet.json", root / "output"
     source.write_bytes(b"DO_NOT_RETURN")
@@ -151,6 +159,24 @@ def test(exe, root, synthetic):
            "ACKNOWLEDGED", read=True)
     (target / "report.txt").write_bytes(b"conflict")
     scoped(["handoff", "verify", *receive], "CONFLICT", read=True, failed=True)
+    sender = root / "sender"
+    sender.mkdir()
+    send = ["handoff", "send", source, sha(source), "poco", sender]
+    scoped([*send, "0"*64], "MISSING_CLAIM", read=True, failed=True)
+    assert not any(sender.iterdir())
+    offer = scoped(send, "PREPARED")
+    inbox = root / "inbox"
+    inbox.mkdir()
+    incoming = inbox / "packet.json"
+    incoming.write_bytes((sender / "packet.json").read_bytes())
+    accept = ["handoff", "accept", incoming, offer["packetSha256"], "poco", root / "received"]
+    ack = scoped(accept, "IMPORTED")["ackSha256"]
+    assert sha(inbox / "ack.json") == ack
+    scoped([*send, ack], "PENDING_ACK", read=True, failed=True)
+    (sender / "ack.json").write_bytes((inbox / "ack.json").read_bytes())
+    before = {file: (file.stat().st_mtime_ns, sha(file)) for file in sender.iterdir()}
+    scoped([*send, ack], "ACKNOWLEDGED", read=True)
+    assert before == {file: (file.stat().st_mtime_ns, sha(file)) for file in sender.iterdir()}
     art = Path(__file__).resolve().with_name("studies") / "bristle.json"
     job = json.loads(subprocess.check_output([exe, "art", "plan", art, sha(art)], timeout=20))["job"]
     output = Path(os.environ["LOCALAPPDATA"]) / "ZennyHarnessArt" / job
