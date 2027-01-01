@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert not cli('doctor')['fallback']
         cli('paint-probe','0','0','0','0',fail=True)
         cli('status','../',fail=True)
-        path=Path(tmp)/'sample.json'
+        path=Path(tmp).resolve()/'sample.json'
         path.write_text(json.dumps(sample))
         digest=hashlib.sha256(path.read_bytes()).hexdigest()
         cli('plan',path,'0'*64,fail=True)
