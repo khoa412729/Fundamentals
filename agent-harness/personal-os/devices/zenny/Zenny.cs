@@ -11,7 +11,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Zenny Harness")]
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
 
 static class Zenny
 {
@@ -199,7 +199,7 @@ static class Zenny
         try { return Agent(receipts); } catch (Exception) { return null; }
     }
 
-    internal const string Version = "1.4.0";
+    internal const string Version = "1.4.1";
     internal static object Status(bool diagnostic = true)
     {
         return new { version = Version, processors = Environment.ProcessorCount,
@@ -244,7 +244,14 @@ static class Zenny
                     Print(receipt);
                     return "VERIFIED".Equals(receipt["status"]) ? 0 : 1;
                 }
-                if (args[1]=="assets" && (args.Length==5 || args.Length==6))
+                if (args[1]=="study" && (args.Length==3 || args.Length==4))
+                    Print(Art.Study(args[2],args.Length==4 ? args[3] : null));
+                else if (args[1]=="layers" && args.Length==5)
+                    Print(Art.Edit(args[2],"layers",args[3],args[4]));
+                else if (args[1]=="edit" && args.Length==3) Print(Art.Edit(args[2],"edit"));
+                else if (args[1]=="soundtrack" && (args.Length==3 || args.Length==5))
+                    Print(Art.Edit(args[2],"soundtrack",args.Length==5 ? Art.EditFile(args[3],args[4]) : ""));
+                else if (args[1]=="assets" && (args.Length==5 || args.Length==6))
                     Print(Art.Assets(args[2],args[3],args[4],args.Length==6 ? args[5] : ""));
                 else if (args.Length==3 && args[1]=="guide") Print(Art.Guide(args[2]));
                 else if (args.Length==5 && args[1]=="note") Print(Art.Note(args[2],args[3],args[4]));
@@ -379,7 +386,7 @@ static class Zenny
                 Application.EnableVisualStyles();
                 Print(Workspace.RenderCheck());
             }
-            else { Print(new { usage = "skill-context | import-history | mcp-scoped PLAN SHA256 | art material FILE SHA256 godot/blender SIZE vulkan/d3d12 | art assets find/list/get/reuse SOURCE KEY [VARIANT]|guide TOPIC|note JOB FILE SHA256|recall QUERY|related JOB|plate PLAN SHA256 PNG SHA256|doctor|plan FILE SHA256 [PARENT_JOB]|sheet JOB|detail JOB X Y W H|compare JOB OTHER X Y W H|replay JOB COUNT|run|status|preview|pause|resume|cancel|export JOB | child OP [PLAN] | handoff prepare/import/verify/ack/send/accept | dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word-pdf SOURCE.docx TARGET.pdf SHA256 | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | mcp-task PLAN SHA256 | mcp-report SOURCE DIRECTORY SHA256 pdf|both|office | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | native-status | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
+            else { Print(new { usage = "skill-context | import-history | mcp-scoped PLAN SHA256 | art material FILE SHA256 godot/blender SIZE vulkan/d3d12 | art study NAME [PARENT_JOB]|layers JOB INDEX OPACITY|edit JOB|soundtrack JOB [EDITS SHA256]|assets find/list/get/reuse SOURCE KEY [VARIANT]|guide TOPIC|note JOB FILE SHA256|recall QUERY|related JOB|plate PLAN SHA256 PNG SHA256|doctor|plan FILE SHA256 [PARENT_JOB]|sheet JOB|detail JOB X Y W H|compare JOB OTHER X Y W H|replay JOB COUNT|run|status|preview|pause|resume|cancel|export JOB | child OP [PLAN] | handoff prepare/import/verify/ack/send/accept | dialog PATH SHA256 | desktop-readback SOURCE DIRECTORY SHA256 JOB | desktop idle PYTHON_EXE PATH.txt SHA256 | desktop charmap|fonts|font NAME | desktop-browser SOURCE DIRECTORY SHA256 | desktop-pdf SOURCE DIRECTORY SHA256 | gpu HWND PID [CHANGES-or-live [tiles]] | word-pdf SOURCE.docx TARGET.pdf SHA256 | word/inspect-word SOURCE TARGET | excel/inspect-excel SOURCE TARGET | bundle-status/bundle-stop DIRECTORY JOB | bundle-start/bundle/inspect-bundle SOURCE DIRECTORY SHA256 pdf|both|office | mcp | mcp-task PLAN SHA256 | mcp-report SOURCE DIRECTORY SHA256 pdf|both|office | browser | uia HWND PID | watch HWND PID INTERVAL_MS [png|tiles] | native-status | status | receipts | copy SOURCE DEST | copy-plan/inspect-plan MANIFEST WORKERS | tray | ui-test" }); return 2; }
             return 0;
         }
         catch (Office.ExcelFailure e) { Print(e.Report()); return 1; }
