@@ -29,6 +29,19 @@ python3 -I -S -B "$TOOL" backup "$REPO" \
 
 Sau khi lưu, kiểm SHA-256 toàn ZIP và ghi giá trị `archive_sha256` đã đối chiếu cùng định danh thế hệ ở nơi không cùng quyền ghi. Giữ riêng thông tin cách mở phương tiện nếu có mã hóa ổ. Không đưa khóa vào biên nhận. Đồng hồ máy có thể sai. So thời điểm và revision với nguồn thứ hai nếu thứ tự quyết định việc quay lui. Thiếu mốc độc lập thì chưa đủ căn cứ tin bản sao. Nếu bị ngắt trước khi ghi mốc, giữ nguyên kết quả dở và đối chiếu với nguồn đáng tin trước khi tạo thế hệ mới.
 
+## Xét riêng tài liệu DOCX và XLSX trước khi chia sẻ
+
+Dùng thêm `office_preflight.py` cùng thư mục và cùng revision đã kiểm. Lệnh này chạy độc lập với sao lưu và phục hồi. Đặt `DOC` đến đúng tệp thường đã chọn, `DOC_SHA256` đến SHA-256 chữ thường đã đối chiếu của phiên bản cần xét. Dùng đường dẫn biên nhận mới ngoài Git.
+
+```sh
+python3 -I -S -B "$TOOL" office "$DOC" --expected "$DOC_SHA256" \
+  --receipt "$RECORDS/doc-01.json"
+```
+
+Lệnh giữ tệp nén trong RAM, đọc XML theo luồng, không bung tệp ra đĩa, chạy macro hay truy cập liên kết. Với tệp lạ, dùng môi trường cách ly và thêm `--xml-budget` kèm tổng số byte XML sau giải nén mà máy có thể xử lý. Gói sai định dạng, mã hóa, đường dẫn nhập nhằng, DTD hoặc vượt mức đã chọn sẽ dừng kiểm. Khi sửa hoặc lưu lại bản gốc, đối chiếu SHA-256 mới và xét lại.
+
+Biên nhận riêng chỉ ghi mã băm, loại tệp, dung lượng XML, trạng thái và số tín hiệu theo nhóm. Xem kỹ dấu tác giả, sửa đổi, bình luận, dữ liệu ẩn, liên kết ngoài, tệp nhúng và các phần không đọc được. Số phần bình luận không cho biết số lời bình. Bộ kiểm chỉ nhận diện cấu trúc phổ biến, chưa xét nội dung văn bản, công thức, ảnh, đối tượng nhúng hay lịch sử lưu trên dịch vụ. Kể cả khi không có tín hiệu, `content_screening` vẫn là `unverified` và `publication_authorized` luôn là `false`.
+
 ## Khi cần cứu dữ liệu
 
 Cách ly nguồn đồng bộ lỗi và bảo vệ bản còn tốt. Trên máy sạch, làm bước kiểm công cụ bên trên trước. Đặt `TOOL` đến bản đã kiểm, `ZIP` đến thế hệ cần dùng, `ANCHOR` đến giá trị SHA-256 đã lưu độc lập, `NEW` đến thư mục **chưa tồn tại** dưới thư mục riêng có sẵn. Các lệnh này chỉ cần Python và bộ ba tệp. Trên Windows có thể dùng `py -3` thay cho `python3` và đường dẫn PowerShell tương ứng.

@@ -46,6 +46,92 @@ class Assets(unittest.TestCase):
     def cli(self, *args):
         return subprocess.run([sys.executable, "-B", assets.__file__, *args], capture_output=True)
 
+    def office_fixture(self, extension="docx", parts=None, body=""):
+        path = self.root / ("synthetic-private." + extension)
+        if extension == "docx":
+            main, root, kind = "word/document.xml", "document", "wordprocessingml.document"
+        else:
+            main, root, kind = "xl/workbook.xml", "workbook", "spreadsheetml.sheet"
+        schema = "http://schemas.openxmlformats.org/"
+        mime = "application/vnd.openxmlformats-officedocument." + kind + ".main+xml"
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as package:
+            package.writestr("[Content_Types].xml",
+                             f'<Types xmlns="{schema}package/2006/content-types">'
+                             f'<Override PartName="/{main}" ContentType="{mime}"/></Types>')
+            package.writestr("_rels/.rels",
+                             f'<Relationships xmlns="{schema}package/2006/relationships">'
+                             f'<Relationship Id="rId1" Type="{schema}officeDocument/2006/relationships/officeDocument" '
+                             f'Target="{main}"/></Relationships>')
+            package.writestr(main, f'<{root} xmlns="{schema}{kind.split(".")[0]}/2006/main">{body}</{root}>')
+            for part, value in (parts or {}).items():
+                package.writestr(part, value)
+        return path, assets.file_digest(path)
+
+    def test_office_private_review_changed_original(self):
+        path, pin = self.office_fixture(body="<body/>")
+        initial = assets.office_preflight(path, pin)
+        self.assertEqual(initial["signals"], {})
+        self.assertFalse(initial["publication_authorized"])
+        path, current = self.office_fixture(parts={
+            "docProps/core.xml": "<core><creator>synthetic-private</creator><revision>9</revision></core>",
+            "word/comments.xml": "<comments>synthetic-private</comments>",
+            "word/embeddings/synthetic-private.bin": b"opaque",
+            "word/_rels/document.xml.rels": '<Relationships><Relationship TargetMode="External" '
+                'Target="https://synthetic-private.invalid/"/></Relationships>',
+        }, body="<body><ins/><del/><vanish/></body>")
+        receipt = self.root / "review.json"
+        for expected, output in [(pin, receipt), (current, self.repo / "review.json")]:
+            failed = self.cli("office", path, "--expected", expected, "--receipt", output)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertFalse(output.exists())
+            self.assertNotIn(b"synthetic-private", failed.stdout + failed.stderr)
+        args = ("office", path, "--expected", current, "--receipt", receipt)
+        saved = self.cli(*args)
+        self.assertEqual(saved.returncode, 0, saved.stderr)
+        self.assertNotIn(b"synthetic-private", receipt.read_bytes() + saved.stdout + saved.stderr)
+        result = json.loads(receipt.read_text())
+        self.assertEqual(result["document_sha256"], current)
+        self.assertEqual(assets.file_digest(path), current)
+        self.assertFalse(result["publication_authorized"])
+        self.assertEqual(result["content_screening"], "unverified")
+        self.assertEqual(result["signals"], dict(comments_parts=1, embedded_parts=1, revision_marks=2,
+                                                opaque_parts=1, author_metadata=1, revision_metadata=1,
+                                                external_relationships=1, hidden_text_marks=1))
+        self.assertNotEqual(self.cli(*args).returncode, 0)
+
+    def test_office_sheet_and_budget(self):
+        path, pin = self.office_fixture("xlsx", {
+            "xl/worksheets/sheet1.xml": '<worksheet><row hidden="1"/><col hidden="true"/></worksheet>',
+            "xl/threadedComments/comment1.xml": "<comments/>",
+            "xl/externalLinks/externalLink1.xml": "<externalLink/>",
+            "xl/revisions/revisionLog1.xml": "<revisions/>",
+            "xl/vbaProject.bin": b"synthetic",
+        }, '<sheets><sheet/><sheet state="hidden"/><sheet state="veryHidden"/></sheets>')
+        result = assets.office_preflight(path, pin)
+        self.assertEqual(result["signals"], dict(comments_parts=1, external_links_parts=1, revision_history_parts=1,
+                                                hidden_sheets=2, hidden_rows_or_column_ranges=2,
+                                                active_content_parts=1, opaque_parts=1))
+        self.assertEqual(assets.office_preflight(path, pin, result["xml_bytes"]), result)
+        with self.assertRaises(ValueError):
+            assets.office_preflight(path, pin, result["xml_bytes"] - 1)
+        renamed = path.rename(path.with_suffix(".docx"))
+        with self.assertRaises(ValueError):
+            assets.office_preflight(renamed, pin)
+
+    def test_office_rejects_ambiguous_or_unsafe_parts(self):
+        for part, sample in [("../private.xml", "<p/>"), ("WORD/Document.xml", "<document/>"),
+                             ("word/notes.xml", "<broken>"),
+                             ("word/comments.xml", '<!DOCTYPE doc [<!ENTITY test "private">]><doc>&test;</doc>')]:
+            with self.subTest(part=part):
+                path, pin = self.office_fixture(parts={part: sample})
+                with self.assertRaises(ValueError):
+                    assets.office_preflight(path, pin)
+        path, pin = self.office_fixture()
+        link = self.root / "linked.docx"
+        link.symlink_to(path)
+        with self.assertRaises(ValueError):
+            assets.office_preflight(link, pin)
+
     def test_inventory(self):
         result = assets.inventory(self.repo, self.pin, "mixed")
         self.assertEqual(result["entries"], 6)
