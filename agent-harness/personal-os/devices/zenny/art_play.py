@@ -1,4 +1,4 @@
-"""Generate local, editable Godot flight studies and Three.js GLB viewers."""
+"""Generate local, editable Godot flight and traversal projects and Three.js GLB viewers."""
 import argparse
 import base64
 import html
@@ -13,6 +13,11 @@ import wave
 
 TEMPLATES = Path(__file__).resolve().parent / "play_study"
 GAME_FILES = ("project.godot", "flight.tscn", "flight.gd", "sky.gdshader", "flight_test.gd")
+HARBOR_FILES = ("project.godot", "harbor.tscn", "harbor.gd", "harbor_test.gd")
+STEPS = dict(U=(0, -1), D=(0, 1), L=(-1, 0), R=(1, 0))
+HARBOR = dict(mode="harbor", title="NIGHT FERRY", signal="ffbf5d", danger="ff7044",
+              zenith="142540", horizon="25798c", impact_tone=100, relay_tone=370,
+              motion=True, levels=[{"name": "Wake", "route": "RRDRRU"}])
 DEFAULTS = dict(
     title="CINDER REEF",
     relays=[[425, 253], [826, 376], [1224, 164], [1600, 355], [1980, 200]],
@@ -23,12 +28,71 @@ DEFAULTS = dict(
 )
 
 
+def route_cells(route):
+    """Each level carries a linear-time proof, avoiding exhaustive path search."""
+    if not isinstance(route, str) or not route:
+        raise ValueError("A harbor route needs one or more orthogonal moves")
+    cells = {(0, 0): 0}
+    x = y = 0
+    for i, direction in enumerate(route, 1):
+        if direction not in STEPS:
+            raise ValueError(f"Move {i} must be U, D, L or R")
+        dx, dy = STEPS[direction]
+        x, y = x + dx, y + dy
+        if (x, y) in cells:
+            raise ValueError(f"Move {i} reuses dock {cells[x, y]} at ({x}, {y})")
+        cells[x, y] = i
+    return cells
+
+
+def check_route(data):
+    # Match flight.gd::_physics_process, place() and the circular ship in flight.tscn.
+    right = max(0, *(x for x, y in data["relays"] + data["mines"])) + 130
+    for i, (x, y) in enumerate(data["relays"]):
+        cx = min(right, max(40, x))
+        cy = min(470, max(82, y))
+        # Require actual overlap, since exact tangency depends on solver tolerances.
+        if math.hypot(cx - x, cy - y) >= 15 + 21:
+            raise ValueError(f"relays[{i}] ({x}, {y}) out of reach: move toward ({cx}, {cy}), "
+                             "ship and relay centers must approach within 36 px")
+        # A mine with a two-pixel larger hit radius can engulf the entire pickup.
+        covering = sum(math.hypot(mx - x, my - y) <= 2 for mx, my in data["mines"])
+        if covering >= data["hull"]:
+            raise ValueError(f"relays[{i}] inside {covering} lethal mine(s): separate the zones")
+    spawn = sum(math.hypot(mx - 168, my - 270) < 15 + 23 for mx, my in data["mines"])
+    if spawn >= data["hull"]:
+        raise ValueError(f"Ship spawns inside {spawn} lethal mine(s): clear (168, 270)")
+
+
 def settings(overrides):
-    if not isinstance(overrides, dict) or set(overrides) - DEFAULTS.keys():
-        raise ValueError("Expected flight settings with known keys")
-    data = {**DEFAULTS, **overrides}
+    if not isinstance(overrides, dict):
+        raise ValueError("Expected game settings")
+    harbor = overrides.get("mode") == "harbor"
+    template = HARBOR if harbor else DEFAULTS
+    if set(overrides) - template.keys():
+        raise ValueError("Unknown game settings")
+    data = {**template, **overrides}
     if not isinstance(data["title"], str) or not data["title"].strip():
         raise ValueError("Missing title")
+    for field in ("signal", "danger", "zenith", "horizon"):
+        value = data[field]
+        if not isinstance(value, str) or len(value) != 6 or any(
+                c not in "0123456789abcdefABCDEF" for c in value):
+            raise ValueError(field)
+    for field in ("impact_tone", "relay_tone"):
+        if type(data[field]) not in (float, int) or not 0 < data[field] < math.inf:
+            raise ValueError(field)
+    if data["impact_tone"] >= 22050 or data["relay_tone"] + 2400 >= 22050:
+        raise ValueError("Sweep crosses Nyquist at 44100 Hz")
+    if harbor:
+        if type(data["motion"]) is not bool or not isinstance(data["levels"], list) or not data["levels"]:
+            raise ValueError("Expected motion boolean and nonempty levels")
+        for level in data["levels"]:
+            if (not isinstance(level, dict) or set(level) != {"name", "route"}
+                    or not isinstance(level["name"], str) or not level["name"].strip()):
+                raise ValueError("Each level needs a name and route")
+            route_cells(level["route"])
+        return data
     for field in ("seed", "hull", "frames"):
         if type(data[field]) is not int or (field != "seed" and data[field] <= 0):
             raise ValueError(field)
@@ -45,13 +109,8 @@ def settings(overrides):
                 or shot[0] <= previous or shot[2] <= 0):
             raise ValueError("shots")
         previous = shot[0]
-    for field in ("speed", "acceleration", "fps", "impact_tone", "relay_tone"):
+    for field in ("speed", "acceleration", "fps"):
         if type(data[field]) not in (float, int) or not 0 < data[field] < math.inf:
-            raise ValueError(field)
-    for field in ("signal", "danger", "zenith", "horizon"):
-        value = data[field]
-        if not isinstance(value, str) or len(value) != 6 or any(
-                c not in "0123456789abcdefABCDEF" for c in value):
             raise ValueError(field)
     for field in ("relays", "mines"):
         if not isinstance(data[field], list) or (field == "relays" and not data[field]):
@@ -60,8 +119,7 @@ def settings(overrides):
             if (not isinstance(pair, list) or len(pair) != 2 or
                     not all(type(n) in (int, float) and math.isfinite(n) for n in pair)):
                 raise ValueError(field)
-    if data["impact_tone"] >= 22050 or data["relay_tone"] + 2400 >= 22050:
-        raise ValueError("Sweep crosses Nyquist at 44100 Hz")
+    check_route(data)
     return data
 
 
@@ -93,6 +151,9 @@ def effect(path, impact, tone=None):
 
 def game(out, spec=None, sprite=None, sound=None):
     data = settings({} if spec is None else spec)
+    harbor = data.get("mode") == "harbor"
+    if harbor and sprite is not None:
+        raise ValueError("A PNG strip is for flight mode. Harbor uses a 3D boat.")
     if sprite is not None:
         with Path(sprite).open("rb") as stream:
             if stream.read(8) != b"\x89PNG\r\n\x1a\n":
@@ -106,8 +167,13 @@ def game(out, spec=None, sprite=None, sound=None):
                 raise ValueError("Expected mono or stereo PCM WAV")
     out = Path(out)
     out.mkdir(parents=True)
-    for name in GAME_FILES:
-        shutil.copyfile(TEMPLATES / name, out / name)
+    for name in HARBOR_FILES if harbor else GAME_FILES:
+        if harbor and name == "project.godot":
+            project = (TEMPLATES / name).read_text(encoding="utf-8-sig")
+            project = project.replace("Cinder Reef", "Night Ferry").replace("flight.tscn", "harbor.tscn")
+            (out / name).write_text(project, encoding="utf-8")
+        else:
+            shutil.copyfile(TEMPLATES / name, out / name)
     (out / "flight.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     if sprite is not None:
         shutil.copyfile(sprite, out / "ship.png")
@@ -126,6 +192,11 @@ def check_glb(model):
                 or size > length - 20):
             raise ValueError("Expected GLB 2")
         data = json.loads(stream.read(size))
+    unavailable = {"KHR_draco_mesh_compression", "EXT_meshopt_compression",
+                   "KHR_meshopt_compression", "KHR_texture_basisu"} & set(data.get("extensionsRequired", []))
+    if unavailable:
+        raise ValueError(f"Required decoder unavailable offline: {sorted(unavailable)}. "
+                         "Export an uncompressed GLB with embedded PNG or JPEG textures.")
     for field in ("buffers", "images"):
         if any("uri" in item and not item["uri"].startswith("data:") for item in data.get(field, [])):
             raise ValueError("Embed all GLB resources")

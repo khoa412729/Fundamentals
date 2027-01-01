@@ -16,6 +16,13 @@ def checkpoint(root):
 def layout(data):
     """Show the designed level, including obstacles. This is not an engine screenshot."""
     w, h = 960, 270
+    if data.get("mode") == "harbor":
+        # Grid map only, with embarkation and destination distinguished.
+        route = route_cells(data["levels"][0]["route"])
+        min_y = min(y for x, y in route)
+        scale = (h - 40) / max(1, max(y for x, y in route) - min_y)
+        docks = [[x, 2 * (20 + scale * (y - min_y))] for x, y in route]
+        data = dict(data, relays=docks[:-1], mines=docks[-1:])
     points = data['relays'] + data['mines']
     left = min(0, *(x for x, y in points))
     right = max(1, *(x for x, y in points))

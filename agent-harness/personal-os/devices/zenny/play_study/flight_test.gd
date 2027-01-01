@@ -38,6 +38,24 @@ func run():
     current_scene = flight
     await process_frame
     await snapshot("launch")
+    if "--preview" in OS.get_cmdline_user_args():
+        if not flight.get_script() or not flight.config.has("relays"):
+            quit(1)
+            return
+        var origin: Vector2 = flight.ship.position
+        steer(Vector2.RIGHT)
+        for frame in 30: await physics_frame
+        steer(Vector2.ZERO)
+        await snapshot("pilot")
+        check(flight.ship.position != origin or flight.done(), "no movement")
+        print("Pilot ", "failed" if failed else "passed", "  position ", flight.ship.position)
+        flight.get_node("Relay").stop()
+        flight.get_node("Impact").stop()
+        flight.queue_free()
+        await process_frame
+        if DisplayServer.get_name() == "headless": OS.delay_msec(100)
+        quit(1 if failed else 0)
+        return
     var close_up := false
     var held := false
     var pilot_safe := true
