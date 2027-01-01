@@ -62,15 +62,22 @@ transfers reach the intended destination. The five-second measurement in
 the [local test](zenny/sustained_test.py) covers only the four applications
 on Zenny.
 
-### Endurance test on 0.25.1
+### Local test results
 
-At 13:32 ICT on 1 January 2027 a separate two-hour run started on the
-installed 0.25.1 executable using [the runner from 0619f21](https://github.com/khoa412729/Fundamentals/blob/0619f21bb635f4b2c60dc2fca9623ef51f954bef/agent-harness/personal-os/devices/zenny/sustained_test.py).
-It samples IDLE, Edge, Word and Excel every 120 seconds and records focus
-and clipboard events during each batch. The first two batches verified
-all eight results. This checkpoint covers startup only. Evaluate the full
-run from its own log. The earlier 0.24.1 trial uses a different executable
-and contributes no samples to the 0.25.1 result.
+On 1 January 2027 at 13:38 ICT the owner stopped the two scheduled trials
+early. Both runners and both summary processes exited. Neither trial
+establishes two-hour reliability. The [runner](zenny/sustained_test.py)
+sampled IDLE, Edge, Word and Excel every 120 seconds on each pinned executable.
+The short check used [the same four local operations](zenny/isolation_test.py).
+
+| Windows version | Test | Verified batches | Observations |
+|---|---|---|---|
+| 0.26.0 | Short check | 3 of 3 | All 12 results verified in 2.16 to 2.50 seconds per batch. No endurance run started. |
+| 0.25.1 | Stopped after 6 minutes | 4 of 4 | All 16 results verified. |
+| 0.24.1 | Stopped after 56 minutes | 27 of 29 | All 116 results verified. Two batches remain partial because the foreground observer could not identify a window. |
+
+No test window was observed taking focus and no clipboard update was
+recorded during these batches. Local timings exclude model and network time.
 
 ### Session startup and measurements
 
