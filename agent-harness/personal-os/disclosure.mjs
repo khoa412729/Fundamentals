@@ -21,6 +21,11 @@ function snapshot(scope) {
   return Object.freeze(values);
 }
 
+export function sameScope(bound, candidate) {
+  const values = snapshot(candidate);
+  return keys.every(k => values[k] === bound[k]);
+}
+
 export function bindDisclosure(scope, text, adapter) {
   const bound = snapshot(scope);
   if (typeof text !== 'string' || !text.length) throw Error('Expected an exact text payload');
@@ -29,10 +34,6 @@ export function bindDisclosure(scope, text, adapter) {
   if (![observe, send, verify, active].every(f => typeof f === 'function'))
     throw Error('Missing host operation');
   let state = 'READY';
-  function matches(candidate) {
-    const values = snapshot(candidate);
-    return keys.every(k => values[k] === bound[k]);
-  }
   return Object.freeze({
     cancel() { if (state === 'READY' || state === 'CHECKING') state = 'CANCELLED'; },
     async execute() {
@@ -41,7 +42,7 @@ export function bindDisclosure(scope, text, adapter) {
       try {
         // Observe from the service or app. No payload is passed for preflight.
         const observed = await observe(bound);
-        if (!matches(observed) || active(bound.taskId) !== true || state !== 'CHECKING') {
+        if (!sameScope(bound, observed) || active(bound.taskId) !== true || state !== 'CHECKING') {
           if (state !== 'CANCELLED') state = 'STALE';
           return {status:state};
         }

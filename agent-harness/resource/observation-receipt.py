@@ -329,13 +329,18 @@ def _sharing(row):
     # Read access_receipt.sharing output. Never infer named-user changes from role counts.
     _require(row["kind"] == "sharing" and isinstance(row["scope"], str) and row["scope"])
     _require(type(row["complete"]) is bool)
-    writers = {}
+    writers, partial_writers = {}, set()
     for key, item in row["items"].items():
         roles = item["roles"]
         _require(all(type(v) is int and v >= 0 for v in roles.values()))
-        if item["status"] in ("reported_unshared", "observed"):
-            writers[key] = (roles.get("anyone/writer", 0), roles.get("domain/writer", 0))
-    return row["scope"], row["complete"], writers, len(row["items"]), _clock(row.get("reviewed_at"))
+        _require(item["status"] in ("reported_unshared", "observed", "unknown"))
+        counts = (roles.get("anyone/writer", 0), roles.get("domain/writer", 0))
+        # Unknown visibility still establishes item presence. Keep positive
+        # sightings, but never use an incomplete count as a comparison base.
+        writers[key] = counts if item["status"] != "unknown" else None
+        if writers[key] is None and any(counts):
+            partial_writers.add(key)
+    return row["scope"], row["complete"], writers, partial_writers, _clock(row.get("reviewed_at"))
 
 
 def _defender(rows):
@@ -438,23 +443,30 @@ def correlate(artifacts, gaps=()):
                 disposition = "local_readback_with_matching_metadata"
 
     prior, cohort, prior_clock = None, None, None
-    for scope, complete, writers, total, instant in grants:
+    partial_sightings = set()
+    for scope, complete, writers, partial_writers, instant in grants:
         if cohort is not None and scope != cohort:
             missing["sharing_scope_changed"] += 1
             continue
-        if not complete or total != len(writers):
+        if not complete or None in writers.values():
             missing["sharing_partial"] += 1
+        partial_sightings.update(partial_writers)
         if instant is None:
             missing["sharing_clock_unknown"] += 1
         elif prior_clock and instant < prior_clock:
             missing["sharing_clock_reversed"] += 1
         if prior is not None:
             for key in writers.keys() & prior.keys():
+                if writers[key] is None or prior[key] is None:
+                    continue
                 if any(new > old for new, old in zip(writers[key], prior[key])):
                     signals["broad_writer_increase"] += 1
-            counts["newly_seen_broad_writers"] += sum(any(writers[k]) for k in writers.keys() - prior.keys())
+            counts["newly_seen_broad_writers"] += sum(
+                any(writers[k]) for k in writers.keys() - prior.keys() if writers[k] is not None)
             counts["items_no_longer_observed"] += len(prior.keys() - writers.keys())
         cohort, prior, prior_clock = scope, writers, instant or prior_clock
+    if partial_sightings:
+        signals["partial_writer_observed"] = len(partial_sightings)
 
     seen, record_ids, last, previous_time = set(), set(), None, None
     for record_id, code, instant in events:
@@ -533,7 +545,9 @@ github    JSON projection of a separately authorized GET of the PR retaining
           their original nesting. No title, body or account. Use the original
           adapter's reconcile for actor, refs and payload. Do not replay.
 sharing   Private sharing output of access_receipt.py with stable aliases.
-          A broad-writer increase compares visible counts, not identity.
+          Compare visible counts only. partial_writer_observed counts unique
+          items with a broad writer visible despite incomplete role data.
+          A sighting establishes neither a new grant nor a named identity.
 defender  JSON array from Microsoft-Windows-Windows Defender/Operational,
           oldest first. Keep only ProviderName, RecordId, Id, TimeCreated
           (ISO 8601 with UTC offset). Filtering can produce record gaps.

@@ -4,7 +4,7 @@
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {bindDisclosure} from './disclosure.mjs';
+import {bindDisclosure, sameScope} from './disclosure.mjs';
 import {recordAttempt} from './disclosure-claim.mjs';
 import inspect from './devices/zenny/Sensitive.cjs';
 
@@ -45,6 +45,14 @@ export function bindReport(plan, host) {
   const claim = join(directory, 'report-'+hash(pinned.taskId));
   const identity = {binding:hash(JSON.stringify([pinned.taskId,pinned.route,pinned.account,
     pinned.destination,pinned.recipient,pinned.classification,packetSha256,sourceSha256]))};
+  async function readback(handle) {
+    // A previous connection may still expose a matching file. Confirm the
+    // current route even if the receipt and all bytes match. The transport
+    // still has to address the bound peer atomically during verification.
+    if (!sameScope(pinned, await observe(pinned))) return false;
+    return await verify(pinned,packetSha256,sourceSha256,handle) === true &&
+      sameScope(pinned, await observe(pinned));
+  }
   const binding = bindDisclosure(pinned, text, {
     observe, active,
     async send(bound) {
@@ -52,7 +60,7 @@ export function bindReport(plan, host) {
       if (active(bound.taskId) !== true) throw Error();
       return send(bound,packet,packetSha256);
     },
-    verify: (bound, _, handle) => verify(bound,packetSha256,sourceSha256,handle)
+    verify: (_bound, _text, handle) => readback(handle)
   });
   return Object.freeze({
     execute() {
@@ -69,7 +77,7 @@ export function bindReport(plan, host) {
     async reconcile() {
       try {
         if (readFileSync(claim,'utf8') === JSON.stringify(identity) &&
-            await verify(pinned,packetSha256,sourceSha256) === true)
+            await readback())
           return {status:'MATCHING_EFFECT'};
       } catch {}
       return {status:'RECONCILE'};
