@@ -53,6 +53,8 @@ The candidate’s 47 usage and 16 Git context and handoff tests passed on Window
 
 The revision 34 bootstrap included a terminal event for a withdrawn workflow. Retaining the event only for current active jobs reduced the same preflight packet from 591 to 475 bytes. Full predecessor verification remains available. The live alias, mixed-batch, register and dispatch paths no longer select that workflow.
 
+Both sparse checkouts lacked imports for persistent goals, adaptive routing and production. The [checkout procedure](../operational/PEER-CODING.md#clients-and-host-access) restored them in the candidate worktrees. At `ccfb4ef` Debian passed all 192 regression, eight history and 17 production checks. Zenny passed regression but failed one history and three production checks. A fresh checkout with autocrlf reproduced the failures. Scoped LF attributes keep immutable inputs byte-identical. The Windows continuity job now checks both suites.
+
 ### Continue here
 
 Use [PR #274](https://github.com/khoa412729/Fundamentals/pull/274) for final revision and CI. Keep live routing separate from historical verification. The [history suite](../operational/history-test.mjs) replays the 35 snapshots and rejects resubmitting historical registrations. The ledger and acceptance artifacts stay unchanged. For an interruption, recover the current task via [§5](../operational/PORTFOLIO.md#5-handover--resume-protocol), compare current main and unpushed work, follow the existing job and attempt, verify the destination, then perform only the missing step. On the next natural quota switch or compaction capture the prior and resumed deltas and final effect. Never trigger a limit for measurement. A fresh same-profile Claude Cloud start still needs that client’s counters.
