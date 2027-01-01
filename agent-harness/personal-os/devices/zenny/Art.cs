@@ -344,28 +344,67 @@ internal static partial class Art
 
     // An invocation inside an authenticated child session can operate on a
     // prepared document. Never dispatch user commands into another session.
+    // The pinned worker answers a parent-oriented identity question. Its own
+    // child cannot be its parent. Keep the READY result with the exact process
+    // lifetime and require independent session evidence on the receiving end.
+    static bool ChildRole(Map state,bool preparing,int caller,int workerSession)
+    {
+        if(!state.ContainsKey("snapshot") || !state.ContainsKey("reasons")) return false;
+        var snap=(Map)state["snapshot"];
+        if(!true.Equals(snap["live"]) || !true.Equals(snap["listener_denied"])) return false;
+        var health=(Map)snap["health"];
+        int parent=Convert.ToInt32(health["parent"]), child=Convert.ToInt32(health["session"]);
+        if(parent<=0 || child<=0 || parent==child || workerSession!=child ||
+           Convert.ToInt32(snap["session"])!=child || !"IDLE".Equals(health["state"])) return false;
+        var reasons=(System.Collections.IList)state["reasons"];
+        if(preparing)
+            return caller==parent && "READY".Equals(state["status"]) && true.Equals(snap["identity_ok"]) && reasons.Count==0;
+        // Fail closed for stale heartbeats, a short lease, pending work, or any
+        // new reason. This role match alone never authorizes a child operation.
+        return caller==child && "BLOCKED".Equals(state["status"]) && false.Equals(snap["identity_ok"]) &&
+            reasons.Count==1 && "IDENTITY_MISMATCH".Equals(reasons[0]);
+    }
+
     internal static object ChildStudio(string op,string id,string expected)
     {
+        bool preparing=op=="prepare";
+        if(!preparing && op!="run" && op!="inspect" && op!="edit") throw new ArgumentException("Use prepare, run, edit or inspect");
         var state=Device.Invoke(new[]{"child","reliability-status"},false);
-        if(!Equals(state["status"],"READY")) return new {status="BLOCKED",readiness=state};
+        var blocked=new {status="BLOCKED",readiness=state};
+        if(!state.ContainsKey("snapshot")) return blocked;
         var snap=(Map)state["snapshot"];
+        if(!true.Equals(snap["live"])) return blocked;
         var health=(Map)snap["health"];
         int session=Process.GetCurrentProcess().SessionId;
-        if(!Equals(snap["live"],true) || !Equals(snap["identity_ok"],true) || !Equals(snap["listener_denied"],true)
-            || Convert.ToInt32(health["session"])!=session || Convert.ToInt32(health["parent"])==session)
-            throw new InvalidOperationException("Use the authenticated child desktop");
+        using(var worker=Process.GetProcessById(Convert.ToInt32(health["pid"])))
         using(var guard=new BoundTask.LocalFiles())
         {
+            if(!ChildRole(state,preparing,session,worker.SessionId)) return blocked;
             string dir=Folder(id),intent=Path.Combine(dir,"intent.json");
             guard.Bind(intent,false);
             if(Digest(intent)!=expected) throw new InvalidDataException("Changed child intent");
+            int parent=Convert.ToInt32(health["parent"]),child=worker.SessionId;
+            long started=worker.StartTime.ToUniversalTime().Ticks;
+            var key=String.Join("-",id,expected,parent,child,worker.Id,started);
+            // Keep this outside the job. A planned job accepts only its original inputs.
+            string proof=Path.Combine(Root,"child-"+key+".json");
+            if(preparing && !File.Exists(proof))
+            {
+                guard.Bind(proof,true);
+                New(proof,Zenny.Json(new {key,utc=DateTime.UtcNow.ToString("o"),state}));
+            }
+            if(!File.Exists(proof)) return new {status="BLOCKED",reason="Run art child prepare in the live parent"};
+            guard.Bind(proof,false);
+            var saved=Read(proof);
+            var admission=(Map)saved["state"];
+            if(!key.Equals(saved["key"]) || !ChildRole(admission,true,parent,child) ||
+                Convert.ToInt32(((Map)((Map)admission["snapshot"])["health"])["pid"])!=worker.Id || worker.HasExited)
+                throw new InvalidDataException("Reconcile parent and child");
+            var parentEvidence=Digest(proof);
+            if(preparing) return new {status="READY",job=id,parent,child,parentEvidence};
             var name="child-"+Guid.NewGuid().ToString("N")+".json";
-            object result;
-            if(op=="run") result=Run(id);
-            else if(op=="edit") result=Edit(id,"edit");
-            else if(op=="inspect") result=Verify(id);
-            else throw new ArgumentException("Use run, edit or inspect");
-            var record=new {job=id,operation=op,session,intentSha256=expected,utc=DateTime.UtcNow.ToString("o"),result};
+            object result=op=="run" ? (object)Run(id) : op=="edit" ? Edit(id,"edit") : Verify(id);
+            var record=new {job=id,operation=op,session,parent,parentEvidence,intentSha256=expected,utc=DateTime.UtcNow.ToString("o"),result};
             var path=Path.Combine(dir,name);
             guard.Bind(path,true);
             New(path,Zenny.Json(record));

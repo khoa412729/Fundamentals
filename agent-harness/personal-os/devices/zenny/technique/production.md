@@ -57,8 +57,14 @@ noise and reflections can confuse flow.
 
 Use **material** with modes create, inspect, revise or orm. See the materials
 guide. Use the dedicated exporter separately for a trusted editable graph.
-For a live idle child use art child run JOB INTENT_SHA256 from inside the
-authenticated child. Use inspect for a verified export and edit for interactive
+For a live idle child first run art child prepare JOB INTENT_SHA256 in
+the parent. Require READY. This saves a parent observation for the current
+worker process and exact job without dispatching it. A worker restart
+invalidates that evidence. Use art child run JOB INTENT_SHA256 from inside
+the authenticated child. The package checks identity from the perspective
+of the parent. The child path requires that parent proof and independently
+checks the worker session and process creation time. All queue, lease and
+heartbeat conditions still apply. Use inspect for a verified export and edit for interactive
 Physical Paint. The child session must match the live worker and differ from
 its parent. Keep the resulting child receipt. No automatic login or dispatch
 from a parent process. After an interruption recheck status and evidence.
