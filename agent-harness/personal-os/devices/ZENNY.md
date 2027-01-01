@@ -93,6 +93,33 @@ workflows still require their respective environments.
   cleanup from a missing reply. Retain unverified runs in the counts.
   These measurements do not establish an end-to-end messaging deadline.
 
+### Verified client handoff on 0.25.1
+
+On 1 January 2027 the installed version from [#258](https://github.com/khoa412729/Fundamentals/pull/258)
+passed the [single-tool handoff](zenny/client_task_test.py) with a fresh
+synthetic identifier. Codex app-server copied the file and rejected a
+second call without changing the destination. Claude Code then made exactly
+one argument-free `zenny_run_task` call on a separate temporary binding.
+The tool result, actual destination and independent comparison against the
+original 59 UTF-8 bytes all agreed. The Windows client check took 6.92 s.
+No persistent tool registration was needed.
+
+A separate authenticated relay transferred those bytes to POCO. The receiver
+verified the original digest, recovered a deliberately dropped acknowledgement
+and returned a marked copy. Both directions were acknowledged and repeated
+imports preserved the existing write times. Four remote calls took 22.39 s.
+The relay handled transport. The model had access only to the local bound
+copy. This check covers that exchange and does not establish unattended
+operation or five-second messaging.
+
+The same installed build completed five local IDLE, Edge, DOCX and XLSX
+batches with a 2.31 s median and 4.28 s maximum, including cleanup.
+All 20 effects passed and none of the test windows took focus. In the
+new child session, guarded native interaction passed in 2.99 s with stable
+parent input and foreground. Session and viewport both measured 2304 × 1440.
+The access warning handler targets only the matching Windows shell dialog.
+A second independent check found no remaining match.
+
 ### Worker and report reliability
 
 On 1 January 2027, [the Windows release](https://github.com/khoa412729/Fundamentals/pull/253)
@@ -480,7 +507,7 @@ The status command projects only selected fields. Exit success means the project
 | ZH-04 PARTIAL | Word and Excel reopened real exports. Word PDF print and external IDLE Open verified on pinned copies. The live issue with empty fields was resolved for new exports. Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
 | ZH-05 PARTIAL | 21 four-application staging batches, six with concurrent input. No observed foreground or clipboard events in staging. No parent input or focus changes observed during the completed child tests. | Verify sustained use with simultaneous physical input. |
 | ZH-06 PARTIAL | A partial report resumed across a Windows restart. Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Check the original output and downstream acknowledgements after interruption. |
-| ZH-07 PARTIAL | Codex bound copy and a two-way POCO report transfer with acknowledgements. Claude Code found the bound tool but hit a usage limit before invoking it. | Verify the bound Claude invocation when usage is available. The paired report transfer recovered a lost acknowledgement. Continued unattended use outside that flow remains unverified. |
+| ZH-07 VERIFIED for tested handoff | [Codex and Claude Code bound copies and POCO round trip](#verified-client-handoff-on-0251) with byte checks and lost acknowledgement recovery. | Check destination evidence before retrying a different workflow. Unattended operation outside this flow remains unverified. |
 | ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. The child viewer fit a 2304 × 1440 session and tracked resizing at 192 DPI. Compact layout and simulated cross-monitor returns passed. | Verify physical input in normal use and movement across monitors with different scaling. |
 | ZH-09 PARTIAL | Concurrent print and release checks took 7.74 s once. Cooperative recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
 | ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. Verified stopped status across a Windows restart and live interactions after a separate child restart. | Check remaining live workflows before retiring the shared runtime. Test other interrupted workflows when needed. |
