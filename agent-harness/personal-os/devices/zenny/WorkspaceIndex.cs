@@ -42,7 +42,7 @@ partial class Workspace
         // observation has the same scope, canonical folder and job ID.
         internal static IEnumerable<WorkItem> Merge(IEnumerable<WorkItem> session, IEnumerable<WorkItem> durable)
         {
-            var linked=new HashSet<string>(durable.Where(j=>j.Source=="Art" && j.State!="PLANNED").Select(j=>j.Id));
+            var linked=new HashSet<string>(durable.Where(j=>(j.Source=="Art" || j.Source=="Material") && j.State!="PLANNED").Select(j=>j.Id));
             var detached=new HashSet<string>(durable.Where(j=>j.Source=="Detached").Select(j=>j.Key),
                 StringComparer.OrdinalIgnoreCase);
             var starting=new HashSet<string>(session.Where(j=>j.Active).Select(j=>j.Id));
@@ -247,8 +247,32 @@ partial class Workspace
                     Try(dir.FullName,()=>Reports(dir));
             }
         }
+        // Only enumerate local artifacts, never follow a path from a saved receipt.
+        void Material(DirectoryInfo dir)
+        {
+            string receipt=Path.Combine(dir.FullName,"result.json");
+            if(!Ordinary(receipt)) return;
+            var record=Read(receipt);
+            if(Field(record,"job")!=dir.Name || Field(record,"backend")!="MATERIAL_MAKER_18")
+                throw new InvalidDataException();
+            var item=new WorkItem {Source="Material",Name="Material Maker",Id=dir.Name,Folder=dir.FullName,
+                Place=Field(record,"target"),State=Field(record,"status")=="VERIFIED"?"RECEIPT_ONLY":"FAILED",
+                Updated=File.GetLastWriteTime(receipt),Started=dir.CreationTime,Details=Zenny.Json(record),
+                Client=Mcp.JobClient(dir.FullName,dir.Name)};
+            var textures=new DirectoryInfo(Path.Combine(dir.FullName,"textures"));
+            if(item.State=="RECEIPT_ONLY" && Ordinary(textures))
+                foreach(var file in textures.EnumerateFiles())
+                    if(Regex.IsMatch(file.Name,@"\.(png|exr|tres)\z") && Ordinary(file.FullName)) item.Files.Add(file.FullName);
+            Rows.Add(item);
+        }
         internal WorkIndex(IEnumerable<string> roots)
         {
+            var materials=new DirectoryInfo(MaterialMaker.Jobs);
+            if(Ordinary(materials) && Ordinary(materials.Parent)) Try(materials.FullName,delegate {
+                foreach(var dir in materials.EnumerateDirectories())
+                    if(Regex.IsMatch(dir.Name,@"\A[a-f0-9]{32}\z") && Ordinary(dir))
+                        Try(dir.FullName,()=>Material(dir));
+            });
             var art = new DirectoryInfo(Path.GetDirectoryName(Art.Folder(new string('0',32))));
             if (Ordinary(art)) Try(art.FullName,delegate {
                 foreach (var dir in art.EnumerateDirectories())

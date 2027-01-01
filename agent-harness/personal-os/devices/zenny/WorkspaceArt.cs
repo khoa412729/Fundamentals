@@ -89,6 +89,7 @@ partial class Workspace
         var picker=(DockPanel)path.Parent;
         var health=Txt(T("Checking engines…","Đang kiểm tra công cụ…"),13,"Muted");
         v.Fields.Children.Add(health);
+        ToolButton(v.Actions,"Material Maker",MaterialTool);
         var controls=new WrapPanel();
         v.Body.Children.Insert(v.Body.Children.IndexOf(v.Status),controls);
         controls.Visibility=Visibility.Collapsed;
@@ -219,7 +220,7 @@ partial class Workspace
                 Func<string,string> ready=key=>"PIN_MATCH".Equals(engines[key])?
                     T("matched","khớp"):T("unavailable","chưa khả dụng");
                 health.Text=T("Files","Tệp")+"  ·  Krita "+ready("KRITA_NATIVE")+"  ·  Blender "+ready("BLENDER_NATIVE")+
-                    "  ·  "+T("Dry paint ","Màu khô ")+ready("PHYSICAL_PAINT")+"\n"+
+                    "  ·  "+T("Dry paint ","Màu khô ")+ready("PHYSICAL_PAINT")+"  ·  Material Maker "+ready("MATERIAL_MAKER_18")+"\n"+
                     T("MS Paint input unavailable. Document identity is unverified.",
                       "Chưa thể điều khiển MS Paint do chưa xác minh được tài liệu.");
                 health.ToolTip=Zenny.Json(engines);

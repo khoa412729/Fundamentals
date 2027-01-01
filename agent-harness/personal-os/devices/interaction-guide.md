@@ -1,5 +1,7 @@
 # Device interaction
 
+For trusted local .ptex textures, check MATERIAL_MAKER_18 with zenny_art or art doctor. Use zenny_material_export on the full local MCP server or the [art material CLI](zenny/README.md#material-maker-18). Check the process exitCode, VERIFIED status, files and output directory.
+
 When a [Zenny MCP](zenny/README.md) connection is available, use its discovered local operations for status, receipt counts, file copy and native checkbox work. CLI remains available independently. Do not infer client registration from a successful build.
 
 

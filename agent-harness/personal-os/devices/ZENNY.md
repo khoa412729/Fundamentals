@@ -2,7 +2,10 @@
 
 ## Operational baseline
 
-**1.1.2 · Windows workspace · 1 January 2027 ICT**
+**1.2.0 · Windows workspace and Material Maker**
+
+The [Material Maker integration](zenny/README.md#material-maker-18) shares one exporter across
+the toolbox, CLI and full local MCP. Preserve 1.1.2 as the previous workspace.
 
 The [desktop workspace](zenny/WORKSPACE.md) replaces the fixed dashboard.
 The same executable retains CLI and scoped MCP operations. Use the
