@@ -73,6 +73,7 @@ partial class Workspace : Window
             main.shell.UpdateLayout();
             bmp.Render(main.shell);
         }
+        main.MaterialTool();
         var result=new { status="RENDERED", pages=routes.Length, controls=main.links.Count, dpi=Dashboard.WindowDpi(handle),perMonitorV2=Dashboard.NativeDpi(handle) };
         main.Close();
         app.Shutdown();

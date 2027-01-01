@@ -1,4 +1,4 @@
-# Zenny Harness 1.1.2
+# Zenny Harness 1.2.0
 
 [Workspace design and Windows verification](WORKSPACE.md) · [Operational baseline](../ZENNY.md#operational-baseline) · [Art Studio](ART-STUDIO.md)
 
@@ -19,6 +19,35 @@ an upgrade keeps its original version.
 | Use a tool | Toolbox opens independent windows. Drop a file into Copy file. Use Art Studio to prepare a study before running it. |
 | Diagnose an interrupted write | Inspect the saved receipt, source and destination. Use the matching recovery tool only after checking the effect. |
 | Keep the dashboard out of the way | Use the tray button. Double-click Pearl or choose a page in its menu to return. Exit closes the dashboard. Detached work and the child worker have their own lifetimes. |
+
+## Material Maker 1.8
+
+Open Toolbox → Material Maker or use the Material Maker button in Art Studio.
+Choose a trusted local .ptex graph, profile, size and driver. Each run uses a
+new job directory. Jobs and Outputs list saved receipts from all three callers.
+
+The CLI command is `art material FILE SHA256 TARGET SIZE DRIVER`.
+Use an absolute local path and its SHA-256. Targets are `godot` (Godot 4 Standard)
+and `blender`. Size is 16–8192 pixels. Drivers are `vulkan` and `d3d12`.
+Full local stdio MCP exposes `zenny_material_export` with five string fields
+`source`, `sha256`, `target`, `size`, `driver`. Scoped sessions keep their original tools.
+`art doctor` and `zenny_art` report MATERIAL_MAKER_18 for the pinned WinGet files.
+
+The embedded start scene waits for the local RenderingDevice before loading
+the original 1.8 CLI. The executable and node/export assets are verified in a
+private runtime. The Windows GUI installation and configuration remain separate.
+Use trusted graphs with built-in profiles. The input hash covers the .ptex file,
+not its external dependencies. Treat materials as active content. The process
+runs locally under the current account.
+
+Check `status=VERIFIED`, `exitCode=0`, and `files` under `output`. The exporter
+checks PNG dimensions, Godot references, OpenEXR signatures and file hashes.
+The job folder at `%LOCALAPPDATA%\ZennyHarnessMaterial\jobs\<job>` stores
+result.json, engine.log, stdout.txt and stderr.txt when available.
+Inspect it before retrying interrupted work. Historical receipts do not attest
+to later edits. A busy engine returns failure instead of running two jobs in
+the same profile. Run `python -B material_test.py EXE EXAMPLES_DIRECTORY`
+on a machine with the pinned 1.8 package to test CLI and MCP.
 
 ## Installed session and upgrade
 

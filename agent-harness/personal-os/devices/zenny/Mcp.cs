@@ -39,6 +39,8 @@ static class Mcp
         BatchTool("batch", "Run ordered local steps with full zenny_ tool name and arguments. Stops on error. Use individual calls for image results and edge steps.",
             new { type = "object", properties = new { name = new { type = "string" }, arguments = new { type = "object" } }, required = new[] { "name", "arguments" }, additionalProperties = false }),
         Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
+        Tool("material_export", "Render one trusted local .ptex via Material Maker 1.8. Supply absolute source, SHA-256, target godot or blender, size 16-8192 and driver vulkan or d3d12. Returns verified output paths and hashes in a fresh job.", false,
+            "source", "sha256", "target", "size", "driver"),
         Tool("art", "Discover local Art Studio engines. Use art plan and run via the trusted CLI.", true),
         Tool("status", "Read app version, CPU count and optional agent health.", true),
         Tool("receipts", "Count existing local agent receipts without returning payloads.", true),
@@ -235,6 +237,12 @@ static class Mcp
 
     static object Single(string name, Map args)
     {
+        if (name == "zenny_material_export" && args.Count == 5)
+        {
+            var export=MaterialMaker.Export(Field(args,"source"),Field(args,"sha256"),Field(args,"target"),
+                Field(args,"size"),Field(args,"driver"));
+            return Result(export,!"VERIFIED".Equals(export["status"]));
+        }
         if (name == "zenny_art" && args.Count == 0) return Result(Art.Capabilities(),false);
         if (name == "zenny_status" && args.Count == 0)
             return Result(Zenny.Status(), false);
@@ -393,14 +401,15 @@ static class Mcp
     {
         if(client==null || reply==null || reply.isError ||
            (method!="zenny_bundle_start" && method!="zenny_desktop_pdf" &&
-            method!="zenny_desktop_browser" && method!="zenny_desktop_readback")) return;
+            method!="zenny_desktop_browser" && method!="zenny_desktop_readback" && method!="zenny_material_export")) return;
         try
         {
             var row=new JavaScriptSerializer().Deserialize<Map>(Zenny.Json(reply.data));
-            if(Field(row,"status")!="STARTED") return;
+            bool material=method=="zenny_material_export";
+            if(Field(row,"status")!=(material?"VERIFIED":"STARTED")) return;
             string id=Field(row,"job");
             if(!Regex.IsMatch(id,@"\A[a-f0-9]{32}\z")) return;
-            string name=JobLabelKey(Field(args,"directory"),id);
+            string name=JobLabelKey(material?Path.Combine(MaterialMaker.Jobs,id):Field(args,"directory"),id);
             using(var key=Registry.CurrentUser.CreateSubKey(JobClients,RegistryKeyPermissionCheck.ReadWriteSubTree,RegistryOptions.Volatile))
                 key.SetValue(name,client);
         }

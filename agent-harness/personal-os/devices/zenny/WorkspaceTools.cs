@@ -43,6 +43,8 @@ partial class Workspace
         yield return new ToolEntry(files,"excel","\uE9F9",T("Excel workbook","Sổ làm việc Excel"),
             T("Turn tab-separated rows into an XLSX file without Office.","Chuyển bảng phân tách bằng tab sang XLSX mà không cần Office."), "xlsx tsv spreadsheet so lam viec");
         string apps=T("Creative & desktop","Sáng tạo và màn hình");
+        yield return new ToolEntry(apps,"material","\uE91B","Material Maker",T("Export .ptex textures for Godot or Blender.",
+            "Xuất texture từ tệp .ptex cho Godot hoặc Blender."),"texture material ptex vat lieu godot blender");
         yield return new ToolEntry(apps,"art","\uE790","Art Studio",T("Paint with Krita or the dry simulator, or render a 3D model in Blender.",
             "Vẽ với Krita hoặc bộ mô phỏng màu khô, dựng hình 3D trong Blender."), "Krita Blender 3D ve");
         yield return new ToolEntry(apps,"window","\uE7B3",T("Window preview","Xem trước cửa sổ"),
@@ -133,6 +135,7 @@ partial class Workspace
                 case "plan": PlanTool(); break;
                 case "report": case "batch": BundleTool(id=="batch"); break;
                 case "receipts": Legacy(new Dashboard.DetachedDialog()); break;
+                case "material": MaterialTool(); break;
                 case "art": StudioTool(); break;
                 case "browser": WebTool(); break;
                 case "window": ObserveTool(); break;
@@ -313,8 +316,58 @@ partial class Workspace
         v.Status.Text=message;
         v.ShowReceipt(T("Technical details","Chi tiết kỹ thuật"),Zenny.Json(row));
         if (detachedDir!=null) BindSubmission(job,detachedDir,row);
+        if (name=="Material Maker" && row.ContainsKey("job")) job.Id=(string)row["job"];
         EndJob(job,state,v.Receipt.Text,ok && target!=null ? new[]{target}:new string[0]);
         return row;
+    }
+
+    void MaterialTool()
+    {
+        var v=new ToolView(this,"Material Maker 1.8",T(
+            "Choose a trusted local .ptex file. Each export creates a new folder.",
+            "Chọn tệp .ptex cục bộ tin cậy. Mỗi lần xuất sẽ tạo một thư mục mới."));
+        v.View.Height=Math.Min(670,SystemParameters.WorkArea.Height);
+        string output=null;
+        Action reset=null;
+        var source=ToolPath(v,T("Choose material","Chọn vật liệu"),"Material Maker|*.ptex",delegate { reset(); });
+        var format=ToolChoice(v,T("Target","Định dạng"),"Godot 4 Standard","Blender");
+        var size=ToolChoice(v,T("Texture size (px)","Kích thước texture (px)"),"1024","2048","4096","512","256","8192");
+        var driver=ToolChoice(v,T("Driver","Trình điều khiển"),"Vulkan","D3D12");
+        Button open=null;
+        reset=delegate { output=null; open.IsEnabled=false; v.Status.Text=""; v.Receipt.Visibility=Visibility.Collapsed; };
+        ToolButton(v.Actions,T("Export textures","Xuất texture"),async delegate {
+            if(v.Busy) return;
+            reset();
+            string path=source.Text;
+            if(String.IsNullOrEmpty(path)) { v.Status.Text=T("Choose a material.","Chọn một vật liệu."); return; }
+            string profile=format.SelectedIndex==0?"godot":"blender";
+            string pixels=(string)size.SelectedItem;
+            string backend=driver.SelectedIndex==0?"vulkan":"d3d12";
+            var receipt=await Perform(v,"Material Maker",profile,delegate {
+                return MaterialMaker.Export(path,MaterialMaker.Digest(path),profile,pixels,backend);
+            });
+            if(receipt!=null && "VERIFIED".Equals(receipt["status"]))
+            {
+                output=(string)receipt["output"];
+                v.Status.Text+="  ·  "+receipt["verified"]+T(" files"," tệp")+"\n"+output;
+            }
+            open.IsEnabled=output!=null;
+        },true);
+        open=ToolButton(v.Actions,T("Open folder","Mở thư mục"),delegate {
+            if(output!=null && Directory.Exists(output)) Process.Start(new ProcessStartInfo(output) { UseShellExecute=true });
+        });
+        reset();
+        format.SelectionChanged+=delegate { reset(); };
+        driver.SelectionChanged+=delegate { reset(); };
+        size.SelectionChanged+=delegate { reset(); };
+        if(testing)
+        {
+            v.Body.Measure(new Size(580,620));
+            v.Body.Arrange(new Rect(0,0,580,620));
+            v.Body.UpdateLayout();
+            v.View.Close();
+        }
+        else v.View.Show();
     }
 
     void FileTool(string id)

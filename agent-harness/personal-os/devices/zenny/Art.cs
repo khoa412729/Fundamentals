@@ -83,7 +83,7 @@ internal static class Art
     {
         return new { version=1, MS_PAINT_NATIVE="BLOCKED_NO_DOCUMENT_BINDING",
             KRITA_NATIVE=Dependency("KRITA_NATIVE"), BLENDER_NATIVE=Dependency("BLENDER_NATIVE"),
-            PHYSICAL_PAINT=Dependency("PHYSICAL_PAINT"), fallback=false };
+            PHYSICAL_PAINT=Dependency("PHYSICAL_PAINT"), MATERIAL_MAKER_18=MaterialMaker.Doctor(), fallback=false };
     }
 
     static Map Read(string path)

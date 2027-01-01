@@ -1,0 +1,61 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="GDScript" id="Bootstrap"]
+script/source = "extends Node
+
+# Material Maker 1.8 starts local device creation asynchronously in multi_renderer.gd.
+var initialized = false
+
+func _ready():
+    if not '--export-material' in OS.get_cmdline_args() and not '--export' in OS.get_cmdline_args():
+        push_error('Use Zenny Harness for export or the original WinGet app for the GUI')
+        get_tree().quit(64)
+        return
+    var renderer = get_node('/root/mm_renderer')
+    var start = Time.get_ticks_msec()
+    print('MM18: waiting for RenderingDevice')
+    while renderer.rendering_thread_working or renderer.rendering_device == null:
+        if Time.get_ticks_msec() - start > 30000:
+            push_error('MM18: RenderingDevice initialization timed out')
+            get_tree().quit(70)
+            return
+        await get_tree().process_frame
+    initialized = true
+    print('MM18: RenderingDevice ready in ', Time.get_ticks_msec() - start, ' ms')
+    var cli = load('res://parse_args.tscn').instantiate()
+    add_child(cli)
+
+# The stock CLI quits the tree. No process_frame remains for async stop_rendering_thread.
+# Finalize the local device on its owning thread using the 1.8 thread_loop protocol.
+func _exit_tree():
+    if not initialized:
+        return
+    var renderer = get_node('/root/mm_renderer')
+    if is_instance_valid(renderer.shader_error_handler):
+        renderer.shader_error_handler.free()
+        renderer.shader_error_handler = null
+    if renderer.rendering_thread != null:
+        renderer.rendering_mutex.lock()
+        if is_instance_valid(renderer.rendering_device):
+            var done = Semaphore.new()
+            renderer.rendering_callable = _release_device
+            renderer.rendering_parameters = [renderer.rendering_device, done]
+            renderer.rendering_thread_running = true
+            renderer.rendering_mutex.unlock()
+            renderer.rendering_semaphore.post()
+            done.wait()
+            renderer.rendering_mutex.lock()
+            renderer.rendering_device = null
+        renderer.rendering_thread_running = false
+        renderer.rendering_mutex.unlock()
+        renderer.rendering_semaphore.post()
+        renderer.rendering_thread.wait_to_finish()
+        renderer.rendering_thread = null
+
+static func _release_device(device, done):
+    device.free()
+    done.post()
+"
+
+[node name="MM18" type="Node"]
+script = SubResource("Bootstrap")

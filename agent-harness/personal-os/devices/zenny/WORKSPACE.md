@@ -1,4 +1,9 @@
-# Windows workspace 1.1.2
+# Windows workspace 1.2.0
+
+## 1.2.0 · Material Maker
+
+Toolbox search and Art Studio open the [material exporter](README.md#material-maker-18).
+The Jobs and Outputs pages include receipts saved by the local CLI and MCP server.
 
 ## 1.1.2 · Windows follow-up
 
