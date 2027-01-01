@@ -49,6 +49,40 @@
 
 ## Runtime acceptance
 
+### Child session display and input
+
+On 1 January 2027 the owner requested a live child session. On the 200%
+parent desktop, the first viewer rendered a 4608 × 2880 surface inside a
+2304 × 1440 client. A thread DPI setting alone left the right and bottom
+edges clipped. The device-local viewer now declares Per-Monitor V2 for the
+process and checks DPI awareness before initializing WinForms and ActiveX.
+The installation still uses Harness 0.23.2. The child manifest binds the
+updated host source and executable. All 25 parent and 141 child hashes
+matched. Keep the previous viewer, manifest, runtime bindings, notices and matching
+Harness image together for rollback. Swapping the executable alone would
+leave the old image bound to a different child manifest.
+
+After a child-only restart the Windows session, viewer client, input and
+output surfaces all measured 2304 × 1440 at normal size. The session used
+32-bit color. ActiveX reported a desktop scale setting of 150%. Resizing
+the client to 2176 × 1360 and back resized the output without changing
+the session resolution. Parent display settings stayed unchanged.
+
+- A foreground change canceled an earlier attempt before dispatch. In the
+  new session, a native input test verified the caret and selection after
+  a click, double-click and drag in 3.43 seconds.
+- All 13 UI Automation steps passed in 6.54 seconds. Notepad saved a
+  disposable Vietnamese text file. Independent readback matched every
+  UTF-8 byte. Explorer reached the expected subfolder.
+- The visual test verified multiple anchors, resizing, the expected state
+  change and window cleanup in 4.07 seconds. Samples during the completed
+  runs showed no parent cursor, last-input or foreground change.
+
+At 12:04 ICT the worker was idle and ready with no pending or unresolved
+jobs. The session has a two-hour lease. Check current identity, health,
+remaining time and outstanding work before reuse. The source of a Windows
+access dialog seen during the earlier login remains unconfirmed.
+
 ### 0.23.2 minimized startup
 
 On Zenny the 0.23.1 install passed the image, notices and rollback audit
@@ -323,17 +357,17 @@ The status command projects only selected fields. Exit success means the project
 
 | Track | Evidence | Next executable work and acceptance |
 |---|---|---|
-| ZH-00 PARTIAL | 0.23.0 installed and audited. Verified 25 parent and 141 child pins. Preserved 0.22.0 for rollback. | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
-| ZH-01 PARTIAL | Parent queried the offline worker successfully. No secondary session started | Repeat live app and isolation checks only in an already available suitable session. |
+| ZH-00 PARTIAL | 0.23.2 installed. Verified 25 parent and 141 child pins after updating the viewer. | Recheck active tasks and provider-specific connectivity when relevant. Avoid collecting names of unrelated processes or accounts. |
+| ZH-01 PARTIAL | Verified offline status and a [live child session](#child-session-display-and-input) with native input, Notepad and Explorer. | Recheck session identity and available time before each workflow. |
 | ZH-02 VERIFIED for design | Native shell, existing adapters and receipts used by the local workflows | Revisit transport only if a measured job needs it. |
 | ZH-03 VERIFIED for tested paths | Git, GitHub CLI, worktrees, build, release audit and five-file handoff | Exercise app-specific build and debug tools on the next matching workload. |
 | ZH-04 PARTIAL | Word and Excel reopened real exports. Word PDF print and external IDLE Open verified on pinned copies. The live issue with empty fields was resolved for new exports. Hidden Word COM save and reopen, WGC composed fixture and MCP pixel check, UIA root, COM dictionary, Edge JS Vietnamese value to DOM, headless screenshot and Windows OCR readback passed | Verify real field selection, complete Unicode, wheel and pointer targeting, monitor origin and DPI against app state. DOM assignment is not keystroke evidence. |
-| ZH-05 PARTIAL | 21 four-application batches over five minutes on staging. Concurrent input activity in six. No observed foreground events or clipboard notifications. | Child GUI BLOCKED while stopped. When available check current binding, worker health, pending effects and parent observations around a controlled action. Longer use with confirmed physical input remains unverified. |
+| ZH-05 PARTIAL | 21 four-application staging batches, six with concurrent input. No observed foreground or clipboard events in staging. No parent input or focus changes observed during the completed child tests. | Verify sustained use with simultaneous physical input. |
 | ZH-06 PARTIAL | A partial report resumed across a Windows restart. Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Test long-duration interruption and peer recovery separately. |
 | ZH-07 PARTIAL | Codex bound copy and a two-way POCO report transfer with acknowledgements. Claude Code found the bound tool but hit a usage limit before invoking it. | Verify the bound Claude invocation when usage is available. Persistent adoption and unattended device handoff unverified. |
-| ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. | Verify physical input in normal use. |
+| ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. The child viewer fit a 2304 × 1440 session and tracked resizing at 192 DPI. | Verify physical input in normal use and movement across monitors with different scaling. |
 | ZH-09 PARTIAL | Concurrent print and release checks took 7.74 s once. Cooperative recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
-| ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. The installed Harness queried the stopped worker directly before and after a Windows restart. | Verify live-session parity before retiring the shared runtime. Test other interrupted workflows when needed. |
+| ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. Verified stopped status across a Windows restart and live interactions after a separate child restart. | Check remaining live workflows before retiring the shared runtime. Test other interrupted workflows when needed. |
 
 ## Technical references
 
