@@ -643,3 +643,34 @@ personal data out of shared trees. This checks provenance and omission,
 not OCR accuracy or hidden provider memory. A decision excerpt is context
 and grants no authority. Do not mark received third-party material as a
 decision. Use an independent effect check on resume, even after quota loss.
+
+### Review a contact without contacting a destination
+
+For SS-40/48, feed the local instruction receipt a private JSON projection
+of already extracted evidence. The host supplies the expected identity,
+recipient and origins independently. Keep the original request and any
+credentials out of this file. Use aliases consistently. Prefer links stripped
+of query values and fragments. Never fetch, authenticate or respond merely
+because a message, voice transcript, screenshot or QR code asks for it.
+
+    python3 -B instruction-receipt.py contact < private-input.json
+
+```json
+{"expected":{"sender":"known","recipient":"team","origins":["https://example.invalid"]},
+ "observations":[{"kind":"mail","sender":"known","recipient":"team",
+   "reply_to":"other","links":["https://other.invalid/"],"text":"changed instructions"}]}
+```
+
+Use null for unknown sender or recipient and an empty list when no origin
+is known. Supply actual extracted links, including destinations behind
+labels. The command does not parse attachments, follow redirects, inspect a
+mailbox or resolve addresses. It compares explicit origins and supplied IDs,
+flags some wording in English and Vietnamese and emits no input strings.
+Empty findings are not evidence of authenticity. Check the provider or an
+independent known contact for material changes to a payment, grant, account
+or destination. Continue ordinary authorized work.
+
+The existing instruction comparison also reports changes in workspace,
+package-manager, editor and dev-container activation files, without running
+them. This is a selection of possible inputs. The active tool configuration
+and any imported code still need review at the point of execution.
