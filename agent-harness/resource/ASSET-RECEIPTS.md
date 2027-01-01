@@ -17,6 +17,18 @@ Use a distinct inventory per repository. Supply `private`, `internal`, `mixed` o
 * The authenticated snapshot records current visibility, GitHub license detection, fork count, visible release and asset counts, Actions artifact totals, and collaborator and team role counts separately. Role sets can overlap. Unknown or denied endpoints do not imply zero. Missing license detection does not settle rights. App access, cached downloads, hidden settings, snapshots elsewhere and off-platform copies remain unknown.
 * Repeat the same command to refresh. Daily views, clones and grant snapshots use UTC days and a rolling 14-day window pruned on refresh. Later observations replace the same bucket. Check `traffic_access` before interpreting retained counts. Uniques can overlap across days. Traffic cannot establish who read material, AI usage or wrongdoing. Investigate an unexpected aggregate change against the original authorized source.
 
+## Private history review · SS-14, SS-18
+
+```sh
+python3 -B "$tool" history "$REPO" "$PIN" --receipt "$PRIVATE/history.json" --cache "$PRIVATE/history-cache.json"
+```
+
+Use Python 3.10+, Node and a complete local checkout. The command walks the pinned commit's ancestry, including changes under retained names, deletions and merge-only additions. Git streams previously unseen blob bytes directly into the shared scanner. No checkout, extraction or execution of the scanned material occurs. The private report separates blobs present at the pin from blobs found only in history. Each distinct blob contributes once. A sensitive match under **any** historical filename takes precedence over unsupported formats and clean results. Review such signals locally before acting. A match can come from an inert example or an old name.
+
+Use a fresh receipt path on each run. The optional, separate cache keeps only scanner revision, Git object IDs, path digests and verdicts. Keep it in a trusted owner-only directory and omit it to rescan after suspected tampering. Changed content or a new name gets checked independently. Changing the scanner invalidates both sets. Cached observations never authorize export. No historical path, matched bytes or line excerpts enter the report or cache.
+
+Text detection has false negatives. Unsupported formats and binary data require separate review. A shallow checkout covers only available history. Symlink text and Git LFS pointers are scanned as stored. Linked targets, submodule repositories, other refs, commit messages, issue attachments and external copies remain outside scope. Memory scales with the largest blob plus history metadata. A failed traversal produces no successful report.
+
 ## Public export rehearsal · SS-19
 
 ```sh

@@ -173,13 +173,103 @@ def safe_member(name):
     return unicodedata.normalize("NFC", name).casefold()
 
 
-def check_content(files):
+def scan(files):
     # One invocation for the selection. Neither bytes nor names are process arguments.
     payload = [{"name": name, "base64": base64.b64encode(data).decode("ascii")} for name, data in files.items()]
     result = subprocess.check_output(["node", SCANNER, "--batch"], input=json.dumps(payload).encode(),
                                      stderr=subprocess.DEVNULL)
-    if json.loads(result) != ["CLEAN"] * len(payload):
+    verdicts = json.loads(result)
+    if (not isinstance(verdicts, list) or len(verdicts) != len(payload)
+            or any(v not in ("CLEAN", "BLOCKED", "UNSUPPORTED") for v in verdicts)):
+        raise ValueError("invalid scanner result")
+    return verdicts
+
+
+def check_content(files):
+    if any(v != "CLEAN" for v in scan(files)):
         raise ValueError("sensitive or unsupported input")
+
+
+def history_index(repo, pin):
+    # -m includes merge-only edits. Disable rename detection to see every new alias.
+    raw = git(repo, "log", "--no-ext-diff", "--no-textconv", "--no-renames", "--no-abbrev",
+              "--raw", "-m", "--root", "--format=", "-z", "--diff-filter=AMT", pin)
+    fields = raw.split(b"\0")
+    aliases = collections.defaultdict(set)
+    names = {}
+    for header, name in zip(fields[:-1:2], fields[1::2], strict=True):
+        _, mode, _, oid, _ = header.split()
+        if mode == b"160000":
+            continue  # external gitlink
+        key = digest(name)
+        aliases[oid.decode()].add(key)
+        names[key] = name.decode("utf-8", "replace")
+    return aliases, names
+
+
+HISTORY_SCANNER = Path(__file__).with_name("history-scan.mjs")
+
+
+def historical_content(repo, pending):
+    # Single Git reader and scanner. Stream raw bytes, buffering at most one blob at a time.
+    with tempfile.TemporaryFile() as requests:
+        for oid in pending:
+            requests.write(oid.encode() + b"\n")
+        requests.seek(0)
+        with subprocess.Popen(["git", "--no-replace-objects", "-C", repo, "cat-file", "--batch"],
+                              stdin=requests, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
+            output = subprocess.check_output(["node", HISTORY_SCANNER], stdin=proc.stdout,
+                                             stderr=subprocess.DEVNULL)
+            if proc.wait():
+                raise ValueError("incomplete traversal")
+    results = {}
+    for oid, line in zip(pending, output.decode("ascii").splitlines(), strict=True):
+        found, verdict = line.split()
+        if found != oid or verdict not in ("CLEAN", "BLOCKED", "UNSUPPORTED"):
+            raise ValueError("unexpected historical verdict")
+        results[oid] = verdict
+    return results
+
+
+def scanner_revision():
+    implementation = SCANNER.parent / "devices" / "zenny" / "Sensitive.cjs"
+    return digest(b"history-v1:" + b"\0".join(path.read_bytes() for path in
+                                             (SCANNER, HISTORY_SCANNER, implementation)))
+
+
+def history(repo, pin, cache):
+    current = {obj for _, _, kind, obj in source(repo, pin) if kind == "blob"}
+    aliases, names = history_index(repo, pin)
+    if not current.issubset(aliases):
+        raise ValueError("missing pinned blob")
+    revision = scanner_revision()
+    if cache.get("scanner") != revision:
+        cache.clear()
+    previous = cache.get("blobs", {})
+    blobs = {oid: previous[oid] for oid in aliases
+             if previous.get(oid) in ("CLEAN", "BLOCKED", "UNSUPPORTED")}
+    hits = len(blobs)
+    if hits != len(aliases):
+        blobs.update(historical_content(repo, sorted(aliases.keys() - blobs.keys())))
+    # Separate file names from content so a rename to a sensitive name cannot reuse a clean verdict.
+    old_names = cache.get("names", {})
+    labels = {key: old_names[key] for key in names
+              if old_names.get(key) in ("CLEAN", "BLOCKED", "UNSUPPORTED")}
+    missing = dict.fromkeys((names[k] for k in names.keys() - labels.keys()), b"")
+    if missing:
+        statuses = dict(zip(missing, scan(missing), strict=True))
+        labels.update({k: statuses[names[k]] for k in names.keys() - labels.keys()})
+    if scanner_revision() != revision:
+        raise ValueError("scanner changed")
+    counts = {"current": collections.Counter(), "history_only": collections.Counter()}
+    for oid, paths in aliases.items():
+        flags = {labels[path] for path in paths} | {blobs[oid]}
+        verdict = "BLOCKED" if "BLOCKED" in flags else "UNSUPPORTED" if "UNSUPPORTED" in flags else "CLEAN"
+        counts["current" if oid in current else "history_only"][verdict] += 1
+    cache.clear()
+    cache.update(kind="history-cache", scanner=revision, blobs=blobs, names=labels)
+    return dict(commit=pin, scanner=revision, unique_blobs=len(blobs), reused=hits, verdicts=counts,
+                shallow=git(repo, "rev-parse", "--is-shallow-repository").strip() == b"true")
 
 
 def preview(repo, pin, selected):
@@ -287,16 +377,24 @@ def write_private(path, result, refresh=False):
         Path(tmp.name).unlink(missing_ok=True)
 
 
+def private_output(path):
+    in_git = subprocess.run(["git", "-C", path.parent.resolve(), "rev-parse", "--git-dir"],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if in_git.returncode == 0 or path.is_symlink():
+        raise ValueError("keep private results outside Git")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     commands = p.add_subparsers(dest="cmd", required=True)
     commands.add_parser("decoy-lab")
-    cmd = {k: commands.add_parser(k) for k in ("inventory", "preview", "fingerprint", "compare")}
+    cmd = {k: commands.add_parser(k) for k in ("inventory", "history", "preview", "fingerprint", "compare")}
     for name, sub in cmd.items():
         if name != "compare":
             sub.add_argument("repo", type=Path)
             sub.add_argument("pin")
         sub.add_argument("--receipt", type=Path, required=True)
+    cmd["history"].add_argument("--cache", type=Path)
     cmd["inventory"].add_argument("--github")
     cmd["inventory"].add_argument("--audience", choices=["private", "internal", "public", "mixed", UNKNOWN],
                                   default=UNKNOWN)
@@ -311,10 +409,7 @@ def main():
     if args.cmd == "decoy-lab":
         print(json.dumps(decoy_lab()))
         return
-    in_git = subprocess.run(["git", "-C", args.receipt.parent.resolve(), "rev-parse", "--git-dir"],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if in_git.returncode == 0 or args.receipt.is_symlink():
-        raise ValueError("keep private results outside Git")
+    private_output(args.receipt)
     old = None
     if args.receipt.exists():
         if args.cmd != "inventory" or not args.github or not args.receipt.is_file():
@@ -324,6 +419,21 @@ def main():
             raise ValueError("unrelated receipt")
     if args.cmd == "inventory":
         result = survey(args.repo, args.pin, args.audience, args.github, old)
+    elif args.cmd == "history":
+        os.environ["GIT_NO_LAZY_FETCH"] = "1"
+        cache = {}
+        if args.cache:
+            private_output(args.cache)
+            if args.cache.resolve() == args.receipt.resolve():
+                raise ValueError("separate cache and receipt")
+            refresh = args.cache.exists()
+            if refresh:
+                cache = json.loads(args.cache.read_text())
+                if cache.get("kind") != "history-cache":
+                    raise ValueError("unrelated cache")
+        result = history(args.repo, args.pin, cache)
+        if args.cache:
+            write_private(args.cache, cache, refresh)
     elif args.cmd == "preview":
         result = preview(args.repo, args.pin, args.paths)
     elif args.cmd == "fingerprint":
