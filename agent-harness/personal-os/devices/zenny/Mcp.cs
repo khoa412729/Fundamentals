@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Threading;
+using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using Map = System.Collections.Generic.Dictionary<string, object>;
 
@@ -17,7 +18,7 @@ static class Mcp
         return new {
             name = "zenny_" + name, description,
             inputSchema = new { type = "object", properties = fields, required = keys, additionalProperties = false },
-            annotations = new { readOnlyHint = read, openWorldHint = name == "run_task" || name == "desktop_browser" || name == "desktop_readback" }
+            annotations = new { readOnlyHint = read, openWorldHint = name.StartsWith("child_", StringComparison.Ordinal) && !read || name == "run_task" || name == "desktop_browser" || name == "desktop_readback" }
         };
     }
     static object BatchTool(string name, string description, object item)
@@ -239,7 +240,10 @@ static class Mcp
         if (name == "zenny_receipts" && args.Count == 0)
         {
             var data = Zenny.Probe(true);
-            if (data == null) return Result(new { status = "UNAVAILABLE" }, true);
+            object counts;
+            if (data == null || !data.TryGetValue("counts", out counts) || !(counts is Map) ||
+                ((Map)counts).ContainsKey("UNAVAILABLE"))
+                return Result(new { status = "UNAVAILABLE" }, true);
             return Result(data, false);
         }
         if (name == "zenny_dialog" && args.Count == 2)
@@ -355,7 +359,7 @@ static class Mcp
         return root != null && root.Length >= 3;
     }
 
-    static object Dispatch(string line, ref bool initialized, Map report, BoundTask task)
+    static object Dispatch(string line, ref bool initialized, Map report, BoundTask task, Scope scope)
     {
         Map req;
         try { req = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Map>(line); }
@@ -385,7 +389,7 @@ static class Mcp
             case "ping": result = new Map(); break;
             case "tools/list":
                 if (!initialized) return Error(id, -32600, "Initialize first");
-                result = new { tools = task != null ? new object[] {
+                result = new { tools = scope != null ? new[] { scope.Describe() } : task != null ? new object[] {
                     Tool("run_task", "Execute the single operation bound by the launcher. Never replay after an uncertain result.", false)
                 } : report == null ? Tools : new object[] {
                     Tool("inspect_bundle", "Check the current files of the bound report against its pinned source and local receipts. No changes or file contents.", true)
@@ -404,7 +408,9 @@ static class Mcp
                         throw new ArgumentException();
                     if (task != null && (name != "zenny_run_task" || fields.Count != 0))
                         throw new ArgumentException();
-                    result = task != null ? task.Execute() : Call(name, report ?? fields);
+                    if (scope != null && (name != "zenny_" + scope.Name || fields.Count != 0))
+                        throw new ArgumentException();
+                    result = scope != null ? scope.Execute() : task != null ? task.Execute() : Call(name, report ?? fields);
                 }
                 catch (Exception e)
                 {
@@ -418,12 +424,271 @@ static class Mcp
         return new { jsonrpc = "2.0", id, result };
     }
 
+    // Opt-in server. Only the trusted local launcher supplies paths, job IDs
+    // or command words. Neither discovery nor a notification touches a job.
+    sealed class Scope
+    {
+        readonly string[] args;
+        readonly string claim;
+        readonly bool read;
+        readonly bool filePlan, workflow;
+        internal readonly string Name;
+        int consumed;
+
+        static void Require(bool valid)
+        {
+            if (!valid) throw new ArgumentException();
+        }
+
+        static bool Pin(string value)
+        {
+            return value != null && Regex.IsMatch(value, @"\A[a-f0-9]{64}\z");
+        }
+
+        static void Local(string path)
+        {
+            Require(Regex.IsMatch(path, @"\A[A-Za-z]:\\") && path.IndexOf(':', 2) < 0 &&
+                new DriveInfo(path.Substring(0, 3)).DriveType == DriveType.Fixed &&
+                Path.GetFullPath(path) == path && path.TrimEnd('.', ' ', '\\') == path);
+        }
+
+        static void Hold(BoundTask.LocalFiles guard, string path, string pin)
+        {
+            guard.Bind(path, false);
+            using (var input = File.OpenRead(path))
+                if (Zenny.Hash(input) != pin) throw new InvalidDataException();
+        }
+
+        internal Scope(string path, string digest)
+        {
+            Require(Pin(digest));
+            using (var g = new BoundTask.LocalFiles())
+            {
+                Hold(g, path, digest);
+                var values = new JavaScriptSerializer().Deserialize<object[]>(
+                    File.ReadAllText(path, new UTF8Encoding(false, true)));
+                Require(values != null && values.Length >= 2);
+                args = new string[values.Length];
+                for (int i = 0; i < args.Length; ++i)
+                {
+                    args[i] = values[i] as string;
+                    Require(!String.IsNullOrEmpty(args[i]) && args[i].IndexOfAny(new[] {'\0','\n','\r','"'}) < 0);
+                }
+            }
+            Name = args[0] + "_" + args[1].Replace('-', '_');
+            claim = Path.Combine(Path.GetDirectoryName(path), ".zh-scoped-" + digest + ".claim");
+            string op = args[1];
+            int n = args.Length;
+            if (args[0] == "child")
+            {
+                switch (op)
+                {
+                    case "status": case "reliability-status":
+                        Require(n == 2);
+                        read = true;
+                        break;
+                    case "workflow-status": case "workflow-resume":
+                        Require(n == 4 && Pin(args[3]));
+                        Local(args[2]);
+                        workflow = true;
+                        read = op == "workflow-status";
+                        break;
+                    case "workflow-start": case "execute-adaptive": case "execute-interaction":
+                        Require(n == 4 && Pin(args[3]) && Path.GetExtension(args[2]) == ".json");
+                        Local(args[2]);
+                        filePlan = true;
+                        break;
+                    default: throw new ArgumentException();
+                }
+            }
+            else if (args[0] == "handoff")
+            {
+                Require((n == 6 || (op == "send" && n == 7 && Pin(args[6]))) && Pin(args[3]));
+                Local(args[2]);
+                if (op == "ack")
+                {
+                    Local(args[4]);
+                    Require(Pin(args[5]));
+                    read = true;
+                }
+                else
+                {
+                    Require(op == "send" || op == "accept" || op == "prepare" || op == "import" || op == "verify");
+                    Require(args[4] == "poco" || args[4] == "zenny");
+                    Local(args[5]);
+                    // send with a pinned acknowledgement can only reconcile
+                    // an existing exchange. The initial send publishes a packet.
+                    read = op == "verify" || (op == "send" && n == 7);
+                }
+            }
+            else if (args[0] == "art")
+            {
+                Require(n == 4 && Pin(args[3]) && Regex.IsMatch(args[2], @"\A[a-f0-9]{32}\z"));
+                Require(op == "run" || op == "status" || op == "export");
+                read = op != "run";
+            }
+            else throw new ArgumentException();
+        }
+
+        internal object Describe()
+        {
+            return Tool(Name, read ? "Inspect the launcher-bound operation. Only selected receipt fields are returned." :
+                "Perform the single reviewed operation bound by the launcher. Reconcile any uncertainty before further work.", read);
+        }
+
+        void Claim(BoundTask.LocalFiles guard)
+        {
+            // A crash or disconnected client cannot safely replay a write.
+            // Keep the exclusive marker even if a reply never arrives.
+            guard.Bind(claim, true);
+            using (var marker = new FileStream(claim, FileMode.CreateNew, FileAccess.Write,
+                FileShare.Read, 4096, FileOptions.WriteThrough))
+            {
+                marker.WriteByte(1);
+                marker.Flush(true);
+            }
+        }
+
+        internal object Execute()
+        {
+            if (!read && Interlocked.Exchange(ref consumed, 1) != 0)
+                return Result(new { status = "RECONCILE" }, true);
+            try
+            {
+                using (var g = new BoundTask.LocalFiles())
+                {
+                    if (filePlan) Hold(g, args[2], args[3]);
+                    if (workflow)
+                    {
+                        Hold(g, Path.Combine(args[2], "recipe.json"), args[3]);
+                        // The controller must be able to commit its own state.
+                        using (var state = new BoundTask.LocalFiles())
+                            state.Bind(Path.Combine(args[2], "state.json"), false);
+                    }
+                    if (args[0] == "art")
+                        Hold(g, Path.Combine(Art.Folder(args[2]), "intent.json"), args[3]);
+                    if (args[0] == "handoff")
+                    {
+                        Hold(g, args[2], args[3]);
+                        if (args[1] == "ack") Hold(g, args[4], args[5]);
+                        else if (args[1] == "prepare" || !Directory.Exists(args[5]))
+                            g.Bind(args[5], true);
+                        else g.Bind(Path.Combine(args[5], ".packet.sha256"), true);
+                    }
+                    if (!read) Claim(g);
+                    if (Name == "child_status")
+                    {
+                        var summary = Device.Invoke(args, true);
+                        bool verified = true.Equals(summary["child_query_verified"]);
+                        summary["status"] = verified ? "VERIFIED" : "UNVERIFIED";
+                        return Result(summary, !verified);
+                    }
+                    if (args[0] == "art")
+                    {
+                        var raw = Art.Command(args[1], args[2]);
+                        var row = raw as Map ?? new JavaScriptSerializer().Deserialize<Map>(Zenny.Json(raw));
+                        return ReceiptFor(row);
+                    }
+                    // The file digest belongs to this binding, not the worker CLI.
+                    return ReceiptFor(Device.Invoke(filePlan || workflow ? new[] { args[0], args[1], args[2] } : args));
+                }
+            }
+            catch (Exception)
+            {
+                return Result(new { status = read ? "UNVERIFIED" : "RECONCILE" }, true);
+            }
+        }
+
+        // Never relay an arbitrary worker payload, path, document or error string.
+        object ReceiptFor(Map row)
+        {
+            string status = Field(row, "status");
+            if (Name == "child_reliability_status")
+            {
+                var snapshot = row["snapshot"] as Map;
+                bool ready = status == "READY" && true.Equals(snapshot["live"]) &&
+                    true.Equals(snapshot["identity_ok"]);
+                var info = new Map { {"status", ready ? "READY" : "UNVERIFIED"} };
+                foreach (string field in new[] {"live", "identity_ok", "heartbeat_age", "lease_remaining",
+                    "worker_age_seconds", "pending_jobs", "unresolved_current_jobs"})
+                {
+                    object number;
+                    if (snapshot.TryGetValue(field, out number) && (number is bool || number is int ||
+                        number is long || number is decimal || number is double)) info[field] = number;
+                }
+                object health;
+                if (snapshot.TryGetValue("health", out health) && health is Map)
+                {
+                    string mode = Field((Map)health, "state");
+                    if (mode == "IDLE" || mode == "READY" || mode == "BUSY" || mode == "STOPPED")
+                        info["health"] = mode;
+                }
+                return Result(info, !ready);
+            }
+            bool success;
+            switch (status)
+            {
+                case "EXPORTED": case "PLANNED": case "RUNNING": case "VERIFYING":
+                    success = args[0] == "art" && (args[1] == "status" || status == "EXPORTED");
+                    break;
+                case "COMPLETE":
+                    success = workflow || Name == "child_workflow_start";
+                    break;
+                case "VERIFIED":
+                    success = args[0] == "child" || Name == "handoff_verify";
+                    break;
+                case "PREPARED":
+                    success = Name == "handoff_prepare" || (Name == "handoff_send" && !read);
+                    break;
+                case "IMPORTED":
+                    success = Name == "handoff_import" || Name == "handoff_accept";
+                    break;
+                case "ACKNOWLEDGED":
+                    success = Name == "handoff_ack" || (Name == "handoff_send" && read);
+                    break;
+                case "PLAN_REQUIRED": case "CHECKPOINT_WAIT_SESSION": case "CHECKPOINT_BUDGET_BOUNDARY":
+                case "MISSING_CLAIM": case "PENDING_PACKET": case "RECEIPT_MISMATCH":
+                case "STOPPED_NO_RETRY": case "PARTIAL_SUPPORTED_SUBSET":
+                case "BLOCKED_RECONCILIATION": case "BLOCKED_NO_RETRY":
+                case "BLOCKED_PENDING_RECEIPT_NO_REPLAY": case "RECONCILE":
+                case "CANCELLED": case "CHECK_WORKER": case "WRONG_RECIPIENT":
+                case "MISSING_ACK": case "MISSING_PACKET": case "MISSING_REPORT":
+                case "PIN_MISMATCH": case "CONFLICT": case "PENDING_ACK":
+                    success = false;
+                    break;
+                default: status = read ? "UNVERIFIED" : "RECONCILE"; success = false; break;
+            }
+            var response = new Map { {"status", status} };
+            object value;
+            if (args[0] == "art") response["job"] = args[2];
+            if (row.TryGetValue("continuation", out value) &&
+                ("CHECKPOINT_WAIT_SESSION".Equals(value) || "CHECKPOINT_BUDGET_BOUNDARY".Equals(value)))
+                response["continuation"] = value;
+            foreach (string key in new[] {"sha256", "packetSha256", "ackSha256", "png", "kra", "blend", "state_sha256"})
+                if (row.TryGetValue(key, out value) && Pin(value as string)) response[key] = value;
+            foreach (string key in new[] {"bytes", "strokes", "total", "pending", "unresolved", "live", "verified_steps", "stages"})
+                if (row.TryGetValue(key, out value) && (value is int || value is long || value is bool))
+                    response[key] = value;
+            return Result(response, !success);
+        }
+    }
+
     internal static int RunTask(string path, string digest)
     {
         return Run(null, new BoundTask(path, digest));
     }
 
+    internal static int RunScoped(string path, string digest)
+    {
+        return Serve(null, null, new Scope(path, digest));
+    }
+
     internal static int Run(Map report = null, BoundTask task = null)
+    {
+        return Serve(report, task, null);
+    }
+
+    static int Serve(Map report, BoundTask task, Scope scope)
     {
         int code = 0;
         var worker = new Thread(delegate() {
@@ -437,7 +702,7 @@ static class Mcp
                     string line;
                     while ((line = input.ReadLine()) != null)
                     {
-                        object reply = Dispatch(line, ref initialized, report, task);
+                        object reply = Dispatch(line, ref initialized, report, task, scope);
                         if (reply != null) output.WriteLine(Zenny.Json(reply));
                     }
                 }

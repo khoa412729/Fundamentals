@@ -94,7 +94,7 @@ Get-Service -Name 'actions.runner.*' -ErrorAction SilentlyContinue
 
 If Claude Code is absent, use the [official Windows setup](https://code.claude.com/docs/en/setup) with Git for Windows as applicable. Check PATH again in a new shell. Local checkout access, GitHub CLI, provider login, Google OAuth and device access are independent. Keep private profiles outside Git. A service query only covers runners installed as services.
 
-For Zenny GUI work use the [device guide](../../agent-harness/personal-os/devices/interaction-guide.md), [binding](../../agent-harness/personal-os/devices/references/runtime-binding.md) and relevant app card. From the existing AI workspace use `python Runtime/ZennyUniversalAgent/agent.py skill-context` and inspect its help, current worker/session, manifest, capabilities and pending receipts. Reuse the bound child session for background work. Verify the target app and parent isolation. Preserve existing state and active jobs.
+For Zenny GUI work use the [device guide](../../agent-harness/personal-os/devices/interaction-guide.md), [binding](../../agent-harness/personal-os/devices/references/runtime-binding.md) and relevant app card. Use the installed `ZennyHarness.exe skill-context` and inspect its help, current worker/session, manifest, capabilities and pending receipts. Reuse the bound child session for background work. Verify the target app and parent isolation. Preserve existing state and active jobs.
 
 ### What travels between clients
 

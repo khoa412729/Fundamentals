@@ -9,6 +9,10 @@ $dir = New-Item -Force -ItemType Directory -Path $OutputDirectory
 $exe = Join-Path $dir.FullName 'ZennyHarness.exe'
 $wpf = Join-Path (Split-Path $compiler) 'WPF'
 $resources = @('art_plan.py','art_krita.py','art_blender.py','art_physical.py') | ForEach-Object { "/resource:$PSScriptRoot\$_,$_" }
+$resources += "/resource:$PSScriptRoot\..\interaction-guide.md,interaction-guide.md"
+foreach ($doc in 'interaction.md','app-cards.md') {
+    $resources += "/resource:$PSScriptRoot\..\references\$doc,$doc"
+}
 if ($PythonPath -or $PythonSha256 -or $AgentSha256 -or $RuntimePins) {
     if ($RuntimePins) {
         if ($AgentSha256 -or $RuntimePins -notmatch '\A[0-9a-f]{64}( [0-9a-f]{64}){2}\z') {

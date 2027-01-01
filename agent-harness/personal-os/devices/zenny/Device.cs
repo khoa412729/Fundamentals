@@ -191,9 +191,9 @@ static class Device
                     using (var program = Assembly.GetExecutingAssembly().GetManifestResourceStream("handoff.py"))
                         program.CopyTo(p.StandardInput.BaseStream);
                 p.StandardInput.Close();
-                // Only the non-mutating dashboard query has an outer deadline.
+                // Only read-only status queries have an outer deadline.
                 // The installed dispatcher owns workflow timeouts and receipts.
-                if (summary && !p.WaitForExit(30000))
+                if ((summary || (!handoff && request[1] == "reliability-status")) && !p.WaitForExit(30000))
                 {
                     try { p.Kill(); } catch (InvalidOperationException) { }
                     throw new TimeoutException();
