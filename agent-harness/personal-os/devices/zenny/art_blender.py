@@ -17,6 +17,238 @@ def valid(test, why):
         raise ValueError(why)
 
 
+FINISHES = {'jade':'087578','oxide':'aa3825','porcelain':'d9e1df'}
+
+
+def frame_count(p):
+    """Omitting fps preserves v1 timing. A return key at N+1 is never rendered twice."""
+    return round(p['seconds'] * p['fps']) if 'fps' in p and p['seconds'] else 80
+
+
+def retime(frame):
+    return 1 + (frame - 1) * bpy.context.scene.frame_end / 80
+
+
+def composition(d, number, count):
+    def vec(v, n=3):
+        return type(v) is list and len(v)==n and all(map(number,v))
+
+    def positive(v):
+        return number(v) and v>0
+
+    def label(s):
+        return type(s) is str and s.strip() and '\0' not in s
+
+    def track(rows,n):
+        return (type(rows) is list and rows and all(vec(r,n) and type(r[0]) is int
+                and 1<=r[0]<=count+1 for r in rows) and all(a[0]<b[0] for a,b in zip(rows,rows[1:])))
+
+    palette=d.get('materials',{})
+    valid(type(palette) is dict,'materials')
+    for name,m in palette.items():
+        valid(label(name) and type(m) is dict and {'color'}<=set(m)<=
+              {'color','metal','rough','glow','grain'} and color_code(m['color']),'material color')
+        for key in ('metal','rough'):
+            valid(number(m.get(key,0)) and 0<=m.get(key,0)<=1,key)
+        valid(number(m.get('glow',0)) and m.get('glow',0)>=0,'emission')
+        if 'grain' in m:
+            valid(vec(m['grain'],2) and all(map(positive,m['grain'])),'grain frequency and height')
+    shapes={'joint':(), 'extrude':('outline','depth'), 'loft':('rings',),
+            'sweep':('path','radius','segments'), 'turn':('profile','segments'),
+            'gear':('radius','teeth','depth','tooth'), 'copy':('source',)}
+    parts=d.get('parts')
+    valid(type(parts) is list and parts,'parts')
+    known={}
+    for item in parts:
+        valid(type(item) is dict and label(item.get('name')) and item['name'] not in known,'part name')
+        k=item.get('kind')
+        valid(k in shapes and set(item)<=set(shapes[k])|{'kind','name','parent','at','rotate',
+              'bevel','material','caps','cut','move','spin','interpolation','smooth','lod'},'part fields')
+        valid('parent' not in item or item['parent'] in known,'use parent before child')
+        for key in ('at','rotate'):
+            valid(key not in item or vec(item[key]),key)
+        for key in ('move','spin'):
+            valid(key not in item or track(item[key],4),key+' frames')
+        valid(item.get('interpolation','BEZIER') in ('BEZIER','LINEAR','CONSTANT'),'interpolation')
+        if k=='joint':
+            valid(not set(item)&{'bevel','material','caps','cut','smooth','lod'},'joint geometry')
+        else:
+            valid(type(item.get('smooth',False)) is bool,'smooth')
+            valid(number(item.get('bevel',0)) and item.get('bevel',0)>=0,'bevel')
+            valid(positive(item.get('lod',1)) and item.get('lod',1)<=1,'decimation ratio')
+            for key in ('material','caps'):
+                valid(key not in item or item[key] in palette,key)
+            if 'cut' in item:
+                valid(known.get(item['cut']) not in (None,'joint'),'cutter')
+        if k in ('sweep','turn'):
+            valid(type(item.get('segments',24)) is int and item.get('segments',24)>=3,'segments')
+        if k in ('gear','extrude'):
+            valid(positive(item.get('depth')),'depth')
+        if k=='extrude':
+            outline=item.get('outline')
+            valid(type(outline) is list and len(outline)>=3 and all(vec(v,2) for v in outline),'outline')
+        if k=='gear':
+            valid(type(item.get('teeth')) is int and item['teeth']>=3 and positive(item.get('tooth'))
+                  and positive(item.get('radius')) and item['radius']>item['tooth'],'teeth')
+        if k=='loft':
+            rings=item.get('rings')
+            valid(type(rings) is list and len(rings)>=2 and all(type(r) is list and len(r)>=3
+                  and len(r)==len(rings[0]) and all(map(vec,r)) for r in rings),'loft sections')
+        if k=='sweep':
+            path=item.get('path')
+            valid(positive(item.get('radius')) and type(path) is list and len(path)>=2
+                  and all(map(vec,path)) and all(a!=b for a,b in zip(path,path[1:])),'sweep')
+        if k=='turn':
+            profile=item.get('profile')
+            valid(type(profile) is list and len(profile)>=2 and all(vec(r,2) and positive(r[1])
+                  for r in profile) and all(a[0]<b[0] for a,b in zip(profile,profile[1:])),'turn')
+        if k=='copy':
+            valid(known.get(item.get('source')) not in (None,'joint'),'copy source')
+        known[item['name']]=k
+    valid(any(v!='joint' for v in known.values()),'empty construction')
+    if 'camera' in d:
+        valid(track(d['camera'],8) and all(r[1:4]!=r[4:7] and r[-1]>0 for r in d['camera']),'camera path')
+    if 'lights' in d:
+        valid(type(d['lights']) is list and all(vec(r,8) and positive(r[3]) and positive(r[4]) and
+              all(0<=c<=1 for c in r[5:]) for r in d['lights']),'area lights')
+    for pair in d.get('clearance',[]):
+        valid(type(pair) is list and len(pair)==2 and pair[0]!=pair[1] and
+              all(known.get(name) not in (None,'joint') for name in pair),'clearance pair')
+
+
+def color_code(value):
+    return type(value) is str and len(value)==6 and all(c in '0123456789abcdefABCDEF' for c in value)
+
+
+def cable(path,radius,segments):
+    # Parallel transport avoids a twist where the route crosses a world axis.
+    points=list(map(Vector,path))
+    tangents=[(b-a).normalized() for a,b in zip(points,points[1:])]
+    u=tangents[0].orthogonal().normalized()
+    prev=tangents[0]
+    sections=[]
+    for i,p in enumerate(points):
+        t=(tangents[max(i-1,0)]+tangents[min(i,len(tangents)-1)]).normalized()
+        valid(t.length>0,'sweep doubles back')
+        u=prev.rotation_difference(t) @ u
+        v=t.cross(u)
+        sections.append([p + radius*(math.cos(a)*u + math.sin(a)*v)
+                         for a in (math.tau*j/segments for j in range(segments))])
+        prev=t
+    return sections
+
+
+def construct(root,d):
+    palette={}
+    for name,m in d.get('materials',{}).items():
+        mat=palette[name]=material(name,m['color'],m.get('metal',0),m.get('rough',.4))
+        if 'grain' in m:
+            freq,height=m['grain']
+            r=m.get('rough',.4)
+            surface(mat,freq,(max(0,r-.08),min(1,r+.08)),height)
+        if 'glow' in m:
+            shader=mat.node_tree.nodes.get('Principled BSDF')
+            shader.inputs['Emission Color'].default_value=mat.diffuse_color
+            shader.inputs['Emission Strength'].default_value=m['glow']
+    objects={}
+    for item in d['parts']:
+        k,name=item['kind'],item['name']
+        parent=objects.get(item.get('parent'),root)
+        loc=item.get('at',(0,0,0))
+        if k=='joint':
+            obj=pivot(name,parent,loc)
+        else:
+            n=item.get('segments',24)
+            if k=='copy':
+                mesh=objects[item['source']].data.copy()
+                mesh.materials.clear()
+                obj=bpy.data.objects.new(name,mesh)
+                bpy.context.collection.objects.link(obj)
+                finish(obj,name,parent,loc,palette.get(item.get('material'),paint),item.get('bevel',0))
+            else:
+                if k=='turn':
+                    rings=[[(r*math.cos(math.tau*i/n),r*math.sin(math.tau*i/n),z)
+                            for i in range(n)] for z,r in item['profile']]
+                elif k=='sweep':
+                    rings=cable(item['path'],item['radius'],n)
+                elif k=='loft':
+                    rings=item['rings']
+                else:
+                    if k=='gear':
+                        radius=item['radius']
+                        tooth=item['tooth']
+                        outline=[]
+                        for i in range(item['teeth']):
+                            for offset,r in ((0,radius-tooth),(.18,radius+tooth),(.55,radius+tooth),(.73,radius-tooth)):
+                                a=math.tau*(i+offset)/item['teeth']
+                                outline.append((r*math.cos(a),r*math.sin(a)))
+                    else:
+                        outline=item['outline']
+                    rings=[[(x,y,z) for x,y in outline] for z in (0,item['depth'])]
+                obj=loft(name,parent,loc,rings,palette.get(item.get('material'),paint),
+                         item.get('bevel',0),item.get('smooth',k in ('sweep','turn')))
+            for f in obj.data.polygons:
+                f.material_index=0
+            if 'caps' in item:
+                obj.data.materials.append(palette[item['caps']])
+                for i in (0,1):
+                    obj.data.polygons[i].material_index=1
+            if 'cut' in item:
+                cutter=objects[item['cut']]
+                cutter.hide_render=True
+                cutter.display_type='WIRE'
+                mod=obj.modifiers.new('Cut','BOOLEAN')
+                mod.operation,mod.object='DIFFERENCE',cutter
+            if 'lod' in item:
+                obj.modifiers.new('Game reduction','DECIMATE').ratio=item['lod']
+            # Cylindrical strips plus planar caps. Leave the islands editable.
+            uv=obj.data.uv_layers.active or obj.data.uv_layers.new()
+            sides=len(obj.data.polygons[0].vertices)
+            rows=len(obj.data.vertices)//sides-1
+            for f in obj.data.polygons:
+                if f.index<2:
+                    for i,loop in enumerate(f.loop_indices):
+                        a=math.tau*i/sides
+                        uv.data[loop].uv=(.25+.5*f.index+.24*math.cos(a),.75+.24*math.sin(a))
+                else:
+                    row,col=divmod(f.index-2,sides)
+                    for loop,(x,y) in zip(f.loop_indices,((0,0),(1,0),(1,1),(0,1))):
+                        uv.data[loop].uv=((col+x)/sides,.49*(row+y)/rows)
+        objects[name]=obj
+        obj.rotation_euler=tuple(map(math.radians,item.get('rotate',(0,0,0))))
+        prefs=bpy.context.preferences.edit
+        previous=prefs.keyframe_new_interpolation_type
+        try:
+            prefs.keyframe_new_interpolation_type=item.get('interpolation','BEZIER')
+            for key,prop in [('move','location'),('spin','rotation_euler')]:
+                for frame,*xyz in item.get(key,[]):
+                    setattr(obj,prop,tuple(map(math.radians,xyz)) if key=='spin' else xyz)
+                    obj.keyframe_insert(prop,frame=frame)
+        finally:
+            prefs.keyframe_new_interpolation_type=previous
+    return objects
+
+
+def contacts(scene,pairs,objects):
+    """Evaluated surface intersections, excluding containment or between-frame tunnelling."""
+    from mathutils.bvhtree import BVHTree
+    result=[]
+    for frame in range(1,scene.frame_end+1):
+        scene.frame_set(frame)
+        graph=bpy.context.evaluated_depsgraph_get()
+        trees={}
+        for name in {n for pair in pairs for n in pair}:
+            obj=objects[name].evaluated_get(graph)
+            mesh=obj.data
+            trees[name]=BVHTree.FromPolygons([obj.matrix_world @ v.co for v in mesh.vertices],
+                                              [tuple(f.vertices) for f in mesh.polygons])
+        for a,b in pairs:
+            if trees[a].overlap(trees[b]):
+                result.append([frame,a,b])
+    scene.frame_set(1)
+    return result
+
+
 def parse(raw):
     def unique(pairs):
         valid(len(pairs) == len(dict(pairs)), 'duplicate')
@@ -26,17 +258,17 @@ def parse(raw):
         return type(v) in (int,float) and math.isfinite(v)
 
     p = json.loads(raw, object_pairs_hook=unique)
-    valid(set(p) - {'design'} == {'version','backend','assembly','lengths','finish','views',
+    valid(set(p) - {'design','fps','height'} == {'version','backend','assembly','lengths','finish','views',
                                  'engine','width','samples','seconds','exports'}, 'schema')
     valid(type(p['version']) is int and p['version'] == 1 and p['backend']=='BLENDER_NATIVE','version')
     design = p.get('design', {})
     fields = {'arm':(), 'joint':(), 'sentinel':(), 'gantry':('poses','ribs','pendulum'),
               'pilot':('height','look','reach','acting','gesture','wrist','hair','uniform','stance'), 'quay':('poses','ribs','seed','pendulum'),
-              'alloy':('profile','blades')}
+              'alloy':('profile','blades'),'compose':('materials','parts','camera','lights','clearance')}
     name = p['assembly']
     valid(name in fields and type(design) is dict,'assembly')
     allowed=set(fields[name])|{'direction','center','scale','compute'}
-    if name in ('gantry','pilot','quay','alloy'):
+    if name in ('gantry','pilot','quay','alloy','compose'):
         allowed.add('cage')
     valid(set(design)<=allowed,'design')
     valid(type(design.get('cage',False)) is bool,'cage')
@@ -51,15 +283,18 @@ def parse(raw):
         valid(min(p['lengths'])>.97,'inlay clearance')
     if name in ('gantry','quay'):
         valid(min(p['lengths'])>.5,'fastener clearance')
-    valid(p['finish'] in ('jade','oxide','porcelain'), 'finish')
+    valid(p['finish'] in FINISHES or color_code(p['finish']), 'finish')
     valid(p['engine'] in ('cycles','eevee','oneapi'), 'engine')
     for k in ('width','samples'):
         valid(type(p[k]) is int and p[k]>0,k)
     for key, allowed in [('views',{'front','side','rear','hero'}),('exports',{'glb','obj','fbx'})]:
         v = p[key]
         valid(type(v) is list and len(v)==len(set(v)) and set(v)<=allowed,key)
-    valid(type(p['seconds']) is int and p['seconds']>=0 and
-          (not p['seconds'] or name in ('arm','gantry','quay','pilot')), 'animation')
+    valid(number(p['seconds']) and p['seconds']>=0, 'seconds')
+    valid(number(p.get('fps',1)) and p.get('fps',1)>0 and frame_count(p)>0,'fps or sequence too short')
+    valid(type(p.get('height',1)) is int and p.get('height',1)>0,'output height')
+    if name=='compose':
+        composition(design,number,frame_count(p))
     valid(p['views'] and p['views'][0]=='hero','hero first')
     for key in design.keys() & {'ribs','blades','seed'}:
         valid(type(design[key]) is int and (key=='seed' or design[key]>=0),key)
@@ -97,7 +332,11 @@ def parse(raw):
 
 
 def sha(file):
-    return hashlib.sha256(file.read_bytes()).hexdigest()
+    h=hashlib.sha256()
+    with file.open('rb') as stream:
+        for block in iter(lambda:stream.read(1024*1024),b''):
+            h.update(block)
+    return h.hexdigest()
 
 
 def record(path, content):
@@ -237,7 +476,7 @@ def arm(base,lengths,mirror=1):
         for obj,angle in zip([shoulder,elbow,wrist,*jaws],
                              [mirror*v for v in pose[:3]]+[-pose[3],pose[3]]):
             obj.rotation_euler.y = math.radians(angle)
-            obj.keyframe_insert('rotation_euler',index=1,frame=frame)
+            obj.keyframe_insert('rotation_euler',index=1,frame=retime(frame))
     return shoulder
 
 
@@ -461,13 +700,15 @@ def gantry(root,lengths,design,seconds):
                               (38,8,111,-6),(48,6,111,2),(57,6,111,0),
                               (71,-27,132,-8),(77,-26,131,3),(81,-26,131,0)])
     for frame,angle,bend,swing in poses:
+        if 'poses' not in design:
+            frame=retime(frame)
         for obj,value in ((shoulder,angle),(elbow,bend),(head,swing-angle-bend)):
             obj.rotation_euler.y=math.radians(value)
             obj.keyframe_insert('rotation_euler',index=1,frame=frame)
     scene=bpy.context.scene
     if 'pendulum' in design:
         samples=[]
-        for frame in range(1,82):
+        for frame in range(1,scene.frame_end+2):
             scene.frame_set(frame)
             samples.append((head.matrix_world.translation.x,head.rotation_euler.y,
                             shoulder.rotation_euler.y,elbow.rotation_euler.y))
@@ -477,7 +718,7 @@ def gantry(root,lengths,design,seconds):
         for frame,delta in enumerate(response+[response[0]],1):
             head.rotation_euler.y=samples[frame-1][1]+delta
             head.keyframe_insert('rotation_euler',index=1,frame=frame)
-    for frame in range(1,82):
+    for frame in range(1,scene.frame_end+2):
         scene.frame_set(frame)
         for barrel,ram,origin,mount in pistons:
             delta=shoulder.matrix_local @ mount-origin
@@ -778,7 +1019,7 @@ def pilot(root,design):
         # A delayed glance leads the wrist, with an editable still at frame one.
         for frame,angle in ((1,0),(16,-12),(39,10),(54,6),(81,0)):
             head.rotation_euler.y=math.radians(design.get('look',16)+angle)
-            head.keyframe_insert('rotation_euler',frame=frame)
+            head.keyframe_insert('rotation_euler',frame=retime(frame))
     for frame,x,y,z in design.get('wrist',[]):
         hand=rig.pose.bones['hand.L']
         hand.rotation_mode='XYZ'
@@ -799,7 +1040,7 @@ def pilot(root,design):
         home=target.location.copy()
         for frame,dz in ((1,0),(23,-.084),(48,.113),(60,.078),(81,0)):
             target.location.z=home.z+dz
-            target.keyframe_insert('location',frame=frame)
+            target.keyframe_insert('location',frame=retime(frame))
     root.scale=(design.get('height',1.8)/1.8,)*3
 
 
@@ -911,15 +1152,28 @@ def sunset(scene):
 def build(p):
     global steel,paint,black,brass,ivory,light
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene=bpy.context.scene
+    count=frame_count(p)
+    scene.frame_end=count
+    valid(scene.frame_end==count,'sequence exceeds Blender timeline')
+    duration=p['seconds'] or (5 if p['assembly'] in ('gantry','pilot','quay') else 1)
+    fps=p.get('fps',count/duration)
+    scene.render.fps=max(1,round(fps))
+    scene.render.fps_base=scene.render.fps/fps
+    valid(math.isclose(scene.render.fps/scene.render.fps_base,fps,rel_tol=1e-6),'unsupported frame rate')
     steel = material('Gunmetal','526378',.83,.29)
     black = material('Gaskets','141d2a',.32,.42)
     brass = material('Anodized','ee8530',.62,.26)
-    paint = material('Enamel',{'jade':'087578','oxide':'aa3825','porcelain':'d9e1df'}[p['finish']],.4,.25)
+    paint = material('Enamel',FINISHES.get(p['finish'],p['finish']),.4,.25)
     ivory = material('Ceramic','ede5cd',.15,.32)
     light = material('Signal','6bfff3',.05,.17)
     root = pivot('Assembly',None,(0,0,0))
     design=p.get('design',{})
-    if p['assembly'] in ('gantry','quay'):
+    if p['assembly']=='compose':
+        objects=construct(root,design)
+        if design.get('clearance'):
+            root['contacts']=json.dumps(contacts(scene,design['clearance'],objects))
+    elif p['assembly'] in ('gantry','quay'):
         gantry(root,p['lengths'],design,p['seconds'] or 5)
         if p['assembly']=='quay':
             quay(root,design)
@@ -971,15 +1225,17 @@ def inspect():
     return dict(meshes=meshes,issues=bad,objects=len(bpy.context.scene.objects))
 
 
-def camera_setup(scene,center,extent,assembly):
+def camera_setup(scene,center,extent,assembly,lights=None):
     scene.world = bpy.data.worlds.new('Studio')
     scene.world.color=(.14,.18,.25)
-    for offset,power,tint in [((-4,-4,6),1250,(1,.84,.7)),((4,-2,2),800,(.62,.83,1)),
-                              ((0,3,5),1800,(.7,.9,1))]:
-        bpy.ops.object.light_add(type='AREA',location=center+Vector(offset))
+    if lights is None:
+        lights=[(-4,-4,6,1250,4,1,.84,.7),(4,-2,2,800,4,.62,.83,1),(0,3,5,1800,4,.7,.9,1)]
+    for x,y,z,power,size,*tint in lights:
+        offset=Vector((x,y,z))
+        bpy.ops.object.light_add(type='AREA',location=center+offset)
         l=bpy.context.object
-        l.rotation_euler=(-Vector(offset)).to_track_quat('-Z','Y').to_euler()
-        l.data.energy,l.data.size,l.data.color=power,4,tint
+        l.rotation_euler=(-offset).to_track_quat('-Z','Y').to_euler()
+        l.data.energy,l.data.size,l.data.color=power,size,tint
     bpy.ops.object.camera_add()
     scene.camera=bpy.context.object
     scene.camera.data.type='ORTHO'
@@ -993,10 +1249,10 @@ def setup_render(p, scene):
     scene.render.engine = eevee if p['engine']=='eevee' else 'CYCLES'
     scene.render.resolution_percentage=100
     scene.render.resolution_x=p['width']
-    scene.render.resolution_y=round(p['width']*.75)
+    scene.render.resolution_y=p.get('height',round(p['width']*.75))
     scene.render.image_settings.file_format='PNG'
     valid((scene.render.resolution_x,scene.render.resolution_y)==
-          (p['width'],round(p['width']*.75)),'Blender resolution')
+          (p['width'],p.get('height',round(p['width']*.75))),'Blender resolution')
     scene.cycles.samples=p['samples']
     import _cycles
     scene.cycles.use_denoising=getattr(_cycles,'with_openimagedenoise',True)
@@ -1036,14 +1292,16 @@ def main(root):
         if (root/'cancel').exists():
             raise InterruptedError()
     checkpoint('CONSTRUCT')
-    build(p)
+    model=build(p)
+    if 'contacts' in model:
+        report['contacts']=json.loads(model['contacts'])
     scene=bpy.context.scene
     report.update(inspect())
     valid(not report['issues'],'mesh')
     center,extent={'arm':((.8,0,2.15),8.1),'joint':((0,0,.65),4.5),
                    'gantry':((1,0,2),6.7),'quay':((1,0,2),10.4),
                    'alloy':((0,0,.61),3.7),'pilot':((0,0,.92),3),
-                   'sentinel':((0,0,3.15),10.5)}[p['assembly']]
+                   'sentinel':((0,0,3.15),10.5),'compose':((0,0,1),4)}[p['assembly']]
     if p['assembly']=='pilot':
         h=p.get('design',{}).get('height',1.8)
         center,extent=(0,0,h*.5),h*1.53
@@ -1059,12 +1317,10 @@ def main(root):
     if p['assembly']=='quay':
         sunset(scene)
     else:
-        camera_setup(scene,center,extent,p['assembly'])
+        camera_setup(scene,center,extent,p['assembly'],design.get('lights'))
     report['compute']=setup_render(p,scene)
-    scene.frame_end=80
-    duration=p['seconds'] or (5 if p['assembly'] in ('gantry','pilot','quay') else 1)
-    scene.render.fps=max(1,round(80/duration))
-    scene.render.fps_base=scene.render.fps*duration/80
+    count=scene.frame_end
+    report.update(fps=scene.render.fps/scene.render.fps_base,total=count if p['seconds'] else 0)
     cam=scene.camera
     for face in p['views']:
         checkpoint('RENDER')
@@ -1083,6 +1339,22 @@ def main(root):
             v=Vector(design['direction'])
         cam.location=center+v.normalized()*15
         cam.rotation_euler=(-v).to_track_quat('-Z','Y').to_euler()
+        if 'camera' in design:
+            if face=='hero':
+                cam.data.type='PERSP'
+                for frame,x,y,z,tx,ty,tz,lens in design['camera']:
+                    cam.location=(x,y,z)
+                    cam.rotation_euler=(Vector((tx,ty,tz))-cam.location).to_track_quat('-Z','Y').to_euler()
+                    cam.data.lens=lens
+                    cam.keyframe_insert('location',frame=frame)
+                    cam.keyframe_insert('rotation_euler',frame=frame)
+                    cam.data.keyframe_insert('lens',frame=frame)
+                scene.frame_set(1)
+            else:
+                # Preserve the animated camera only in the saved hero source.
+                cam.animation_data_clear()
+                cam.data.animation_data_clear()
+                cam.data.type='ORTHO'
         path=root/('final.png' if face=='hero' else face+'.png')
         scene.render.filepath=str(path)
         if face=='hero':
@@ -1106,14 +1378,14 @@ def main(root):
         path=root/('mechanism.'+fmt)
         if fmt=='glb':
             options={}
-            if p['assembly'] in ('gantry','pilot','quay','alloy'):
+            if p['assembly'] in ('gantry','pilot','quay','alloy','compose'):
                 # One timeline across all actuators, including the return pose.
                 options.update(export_animation_mode='SCENE',export_anim_scene_split_object=False,
                                export_apply=not (design.get('cage',False) or design.get('acting')),
                                export_anim_slide_to_zero=True)
-                scene.frame_end=81
+                scene.frame_end=count+1
             bpy.ops.export_scene.gltf(filepath=str(path),use_selection=True,export_format='GLB',**options)
-            scene.frame_end=80
+            scene.frame_end=count
         elif fmt=='obj':
             bpy.ops.wm.obj_export(filepath=str(path),export_selected_objects=True)
         else:
@@ -1121,16 +1393,17 @@ def main(root):
         valid(path.stat().st_size>0,'export')
         report['exports'][fmt]=sha(path)
     if p['seconds']:
-        report['frames']=[]
         frames=root/'frames'
         frames.mkdir()
-        for n in range(1,81):
+        hashes=[]
+        for n in range(1,count+1):
             scene.frame_set(n)
             report['frame']=n
             checkpoint('ANIMATE')
             scene.render.filepath=str(frames/('%04d.png'%n))
             bpy.ops.render.render(write_still=True)
-            report['frames'].append(sha(Path(scene.render.filepath)))
+            hashes.append(sha(Path(scene.render.filepath)))
+        report['frames']=hashes
     checkpoint('FINALIZE')
     report['status']='EXPORTED'
     record(root/'done.json',report)

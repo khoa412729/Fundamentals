@@ -1,5 +1,7 @@
 """Blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P art_surface.py -- NEW --color BASE ..."""
 import argparse
+import json
+import struct
 from pathlib import Path
 import sys
 
@@ -12,6 +14,7 @@ def surface(args):
     material.use_nodes = True
     tree = material.node_tree
     bsdf = next(n for n in tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    size = None
     for row, (key, socket) in enumerate([('color', 'Base Color'), ('roughness', 'Roughness'),
                                          ('metallic', 'Metallic'), ('normal', 'Normal')]):
         path = getattr(args, key)
@@ -21,10 +24,24 @@ def surface(args):
         tex.location = (-800, 470 - row * 320)
         tex.label = socket
         tex.image = bpy.data.images.load(str(path.resolve()))
+        current = tuple(tex.image.size)
+        if not all(current) or (size and current != size):
+            raise ValueError('Expected readable PBR maps at the same resolution')
+        size = current
         if key != 'color':
             tex.image.colorspace_settings.name = 'Non-Color'
         out = tex.outputs['Color']
         if key == 'normal':
+            if args.normal_format == 'dx':
+                # Convert in the packed copy so both the shader and glTF use +Y.
+                import numpy as np
+                converted = tex.image
+                values = np.empty(len(converted.pixels), dtype=np.float32)
+                converted.pixels.foreach_get(values)
+                values[1::4] = 1-values[1::4]
+                converted.pixels.foreach_set(values)
+                converted.update()
+                converted.pack()
             tangent = tree.nodes.new('ShaderNodeNormalMap')
             tangent.location = (-380, -500)
             tree.links.new(out, tangent.inputs['Color'])
@@ -33,28 +50,65 @@ def surface(args):
     return material
 
 
+def embedded_glb(path):
+    # glTF resources can refer to adjacent files. Only the bound input may be read.
+    with path.open('rb') as stream:
+        magic,version,size,length,kind=struct.unpack('<4sIII4s',stream.read(20))
+        if (magic,version,size,kind)!=(b'glTF',2,path.stat().st_size,b'JSON') or length>size-20:
+            raise ValueError('Expected GLB 2.0')
+        doc=json.loads(stream.read(length))
+    for key in ('buffers','images'):
+        for entry in doc.get(key,[]):
+            if 'uri' in entry and not entry['uri'].startswith('data:'):
+                raise ValueError('Pack external GLB resources before import')
+
+
+def assign(meshes, mat, name=None, slot=None):
+    chosen=[]
+    for obj in meshes:
+        if name is not None and obj.name!=name:
+            continue
+        if not obj.data.uv_layers:
+            raise ValueError("Unwrap the selected mesh first")
+        if slot is not None and not 0<=slot<len(obj.material_slots):
+            raise ValueError('Unknown material slot')
+        if obj.data.users>1:
+            obj.data=obj.data.copy()
+        if not obj.material_slots:
+            obj.data.materials.append(mat)
+        else:
+            for i,existing in enumerate(obj.material_slots):
+                if slot is None or i==slot:
+                    existing.material=mat
+        chosen.append(obj.name)
+    if not chosen:
+        raise ValueError('No matching mesh')
+    return chosen
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('out', type=Path)
     for option in ('color', 'roughness', 'metallic', 'normal', 'hdri', 'model'):
         p.add_argument('--' + option, type=Path, required=option == 'color')
+    p.add_argument('--object')
+    p.add_argument('--slot',type=int)
+    p.add_argument('--normal-format',choices=('dx','gl'),default='gl')
     args = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
     out = args.out.resolve()
     out.mkdir()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     if args.model:
+        embedded_glb(args.model)
         bpy.ops.import_scene.gltf(filepath=str(args.model.resolve()))
     else:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48)
         bpy.ops.object.shade_smooth()
     mat = surface(args)
     meshes = [o for o in scene.objects if o.type == 'MESH']
-    for obj in meshes:
-        if not obj.data.uv_layers:
-            raise ValueError("Unwrap the model first")
-        obj.data.materials.clear()
-        obj.data.materials.append(mat)
+    selected=assign(meshes,mat,args.object,args.slot)
+    bpy.context.view_layer.update()
     points = [o.matrix_world @ Vector(v) for o in meshes for v in o.bound_box]
     center = sum(points, Vector()) / len(points)
     radius = max((v-center).length for v in points)
@@ -101,6 +155,14 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=str(out / 'surface.blend'))
     bpy.ops.export_scene.gltf(filepath=str(out / 'surface.glb'), export_format='GLB')
     bpy.ops.render.render(write_still=True)
+    bpy.ops.wm.open_mainfile(filepath=str(out/'surface.blend'),use_scripts=False)
+    for name in selected:
+        slots=bpy.data.objects[name].material_slots
+        if not all(s.material and s.material.name.startswith('Studio · layered finish')
+                   for i,s in enumerate(slots) if args.slot is None or args.slot==i):
+            raise ValueError('Material assignment changed')
+    (out/'surface.json').write_text(json.dumps(dict(objects=selected,slot=args.slot,
+        convention=args.normal_format)),encoding='utf-8')
 
 
 if __name__ == '__main__':
