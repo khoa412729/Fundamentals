@@ -17,16 +17,15 @@ This page is the single entry for POCO. The code stays in its own repository for
 
 ## Current state
 
-- **01/01/2027 ICT · Bảo trì** · [POCO #115](https://github.com/khoa412729/POCO/pull/115) tại `e6065d5` đã qua [CI main](https://github.com/khoa412729/POCO/actions/runs/53095300420), đã kiểm chữ ký registry trên Linux và cài thử ngoại tuyến trên Debian.
-- [POCO #116](https://github.com/khoa412729/POCO/pull/116) bổ sung kiểm thử tương thích cho các phụ thuộc gián tiếp và kiểm tra gói ngoại tuyến trên Linux.
-- [POCO #114](https://github.com/khoa412729/POCO/pull/114) tại `5c70631` đã qua [CI main](https://github.com/khoa412729/POCO/actions/runs/53091330029), gắn kết quả dựng với mã nguồn và lần chạy, tách thư mục tạm và kiểm lại gói trước khi ký.
-- Debian đã dựng thử từ `5c70631` trong vùng riêng, cài ngoại tuyến 638 gói từ cache, đạt 228 kiểm thử JVM, 53 tác vụ Gradle và kiểm tra zipalign, đối chiếu hai bản APK chưa ký rồi dọn vùng thử.
-- Chưa dựng APK cho các phụ thuộc mới, chưa chuyển bản mới sang nhánh phát hành, ký hay cài lại ứng dụng, giữ [bản 145](https://github.com/khoa412729/POCO/actions/runs/52862001778) từ `b56a277` với SHA-256 bản đã ký và cài trùng `8e8cb5b2f675d63f6320c1aed8a8cea124d251a11b92e4741a59207dc754f913`.
-- Trước đó, Local MCP, Bash và Remote Control đã đạt trên 145 sau nâng cấp từ [144](https://github.com/khoa412729/POCO/issues/3#issuecomment-8178626456).
+- **01/01/2027 · 13:39 ICT · Bảo trì** · [POCO Harness 6.0.3-poco/146](https://github.com/khoa412729/POCO/actions/runs/53099541769) từ [321b40c](https://github.com/khoa412729/POCO/commit/321b40c3fcc6205978b0a6906b9fdbe0a81ec09b) đã cập nhật tại chỗ từ [145](https://github.com/khoa412729/POCO/actions/runs/52862001778).
+- Bản đã ký và bản đã cài trùng SHA-256 `6b67e5c46b73a2c895378066da419028a73472fae36a054a180398b2ccfc9627`.
+- Đã qua 228 kiểm thử JVM, kiểm tra căn chỉnh, ký, dịch vụ foreground và phiên bản 146 qua kênh xác thực, đủ bảy phần sẵn sàng.
+- [#114](https://github.com/khoa412729/POCO/pull/114) gắn kết quả dựng với mã nguồn và lần chạy, tách thư mục tạm và kiểm lại gói trước khi ký.
+- [#115](https://github.com/khoa412729/POCO/pull/115), [#116](https://github.com/khoa412729/POCO/pull/116) và [#117](https://github.com/khoa412729/POCO/pull/117) cập nhật phụ thuộc và giữ hợp đồng đầu vào của 28 công cụ khi chuyển sang Zod 4.
+- [Bằng chứng kiểm tra](SECURITY-SOVEREIGNTY.md#runtime-follow-up) tách phần Node đã kiểm khỏi tài sản giao diện đóng gói sẵn cần xem riêng.
+- [Hai cấu hình Local MCP](https://github.com/khoa412729/POCO/pull/118) đã trỏ đến bản 146, đọc đúng thông tin tệp qua SDK, còn lần thử Claude qua ứng dụng di động thuộc bản 145.
 - Giữ mô-đun từ [#110](https://github.com/khoa412729/POCO/pull/110), cache từ [#111](https://github.com/khoa412729/POCO/pull/111) và `poco-job` từ [#113](https://github.com/khoa412729/POCO/pull/113).
-- [Diễn tập phục hồi](SECURITY-SOVEREIGNTY.md#ecosystem-evidence) đã kiểm đúng người nhận và chuyển tệp thử hai chiều với Windows.
-- Đã mở gói ngữ cảnh Codex ngoại tuyến trong Debian, từ chối bảy biến thể sai và xác nhận Claude Code SDK nhận đúng đoạn quyết định thử.
-- Giai đoạn 1–4 hoàn tất, giai đoạn 5 đóng, giữ nguyên quyền và lịch chạy, đối chiếu lại hai nhánh trước lần phát hành kế tiếp.
+- Giai đoạn 1–4 hoàn tất, giai đoạn 5 đóng, chỉ xử lý lỗi thực tế khi phát sinh và kiểm lại đường dẫn công cụ ở lần sử dụng tiếp theo.
 
 ## Peer resume
 
