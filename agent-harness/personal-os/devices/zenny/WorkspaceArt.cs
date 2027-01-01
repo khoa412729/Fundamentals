@@ -79,21 +79,26 @@ partial class Workspace
         var v=new ToolView(this,T("Art assets","Tài nguyên mỹ thuật"),T(
             "Search sends your query to the provider. List variants by ID before downloading. Check the license in the receipt.",
             "Tìm kiếm gửi từ khóa đến nhà cung cấp. Xem các phiên bản theo ID trước khi tải. Kiểm tra giấy phép trong biên nhận."));
-        var catalog=ToolChoice(v,T("Catalog","Nguồn"),"Poly Haven","ambientCG","Google Fonts","Blender Extensions");
+        var catalog=ToolChoice(v,T("Catalog","Nguồn"),"Poly Haven","ambientCG","Google Fonts","Blender Extensions","Kenney","Quaternius","OpenGameArt","Krita Artists","Material Maker");
         v.Fields.Children.Add(Txt(T("Search or ID","Từ khóa hoặc ID"),13,"Muted"));
         var key=new TextBox { Margin=new Thickness(0,4,0,8) };
         v.Fields.Children.Add(key);
         v.Fields.Children.Add(Txt(T("Variant from listing","Phiên bản trong danh sách"),13,"Muted"));
         var variant=new TextBox { Margin=new Thickness(0,4,0,8) };
         v.Fields.Children.Add(variant);
-        foreach (string action in new[]{"find","list","get"})
+        foreach (string action in new[]{"find","list","get","reuse"})
         {
             string op=action;
             ToolButton(v.Actions,op=="find"?T("Search","Tìm"):op=="list"?T("List variants","Xem phiên bản"):
-                T("Download","Tải xuống"),async delegate {
-                string source=new[]{"poly","ambient","font","extension"}[catalog.SelectedIndex];
+                op=="reuse"?T("Recheck cache","Kiểm tra kho"):T("Download","Tải xuống"),async delegate {
+                string source=new[]{"poly","ambient","font","extension","kenney","quaternius","opengameart","krita","material"}[catalog.SelectedIndex];
                 string id=key.Text.Trim(), choice=variant.Text.Trim();
-                if (id=="") { v.Validation(key,T("Enter a query or ID.","Nhập từ khóa hoặc ID.")); return; }
+                if (id=="" && op!="reuse") { v.Validation(key,T("Enter a query or ID.","Nhập từ khóa hoặc ID.")); return; }
+                if (op=="get" && (source=="kenney" || source=="quaternius" || source=="krita"))
+                {
+                    v.Status.Text=T("List the item and open its page to choose a download.","Xem phiên bản và chọn tệp trên trang của tác giả.");
+                    return;
+                }
                 if (op=="get" && choice=="") { v.Validation(variant,T("Choose a variant.","Chọn phiên bản.")); return; }
                 await Perform(v,"Art assets",source,()=>Art.Assets(op,source,id,choice));
                 if (v.Details!=null) v.Details.IsExpanded=true;
@@ -120,7 +125,14 @@ partial class Workspace
             T("Blender  ·  Alloy study","Blender  ·  Hợp kim"),
             T("Blender  ·  Quay","Blender  ·  Bến cảng"),
             T("Krita  ·  Expressive strokes","Krita  ·  Nét cọ biểu cảm"),
-            T("Three.js  ·  Viewer for a Blender job","Three.js  ·  Xem mô hình từ tác vụ Blender"));
+            T("Three.js  ·  Viewer for a Blender job","Three.js  ·  Xem mô hình từ tác vụ Blender"),
+            T("Wet paint  ·  Pigment and paper","Màu ướt  ·  Sắc tố và giấy"),
+            T("Krita  ·  Glaze layers","Krita  ·  Lớp màu phủ"),
+            T("OpenCV  ·  Inspect central focus","OpenCV  ·  Phân tích tâm ảnh"),
+            T("OpenCV  ·  Local grade example","OpenCV  ·  Ví dụ sửa màu cục bộ"),
+            T("Blender  ·  Courier","Blender  ·  Người đưa thư"),
+            T("Blender  ·  Damper","Blender  ·  Bộ giảm chấn"),
+            T("Godot  ·  Signal","Godot  ·  Tín hiệu"));
         string id=null, previewFile=null;
         Button run=null;
         var preview=new Image { MaxHeight=300, Stretch=Stretch.Uniform };
@@ -156,7 +168,7 @@ partial class Workspace
             v.Status.Text="";
             parentLabel.Visibility=parentJob.Visibility=choices.SelectedIndex==11?Visibility.Visible:Visibility.Collapsed;
             picker.Visibility=customPlate.Visibility=choices.SelectedIndex==3?Visibility.Visible:Visibility.Collapsed;
-            platePicker.Visibility=choices.SelectedIndex==5 || (choices.SelectedIndex==3 && customPlate.IsChecked==true)
+            platePicker.Visibility=choices.SelectedIndex==5 || choices.SelectedIndex==14 || choices.SelectedIndex==15 || (choices.SelectedIndex==3 && customPlate.IsChecked==true)
                 ? Visibility.Visible:Visibility.Collapsed;
         };
         var timer=new DispatcherTimer {Interval=TimeSpan.FromSeconds(1)};
@@ -187,7 +199,8 @@ partial class Workspace
             reset();
             string source=path.Text;
             string resource=new[]{"physical_paint.json","01.json","arm.json",null,"flight.json","values.json",
-                "pilot.json","gantry.json","alloy.json","quay.json","brush.json","viewer.json"}[choices.SelectedIndex];
+                "pilot.json","gantry.json","alloy.json","quay.json","brush.json","viewer.json",
+                "wet.json","glaze.json","focus.json","grade.json","courier.json","damper.json","signal.json"}[choices.SelectedIndex];
             string parent=choices.SelectedIndex==11 ? parentJob.Text.Trim() : null;
             string image=platePicker.Visibility==Visibility.Visible ? plate.Text : null;
             if(image=="") { v.Status.Text=T("Choose a PNG.","Chọn ảnh PNG."); return; }
@@ -237,7 +250,7 @@ partial class Workspace
                 prepare.IsEnabled=v.Fields.IsEnabled=true;
             }
             v.Status.Text=state=="VERIFIED"?
-                (choices.SelectedIndex==4?T("Project created. Preview shows the level map.","Đã tạo dự án. Hình xem trước là sơ đồ màn chơi."):
+                ((choices.SelectedIndex==4 || choices.SelectedIndex==18)?T("Project created. Preview shows the level map.","Đã tạo dự án. Hình xem trước là sơ đồ màn chơi."):
                  T("Verified export","Đã xác minh bản xuất"))+"  ·  "+Art.Folder(current):
                 state=="CANCELLED"?T("Cancelled","Đã hủy"):
                 T("Inspect this job before proceeding.","Kiểm tra tác vụ trước khi tiếp tục.")+"  ·  "+(result.ContainsKey("error")?result["error"]:"");
@@ -255,6 +268,15 @@ partial class Workspace
             }
             else if(state=="PLANNED") run.IsEnabled=true;
         },true);
+        ToolButton(v.Actions,T("Related studies","Bài tương tự"),async delegate {
+            string current=id;
+            if(current==null) { v.Status.Text=T("Run a study first.","Chạy một bài trước."); return; }
+            if(v.Busy) return;
+            bool canRun=run.IsEnabled;
+            await Perform(v,"Art Studio",current,()=>new Map {{"status","OBSERVED"},{"history",Art.Related(current)}});
+            run.IsEnabled=canRun;
+            if(v.Details!=null) v.Details.IsExpanded=true;
+        });
         ToolButton(v.Actions,T("View jobs","Xem tiến trình"),delegate {
             Go("jobs");
             v.View.WindowState=WindowState.Minimized;

@@ -44,7 +44,7 @@ if ($PythonPath -or $PythonSha256 -or $AgentSha256 -or $RuntimePins) {
 }
 $resources += "/resource:$PSScriptRoot\material_start.tscn,material_start.tscn"
 $resources += "/resource:$PSScriptRoot\Workspace.xaml,Workspace.xaml"
-foreach ($study in '01.json','physical_paint.json','arm.json','flight.json','values.json','alloy.json','pilot.json','gantry.json','quay.json','brush.json','viewer.json') {
+foreach ($study in '01.json','physical_paint.json','arm.json','flight.json','values.json','alloy.json','pilot.json','gantry.json','quay.json','brush.json','viewer.json','wet.json','glaze.json','focus.json','grade.json','courier.json','damper.json','signal.json') {
     $resources += "/resource:$PSScriptRoot\studies\$study,$study"
 }
 $xaml = Join-Path $wpf "System.Xaml.dll"

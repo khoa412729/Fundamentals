@@ -82,6 +82,53 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual([g['area'] for g in obs['darkMidLight']], [.75, 0, .25])
         self.assertLess(abs(obs['peakNeighborhood'][0]-120), 3)
 
+    def test_provider_records(self):
+        page = """<a href="/packs/courier.html"><img></a><div class="PackText">Night Delivery</div>"""
+        with patch.object(shelf, 'page_text', return_value=page):
+            self.assertEqual(shelf.find('quaternius', 'night')['items'][0]['id'], 'courier')
+            with self.assertRaises(ValueError):
+                shelf.cache(self.root, 'quaternius', 'courier', 'free')
+        page = """field-name-author-submitter <a href="/users/a">Creator</a>
+            <div class='license-name'>CC0</div>field-name-field-art-preview
+            field-name-field-art-files <a href="https://opengameart.org/sites/default/files/a.png"
+            type="image/png; length=4" data-fid="87" download="tile.png">tile</a>""".replace(
+                'a.png"\n            type', 'a.png" type')
+        with patch.object(shelf, 'page_text', return_value=page), patch.object(
+                shelf, 'fetch', side_effect=lambda url: io.BytesIO(b'tile')):
+            folder, receipt = shelf.cache(self.root, 'opengameart', 'pack', '87')
+        self.assertEqual(receipt['author'], 'Creator')
+        self.assertEqual(receipt['license'], ['CC0'])
+        self.assertEqual(len(shelf.cached(self.root, 'opengameart', 'creator')['results']), 1)
+        (folder/'tile.png').write_bytes(b'lost')
+        lookup = shelf.cached(self.root, 'opengameart', 'creator')
+        self.assertEqual(len(lookup['skipped']), 1)
+        self.assertFalse(lookup['results'])
+
+    def test_art_revision(self):
+        try:
+            import cv2
+            import numpy as np
+        except ImportError:
+            self.skipTest("Optional numeric libraries")
+        from art_direction import revise, analyze
+        image = np.full((90, 160, 4), (60, 100, 140, 255), np.uint8)
+        image[38:47, 81:86, 3] = 0
+        path = self.root / 'render.png'
+        path.write_bytes(cv2.imencode('.png', image)[1].tobytes())
+        options = dict(width=120, focus=[.2, .2, .8, .8],
+                       revision=dict(lightness=15, feather=5, preserve=[[.25,.25,.4,.4]]))
+        obs, png = revise(self.root, options)
+        after = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_UNCHANGED)
+        self.assertGreater(obs['changed'], 0)
+        self.assertEqual(obs['outsideChanged'], 0)
+        self.assertTrue(np.array_equal(image[:, :, 3], after[:, :, 3]))
+        self.assertTrue(np.array_equal(image[25:34,41:59], after[25:34,41:59]))
+        self.assertTrue(np.array_equal(image[38:47,81:86], after[38:47,81:86]))
+        self.assertTrue((self.root / 'review.png').is_file())
+        self.assertGreater(obs['after']['attention']['separationL'], obs['before']['attention']['separationL'])
+        with self.assertRaises(ValueError):
+            analyze(path, width=120, focus=[.4,.7,.2,.8])
+
     def test_cache(self):
         for name in ['../bad', './name', 'C:/etc', '/etc', 'NUL.txt', 'a\\..\\b']:
             with self.assertRaises(ValueError):

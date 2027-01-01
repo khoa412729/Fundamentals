@@ -156,6 +156,83 @@ internal static partial class Art
         }
     }
 
+    // Compare a small layout in premultiplied colour over a neutral ground.
+    // Distance orders previous examples, never ranks the quality of the artwork.
+    static int[] Layout(string job,Map receipt)
+    {
+        using (var guard=new BoundTask.LocalFiles())
+        {
+            string path=Path.Combine(Folder(job),"final.png");
+            guard.Bind(path,false);
+            using (var f=File.OpenRead(path))
+            {
+                if (!Equals(Zenny.Hash(f),receipt["png"])) throw new InvalidDataException();
+                f.Position=0;
+                using (var image=System.Drawing.Image.FromStream(f))
+                using (var tile=new System.Drawing.Bitmap(8,8))
+                {
+                    using (var g=System.Drawing.Graphics.FromImage(tile))
+                    {
+                        g.Clear(System.Drawing.Color.Gray);
+                        g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(image,0,0,8,8);
+                    }
+                    int[] values=new int[8*8*3];
+                    int i=0;
+                    for(int y=0;y<8;y++) for(int x=0;x<8;x++)
+                    {
+                        var p=tile.GetPixel(x,y);
+                        values[i++]=p.R; values[i++]=p.G; values[i++]=p.B;
+                    }
+                    return values;
+                }
+            }
+        }
+    }
+
+    internal static object Related(string job)
+    {
+        int[] target=Layout(job,Verify(job));
+        var rows=new List<Map>();
+        var skipped=new List<string>();
+        foreach (string dir in Directory.EnumerateDirectories(Root))
+        {
+            string id=Path.GetFileName(dir);
+            if (id==job || !Regex.IsMatch(id,@"\A[a-f0-9]{32}\z")) continue;
+            try
+            {
+                using (var guard=new BoundTask.LocalFiles())
+                {
+                    guard.Bind(Path.Combine(dir,"intent.json"),false);
+                    var files=Directory.GetFiles(dir,"lesson-*.json");
+                    if (files.Length==0) continue;
+                    var source=Verify(id);
+                    var other=Layout(id,source);
+                    int difference=0;
+                    for(int i=0;i<target.Length;i++) difference+=Math.Abs(target[i]-other[i]);
+                    foreach(var path in files)
+                    {
+                        try
+                        {
+                            guard.Bind(path,false);
+                            var item=Read(path);
+                            if (!Equals(item["job"],id) || !Equals(item["png"],source["png"]) ||
+                                !Equals(item["plan"],source["plan"]) || !Equals(item["role"],"observation"))
+                                throw new InvalidDataException();
+                            rows.Add(new Map {{"job",id},{"meanChannelDistance",difference/(double)target.Length},
+                                {"backend",source["backend"]},{"note",item["note"]},{"sha256",Digest(path)}});
+                        }
+                        catch(Exception) { skipped.Add(id+"/"+Path.GetFileName(path)); }
+                    }
+                }
+            }
+            catch(Exception) { skipped.Add(id); }
+        }
+        rows.Sort((a,b)=>((double)a["meanChannelDistance"]).CompareTo((double)b["meanChannelDistance"]));
+        return new {job,role="Historical observations only. Inspect the images and check fit for the current brief.",
+                    results=rows,skipped};
+    }
+
     internal static object Recall(string query)
     {
         var results=new List<Map>();

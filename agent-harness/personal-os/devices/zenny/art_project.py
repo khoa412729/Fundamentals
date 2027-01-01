@@ -63,8 +63,13 @@ def project(root):
         image = (root / 'render.png').read_bytes()
         receipt.update(method='three-viewer', previewKind='parent-render')
     elif spec['backend'] == 'ART_DIRECTION':
-        report, image = analyze(root / 'render.png', **options)
-        receipt.update(method='opencv-study', observation=report, previewKind='thumbnail-values-contrast')
+        if 'revision' in options:
+            report, image = revise(root, options)
+            receipt.update(mask=hashlib.sha256((root/'mask.png').read_bytes()).hexdigest(),
+                           review=hashlib.sha256((root/'review.png').read_bytes()).hexdigest())
+        else:
+            report, image = analyze(root / 'render.png', **options)
+        receipt.update(method='opencv-study', observation=report, previewKind='local-grade' if 'revision' in options else 'thumbnail-values-contrast')
     else:
         raise ValueError('Unexpected backend')
     if (root / 'project').exists():
@@ -75,8 +80,9 @@ def project(root):
                 files[p.relative_to(root / 'project').as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
         receipt.update(files=files)
     checkpoint(root)
-    with (root / 'final.png').open('xb') as f:
-        f.write(image)
+    if 'review' not in receipt:
+        with (root / 'final.png').open('xb') as f:
+            f.write(image)
     receipt['png'] = hashlib.sha256(image).hexdigest()
     with (root / 'done.json').open('x') as f:
         json.dump(receipt, f)
