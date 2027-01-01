@@ -27,6 +27,45 @@ class TestCorrelation(unittest.TestCase):
         path.write_text(json.dumps(data))
         return kind, path, mod.digest(path.read_bytes())
 
+    def test_route_compares_complete_attempt_without_elevating_device_evidence(self):
+        shared = dict(run_attempt=2, head_sha="a"*40, status="completed", conclusion="success")
+        run = dict(shared, id=312, repository={"id": 5}, head_repository={"id": 5},
+                   event="push", path="ci.yml", head_branch="main")
+        jobs = [dict(shared, id=i, run_id=312, name=k,
+                     steps=[dict(status="completed", conclusion="success")])
+                for i, k in enumerate(["linux", "win"], 1)]
+        record = dict(device="alias", revision="a"*40, repository=5, result="partial")
+        page = dict(jobs=jobs, total_count=2)
+        args = dict(run=self.snapshot("", run)[1:], jobs=self.snapshot("", page)[1:],
+                    workflow="ci.yml", repository=5, branch="main", event="push",
+                    revision="a"*40, run_id=312, attempt=2, required=["linux", "win"],
+                    observation=self.snapshot("", record)[1:], device="alias")
+
+        def check(ci="unverified", device_record="matched", **changed):
+            self.assertEqual(mod.route_receipt(**{**args, **changed}),
+                             dict(ci=ci, device_record=device_record, grantsAuthority=False))
+
+        check(ci="matched")
+        check(device="other", ci="matched", device_record="unverified")
+        check(revision="c"*40, device_record="unverified")
+        check(observation=None, device=None, device_record="absent", ci="matched")
+        check(attempt=1)
+        check(branch="other")
+        check(run_id=1)
+        check(workflow="test.yml")
+        check(event="pull_request")
+        check(run=self.snapshot("", dict(run, head_repository={"id": 6}))[1:])
+        check(jobs=self.snapshot("", dict(page, jobs=jobs[:1]))[1:])
+        for change in [dict(name="linux"), dict(id=1), dict(head_sha="b"*40), dict(run_id=7),
+                       dict(run_attempt=1), dict(conclusion="skipped"), dict(steps=[]),
+                       dict(steps=[dict(status="completed", conclusion="failure")])]:
+            bad = dict(page, jobs=[jobs[0], dict(jobs[1], **change)])
+            check(jobs=self.snapshot("", bad)[1:])
+        args["jobs"][0].write_text("{}")
+        check()
+        args["observation"][0].unlink()
+        check(device_record="unverified")
+
     def test_real_incident_projection_and_provider_disagreement(self):
         # Exercise the existing adapter and stage store. All HTTP responses are local fixtures.
         module = SCRIPT.resolve().parents[1] / "personal-os/github-disclosure.mjs"
