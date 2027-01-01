@@ -51,6 +51,26 @@
 
 ## Runtime acceptance
 
+### Current acceptance scope
+
+On 1 January 2027 the owner removed two goals from the roadmap. Acceptance
+no longer requires moving windows between physical displays with different
+scaling or completing every cross-device task, including messaging, within
+five seconds. Keep checking that the child desktop fits its window and that
+transfers reach the intended destination. The five-second measurement in
+the [local test](zenny/sustained_test.py) covers only the four applications
+on Zenny.
+
+### Endurance test on 0.25.1
+
+At 13:32 ICT on 1 January 2027 a separate two-hour run started on the
+installed 0.25.1 executable using [the runner from 0619f21](https://github.com/khoa412729/Fundamentals/blob/0619f21bb635f4b2c60dc2fca9623ef51f954bef/agent-harness/personal-os/devices/zenny/sustained_test.py).
+It samples IDLE, Edge, Word and Excel every 120 seconds and records focus
+and clipboard events during each batch. The first two batches verified
+all eight results. This checkpoint covers startup only. Evaluate the full
+run from its own log. The earlier 0.24.1 trial uses a different executable
+and contributes no samples to the 0.25.1 result.
+
 ### Session startup and measurements
 
 Installed 0.25.1 alongside the previous 0.24.1 image. The new image and
@@ -109,8 +129,7 @@ verified the original digest, recovered a deliberately dropped acknowledgement
 and returned a marked copy. Both directions were acknowledged and repeated
 imports preserved the existing write times. Four remote calls took 22.39 s.
 The relay handled transport. The model had access only to the local bound
-copy. This check covers that exchange and does not establish unattended
-operation or five-second messaging.
+copy. This check covers that exchange. Unattended operation remains unverified.
 
 The same installed build completed five local IDLE, Edge, DOCX and XLSX
 batches with a 2.31 s median and 4.28 s maximum, including cleanup.
@@ -175,7 +194,7 @@ the corresponding receipts and both targets kept their write times on repeat
 import. The installed 0.24.0 round trip took 18.60 seconds across four relay
 calls. The transfer used the existing authenticated channel. No permanent
 network listener was added. Local operation timing excludes transport and
-model latency. The five-second end-to-end messaging target remains unverified.
+model latency.
 
 **Interrupted bundle.** A generated fixture stopped at an existing XLSX.
 After 731 seconds and the launcher upgrade, the installed 0.24.1 build
@@ -508,7 +527,7 @@ The status command projects only selected fields. Exit success means the project
 | ZH-05 PARTIAL | 21 four-application staging batches, six with concurrent input. No observed foreground or clipboard events in staging. No parent input or focus changes observed during the completed child tests. | Verify sustained use with simultaneous physical input. |
 | ZH-06 PARTIAL | A partial report resumed across a Windows restart. Real TSV report resumed after cooperative stop and again after launcher loss. Independent receipt, PDF and XML checks passed. Browser readback retained parent and step after simulated receipt loss | For interrupted work inspect workflow status and actual output first. Resume missing work under the same ID. For uncertain external effects verify destination before replay. Check the original output and downstream acknowledgements after interruption. |
 | ZH-07 VERIFIED for tested handoff | [Codex and Claude Code bound copies and POCO round trip](#verified-client-handoff-on-0251) with byte checks and lost acknowledgement recovery. | Check destination evidence before retrying a different workflow. Unattended operation outside this flow remains unverified. |
-| ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. The child viewer fit a 2304 × 1440 session and tracked resizing at 192 DPI. Compact layout and simulated cross-monitor returns passed. | Verify physical input in normal use and movement across monitors with different scaling. |
+| ZH-08 PARTIAL | Dashboard controls passed at 96 and 192 DPI on a separate Windows desktop. Hidden tests covered session activity, resource sampling, worker states, stale plans, progress and job history. The child viewer fit a 2304 × 1440 session and tracked resizing at 192 DPI. Compact layout and simulated cross-monitor returns passed. | Verify physical input in normal use. |
 | ZH-09 PARTIAL | Concurrent print and release checks took 7.74 s once. Cooperative recovery took 8.36 s once. On Zenny, 20 UIA transitions and GPU pixel checks in a single MCP session took 28.66 ms median, 48.45 ms p95 and 58.27 ms max on a fixture, excluding inference. Status 637 ms, full synthetic smoke 4783 ms on single runs | Record elapsed time, retries, bytes and actual outcomes in normal jobs. Provider usage, quota, CPU and GPU utilization unobserved. No benchmark restart. |
 | ZH-10 PARTIAL | Audited upgrade. Interrupted installer recovery and rollback tested in disposable installations. Verified stopped status across a Windows restart and live interactions after a separate child restart. | Check remaining live workflows before retiring the shared runtime. Test other interrupted workflows when needed. |
 
