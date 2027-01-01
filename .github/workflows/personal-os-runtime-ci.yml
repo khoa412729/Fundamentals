@@ -55,6 +55,9 @@ jobs:
       - run: node --test agent-harness/personal-os/disclosure-test.mjs
       - run: python3 -B agent-harness/resource/test_attribution.py
       - run: python3 -B agent-harness/resource/instruction-receipt-test.py
+      - run: python3 -B agent-harness/resource/inbound-test.py
+      - name: Report component changes without disclosing inputs
+        run: python3 -B agent-harness/resource/instruction-receipt.py inventory "$(git --no-replace-objects rev-parse HEAD)" --base "$(git --no-replace-objects rev-parse HEAD^1)"
       - run: python3 -B agent-harness/personal-os/devices/zenny_status_test.py
       - run: python3 -B agent-harness/personal-os/devices/zenny_receipts_test.py
       - run: python3 -B agent-harness/personal-os/devices/zenny_recovery_test.py
