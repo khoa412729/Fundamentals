@@ -14,14 +14,44 @@ from zipfile import ZipFile, ZipInfo
 from xml.etree import ElementTree as ET
 
 
+def hash_file(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024*1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def progress_raster(w,h,canvas,sheet=None):
+    # Keep checkpoints at review resolution regardless of the final size.
+    factor = max(1, math.ceil(max(w,h)/720))
+    if factor == 1:
+        return raster(w,h,sheet.composite(canvas.copy()) if sheet else canvas,3)
+    pixels = bytearray()
+    for y in range(0,h,factor):
+        for i in range(y*w,(y+1)*w,factor):
+            if sheet is not None and sheet.rgba[4*i+3]:
+                a = sheet.rgba[4*i+3]
+                pixels.extend((sheet.rgba[4*i+k]*a+canvas[3*i+k]*(255-a)+127)//255
+                              for k in range(3))
+            else:
+                pixels.extend(canvas[3*i:3*i+3])
+    return raster(math.ceil(w/factor),math.ceil(h/factor),pixels,3)
+
+
 def simulate(root):
-    raw = (root/'plan.json').read_bytes()
-    p, strokes = expand(raw)
-    require(p['backend'] == PHYSICAL, 'method')
-    w,h = p['canvas']
-    seed = random.Random(p['seed'])
-    texture = seed.randbytes(w*h)
     start = time.monotonic()
+    next_poll = start
+    def control():
+        nonlocal next_poll
+        now = time.monotonic()
+        if now < next_poll:
+            return
+        next_poll = now + .05
+        while (root/'pause').exists() and not (root/'cancel').exists():
+            time.sleep(.1)
+        if (root/'cancel').exists():
+            raise InterruptedError()
 
     def record(name,data):
         temp = root/'state.part'
@@ -29,76 +59,110 @@ def simulate(root):
             json.dump(data,f)
         os.replace(temp,root/name)
 
-    def save(name):
-        def chunk(tag,data):
-            return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
-        data = b''.join(b'\0'+canvas[i:i+3*w] for i in range(0,len(canvas),3*w))
-        png = (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))
-               +chunk(b'IDAT',zlib.compress(data))+chunk(b'IEND',b''))
-        with (root/name).open('xb') as f:
-            f.write(png)
-        return hashlib.sha256(png).hexdigest()
+    report = dict(strokes=0)
+    try:
+        return paint_plan(root, start, control, record, report)
+    except InterruptedError:
+        record('done.json', dict(status='CANCELLED',strokes=report['strokes']))
 
-    report = dict(version=1, backend=PHYSICAL,method='local-dry-bristle',job=root.name,
+
+def paint_plan(root, start, control, record, report):
+    raw = (root/'plan.json').read_bytes()
+    p, strokes = stream_paint(raw,control)
+    require(p['backend'] == PHYSICAL, 'method')
+    w,h = p['canvas']
+    seed = random.Random(p['seed'])
+    texture = seed.randbytes(w*h)
+    report.update(version=1, backend=PHYSICAL,method='local-dry-bristle',job=root.name,
                   plan=hashlib.sha256(raw).hexdigest(), canvas=p['canvas'],total=len(strokes),
-                  downgrades=['flat paint surface','no wet diffusion'])
+                  downgrades=['dry passes','no wet diffusion'])
+    report.update(status='RUNNING')
+    record('progress.json', report)
     if 'wet' in p:
-        return wet_paint(root, p, strokes, report, record, start, texture)
+        return wet_paint(root, p, strokes, report, record, start, texture, control)
     canvas = bytearray([240,231,209])*(w*h)
     pigment = bytearray(w*h)
+    mask = selection_bytes(p['selection'],w,h) if 'selection' in p else None
     with OutputLayers(root,w,h,canvas) as project, (root/'journal.jsonl').open('x') as log:
+        max_hairs = 0
         layer = None
         for n,s in enumerate(strokes,1):
             if layer != s['layer']:
                 if layer is not None:
                     project.dry(layer,base,canvas,coverage)
                 layer,base,coverage = s['layer'],canvas.copy(),bytearray(w*h)
-            while (root/'pause').exists() and not (root/'cancel').exists():
-                time.sleep(.1)
-            if (root/'cancel').exists():
-                record('done.json',dict(status='CANCELLED',strokes=n-1))
-                return
+            control()
             rgb = bytes.fromhex(s['color'])
             width=s['width']
-            hairs=[(i/max(1,int(width*1.45))-.5,seed.uniform(.55,1)) for i in range(int(width*1.45)+1)]
+            hair_count = max(1,int(width*1.45))
+            if hair_count > max_hairs:
+                check_memory((256 if s.get('drag') else 160)*(hair_count+1))
+                max_hairs = hair_count
+            # Each bristle retains its charge, spacing and picked-up pigment along the mark.
+            split = s.get('split',0)
+            drag = s.get('drag',0)
+            grain = s.get('grain',.45)
+            hairs = []
+            for i in range(int(width*1.45)+1):
+                offset = i/hair_count-.5
+                load = seed.uniform(.55,1)*s.get('load',1)
+                if split:
+                    load *= 1-split*(.5+.5*math.cos(offset*width*1.8))
+                hairs.append((offset,load,list(rgb) if drag else rgb))
             distance=0
             for a,b in zip(s['path'],s['path'][1:]):
                 dx,dy=b[0]-a[0],b[1]-a[1]
                 length=max(.001,math.hypot(dx,dy))
                 steps=math.ceil(length)
                 for step in range(steps+1):
+                    control()
                     t=step/steps
                     force=a[2]+(b[2]-a[2])*t
                     flow=(a[3]+(b[3]-a[3])*t)/(1+(distance+step)/(180+12*width))
-                    for offset,load in hairs:
+                    for offset,load,color in hairs:
                         r=offset*width*force/length
                         x=round(a[0]+dx*t-dy*r)
                         y=round(a[1]+dy*t+dx*r)
                         if not (0<=x<w and 0<=y<h):
                             continue
                         i=x+y*w
-                        alpha=flow*load*(.55+.45*texture[i]/255)*force
+                        if mask and not mask[i]:
+                            continue
+                        alpha=flow*load*(1-grain+grain*texture[i]/255)*force
                         coverage[i]+=round((255-coverage[i])*alpha)
                         pigment[i]=min(255,pigment[i]+int(alpha*100))
-                        for channel,value in enumerate(rgb):
+                        for channel,value in enumerate(color):
                             k=3*i+channel
+                            if drag:
+                                color[channel] += drag*(canvas[k]-value)/max(1,width)
                             canvas[k]+=round((value-canvas[k])*alpha)
                 distance+=length
+            report['strokes'] = n
             log.write(json.dumps(s)+'\n')
             if n%p['batch']==0 or n==len(strokes):
                 log.flush()
                 file='step-%04d.png'%n
-                report.update(strokes=n,checkpoint=n,preview=file,sha256=save(file),status='RUNNING',
+                preview = progress_raster(w,h,canvas)
+                with (root/file).open('xb') as f:
+                    f.write(preview)
+                report.update(strokes=n,checkpoint=n,preview=file,sha256=hashlib.sha256(preview).hexdigest(),status='RUNNING',
                               elapsedMs=int(1000*(time.monotonic()-start)))
                 record('progress.json',report)
         require(max(pigment)>0,'no paint')
         project.dry(layer,base,canvas,coverage)
-        project.finish(canvas,(root/file).read_bytes())
+        if mask:
+            require(all(allowed or canvas[3*i:3*i+3] == b'\xf0\xe7\xd1'
+                        for i,allowed in enumerate(mask)), 'projection changed outside selection')
+            report['outsideSelectionChanged'] = 0
+        final = raster(w,h,canvas,3)
+        project.finish(canvas,final)
     if (root/'cancel').exists():
         record('done.json',dict(status='CANCELLED',strokes=n))
         return
     project.publish(report)
-    report.update(png=save('final.png'), journal=hashlib.sha256((root/'journal.jsonl').read_bytes()).hexdigest(),
+    with (root/'final.png').open('xb') as f:
+        f.write(final)
+    report.update(png=hashlib.sha256(final).hexdigest(), journal=hash_file(root/'journal.jsonl'),
                   status='EXPORTED', coverage=round(1-pigment.count(0)/len(pigment),4))
     record('done.json',report)
 
@@ -111,9 +175,13 @@ def raster(width, height, pixels, channels):
     def chunk(tag, data):
         return struct.pack('>I', len(data))+tag+data+struct.pack('>I', zlib.crc32(tag+data))
     stride = width * channels
-    rows = b''.join(b'\0'+pixels[i:i+stride] for i in range(0, len(pixels), stride))
+    encoder = zlib.compressobj()
+    rows = bytearray()
+    for i in range(0, len(pixels), stride):
+        rows.extend(encoder.compress(b'\0'+pixels[i:i+stride]))
+    rows.extend(encoder.flush())
     header = struct.pack('>IIBBBBB', width, height, 8, 6 if channels == 4 else 2, 0, 0, 0)
-    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR', header)+chunk(b'IDAT', zlib.compress(rows))+chunk(b'IEND', b'')
+    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR', header)+chunk(b'IDAT', bytes(rows))+chunk(b'IEND', b'')
 
 
 class OutputLayers:
@@ -177,7 +245,7 @@ class OutputLayers:
         require(not ora.exists(), 'occupied')
         (self.root/'paint.part').rename(ora)
         report.update(layers=[item.get('name') for item in self.stack],
-                      ora=hashlib.sha256(ora.read_bytes()).hexdigest())
+                      ora=hash_file(ora))
 
 
 def stamps(points, diameter, tilt):
@@ -208,7 +276,7 @@ class Wash:
         self.diffusion = medium.get('diffusion', .65)
         self.rgba = bytearray(4*self.w*self.h)
         self.water = bytearray(self.w*self.h)
-        self.age = array('H', [0]) * (self.w*self.h)
+        self.age = array('Q', [0]) * (self.w*self.h)
         self.bounds = {}
 
     def moisture(self, i, n):
@@ -349,24 +417,15 @@ class Wash:
         return canvas
 
 
-def wet_paint(root, plan, strokes, report, record, start, texture):
+def wet_paint(root, plan, strokes, report, record, start, texture, control):
     w,h = plan['canvas']
     paper = bytes.fromhex(plan['wet'].get('paper', 'f3e8d4'))
     canvas = bytearray(paper)*(w*h)
     mask = selection_bytes(plan['selection'],w,h) if 'selection' in plan else None
     report.update(method='local-wet-pigment', downgrades=['RGB density approximation','flat paper'])
-    next_poll = start
-    def control():
-        nonlocal next_poll
-        now = time.monotonic()
-        if now < next_poll:
-            return
-        next_poll = now + .05
-        while (root/'pause').exists() and not (root/'cancel').exists():
-            time.sleep(.1)
-        if (root/'cancel').exists():
-            raise InterruptedError()
-
+    if 'brushes' in plan:
+        report['downgrades'].append('MyPaint v3 subset: radius and opacity pressure curves, static '
+                                    'ellipse, hardness and smudge. Zenny spacing, pigment and paper.')
     n = 0
     try:
         with OutputLayers(root,w,h,canvas) as project, (root/'journal.jsonl').open('x') as log:
@@ -388,7 +447,7 @@ def wet_paint(root, plan, strokes, report, record, start, texture):
                 if n%plan['batch']==0 or n==len(strokes):
                     log.flush()
                     file='step-%04d.png'%n
-                    preview = raster(w,h,sheet.composite(canvas.copy()),3)
+                    preview = progress_raster(w,h,canvas,sheet)
                     with (root/file).open('xb') as f:
                         f.write(preview)
                     report.update(strokes=n,checkpoint=n,preview=file,status='RUNNING',
@@ -396,13 +455,15 @@ def wet_paint(root, plan, strokes, report, record, start, texture):
                                   elapsedMs=int(1000*(time.monotonic()-start)))
                     record('progress.json',report)
             seal()
-            next_poll = start
+            if (root/'cancel').exists():
+                raise InterruptedError()
             control()
             require(len(project.stack)>1, 'no wet paint')
             if mask:
                 require(all(ok or canvas[i*3:i*3+3] == paper for i,ok in enumerate(mask)),
                         'projection changed outside selection')
                 report['outsideSelectionChanged'] = 0
+            preview = raster(w,h,canvas,3)
             project.finish(canvas,preview)
     except InterruptedError:
         record('done.json',dict(status='CANCELLED',strokes=n))
@@ -411,7 +472,7 @@ def wet_paint(root, plan, strokes, report, record, start, texture):
         f.write(preview)
     project.publish(report)
     report.update(status='EXPORTED',png=hashlib.sha256(preview).hexdigest(),
-                  journal=hashlib.sha256((root/'journal.jsonl').read_bytes()).hexdigest())
+                  journal=hash_file(root/'journal.jsonl'))
     record('done.json',report)
 
 

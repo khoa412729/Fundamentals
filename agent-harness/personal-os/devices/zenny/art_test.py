@@ -30,11 +30,11 @@ for name in ['01','02','03','04','05','06','07','08','bristle','brush','composit
     if name=='bristle':
         p['seed']+=1
         assert one!=art_plan.expand(json.dumps(p))[1]
-for patch in [dict(seed=True),dict(space='screen'),dict(backend='MS_PAINT_NATIVE'),dict(batch=5001),
-              dict(canvas=[1,2]),dict(version=2),dict(ops=[]),dict(file='foo'),dict(ops=[{}])]:
+for patch in [dict(seed=True),dict(space='screen'),dict(backend='MS_PAINT_NATIVE'),dict(batch=0),
+              dict(canvas=[0,2]),dict(version=2),dict(ops=[]),dict(file='foo'),dict(ops=[{}])]:
     rejects(json.dumps({**sample,**patch}))
-for patch in [dict(count=5001),dict(op='exec'),dict(width=float('nan')),dict(box=[.6,.6,.7,.7]),
-              dict(colors=['#123']),dict(layer='../'),dict(count=5000),dict(path=[])]:
+for patch in [dict(count=0),dict(op='exec'),dict(width=float('nan')),dict(box=[.6,.6,.7,.7]),
+              dict(colors=['#123']),dict(layer='../'),dict(count=True),dict(path=[])]:
     p=copy.deepcopy(sample)
     p['ops'][0].update(patch)
     rejects(json.dumps(p))
@@ -45,7 +45,20 @@ p['ops']=[dict(op='treeline',width=3,count=200,colors=['125b66'],layer='Forest')
 assert len(art_plan.expand(json.dumps(p))[1])==1800
 assert art_plan.expand(json.dumps({**p,'through':100}))[1]==art_plan.expand(json.dumps(p))[1][:100]
 rejects(json.dumps({**p,'through':1801}))
-rejects(json.dumps({**p,'batch':1}))
+assert len(art_plan.expand(json.dumps({**p,'batch':1}))[1])==1800
+# Former pilot envelopes crossed together: bytes, dimensions, operations,
+# checkpoints, layers, logical strokes, path samples and points per path.
+dense = dict(sample,canvas=[3840,2160],batch=20,ops=[
+    dict(op='marks',layer='Pass '+str(i),colors=['369895'],width=349,
+         paths=[[[0,0],[1,1]]]*19+[[[j/100,.4] for j in range(101)]])
+    for i in range(300)])
+encoded = json.dumps(dense)
+assert len(encoded)>262144
+_, stream = art_plan.stream_paint(encoded)
+assert len(stream)==6000 and sum(len(mark['path']) for mark in stream)==41700
+assert len(art_plan.expand(json.dumps(dict(sample,batch=5001,ops=[
+    dict(sample['ops'][0],count=5001)])))[1]) == 5001
+rejects(json.dumps(dict(sample,canvas=[2**31,1])))
 out=[]
 with tempfile.TemporaryDirectory() as tmp:
     for i in range(2):

@@ -23,6 +23,8 @@ def propose(goal, current, widths, count, selection=None, follow_form=False):
     if goal.shape != current.shape:
         raise ValueError("Match framing and dimensions before comparing")
     h, w = goal.shape[:2]
+    if min(w,h) < 2:
+        raise ValueError('A gradient needs at least two samples per axis')
     study = Study(0, (w, h))
     lab = [cv2.cvtColor(a.astype(np.float32) / 255, cv2.COLOR_RGB2Lab)
            for a in (goal, current)]
@@ -32,8 +34,8 @@ def propose(goal, current, widths, count, selection=None, follow_form=False):
         allowed = np.frombuffer(selection_bytes(selection, w, h), dtype=np.uint8).reshape(h, w)
         occupied[allowed == 0] = 1
     for width in widths:
-        if not 0.5 <= width <= 256:
-            raise ValueError("Width outside Art v1 brush range")
+        if not np.isfinite(width) or width < .5:
+            raise ValueError("Use a finite width of at least half a pixel")
         target, actual = [cv2.GaussianBlur(a, (0, 0), width / 4) for a in lab]
         delta = target - actual
         error = np.linalg.norm(delta, axis=2)
