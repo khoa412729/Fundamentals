@@ -80,7 +80,10 @@ def exercise(exe, sha, seconds, interval, receipt):
     complete = True
     with receipt.open('x', encoding='utf-8') as stream:
         while True:
-            time.sleep(max(0., due - time.monotonic()))
+            while time.monotonic() < due:
+                time.sleep(min(1., max(0., due - time.monotonic())))
+                if receipt.with_suffix(".stop").exists():
+                    return 2
             try:
                 row = iso.run(exe, sha, monitor_type=DeviceMonitor)
             except Exception as error:

@@ -39,11 +39,11 @@ internal static class Spreadsheet
             var sheet = package.CreatePart(Sheet, Mime + "worksheet+xml", CompressionOption.Normal);
             var strings = package.CreatePart(Strings, Mime + "sharedStrings+xml", CompressionOption.Normal);
             package.CreateRelationship(new Uri("xl/workbook.xml", UriKind.Relative),
-                TargetMode.Internal, RelNs + "officeDocument", "rId1");
+                TargetMode.Internal, RelNs + "/officeDocument", "rId1");
             book.CreateRelationship(new Uri("worksheets/sheet1.xml", UriKind.Relative),
-                TargetMode.Internal, RelNs + "worksheet", "rId1");
+                TargetMode.Internal, RelNs + "/worksheet", "rId1");
             book.CreateRelationship(new Uri("sharedStrings.xml", UriKind.Relative),
-                TargetMode.Internal, RelNs + "sharedStrings", "rId2");
+                TargetMode.Internal, RelNs + "/sharedStrings", "rId2");
             using (var xml = Writer(book))
             {
                 xml.WriteStartElement("workbook", SheetNs);
@@ -122,6 +122,14 @@ internal static class Spreadsheet
             new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CloseInput = true });
     }
 
+    static void CheckLink(PackageRelationship link, string kind, Uri expected)
+    {
+        if (link.TargetMode != TargetMode.Internal ||
+            link.RelationshipType != "http://schemas.openxmlformats.org/officeDocument/2006/relationships/" + kind ||
+            PackUriHelper.ResolvePartUri(link.SourceUri, link.TargetUri) != expected)
+            throw new InvalidDataException("Workbook relationship differs");
+    }
+
     // Reopen the actual package and resolve each stored index independently.
     // The strict element sequence rejects formulas, extra cells and missing rows.
     static void Verify(Stream input, string[][] rows)
@@ -129,6 +137,10 @@ internal static class Spreadsheet
         input.Position = 0;
         using (var package = Package.Open(input, FileMode.Open, FileAccess.Read))
         {
+            CheckLink(package.GetRelationship("rId1"), "officeDocument", Book);
+            var book = package.GetPart(Book);
+            CheckLink(book.GetRelationship("rId1"), "worksheet", Sheet);
+            CheckLink(book.GetRelationship("rId2"), "sharedStrings", Strings);
             var values = new List<string>();
             using (var xml = Reader(package, Strings))
             {

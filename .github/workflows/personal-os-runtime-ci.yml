@@ -185,6 +185,8 @@ jobs:
             & "$out\$name.exe" "$out\ZennyHarness.exe"
             if ($LASTEXITCODE) { throw "$name failed" }
           }
+          python -B "$app/spreadsheet_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'Spreadsheet readback failed' }
           foreach ($name in 'device','portable_handoff') {
             python -B "$app/${name}_test.py"
             if ($LASTEXITCODE) { throw "$name failed" }

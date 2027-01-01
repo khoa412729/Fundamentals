@@ -27,6 +27,14 @@ static class Excel
     }
 }
 
+static class Spreadsheet
+{
+    internal static object Document(string source, string target)
+    {
+        return Excel.Document(source, target, false);
+    }
+}
+
 static class OfficeTimeoutTest
 {
     static void ExpectSharingViolation(string path, FileAccess access)
