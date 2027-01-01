@@ -102,8 +102,6 @@ jobs:
           if ($LASTEXITCODE) { throw 'Browser tests failed' }
           python -B "$app/bound_task_test.py" "$out/ZennyHarness.exe"
           if ($LASTEXITCODE) { throw 'Bound MCP task failed' }
-          python -B "$app/session_isolation_test.py" "$out/ZennyHarness.exe"
-          if ($LASTEXITCODE) { throw 'Session isolation failed' }
           python -B "$app/mcp_test.py" "$out/ZennyHarness.exe" "$out/Fixture.exe"
           if ($LASTEXITCODE) { throw 'MCP tests failed' }
           python -B "$app/word_pdf_test.py" "$out/ZennyHarness.exe"
@@ -139,3 +137,5 @@ jobs:
             python -B "$app/$($test)_test.py" "$out/ZennyHarness.exe"
             if ($LASTEXITCODE) { throw "$test failed" }
           }
+          python -B "$app/session_isolation_test.py" "$out/ZennyHarness.exe"
+          if ($LASTEXITCODE) { throw 'Session isolation failed' }
