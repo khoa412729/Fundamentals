@@ -22,6 +22,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import subprocess
 import sys
 import tempfile
 
@@ -221,6 +222,34 @@ def evidence_files(plan, records, target, output, moves):
         moves[path] = (target / relative, parent[path])
 
 
+def share_session_receipts(engine):
+    """The unelevated launcher must read the admin's immediate status files.
+
+    On recent Windows Python, temporary directories grant OWNER RIGHTS.
+    An elevated file can be owned by Administrators instead of the user.
+    Add only the creating SID, read-only, files one level deep. Never grant
+    a group, change an existing package or make a session directory writable.
+    """
+    if os.name != "nt" or not (engine / "admin_v37_candidate.py").is_file():
+        return
+    regular(engine, directory=True)
+    shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    script = r"""
+$ErrorActionPreference = 'Stop'
+$user = [Security.Principal.WindowsIdentity]::GetCurrent().User
+$acl = Get-Acl -LiteralPath '.'
+$owner = $acl.GetOwner([Security.Principal.SecurityIdentifier])
+if ($owner -ne $user -and $owner.Value -ne 'S-1-5-32-544') { throw 'Owner' }
+$scope = [Security.AccessControl.PropagationFlags]::InheritOnly -bor [Security.AccessControl.PropagationFlags]::NoPropagateInherit
+$rule = [Security.AccessControl.FileSystemAccessRule]::new($user, 'Read', 'ObjectInherit', $scope, 'Allow')
+$acl.AddAccessRule($rule)
+Set-Acl -LiteralPath '.' -AclObject $acl
+"""
+    if subprocess.run([str(shell), "-NoProfile", "-NonInteractive", "-Command", script],
+                      cwd=engine, capture_output=True).returncode:
+        raise Conflict("SESSION_RECEIPT_ACL")
+
+
 def publish(stage, target):
     # A POSIX rename can silently replace an existing empty directory.
     # Windows rename already has no-replace semantics. Use the same on Linux.
@@ -358,6 +387,8 @@ def pack(source, parent_sha, child_sha, backend_sha, plan=None, plan_sha=None):
                     stream.write(data)
                     stream.flush()
                     os.fsync(stream.fileno())
+            if plan is not None:
+                share_session_receipts(stage / "engine")
             verify_set(stage, expected)
             try:
                 publish(stage, target)

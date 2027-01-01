@@ -139,6 +139,9 @@ with tempfile.TemporaryDirectory(prefix="worker migration ") as temp:
     secret = shared / "account.json"
     secret.write_bytes(b"must stay in original directory")
     files = [helper, controller]
+    admin = shared / "admin_v37_candidate.py"
+    admin.write_bytes(b"raise AssertionError('must not run during packaging')")
+    files.append(admin)
     for suffix in ("exe", "json", "cs"):
         static = shared / ("engine." + suffix)
         static.write_bytes(suffix.encode())
@@ -188,10 +191,10 @@ print("READY")
     assert list(root.glob("ZennyHarness.Worker-*")) == [old]
     result = migrate(config, True)
     assert result["workerId"] != legacy["workerId"]
-    assert result["engineFiles"] == 6 and result["evidenceFiles"] == 1
+    assert result["engineFiles"] == 7 and result["evidenceFiles"] == 1
     assert result["dependencies"] == {
         "parent": {"total": 2, "external": 0, "externalPython": 0},
-        "child": {"total": 7, "external": 0, "externalPython": 0},
+        "child": {"total": 8, "external": 0, "externalPython": 0},
     }
     folder = root / ("ZennyHarness.Worker-" + result["workerId"])
     engine = folder / "engine"
