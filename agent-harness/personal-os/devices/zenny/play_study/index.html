@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: blob:; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Assembly study</title>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#efece3;background:#16191c;font:14px system-ui}
+canvas{display:block;background:radial-gradient(ellipse at 50% 44%,#394548,#121619);touch-action:none}
+header,footer{position:absolute;left:0;width:100%;padding:22px 3.5%;pointer-events:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{top:0;background:linear-gradient(#111a,transparent)}
+footer{bottom:0;background:linear-gradient(transparent,#111e)}
+strong{letter-spacing:.12em;font-size:13px}strong:before{content:"";display:inline-block;border:2px solid #ffc55c;width:9px;height:9px;transform:rotate(45deg);margin-right:14px}
+output{color:#b1bfbd;font-family:monospace}nav{pointer-events:auto;margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;background:#182224;border:1px solid #586566;border-radius:4px;padding:8px 13px;cursor:pointer;max-width:40vw}
+button:hover,button[aria-pressed="true"]{border-color:#ffc55c;color:#ffc55c}
+#part{color:#ffc55c;margin-left:auto;overflow-wrap:anywhere}
+@media(max-width:670px){nav{margin:0}button,select{padding:6px 9px}header,footer{padding:12px}body{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<strong>ASSEMBLY STUDY</strong><output id="status">Reading model…</output>
+<nav>
+<select id="clip" aria-label="Animation" hidden></select>
+<button id="play" hidden>Pause</button>
+<button id="wire" aria-pressed="false">Wireframe</button>
+<button id="home">Reset</button>
+<button id="save">Save PNG</button>
+</nav>
+</header>
+<footer>Drag to orbit · Scroll to zoom · Click a part to inspect<output id="part"></output></footer>
+<script type="module" src="./viewer.js"></script>
+</body>
+</html>
