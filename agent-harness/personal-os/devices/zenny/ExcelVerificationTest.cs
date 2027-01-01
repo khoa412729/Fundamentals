@@ -39,6 +39,38 @@ static class ExcelVerificationTest
 
     delegate string PinRead(FileStream file, string expected, Action<bool> read, out int? recovered);
 
+    static void Refusals(Type excel)
+    {
+        var retry = Bind<Func<int, int, int, bool, int>>(excel, "RetryDelay");
+        foreach (int rejected in new [] { 1, 2 })
+        {
+            Require(retry(rejected, 0, 0, false) == 100);
+            Require(retry(rejected, 0, 0, true) == -1);
+            Require(retry(rejected, 2000, 0, false) == -1);
+            Require(retry(rejected, 100, 40, false) == -1);
+        }
+        Require(retry(0, 5, 0, false) == -1);
+        // Exercise real STA registration and restoration even without Office.
+        const BindingFlags hidden = BindingFlags.NonPublic;
+        var context = excel.GetNestedType("Readback", hidden);
+        var filter = excel.GetNestedType("ExcelFilter", hidden);
+        var phase = excel.Assembly.GetType("Office+ExcelPhase", true);
+        object run = Activator.CreateInstance(context, hidden | BindingFlags.Instance, null,
+            new object[] { Enum.Parse(phase, "Inspect") }, null);
+        Func<IDisposable> register = delegate {
+            return (IDisposable)Activator.CreateInstance(filter, hidden | BindingFlags.Instance,
+                null, new object[] { run }, null);
+        };
+        var field = excel.GetField("filter", hidden | BindingFlags.Static);
+        using (var outer = register())
+        {
+            using (var inner = register()) Require(field.GetValue(null) == inner);
+            Require(field.GetValue(null) == outer);
+        }
+        Require(field.GetValue(null) == null);
+        Console.WriteLine("PASS bounded RPC refusals, modal veto and nested STA filter lifetime");
+    }
+
     static void Synthetic(Type excel, string target)
     {
         var check = Bind<PinRead>(excel, "VerifyPinned");
@@ -137,10 +169,11 @@ static class ExcelVerificationTest
         int writes = 0, reads = 0, staged = 0;
         string pin = null;
         DateTime stamp = DateTime.MinValue;
-        var recovery = publish(target, delegate(object books, string stage) {
+        Action<object, string> write = delegate(object books, string stage) {
             Require(++writes == 1);
             workbook(books, stage, rows, 2, true);
-        }, delegate(object books, string path) {
+        };
+        Action<object, string> read = delegate(object books, string path) {
             if (path != target && ++staged == 1)
                 throw new COMException("simulated busy stage", Busy);
             if (path == target && ++reads == 1)
@@ -151,7 +184,19 @@ static class ExcelVerificationTest
             }
             workbook(books, path, rows, 2, false);
             if (path != target) pin = Digest(path);
-        });
+        };
+        object recovery;
+        try { recovery = publish(target, write, read); }
+        catch (IOException failure)
+        {
+            // Same fixed, content-free evidence as the worker CLI. Include
+            // callback counts to distinguish injected refusals from COM errors.
+            var report = failure.GetType().GetMethod("Report", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (report == null) throw;
+            throw new InvalidOperationException(String.Format(
+                "Excel HRESULT=0x{0:X8} writes={1} stageReads={2} publishedReads={3} {4}",
+                failure.HResult, writes, staged, reads, report.Invoke(failure, null)), failure);
+        }
         Require(writes == 1 && staged == 2 && reads == 2);
         foreach (var name in new [] { "recoveredStageHresult", "recoveredReadHresult" })
             Require((int)recovery.GetType().GetField(name,
@@ -168,6 +213,7 @@ static class ExcelVerificationTest
         Directory.CreateDirectory(dir);
         try
         {
+            Refusals(excel);
             Synthetic(excel, Path.Combine(dir, "test.xlsx"));
             LockedInspect(Path.GetFullPath(args[0]), Path.Combine(dir, "test.xlsx"));
             if (args.Length == 2 && args[1] == "--excel")

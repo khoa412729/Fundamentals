@@ -22,7 +22,7 @@ class ViewportForm : Form, IMessageFilter
     readonly Dictionary<Control, Item> layout = new Dictionary<Control, Item>();
     readonly Dictionary<ComboBox, int> dropdowns = new Dictionary<ComboBox, int>();
     readonly Dictionary<Font, Font> scaledFonts = new Dictionary<Font, Font>();
-    Size initialClient, expandedClient, expandedMinimum;
+    Size initialClient, userClient, lastClient, expandedClient, expandedMinimum;
     int initialDpi, currentDpi;
     bool adjusting, filtering;
     double wheelX, wheelY;
@@ -37,7 +37,7 @@ class ViewportForm : Form, IMessageFilter
     void Snapshot()
     {
         initialDpi = currentDpi = (int)Math.Round(CurrentAutoScaleDimensions.Width);
-        initialClient = ClientSize;
+        initialClient = userClient = lastClient = ClientSize;
         foreach (Control c in Controls)
             layout.Add(c, new Item { Bounds = c.Bounds, Anchor = c.Anchor, Font = c.Font });
         Application.AddMessageFilter(this);
@@ -51,7 +51,6 @@ class ViewportForm : Form, IMessageFilter
         AutoScrollMinSize = Size.Empty;
         AutoScroll = false;
         ClientSize = expandedClient;
-        foreach (var entry in layout) entry.Key.Anchor = entry.Value.Anchor;
         MinimumSize = expandedMinimum;
         touch = null;
         wheelX = wheelY = 0;
@@ -61,6 +60,7 @@ class ViewportForm : Form, IMessageFilter
     {
         if (area.Width <= 0 || area.Height <= 0 || WindowState != FormWindowState.Normal) return;
         if (initialDpi == 0) Snapshot();
+        bool folded = AutoScroll;
         SuspendLayout();
         try
         {
@@ -80,6 +80,14 @@ class ViewportForm : Form, IMessageFilter
                 Math.Max(area.Top, Math.Min(Top, area.Bottom - Height)));
         }
         finally { ResumeLayout(true); }
+        if (folded && !AutoScroll) RestoreAnchors();
+    }
+
+    void RestoreAnchors()
+    {
+        // The Framework's anchor cache still references the old DisplayRectangle
+        // until layout has resumed. Rebind only after the new size settles.
+        foreach (var entry in layout) entry.Key.Anchor = entry.Value.Anchor;
     }
 
     internal void Retarget(int dpi, Rectangle suggested, Rectangle area)
@@ -98,8 +106,12 @@ class ViewportForm : Form, IMessageFilter
                     double ratio = (double)dpi / initialDpi;
                     Func<int, int> scale = n => (int)Math.Round(n * ratio);
                     int w = scale(initialClient.Width), h = scale(initialClient.Height);
-                    var target = new Size(Math.Max(w, (int)Math.Round(ClientSize.Width * (double)dpi / currentDpi)),
-                        Math.Max(h, (int)Math.Round(ClientSize.Height * (double)dpi / currentDpi)));
+                    // Only a real resize changes the user's preferred size. Never
+                    // derive a round trip from an already rounded destination.
+                    if (ClientSize != lastClient)
+                        userClient = new Size((int)Math.Round(ClientSize.Width * (double)initialDpi / currentDpi),
+                            (int)Math.Round(ClientSize.Height * (double)initialDpi / currentDpi));
+                    var target = new Size(Math.Max(w, scale(userClient.Width)), Math.Max(h, scale(userClient.Height)));
                     var oldFonts = new List<Font>(scaledFonts.Values);
                     scaledFonts.Clear();
                     // Use the original point sizes, expressed in the new window's
@@ -108,7 +120,8 @@ class ViewportForm : Form, IMessageFilter
                     {
                         Control c = pair.Key;
                         Font original = pair.Value.Font, font;
-                        if (!scaledFonts.TryGetValue(original, out font))
+                        if (dpi == initialDpi) font = original;
+                        else if (!scaledFonts.TryGetValue(original, out font))
                         {
                             font = new Font(original.FontFamily, original.SizeInPoints * dpi / 72f,
                                 original.Style, GraphicsUnit.Pixel);
@@ -131,7 +144,6 @@ class ViewportForm : Form, IMessageFilter
                         }
                         if ((a & AnchorStyles.Bottom) != 0) y += ClientSize.Height - h;
                         c.SetBounds(x, y, width, height);
-                        c.Anchor = a;
                     }
                     if (FormBorderStyle == FormBorderStyle.Sizable)
                         MinimumSize = SizeFromClientSize(new Size(w, h));
@@ -139,9 +151,11 @@ class ViewportForm : Form, IMessageFilter
                         pair.Key.DropDownWidth = Math.Max(1, (int)Math.Round(pair.Value * dpi / 96.0));
                     foreach (Font font in oldFonts) font.Dispose();
                     currentDpi = dpi;
+                    lastClient = ClientSize;
                     Location = suggested.Location;
                 }
                 finally { ResumeLayout(true); }
+                RestoreAnchors();
             }
             Fit(area);
         }
@@ -169,6 +183,8 @@ class ViewportForm : Form, IMessageFilter
         public ulong arguments;
         public uint extra;
     }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] static extern bool GetGestureInfo(IntPtr handle, ref GestureInfo info);
     [DllImport("user32.dll")] static extern bool CloseGestureInfoHandle(IntPtr handle);
 
@@ -214,10 +230,20 @@ class ViewportForm : Form, IMessageFilter
         if (c == null || c.FindForm() != this || !Enabled || !Visible) return false;
         var combo = c as ComboBox;
         if (combo != null && combo.DroppedDown) return false;
-        if (m.Msg == Wheel && (m.WParam.ToInt64() & 4) == 0)
+        if (m.Msg == Wheel && (m.WParam.ToInt64() & 12) == 0)
         {
-            var edit = c as TextBox;
-            if (edit != null && edit.Multiline) return false;
+            long xy = m.LParam.ToInt64();
+            var point = PointToClient(new Point(unchecked((short)xy), unchecked((short)(xy >> 16))));
+            if (!ClientRectangle.Contains(point)) return false;
+            var edit = GetChildAtPoint(point) as TextBox;
+            if (edit != null && edit.Multiline && edit.Enabled && edit.Visible)
+            {
+                if (edit == c) return false;
+                // This form's own hovered EDIT can scroll while another
+                // control keeps keyboard focus. Do not forward to other apps.
+                SendMessage(edit.Handle, m.Msg, m.WParam, m.LParam);
+                return true;
+            }
         }
         return ScrollMessage(ref m);
     }

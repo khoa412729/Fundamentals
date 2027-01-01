@@ -264,16 +264,17 @@ def run(exe, pin, monitor_type=Monitor):
                         if reply.get("error") == "ExcelFailure":
                             diagnostics[office_app].update(
                                 workerPhase=reply["phase"], workerMs=reply["workerMs"],
-                                phaseMs=reply["phaseMs"], published=reply["published"])
+                                phaseMs=reply["phaseMs"], published=reply["published"],
+                                modal=reply.get("modal"), comRetries=reply.get("comRetries"))
                     except (ValueError, AttributeError):
                         pass
             require(process.returncode == 0)
             if office_app:
                 phases[office_app] = "response"
             reply = json.loads(data)
-            if office_app == "excel" and "excelMs" in reply:
+            if office_app == "excel":
                 diagnostics[office_app].update({key: reply.get(key) for key in (
-                    "excelMs", "sharingRetries", "recoveredReadHresult", "recoveredStageHresult")})
+                    "engine", "excelMs", "comRetries", "sharingRetries", "recoveredReadHresult", "recoveredStageHresult")})
             return reply
 
     def idle():
@@ -326,7 +327,7 @@ def run(exe, pin, monitor_type=Monitor):
             monitor.sample()
             time.sleep(.02)
     row = monitor.summary(max(t[0] for t in intervals.values()), min(t[1] for t in intervals.values()))
-    if "excelMs" in diagnostics.get("excel", {}):
+    if "engine" in diagnostics.get("excel", {}):
         row["excel"] = diagnostics["excel"]
     row["elapsedMs"] = round((time.monotonic() - start) * 1000, 1)
     row["errors"] = {key: type(job.exception()).__name__ for key, job in jobs.items() if job.exception()}

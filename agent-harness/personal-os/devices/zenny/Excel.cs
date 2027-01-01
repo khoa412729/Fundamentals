@@ -16,8 +16,19 @@ internal static class Excel
 
     static object Invoke(object owner, string name, BindingFlags flags, params object[] args)
     {
-        return owner.GetType().InvokeMember(name, flags | BindingFlags.OptionalParamBinding,
-            null, owner, args, System.Globalization.CultureInfo.GetCultureInfo("en-US"));
+        try
+        {
+            return owner.GetType().InvokeMember(name, flags | BindingFlags.OptionalParamBinding,
+                null, owner, args, System.Globalization.CultureInfo.GetCultureInfo("en-US"));
+        }
+        catch (Exception error)
+        {
+            // Preserve the original HRESULT without letting a detected prompt
+            // trigger a new read session or another cleanup call.
+            if (filter != null && filter.HasDialog(IntPtr.Zero))
+                throw new InvalidOperationException("Excel dialog pending", error);
+            throw;
+        }
     }
 
     static void Release(object obj)
@@ -54,7 +65,7 @@ internal static class Excel
         return null;
     }
 
-    static string[][] Read(string source, out int columns)
+    internal static string[][] Read(string source, out int columns)
     {
         string text = new UTF8Encoding(false, true).GetString(File.ReadAllBytes(source));
         text = text.Replace("\r\n", "\n").Replace('\r', '\n');
@@ -68,7 +79,7 @@ internal static class Excel
         return rows;
     }
 
-    static string Column(int number)
+    internal static string Column(int number)
     {
         string result = "";
         while (number > 0)
@@ -281,10 +292,114 @@ internal static class Excel
         }
     }
 
+    // OLE calls this only for an RPC refusal, before the server accepts
+    // the call. No successful or ambiguous application operation is replayed.
+    static int RetryDelay(int rejection, int elapsedMs, int retries, bool modal)
+    {
+        if (modal || (rejection != 1 && rejection != 2) || elapsedMs < 0 ||
+            elapsedMs >= 2000 || retries >= 40) return -1;
+        return 100; // values below 100 request an immediate retry
+    }
+
+    [ComImport, Guid("00000016-0000-0000-C000-000000000046")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMessageFilter
+    {
+        [PreserveSig] int HandleInComingCall(int type, IntPtr caller, int elapsed, IntPtr info);
+        [PreserveSig] int RetryRejectedCall(IntPtr callee, int elapsed, int rejection);
+        [PreserveSig] int MessagePending(IntPtr callee, int elapsed, int type);
+    }
+
+    [ThreadStatic] static ExcelFilter filter;
+
+    [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
+    sealed class ExcelFilter : IMessageFilter, IDisposable
+    {
+        [DllImport("ole32.dll")]
+        static extern int CoRegisterMessageFilter(IMessageFilter next, out IMessageFilter previous);
+        [DllImport("ole32.dll")]
+        static extern int CoInitializeEx(IntPtr reserved, uint model);
+        [DllImport("ole32.dll")]
+        static extern void CoUninitialize();
+        delegate bool Visit(IntPtr window, IntPtr data);
+        [DllImport("user32.dll")]
+        static extern bool EnumWindows(Visit callback, IntPtr data);
+        [DllImport("user32.dll")]
+        static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+        [DllImport("user32.dll")]
+        static extern bool IsWindowVisible(IntPtr window);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern int GetClassName(IntPtr window, StringBuilder name, int size);
+
+        readonly Readback result;
+        readonly ExcelFilter outer;
+        readonly IMessageFilter previous;
+        uint pid;
+        internal bool blocked;
+
+        internal ExcelFilter(Readback run)
+        {
+            result = run;
+            outer = filter;
+            Marshal.ThrowExceptionForHR(CoInitializeEx(IntPtr.Zero, 2)); // STA
+            try
+            {
+                Marshal.ThrowExceptionForHR(CoRegisterMessageFilter(this, out previous));
+                filter = this;
+            }
+            catch { CoUninitialize(); throw; }
+        }
+
+        public void Dispose()
+        {
+            filter = outer;
+            IMessageFilter removed;
+            try { Marshal.ThrowExceptionForHR(CoRegisterMessageFilter(previous, out removed)); }
+            finally { CoUninitialize(); }
+        }
+
+        internal void Bind(object app)
+        {
+            var window = new IntPtr((int)Invoke(app, "Hwnd", Get));
+            GetWindowThreadProcessId(window, out pid);
+            if (HasDialog(IntPtr.Zero)) throw new InvalidOperationException("Excel dialog pending");
+        }
+
+        internal bool HasDialog(IntPtr callee)
+        {
+            if (blocked) return true;
+            // During startup the server's rejecting thread may be known
+            // before Application.Hwnd is available. Read only window classes.
+            uint thread = unchecked((uint)callee.ToInt64());
+            if (pid == 0 && thread == 0) return false;
+            EnumWindows(delegate(IntPtr window, IntPtr unused) {
+                uint process;
+                uint tid = GetWindowThreadProcessId(window, out process);
+                if ((pid != 0 ? process != pid : tid != thread) || !IsWindowVisible(window)) return true;
+                var name = new StringBuilder(64);
+                GetClassName(window, name, name.Capacity);
+                if (!String.Equals(name.ToString(), "NUIDialog", StringComparison.OrdinalIgnoreCase)) return true;
+                result.modal = blocked = true;
+                return false;
+            }, IntPtr.Zero);
+            return blocked;
+        }
+
+        public int HandleInComingCall(int type, IntPtr caller, int elapsed, IntPtr info) { return 0; }
+        public int MessagePending(IntPtr callee, int elapsed, int type) { return 2; }
+        public int RetryRejectedCall(IntPtr callee, int elapsed, int rejection)
+        {
+            int delay = RetryDelay(rejection, elapsed, result.comRetries, HasDialog(callee));
+            if (delay >= 0) result.comRetries++;
+            return delay;
+        }
+    }
+
     static void Finish(object owner, string operation, params object[] args)
     {
         try
         {
+            if (filter != null && filter.blocked) return;
             try { Invoke(owner, operation, Call, args); }
             catch (Exception error)
             {
@@ -302,24 +417,28 @@ internal static class Excel
         finally { Release(owner); }
     }
 
-    static void WithBooks(Action<object> action)
+    static void WithBooks(Readback result, Action<object> action)
     {
-        object app = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application", true));
-        object books = null;
-        try
+        using (var scope = new ExcelFilter(result))
         {
-            Invoke(app, "Visible", Set, false);
-            Invoke(app, "DisplayAlerts", Set, false);
-            Invoke(app, "ScreenUpdating", Set, false);
-            Invoke(app, "EnableEvents", Set, false);
-            Invoke(app, "AutomationSecurity", Set, 3);
-            books = Invoke(app, "Workbooks", Get);
-            action(books);
-        }
-        finally
-        {
-            Release(books);
-            Finish(app, "Quit");
+            object app = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application", true));
+            object books = null;
+            try
+            {
+                scope.Bind(app);
+                Invoke(app, "Visible", Set, false);
+                Invoke(app, "DisplayAlerts", Set, false);
+                Invoke(app, "ScreenUpdating", Set, false);
+                Invoke(app, "EnableEvents", Set, false);
+                Invoke(app, "AutomationSecurity", Set, 3);
+                books = Invoke(app, "Workbooks", Get);
+                action(books);
+            }
+            finally
+            {
+                Release(books);
+                Finish(app, "Quit");
+            }
         }
     }
 
@@ -333,7 +452,8 @@ internal static class Excel
         long start;
         internal int? recoveredReadHresult;
         internal int? recoveredStageHresult;
-        internal int sharingRetries;
+        internal int sharingRetries, comRetries;
+        internal bool modal;
 
         internal void Enter(Phase next)
         {
@@ -354,7 +474,7 @@ internal static class Excel
         {
             long now = clock.ElapsedMilliseconds;
             return new Office.ExcelFailure(phase, error.GetBaseException().HResult,
-                (int)now, (int)(now - start));
+                (int)now, (int)(now - start), modal, comRetries);
         }
     }
 
@@ -407,14 +527,14 @@ internal static class Excel
             {
                 try
                 {
-                    WithBooks(delegate(object books) {
+                    WithBooks(result, delegate(object books) {
                         result.Enter(Phase.Write);
                         write(books, stage);
                         result.Enter(Phase.StageRead);
                         held = OpenRead(stage, result);
                         digest = VerifyPinned(held, null, delegate(bool fresh) {
                             if (!fresh) verify(books, stage);
-                            else WithBooks(delegate(object other) { verify(other, stage); });
+                            else WithBooks(result, delegate(object other) { verify(other, stage); });
                         }, out result.recoveredStageHresult);
                         result.Enter(Phase.WriterClose);
                     });
@@ -427,7 +547,7 @@ internal static class Excel
             result.Enter(Phase.PublishedRead);
             using (var file = OpenRead(target, result))
                 VerifyPinned(file, digest, delegate {
-                    WithBooks(delegate(object books) { verify(books, target); });
+                    WithBooks(result, delegate(object books) { verify(books, target); });
                 }, out result.recoveredReadHresult);
             result.Complete();
             return result;
@@ -460,7 +580,7 @@ internal static class Excel
                     EditCell(books, path, address, desired, null, null);
                 });
             return new { status = "VERIFIED", row, column, result.recoveredReadHresult,
-                result.recoveredStageHresult, result.sharingRetries, excelMs = result.times };
+                result.recoveredStageHresult, result.sharingRetries, result.comRetries, excelMs = result.times };
         }
     }
 
@@ -482,7 +602,7 @@ internal static class Excel
             {
                 using (var file = OpenRead(target, result))
                     VerifyPinned(file, null, delegate {
-                        WithBooks(delegate(object books) { Workbook(books, target, rows, columns, false); });
+                        WithBooks(result, delegate(object books) { Workbook(books, target, rows, columns, false); });
                     }, out result.recoveredReadHresult);
                 result.Complete();
             }
@@ -493,6 +613,6 @@ internal static class Excel
                 delegate(object books, string path) { Workbook(books, path, rows, columns, true); },
                 delegate(object books, string path) { Workbook(books, path, rows, columns, false); });
         return new { status = "VERIFIED", rows = rows.Length, columns, inspect, result.recoveredReadHresult,
-            result.recoveredStageHresult, result.sharingRetries, excelMs = result.times };
+            result.recoveredStageHresult, result.sharingRetries, result.comRetries, excelMs = result.times };
     }
 }

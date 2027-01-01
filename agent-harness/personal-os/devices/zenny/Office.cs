@@ -23,25 +23,28 @@ internal static class Office
     internal sealed class ExcelFailure : IOException
     {
         readonly ExcelPhase phase;
-        readonly int workerMs, phaseMs;
-        internal ExcelFailure(ExcelPhase phase, int code, int workerMs, int phaseMs)
+        readonly int workerMs, phaseMs, comRetries;
+        readonly bool modal;
+        internal ExcelFailure(ExcelPhase phase, int code, int workerMs, int phaseMs, bool modal, int comRetries)
             : base("Excel worker failed")
         {
             this.phase = phase;
             this.workerMs = workerMs;
             this.phaseMs = phaseMs;
+            this.modal = modal;
+            this.comRetries = comRetries;
             HResult = code;
         }
 
         internal object Report()
         {
             return new { status = "FAILED", error = "ExcelFailure", code = HResult,
-                phase = phase.ToString(), workerMs, phaseMs, published = phase == ExcelPhase.PublishedRead };
+                phase = phase.ToString(), workerMs, phaseMs, modal, comRetries, published = phase == ExcelPhase.PublishedRead };
         }
 
         internal static ExcelFailure Read(Dictionary<string, object> row)
         {
-            object status, error, label, code, total, elapsed;
+            object status, error, label, code, total, elapsed, dialog, retries;
             ExcelPhase phase;
             if (row == null || !row.TryGetValue("status", out status) || !"FAILED".Equals(status) ||
                 !row.TryGetValue("error", out error) || !"ExcelFailure".Equals(error) ||
@@ -50,8 +53,10 @@ internal static class Office
                 !row.TryGetValue("code", out code) || !(code is int) ||
                 !row.TryGetValue("workerMs", out total) || !(total is int) ||
                 !row.TryGetValue("phaseMs", out elapsed) || !(elapsed is int) ||
+                !row.TryGetValue("modal", out dialog) || !(dialog is bool) ||
+                !row.TryGetValue("comRetries", out retries) || !(retries is int) || (int)retries < 0 ||
                 (int)elapsed < 0 || (int)total < (int)elapsed) return null;
-            return new ExcelFailure(phase, (int)code, (int)total, (int)elapsed);
+            return new ExcelFailure(phase, (int)code, (int)total, (int)elapsed, (bool)dialog, (int)retries);
         }
     }
 
@@ -112,7 +117,7 @@ internal static class Office
         switch (Path.GetExtension(target).ToLowerInvariant())
         {
             case ".docx": return Word.Document(source, target, inspect);
-            case ".xlsx": return Excel.Document(source, target, inspect);
+            case ".xlsx": return inspect ? Excel.Document(source, target, true) : Spreadsheet.Document(source, target);
             default: throw new ArgumentException("Expected .docx or .xlsx");
         }
     }

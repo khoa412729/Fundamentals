@@ -212,8 +212,7 @@ static class DashboardDesktopTest
                 Require(Math.Abs(((ComboBox)Field(form, "activity")).DropDownWidth - 538.0 * next / 96) <= 1,
                     "Transition dropdown " + next);
         }
-        Require(Math.Abs(form.ClientSize.Width - saved.Width) <= 2 &&
-            Math.Abs(form.ClientSize.Height - saved.Height) <= 2 && !form.AutoScroll,
+        Require(form.ClientSize == saved && !form.AutoScroll,
             "DPI round trip " + form.GetType().Name + " expected " + saved + " got " + form.ClientSize);
     }
 
@@ -229,6 +228,11 @@ static class DashboardDesktopTest
         Message(form, 0x20a, -120 << 16, xy);
         Require(fractional < 0 && Math.Abs(form.AutoScrollPosition.Y - fractional) <= 1,
             "Fractional vertical wheel " + fractional + " vs " + form.AutoScrollPosition.Y);
+        form.AutoScrollPosition = Point.Empty;
+        var routed = System.Windows.Forms.Message.Create(Field(form, "result").Handle, 0x20a,
+            new IntPtr(-120 << 16), new IntPtr(xy));
+        Require(((IMessageFilter)form).PreFilterMessage(ref routed) && form.AutoScrollPosition.Y == fractional,
+            "Scroll the panel outside the focused report");
         Message(form, 0x20e, 30 << 16, xy);
         int horizontal = form.AutoScrollPosition.X;
         Require(horizontal < 0 && form.AutoScrollPosition.Y == fractional, "Horizontal wheel");
