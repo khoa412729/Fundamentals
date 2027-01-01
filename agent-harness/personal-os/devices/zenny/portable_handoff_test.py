@@ -22,7 +22,7 @@ def call(*args, expected):
     assert not result.stderr and PRIVATE.encode() not in result.stdout
     body = json.loads(result.stdout)
     assert body["status"] in expected, body
-    ok = body["status"] in ("PREPARED", "IMPORTED", "ACKNOWLEDGED")
+    ok = body["status"] in ("PREPARED", "IMPORTED", "VERIFIED", "ACKNOWLEDGED")
     assert result.returncode == (0 if ok else 1)
     if not ok:
         assert set(body) == {"status"}
@@ -56,6 +56,9 @@ def round_trip(root):
     call(*receive, expected={"PIN_MISMATCH"})
     assert not output.exists()
     incoming.write_bytes(packet.read_bytes())
+    verify = ("verify", *receive[1:])
+    call(*verify, expected={"MISSING_CLAIM"})
+    assert not output.exists()
     imported = call(*receive, expected={"IMPORTED"})
     target, ack = output / "report.tsv", output / "ack.json"
     assert target.read_bytes() == src.read_bytes() and imported["ackSha256"] == sha(ack)
@@ -65,11 +68,24 @@ def round_trip(root):
     assert call(*confirm, expected={"ACKNOWLEDGED"})["sha256"] == sha(src)
 
     before = snapshot(packet, target, ack)
+    claim = output / ".packet.sha256"
+    original = claim.read_bytes()
+    assert call(*verify, expected={"VERIFIED"}) == dict(imported, status="VERIFIED")
+    call("verify", incoming, pin, "zenny", output, expected={"WRONG_RECIPIENT"})
+    call("verify", incoming, "a" * 64, "poco", output, expected={"PIN_MISMATCH"})
+    claim.write_bytes(b"other claim")
+    call(*verify, expected={"CONFLICT"})
+    claim.unlink()
+    call(*verify, expected={"MISSING_CLAIM"})
+    assert not claim.exists()
+    claim.write_bytes(original)
     assert call(*prepare, expected={"PREPARED"}) == prepared
     assert call(*receive, expected={"IMPORTED"}) == imported
     assert snapshot(packet, target, ack) == before
     # Model interruption just before ack publication. The report is preserved.
     ack.unlink()
+    call(*verify, expected={"MISSING_ACK"})
+    assert not ack.exists()
     assert call(*receive, expected={"IMPORTED"}) == imported
     assert snapshot(packet, target) == before[:2] and sha(ack) == sha(returned)
 
@@ -80,9 +96,11 @@ def round_trip(root):
     returned.write_bytes(b"{}")
     call(*confirm, expected={"PIN_MISMATCH"})
     target.write_bytes(b"edited")
+    call(*verify, expected={"CONFLICT"})
     call(*receive, expected={"CONFLICT"})
     assert target.read_bytes() == b"edited"
     target.unlink()
+    call(*verify, expected={"MISSING_REPORT"})
     call(*receive, expected={"CONFLICT"})
     assert not target.exists()
     src.write_bytes(b"revised")

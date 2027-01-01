@@ -1,4 +1,5 @@
 """Pass the built EXE on Windows for real status and inspect-plan calls."""
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -8,6 +9,7 @@ import tempfile
 from unittest.mock import patch
 
 import deployment_audit as audit
+import runtime_audit
 
 
 VERSION = re.search(r'const string Version = "([^"]+)"',
@@ -73,6 +75,73 @@ def exercise(root, exe):
     assert report["inspectMatch"] == (exe is None)
 
 
+def runtime_checks(folder):
+    root = folder / "ZennyHarness"
+    worker = folder / "ZennyUniversalAgent"
+    root.mkdir()
+    worker.mkdir()
+    live = root / "ZennyHarness.exe"
+    prior = root / "ZennyHarness.exe.previous"
+    live.write_bytes(b"current")
+    prior.write_bytes(b"rollback")
+    interpreter = folder / "python.exe"
+    interpreter.write_bytes(b"python")
+    config = root / "python.path"
+    config.write_bytes(str(interpreter).encode())
+    backend = worker / "child_backend.py"
+    backend.write_bytes(b"dispatcher")
+    module = worker / "module"
+    module.write_bytes(b"module")
+    parent = worker / "manifest.json"
+    child = worker / "child-manifest.json"
+    for path in (parent, child):
+        path.write_bytes(json.dumps({"pins": {str(module): audit.digest(module)}}).encode())
+    legacy = worker / "agent.py"
+    legacy.write_bytes(b"legacy")
+    pins = [hashlib.sha256(config.read_bytes()).hexdigest(), *map(audit.digest, (interpreter, parent, child, backend))]
+    meta = {p: dict(sha256=audit.digest(p), pins=pins, version=ver,
+                    samePath=1, predatesFile=1, inaccessible=0)
+            for p, ver in ((live, VERSION), (prior, "0.22.0"))}
+
+    def observe(expected):
+        result = audit.audit(root, None, VERSION, observe=True, previous_version="0.22.0")
+        assert result["status"] == expected, result
+        assert str(folder) not in json.dumps(result)
+        return result
+
+    with patch.object(audit, "invoke", side_effect=AssertionError("unexpected launch")), \
+            patch.object(runtime_audit, "metadata", side_effect=meta.get):
+        summary = observe("PARTIAL")
+        assert summary["anchor"] == "LOCAL_ONLY" and summary["worker"] == "NOT_QUERIED"
+        assert summary["runtime"]["process"]["predatesFile"] == 1
+        assert summary["runtime"]["process"]["loadedBytes"] == "UNVERIFIED"
+        for path in (config, interpreter, backend, parent, child, module, live, prior):
+            old = path.read_bytes()
+            path.write_bytes(old + b"changed")
+            observe("FAILED")
+            path.write_bytes(old)
+        # Two builds can report the same version and require different worker files.
+        meta[prior].update(version=VERSION, pins=[*pins[:3], "f" * 64, pins[4]])
+        incompatible = audit.audit(root, None, VERSION, observe=True, previous_version=VERSION)
+        assert incompatible["status"] == "FAILED" and incompatible["rollback"]["versionMatch"]
+        assert incompatible["rollback"]["child-manifest.json"] is False
+        assert "child-manifest.jsonFiles" not in incompatible["rollback"]
+        assert incompatible["rollback"]["child_backend.py"] is True
+        meta[prior]["version"] = "wrong"
+        observe("FAILED")
+        meta[prior].update(version="0.22.0", pins=pins[:2] + [audit.digest(legacy)])
+        assert observe("PARTIAL")["rollback"]["profile"] == "LEGACY"
+        legacy.unlink()
+        observe("FAILED")
+        meta[prior]["pins"] = []
+        observe("FAILED")
+        # Replacing the image and local indications together still conflicts with an external pin.
+        good = audit.digest(live)
+        live.write_bytes(b"substitute")
+        meta[live]["sha256"] = audit.digest(live)
+        assert audit.audit(root, good, VERSION, runtime=True)["live"] == "CONFLICT"
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="Zenny audit ") as folder:
         if len(sys.argv) > 1:
@@ -80,4 +149,10 @@ if __name__ == "__main__":
         else:
             with patch.object(audit, "invoke", success):
                 exercise(Path(folder), None)
+    with tempfile.TemporaryDirectory() as folder:
+        runtime_checks(Path(folder).resolve())
+    with patch.object(runtime_audit, "powershell", side_effect=OSError()):
+        assert runtime_audit.posture() == "UNKNOWN"
+    with patch.object(runtime_audit, "powershell", return_value={"secureBoot": "UNKNOWN", "build": 1}):
+        assert runtime_audit.posture() == {"secureBoot": "UNKNOWN", "build": 1}
     print("PASS deployment audit", "native" if len(sys.argv) > 1 else "mock")

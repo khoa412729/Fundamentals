@@ -54,6 +54,18 @@ or prove a later effect. Use one private output directory per packet. After
 interruption reuse the same packet, pin and directory. A different transfer
 requires a fresh packet path. Conflicting outputs are preserved.
 
+To reconcile without recreating an absent file, use the matching Python
+reader directly on either host. The installed EXE does not expose this verb.
+
+```text
+python -I -B portable_handoff.py verify PACKET PACKET_SHA256 poco OUTPUT_DIR
+```
+
+The command checks the recipient, packet claim, acknowledgement and current
+report bytes. Missing evidence and conflicts stay visible. A verified result
+says nothing about peer authentication, subsequent access or file safety.
+Keep using trusted local directories and a separately authenticated channel.
+
 ## Continuity checks
 
 - [DashboardDesktopTest](DashboardDesktopTest.cs) targets controls with window
@@ -394,6 +406,8 @@ interrupted, inspect the files again before using the same digest. Retain
 displaced images and staging directories until reconciled. A previous image
 may already match the restored executable. No client settings are changed.
 
+### Checking a release and its runtime
+
 For a read-only release check from the matching trusted checkout run
 `python -B deployment_audit.py DIRECTORY LIVE_SHA256 VERSION --previous PRIOR_SHA256`.
 Use the install result and the independently recorded pre-upgrade hash.
@@ -411,6 +425,42 @@ diagnostic unavailable. A change to the interpreter or agent requires
 refreshing the reviewed pins. Tool discovery reflects the filtered worker environment. The secondary agent’s Python imports and the OS account still need
 their own protection. Child environment filtering limits inheritance, with
 no claim of same-account isolation.
+
+For a configured Windows installation add the runtime checks from the
+same trusted source. Use an independently reviewed Python and Windows
+PowerShell. Keep the previous build's version and SHA-256 in a separate
+trusted record. Two builds with identical versions can require different
+runtime files.
+
+```text
+python -EsB deployment_audit.py DIRECTORY LIVE_SHA256 VERSION --runtime --previous PRIOR_SHA256 --previous-version PRIOR_VERSION
+python -EsB deployment_audit.py DIRECTORY VERSION --observe --previous-version PRIOR_VERSION --posture
+```
+
+The first form adds reflection-only inspection of embedded bindings before
+the existing EXE probes. It checks the interpreter path and bytes, the
+legacy dispatcher or both manifests and their files plus the integrated
+backend. An unconfigured build cannot satisfy this runtime check. Compare
+both images with the current dependencies before a swap. A conflict may
+require restoring the earlier dependencies and notices alongside the image.
+Never take pins from an unreviewed package.
+
+The second form checks local consistency only. It skips EXE execution,
+notice comparison and worker queries. Without independent anchors it
+returns at most PARTIAL and a nonzero exit code. Both forms require trusted
+local directories, manifests and an ordinary filesystem. Reparse points
+in runtime paths are rejected. A matching process path does not establish
+what is loaded. A process predating the installed file may have retained an
+older image. Check actual worker state separately after verifying the inputs.
+Signature verification, prior notices and reproducible build evidence
+remain independent of this check.
+
+Optional `--posture` projects native security indicators separately from
+the deployment verdict. It changes no settings. Missing access or commands
+leave UNKNOWN. The latest reported hotfix and update service state cannot
+establish patch coverage. The extension counters cover only the Windows
+Chrome and Edge force-install policy lists. No browser profile is read.
+Active grants remain unverified. Run these checks on demand.
 
 ### 0.10.0 hardware and report workflows
 
