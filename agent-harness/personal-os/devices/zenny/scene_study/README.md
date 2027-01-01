@@ -55,3 +55,15 @@ For just the vector pass use `node study.cjs dock.json NEW_DIRECTORY`.
 - The companion [Krita workflow](../ART-STUDIO.md#reference-guided-corrections-optional-source-tool)
   covers ArtKrit and PainterlyBrush. Use registered views for retouching.
   Different poses or camera angles need compositional review first.
+
+## Independent review
+
+- Run `node study_test.cjs` to check palette, IDs and two clamp placements.
+- Run Godot with `--headless --path . --script impact_test.gd` to check timing.
+- Run Blender with `-b PATH_TO_STUDY.blend --python-exit-code 1 -P inspect_model.py`.
+  For the dock, expect both soles in contact. Bounding boxes detect possible
+  clipping or penetration. They cannot establish surface contact on curved meshes.
+- Run `python -B critique.py TARGET.png STUDY.png` with the retouch dependencies.
+  Each field reports mean, maximum and one peak location in pixels from top left.
+  Edge strength compares lightness gradients. Chroma plane measures distance
+  in Lab a/b. These cues identify places to inspect, not aesthetic scores.
