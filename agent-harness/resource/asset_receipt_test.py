@@ -1,5 +1,7 @@
 """Local dry runs and aggregate-only GitHub fixtures. Never contact a provider."""
+import concurrent.futures
 import datetime as dt
+import io
 import json
 import os
 from pathlib import Path
@@ -7,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 import asset_receipt as assets
@@ -151,6 +154,202 @@ class Assets(unittest.TestCase):
             self.assertEqual(receipt.stat().st_mode & 0o777, 0o600)
         self.assertNotEqual(self.cli(*args, "NOTICE.txt", "--receipt", receipt).returncode, 0)
         self.assertEqual(set(self.root.iterdir()), {self.repo, receipt})
+
+    def test_versions_and_bulk_edits(self):
+        names = ["README.md", "checkpoint.json"] + [f"bài/{i}.txt" for i in range(15)]
+        (self.repo / "bài").mkdir()
+        snapshots = []
+        for version in (1, 2):
+            expected = {name: f"Bài {i}, bản {version}\r\n".encode() for i, name in enumerate(names)}
+            expected["checkpoint.json"] = json.dumps({"revision": version, "sent": False}).encode()
+            for name, data in expected.items():
+                (self.repo / name).write_bytes(data)
+            package = self.root / f"v{version}.zip"
+            proof = assets.backup(self.repo, names, [], package)
+            self.assertEqual(proof["selected"], len(names))
+            self.assertFalse(proof["encrypted"])
+            snapshots.append((package, proof["archive_sha256"], expected))
+        for name in names:
+            (self.repo / name).write_text("unrelated bulk change")
+        self.repo.rename(self.root / "unavailable")
+        for package, anchor, expected in snapshots:
+            target = self.root / package.stem
+            self.assertEqual(assets.restore(package, anchor, target)["status"], "tree_verified")
+            for name, data in expected.items():
+                self.assertEqual((target / name).read_bytes(), data)
+            self.assertFalse(json.loads((target / "checkpoint.json").read_text())["sent"])
+            self.assertFalse((target / "notes.txt").exists())
+            (target / "README.md").write_text("later edits")
+            with self.assertRaises(ValueError):
+                assets.restore(package, anchor, target, verify_only=True)
+            with self.assertRaises(FileExistsError):
+                assets.restore(package, anchor, target)
+            self.assertEqual((target / "README.md").read_text(), "later edits")
+        self.assertEqual((self.root / "unavailable" / "README.md").read_text(), "unrelated bulk change")
+
+    def test_interruption_and_lost_ack(self):
+        package = self.root / "snapshot.zip"
+        names = ["README.md", "NOTICE.txt"]
+        anchor = assets.backup(self.repo, names, [], package)["archive_sha256"]
+        target = self.root / "partial"
+        create = assets.create_private
+
+        def interrupted(path, data):
+            if path.name == "README.md":
+                raise OSError
+            create(path, data)
+
+        with patch.object(assets, "create_private", side_effect=interrupted):
+            with self.assertRaises(OSError):
+                assets.restore(package, anchor, target)
+        self.assertEqual((target / "NOTICE.txt").read_text(), "notice")
+        with self.assertRaises(ValueError):
+            assets.restore(package, anchor, target, verify_only=True)
+        with self.assertRaises(FileExistsError):
+            assets.restore(package, anchor, target)
+        good = self.root / "recovered"
+        with patch.object(assets, "verify_tree", side_effect=OSError):
+            with self.assertRaises(OSError):
+                assets.restore(package, anchor, good)
+        self.assertEqual(assets.restore(package, anchor, good, verify_only=True)["status"], "tree_verified")
+        (good / "extra").write_text("separate work")
+        with self.assertRaises(KeyError):
+            assets.restore(package, anchor, good, verify_only=True)
+        self.assertEqual((good / "extra").read_text(), "separate work")
+        with self.assertRaises(FileExistsError):
+            assets.backup(self.repo, names, [], package)
+        self.assertEqual(assets.file_digest(package), anchor)
+
+    def test_single_writer(self):
+        package = self.root / "snapshot.zip"
+        target = self.root / "new"
+        anchor = assets.backup(self.repo, ["README.md"], [], package)["archive_sha256"]
+
+        def recover():
+            try:
+                return assets.restore(package, anchor, target)["status"]
+            except FileExistsError:
+                return "reserved"
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as workers:
+            attempts = [workers.submit(recover) for _ in range(2)]
+            self.assertEqual(sorted(job.result() for job in attempts), ["reserved", "tree_verified"])
+
+    def test_recovery_rejections(self):
+        package = self.root / "generation.zip"
+        linked = self.repo / "redirect"
+        linked.symlink_to(self.root, target_is_directory=True)
+        (self.root / "outside.txt").write_text("outside")
+        for name in ("redirect/outside.txt", "../outside.txt", "linked", "public.txt", "old.zip"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                assets.backup(self.repo, [name], [], package)
+            self.assertFalse(package.exists())
+        receipt = self.root / "summary"
+        blocked = self.cli("backup", self.repo, "public.txt", "--archive", package, "--receipt", receipt)
+        self.assertNotEqual(blocked.returncode, 0)
+        self.assertFalse(receipt.exists())
+        self.assertNotIn(b"public.txt", blocked.stderr + blocked.stdout)
+        proof = assets.backup(self.repo, ["README.md"], [], package)
+        anchor = proof["archive_sha256"]
+        (self.repo / "README.md").write_text("changed copy")
+        other = self.root / "later.zip"
+        forged = assets.backup(self.repo, ["README.md"], [], other)
+        self.assertNotEqual(forged["archive_sha256"], anchor)
+        # Same-location log and archive can both be replaced. The independent pin survives.
+        receipt.write_text(json.dumps(forged))
+        with self.assertRaises(ValueError):
+            assets.restore(other, anchor, self.root / "wrong")
+        self.assertFalse((self.root / "wrong").exists())
+        other.write_bytes(other.read_bytes()[:-8])
+        with self.assertRaises(ValueError):
+            assets.restore(other, forged["archive_sha256"], self.root / "bad")
+        with self.assertRaises(ValueError):
+            assets.restore(package, anchor, linked / "escape")
+        self.assertFalse((self.root / "escape").exists())
+
+    def test_untrusted_zip_and_time(self):
+        meta = dict(format="selected-v1", commit=None, captured="2999-01-01T00:00:00+00:00", opaque=0)
+        for name in ("../escape", "README.md"):
+            raw, _ = assets.package_files({name: b"report"}, json.dumps(meta).encode())
+            archive = self.root / "test.zip"
+            archive.write_bytes(raw)
+            if name == "../escape":
+                with self.assertRaises(ValueError):
+                    assets.restore(archive, assets.digest(raw), self.root / "outside")
+            else:
+                status = assets.restore(archive, assets.digest(raw), verify_only=True)
+                self.assertEqual(status["age_seconds"], assets.UNKNOWN)
+        self.assertFalse((self.root / "escape").exists())
+
+    def test_opaque_documents(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as package:
+            package.writestr("word/document.xml", "<document/>")
+        original = data.getvalue()
+        path = self.repo / "draft.docx"
+        path.write_bytes(original)
+        archive = self.root / "reviewed.zip"
+        proof = assets.backup(self.repo, [], [(path.name, assets.digest(original))], archive)
+        self.assertEqual(proof["opaque"], 1)
+        target = self.root / "doc"
+        assets.restore(archive, proof["archive_sha256"], target)
+        self.assertEqual((target / path.name).read_bytes(), original)
+        for raw in (original + b"changed", b"not an Office document"):
+            path.write_bytes(raw)
+            with self.assertRaises(ValueError):
+                assets.backup(self.repo, [], [(path.name, assets.digest(original))], self.root / "bad")
+        with self.assertRaises(zipfile.BadZipFile):
+            assets.backup(self.repo, [], [(path.name, assets.file_digest(path))], self.root / "bad")
+
+    def test_clean_offline_restart(self):
+        # The isolated boot copy models an independently retained verifier. No Git, Node,
+        # user profile or network endpoint is needed by the restore and application steps.
+        resources = Path(assets.__file__).resolve().parent
+        repo = resources.parents[1]
+        commit = assets.git(repo, "rev-parse", "HEAD").decode().strip()
+        tools = ["agent-harness/resource/observation-receipt.py",
+                 "agent-harness/personal-os/devices/zenny/portable_handoff.py", "agent-harness/resource/OFFLINE-RECOVERY.md"]
+        archive, proof = self.root / "tools.zip", self.root / "receipt.json"
+        saved = self.cli("backup", repo, *tools, "--pin", commit, "--archive", archive, "--receipt", proof)
+        self.assertEqual(saved.returncode, 0, saved.stderr)
+        meta = json.loads(proof.read_text())
+        self.assertEqual(meta["commit"], commit)
+        self.assertNotIn(meta["archive_sha256"].encode(), saved.stdout)
+        anchor = meta["archive_sha256"]
+        proof.unlink()
+        boot = self.root / "boot"
+        boot.mkdir()
+        for name in ("asset_receipt.py", "git-copy-receipt.py", "instruction-receipt.py"):
+            (boot / name).write_bytes((resources / name).read_bytes())
+
+        def clean(tool, *args):
+            raw = subprocess.check_output([sys.executable, "-I", "-S", "-B", tool, *args],
+                                          env={"PATH": ""}, cwd=self.root)
+            return json.loads(raw)
+
+        out = self.root / "clean"
+        result = clean(boot / "asset_receipt.py", "restore", archive, "--expected", anchor, "--destination", out)
+        self.assertEqual(result["status"], "tree_verified")
+        verified = clean(boot / "asset_receipt.py", "verify-backup", archive, "--expected", anchor,
+                         "--destination", out)
+        self.assertEqual(verified["status"], "tree_verified")
+        for tool in tools:
+            original = assets.git(repo, "cat-file", "blob", commit + ":" + tool)
+            self.assertEqual((out / tool).read_bytes(), original)
+        report = self.root / "job.txt"
+        report.write_text("prepared only\n")
+        status = clean(out / tools[0], "inspect", report, "--metadata-only", "--source", "job")
+        self.assertEqual(status["line_count"], 1)
+        packet = self.root / "packet.json"
+        prepared = clean(out / tools[1], "prepare", report, status["sha256"], "poco", packet)
+        receiver = self.root / "receiver"
+        command = [out / tools[1], "import", packet, prepared["packetSha256"], "poco", receiver]
+        received = clean(*command)
+        self.assertEqual(received, clean(*command))
+        ack = clean(out / tools[1], "ack", packet, prepared["packetSha256"],
+                    receiver / "ack.json", received["ackSha256"])
+        self.assertEqual(ack["status"], "ACKNOWLEDGED")
+        self.assertEqual((receiver / "report.txt").read_bytes(), report.read_bytes())
 
     def test_fingerprints(self):
         artifact = self.repo / "README.md"

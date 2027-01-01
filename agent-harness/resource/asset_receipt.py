@@ -1,8 +1,9 @@
-"""On-demand, read-only exposure inventory, public export rehearsal and comparison."""
+"""On-demand inventory, public export rehearsal and private local recovery."""
 import argparse
 import base64
 import collections
 import datetime as dt
+import errno
 import hashlib
 import importlib.util
 import io
@@ -14,6 +15,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unicodedata
 import zipfile
 
@@ -168,7 +170,8 @@ def safe_member(name):
     for part in name.split("/"):
         if (not part or part.startswith(".") or part.endswith((" ", ".")) or
                 re.search(r'[\\:<>?"|*\x00-\x1f\x7f]', part) or
-                re.match(r"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", part, re.I)):
+                re.match(r"^(con|prn|aux|nul|conin\$|conout\$|com\d|lpt\d) *(\.|$)",
+                         unicodedata.normalize("NFKC", part), re.I)):
             raise ValueError("non-portable archive name")
     return unicodedata.normalize("NFC", name).casefold()
 
@@ -272,55 +275,81 @@ def history(repo, pin, cache):
                 shallow=git(repo, "rev-parse", "--is-shallow-repository").strip() == b"true")
 
 
-def preview(repo, pin, selected):
-    rows = source(repo, pin)
-    entries = {name: (mode, obj) for name, mode, _, obj in rows}
+def validate_names(selected):
     names = {safe_member(name) for name in selected}
     if not selected or len(names) != len(selected) or any(
             parent.as_posix() in names for name in names for parent in Path(name).parents):
         raise ValueError("empty or duplicate")
+
+
+def selected_blobs(repo, pin, selected):
+    validate_names(selected)
+    rows = source(repo, pin)
+    entries = {name: (mode, obj) for name, mode, _, obj in rows}
     files = {}
     for name in sorted(selected):
         mode, obj = entries[name]
         if mode not in ("100644", "100755"):
             raise ValueError("unsupported Git object")
         files[name] = git(repo, "cat-file", "blob", obj)
-    check_content(files)
+    return files, len(rows) - len(files)
+
+
+def package_files(files, comment=b""):
     manifest = {}
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        for name, data in files.items():
+        archive.comment = comment
+        for name, data in sorted(files.items()):
             manifest[name] = digest(data)
             member = zipfile.ZipInfo(name)  # fixed epoch, no original host, permissions or author
             member.create_system = 0
             member.external_attr = 32
             archive.writestr(member, data)
     with zipfile.ZipFile(buffer) as archive:
-        if archive.comment or archive.namelist() != sorted(selected):
+        if archive.comment != comment or archive.namelist() != sorted(files):
             raise ValueError("unexpected archive entries")
         for item in archive.infolist():
             if item.extra or item.comment or digest(archive.read(item)) != manifest[item.filename]:
                 raise ValueError("archive contents changed")
-    return dict(commit=pin, selected=len(manifest), excluded=len(rows) - len(manifest),
-                archive_sha256=digest(buffer.getvalue()), members=manifest, dry_run=True)
+    return buffer.getvalue(), manifest
 
 
-def file_digest(path):
+def preview(repo, pin, selected):
+    files, excluded = selected_blobs(repo, pin, selected)
+    check_content(files)
+    raw, manifest = package_files(files)
+    return dict(commit=pin, selected=len(files), excluded=excluded,
+                archive_sha256=digest(raw), members=manifest, dry_run=True)
+
+
+def reparse(info):
+    return getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+
+
+def read_regular(path, *, contents=False):
     info = path.lstat()
-    if not stat.S_ISREG(info.st_mode):
+    if not stat.S_ISREG(info.st_mode) or reparse(info):
         raise ValueError("expected regular file")
     with os.fdopen(os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) |
-                          getattr(os, "O_BINARY", 0)), "rb") as handle:
+                          getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0)), "rb") as handle:
         opened = os.fstat(handle.fileno())
         if not copies.opened_same_file(info, opened):
             raise ValueError("changed input")
-        h = hashlib.sha256()
-        for block in iter(lambda: handle.read(1024 * 1024), b""):
-            h.update(block)
+        if contents:
+            data = handle.read()
+        else:
+            h = hashlib.sha256()
+            for block in iter(lambda: handle.read(1024 * 1024), b""):
+                h.update(block)
         if (copies.file_stamp(opened) != copies.file_stamp(os.fstat(handle.fileno()))
                 or copies.file_stamp(info) != copies.file_stamp(path.lstat())):
             raise ValueError("changed input")
-        return h.hexdigest()
+        return (data, copies.file_stamp(info)) if contents else h.hexdigest()
+
+
+def file_digest(path):
+    return read_regular(path)
 
 
 def fingerprint(repo, pin, release, artifact, expected, source_path=None):
@@ -363,16 +392,35 @@ def decoy_lab():
                 false_positives=sum(label in matches for label in ("preview", "scanner", "ordinary")))
 
 
+def create_private(path, data):
+    flags = os.O_CREAT | os.O_WRONLY | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(path, flags, 0o600), "wb") as output:
+        output.write(data)
+        output.flush()
+        os.fsync(output.fileno())
+
+
 def write_private(path, result, refresh=False):
     # Use an owner-controlled directory outside version control.
-    tmp = tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False)
+    data = result if isinstance(result, bytes) else json.dumps(result, sort_keys=True).encode()
+    tmp = tempfile.NamedTemporaryFile("wb", dir=path.parent, delete=False)
     try:
         with tmp:
-            json.dump(result, tmp, sort_keys=True)
+            tmp.write(data)
+            tmp.flush()
+            os.fsync(tmp.fileno())
         if refresh:
             os.replace(tmp.name, path)
+        elif os.name == "nt":
+            os.rename(tmp.name, path)  # On Windows, fails if the destination exists.
         else:
-            os.link(tmp.name, path)  # never replace an unrelated concurrent writer
+            try:
+                os.link(tmp.name, path)  # never replace an unrelated concurrent writer
+            except OSError as error:
+                if error.errno not in (errno.EPERM, errno.EOPNOTSUPP):
+                    raise
+                # Removable media without hard links. Never consume an interrupted copy without its pin.
+                create_private(path, data)
     finally:
         Path(tmp.name).unlink(missing_ok=True)
 
@@ -384,10 +432,169 @@ def private_output(path):
         raise ValueError("keep private results outside Git")
 
 
+def local_path(path, *, outside_git=False):
+    """Use a caller-controlled parent with no linked or reparse components."""
+    path = path.absolute()
+    if ".." in path.parts or (os.name == "nt" and (
+            not re.fullmatch("[A-Za-z]:", path.drive) or ":" in str(path)[2:])):
+        raise ValueError("unsafe local path")
+    for parent in reversed(path.parents):
+        info = parent.lstat()
+        if not stat.S_ISDIR(info.st_mode) or reparse(info):
+            raise ValueError("unsafe directory")
+        if outside_git and os.path.lexists(parent / ".git"):
+            raise ValueError("use an independent location")
+    return path
+
+
+def local_selection(root, names):
+    validate_names(names)
+    files, stamps = {}, {}
+    for name in names:
+        path = local_path(root / name)
+        if path.lstat().st_nlink != 1:
+            raise ValueError("linked input")
+        files[name], stamps[name] = read_regular(path, contents=True)
+    for name in names:
+        if stamps[name] != copies.file_stamp(local_path(root / name).lstat()):
+            raise ValueError("changed during capture")
+    return files
+
+
+def check_snapshot(files, documents):
+    # Opaque documents need independent byte pins. Never override a BLOCKED signal.
+    for (name, data), verdict in zip(files.items(), scan(files), strict=True):
+        if name not in documents:
+            if verdict != "CLEAN":
+                raise ValueError("sensitive or unsupported input")
+            continue
+        if verdict != "UNSUPPORTED" or documents[name] != digest(data):
+            raise ValueError("unreviewed document")
+        suffix = Path(name).suffix.lower()
+        if suffix == ".pdf":
+            if not data.startswith(b"%PDF-"):
+                raise ValueError("expected PDF")
+        else:
+            entry = {".docx": "word/document.xml", ".xlsx": "xl/workbook.xml"}[suffix]
+            with zipfile.ZipFile(io.BytesIO(data)) as package:
+                package.getinfo(entry)
+
+
+def backup(root, paths, documents, archive, pin=None):
+    archive = local_path(archive, outside_git=True)
+    if os.path.lexists(archive):
+        raise FileExistsError()
+    captured = dt.datetime.now(dt.timezone.utc).isoformat()
+    names = list(paths) + [name for name, _ in documents]
+    if pin is None:
+        files = local_selection(root, names)
+    else:
+        files, _ = selected_blobs(root, pin, names)
+    check_snapshot(files, dict(documents))
+    meta = dict(format="selected-v1", commit=pin, captured=captured, opaque=len(documents))
+    raw, _ = package_files(files, json.dumps(meta, sort_keys=True).encode("ascii"))
+    expected = digest(raw)
+    write_private(archive, raw)
+    if file_digest(archive) != expected:
+        raise ValueError("backup changed")
+    return dict(**meta, archive_sha256=expected, selected=len(files), bytes=len(raw),
+                clock="local_unverified", independent_copy=UNKNOWN, encrypted=False)
+
+
+def open_backup(archive, expected):
+    # Require a separately retained pin and check the exact bytes before parsing any ZIP data.
+    if not SHA256.fullmatch(expected):
+        raise ValueError("missing independent pin")
+    raw, _ = read_regular(local_path(archive), contents=True)
+    if digest(raw) != expected:
+        raise ValueError("wrong backup")
+    with zipfile.ZipFile(io.BytesIO(raw)) as package:
+        meta = json.loads(package.comment)
+        if (set(meta) != {"format", "commit", "captured", "opaque"} or meta["format"] != "selected-v1"
+                or (meta["commit"] is not None and not instructions.PIN.fullmatch(meta["commit"]))
+                or type(meta["opaque"]) is not int or not 0 <= meta["opaque"] <= len(package.infolist())):
+            raise ValueError("unexpected metadata")
+        captured = dt.datetime.fromisoformat(meta["captured"])
+        age = (dt.datetime.now(dt.timezone.utc) - captured).total_seconds()
+        validate_names(package.namelist())
+        contents = {}
+        for entry in package.infolist():
+            if (entry.filename != entry.orig_filename or entry.external_attr != 32 or entry.extra
+                    or entry.comment or entry.create_system != 0 or entry.flag_bits & ~0x800
+                    or entry.compress_type != zipfile.ZIP_STORED or entry.compress_size != entry.file_size):
+                raise ValueError("unexpected member")
+            contents[entry.filename] = package.read(entry)
+    return dict(selected=len(contents), opaque=meta["opaque"], clock="local_unverified",
+                age_seconds=int(age) if age >= 0 else UNKNOWN), contents
+
+
+def verify_tree(root, files):
+    """Confirm bytes, membership and regular-file types, including after a lost acknowledgement."""
+    local_path(root / "probe", outside_git=True)
+    files_left = set(files)
+    dirs_left = {parent.as_posix() for name in files for parent in Path(name).parents if parent != Path(".")}
+
+    def fail(error):
+        raise error
+
+    for current, dirs, children in os.walk(root, onerror=fail):
+        for directory in dirs:
+            child = Path(current) / directory
+            info = child.lstat()
+            if not stat.S_ISDIR(info.st_mode) or reparse(info):
+                raise ValueError("linked destination")
+            dirs_left.remove(child.relative_to(root).as_posix())
+        for name in children:
+            child = Path(current) / name
+            key = child.relative_to(root).as_posix()
+            files_left.remove(key)
+            if child.lstat().st_nlink != 1 or file_digest(local_path(child)) != digest(files[key]):
+                raise ValueError("changed output")
+    if files_left or dirs_left:
+        raise ValueError("missing output")
+
+
+def restore(archive, expected, destination=None, *, verify_only=False):
+    result, files = open_backup(archive, expected)
+    if destination is None:
+        if not verify_only:
+            raise ValueError("missing destination")
+        return dict(**result, status="archive_verified")
+    root = local_path(destination, outside_git=True)
+    if not verify_only:
+        # Reserve the new directory exclusively. Leave interrupted work for reconciliation.
+        root.mkdir(mode=0o700)
+        for name, data in files.items():
+            target = root / name
+            for parent in reversed(Path(name).parents):
+                if parent != Path("."):
+                    local_path(root / parent).mkdir(mode=0o700, exist_ok=True)
+            create_private(local_path(target), data)
+    verify_tree(root, files)
+    return dict(**result, status="tree_verified")
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "Invalid arguments. See --help.\n")
+
+
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = Parser(description=__doc__)
     commands = p.add_subparsers(dest="cmd", required=True)
     commands.add_parser("decoy-lab")
+    save = commands.add_parser("backup", help="save a selection to a new private ZIP")
+    save.add_argument("root", type=Path)
+    save.add_argument("paths", nargs="*")
+    save.add_argument("--pin", help="use original blobs from this full Git commit instead of local edits")
+    save.add_argument("--document", nargs=2, metavar=("NAME", "SHA256"), action="append", default=[])
+    save.add_argument("--archive", type=Path, required=True)
+    save.add_argument("--receipt", type=Path, required=True)
+    for mode in ("restore", "verify-backup"):
+        load = commands.add_parser(mode)
+        load.add_argument("archive", type=Path)
+        load.add_argument("--expected", required=True, help="independently retained ZIP SHA-256")
+        load.add_argument("--destination", type=Path, required=mode == "restore")
     cmd = {k: commands.add_parser(k) for k in ("inventory", "history", "preview", "fingerprint", "compare")}
     for name, sub in cmd.items():
         if name != "compare":
@@ -409,7 +616,20 @@ def main():
     if args.cmd == "decoy-lab":
         print(json.dumps(decoy_lab()))
         return
-    private_output(args.receipt)
+    if args.cmd in ("verify-backup", "restore"):
+        started = time.monotonic()
+        result = restore(args.archive, args.expected, args.destination, verify_only=args.cmd == "verify-backup")
+        print(json.dumps(dict(**result, elapsed_seconds=round(time.monotonic() - started, 4))))
+        return
+    if args.cmd == "backup":
+        os.environ["GIT_NO_LAZY_FETCH"] = "1"
+        local_path(args.receipt, outside_git=True)
+        if args.receipt.absolute() == args.archive.absolute():
+            raise ValueError("separate backup and receipt")
+        if os.path.lexists(args.receipt):
+            raise FileExistsError()
+    else:
+        private_output(args.receipt)
     old = None
     if args.receipt.exists():
         if args.cmd != "inventory" or not args.github or not args.receipt.is_file():
@@ -417,7 +637,9 @@ def main():
         old = json.loads(args.receipt.read_text())
         if old.get("kind") != "inventory" or old.get("github") != args.github:
             raise ValueError("unrelated receipt")
-    if args.cmd == "inventory":
+    if args.cmd == "backup":
+        result = backup(args.root, args.paths, args.document, args.archive, args.pin)
+    elif args.cmd == "inventory":
         result = survey(args.repo, args.pin, args.audience, args.github, old)
     elif args.cmd == "history":
         os.environ["GIT_NO_LAZY_FETCH"] = "1"
@@ -448,5 +670,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, subprocess.SubprocessError,
+            zipfile.BadZipFile, zipfile.LargeZipFile, OverflowError, RecursionError):
         sys.exit("Cannot complete asset check. Verify selection, content, source pins and local access.")
