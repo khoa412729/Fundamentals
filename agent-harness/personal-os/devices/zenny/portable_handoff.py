@@ -2,6 +2,7 @@
 
     prepare SOURCE SOURCE_SHA256 poco|zenny PACKET.json
     import PACKET.json PACKET_SHA256 poco|zenny OUTPUT_DIR
+    verify PACKET.json PACKET_SHA256 poco|zenny OUTPUT_DIR
     ack PACKET.json PACKET_SHA256 ACK.json ACK_SHA256
 
 Send exact packet bytes to the named device. Return OUTPUT_DIR/ack.json to
@@ -151,6 +152,23 @@ def receipt(meta):
     return encode(dict(meta, status="MATCH"))
 
 
+def confirm(root, meta, data):
+    # A receipt alone cannot establish that these are still the delivered bytes.
+    proof = receipt(meta)
+    require(matches(local(root / ".packet.sha256"), meta["packetSha256"].encode("ascii")), "MISSING_CLAIM")
+    require(matches(local(root / "ack.json"), proof), "MISSING_ACK")
+    require(matches(local(root / ("report." + meta["format"])), data), "MISSING_REPORT")
+    return dict(meta, ackSha256=digest(proof))
+
+
+def verify(path, pin, recipient, directory):
+    meta, data = unpack(read(local(path), pin))
+    require(meta["recipient"] == recipient, "WRONG_RECIPIENT")
+    root = local(directory)
+    require(root.exists(), "MISSING_CLAIM")
+    return dict(confirm(root, meta, data), status="VERIFIED")
+
+
 def receive(path, pin, recipient, directory):
     meta, data = unpack(read(local(path), pin))
     require(meta["recipient"] == recipient, "WRONG_RECIPIENT")
@@ -168,8 +186,10 @@ def receive(path, pin, recipient, directory):
     publish(root / ".packet.sha256", meta["packetSha256"].encode("ascii"))
     publish(target, data)
     publish(ack, proof)
-    require(matches(target, data), "RECONCILE")
-    return dict(meta, status="IMPORTED", ackSha256=digest(proof))
+    try:
+        return dict(confirm(root, meta, data), status="IMPORTED")
+    except (OSError, Rejected):
+        raise Rejected("RECONCILE") from None
 
 
 def acknowledge(path, pin, ack, ack_pin):
@@ -185,6 +205,7 @@ def main():
     for name, function, fields in (
         ("prepare", prepare, "source source_pin recipient path"),
         ("import", receive, "path pin recipient directory"),
+        ("verify", verify, "path pin recipient directory"),
         ("ack", acknowledge, "path pin ack ack_pin"),
     ):
         command = commands.add_parser(name)
@@ -202,7 +223,7 @@ def main():
     except OSError:
         result = dict(status="IO_ERROR")
     print(json.dumps(result, sort_keys=True))
-    return 0 if result["status"] in ("PREPARED", "IMPORTED", "ACKNOWLEDGED") else 1
+    return 0 if result["status"] in ("PREPARED", "IMPORTED", "VERIFIED", "ACKNOWLEDGED") else 1
 
 
 if __name__ == "__main__":

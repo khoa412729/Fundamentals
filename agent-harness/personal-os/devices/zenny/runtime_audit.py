@@ -1,0 +1,196 @@
+"""Inspect Windows runtime bindings without executing the EXE, Python or worker under review."""
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+
+# Windows PowerShell supports reflection-only loading. Inspect the exact pinned bytes,
+# even if an installer swaps a file during the query. Never import modules from the app.
+INSPECT = r"""
+$ErrorActionPreference = 'Stop'
+$source = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::In.ReadToEnd()))
+$item = Get-Item -LiteralPath $source
+$bytes = [IO.File]::ReadAllBytes($source)
+$sha = [Security.Cryptography.SHA256]::Create()
+try { $pin = [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-', '').ToLowerInvariant() }
+finally { $sha.Dispose() }
+$assembly = [Reflection.Assembly]::ReflectionOnlyLoad($bytes)
+$stream = $assembly.GetManifestResourceStream('diagnostics.pins')
+$pins = @()
+if ($null -ne $stream) {
+    $reader = [IO.StreamReader]::new($stream)
+    try { $pins = @($reader.ReadToEnd().Split(' ')) } finally { $reader.Dispose() }
+}
+$samePath = $predates = $unknown = 0
+if ($item.Name -eq 'ZennyHarness.exe') {
+    foreach ($p in Get-Process -Name ZennyHarness -ErrorAction SilentlyContinue) {
+        try {
+            if (!$p.Path) { $unknown++ }
+            elseif ($p.Path -eq $item.FullName) {
+                $samePath++
+                if ($p.StartTime.ToUniversalTime() -lt $item.LastWriteTimeUtc) { $predates++ }
+            }
+        } catch { $unknown++ }
+    }
+}
+@{ sha256=$pin; version=$assembly.GetName().Version.ToString(3); pins=$pins;
+   samePath=$samePath; predatesFile=$predates; inaccessible=$unknown } | ConvertTo-Json -Compress
+"""
+
+
+def powershell(script, data=b""):
+    if os.name != "nt":
+        raise OSError("requires Windows")
+    shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    result = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command", script],
+                            cwd=shell.parent, input=data,
+                            capture_output=True, check=True, timeout=45)
+    return json.loads(result.stdout)
+
+
+def metadata(image):
+    return powershell(INSPECT, base64.b64encode(str(image).encode()))
+
+
+def regular(path):
+    if not path.is_absolute() or ".." in path.parts:
+        raise ValueError("absolute path required")
+    if os.name == "nt" and (not re.fullmatch("[a-zA-Z]:", path.drive) or ":" in str(path)[2:]):
+        raise ValueError("local paths only")
+    for part in (*reversed(path.parents), path):
+        info = part.lstat()
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError("indirect file")
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError("ordinary file required")
+
+
+def unique(items):
+    table = dict(items)
+    if len(items) != len(table):
+        raise ValueError("duplicate field")
+    return table
+
+
+def verify_manifest(data, check):
+    pins = json.loads(data, object_pairs_hook=unique)["pins"]
+    if not isinstance(pins, dict) or not pins:
+        raise ValueError("missing dependency pins")
+    matched = 0
+    for name, pin in pins.items():
+        if not isinstance(pin, str) or not re.fullmatch("[a-fA-F0-9]{64}", pin):
+            raise ValueError("invalid dependency pin")
+        path = Path(name)
+        regular(path)
+        matched += check(path, pin.lower()) == "MATCH"
+    return {"total": len(pins), "matched": matched}
+
+
+def bindings(image, expected, version, check):
+    regular(image)
+    meta = metadata(image)
+    pins = meta["pins"]
+    if meta["sha256"] != expected or check(image, expected) != "MATCH":
+        raise ValueError("image changed")
+    if not isinstance(pins, list) or any(not re.fullmatch("[a-f0-9]{64}", p) for p in pins):
+        raise ValueError("invalid binding")
+    result = dict(status="CONFLICT", version=meta["version"], versionMatch=meta["version"] == version,
+                  profile={0:"STANDALONE", 3:"LEGACY", 5:"INTEGRATED"}.get(len(pins), "UNKNOWN"))
+    if image.name == "ZennyHarness.exe":
+        result["process"] = dict(samePath=meta["samePath"], predatesFile=meta["predatesFile"],
+                                 inaccessible=meta["inaccessible"], loadedBytes="UNVERIFIED")
+    if not result["versionMatch"] or len(pins) not in (3, 5):
+        return result
+    root = image.parent
+    runtime = root.parent / "ZennyUniversalAgent"
+    config = root / "python.path"
+    regular(config)
+    text = config.read_text(encoding="utf-8-sig").strip()
+    result["interpreterPath"] = hashlib.sha256(text.encode()).hexdigest() == pins[0]
+    if not result["interpreterPath"]:
+        return result
+    interpreter = Path(text)
+    regular(interpreter)
+    result["interpreter"] = check(interpreter, pins[1])
+    if result["interpreter"] != "MATCH":
+        return result
+    files = ("agent.py",) if len(pins) == 3 else ("manifest.json", "child-manifest.json", "child_backend.py")
+    consistent = True
+    for name, expected_file in zip(files, pins[2:]):
+        path = runtime / name
+        regular(path)
+        data = path.read_bytes()
+        result[name] = hashlib.sha256(data).hexdigest() == expected_file
+        if not result[name]:
+            consistent = False
+            continue  # A changed manifest is never a source of paths.
+        if name.endswith(".json"):
+            report = result[name + "Files"] = verify_manifest(data, check)
+            if report["total"] != report["matched"]:
+                consistent = False
+    if consistent:
+        result["status"] = "MATCH"
+    return result
+
+
+# Return only fixed labels and native state. No names, paths, exclusions, keys,
+# process arguments, extension identifiers or browser profile reads.
+POSTURE = r"""
+$ErrorActionPreference = 'Stop'
+$WarningPreference = 'SilentlyContinue'
+$ProgressPreference = 'SilentlyContinue'
+function Read-Signal([scriptblock] $Read) {
+    try {
+        $v = & $Read
+        if ($null -ne $v) { return $v }
+    } catch {}
+    return 'UNKNOWN'
+}
+$signals = [ordered]@{}
+$signals.build = [Environment]::OSVersion.Version.Build
+$signals.defender = Read-Signal {
+    Get-MpComputerStatus | Select-Object AntivirusEnabled,RealTimeProtectionEnabled,
+        AMServiceEnabled,IsTamperProtected,AntivirusSignatureAge
+}
+$signals.controlledFolderAccess = Read-Signal { (Get-MpPreference).EnableControlledFolderAccess }
+$signals.firewall = Read-Signal {
+    Get-NetFirewallProfile -PolicyStore ActiveStore |
+        Select-Object Name,Enabled,DefaultInboundAction,DefaultOutboundAction
+}
+$signals.systemDriveProtection = Read-Signal {
+    $filter = "DriveLetter='$env:SystemDrive'"
+    $ns = 'root/CIMV2/Security/MicrosoftVolumeEncryption'
+    (Get-CimInstance -Namespace $ns -ClassName Win32_EncryptableVolume -Filter $filter -Property ProtectionStatus).ProtectionStatus
+}
+$signals.secureBoot = Read-Signal { Confirm-SecureBootUEFI }
+$signals.latestReportedHotfixDay = Read-Signal {
+    $latest = Get-HotFix | Where-Object InstalledOn | Sort-Object InstalledOn -Descending |
+              Select-Object -First 1 -ExpandProperty InstalledOn
+    $latest.ToString('yyyy-MM-dd')
+}
+$signals.updateService = Read-Signal { (Get-Service -Name wuauserv).Status.ToString() }
+$signals.forcedExtensionPolicyEntries = @{}
+foreach ($browser in 'Google\Chrome','Microsoft\Edge') {
+    foreach ($hive in 'HKLM','HKCU') {
+        $key = $browser.Split('\')[-1] + '_' + $hive
+        $signals.forcedExtensionPolicyEntries[$key] = Read-Signal {
+            $path = $hive + ':\SOFTWARE\Policies\' + $browser + '\ExtensionInstallForcelist'
+            if (Test-Path -LiteralPath $path) { (Get-Item -LiteralPath $path).ValueCount }
+            else { 0 }
+        }
+    }
+}
+$signals.activeExtensionGrants = 'UNVERIFIED'
+$signals | ConvertTo-Json -Compress -Depth 4
+"""
+
+
+def posture():
+    try:
+        return powershell(POSTURE)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return "UNKNOWN"

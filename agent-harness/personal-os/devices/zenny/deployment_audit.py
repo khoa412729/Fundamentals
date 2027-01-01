@@ -66,7 +66,17 @@ def invoke(exe, *args):
     return result.returncode, body
 
 
-def audit(directory, live_sha256, version, previous=None):
+def audit(directory, live_sha256, version, previous=None, runtime=False,
+          previous_version=None, observe=False):
+    if observe:
+        if live_sha256 is not None or previous is not None:
+            raise ValueError("observations cannot replace independent pins")
+        runtime = True
+    elif not live_sha256 or not version:
+        raise ValueError("missing pin or version")
+    if previous_version and not (previous or observe):
+        raise ValueError("previous version needs a pin")
+
     if any(not re.fullmatch("[0-9a-fA-F]{64}", pin)
            for pin in (live_sha256, previous) if pin is not None):
         raise ValueError("invalid pin")
@@ -76,6 +86,10 @@ def audit(directory, live_sha256, version, previous=None):
     live = root / "ZennyHarness.exe"
     prior = root / "ZennyHarness.exe.previous"
     recovery = root / "ZennyHarness.exe.recovery"
+    if observe:
+        live_sha256 = digest(live)
+        if previous_version:
+            previous = digest(prior)
     notices = root / ("notices-" + live_sha256.upper())
     pins = {live: live_sha256.lower()}
     if previous is not None:
@@ -85,7 +99,30 @@ def audit(directory, live_sha256, version, previous=None):
                   previous=check(prior, pins.get(prior)), recovery=recovery_state(recovery))
     if report["live"] != "MATCH" or report["recovery"] != "ABSENT":
         return report
+    report["anchor"] = "LOCAL_ONLY" if observe else "CALLER_PIN"
     try:
+        if runtime or previous_version:
+            from runtime_audit import bindings
+            report["runtime"] = bindings(live, pins[live], version, check)
+            if report["runtime"]["status"] != "MATCH":
+                return report
+            if previous_version:
+                if report["previous"] != "MATCH":
+                    return report
+                report["rollback"] = bindings(prior, pins[prior], previous_version, check)
+                if report["rollback"]["status"] != "MATCH":
+                    return report
+            report["worker"] = "NOT_QUERIED"
+            if observe:
+                # No independent anchor. Only establish local consistency. Never launch the EXE.
+                report.update(status="PARTIAL", live=check(live, pins[live]),
+                              previous=check(prior, pins.get(prior)), recovery=recovery_state(recovery))
+                if (report["live"] != "MATCH" or report["recovery"] != "ABSENT" or
+                        (previous_version and report["previous"] != "MATCH")):
+                    report["status"] = "FAILED"
+                return report
+            if (check(live, pins[live]) != "MATCH" or recovery_state(recovery) != "ABSENT"):
+                return report
         plain(notices, directory=True)
         pins.update((notices / name, digest(SOURCE / name)) for name in NOTICES)
         with tempfile.TemporaryDirectory() as folder:
@@ -119,7 +156,11 @@ def audit(directory, live_sha256, version, previous=None):
                 report["status"] = "VERIFIED"
             elif report["previous"] == "UNVERIFIED":
                 report["status"] = "PARTIAL"
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        if (runtime or previous_version) and report["status"] == "VERIFIED":
+            process = report["runtime"]["process"]
+            if process["predatesFile"] or process["inaccessible"]:
+                report["status"] = "PARTIAL"
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
         report["error"] = type(exc).__name__
     return report
 
@@ -127,14 +168,22 @@ def audit(directory, live_sha256, version, previous=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("live_sha256")
+    parser.add_argument("live_sha256", nargs="?")
     parser.add_argument("version")
     parser.add_argument("--previous", help="expected rollback SHA-256")
+    parser.add_argument("--runtime", action="store_true", help="also check the embedded runtime and dependencies")
+    parser.add_argument("--previous-version", help="check the rollback image with the current dependencies")
+    parser.add_argument("--observe", action="store_true", help="Windows local consistency only, omit SHA arguments")
+    parser.add_argument("--posture", action="store_true", help="project Windows security indicators separately")
     args = parser.parse_args()
+    include_posture = vars(args).pop("posture")
     try:
         report = audit(**vars(args))
     except (OSError, ValueError) as exc:
         report = dict(status="FAILED", error=type(exc).__name__)
+    if include_posture:
+        from runtime_audit import posture
+        report["posture"] = posture()
     print(json.dumps(report, sort_keys=True))
     return 0 if report["status"] == "VERIFIED" else 1
 

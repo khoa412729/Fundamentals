@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 
+import deployment_audit
+
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -63,6 +65,11 @@ print(json.dumps({"status":"VERIFIED","state":{"live":False,"health":{"state":"S
                     "-RuntimePins", pins], check=True, timeout=90)
     assert not flag.exists()
     before = digest(exe)
+    checked = deployment_audit.audit(app, before, call("native-status")["version"], runtime=True)
+    assert checked["status"] == "VERIFIED", checked
+    assert checked["runtime"]["profile"] == "INTEGRATED"
+    assert checked["runtime"]["child-manifest.jsonFiles"] == dict(total=1, matched=1)
+    assert not flag.exists()
     unbound = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File", installer,
                               "-Directory", app], capture_output=True, timeout=90)
     assert unbound.returncode and digest(exe) == before and not flag.exists()
