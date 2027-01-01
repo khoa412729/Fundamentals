@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import wave
 
+import art_media
 import art_play
 
 
@@ -37,10 +38,69 @@ class PlayStudy(unittest.TestCase):
 
     def test_invalid_settings(self):
         for bad in [{"speed": float("inf")}, {"frames": False}, {"mines": [[]]},
+                    {"shots": [[42, 0, 0, 0]]}, {"shots": [[4, 0, 1, 0], [2, 0, 1, 0]]},
+                    {"trail_seconds": -1}, {"impact_hold": float("nan")}, {"relay_tone": 20000},
                     {"relays": []}, {"script": "arbitrary"}, {"signal": "123xy5"}]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 art_play.game(self.root / "bad", bad)
         self.assertFalse((self.root / "bad").exists())
+
+    def make_clip(self, name, count=10, rate=1000, channels=1):
+        with wave.open(str(self.root / name), "wb") as wav:
+            wav.setparams((channels, 2, rate, count, "NONE", "PCM"))
+            wav.writeframes(struct.pack("<h", 30000) * count * channels)
+
+    def render(self, *cues):
+        plan = self.root / "mix.json"
+        plan.write_text(json.dumps({"cues": cues}))
+        return art_media.mix(plan, self.root, self.root / "out")
+
+    def samples(self, name):
+        with wave.open(str(self.root / "out" / name)) as wav:
+            self.assertEqual(wav.getnchannels(), 2)
+            return list(struct.iter_unpack("<hh", wav.readframes(wav.getnframes())))
+
+    def test_mixer_headroom_and_stems(self):
+        self.make_clip("mono.wav", 9000)
+        self.make_clip("stereo.wav", 9000, channels=2)
+        report = self.render({"file": "mono.wav", "offset": -.003, "automation": [[0, 0, -1]]},
+                             {"file": "stereo.wav"})
+        self.assertEqual(report["frames"], 9003)
+        self.assertAlmostEqual(report["origin"], -.003)
+        self.assertLess(report["gain"], 1)
+        self.assertEqual(report["pre_mix_overs"], 8997)
+        self.assertLessEqual(report["sample_peaks"]["mix.wav"], 10 ** (-1/20))
+        a, b = [self.samples(cue["stem"]) for cue in report["cues"]]
+        result = self.samples("mix.wav")
+        self.assertEqual([len(a), len(b), len(result)], [9003]*3)
+        self.assertEqual(b[:3], [(0, 0)] * 3)
+        self.assertEqual(result[-1][0], result[-1][1])
+        self.assertGreater(result[-1][0], 0)
+        for i in (0, 3, 8192, 8999, 9002):
+            for j in (0, 1):
+                self.assertAlmostEqual(a[i][j] + b[i][j], result[i][j], delta=1)
+
+    def test_automation_and_fades(self):
+        self.make_clip("a.wav")
+        self.render({"file": "a.wav", "automation": [[0, 0, -1], [.008, -6, 1]],
+                     "fade_in": .002, "fade_out": .001})
+        data = self.samples("mix.wav")
+        self.assertEqual(data[0], (0, 0))
+        self.assertGreater(data[1][0], data[1][1])
+        self.assertEqual(data[4][0], data[4][1])
+        self.assertAlmostEqual(data[4][0], 30000 * 10**(-3/20) / 2**.5, delta=1)
+        self.assertEqual(data[8], (0, round(30000 * 10**(-6/20))))
+        self.assertEqual(data[-1], (0, 0))
+
+    def test_bad_mix(self):
+        self.make_clip("a.wav")
+        self.make_clip("b.wav", rate=2000)
+        for cue in [{"file": "../a.wav"}, {"file": "b.wav"}, {"file": "a.wav", "pan": 2},
+                    {"file": "a.wav", "automation": [[0, 0, -2]]},
+                    {"file": "a.wav", "automation": [[1, 0, -1], [0, 0, 1]]}]:
+            with self.subTest(cue=cue), self.assertRaises(ValueError):
+                self.render({"file": "a.wav"}, cue)
+        self.assertFalse((self.root / "out").exists())
 
     def test_viewer(self):
         glb = self.root / "in.glb"

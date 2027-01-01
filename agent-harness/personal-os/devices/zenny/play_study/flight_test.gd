@@ -38,6 +38,9 @@ func run():
     current_scene = flight
     await process_frame
     await snapshot("launch")
+    var close_up := false
+    var held := false
+    var pilot_safe := true
     # Navigate with real input actions and physics. Deliberately strike one mine.
     var index := 0
     for i in 1200:
@@ -53,6 +56,10 @@ func run():
         else:
             Input.action_release("ui_accept")
         await physics_frame
+        var screen: Vector2 = (flight.ship.position - flight.rig.position - flight.rig.offset) * flight.rig.zoom + Vector2(480,270)
+        pilot_safe = pilot_safe and Rect2(40,80,880,395).has_point(screen)
+        held = held or flight.hold > 0
+        close_up = close_up or flight.rig.zoom.x > 1.08
         if flight.get_node("Relay").playing:
             notes.pickup = true
         if flight.get_node("Impact").playing:
@@ -65,7 +72,7 @@ func run():
         if flight.hit > 0 and flight.hit < .6 and not notes.has("spark"):
             notes.spark = true
             await snapshot("impact")
-        if flight.rig.position.x > 480 and flight.rig.zoom.x < .98 and not notes.has("lead"):
+        if index == 4 and flight.throttle > .40 and flight.rig.position.x > 480 and flight.rig.zoom.x < .98 and not notes.has("lead"):
             notes.lead = true
             await snapshot("boost")
     steer(Vector2.ZERO)
@@ -73,8 +80,14 @@ func run():
     for event in ["pickup", "impact", "relay", "recoil", "spark", "lead"]:
         check(notes.get(event, false), event)
     check(flight.done() and flight.hull == 2, "win after one collision")
-    for i in 45:
+    for i in maxi(45, ceili((flight.config.trail_seconds + .1) * 60)):
         await physics_frame
+    if "--signal-test" in OS.get_cmdline_user_args():
+        check(held and close_up and pilot_safe, "camera, framing and contact hold")
+        var reverse: Vector3 = flight.shot(820)
+        check(is_equal_approx(flight.shot(168).y, 1.06), "reverse cue")
+        check(reverse.is_equal_approx(flight.shot(820)), "reversible cue")
+    check(flight.wake.is_empty(), "timed wake expiry")
     await snapshot("finish")
     print("Flight ", "failed" if failed else "passed", "  ", notes, "  hull ", flight.hull, "  relays ",flight.collected)
     flight.get_node("Relay").stop()
