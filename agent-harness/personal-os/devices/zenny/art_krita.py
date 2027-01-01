@@ -137,6 +137,16 @@ def paint(root):
         if key not in layers:
             layers[key] = doc.createNode(key, 'paintlayer')
             group.addChildNode(layers[key], None)
+            if key in p.get('layerStyles', {}):
+                style = p['layerStyles'][key]
+                node = layers[key]
+                opacity = round(255 * style.get('opacity', 1))
+                mode = style.get('blend', 'normal')
+                node.setBlendingMode(mode)
+                node.setOpacity(opacity)
+                doc.waitForDone()
+                require(node.blendingMode() == mode and node.opacity() == opacity, 'layer readback')
+                report.setdefault('layerStyles', {})[key] = dict(blend=mode,opacityByte=opacity)
         node = layers[key]
         if doc.activeNode().uniqueId() != node.uniqueId():
             doc.setActiveNode(node)

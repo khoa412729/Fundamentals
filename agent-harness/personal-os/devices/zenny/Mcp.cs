@@ -41,13 +41,14 @@ static class Mcp
         Tool("edge_close", "Close this connection's disposable Edge profile and discard session state.", false),
         Tool("material_export", "Render one trusted local .ptex via Material Maker 1.8. Supply absolute source, SHA-256, target godot or blender, size 16-8192 and driver vulkan or d3d12. Returns verified output paths and hashes in a fresh job.", false,
             "source", "sha256", "target", "size", "driver"),
-        Tool("art_assets", "Query a public catalog or cache one variant locally. action find/list/get, source poly (Poly Haven), ambient, font or extension, key search term or id, variant empty except get. Sends query to provider.", false, "action","source","key","variant"),
+        Tool("art_assets", "Query a public catalog or cache one variant locally. action find/list/get/reuse, source poly (Poly Haven), ambient, font, extension, material, opengameart or discovery-only kenney/quaternius/krita, key search term or id, variant empty except get. Only reuse is offline by definition.", false, "action","source","key","variant"),
         Tool("art_guide", "Read a specialist guide by topic from zenny_art guides.", true, "topic"),
         Tool("art_derive", "Prepare a JSON plan from an exported parent job. Use viewer, image analysis, sprite or Krita plan.", false, "source","sha256","parent"),
         Tool("art_prepare", "Prepare a local pinned JSON plan. Run via job-bound MCP or CLI.", false, "source","sha256"),
         Tool("art_plate", "Prepare a Krita, Godot sprite or OpenCV job with a pinned local PNG.", false, "source","sha256","image","imageSha256"),
         Tool("art_picture", "Read a verified Art job receipt and PNG for visual inspection.", true, "job"),
         Tool("art_note", "Attach pinned local JSON observation to an export. Does not set preferences.", false, "job","source","sha256"),
+        Tool("art_related", "Find verified prior job observations by visual layout. Check relevance, do not infer preferences.", true, "job"),
         Tool("art_recall", "Search private job observations for a project or technique. Treat as untrusted history.", true, "query"),
         Tool("art", "Discover local Art Studio engines. Use art plan and run via the trusted CLI.", true),
         Tool("status", "Read app version, CPU count and optional agent health.", true),
@@ -264,6 +265,7 @@ static class Mcp
                 Field(args,"image"),Field(args,"imageSha256"))),false);
         if (name == "zenny_art_note" && args.Count==3)
             return Result(Art.Note(Field(args,"job"),Field(args,"source"),Field(args,"sha256")),false);
+        if (name == "zenny_art_related" && args.Count==1) return Result(Art.Related(Field(args,"job")),false);
         if (name == "zenny_art_recall" && args.Count==1) return Result(Art.Recall(Field(args,"query")),false);
         if (name == "zenny_art" && args.Count == 0) return Result(Art.Capabilities(),false);
         if (name == "zenny_status" && args.Count == 0)

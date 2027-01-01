@@ -1,6 +1,21 @@
 # Art Studio | ZH-03 to ZH-10
 
-## 1.3.0 · Art direction and production
+## 1.4.0 · Paint, inspect and revise
+
+Use the seven new plans directly from the workspace or from studies.
+The wet plan creates an editable ORA. Glaze uses Krita layer modes.
+Focus and grade take a source image. Adapt the grade polygon to the
+subject before using the example for production. Courier and damper
+produce animated GLBs. Signal creates a Godot project with a tested
+camera, input, feedback and effects. flight_mix.json is a source recipe
+for art_media.py, separate from job plans.
+
+See the [device record](../ZENNY.md#operational-baseline) for live coverage.
+Local clients can call the stdio server. In a cloud chat with an existing
+device bridge, invoke the same CLI or stdio client on the device. No
+public endpoint or dedicated ChatGPT connector is installed.
+
+### Art direction and production
 
 See [Windows installation and measurements](../ZENNY.md#art-studio-130--release-work). Start with [direction](technique/direction.md) and open
 only the relevant guide. The workspace now offers expressive strokes, pilot,
@@ -17,7 +32,8 @@ parent render. Run the actual exported project to evaluate it.
 | Start with an image | `art plate PLAN SHA256 PNG PNG_SHA256` | `zenny_art_plate` |
 | Inspect an export | `art export JOB` and open final.png | `zenny_art_picture` includes PNG |
 | Save or find a local lesson | `art note JOB FILE SHA256`, `art recall QUERY` | `zenny_art_note`, `zenny_art_recall` |
-| Search, list and cache a variant | `art assets find/list/get SOURCE KEY [VARIANT]` | `zenny_art_assets` |
+| Compare prior observations | `art related JOB` | `zenny_art_related` |
+| Search, list, cache or reuse | `art assets find/list/get/reuse SOURCE KEY [VARIANT]` | `zenny_art_assets` |
 
 Use absolute paths and lowercase SHA-256. MCP preparation returns job and
 intentSha256. Use the existing [bound launcher](README.md#scoped-client-operations)
@@ -46,7 +62,7 @@ An interrupted library transfer never publishes a cache entry until complete.
 
 Use the [side-by-side upgrade](README.md#installed-session-and-upgrade) with
 the last independently verified EXE. Preserve the active queue, original
-shortcuts and 1.2.0. With Krita closed, use the paired plugin upgrade in
+shortcuts and 1.3.0. With Krita closed, use the paired plugin upgrade in
 the painting guide. For the viewer put the absolute path of the trusted
 installed three package directory in a UTF-8 file named three.path under
 LocalAppData/ZennyHarnessArt. Reuse that installation. Its module and license

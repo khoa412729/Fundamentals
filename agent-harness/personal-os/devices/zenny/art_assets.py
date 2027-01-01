@@ -1,6 +1,7 @@
 """On-demand art shelf. Inspect variants before requesting one. Never runs imported files."""
 import argparse
 import hashlib
+from html import unescape
 import json
 import os
 from pathlib import Path
@@ -11,22 +12,22 @@ from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 from zipfile import ZipFile
 
-AGENT = "ZennyHarness/1.3 (https://github.com/khoa412729/Fundamentals; Art Studio)"
+AGENT = "ZennyHarness/1.4 (https://github.com/khoa412729/Fundamentals; Art Studio)"
 HOSTS = {"api.polyhaven.com", "dl.polyhaven.org", "ambientcg.com",
          "acg-download.struffelproductions.com", "api.github.com", "raw.githubusercontent.com",
-         "extensions.blender.org"}
+         "extensions.blender.org", "kenney.nl", "quaternius.com", "opengameart.org", "krita-artists.org"}
 POLY = "https://api.polyhaven.com/"
 AMBIENT = "https://ambientcg.com/api/v2/full_json?"
 FONTS = "https://api.github.com/repos/google/fonts/contents/ofl/"
 EXTENSIONS = "https://extensions.blender.org/api/v1/extensions/"
 PAGES = {
-    "kenney": "https://kenney.nl/assets?q=",
+    "kenney": "https://kenney.nl/assets?search=",
     "quaternius": "https://quaternius.com/",
     "opengameart": "https://opengameart.org/art-search-advanced?keys=",
     "krita": "https://docs.krita.org/en/resources_page.html",
     "material": "https://www.materialmaker.org/materials",
 }
-SOURCES = ["poly", "ambient", "font", "extension"]
+SOURCES = ["poly", "ambient", "font", "extension", *PAGES]
 
 
 def check_url(url):
@@ -50,11 +51,100 @@ def query(url):
         return json.load(response)
 
 
+# Listings are evidence, never executable instructions. Only download a selected
+# public file from its own provider. Leave interactive package flows to their sites.
+GRAPH_REV = 'bc8ed144edba4229d50913ad485664b7bc40b6af'
+GRAPH_ROOT = 'https://api.github.com/repos/RodZill4/material-maker/contents/'
+BRUSHES = 'https://krita-artists.org/c/resources/brushes-and-bundles/32.json'
+
+
+def graphs():
+    return [row for row in query(GRAPH_ROOT + 'material_maker/examples?ref=' + GRAPH_REV)
+            if row['name'].endswith('.ptex') and row['type'] == 'file']
+
+
+def page_text(url):
+    with fetch(url) as response:
+        return response.read().decode('utf8', errors='replace')
+
+
+def clean(fragment):
+    return ' '.join(unescape(re.sub(r'<[^>]*>', ' ', fragment)).split())
+
+
+def catalog(source, term):
+    words = term.casefold().split()
+    def match(text):
+        return all(s in text.casefold() for s in words)
+    if source == 'material':
+        return [dict(id=Path(row['name']).stem, page=row['html_url'], bytes=row['size'])
+                for row in graphs() if match(row['name'].replace('_', ' '))]
+    if source == 'krita':
+        return [dict(id=str(t['id']), title=t['title'], page='https://krita-artists.org/t/'+str(t['id']))
+                for t in query(BRUSHES)['topic_list']['topics'] if match(t['title'])]
+    url = PAGES[source] + (quote(term) if source != 'quaternius' else '')
+    rows = {}
+    page = unescape(page_text(url))
+    if source == 'quaternius':
+        for key, name in re.findall(r'/packs/([\w-]+)\.html.+?class="PackText">([^<]+)', page, re.S):
+            if match(name + ' ' + key):
+                rows[key] = clean(name)
+    elif source == 'kenney':
+        for key in re.findall(r"""href=['"](?:https://kenney.nl)?/assets/([\w-]+)['"]""", page):
+            if key != 'random':
+                rows[key] = key.replace('-', ' ')
+    else:
+        for key, title in re.findall(r'art-preview-title"><a href="/content/([\w-]+)">(.*?)</a>', page):
+            rows[key] = clean(title)
+    return dict(catalog=url, items=[dict(id=k, title=v) for k, v in rows.items()])
+
+
+def external_variants(source, key):
+    if source == 'material':
+        for g in graphs():
+            if g['name'] == key+'.ptex':
+                notice = query(GRAPH_ROOT+'LICENSE.md?ref='+GRAPH_REV)
+                yield dict(variant=g['name'], page=g['html_url'], license='MIT', revision=GRAPH_REV,
+                           credit='Rodolphe Suescun and contributors', files=[
+                               dict(name=item['name'], size=item['size'], git=item['sha'],
+                                    url=item['download_url']) for item in [g, notice]])
+        return
+    if source == 'krita':
+        if not key.isdecimal():
+            raise ValueError('Choose a topic ID')
+        item = query('https://krita-artists.org/t/'+key+'.json')
+        yield dict(page='https://krita-artists.org/t/'+key, title=item['title'],
+                   author=item['post_stream']['posts'][0]['username'],
+                   action='Check brush terms in original post, download there and import with add')
+        return
+    page = dict(kenney='https://kenney.nl/assets/'+key,
+                quaternius='https://quaternius.com/packs/'+key+'.html',
+                opengameart='https://opengameart.org/content/'+key)[source]
+    text = page_text(page)
+    if source != 'opengameart':
+        yield dict(page=page, license='CC0-1.0' if 'creativecommons.org/publicdomain/zero/1.0/' in text
+                   else 'Check pack license', action='Choose the free pack on its page. Use add for local import.')
+        return
+    # Exclude thumbnails, licenses on comments and links in free-form descriptions.
+    text = text.split('field-name-field-art-preview', 1)[0] + '\n' + text.partition('field-name-field-art-files')[2].split('<!--',1)[0].split('field-name-comment')[0]
+    license_names = [clean(x) for x in re.findall(r"""class=['"]license-name['"]>(.*?)</div>""", text)]
+    author = re.search(r'field-name-author-submitter.*?href="/users/[^"]+">([^<]+)</a>', text, re.S)
+    credit = re.search(r'field-name-field-copyright-notice.*?field-item even">(.*?)</div>', text, re.S)
+    if not author or not license_names:
+        raise ValueError('Check author and licensing on the original page')
+    for url, length, fid, name in re.findall(
+            r'<a href="(https://opengameart.org/sites/default/files/[^"]+)" type="[^"]*length=(\d+)" data-fid="(\d+)"[^>]* download="([^"]+)"', text):
+        name = unescape(name)
+        if Path(name).suffix.lower() not in {'.zip','.7z','.png','.jpg','.jpeg','.webp','.glb','.gltf','.svg','.blend','.obj','.fbx','.aseprite','.ora','.kra'}:
+            continue
+        yield dict(variant=fid, page=page, license=license_names, author=clean(author[1]),
+                   credit=clean(credit[1]) if credit else '', files=[
+                       dict(name=leaf(name), url=unescape(url), size=int(length))])
+
+
 def find(source, term):
     if source in PAGES:
-        url = PAGES[source]
-        return dict(catalog=url + (quote(term) if url.endswith("=") else ""), query=term,
-                    action="Select in catalog, check the item license and import the local file")
+        return catalog(source, term)
     if source == "poly":
         return query(POLY + "search?" + urlencode({"q": term}))["results"]
     if source == "ambient":
@@ -81,7 +171,9 @@ def relative(name):
 def variants(source, key):
     if not re.fullmatch(r'[a-zA-Z0-9_-]+', key):
         raise ValueError("Use a catalog id")
-    if source == "poly":
+    if source in PAGES:
+        yield from external_variants(source, key)
+    elif source == "poly":
         for role, levels in query(POLY + "files/" + key).items():
             for level, formats in levels.items():
                 if not isinstance(formats, dict):
@@ -163,7 +255,7 @@ def cache(root, source, key, variant, local=None):
             raise ValueError("Asset identity mismatch")
         return folder, receipt
     if local is None:
-        choices = [v for v in variants(source, key) if v['variant'] == variant]
+        choices = [v for v in variants(source, key) if v.get('variant') == variant and v.get("files")]
         if len(choices) != 1:
             raise ValueError("Select a unique listed variant")
         receipt = choices[0]
@@ -208,10 +300,29 @@ def use(folder, destination, maps):
     return sorted(p.name for p in destination.iterdir())
 
 
+def cached(root, source, term):
+    results, skipped = [], []
+    for path in root.glob('*/credit.json'):
+        folder = path.parent
+        try:
+            if folder.is_symlink() or path.resolve() != root.resolve() / folder.name / path.name:
+                raise ValueError('Redirected cache')
+            metadata = json.loads(path.read_bytes())
+            if metadata['source'] != source or term.casefold() not in json.dumps(
+                    metadata, ensure_ascii=False).casefold():
+                continue
+            results.append(dict(folder=str(folder), credit=verify(folder)))
+        except (ValueError, OSError, KeyError, TypeError):
+            skipped.append(folder.name)
+    return dict(status='OBSERVED', results=results, skipped=skipped)
+
+
 def request(action, source, key, variant):
     """The installed surface has no arbitrary URL, destination, command or file parameters."""
     root = Path(os.environ["LOCALAPPDATA"]) / "ZennyHarnessArt" / "assets"
-    if source not in SOURCES and source not in PAGES:
+    if action == 'reuse' and source in SOURCES + ['local']:
+        return cached(root, source, key)
+    if source not in SOURCES:
         raise ValueError("Unknown collection")
     if action == 'find':
         return dict(status='OBSERVED', source=source, results=find(source, key))
@@ -229,7 +340,7 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     for cmd in ('find', 'list', 'get'):
         p = sub.add_parser(cmd)
-        p.add_argument('source', choices=SOURCES + (list(PAGES) if cmd == 'find' else []))
+        p.add_argument('source', choices=SOURCES)
         p.add_argument('key')
         if cmd == 'get':
             p.add_argument('variant')

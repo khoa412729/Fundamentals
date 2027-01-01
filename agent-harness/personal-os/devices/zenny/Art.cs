@@ -84,7 +84,7 @@ internal static partial class Art
     {
         string python = Dependency("PHYSICAL_PAINT");
         return new { version=1, GODOT_PROJECT=python, THREE_VIEWER="Requires pinned Python + local three.path", ART_DIRECTION="Requires pinned Python + OpenCV + NumPy",
-            guides=Guides, MS_PAINT_NATIVE="BLOCKED_NO_DOCUMENT_BINDING",
+            guides=Guides, studies=new[]{"wet","glaze","focus","grade","courier","damper","signal"}, MS_PAINT_NATIVE="BLOCKED_NO_DOCUMENT_BINDING",
             KRITA_NATIVE=Dependency("KRITA_NATIVE"), BLENDER_NATIVE=Dependency("BLENDER_NATIVE"),
             PHYSICAL_PAINT=python, MATERIAL_MAKER_18=MaterialMaker.Doctor(), fallback=false };
     }
@@ -377,7 +377,21 @@ internal static partial class Art
                 }
                 if (files.Count!=required.Count) throw new InvalidDataException();
             }
-            else if ((string)data["backend"]!="ART_DIRECTION") verify("journal.jsonl","journal");
+            else if ((string)data["backend"]=="ART_DIRECTION")
+            {
+                var settings=(Map)Read(Path.Combine(dir,"plan.json"))["settings"];
+                if (settings.ContainsKey("revision"))
+                {
+                    verify("mask.png","mask");
+                    verify("review.png","review");
+                }
+            }
+            else
+            {
+                verify("journal.jsonl","journal");
+                if ((string)data["backend"]=="PHYSICAL_PAINT" && Read(Path.Combine(dir,"plan.json")).ContainsKey("wet"))
+                    verify("editable.ora","ora");
+            }
             using (var image=Image.FromFile(Path.Combine(dir,"final.png")))
                 if (image.RawFormat.Guid!=System.Drawing.Imaging.ImageFormat.Png.Guid) throw new InvalidDataException();
             string metric=Path.Combine(dir,"metrics.json");

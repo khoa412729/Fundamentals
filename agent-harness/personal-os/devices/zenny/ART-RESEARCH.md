@@ -1,4 +1,4 @@
-# Art Studio 1.3.0 · mechanisms and provenance
+# Art Studio 1.4.0 · mechanisms and provenance
 
 PR #268 (7306716) added reference-guided corrections. PR #270 (96304e8)
 coupled the dock SVG, pigment, mesh and contact exercise. PRs #271 and
@@ -17,8 +17,8 @@ sampled upstream revision to prior coverage, license, adoption and test scope.
 |---|---|
 | [Poly-Haven/polyhavenassets](https://github.com/Poly-Haven/polyhavenassets/tree/014da32f2e3a3ac81782451c802efbdc5a00de93) GPLv3 license file | pull_from_polyhaven.py, resolution_switch.py and test_download_stream.py distinguish placeholder, hash mismatch, interrupted transfer and resolution. Implement one selected variant, related files, checksum verification and temporary staging in art_assets.py. No bulk library, addon updater or partial transfer resume. |
 | [Poly-Haven/Public-API](https://github.com/Poly-Haven/Public-API/tree/ff96508111013b5cf267c6aace12dc016510a39e) AGPL-3.0 server, CC0 assets | routes/search.ts and files.ts, parity checks and [API terms](https://github.com/Poly-Haven/Public-API/blob/ff96508111013b5cf267c6aace12dc016510a39e/ToS.md). Use public endpoints on request with a named user agent and visible provider. No Fastify, Firebase or model dependency on device. |
-| [RodZill4/material-maker](https://github.com/RodZill4/material-maker/tree/bc8ed144edba4229d50913ad485664b7bc40b6af) MIT core | gen_export.gd, material_export.gd, project autoloads and GUT document tests. Reuse MaterialMaker.cs and material_start.tscn for trusted graphs. art_surface.py connects separate maps through named sockets, packs a new blend and writes GLB. A graph may have other terms or dependencies. No claim of rerunning Windows 1.8 here. |
-| [opencv/opencv_contrib](https://github.com/opencv/opencv_contrib/tree/b0b0465381d21c685d26b32c85cece92b59ad8a6) Apache-2.0 | staticSaliencySpectralResidual.cpp reconstructs a map from frequency residuals. Keep as reference. art_direction.py instead measures local Lab deviation, lightness groups and gradient energy with core OpenCV. Avoid an extra contrib build or a machine taste score. |
+| [RodZill4/material-maker](https://github.com/RodZill4/material-maker/tree/bc8ed144edba4229d50913ad485664b7bc40b6af) MIT core | gen_export.gd, material_export.gd, project autoloads and GUT document tests. Reuse MaterialMaker.cs and material_start.tscn for trusted graphs. art_surface.py connects separate maps through named sockets, packs a new blend and writes GLB. A graph may have other terms or dependencies. art_assets.py now retrieves a selected example with its notice and verifies Git blob hashes. |
+| [opencv/opencv_contrib](https://github.com/opencv/opencv_contrib/tree/b0b0465381d21c685d26b32c85cece92b59ad8a6) Apache-2.0 | staticSaliencySpectralResidual.cpp reconstructs a map from frequency residuals. Independent variant in art_direction.py with reflected boundaries, centered lightness, NumPy FFT and comparisons inside and outside a chosen region. Retain Lab and gradient views. Avoid an extra contrib build or a machine taste score. |
 | [google/fonts](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/abel) per family | Verified Abel and Matthew Desmond's reserved name in OFL.txt. Fetch one OFL font together with its notice, match Git blob identifiers, then cache SHA-256. No font collection mirror. |
 | [blender/blender](https://github.com/blender/blender/tree/c35d17966fd05539ba55575f70ab0ab8902bbff1/scripts/addons_core) reviewed modules GPL-2.0-or-later | Rigify and Node Wrangler ship as core add-on sources at this revision. Check availability in the actual host before installation. The [extension index](https://extensions.blender.org/api/v1/extensions/) listed Bool Tool 2.1.0, F2 1.8.5, TinyCAD 1.3.3 and MPFB 2.0.18 (GPL-3.0-or-later). Availability only. |
 | [audacity/audacity](https://github.com/audacity/audacity/tree/22b01d1d1caefa612066fc2e6b281cf2c4a564f7/au3/modules/import-export/mod-lof) GPL application with component terms | ImportLOF.cpp resolves relative filenames and per-track offsets. Write independent LOF files from selected PCM cues in art_media.py. Use explicit exported WAV for the game. No background control server. |
@@ -30,9 +30,11 @@ sampled upstream revision to prior coverage, license, adoption and test scope.
 [Quaternius animation pack](https://quaternius.com/packs/universalanimationlibrary.html)
 also states CC0. Check [OpenGameArt](https://opengameart.org/content/faq),
 [Krita packs](https://docs.krita.org/en/resources_page.html) and
-[graph terms](https://www.materialmaker.org/materials) individually. A Kenney
-catalog request returned HTTP 403. Use item links and local import without
-assuming license terms or bypassing access restrictions.
+[graph terms](https://www.materialmaker.org/materials) individually. The earlier cloud Kenney request returned 403. Zenny resolved Space Kit,
+Universal Animation Library and a Krita brush topic through their public
+pages. These three integrations stop at file selection. Zenny downloaded
+the OpenGameArt rock tile and upstream Material Maker bricks example,
+then recovered both by offline digest checks. No pack or brush is bundled.
 
 ## Execution boundary
 

@@ -63,8 +63,13 @@ def project(root):
         image = (root / 'render.png').read_bytes()
         receipt.update(method='three-viewer', previewKind='parent-render')
     elif spec['backend'] == 'ART_DIRECTION':
-        report, image = analyze(root / 'render.png', **options)
-        receipt.update(method='opencv-study', observation=report, previewKind='thumbnail-values-contrast')
+        if 'revision' in options:
+            report, image = revise(root, options)
+            receipt.update(mask=hashlib.sha256((root/'mask.png').read_bytes()).hexdigest(),
+                           review=hashlib.sha256((root/'review.png').read_bytes()).hexdigest())
+        else:
+            report, image = analyze(root / 'render.png', **options)
+        receipt.update(method='opencv-study', observation=report, previewKind='local-grade' if 'revision' in options else 'thumbnail-values-contrast')
     else:
         raise ValueError('Unexpected backend')
     if (root / 'project').exists():
