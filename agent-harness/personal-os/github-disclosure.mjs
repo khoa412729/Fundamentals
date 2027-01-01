@@ -75,6 +75,10 @@ export function pullRequest(plan, {directory, credential, active, request = fetc
     if (!Number.isSafeInteger(id) || id <= 0) return false;
     const pr = await call(api+'/pulls/'+id);
     if (pr.number !== id || !matches(pr)) return false;
+    // A matching stored PR can remain visible after a session or visibility change.
+    const [actor, repo] = await Promise.all([call('/user'), call(api)]);
+    if (actor.id !== accountId || actor.login !== account || repo.id !== repositoryId ||
+        repo.full_name !== repository || repo.visibility !== visibility) return false;
     if (existsSync(file('sent'))) mark('sent', id);
     mark('committed', id);
     number = id;

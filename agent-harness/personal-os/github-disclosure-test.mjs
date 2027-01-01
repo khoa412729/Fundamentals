@@ -145,3 +145,112 @@ test('selected payload survives missing claim without a second dispatch', async 
   assert.deepEqual(await pullRequest(plan,options).execute(),{status:'RECONCILE'});
   assert.equal(effects.length,1);
 });
+
+import {branchPublication} from './github-branch.mjs';
+import {execFileSync} from 'node:child_process';
+import {mkdirSync} from 'node:fs';
+
+function project(t) {
+  const {options,actor,repo}=fixture(t);
+  const cwd=join(options.directory,'checkout');
+  mkdirSync(cwd);
+  const mail='example'+'@'+'example.invalid';
+  const git=(...args)=>execFileSync('git',['-c','user.name=Example','-c','user.email='+mail,...args],
+    {cwd,encoding:'utf8'}).trim();
+  git('init','-q');
+  function commit(text,message='change',file='example.txt') {
+    writeFileSync(join(cwd,file),text);
+    git('add','-A');
+    git('commit','-qm',message);
+    return git('rev-parse','HEAD');
+  }
+  const target=commit('original'), source=commit('new');
+  const pins={...plan,target,source};
+  const sent=[];
+  let current;
+  const host={...options,checkout:cwd,author:'Example <'+mail+'>',
+    async request(url,init) {
+      assert.equal(init.redirect,'error');
+      const path=new URL(url).pathname;
+      if (path==='/user') return {status:200,json:()=>actor};
+      if (path.endsWith('/example')) return {status:200,json:()=>repo};
+      const base=path.endsWith('/main');
+      if (!base && !current) return {status:404};
+      return {status:200,json:()=>({ref:'refs/heads/'+(base?pins.base:pins.head),
+        object:{type:'commit',sha:base?target:current}})};
+    },
+    send(s) {sent.push(s);current=s.source;}};
+  return {host,pins,repo,actor,commit,sent,git};
+}
+
+test('branch publication screens exact objects, including commit prose and prior history', async t => {
+  const {host,pins,commit,sent,git}=project(t);
+  let target=pins.source;
+  for (const args of [['clean','Classification: confidential'],['private'+'\nentry'],
+        ['Bearer '+'x'.repeat(25)],['clean','safe','.env'],[Buffer.from([255,0])]]) {
+    const source=commit(...args);
+    // Force the remote base to match for this check.
+    const request=host.request;
+    const observed={...host,request:async(url,opts)=>url.endsWith('/heads/main')?
+      {status:200,json:()=>({ref:'refs/heads/main',object:{sha:target,type:'commit'}})}:request(url,opts)};
+    assert.equal((await branchPublication({...pins,source,target},observed).execute()).status,'UNVERIFIED');
+    target=source;
+  }
+  const source=commit('now harmless');
+  git('replace',source,pins.source);
+  assert.equal((await branchPublication({...pins,source},host).execute()).status,'UNVERIFIED');
+  assert.equal(sent.length,0);
+});
+
+test('only the pinned single commit may be sent once after a live scope check', async t => {
+  const {host,pins,actor,repo,commit,sent}=project(t);
+  const delivery=branchPublication(pins,host);
+  commit('Bearer '+'x'.repeat(28));
+  for (const delta of [{visibility:'private'},{accountId:7},{repositoryId:8},{head:'main'}]) {
+    if (delta.head) assert.throws(()=>branchPublication({...pins,...delta},host));
+    else assert.equal((await branchPublication({...pins,...delta},host).execute()).status,'UNVERIFIED');
+  }
+  assert.equal((await branchPublication(pins,{...host,active:()=>false}).execute()).status,'STALE');
+  assert.equal(sent.length,0);
+  const results=await Promise.all([delivery.execute(),delivery.execute()]);
+  assert.equal(results.filter(r=>r.status==='VERIFIED').length,1);
+  assert.equal(sent[0].source,pins.source);
+  assert.equal((await branchPublication(pins,host).execute()).status,'RECONCILE');
+  assert.equal((await delivery.reconcile()).status,'MATCHING_EFFECT');
+  actor.id=99;
+  assert.equal((await delivery.reconcile()).status,'RECONCILE');
+  actor.id=pins.accountId;
+  repo.visibility='private';
+  assert.equal((await delivery.reconcile()).status,'RECONCILE');
+  assert.equal(sent.length,1);
+});
+
+test('branch cancellation, preexisting ref and lost acknowledgement never cause another push', async t => {
+  const {host,pins,sent}=project(t);
+  const cancelled=branchPublication({...pins,taskId:'cancelled'},host);
+  assert.equal(cancelled.cancel().status,'CANCELLED');
+  assert.equal((await cancelled.execute()).status,'RECONCILE');
+  const a=branchPublication(pins,{...host,send:s=>{host.send(s);throw Error();}});
+  assert.equal((await a.execute()).status,'RECONCILE');
+  assert.equal((await branchPublication(pins,host).reconcile()).status,'MATCHING_EFFECT');
+  assert.equal((await branchPublication({...pins,taskId:'independent'},host).execute()).status,'UNVERIFIED');
+  assert.equal(sent.length,1);
+});
+
+test('matching PR bytes do not verify a changed connection after delivery', async t => {
+  for (const change of ['account','visibility']) {
+    const {options,effects,actor,repo}=fixture(t);
+    const request=options.request;
+    options.request=async (url,init)=>{
+      const result=await request(url,init);
+      if (url.endsWith('/pulls/1')) {
+        if (change==='account') actor.id++;
+        else repo.visibility='private';
+      }
+      return result;
+    };
+    assert.equal((await pullRequest(plan,options).execute()).status,'RECONCILE');
+    assert.equal(effects.length,1);
+    assert.ok(!incident(options.directory,plan.taskId).events.includes('committed'));
+  }
+});

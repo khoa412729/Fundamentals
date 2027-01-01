@@ -107,6 +107,13 @@ calls. The transfer used the existing authenticated channel. No permanent
 network listener was added. Local operation timing excludes transport and
 model latency. The five-second end-to-end messaging target remains unverified.
 
+**Interrupted bundle.** A generated fixture stopped at an existing XLSX.
+After 731 seconds and the launcher upgrade, the installed 0.24.1 build
+rechecked the original input, saved the conflicting fixture and resumed
+only the missing workbook in 273 ms. All four literal cells matched.
+The PDF and DOCX kept their bytes and timestamps. The final independent
+bundle inspection passed.
+
 **Latency.** The last 0.24.0 candidate before the maintenance fixes
 completed all five overlapping IDLE, Edge, DOCX and XLSX batches in
 2.50–3.24 seconds each. Only the first two tasks open separate applications.
