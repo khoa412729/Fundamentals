@@ -264,7 +264,7 @@ def parse(raw):
     design = p.get('design', {})
     fields = {'arm':(), 'joint':(), 'sentinel':(), 'gantry':('poses','ribs','pendulum'),
               'pilot':('height','look','reach','acting','gesture','wrist','hair','uniform','stance'), 'quay':('poses','ribs','seed','pendulum'),
-              'alloy':('profile','blades'),'compose':('materials','parts','camera','lights','clearance')}
+              'alloy':('profile','blades'),'character':('rig','bones','offsets'),'compose':('materials','parts','camera','lights','clearance')}
     name = p['assembly']
     valid(name in fields and type(design) is dict,'assembly')
     allowed=set(fields[name])|{'direction','center','scale','compute'}
@@ -293,6 +293,13 @@ def parse(raw):
     valid(number(p['seconds']) and p['seconds']>=0, 'seconds')
     valid(number(p.get('fps',1)) and p.get('fps',1)>0 and frame_count(p)>0,'fps or sequence too short')
     valid(type(p.get('height',1)) is int and p.get('height',1)>0,'output height')
+    if name=='character':
+        valid(design.get('rig') in ('game_engine','rigify.human'),'MPFB rig')
+        valid(all(type(design.get(k,{})) is dict for k in ('bones','offsets')),'bone tracks')
+        for bone,rows in [*design.get('bones',{}).items(),*design.get('offsets',{}).items()]:
+            valid(bone and type(rows) is list and rows and all(type(row) is list and len(row)==4 and
+                  type(row[0]) is int and all(map(number,row[1:])) for row in rows)
+                  and all(a[0]<b[0] for a,b in zip(rows,rows[1:])), 'bone keyframes')
     if name=='compose':
         composition(design,number,frame_count(p))
     valid(p['views'] and p['views'][0]=='hero','hero first')
@@ -1149,6 +1156,115 @@ def sunset(scene):
     scene.camera.data.lens=44
 
 
+def character(root,d):
+    """Use a local MPFB installation and optional bundled Rigify. Never save preferences."""
+    import addon_utils
+    import tomllib
+    valid(not bpy.app.online_access,'MPFB requires Blender offline mode')
+    rigify=d['rig']=='rigify.human'
+    if rigify:
+        valid(addon_utils.enable('rigify',default_set=True,persistent=False),'bundled Rigify')
+    candidates=[]
+    for repo in bpy.context.preferences.extensions.repos:
+        if repo.module not in ('blender_org','user_default'):
+            continue
+        folder=Path(repo.directory)/'mpfb'
+        manifest=folder/'blender_manifest.toml'
+        if manifest.is_file():
+            info=tomllib.loads(manifest.read_text(encoding='utf-8'))
+            valid(info['id']=='mpfb' and info['version'] in ('2.0.18','2.0.19'),'review installed MPFB')
+            candidates.append(('bl_ext.'+repo.module+'.mpfb',folder,info['version']))
+    valid(len(candidates)==1,'expected one reviewed MPFB extension')
+    name,folder,version=candidates[0]
+    module=addon_utils.enable(name,default_set=True,persistent=False)
+    valid(module and Path(module.__file__).resolve()==(folder/'__init__.py').resolve(),'MPFB module')
+    human=sys.modules[name+'.services.humanservice'].HumanService
+    base=human.create_human()
+    rig=human.add_builtin_rig(base,d['rig'])
+    if rigify:
+        service=sys.modules[name+'.services.rigservice'].RigService
+        rig=service.generate_rigify_rig(rig,meta_rig_action='hide')
+    valid(any(m.type=='ARMATURE' and m.object==rig for m in base.modifiers),'MPFB binding')
+    rig.parent=root
+    root['actor']=json.dumps(dict(mpfb=version,entry=sha(folder/'__init__.py'),rig=d['rig'],
+                                  bones=len(rig.data.bones),vertices=len(base.data.vertices)))
+    # Preserve MPFB's helper topology and non-destructive mask.
+    base['studio_body']=True
+    base.data.materials.clear()
+    base.data.materials.append(black)
+    base.data.materials.append(ivory)
+    for f in base.data.polygons:
+        f.material_index=int(f.center.z>1.43)
+        f.use_smooth=True
+
+    def bind(obj,bone):
+        valid(bone in rig.data.bones,'missing attachment '+bone)
+        obj.parent=rig
+        obj.vertex_groups.new(name=bone).add(range(len(obj.data.vertices)),1,'REPLACE')
+        obj.modifiers.new('Skin','ARMATURE').object=rig
+        return obj
+
+    def shell(label,bone,mat,stations,x=0):
+        sections=[[(x+rx*math.cos(t*math.tau/32),y+ry*math.sin(t*math.tau/32),z)
+                   for t in range(32)] for z,rx,ry,y in stations]
+        return bind(loft(label,None,(0,0,0),sections,mat,.004,True),bone)
+
+    def dome(label,bone,mat,center,radii):
+        obj=primitive(label,bmesh.ops.create_uvsphere,u_segments=32,v_segments=16,radius=1)
+        finish(obj,label,None,(0,0,0),mat)
+        for v in obj.data.vertices:
+            v.co=Vector([c+r*t for c,r,t in zip(center,radii,v.co)])
+        for f in obj.data.polygons:
+            f.use_smooth=True
+        return bind(obj,bone)
+
+    hips,torso,head=('DEF-spine','DEF-spine.003','DEF-spine.006') if rigify else ('pelvis','spine_03','head')
+    shell('Coat',hips,paint,[(.688,.24,.159,0),(.725,.245,.164,0),(.88,.203,.14,0),(.991,.16,.133,0)])
+    shell('Sash',hips,brass,[(.916,.198,.158,0),(.988,.18,.157,0)])
+    shell('Plastron',torso,paint,[(.958,.156,.139,0),(1.1,.169,.141,-.015),
+          (1.227,.205,.163,-.026),(1.322,.205,.149,-.02),(1.39,.101,.112,-.02)])
+    shell('Welt',hips,brass,[(.693,.245,.165,0),(.708,.246,.166,0)])
+    dome('Buckle',hips,black,(0,-.156,.953),(.061,.013,.051))
+    dome('Seal',hips,brass,(0,-.163,.953),(.046,.013,.038))
+    for z in (1.04,1.093):
+        dome('Stud',torso,brass,(0,-.152,z),(.014,.018,.014))
+    shell('Gorget',torso,brass,[(1.37,.123,.132,-.02),(1.41,.106,.114,-.02)])
+    dome('Clasp',torso,brass,(0,-.184,1.24),(.062,.019,.063))
+    dome('Lens',torso,light,(0,-.199,1.24),(.04,.01,.04))
+    dome('Crest',head,paint,(0,.025,1.66),(.064,.073,.114))
+    dome('Cowl',head,black,(0,-.025,1.588),(.113,.118,.117))
+    shell('Coronet',head,brass,[(1.576,.118,.129,-.025),(1.603,.117,.127,-.025)])
+    for side in (-1,1):
+        suffix='.L' if side==1 else '.R'
+        arm='DEF-upper_arm'+suffix if rigify else ('upperarm_l' if side==1 else 'upperarm_r')
+        shin='DEF-shin'+suffix if rigify else ('calf_l' if side==1 else 'calf_r')
+        foot='DEF-foot'+suffix if rigify else ('foot_l' if side==1 else 'foot_r')
+        dome('Boot',foot,black,(side*.18,-.083,.061),(.071,.157,.062))
+        dome('Knee',shin,brass,(side*.142,-.094,.474),(.056,.035,.072))
+        shell('Greave',shin,paint,[(.091,.062,.073,-.025),(.306,.086,.092,-.012),
+              (.392,.075,.084,-.012)],side*.164)
+        shell('Trim',shin,brass,[(.375,.08,.089,-.012),(.401,.078,.086,-.012)],side*.164)
+        dome('Mantle',arm,ivory,(side*.197,0,1.31),(.117,.135,.09))
+        dome('Border',arm,brass,(side*.197,0,1.293),(.12,.14,.055))
+        dome('Eye',head,black,(side*.03,-.137,1.55),(.017,.012,.011))
+        dome('Iris',head,light,(side*.03,-.148,1.55),(.005,.005,.006))
+        dome('Receiver',head,brass,(side*.098,-.036,1.534),(.022,.043,.052))
+    for name,rows in d.get('offsets',{}).items():
+        valid(name in rig.pose.bones,'unknown bone '+name)
+        bone=rig.pose.bones[name]
+        for frame,*offset in rows:
+            bone.location=offset
+            bone.keyframe_insert('location',frame=frame)
+    for name,rows in d.get('bones',{}).items():
+        valid(name in rig.pose.bones,'unknown bone '+name)
+        bone=rig.pose.bones[name]
+        bone.rotation_mode='XYZ'
+        for frame,*angles in rows:
+            bone.rotation_euler=tuple(map(math.radians,angles))
+            bone.keyframe_insert('rotation_euler',frame=frame)
+    return [root,rig,base]+[o for o in rig.children if o!=base and o.type=='MESH']
+
+
 def build(p):
     global steel,paint,black,brass,ivory,light
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1156,7 +1272,7 @@ def build(p):
     count=frame_count(p)
     scene.frame_end=count
     valid(scene.frame_end==count,'sequence exceeds Blender timeline')
-    duration=p['seconds'] or (5 if p['assembly'] in ('gantry','pilot','quay') else 1)
+    duration=p['seconds'] or (5 if p['assembly'] in ('gantry','pilot','quay','character') else 1)
     fps=p.get('fps',count/duration)
     scene.render.fps=max(1,round(fps))
     scene.render.fps_base=scene.render.fps/fps
@@ -1169,7 +1285,10 @@ def build(p):
     light = material('Signal','6bfff3',.05,.17)
     root = pivot('Assembly',None,(0,0,0))
     design=p.get('design',{})
-    if p['assembly']=='compose':
+    members=None
+    if p['assembly']=='character':
+        members=character(root,design)
+    elif p['assembly']=='compose':
         objects=construct(root,design)
         if design.get('clearance'):
             root['contacts']=json.dumps(contacts(scene,design['clearance'],objects))
@@ -1201,7 +1320,7 @@ def build(p):
         arm(pivot('Turret',root,(0,0,1.34)),p['lengths'])
     group=bpy.data.collections.new('Mechanism')
     bpy.context.scene.collection.children.link(group)
-    for obj in list(bpy.context.scene.objects):
+    for obj in (members or list(bpy.context.scene.objects)):
         for collection in list(obj.users_collection):
             collection.objects.unlink(obj)
         group.objects.link(obj)
@@ -1212,17 +1331,22 @@ def build(p):
 def inspect():
     bad=[]
     meshes=0
-    for o in bpy.context.scene.objects:
+    members=bpy.data.collections['Mechanism'].objects
+    for o in members:
         if o.type!='MESH' or o.hide_render:
             continue
         meshes+=1
+        if o.get('studio_body'):
+            if not o.data.materials or not o.data.vertices or not any(m.type=='MASK' for m in o.modifiers):
+                bad.append(o.name)
+            continue
         bm=bmesh.new()
         bm.from_mesh(o.data)
         if (not o.data.materials or any(not e.is_manifold for e in bm.edges)
                 or bm.calc_volume(signed=True)<=0):
             bad.append(o.name)
         bm.free()
-    return dict(meshes=meshes,issues=bad,objects=len(bpy.context.scene.objects))
+    return dict(meshes=meshes,issues=bad,objects=len(members))
 
 
 def camera_setup(scene,center,extent,assembly,lights=None):
@@ -1293,6 +1417,8 @@ def main(root):
             raise InterruptedError()
     checkpoint('CONSTRUCT')
     model=build(p)
+    if 'actor' in model:
+        report['actor']=json.loads(model['actor'])
     if 'contacts' in model:
         report['contacts']=json.loads(model['contacts'])
     scene=bpy.context.scene
@@ -1301,7 +1427,7 @@ def main(root):
     center,extent={'arm':((.8,0,2.15),8.1),'joint':((0,0,.65),4.5),
                    'gantry':((1,0,2),6.7),'quay':((1,0,2),10.4),
                    'alloy':((0,0,.61),3.7),'pilot':((0,0,.92),3),
-                   'sentinel':((0,0,3.15),10.5),'compose':((0,0,1),4)}[p['assembly']]
+                   'sentinel':((0,0,3.15),10.5),'compose':((0,0,1),4),'character':((0,0,.9),2.75)}[p['assembly']]
     if p['assembly']=='pilot':
         h=p.get('design',{}).get('height',1.8)
         center,extent=(0,0,h*.5),h*1.53
@@ -1378,7 +1504,7 @@ def main(root):
         path=root/('mechanism.'+fmt)
         if fmt=='glb':
             options={}
-            if p['assembly'] in ('gantry','pilot','quay','alloy','compose'):
+            if p['assembly'] in ('gantry','pilot','quay','alloy','compose','character','arm'):
                 # One timeline across all actuators, including the return pose.
                 options.update(export_animation_mode='SCENE',export_anim_scene_split_object=False,
                                export_apply=not (design.get('cage',False) or design.get('acting')),
