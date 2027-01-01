@@ -78,6 +78,10 @@ def main(exe, pin):
                 note.write_text(json.dumps(dict(project='QA',observation='Wrong revision kind',
                     revision=board['revision'])),encoding='utf8')
                 cli('note',job,note,digest(note),fail=True)
+                if original['png'] not in (first['png'],second['png']):
+                    note.write_text(json.dumps(dict(project='QA',observation='Missing original',
+                        comparison=board['revision'])),encoding='utf8')
+                    cli('note',job,note,digest(note),fail=True)
         assert first['summary'] != second['summary']
         for output in (first,second):
             path = Path(output['summary'])

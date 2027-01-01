@@ -229,11 +229,15 @@ internal static partial class Art
             var board=Evidence(g,id);
             if(!Equals(board["main"],"board.png")) throw new ArgumentException("Choose a comparison board");
             var inputs=(Map)Read(Path.Combine(EditFolder(id),"recipe.json"))["inputs"];
-            foreach(Map paint in proofs.Values)
+            var expected=new List<object>();
+            expected.Add(proofs.ContainsKey("revision") ? ((Map)proofs["revision"])["png"] : Verify(job)["png"]);
+            if(proofs.ContainsKey("beforeRevision")) expected.Add(((Map)proofs["beforeRevision"])["png"]);
+            else if(note.ContainsKey("beforeJob")) expected.Add(Verify((string)note["beforeJob"])["png"]);
+            foreach(var hash in expected)
             {
                 bool included=false;
-                foreach(Map input in inputs.Values) if(Equals(input["sha256"],paint["png"])) included=true;
-                if(!included) throw new ArgumentException("Include the selected revision in the board");
+                foreach(Map input in inputs.Values) if(Equals(input["sha256"],hash)) included=true;
+                if(!included) throw new ArgumentException("Include the selected image in the board");
             }
             proofs["comparison"]=board;
         }
