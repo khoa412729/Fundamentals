@@ -514,3 +514,76 @@ Use python on Windows and distinct private files for each pair. For POCO Debian 
 The interval includes the start and excludes the end. Each standalone response contributes once, including compaction when logged. Ignore cumulative snapshots and embedded copies. Check diagnostics for invalid rows, conflicts and legacy logs. Compare against session-usage.py --codex-turns --turn-profile for detailed reconciliation. Missing records mean incomplete coverage. Cached input and reasoning are subsets. Never add them again. Avoid combining roots containing mirrored logs.
 
 shared_weekly_points measures account movement across the whole interval. It stays null for inconsistent plans, identities, resets or decreasing counters. Never add overlapping windows or distribute the movement by token share. For a controlled window record verified completions separately and divide by positive shared points only as an observed productivity ratio. Rounding, delayed reporting and unobserved cloud usage limit attribution. Keep per-turn quota unknown. Compare Desktop Analytics Top chats separately where available, keeping lifetime totals distinct from window deltas.
+
+## Review a pinned external input
+
+Run the **trusted** copy of [instruction-receipt.py](instruction-receipt.py)
+by absolute path from a trusted Git object store. For unfamiliar projects
+use a fresh bare clone from the expected HTTPS origin, with a trusted Git
+configuration and toolchain. Never use a supplied .git directory, hooks,
+client configuration, shell environment or a script from the candidate to
+perform these checks. Select full GitHub commit IDs independently. Compare
+the actual delta locally, including inputs outside these detectors.
+
+~~~sh
+python3 -EsB "$tool" "$prior" "$revision"
+python3 -EsB "$tool" inventory "$revision" --base "$prior"
+python3 -EsB "$tool" isolate "$revision" "$path" "$reviewed_sha256" --timeout "$seconds"
+~~~
+
+The [isolated runner](isolated_review.py) accepts one reviewed, regular
+Python file at its exact committed path. Read the blob as data and retain
+the SHA-256 of the reviewed bytes outside the candidate. Only pass the pin
+from this review. No worktree, archive, submodule, client configuration or
+other input joins the job. The host chooses the wall timeout and optional
+`--notify-port` for an authorized local TCP listener. After exit zero the
+host may write only the literal `completed` and a newline to that port on
+127.0.0.1. WRITTEN indicates a socket write. Reconcile uncertain delivery
+locally. There is no retry or outbound network available to the script.
+The script controls its exit status. Verify any consequential claim separately.
+
+Requires a Linux host with bubblewrap supporting user, PID and network
+namespaces and `--disable-userns`, libseccomp and a trusted system Python.
+The host kernel, loader, read-only system libraries in /usr/lib and
+/usr/lib64 and interpreter are trusted. Each run has its own temporary
+workspace and home, no host /proc, no inherited credentials, dropped
+capabilities and a seccomp filter against new processes, sockets and
+additional namespaces. Output goes to the null device. A missing prerequisite
+or failed launch returns an error without running on the host. This route
+does not profile arbitrary shells, native clients, kernel attacks, resource
+exhaustion or side channels. Use the host's isolated resource limits for
+large or potentially abusive inputs. Stop using the route to roll it back.
+Discard its bare clone when evidence is no longer needed.
+
+### Component and process receipts
+
+[Inventory](component_receipt.py) checks pinned blobs locally, including
+modern npm package locks, literal Gradle dependencies, selected binary
+inputs and vendor files, common workflow action references and literal npm
+install versions. It reports changes by input path, mode and object identity.
+Optional `--details` exposes component names, versions and input hashes.
+Keep detailed output private and treat strings as untrusted. Registry and
+integrity flags describe metadata syntax. Dynamic Gradle and workflow code,
+archives, generated dependencies and unsupported formats remain outside
+coverage. Zero recognized inputs does not establish an empty dependency tree.
+
+- `--advisories file` joins a local JSON array of OSV records to explicit
+  ecosystem, package and version values. Range-only applicability remains
+  unresolved. Check feed freshness, review matches and retain its hash.
+- `--github OWNER/REPO` optionally queries GitHub via an authenticated gh CLI
+  for verification of the exact commit signature. Supply a trusted repository
+  identity. Package and artifact signers remain separate.
+- `--trace BUILT INSTALLED PID SHA256` compares a trusted artifact pin to
+  the local build, installed file and active Linux /proc/PID/exe. It checks
+  file identity too. For publisher evidence add
+  `--signer PUBLIC_KEY KEY_SHA256 SIGNATURE` with an independently pinned
+  public PEM and OpenSSL SHA-256 detached signature over the exact ASCII
+  line `COMMIT SHA256` followed by LF. A conflict returns nonzero. A signature
+  attributes the statement to the pinned key. These point-in-time checks
+  cannot establish build reproducibility, runtime memory or loaded libraries.
+  For rollback recheck the previous known build and its restarted process.
+  Use the existing Zenny deployment audit on Windows.
+
+Run `python3 -B agent-harness/resource/inbound-test.py` for disposable
+fixtures. Unsupported namespace tests report a skip. The tests use a
+temporary test signer and local sinks with synthetic data.

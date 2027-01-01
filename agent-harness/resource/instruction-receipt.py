@@ -1,6 +1,8 @@
 """Compare activation inputs between independently selected Git commits, without checkout."""
 from collections import Counter
+import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -26,18 +28,37 @@ def group(path, mode):
     return None
 
 
-def manifest(commit):
+def git(*args):
+    return subprocess.check_output(["git", "--no-replace-objects", *args],
+                                   env=dict(os.environ, GIT_NO_LAZY_FETCH="1"),
+                                   stderr=subprocess.DEVNULL)
+
+
+def blob(oid):
+    body = git("cat-file", "blob", oid.decode())
+    if hashlib.sha1(b"blob %d\0" % len(body) + body).hexdigest() != oid.decode():
+        raise ValueError("Git object mismatch")
+    return body
+
+
+def snapshot(commit):
     if not PIN.fullmatch(commit):
         raise ValueError("expected full GitHub commit")
-    git = ["git", "--no-replace-objects"]
-    if subprocess.check_output(git + ["cat-file", "-t", commit], stderr=subprocess.DEVNULL) != b"commit\n":
+    if git("cat-file", "-t", commit) != b"commit\n":
         raise ValueError("expected commit")
-    tree = subprocess.check_output(git + ["ls-tree", "-rz", commit], stderr=subprocess.DEVNULL)
+    tree = git("ls-tree", "-rz", commit)
     result = {}
     for raw in tree.split(b"\0"):
         if not raw:
             continue
         info, path = raw.split(b"\t", 1)
+        result[path] = info
+    return result
+
+
+def manifest(commit):
+    result = {}
+    for path, info in snapshot(commit).items():
         kind = group(path, info.split()[0])
         if kind:
             result[path] = kind, info
@@ -57,7 +78,16 @@ def compare(previous, candidate):
 
 if __name__ == "__main__":
     try:
-        result = compare(*sys.argv[1:])
-    except (TypeError, ValueError, OSError, subprocess.SubprocessError):
-        sys.exit("Cannot verify both commits locally")
+        if sys.argv[1:2] == ["inventory"]:
+            from component_receipt import inventory
+            result = inventory(snapshot, blob, sys.argv[2:])
+        elif sys.argv[1:2] == ["isolate"]:
+            from isolated_review import isolate
+            result = isolate(snapshot, group, blob, sys.argv[2:])
+        else:
+            result = compare(*sys.argv[1:])
+    except (TypeError, ValueError, OSError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError):
+        sys.exit("Unable to verify inputs or complete isolated operation")
     print(json.dumps(result, sort_keys=True))
+    if result.get("exit", 0) or result.get("trace") == "CONFLICT":
+        sys.exit(1)
