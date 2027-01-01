@@ -161,6 +161,127 @@ def recovery(data):
     return {'scenarios': results}
 
 
+ACCOUNT_LISTS = ('recovery', 'apps', 'forwarding')
+CHECKS = ('read', 'write')
+STATES = {
+    'ui': ('connected', 'disconnected'),
+    'session': ('active', 'expired', 'closed'),
+    'grant': ('active', 'expired', 'revoked'),
+    'refresh': ('available', 'disabled'),
+    'read': ('allowed', 'denied', 'untested', 'unavailable'),
+    'write': ('allowed', 'denied', 'untested', 'unavailable'),
+}
+
+
+def account_view(data):
+    """An observation of each endpoint, never a source of permission."""
+    require(set(data) == {'scope', 'sequence', 'complete', 'principals'})
+    alias(data['scope'])
+    require(type(data['sequence']) is int and data['sequence'] >= 0)
+    require(type(data['complete']) is bool)
+    principals = {}
+    for principal, row in data['principals'].items():
+        require(set(row) == {*ACCOUNT_LISTS, 'grants'})
+        view = {k: None if row[k] is None else aliases(row[k]) for k in ACCOUNT_LISTS}
+        grants = row['grants']
+        if grants is not None:
+            grants = dict(grants.items())
+            for key, connection in grants.items():
+                alias(key)
+                require(set(connection) == {*STATES, 'app', 'resource', 'rights'})
+                alias(connection['app'])
+                alias(connection['resource'])
+                require(all(connection[k] in (*states, 'unknown') for k, states in STATES.items()))
+                if connection['rights'] is not None:
+                    rights = aliases(connection['rights'])
+                    require(rights <= set(CHECKS))
+                    grants[key] = dict(connection, rights=rights)
+        principals[alias(principal)] = dict(view, grants=grants)
+    return principals
+
+
+def inspect_connection(current, before, checks, review, gaps, changes):
+    for field in STATES:
+        state = current[field]
+        if state in ('unknown', 'untested', 'unavailable'):
+            gaps[field + '_' + state] += 1
+        else:
+            checks[field + '_' + state] += 1
+    # Access observations are independent of the UI, session and provider's
+    # authorization record. A denial alone does not establish revocation.
+    allowed = {key for key in CHECKS if current[key] == 'allowed'}
+    rights = current['rights']
+    if rights is None:
+        gaps['rights_unknown'] += 1
+    elif allowed - rights:
+        review['access_outside_listed_rights'] += 1
+    if rights and current['grant'] == 'active' and any(current[k] == 'denied' for k in rights):
+        review['listed_access_denied'] += 1
+    if rights == allowed == set(CHECKS) and current['grant'] == 'active':
+        checks['active_read_write_observed'] += 1
+    if rights == {'read'} and current['read'] == 'allowed' and current['write'] == 'denied':
+        checks['read_allowed_write_denied'] += 1
+    if allowed:
+        if current['ui'] == 'disconnected':
+            review['access_with_ui_disconnected'] += 1
+        if current['session'] in ('expired', 'closed'):
+            review['access_with_' + current['session'] + '_session'] += 1
+        if current['grant'] in ('expired', 'revoked'):
+            review['access_with_inactive_grant'] += 1
+    if current['grant'] == 'revoked' and all(current[k] == 'denied' for k in CHECKS):
+        checks['revoked_and_both_denied'] += 1
+    if before is None:
+        return
+    if any(current[k] != before[k] for k in ('app', 'resource')):
+        review['grant_alias_rebound'] += 1
+        return
+    for key in STATES:
+        if before[key] != current[key]:
+            changes[key + '_observation_changed'] += 1
+    if before['grant'] == 'revoked' and current['grant'] == 'active':
+        review['revoked_alias_active_again'] += 1
+    if rights is not None and before['rights'] is not None and rights - before['rights']:
+        review['broader_rights_observed'] += 1
+
+
+def accounts(data, prior):
+    """Compare two pinned raw projections. Output ordinals follow current input order."""
+    current = account_view(data)
+    previous = account_view(prior)
+    require(prior['scope'] == data['scope'] and prior['sequence'] < data['sequence'])
+    results = []
+    for position, (principal, now) in enumerate(current.items(), 1):
+        old = previous.get(principal)
+        checks, review, gaps, changes = Counter(), Counter(), Counter(), Counter()
+        if old is None:
+            gaps['no_prior_principal'] += 1
+        if not prior['complete'] or not data['complete']:
+            gaps['partial_selection'] += 1
+        for key in (*ACCOUNT_LISTS, 'grants'):
+            if now[key] is None:
+                gaps[key + '_unknown'] += 1
+            if old is None:
+                continue
+            if old[key] is None:
+                gaps[key + '_baseline_unknown'] += 1
+            if now[key] is None or old[key] is None:
+                continue
+            added, missing = set(now[key]) - set(old[key]), set(old[key]) - set(now[key])
+            if added:
+                review[key + '_newly_observed'] += len(added)
+            if missing:
+                changes[key + '_not_observed'] += len(missing)
+            if key == 'recovery' and (added or missing) and prior['complete'] and data['complete']:
+                review['recovery_changed'] += 1
+        prior_grants = (old or {}).get('grants') or {}
+        for key, connection in (now['grants'] or {}).items():
+            inspect_connection(connection, prior_grants.get(key), checks, review, gaps, changes)
+        results.append(dict(position=position, checks=checks, review=review, gaps=gaps, changes=changes,
+                            same_projection=(now == old) if old is not None else None))
+    return dict(principals=results, prior_not_observed=len(previous.keys() - current.keys()),
+                complete_selection=prior['complete'] and data['complete'], provider_verified=False)
+
+
 def read(path, expected):
     require(not path.is_symlink() and path.is_file())
     raw = path.read_bytes()
@@ -169,9 +290,14 @@ def read(path, expected):
     return json.loads(raw, object_pairs_hook=unique)
 
 
+class ReceiptParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "Invalid review arguments. See --help.\n")
+
+
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode', choices=('sharing', 'recovery'))
+    p = ReceiptParser(description=__doc__)
+    p.add_argument('mode', choices=('sharing', 'recovery', 'accounts'))
     p.add_argument('source', type=Path)
     p.add_argument('digest')
     p.add_argument('--prior', nargs=2, metavar=('FILE', 'SHA256'))
@@ -182,6 +308,10 @@ def main():
     if args.mode == 'sharing':
         prior = read(Path(args.prior[0]), args.prior[1]) if args.prior else None
         result = sharing(data, prior)
+    elif args.mode == 'accounts':
+        require(args.prior)
+        result = accounts(data, read(Path(args.prior[0]), args.prior[1]))
+        result['prior_sha256'] = args.prior[1]
     else:
         require(not args.prior)
         result = recovery(data)
@@ -194,5 +324,5 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (ValueError, OSError, TypeError, KeyError, AttributeError, subprocess.SubprocessError):
+    except (ValueError, OSError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError):
         sys.exit("Review incomplete. Check local scope, snapshot, pins and output.")
