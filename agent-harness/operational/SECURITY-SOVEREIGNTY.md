@@ -6,11 +6,11 @@
 
 On 1 January 2027 the owner closed the active SS-00–60 implementation cycle for the verified scope. The [last implementation checkpoint](https://github.com/khoa412729/Fundamentals/pull/262) passed [main CI](https://github.com/khoa412729/Fundamentals/actions/runs/53102337913). The [runtime evidence](#runtime-follow-up) covers the signed POCO 146 installation, scoped peer handoff and encrypted source recovery. The separate native upstream candidate build does not deploy software or gate this decision.
 
-Keep the existing controls in normal use. Recheck the affected route when an input, installation or grant changes, or when an incident or regression warrants it. The coverage gaps below remain evidence limits. Direct provider calls, a provider-wide outage and a live quota-driven handoff remain unverified. The owner deferred three private follow-ups. Leave those out of the active queue and preserve access settings. SS-20 remains a draft.
+Keep the existing controls in normal use. Recheck the affected route when an input, installation or grant changes, or when an incident or regression warrants it. The coverage gaps below remain evidence limits. Direct provider calls, a provider-wide outage and a live quota-driven handoff remain unverified. The owner deferred three private follow-ups. Leave those out of the active queue and preserve access settings. SS-20 is **Deferred** by owner decision on 1 January 2027. Retain the draft outside the active queue.
 
 ## Delivery roadmap
 
-1 January 2027 ICT. SS-00–06 retain their recorded scope. [SS-07–27 delivery evidence](#delivery-evidence) covers scoped implementations, controlled exercises, live integrations and remaining gaps. See [SS-28–60 ecosystem evidence](#ecosystem-evidence) for account, host and recovery checks. SS-20 is a draft only. Recheck the relevant route on source, installation or grant changes.
+1 January 2027 ICT. SS-00–06 retain their recorded scope. [SS-07–27 delivery evidence](#delivery-evidence) covers scoped implementations, controlled exercises, live integrations and remaining gaps. See [SS-28–60 ecosystem evidence](#ecosystem-evidence) for account, host and recovery checks. Recheck the relevant route on source, installation or grant changes.
 
 Inbound covers what enters an agent and what it can execute. Outbound covers both authorized delivery and material exposed to external readers. SS-10 and SS-14 connect the two. Use existing launchers, adapters, CI and recovery procedures. Preserve UE-01–06, cross-client operation and local-first execution. Avoid recurring paid dependencies, mandatory model calls and duplicate approval steps.
 
@@ -41,7 +41,6 @@ Inbound covers what enters an agent and what it can execute. Outbound covers bot
 |---|---|---|
 | SS-18 | P0 | Inventory intended audiences, public history, releases, artifacts and grants. Keep sensitive findings private. Report unobservable settings as unknown. |
 | SS-19 | P0 | Dry-run a public export from explicitly selected material. Verify excluded files, history and metadata stay out. Document prior copies and migration options before any visibility change. |
-| SS-20 | P2 | Draft rights and external AI notices consistent with existing licenses. Distinguish voluntary guidance from technical enforcement. Leave licensing decisions to the owner. |
 | SS-21 | P1 | Use authorized aggregate traffic and grant metadata. Test deduplication, retention and missing access. Traffic alone cannot identify an AI or individual. |
 | SS-22 | P2 | Evaluate inert decoys with synthetic local events. Measure false positives from previews and scanners. No executable traps, agent manipulation, real credentials or external tracking in tests. |
 | SS-23 | P1 | Record release fingerprints and provenance. Test matches and unrelated negative controls without changing executable behavior or embedding personal data. |
@@ -58,6 +57,10 @@ Inbound covers what enters an agent and what it can execute. Outbound covers bot
 ### Completion evidence
 
 For each increment record the exact revision, route, environment, positive and negative controls, observed effect, recovery and remaining gaps. Separate local mocks, CI, installed-device checks and provider observations. Use private evidence for sensitive details. A passing mock cannot close a live route. This roadmap grants no new account access, external dispatch, publication, tracking or permission changes.
+
+### Deferred
+
+**SS-20 — Rights and external AI notices.** Retain the voluntary notice drafts for possible future use. Existing licenses remain unchanged. The notices do not provide technical enforcement. Licensing decisions remain with the owner.
 
 ## Delivery evidence
 
@@ -83,7 +86,7 @@ coverage.
 | SS-17 | Separate decision excerpts from repository, web, tool and peer evidence | Mixed fixtures grant no action | 225 | Claude context inspection on both devices | SDK readback only | Model interpretation and arbitrary prompt injection |
 | SS-18 | Git history and authorized GitHub metadata | Controlled repository inventory | 226 | — | Four repository snapshots | Unobservable grants, audience intent and prior copies |
 | SS-19 | Explicit path ZIP rehearsal | Exclusions and deterministic readback | 226 | — | Local pinned sources only | No distribution, visibility change or recall |
-| SS-20 | Voluntary rights and AI notice drafts | Manual comparison with notices | — | — | — | Owner adoption and jurisdiction-specific review |
+| SS-20 | Deferred — Voluntary rights and AI notice drafts | Manual comparison with notices | — | — | — | Owner adoption and jurisdiction-specific review |
 | SS-21 | Aggregate snapshots and 14-day retention | Duplicate buckets, expiry and missing access | 226 | — | Visible collaborator role counts | Unavailable traffic and team endpoints |
 | SS-22 | Inert synthetic marker | Copy detected, preview and scanner also matched | 226 | — | Temporary local files only | No external tracking or attribution |
 | SS-23 | Artifact and source fingerprint receipt | Changed bytes rejected | 226 | Signed APK 145 matched installed bytes on POCO | Public source matched | A hash alone cannot link build to publisher |
