@@ -9,8 +9,8 @@
 | Project | State | Verified evidence | Next |
 | --- | --- | --- | --- |
 | [Personal AI OS](../production/README.md) | OPERATIONAL · v3.2 limited scope | Three production paths. [P0 architecture and continuity](../resource/USAGE-ECONOMY.md#startup-and-continuity) records the routing repair, device checks and measurements. | Use [§5](#5-handover--resume-protocol) for transitions. Monitor ordinary interruptions. |
-| [POCO](POCO-PRE-UXUI.md#current-state) | OPERATIONAL / MAINTENANCE | Android reported [6.0.3-poco/146](https://github.com/khoa412729/POCO/pull/118) and seven ready components. Mobile Claude acceptance remains on 145. | Maintain on demand. Phases 1–4 complete, offline phase 5 closed. |
-| [Zenny](../personal-os/devices/ZENNY.md#operational-baseline) | OPERATIONAL / MAINTENANCE | Shortcuts verified at 1.2.0. [Art Studio release work](../personal-os/devices/ZENNY.md#art-studio-130--release-work) has a separate owner session. | Reconcile its installation receipt before changing the baseline. Check child readiness before use. |
+| [POCO](POCO-PRE-UXUI.md#current-state) | OPERATIONAL / MAINTENANCE | Android reported [POCO Harness 6.0.3-poco/146](https://github.com/khoa412729/POCO/pull/118) and seven ready components. Mobile Claude acceptance remains on 145. | Maintain on demand. Phases 1–4 complete, offline phase 5 closed. |
+| [Zenny](../personal-os/devices/ZENNY.md#operational-baseline) | OPERATIONAL / MAINTENANCE | Zenny Harness shortcuts verified at 1.2.0. [Art Studio release work](../personal-os/devices/ZENNY.md#art-studio-130--release-work) is being handled in another session. | Reconcile its installation receipt before changing the baseline. Check child readiness before use. |
 | [Rift Suite](https://github.com/khoa412729/Rift-suite/blob/main/AGENTS.md) | ACTIVE | One offline champion-select app, [Rift Strat Ω](https://github.com/khoa412729/Rift-suite#readme). | Continue in its product repository. |
 | [Sandbox](https://github.com/khoa412729/Sandbox) | ACTIVE | Private experiments and their roadmaps stay there. | Use the applicable project record there. |
 
