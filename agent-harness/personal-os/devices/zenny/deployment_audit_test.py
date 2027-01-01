@@ -195,6 +195,44 @@ def browser_checks(folder):
         assert review(selections)["browsers"]["chrome"]["errors"] == 1
 
 
+NETWORK_FIXTURE = r"""
+$ErrorActionPreference='Stop'
+$nic = @(
+    @{InterfaceIndex=1; ConnectionState='Connected'; Forwarding='Enabled'},
+    @{InterfaceIndex=2; ConnectionState='Connected'; Forwarding='Disabled'},
+    @{InterfaceIndex=3; ConnectionState='Disconnected'; Forwarding='Enabled'}
+)
+$routes = @(@{InterfaceIndex=1}, @{InterfaceIndex=1}, @{InterfaceIndex=3})
+$dns = @(
+    @{InterfaceIndex=1; ServerAddresses=@('192.0.2.1', '192.0.2.2')},
+    @{InterfaceIndex=2; ServerAddresses=@('192.0.2.3')},
+    @{InterfaceIndex=3; ServerAddresses=@('192.0.2.4')}
+)
+$doh = @(
+    @{ServerAddress='192.0.2.1'; DohTemplate='private'; AutoUpgrade=$true; AllowFallbackToUdp=$false},
+    @{ServerAddress='192.0.2.2'; DohTemplate='private'; AutoUpgrade=$true; AllowFallbackToUdp=$true},
+    @{ServerAddress='192.0.2.4'; DohTemplate='private'; AutoUpgrade=$true; AllowFallbackToUdp=$false}
+)
+@{
+    known=(Measure-Network $nic $routes $dns $doh)
+    unavailable=(Measure-Network $nic @() $dns $null)
+    empty=(Measure-Network @() @() @() @())
+} | ConvertTo-Json -Depth 3 -Compress
+"""
+
+
+def network_checks():
+    result = runtime_audit.powershell(runtime_audit.NETWORK + NETWORK_FIXTURE)
+    counts = dict(connected=2, withDefaultRoute=1, defaultWithForwarding=1, withDns=2,
+                  defaultWithDns=1, resolverEntries=3, dohTemplate=2, automaticUpgrade=2,
+                  automaticWithoutFallback=1)
+    assert result["known"] == counts
+    assert result["unavailable"] == dict(counts, withDefaultRoute=0, defaultWithForwarding=0,
+                                         defaultWithDns=0, dohTemplate="UNKNOWN", automaticUpgrade="UNKNOWN",
+                                         automaticWithoutFallback="UNKNOWN")
+    assert result["empty"] == dict.fromkeys(counts, 0)
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="Zenny audit ") as folder:
         if len(sys.argv) > 1:
@@ -209,4 +247,6 @@ if __name__ == "__main__":
         assert runtime_audit.posture() == "UNKNOWN"
     with patch.object(runtime_audit, "powershell", return_value={"secureBoot": "UNKNOWN", "build": 1}):
         assert runtime_audit.posture() == {"secureBoot": "UNKNOWN", "build": 1}
+    if sys.platform == "win32":
+        network_checks()
     print("PASS deployment audit", "native" if len(sys.argv) > 1 else "mock")
