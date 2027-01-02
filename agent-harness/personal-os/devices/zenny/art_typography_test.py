@@ -1,13 +1,31 @@
 """Verify Vietnamese shaping, bearing correction and role sharing in the local renderer."""
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 import unicodedata
 import unittest
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
-from art_vector import vector_set
+from art_vector import _type_balance, _type_words, vector_set
+
+
+class BreakTests(unittest.TestCase):
+    def test_balanced_lines_use_paragraph_context(self):
+        # Greedy would pack the first three words into a single line.
+        metrics = {word: (1, 2, 3) for word in 'abcd'}
+        self.assertEqual(_type_balance(list('abcd'), metrics, 8), ['a b', 'c d'])
+
+    def test_nonbreaking_space_quotes_and_joined_glyphs(self):
+        self.assertEqual(_type_words('Đêm\u00a008 “ Nhịp chuông ”\t🧑‍🎨', ['Nhịp chuông']),
+                         ['Đêm\u00a008', '“ Nhịp chuông ”', '🧑‍🎨'])
+
+    def test_keep_normalizes_and_handles_overlaps(self):
+        keep = [unicodedata.normalize('NFD', 'Nhịp chuông'), 'chuông ở']
+        self.assertEqual(_type_words('Nhịp chuông ở bến. Nhịp  chuông!', keep),
+                         ['Nhịp chuông ở', 'bến.', 'Nhịp chuông!'])
+        self.assertEqual(_type_words('Cha bàn', ['a b']), ['Cha', 'bàn'])
 
 
 class TypeTests(unittest.TestCase):
@@ -42,10 +60,36 @@ class TypeTests(unittest.TestCase):
             for target, key, value in [(self.first,'id','legend'), (self.second,'id','name'),
                     (self.style,'family','url(https://x)'), (self.style,'fill','url(#legend)'),
                     (self.style,'size',0), (self.style,'tracking',float('nan')), (self.first,'box',[0,0,-3,1]),
+                    (self.first,'wrap',True), (self.first,'keep','Nhịp chuông'), (self.first,'keep',[{}]),
+                    (self.first,'keep',['   ']), (self.first,'keep',['ngắt\ndòng']),
                     (self.first,'text',' '), (self.first,'style','missing'), (self.second,'align','?')]:
                 with self.subTest(key=key), patch.dict(target, {key:value}), self.assertRaises(ValueError):
                     self.compose()
             run.assert_not_called()
+
+    @unittest.skipUnless(shutil.which('inkscape'), 'Local Inkscape')
+    def test_balanced_editable_paragraphs_and_role_fit(self):
+        self.first.update(text=unicodedata.normalize('NFD', 'Nhịp chuông ở bến đêm.\nMây'),
+                          keep=['Nhịp chuông', 'bến đêm.'], wrap='balanced', box=[0,0,112,135])
+        self.style.update(size=40, italic=False)
+        with patch('art_vector.subprocess.run', wraps=subprocess.run) as run:
+            first, other = self.compose()['typography']
+            # One extra query for all unique words and pairs, regardless of line count.
+            self.assertEqual(sum('--query-all' in call.args[0] for call in run.call_args_list), 3)
+        self.assertEqual(first['size'], other['size'])
+        self.assertLess(first['size'], 40)
+        self.assertEqual(first['lines'][0], 'Nhịp chuông')
+        self.assertEqual(first['lines'][-1], 'Mây')
+        self.assertTrue(any('bến đêm.' in row for row in first['lines']))
+        self.assertEqual(' '.join(first['lines']), 'Nhịp chuông ở bến đêm. Mây')
+        self.assertEqual(len(first['lineWidths']), len(first['lines']))
+        self.assertLessEqual(max(first['lineWidths']), 112.001)
+        self.assertNotIn('lines', other)
+        root = ET.parse(self.out/'editable.svg')
+        lines = root.find(".//{*}g[@id='name']")
+        self.assertEqual([t.text for t in lines], first['lines'])
+        with self.image.open(self.out/'400.png') as image:
+            self.assertIsNotNone(image.crop((10,0,112,135)).getbbox())
 
     @unittest.skipUnless(shutil.which('inkscape'), 'Local Inkscape')
     def test_shared_baseline(self):

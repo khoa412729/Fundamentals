@@ -62,6 +62,72 @@ def _vector_palette(root, colors):
                 element.set(paint, replacements[key])
 
 
+def _type_words(text, keep):
+    """Split only at ordinary spaces. Retain explicit glue and protected spans."""
+    import unicodedata
+
+    def compact(s):
+        return re.sub(r'[ \t]+', ' ', s).strip(' ')
+
+    text = compact(text)
+    protected = set()
+    for phrase in keep:
+        phrase = compact(unicodedata.normalize('NFC', phrase))
+        spaces = [i for i,c in enumerate(phrase) if c == ' ']
+        if not spaces:
+            continue
+        start = text.find(phrase)
+        while start != -1:
+            end = start + len(phrase)
+            if not ((start and text[start-1].isalnum() and phrase[0].isalnum()) or
+                    (end < len(text) and phrase[-1].isalnum() and text[end].isalnum())):
+                protected.update(start+i for i in spaces)
+            start = text.find(phrase, start+1)
+    words = []
+    start = 0
+    for i, ch in enumerate(text):
+        if (ch == ' ' and i not in protected and text[i-1] not in '([{“‘«\u2060\u200d'
+                and text[i+1] not in ')]}”’»,.!?:;\u2060\u200d'
+                and not unicodedata.category(text[i+1]).startswith('M')):
+            words.append(text[start:i])
+            start = i+1
+    return [*words, text[start:]]
+
+
+def _type_balance(words, metrics, width):
+    """Fewest lines at nominal size, then least squared slack including the last."""
+    # Infer advances including a space from repeated ink. Track both edges
+    # because italic bearings and accents change the first and last glyph.
+    spans = [metrics[word] for word in words]
+    width = max(width, max(w for _, w, _ in spans))
+    count = len(words)
+    best = [None]*(count+1)
+    best[0] = (0, 0, 0)
+    for start in range(count):
+        lines, slack, _ = best[start]
+        cursor, left, right = 0, math.inf, -math.inf
+        for i in range(start, count):
+            offset, ink, advance = spans[i]
+            left = min(left, cursor+offset)
+            right = max(right, cursor+offset+ink)
+            remaining = width-(right-left)
+            if remaining < 0 and i > start:
+                break
+            cost = (lines+1, slack + remaining*remaining, start)
+            if best[i+1] is None or cost < best[i+1]:
+                best[i+1] = cost
+            cursor += advance
+        if best[count] and best[count][0] == 1:
+            return [' '.join(words)]
+    rows = []
+    end = count
+    while end:
+        start = best[end][2]
+        rows.append(' '.join(words[start:end]))
+        end = start
+    return rows[::-1]
+
+
 def _vector_type(inkscape, config, root, ids, ns, out):
     """Fit live text using ink bearings from the same renderer as the proofs."""
     import tempfile
@@ -78,8 +144,28 @@ def _vector_type(inkscape, config, root, ids, ns, out):
             raise ValueError('Choose ' + ', '.join(choices))
         return choices.index(kind) / 2
 
+    def label(sheet, attrs, text):
+        node = ET.SubElement(sheet, ns+'text', attrs, id=f'ink{len(sheet)}', x='0', y='0')
+        node.text = text
+        return node
+
+    def measure(sheet):
+        with tempfile.TemporaryDirectory(dir=out) as tmp:
+            probe = Path(tmp)/'type.svg'
+            ET.ElementTree(sheet).write(probe, encoding='utf-8')
+            query = subprocess.run([inkscape, str(probe), '--query-all'], check=True,
+                                   stdin=subprocess.DEVNULL, capture_output=True).stdout
+        ink = {}
+        for row in query.decode('utf8').splitlines():
+            key, *values = row.split(',')
+            if key.startswith('ink'):
+                ink[key] = numbers(list(map(float, values)), 4)
+        if any(node.get('id') not in ink for node in sheet):
+            raise ValueError('Missing text in Inkscape query')
+        return ink
+
     sheet = ET.Element(ns+'svg')
-    jobs, scales = [], {}
+    jobs, scales, units = [], {}, {}
     for block in config['blocks']:
         name, role = block['id'], block['style']
         if (not isinstance(name, str) or not re.fullmatch(r'[\w.-]+', name)
@@ -104,32 +190,42 @@ def _vector_type(inkscape, config, root, ids, ns, out):
         copy = unicodedata.normalize('NFC', block['text']).splitlines()
         if not copy or not all(line.strip() for line in copy) or min(w, h) <= 0:
             raise ValueError('Use nonempty text lines and a positive box')
-        lines = []
-        for line in copy:
-            attrs = {'font-family': family, 'font-size': str(size), 'font-weight': str(weight),
-                     'font-style': 'italic' if italic else 'normal', 'letter-spacing': str(size*tracking),
-                     'word-spacing': str(size*word), 'text-anchor': 'start', 'stroke': 'none', 'fill': fill}
-            node = ET.SubElement(sheet, ns+'text', attrs, id=f'ink{len(sheet)}', x='0', y='0')
-            node.text = line
-            lines.append(node)
-        jobs.append(dict(name=name, role=role, lines=lines, size=size, step=size*leading,
+        wrap, keep = block.get('wrap', 'manual'), block.get('keep', [])
+        if (wrap not in ('manual', 'balanced') or not isinstance(keep, list)
+                or any(not isinstance(t, str) or not t.strip() or t.splitlines() != [t] for t in keep)):
+            raise ValueError('Use manual or balanced wrap and a list of nonempty single-line phrases')
+        attrs = {'font-family': family, 'font-size': str(size), 'font-weight': str(weight),
+                 'font-style': 'italic' if italic else 'normal', 'letter-spacing': str(size*tracking),
+                 'word-spacing': str(size*word), 'text-anchor': 'start', 'stroke': 'none', 'fill': fill}
+        if wrap == 'balanced':
+            copy = [_type_words(line, keep) for line in copy]
+            for paragraph in copy:
+                for unit in paragraph:
+                    if (role, unit) not in units:
+                        units[role, unit] = label(sheet, attrs, unit), label(sheet, attrs, unit+' '+unit)
+        jobs.append(dict(name=name, role=role, copy=copy, attrs=attrs, balanced=wrap == 'balanced',
+                         size=size, step=size*leading,
                          x=x+dx, y=y+dy, w=w, h=h, ax=ax, ay=ay, baseline=baseline))
     if not jobs:
         raise ValueError('Specify text blocks')
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        probe = Path(tmp)/'type.svg'
-        ET.ElementTree(sheet).write(probe, encoding='utf-8')
-        query = subprocess.run([inkscape, str(probe), '--query-all'], check=True,
-                               stdin=subprocess.DEVNULL, capture_output=True).stdout
-    ink = {}
-    for row in query.decode('utf8').splitlines():
-        key, *values = row.split(',')
-        if key.startswith('ink'):
-            ink[key] = numbers(list(map(float, values)), 4)
+    if units:
+        metrics = {}
+        ink = measure(sheet)
+        for (role, word), (single, pair) in units.items():
+            left, _, span, _ = ink[single.get('id')]
+            advance = ink[pair.get('id')][2] - span
+            metrics.setdefault(role, {})[word] = (left, span, advance)
+    # Re-shape selected full lines to account for contextual kerning, then
+    # apply the existing uniform role fit to these measured bounds.
+    sheet = ET.Element(ns+'svg')
+    for job in jobs:
+        copy = job['copy']
+        if job['balanced']:
+            copy = [row for words in copy for row in _type_balance(words, metrics[job['role']], job['w'])]
+        job['lines'] = [label(sheet, job['attrs'], line) for line in copy]
+    ink = measure(sheet)
     for job in jobs:
         name, role, lines, step = job['name'], job['role'], job['lines'], job['step']
-        if any(t.get('id') not in ink for t in lines):
-            raise ValueError('Missing text in Inkscape query for ' + name)
         bounds = [ink[t.get('id')] for t in lines]
         width = max(b[2] for b in bounds)
         top = min(b[1]+i*step for i,b in enumerate(bounds))
@@ -158,6 +254,8 @@ def _vector_type(inkscape, config, root, ids, ns, out):
         evidence.append(dict(id=name, style=role, size=job['size']*scale, baseline=upper-scale*top,
                              ink=[left, upper, scale*width, scale*height],
                              lineGaps=[gap*scale for gap in gaps]))
+        if job['balanced']:
+            evidence[-1].update(lines=[node.text for node in lines], lineWidths=[b[2]*scale for b in bounds])
     return evidence
 
 
