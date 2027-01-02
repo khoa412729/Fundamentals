@@ -283,6 +283,8 @@ static class Zenny
             {
                 var result = Device.Invoke(args);
                 Print(result);
+                if (args.Length==2 && args[0]=="child" && args[1]=="reliability-status" &&
+                    "READY".Equals(result["status"])) return 0;
                 switch (result["status"] as string)
                 {
                     case "VERIFIED": case "PREPARED": case "IMPORTED": case "ACKNOWLEDGED": return 0;
