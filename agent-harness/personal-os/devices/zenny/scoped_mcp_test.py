@@ -46,7 +46,7 @@ elif op in ("workflow-status", "workflow-resume"):
     if (Path(sys.argv[2]) / "wait").exists():
         row.update(status="PLAN_REQUIRED", continuation="CHECKPOINT_WAIT_SESSION")
 elif op == "reliability-status":
-    row.update(status="READY", snapshot={"live":True,"identity_ok":True,"heartbeat_age":5.01,
+    row.update(status="BLOCKED" if (Path(__file__).parent/"offline.flag").exists() else "READY", snapshot={"live":True,"identity_ok":True,"heartbeat_age":5.01,
                "lease_remaining":230.1,"pending_jobs":0,"health":{"state":"IDLE","token":"DO_NOT_RETURN"}})
 else:
     assert op == "status"
@@ -116,6 +116,15 @@ def test(exe, root, synthetic):
     scoped(["child", "workflow-resume", root], None)
     scoped(["child", "status"], "VERIFIED", read=True)
     if synthetic:
+        check = [exe, "child", "reliability-status"]
+        assert json.loads(subprocess.check_output(check, timeout=30))["status"]=="READY"
+        offline = root / "ZennyUniversalAgent" / "offline.flag"
+        offline.touch()
+        try:
+            blocked = subprocess.run(check, capture_output=True, timeout=30)
+            assert blocked.returncode==1 and json.loads(blocked.stdout)["status"]=="BLOCKED"
+        finally:
+            offline.unlink()
         observed = scoped(["child", "reliability-status"], "READY", read=True)
         assert observed["health"] == "IDLE" and observed["heartbeat_age"] == 5.01
         requests = initialize + request(2, "tools/call", name="zenny_receipts", arguments={})

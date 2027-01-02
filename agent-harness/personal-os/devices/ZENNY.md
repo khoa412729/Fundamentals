@@ -104,6 +104,25 @@ This does not add a general graphics launcher to the child worker.
 
 ## Art Studio 1.5.0 · release work
 
+**2 January 2027 · Production and Child.** PRs #284 and #285 passed the
+three CI checks. Windows verified a comparison of two 4K revisions with a
+style reference, protected pixel readback and retrieval of the linked lesson.
+The local MCP has 55 tools including zenny_art_inspect. Inkscape rendered
+Vietnamese type in a poster and square with shared styles. Blender 5.3.1
+rendered a posed MPFB and Rigify figure. A separate rigid asset retained
+a three-second clip through reduction and 91 collision proxies matched five
+poses in Godot 4.8. FFmpeg delivered a five-shot edit. Snapshot restore
+matched 19 selected files. See [visual decisions](zenny/technique/taste.md).
+
+After local sign-in the child saw no further nested session. The repaired
+route verified the active connection, viewer and existing parent proof,
+exported 147 wet strokes, inspected the export and reopened Physical Paint.
+The installed build repeated inspection and editor readback. No foreground
+switch was sampled on the parent or clipboard sequence change observed.
+Use the matching dedicated package for a temporary lease. A different
+package may report offline at the same time. Recheck before any start.
+This run does not establish a full lease, recovery or arbitrary app control.
+
 **Device checkpoint · 2 January 2027 ICT.** PR #282 at 3509e06, CI
 53169208718. Side-by-side install, matching LF PyKrita resources, 25 parent
 and 142 child pins, child launcher preflight, four shortcuts and eight
@@ -123,7 +142,7 @@ Seven Godot gameplay captures ran on a private Windows desktop. Material
 Maker to Blender to Godot preserved three 512 px PBR maps. The repaired
 Krita plate ran with the catalogued Ballpoint preset and cover scaling.
 No foreground or clipboard change was observed during those desktop tests.
-Child readiness remained stopped. The worker's reliability snapshot evaluates
+At the earlier release check Child was stopped. The worker's reliability snapshot evaluates
 identity relative to the parent. Use [parent preparation and child
 verification](zenny/technique/production.md) for the same live process.
 Synthetic session checks do not establish live child operation.
