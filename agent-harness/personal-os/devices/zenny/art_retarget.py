@@ -50,8 +50,8 @@ def _motion_json(pairs):
     return dict(pairs)
 
 
-def _motion_payload(path, digest):
-    _motion_ok(path.name == 'motion.glb' and not path.is_symlink() and path.is_file(), 'missing staged GLB')
+def _motion_payload(path, digest, staged=True):
+    _motion_ok((not staged or path.name == 'motion.glb') and not path.is_symlink() and path.is_file(), 'missing staged GLB')
     raw = path.read_bytes()
     _motion_ok(hashlib.sha256(raw).hexdigest() == digest, 'source changed')
     _motion_ok(len(raw) >= 28, 'truncated GLB')
@@ -204,7 +204,7 @@ def _motion_mapping(doc, config):
     return mapping
 
 
-def _motion_hierarchy(nodes, mapping, rig):
+def _motion_hierarchy(nodes, mapping, rig=None):
     parent, included = {}, {}
     for i, node in enumerate(nodes):
         for child in node.get('children',[]):
@@ -218,6 +218,8 @@ def _motion_hierarchy(nodes, mapping, rig):
             path[index] = parent.get(index)
             index = parent.get(index)
         included.update(reversed(list(path.items())))
+    if rig is None:
+        return included, None
     # Fold every skipped source helper into the next mapped child. Reject false
     # name matches that jump between limbs or reverse an actual parent chain.
     above = {}
@@ -309,7 +311,7 @@ def _motion_plant(bones, name, end):
         bone.rotation_quaternion = (bone.rotation_quaternion @ q.inverted() @ change @ q).normalized()
 
 
-def _motion_bake(rig, config, mapping, source, local, hierarchy, above, channels, seconds):
+def _motion_bake(rig, config, mapping, source, local, hierarchy, above, channels, seconds, progress=None):
     import bpy
     from mathutils import Vector
     scene = bpy.context.scene
@@ -333,6 +335,8 @@ def _motion_bake(rig, config, mapping, source, local, hierarchy, above, channels
     peak = {name:0. for name in mapping}
     duration = scene.frame_end
     for frame in range(1, duration+2):
+        if progress is not None:
+            progress(frame,duration+1)
         world = _motion_globals(local,hierarchy,channels,seconds*(frame-1)/duration)
         delta = {name: world[i].to_quaternion() @ source_inverse[name] for name,i in mapping.items()}
         for name, change in delta.items():
@@ -385,7 +389,15 @@ def _motion_bake(rig, config, mapping, source, local, hierarchy, above, channels
                 contacts=contacts, peakRadians=peak, travelMetres=travel)
 
 
-def retarget_body(rig, config, path):
+def preflight_motion(path,config):
+    doc,data = _motion_payload(path,config['sha256'],staged=False)
+    mapping = _motion_mapping(doc,config)
+    included,_ = _motion_hierarchy(doc['nodes'],mapping)
+    _,seconds = _motion_tracks(doc,data,config.get('clip',0),included)
+    return dict(mapped=len(mapping),seconds=seconds)
+
+
+def retarget_body(rig, config, path, progress=None):
     import bpy
     start = time.monotonic()
     retarget_validate(config,bpy.context.scene.frame_end)
@@ -399,7 +411,7 @@ def retarget_body(rig, config, path):
     old = prefs.keyframe_new_interpolation_type
     try:
         prefs.keyframe_new_interpolation_type = 'LINEAR'
-        result = _motion_bake(rig,config,mapping,source,local,hierarchy,above,channels,seconds)
+        result = _motion_bake(rig,config,mapping,source,local,hierarchy,above,channels,seconds,progress)
     finally:
         prefs.keyframe_new_interpolation_type = old
     result.update(sourceSha256=config['sha256'], clip=config.get('clip',0),

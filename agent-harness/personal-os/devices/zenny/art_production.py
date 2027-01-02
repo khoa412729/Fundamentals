@@ -60,6 +60,11 @@ def produce(data):
     recipe, out = data['recipe'], Path(data['folder'])
     op = recipe['operation']
     paths = {k: Path(v) for k, v in data['inputs'].items()}
+    if op == 'check_motion':
+        return preflight_motion(paths['motion'],recipe['settings'])
+    if op == 'check_actor':
+        parse(paths['plan'].read_bytes())
+        return {'valid': True}
     if op == 'check_route':
         settings(recipe['settings'])
         return {'valid': True}

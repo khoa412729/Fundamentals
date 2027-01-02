@@ -50,7 +50,7 @@ static class Mcp
         Tool("art_layers", "Revise a verified paint job as a new OpenRaster project. Layer is a zero-based index from the top. Opacity is 0 to 1.", false, "job","layer","opacity"),
         Tool("art_soundtrack", "Build a new editable Audacity 4 project from a verified Godot job. Edits is empty or a JSON string with one object each for impact and relay.", false, "job","edits"),
         Tool("art_guide", "Read a specialist guide by topic from zenny_art guides.", true, "topic"),
-        Tool("art_derive", "Prepare a JSON plan from an exported parent job. Use viewer, image analysis, sprite or Krita plan.", false, "source","sha256","parent"),
+        Tool("art_derive", "Prepare a JSON plan from an exported parent job. Use viewer, image analysis, sprite, Krita or character retarget plan.", false, "source","sha256","parent"),
         Tool("art_prepare", "Prepare a local pinned JSON plan. Run via job-bound MCP or CLI.", false, "source","sha256"),
         Tool("art_plate", "Prepare a Krita, Godot sprite or OpenCV job with a pinned local PNG.", false, "source","sha256","image","imageSha256"),
         Tool("art_inspect","View the verified PNG of a comparison board or ORA revision. Supply its revision ID.",true,"revision"),

@@ -264,7 +264,7 @@ def parse(raw):
     design = p.get('design', {})
     fields = {'arm':(), 'joint':(), 'sentinel':(), 'gantry':('poses','ribs','pendulum'),
               'pilot':('height','look','reach','acting','gesture','wrist','hair','uniform','stance'), 'quay':('poses','ribs','seed','pendulum'),
-              'alloy':('profile','blades'),'character':('rig','bones','offsets','targets','figure','point','curl','expressions','speech'),'compose':('materials','parts','camera','lights','clearance')}
+              'alloy':('profile','blades'),'character':('rig','bones','offsets','targets','figure','point','curl','expressions','speech','retarget'),'compose':('materials','parts','camera','lights','clearance')}
     name = p['assembly']
     valid(name in fields and type(design) is dict,'assembly')
     allowed=set(fields[name])|{'direction','center','scale','compute'}
@@ -296,6 +296,13 @@ def parse(raw):
     if name=='character':
         valid(design.get('rig') in ('game_engine','rigify.human'),'MPFB rig')
         valid(all(type(design.get(k,{})) is dict for k in ('bones','offsets')),'bone tracks')
+        if 'retarget' in design:
+            valid(design['rig']=='game_engine' and not design.get('bones') and not design.get('offsets'),
+                  'retarget supplies game rig bone and offset tracks')
+            validate_motion=globals().get('retarget_validate')
+            if validate_motion is None:
+                from art_retarget import retarget_validate as validate_motion
+            validate_motion(design['retarget'],frame_count(p))
         expressions=design.get('expressions',{})
         valid(type(expressions) is dict and set(expressions)<=FACE_TRACKS
               and (not expressions or design['rig']=='game_engine'),'game expressions')
@@ -1205,7 +1212,7 @@ def sunset(scene):
     scene.camera.data.lens=44
 
 
-def character(root,d):
+def character(root,d,job=None,progress=None):
     """Use a local MPFB installation and optional bundled Rigify. Never save preferences."""
     import addon_utils
     import tomllib
@@ -1446,6 +1453,12 @@ def character(root,d):
             role=part.name.split('.')[0]
             if role in ('Lash','Eye','Iris','Pupil','Glint','Brow','Lower tooth','Tongue'):
                 expression_tracks(part,d['expressions'],role)
+    if 'retarget' in d:
+        transfer=globals().get('retarget_body')
+        if transfer is None:
+            from art_retarget import retarget_body as transfer
+        result=transfer(rig,d['retarget'],job/'motion.glb',progress)
+        root['actor']=json.dumps(dict(json.loads(root['actor']),retarget=result))
     for name,rows in d.get('offsets',{}).items():
         valid(name in rig.pose.bones,'unknown bone '+name)
         bone=rig.pose.bones[name]
@@ -1518,7 +1531,7 @@ def character(root,d):
     return [root,rig,base]+[o for o in rig.children if o!=base and o.type=='MESH']
 
 
-def build(p):
+def build(p,job=None,progress=None):
     global steel,paint,black,brass,ivory,light
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
@@ -1540,7 +1553,7 @@ def build(p):
     design=p.get('design',{})
     members=None
     if p['assembly']=='character':
-        members=character(root,design)
+        members=character(root,design,job,progress)
     elif p['assembly']=='compose':
         objects=construct(root,design)
         if design.get('clearance'):
@@ -1998,7 +2011,10 @@ def main(root):
         if (root/'cancel').exists():
             raise InterruptedError()
     checkpoint('CONSTRUCT')
-    model=build(p)
+    def motion_step(frame,total):
+        report.update(motionFrame=frame,motionTotal=total)
+        checkpoint('RETARGET')
+    model=build(p,root,motion_step)
     if 'actor' in model:
         report['actor']=json.loads(model['actor'])
     if 'contacts' in model:

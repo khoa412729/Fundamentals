@@ -2,6 +2,8 @@
 
 ## 1.5.0 · Production and artistic direction
 
+See [figures](technique/figures.md) for timed speech, face controls and full-body GLB transfer. Use [comparison](technique/comparison.md) to revisit visual questions after a targeted correction.
+
 Use [production](technique/production.md) for recipe types, [taste](technique/taste.md) for visual choices, [comparison](technique/comparison.md) for proofs and [critique](technique/critique.md) for inspection. Open the Dashboard's Art Studio and select Production, or use `art produce FILE SHA256` and `zenny_art_produce`. Recheck a selected ORA after a manual edit. Supply its absolute path and digest through `art layers` or `zenny_art_revise`. Jobs lists private revisions separately and verifies the main file on use. For motion proofs compare delivered frames around a contact. Verify native project changes before relying on a cached preview.
 
 * Use `art doctor` for live tools, imports and template presence. A successful probe alone cannot certify render, plugin, WebGL or pack playback. For [Night Ferry](ART-PLAY-150.md) use `art study harbor`. The generated viewer poster is a source render. Inspect actual WebGL playback separately.

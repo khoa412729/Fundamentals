@@ -73,6 +73,7 @@ class Retarget(unittest.TestCase):
             path, digest = package(folder,doc,data)
             model, payload = rt._motion_payload(path,digest)
             self.assertEqual(bytes(payload),data)
+            self.assertEqual(rt.preflight_motion(path,dict(sha256=digest)),dict(mapped=14,seconds=1.))
             self.assertEqual(model['nodes'],doc['nodes'])
             path.write_bytes(path.read_bytes()+b' ')
             with self.assertRaisesRegex(ValueError,'source changed'):

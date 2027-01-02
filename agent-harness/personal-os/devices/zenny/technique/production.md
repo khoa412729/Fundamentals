@@ -117,3 +117,9 @@ and measures complete lines again before fitting by role. It considers
 ordinary spaces and tabs, with basic punctuation handling. Specify breaks
 manually for scripts needing other break rules. Inspect lines and lineWidths
 in the handoff. Check names and accents before approving the thumbnail.
+
+For speaking game rigs or a pinned GLB motion source open the figures guide
+and use a Blender character plan. Use compare with critique for repeatable
+questions about a stated visual intent. For noisy pressure on vector curves
+try pressureDamping in SVG distance units. Zero preserves the original samples.
+Compare the line silhouette and keep taps, lifts and sharp accents intentional.

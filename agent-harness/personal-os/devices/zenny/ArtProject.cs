@@ -153,7 +153,7 @@ internal static partial class Art
             var source=Bind(job,g);
             var dir=Folder(job);
             var plate=source["render"]!=null && source["parent"]==null ? Path.Combine(dir,"render.png") : null;
-            return Prepared(Plan(Path.Combine(dir,"plan.json"),(string)source["plan"],(string)source["parent"],0,null,plate,(string)source["render"]));
+            return Prepared(Plan(Path.Combine(dir,"plan.json"),(string)source["plan"],(string)source["parent"],0,null,plate,(string)source["render"],Path.Combine(dir,"motion.glb")));
         }
     }
 
@@ -264,8 +264,11 @@ internal static partial class Art
             if(!row.ContainsKey("regions") || !((Map)row["regions"]).ContainsKey(region))
                 throw new ArgumentException("Region missing in comparison");
             if(label==picked && !Equals(row["role"],"reference")) found=true;
-            readings.Add(label,new Map {{"png",row["sha256"]},{"role",row["role"]},
-                {"region",((Map)row["regions"])[region]}});
+            var reading=new Map {{"png",row["sha256"]},{"role",row["role"]},
+                {"region",((Map)row["regions"])[region]}};
+            foreach(string key in new[]{"critique","cropStudy","roleColors"})
+                if(row.ContainsKey(key)) reading[key]=row[key];
+            readings.Add(label,reading);
         }
         if(!found) throw new ArgumentException("Choose a non-reference input or omit pickedInput");
         return new Map {{"name",region},{"pickedInput",picked},{"width",doc["width"]},

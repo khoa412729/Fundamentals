@@ -46,4 +46,51 @@ The game derivative bakes the body mask on a copy, checks the hierarchy,
 and exports the selected shapes without the MPFB construction keys.
 Inspect actor.gameMorphs in done.json, then check the imported animation in
 Godot. Watch silhouettes, brow clearance and lip contact at the peaks and
-the return. JawOpen is a stylized deformation with no teeth or tongue.
+the return. Use the stock HM08 topology. With figure, check eyelid coverage,
+glint clearance and the tooth line in side as well as front views.
+
+## Speaking and moving
+
+For a speaking game rig add a design fragment like this.
+
+```json
+{
+  "rig":"game_engine","figure":{},
+  "expressions":{"Blink":[[1,0],[8,1],[11,0]],"LookLeft":[[1,0],[15,0.4]]},
+  "speech":{"blend":0.05,"cues":[
+    {"start":0,"end":0.09,"ipa":"m"},
+    {"start":0.09,"end":0.31,"ipa":"ɯə"},
+    {"start":0.36,"end":0.46,"viseme":"LipBite"}]}
+}
+```
+
+Use absolute seconds in ordered non-overlapping intervals. Supply one IPA
+segment per cue or use MouthClosed, MouthOpen, MouthWide, MouthRound,
+MouthPucker, LipBite or TongueUp. Alternatively copy the Rhubarb JSON
+object into speech (mouthCues with start, end and value A–H or X).
+Optional offset and blend use seconds. Strength uses 0–1. Set fps and
+seconds on the plan. Keep the voice as an authorized separate source
+and mux against the same clock. There is no audio recognition step.
+Speech drives seven shapes including jaw motion. Leave those and JawOpen
+out of expressions. Check m/b closure before release, lip against upper
+teeth on v, and transitions into vowels. BlinkLeft, BlinkRight and
+LookLeft/Right/Up/Down can be keyed independently. Avoid doubling Blink
+and one-sided closures. Turn the head before reaching the eye limits.
+
+To replace manual bones and offsets use design.retarget. Set sha256 to the
+lowercase SHA-256 of a local animated GLB and path to its absolute path.
+Alternatively omit path and pass its verified Blender job as the parent.
+Specify clip and skin by zero-based index if needed. Use map to disambiguate
+a source joint, for example {"hand_l":"Armature:LeftHand"}. Keep hips,
+head and full arm and leg chains. Normalize axes and bake the selected clip
+over the target duration. Source morphs stay out of the transfer. Add speech
+and expressions independently. Inspect the seam at frame N+1.
+
+For contact, use intervals such as "contacts":[[1,12,"foot_l"],[9,20,"foot_r"]].
+Review rawDriftMetres and driftMetres for each ankle in actor.retarget.
+Use lock false to measure uncorrected motion. Inspect knee direction, shoe
+roll, pelvis arcs and floor penetration in the game export. An ankle anchor
+alone cannot establish sole contact. If both legs cannot reach, change the
+pose or contact times. Use dense float channels and a packed GLB with no
+external URIs. Keep the staged motion.glb and plan for reuse. After a
+cancelled transfer retry creates a fresh job. Leave uncertain output intact.
