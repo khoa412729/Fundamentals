@@ -104,6 +104,33 @@ This does not add a general graphics launcher to the child worker.
 
 ## Art Studio 1.5.0 · release work
 
+**2 January 2027 · Speech and full-body transfer.**
+[PR #289](https://github.com/khoa412729/Fundamentals/pull/289) passed
+[three checks](https://github.com/khoa412729/Fundamentals/actions/runs/53229496299)
+on 5351a84 and merged at c0f577a with the same tree fd89a8c. Installed
+1.5.0 r7 beside r6, verified the rollback copy, shortcuts and Local binding.
+The temporary child retained its own image and stayed ready. The existing
+private plugin 1.5.5 read back with its updated pin. Codex and Claude Code
+used the local MCP to inspect the same anonymous comparison. Both preferred
+the inset eyes and continuous lip edges. Regional recall recovered the choice
+and proof observations. This was an agent decision for one portrait.
+
+Blender 5.3.1 and MPFB 2.0.18 transferred 52 joints from a packed source
+and exported 72 frames with ten keyed expression channels. Godot 4.8
+played the three-second GLB with 53 bones. Maximum ankle travel over
+73 sampled positions was 0.315 mm after transfer. A second shot used the
+verified Blender export as its motion parent and resumed after pause.
+Both deliveries passed FFmpeg and FFprobe video and speech checks.
+An independent Inkscape correction preserved every pixel in a protected
+text rectangle. Two quieter alternatives removed the same edge warning.
+Only one retained a distinct wave silhouette at small size.
+
+See [figures](zenny/technique/figures.md) and [critique](zenny/technique/critique.md).
+This evidence covers timed cues on stock topology and a controlled source
+rig. Review new skeletons, clothing clearance and the mouth seam in motion.
+The speech test used prepared phoneme timings. There is no automatic
+transcription dependency.
+
 **2 January 2027 · Installed art direction refresh.**
 [PR #287](https://github.com/khoa412729/Fundamentals/pull/287) merged at
 b29ef4a after [three green checks](https://github.com/khoa412729/Fundamentals/actions/runs/53224257487)
