@@ -26,14 +26,14 @@ class Comparison(unittest.TestCase):
             Image.new('RGB', (480, 240), 'black').save(path)
         self.index = 0
 
-    def produce(self, **params):
+    def produce(self, adapter=None, **params):
         inputs = {k: dict(path=str(p), sha256=pin(p)) for k,p in self.paths.items()}
         recipe = dict(operation='compare', inputs=inputs)
         recipe.update(params)
         self.index += 1
         self.out = self.root/str(self.index)
         self.out.mkdir()
-        result = compare(recipe, self.paths, self.out)
+        result = compare(recipe, self.paths, self.out, flip=adapter)
         manifest = self.out/'observations.json'
         self.assertEqual(pin(manifest), result['observationsSha256'])
         doc = json.loads(manifest.read_text(encoding='utf8'))
@@ -111,6 +111,91 @@ class Comparison(unittest.TestCase):
         _, b = self.produce(blind=True, order=['beta','alpha'])
         self.assertEqual(b['answerKey'], {'A':'beta','B':'alpha'})
         self.assertEqual(a['boardSha256'], b['boardSha256'])
+
+    def test_texture_and_reference(self):
+        stripes = np.tile(np.array([0,255]*4,np.uint8), (8,1))
+        Image.fromarray(stripes).save(self.paths['view1'])
+        Image.fromarray(stripes.T).save(self.paths['view2'])
+        self.paths['style'] = self.root/'ref.png'
+        Image.new('RGB',(8,8),'white').save(self.paths['style'])
+        _, doc = self.produce(reference='style', order=['style','view1','view2'],
+                              regions={'cloth':[0,0,1,1]},changes=True)
+        ref, a, b = doc['rows']
+        self.assertNotIn('changes',ref)
+        self.assertEqual(a['texture'],dict(horizontal=225,vertical=0))
+        cloth = b['regions']['cloth']
+        self.assertEqual(cloth['texture'],dict(horizontal=0,vertical=225))
+        self.assertEqual(cloth['minusBaseline']['texture'],dict(horizontal=-225,vertical=225))
+        self.assertEqual(cloth['minusReference']['texture'],dict(horizontal=0,vertical=225))
+        self.assertEqual(cloth['changedPixels'],32)
+        self.assertEqual(cloth['peak'],100)
+
+    def test_local_changes_and_protection(self):
+        for i,path in enumerate(self.paths.values()):
+            patch = Image.new('RGB',(100,100),'black')
+            if i:
+                patch.putpixel((13,70),(255,255,255))
+            patch.save(path)
+        result, doc = self.produce(regions={'ink':[.13,.7,.14,.71],'paper':[.14,.70,.9,.9]},
+                                   changes=True, protected=[10,20,15,40])
+        self.assertEqual(result['protectedChanged'], {'view2':0})
+        b = doc['rows'][1]
+        self.assertEqual(b['changes'],dict(pixels=1,boundsPx=[13,70,14,71],peakXY=[13,70],
+                                           peak=100,metric='Lab76'))
+        ink = b['regions']['ink']
+        self.assertEqual(ink['boxPx'],[13,70,14,71])
+        self.assertEqual(ink['changedPixels'],1)
+        self.assertEqual(ink['peakXY'],[13,70])
+        self.assertEqual(ink['meanDifference'],100)
+        self.assertEqual(ink['minusBaseline']['texture'],dict(horizontal=None,vertical=None))
+        self.assertEqual(b['regions']['paper']['changedPixels'],0)
+
+    def test_invisible_change_survives_source_check(self):
+        for i,path in enumerate(self.paths.values()):
+            Image.new('RGBA',(8,8),(i,0,0,0)).save(path)
+        result, doc = self.produce(changes=True, protected=[0,0,8,8])
+        self.assertEqual(result['protectedChanged'],{'view2':64})
+        self.assertEqual(doc['rows'][1]['changes'],dict(pixels=0,boundsPx=None,peakXY=None,
+                                                         peak=0,metric='Lab76'))
+
+    def test_blind_hides_region_names_and_comparison_direction(self):
+        _,a = self.produce(blind=True,changes=True,regions={'revealing name':[0,0,1,1]})
+        _,b = self.produce(blind=True,regions={'private':[0,0,1,1]},order=['view2','view1'])
+        self.assertEqual(a['boardSha256'], b['boardSha256'])
+        self.assertIn('changes', a['rows'][1])
+        self.assertNotIn('changes', b['rows'][1])
+
+    def test_error_map_adapter(self):
+        Image.new('RGB',(480,240),'red').save(self.paths['view2'])
+        def adapter(a,b):
+            self.assertEqual(a.shape,(16,32,3))
+            self.assertEqual(a.dtype,np.uint8)
+            self.assertEqual(a.max(),0)
+            self.assertEqual(b[0,0].tolist(),[255,0,0])
+            error = np.zeros((16,32),np.float32)
+            error[7,13] = .875
+            return error
+        with self.assertRaises(ValueError):
+            self.produce(flipPpd=60)
+        _, doc = self.produce(adapter=adapter,width=32,flipPpd=60,regions={'sample':[.25,0,.5,.5]})
+        sample = doc['rows'][1]['regions']['sample']
+        self.assertEqual(sample['peakXY'], [13,7])
+        self.assertEqual(sample['meanDifference'], .875/64)
+        self.assertEqual(doc['rows'][1]['changes'],dict(pixels=512,boundsPx=[0,0,32,16],
+                                                         peakXY=[13,7],peak=.875,metric='FLIP',flipPpd=60))
+        for bad in (np.zeros((1,1)),np.full((16,32),np.nan),np.full((16,32),1.1)):
+            with self.assertRaises(ValueError):
+                self.produce(adapter=lambda a,b:bad,width=32)
+            self.assertFalse(list(self.out.iterdir()))
+
+    def test_change_geometry_and_invalid_regions(self):
+        Image.new('RGB',(480,280),'white').save(self.paths['view2'])
+        for patch in (dict(changes='yes'),dict(changes=True),dict(regions=[]),dict(regions={' ':[]}),
+                      dict(regions={'wing':[.5,0,.5,1]}),dict(reference='view1',changes=True)):
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                self.produce(**patch)
+        _, doc = self.produce(regions={str(i):[0,0,.5,.5] for i in range(7)})
+        self.assertEqual(doc['rows'][1]['regions']['6']['boxPx'],[0,0,160,94])
 
     def test_changed_pin_cleans_partial_board(self):
         with self.assertRaises(ValueError):

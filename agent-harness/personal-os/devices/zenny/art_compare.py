@@ -23,7 +23,14 @@ def _rectangle(box, w, h, pixels=False):
         return box
     if not (0 <= l < r <= 1 and 0 <= t < b <= 1):
         raise ValueError('Use normalized focus coordinates')
-    return [int(w*l), int(h*t), int(np.ceil(w*r)), int(np.ceil(h*b))]
+    # Snap multiplication round-off at exact grid lines, e.g. .14 * 100.
+    def span(start, end, length):
+        left = min(length-1, int(np.nextafter(start*length, np.inf)))
+        right = max(left+1, int(np.ceil(np.nextafter(end*length, -np.inf))))
+        return left, right
+    x0,x1 = span(l,r,w)
+    y0,y1 = span(t,b,h)
+    return [x0,y0,x1,y1]
 
 
 def _size(path):
@@ -56,6 +63,13 @@ def _layout(recipe, paths):
         raise ValueError('Include a style reference and work to compare')
     if type(recipe.get('blind', False)) is not bool:
         raise ValueError('Choose true or false for blind review')
+    if type(recipe.get('changes', False)) is not bool:
+        raise ValueError('Choose true or false for delivery changes')
+    if recipe.get('changes') and len(paths)-int(ref is not None) < 2:
+        raise ValueError('Select a baseline and an alternative for change inspection')
+    regions = recipe.get('regions', {})
+    if not isinstance(regions, dict) or any(not isinstance(k, str) or not k.strip() for k in regions):
+        raise ValueError('Name each region and provide a normalized rectangle')
     ground = recipe.get('ground', '808080')
     if not isinstance(ground, str) or not re.fullmatch(r'[0-9a-fA-F]{6}', ground):
         raise ValueError('Use six RGB hex digits for the ground')
@@ -70,6 +84,10 @@ def _layout(recipe, paths):
         size = [width, max(1, round(width*h/w))]
         row = dict(label=key, source=[w, h], display=size,
                    role='reference' if key == ref else 'baseline' if key == base else 'alternative')
+        if recipe.get('changes') and row['role']=='alternative' and layout[base]['display'] != size:
+            raise ValueError('Changes require matching delivery dimensions')
+        if regions:
+            row['regions'] = {name: dict(boxPx=_rectangle(box, *size)) for name, box in regions.items()}
         if recipe.get('focus') is not None:
             row['focusPx'] = _rectangle(recipe['focus'], *size)
         if recipe.get('protected') is not None and key != ref:
@@ -154,9 +172,66 @@ def _edge(lab):
     return np.sqrt((dx*dx+dy*dy).sum(axis=2))
 
 
+def _texture(light):
+    # Contrast of adjacent 16-level L* pairs. No matrix allocation or edge wrap.
+    q = np.minimum(15, (light*.16).astype(np.int16))
+    def contrast(axis):
+        if q.shape[axis] < 2:
+            return None
+        return round(float(np.mean(np.diff(q, axis=axis)**2)), 5)
+    return dict(horizontal=contrast(1), vertical=contrast(0))
+
+
+def _region_delta(current, other):
+    def difference(a,b):
+        return None if a is None or b is None else round(a-b, 5)
+    return dict(meanLab=[difference(a,b) for a,b in zip(current['meanLab'],other['meanLab'])],
+                texture={k:difference(v,other['texture'][k]) for k,v in current['texture'].items()})
+
+
+def _changes(thumb, baseline, row, flip):
+    """Count exact 8-bit delivery changes separately from perceptual error."""
+    mask = np.any(thumb != baseline, axis=2)
+    bounds = None
+    if mask.any():
+        x,y,w,h = cv2.boundingRect(mask.astype(np.uint8))
+        bounds = [x,y,x+w,y+h]
+    if flip is not None:
+        error = np.asarray(flip(baseline, thumb))
+        if (error.shape != mask.shape or error.dtype.kind != 'f' or not np.isfinite(error).all()
+                or error.min() < 0 or error.max() > 1):
+            raise ValueError('Expected a finite FLIP map of the delivery size in [0,1]')
+        intensity = error
+    else:
+        def lab(rgb):
+            return cv2.cvtColor(rgb.astype(np.float32)/255, cv2.COLOR_RGB2Lab)
+        error = np.linalg.norm(lab(thumb) - lab(baseline), axis=2)
+        # Use the same scale across candidates. Do not amplify a tiny maximum to white.
+        intensity = 1 - np.exp(-error/20)
+    def highest(field, left=0, top=0):
+        y,x = np.unravel_index(field.argmax(), field.shape)
+        peak = float(field[y,x])
+        return dict(peak=peak, peakXY=[left+int(x),top+int(y)] if peak else None)
+
+    row['changes'] = dict(pixels=int(mask.sum()), boundsPx=bounds,
+                          metric='FLIP' if flip is not None else 'Lab76', **highest(error))
+    for region in row.get('regions', {}).values():
+        l,t,r,b = region['boxPx']
+        field = error[t:b,l:r]
+        region.update(changedPixels=int(mask[t:b,l:r].sum()),
+                      meanDifference=float(field.mean(dtype=np.float64)), **highest(field,l,t))
+    color = cv2.applyColorMap(np.rint(intensity*255).astype(np.uint8), cv2.COLORMAP_INFERNO)
+    return Image.fromarray(cv2.cvtColor(color, cv2.COLOR_BGR2RGB))
+
+
 def _panels(thumb, alpha, row):
     lab = cv2.cvtColor(thumb.astype(np.float32)/255, cv2.COLOR_RGB2Lab)
     light = lab[:, :, 0]
+    row['texture'] = _texture(light)
+    for region in row.get('regions', {}).values():
+        l,t,r,b = region['boxPx']
+        means = lab[t:b,l:r].mean(axis=(0,1), dtype=np.float64)
+        region.update(texture=_texture(light[t:b,l:r]), meanLab=np.round(means,3).tolist())
     bands = np.digitize(light, [100/3, 200/3])
     values = Image.fromarray(np.array([34, 127, 227], np.uint8)[bands])
     row['darkMidLight'] = [round(float((bands == n).mean()), 6) for n in range(3)]
@@ -223,6 +298,9 @@ class _Board:
         self.columns = ['Delivery', 'Value groups', 'Shape', 'Edges']
         if (not self.blind and recipe.get('protected') is not None) or recipe.get('focus') is not None:
             self.columns.append('Detail')
+        self.show_changes = recipe.get('changes', False) and not self.blind
+        if self.show_changes:
+            self.columns.append('Change vs baseline')
         self.cell = max(self.width, 192)
         self.gap = max(14, self.cell//22)
         self.margin = 2*self.gap
@@ -238,7 +316,8 @@ class _Board:
         return self.margin + self.step*index
 
     def row_height(self, row):
-        return row['display'][1]+99
+        strips = (len(row.get('regions', {}))+len(self.columns)-1)//len(self.columns)
+        return row['display'][1]+99+strips*94
 
     def header(self, recipe):
         page = Image.new('RGB', (self.span, self.head), self.ink)
@@ -249,13 +328,49 @@ class _Board:
                self.span-2*x)
         legend = f"At {self.width} px    /    Ground #{recipe.get('ground', '808080').upper()}"
         draw.text((x, 57), legend, fill='#adcacc', font=self.small)
+        if recipe.get('regions'):
+            draw.text((self.x(1),57),'H / V   local contrast',font=self.small,fill='#adcacc')
+        if self.show_changes:
+            start = self.x(len(self.columns)-1)
+            draw.text((start,57),'Low',font=self.small,fill=self.paper)
+            draw.text((start+145,57),'High',font=self.small,fill=self.paper)
+            gradient = np.tile(np.linspace(0,255,100,dtype=np.uint8),(10,1))
+            colors = cv2.applyColorMap(gradient,cv2.COLORMAP_INFERNO)
+            page.paste(Image.fromarray(cv2.cvtColor(colors,cv2.COLOR_BGR2RGB)),(start+36,61))
         for col, text in enumerate(self.columns):
             draw.text((self.x(col), 91), text, fill='#ffcb86', font=self.strong)
         draw.text((self.x(2), 57), 'Teal   broad edges', font=self.small, fill='#79e1d4')
         draw.text((self.x(3), 57), 'Amber   fine edges', font=self.small, fill='#ffcb86')
         return page
 
-    def row(self, number, row, panels, plate):
+    def region_strip(self, page, draw, row, delivered):
+        # Match the same relative rectangles across canvases. A crop is an observation,
+        # not a detected object and not a claim about the cause of a texture change.
+        for i,(name,region) in enumerate(row.get('regions', {}).items()):
+            line, col = divmod(i,len(self.columns))
+            x = self.x(col)
+            y = row['display'][1]+88+94*line
+            detail = delivered.crop(region['boxPx'])
+            factor = 70/max(detail.size)
+            size = tuple(max(1, round(value*factor)) for value in detail.size)
+            crop = detail.resize(size, Image.Resampling.NEAREST if factor>1 else Image.Resampling.LANCZOS)
+            page.paste(crop,(x+(70-size[0])//2, y+(70-size[1])//2))
+            label = 'Region '+str(i+1) if self.blind else name
+            _label(draw,(x+80,y),label,self.strong,self.teal,self.cell-80)
+            def reading(v):
+                return '-' if v is None else f'{v:.2f}'
+            texture = region['texture']
+            text = 'H '+reading(texture['horizontal'])+'   V '+reading(texture['vertical'])
+            _label(draw,(x+80,y+26),text,self.small,self.ink,self.cell-80)
+            caption = f"Mean L*   {region['meanLab'][0]:.1f}"
+            if self.show_changes and 'changedPixels' in region:
+                changed = f"{region['changedPixels']} changed px"
+                caption += '   /   '+changed
+                if self.small.getlength(caption) > self.cell-80:
+                    caption = changed
+            _label(draw,(x+80,y+48),caption,self.small,self.ink,self.cell-80)
+
+    def row(self, number, row, panels, plate, difference):
         width, h = row['display']
         page = Image.new('RGB', (self.span, self.row_height(row)), self.paper)
         draw = ImageDraw.Draw(page)
@@ -282,7 +397,7 @@ class _Board:
             captions.append(f"{f['edgeShare']:.0%} edge in {f['fraction']:.0%} area")
         else:
             captions.append('No edge contrast' if not row['edges']['mean'] else 'Lab contrast')
-        if len(self.columns) == 5:
+        if 'Detail' in self.columns:
             detail = None
             if not self.blind and 'protectedPx' in row:
                 detail = plate.crop(row['protectedPx'])
@@ -298,6 +413,15 @@ class _Board:
                 size = (max(1, round(detail.width*factor)), max(1, round(detail.height*factor)))
                 display = detail.resize(size, Image.Resampling.NEAREST if factor > 1 else Image.Resampling.LANCZOS)
                 page.paste(display, (self.x(4)+(self.cell-size[0])//2, 47+(h-size[1])//2))
+        if self.show_changes:
+            if difference is None:
+                difference = panels[0].convert('L')
+                captions.append('Baseline' if row['role']=='baseline' else 'Reference only')
+            else:
+                c = row['changes']
+                captions.append(f"{c['metric']}   /   {c['pixels']} changed px")
+            page.paste(difference, (self.x(len(captions)-1)+(self.cell-width)//2,47))
+        self.region_strip(page,draw,row,panels[0])
         for col, text in enumerate(captions):
             _label(draw, (self.x(col), h+56), text, self.small, self.ink, self.cell)
         draw.line((x, page.height-1, self.span-x, page.height-1), fill='#b7c6c3')
@@ -324,16 +448,24 @@ def _write_board(stream, board, pages):
     chunk(b'IEND', b'')
 
 
-def _panorama(recipe, paths, board, rows):
+def _panorama(recipe, paths, board, rows, flip):
     yield board.header(recipe)
-    original = None
+    original = baseline = None
     for number, row in enumerate(rows, 1):
         rgba = _source(recipe, paths[row['label']], row)
         original = _verify_crop(rgba, row, original)
         plate, thumb, alpha = _composite(rgba, row, recipe.get('ground', '808080'))
         del rgba
-        yield board.row(number, row, _panels(thumb, alpha, row), plate)
-        del plate, thumb, alpha
+        difference = None
+        if recipe.get('changes'):
+            if row['role']=='baseline':
+                baseline = thumb
+            elif row['role']=='alternative':
+                difference = _changes(thumb, baseline, row, flip)
+                if 'flipPpd' in recipe:
+                    row['changes']['flipPpd'] = recipe['flipPpd']
+        yield board.row(number, row, _panels(thumb, alpha, row), plate, difference)
+        del plate, thumb, alpha, difference
 
 
 def _style(row, ref):
@@ -345,12 +477,20 @@ def _style(row, ref):
                 meanEdge=round(row['edges']['mean']-ref['edges']['mean'], 4))
 
 
-def compare(recipe, paths, out):
+def compare(recipe, paths, out, flip=None):
     """Write the viewing board and source-linked observations without ranking images."""
     recipe = dict(recipe)
     recipe.setdefault('order', list(paths))
     if 'width' not in recipe:
         recipe['width'] = min([320] + [_size(path)[0] for path in paths.values()])
+    if 'flipPpd' in recipe and flip is None:
+        raise ValueError('A FLIP adapter is required when flipPpd is specified')
+    if flip is not None:
+        if not callable(flip):
+            raise ValueError('Expected a FLIP adapter')
+        if type(recipe.get('changes', True)) is not bool:
+            raise ValueError('Choose true or false for delivery changes')
+        recipe['changes'] = True
     layout, base = _layout(recipe, paths)
     board = _Board(recipe, layout)
     ref = recipe.get('reference')
@@ -361,7 +501,7 @@ def compare(recipe, paths, out):
         raise FileExistsError('Choose a fresh output')
     with target.open('xb') as stream:
         try:
-            _write_board(stream, board, _panorama(recipe, paths, board, rows))
+            _write_board(stream, board, _panorama(recipe, paths, board, rows, flip))
         except Exception:
             stream.close()
             target.unlink()
@@ -372,6 +512,12 @@ def compare(recipe, paths, out):
         for key, row in layout.items():
             if key != ref:
                 row['minusReference'] = _style(row, layout[ref])
+    for key, row in layout.items():
+        for name,region in row.get('regions', {}).items():
+            if row['role']=='alternative':
+                region['minusBaseline'] = _region_delta(region,layout[base]['regions'][name])
+            if ref is not None and key != ref:
+                region['minusReference'] = _region_delta(region,layout[ref]['regions'][name])
     changed = {k: row['protectedChanged'] for k,row in layout.items()
                if k != base and 'protectedChanged' in row}
     doc = dict(version=1, boardSha256=board_hash, baseline=base, reference=ref,
