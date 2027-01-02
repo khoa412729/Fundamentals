@@ -104,6 +104,24 @@ This does not add a general graphics launcher to the child worker.
 
 ## Art Studio 1.5.0 · release work
 
+**2 January 2027 · Installed art direction refresh.**
+[PR #287](https://github.com/khoa412729/Fundamentals/pull/287) merged at
+b29ef4a after [three green checks](https://github.com/khoa412729/Fundamentals/actions/runs/53224257487)
+on 062ae26. Both trees match 2cb5a86. Windows verified the side-by-side
+1.5.0 r6 build and r5 rollback, the four current shortcuts and local
+Commander readback. The live temporary child retained its own r5 bindings.
+The private skill 1.5.4 was read back with its corrected image pin.
+
+Inkscape 1.4.4 rendered a Vietnamese phrase with four variable-width
+outlines through the CLI. The local MCP created and returned an aligned
+FLIP board from two 4K revisions. All 43,424 protected eye pixels matched.
+Recall recovered the selected input and region measurements. Blender 5.3.1
+with MPFB 2.0.18 exported only the three selected facial shapes. Godot 4.8
+played the five-second clip with 53 bones and 38 skinned meshes. This covers
+stylized motion. Lip contact, face proportions, dense lettering and the
+silhouette of abrupt stroke joins still need visual review per work.
+See [recipe guides](zenny/ART-STUDIO.md#local-art-direction-and-delivery).
+
 **2 January 2027 · Production and Child.** PRs #284 and #285 passed the
 three CI checks. Windows verified a comparison of two 4K revisions with a
 style reference, protected pixel readback and retrieval of the linked lesson.
