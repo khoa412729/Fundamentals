@@ -62,6 +62,72 @@ def _vector_palette(root, colors):
                 element.set(paint, replacements[key])
 
 
+def _type_words(text, keep):
+    """Split only at ordinary spaces. Retain explicit glue and protected spans."""
+    import unicodedata
+
+    def compact(s):
+        return re.sub(r'[ \t]+', ' ', s).strip(' ')
+
+    text = compact(text)
+    protected = set()
+    for phrase in keep:
+        phrase = compact(unicodedata.normalize('NFC', phrase))
+        spaces = [i for i,c in enumerate(phrase) if c == ' ']
+        if not spaces:
+            continue
+        start = text.find(phrase)
+        while start != -1:
+            end = start + len(phrase)
+            if not ((start and text[start-1].isalnum() and phrase[0].isalnum()) or
+                    (end < len(text) and phrase[-1].isalnum() and text[end].isalnum())):
+                protected.update(start+i for i in spaces)
+            start = text.find(phrase, start+1)
+    words = []
+    start = 0
+    for i, ch in enumerate(text):
+        if (ch == ' ' and i not in protected and text[i-1] not in '([{“‘«\u2060\u200d'
+                and text[i+1] not in ')]}”’»,.!?:;\u2060\u200d'
+                and not unicodedata.category(text[i+1]).startswith('M')):
+            words.append(text[start:i])
+            start = i+1
+    return [*words, text[start:]]
+
+
+def _type_balance(words, metrics, width):
+    """Fewest lines at nominal size, then least squared slack including the last."""
+    # Infer advances including a space from repeated ink. Track both edges
+    # because italic bearings and accents change the first and last glyph.
+    spans = [metrics[word] for word in words]
+    width = max(width, max(w for _, w, _ in spans))
+    count = len(words)
+    best = [None]*(count+1)
+    best[0] = (0, 0, 0)
+    for start in range(count):
+        lines, slack, _ = best[start]
+        cursor, left, right = 0, math.inf, -math.inf
+        for i in range(start, count):
+            offset, ink, advance = spans[i]
+            left = min(left, cursor+offset)
+            right = max(right, cursor+offset+ink)
+            remaining = width-(right-left)
+            if remaining < 0 and i > start:
+                break
+            cost = (lines+1, slack + remaining*remaining, start)
+            if best[i+1] is None or cost < best[i+1]:
+                best[i+1] = cost
+            cursor += advance
+        if best[count] and best[count][0] == 1:
+            return [' '.join(words)]
+    rows = []
+    end = count
+    while end:
+        start = best[end][2]
+        rows.append(' '.join(words[start:end]))
+        end = start
+    return rows[::-1]
+
+
 def _vector_type(inkscape, config, root, ids, ns, out):
     """Fit live text using ink bearings from the same renderer as the proofs."""
     import tempfile
@@ -78,8 +144,28 @@ def _vector_type(inkscape, config, root, ids, ns, out):
             raise ValueError('Choose ' + ', '.join(choices))
         return choices.index(kind) / 2
 
+    def label(sheet, attrs, text):
+        node = ET.SubElement(sheet, ns+'text', attrs, id=f'ink{len(sheet)}', x='0', y='0')
+        node.text = text
+        return node
+
+    def measure(sheet):
+        with tempfile.TemporaryDirectory(dir=out) as tmp:
+            probe = Path(tmp)/'type.svg'
+            ET.ElementTree(sheet).write(probe, encoding='utf-8')
+            query = subprocess.run([inkscape, str(probe), '--query-all'], check=True,
+                                   stdin=subprocess.DEVNULL, capture_output=True).stdout
+        ink = {}
+        for row in query.decode('utf8').splitlines():
+            key, *values = row.split(',')
+            if key.startswith('ink'):
+                ink[key] = numbers(list(map(float, values)), 4)
+        if any(node.get('id') not in ink for node in sheet):
+            raise ValueError('Missing text in Inkscape query')
+        return ink
+
     sheet = ET.Element(ns+'svg')
-    jobs, scales = [], {}
+    jobs, scales, units = [], {}, {}
     for block in config['blocks']:
         name, role = block['id'], block['style']
         if (not isinstance(name, str) or not re.fullmatch(r'[\w.-]+', name)
@@ -104,32 +190,42 @@ def _vector_type(inkscape, config, root, ids, ns, out):
         copy = unicodedata.normalize('NFC', block['text']).splitlines()
         if not copy or not all(line.strip() for line in copy) or min(w, h) <= 0:
             raise ValueError('Use nonempty text lines and a positive box')
-        lines = []
-        for line in copy:
-            attrs = {'font-family': family, 'font-size': str(size), 'font-weight': str(weight),
-                     'font-style': 'italic' if italic else 'normal', 'letter-spacing': str(size*tracking),
-                     'word-spacing': str(size*word), 'text-anchor': 'start', 'stroke': 'none', 'fill': fill}
-            node = ET.SubElement(sheet, ns+'text', attrs, id=f'ink{len(sheet)}', x='0', y='0')
-            node.text = line
-            lines.append(node)
-        jobs.append(dict(name=name, role=role, lines=lines, size=size, step=size*leading,
+        wrap, keep = block.get('wrap', 'manual'), block.get('keep', [])
+        if (wrap not in ('manual', 'balanced') or not isinstance(keep, list)
+                or any(not isinstance(t, str) or not t.strip() or t.splitlines() != [t] for t in keep)):
+            raise ValueError('Use manual or balanced wrap and a list of nonempty single-line phrases')
+        attrs = {'font-family': family, 'font-size': str(size), 'font-weight': str(weight),
+                 'font-style': 'italic' if italic else 'normal', 'letter-spacing': str(size*tracking),
+                 'word-spacing': str(size*word), 'text-anchor': 'start', 'stroke': 'none', 'fill': fill}
+        if wrap == 'balanced':
+            copy = [_type_words(line, keep) for line in copy]
+            for paragraph in copy:
+                for unit in paragraph:
+                    if (role, unit) not in units:
+                        units[role, unit] = label(sheet, attrs, unit), label(sheet, attrs, unit+' '+unit)
+        jobs.append(dict(name=name, role=role, copy=copy, attrs=attrs, balanced=wrap == 'balanced',
+                         size=size, step=size*leading,
                          x=x+dx, y=y+dy, w=w, h=h, ax=ax, ay=ay, baseline=baseline))
     if not jobs:
         raise ValueError('Specify text blocks')
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        probe = Path(tmp)/'type.svg'
-        ET.ElementTree(sheet).write(probe, encoding='utf-8')
-        query = subprocess.run([inkscape, str(probe), '--query-all'], check=True,
-                               stdin=subprocess.DEVNULL, capture_output=True).stdout
-    ink = {}
-    for row in query.decode('utf8').splitlines():
-        key, *values = row.split(',')
-        if key.startswith('ink'):
-            ink[key] = numbers(list(map(float, values)), 4)
+    if units:
+        metrics = {}
+        ink = measure(sheet)
+        for (role, word), (single, pair) in units.items():
+            left, _, span, _ = ink[single.get('id')]
+            advance = ink[pair.get('id')][2] - span
+            metrics.setdefault(role, {})[word] = (left, span, advance)
+    # Re-shape selected full lines to account for contextual kerning, then
+    # apply the existing uniform role fit to these measured bounds.
+    sheet = ET.Element(ns+'svg')
+    for job in jobs:
+        copy = job['copy']
+        if job['balanced']:
+            copy = [row for words in copy for row in _type_balance(words, metrics[job['role']], job['w'])]
+        job['lines'] = [label(sheet, job['attrs'], line) for line in copy]
+    ink = measure(sheet)
     for job in jobs:
         name, role, lines, step = job['name'], job['role'], job['lines'], job['step']
-        if any(t.get('id') not in ink for t in lines):
-            raise ValueError('Missing text in Inkscape query for ' + name)
         bounds = [ink[t.get('id')] for t in lines]
         width = max(b[2] for b in bounds)
         top = min(b[1]+i*step for i,b in enumerate(bounds))
@@ -158,7 +254,178 @@ def _vector_type(inkscape, config, root, ids, ns, out):
         evidence.append(dict(id=name, style=role, size=job['size']*scale, baseline=upper-scale*top,
                              ink=[left, upper, scale*width, scale*height],
                              lineGaps=[gap*scale for gap in gaps]))
+        if job['balanced']:
+            evidence[-1].update(lines=[node.text for node in lines], lineWidths=[b[2]*scale for b in bounds])
     return evidence
+
+
+
+def _ink_beziers(edge, error):
+    """Chord parameters and tangent-constrained least squares (Schneider, 1990).
+    Split iteratively so long pen records don't exhaust Python's call stack.
+    """
+    def unit(i):
+        a, b = edge[max(i-1,0)], edge[min(i+1,len(edge)-1)]
+        d = math.dist(a,b)
+        return ((b[0]-a[0])/d, (b[1]-a[1])/d) if d else (0,0)
+
+    def handle(p, v, length):
+        return p[0]+v[0]*length, p[1]+v[1]*length
+
+    spans = [(0,len(edge)-1)]
+    while spans:
+        i,j = spans.pop()
+        a,b = edge[i],edge[j]
+        u,v = unit(i),unit(j)
+        s = [0.]
+        for k in range(i,j):
+            s.append(s[-1]+math.dist(edge[k],edge[k+1]))
+        if not s[-1]:
+            continue
+        if j == i+1:
+            yield handle(a,u,s[-1]/3),handle(b,v,-s[-1]/3),b
+            continue
+        rows = []
+        aa = bb = ab = ax = bx = 0.
+        for k in range(i+1,j):
+            t = s[k-i]/s[-1]
+            f,g = 3*t*(1-t)**2, -3*t*t*(1-t)
+            mix = t*t*(3-2*t)
+            x,y = (edge[k][q]-a[q]-(b[q]-a[q])*mix for q in (0,1))
+            rows.append((x,y,f,g))
+            aa += f*f
+            bb += g*g
+            ab += f*g*(u[0]*v[0]+u[1]*v[1])
+            ax += f*(x*u[0]+y*u[1])
+            bx += g*(x*v[0]+y*v[1])
+        det = aa*bb-ab*ab
+        l,r = ((bb*ax-ab*bx)/det, (aa*bx-ab*ax)/det) if det>0 else (0,0)
+        if not (0 < l <= s[-1] and 0 < r <= s[-1]):
+            l = r = s[-1]/3
+        miss,split = max((math.hypot(x-f*l*u[0]-g*r*v[0],y-f*l*u[1]-g*r*v[1]),k)
+                         for k,(x,y,f,g) in enumerate(rows,i+1))
+        if miss <= error:
+            yield handle(a,u,l),handle(b,v,-r),b
+        else:
+            spans.extend([(split,j),(i,split)])
+
+
+def ink_outline(item):
+    """An editable perimeter from explicit pressure, taper lengths and nib angle."""
+    def number(v):
+        if type(v) not in (int,float) or not math.isfinite(v):
+            raise ValueError('Use finite pen measurements')
+        return v
+
+    width = number(item['width'])
+    error = number(item.get('fit',width/32))
+    ratio = number(item.get('aspect',1))
+    angle = math.radians(number(item.get('angle',0)))
+    start,end = map(number,item.get('taper',[0,0]))
+    points,pressure = item['points'],item['pressure']
+    if (width<=0 or error<0 or min(start,end)<0 or not 0<ratio<=1 or
+            not isinstance(pressure,list) or len(points)!=len(pressure)):
+        raise ValueError('Check width, fit, aspect, taper lengths and one pressure per point')
+    samples = []
+    for (x,y),p in zip(points,pressure):
+        if not 0<=number(p)<=1:
+            raise ValueError('Pressure must be in [0,1]')
+        xy = (number(x),number(y))
+        if samples and samples[-1][0]==xy:
+            samples.pop()
+        samples.append((xy,p))
+    if len(samples)<2 or not any(p for _,p in samples):
+        raise ValueError('Use a moving pen with nonzero pressure')
+    # Insert exact taper breaks, including the crossing of overlapping ramps.
+    length = [0.]
+    for a,b in zip(samples,samples[1:]):
+        length.append(length[-1]+math.dist(a[0],b[0]))
+    total = length[-1]
+    breaks = {start,total-end}
+    if start+end>total:
+        breaks.add(total*start/(start+end))
+    dense = []
+    for i,((a,p),(b,q)) in enumerate(zip(samples,samples[1:])):
+        dense.append((a,p,length[i]))
+        for s in sorted(breaks):
+            if length[i]<s<length[i+1]:
+                t = (s-length[i])/(length[i+1]-length[i])
+                dense.append((tuple(x+t*(y-x) for x,y in zip(a,b)),p+t*(q-p),s))
+    dense.append((*samples[-1],total))
+    # Pressure and taper are separately linear. Sample their quadratic product
+    # inside each interval so a two-sample pen lift still has visible ink.
+    def ramp(s):
+        return min(1,s/start if start else 1,(total-s)/end if end else 1)
+
+    def intermediate():
+        for (a,p,s),(b,q,t) in zip(dense,dense[1:]):
+            yield a,p*ramp(s),s
+            slope = (q-p)*(ramp(t)-ramp(s))
+            if slope:
+                peak = -((q-p)*ramp(s)+p*(ramp(t)-ramp(s)))/(2*slope)
+                for k in sorted({.5,peak}):
+                    if 0 < k < 1:
+                        at = s+k*(t-s)
+                        if s < at < t:
+                            yield tuple(x+k*(y-x) for x,y in zip(a,b)),(p+k*(q-p))*ramp(at),at
+        yield dense[-1][0],dense[-1][1]*ramp(total),total
+
+    # Work in circular nib space. Split backtracking turns before fitting
+    # either rail, with a round join at the shared pen sample.
+    c,h = math.cos(angle),math.sin(angle)
+    knots = []
+    for (x,y),p,s in intermediate():
+        pos = (c*x+h*y, (c*y-h*x)/ratio)
+        if not knots or pos != knots[-1][0]:
+            knots.append((pos,width*.5*p,s))
+    if len(knots)<2 or not any(r for _,r,_ in knots):
+        raise ValueError('No visible ink remains after tapering')
+    normals = []
+    for (a,_,_),(b,_,_) in zip(knots,knots[1:]):
+        d = math.dist(a,b)
+        normals.append(((a[1]-b[1])/d,(b[0]-a[0])/d))
+
+    def dot(i):
+        return sum(x*y for x,y in zip(normals[i-1],normals[i]))
+
+    def fmt(p):
+        if not all(map(math.isfinite,p)):
+            raise ValueError('Invalid pen geometry')
+        return f'{p[0]:.12g},{p[1]:.12g}'
+
+    def world(x,y):
+        return (c*x-h*y*ratio,h*x+c*y*ratio)
+
+    def rail(edge, anchors):
+        if error==0:
+            return ['L'+fmt(pt) for pt in edge[1:]]
+        return ['C'+' '.join(map(fmt,segment))
+                for i,j in zip(anchors,anchors[1:])
+                for segment in _ink_beziers(edge[i:j+1],error)]
+
+    turns = [0]+[i for i in range(1,len(normals)) if dot(i)<=0]+[len(normals)]
+    path = []
+    for first,last in zip(turns,turns[1:]):
+        left,right,anchors = [],[],[]
+        for i in range(first,last+1):
+            (x,y),r,s = knots[i]
+            if i==first or i==last or not r or s in breaks:
+                anchors.append(i-first)
+            if i==first or i==last:
+                u,v = normals[first if i==first else last-1]
+            else:
+                u,v = ((a+b)/(1+dot(i)) for a,b in zip(normals[i-1],normals[i]))
+            left.append(world(x+r*u,y+r*v))
+            right.append(world(x-r*u,y-r*v))
+        path.append('M'+fmt(left[0]))
+        path.extend(rail(left,anchors))
+        radius = knots[last][1]
+        join = (f'A{fmt((radius,radius*ratio))} {math.degrees(angle):.12g} 0 0 '
+                if radius and last<len(normals) else 'L')
+        path.append(join+fmt(right[-1]))
+        path.extend(rail(right[::-1],[last-first-k for k in reversed(anchors)]))
+        path.append('Z')
+    return ' '.join(path)
 
 
 def vector_set(inkscape, recipe, inputs, out):
@@ -172,7 +439,14 @@ def vector_set(inkscape, recipe, inputs, out):
     root = ET.fromstring(svg)
     if root.tag != ns+'svg':
         raise ValueError('Expected SVG')
+    strokes = []
     for item in recipe.get('curves',[]):
+        if 'pressure' in item:
+            outline = ink_outline(item)
+            ET.SubElement(root, ns+'path', id=item['name'], d=outline, fill=item['stroke'], stroke='none')
+            strokes.append(dict(name=item['name'], samples=len(item['points']),
+                                cubics=outline.count('C'), lines=outline.count('L')))
+            continue
         ET.SubElement(root,ns+'path',id=item['name'],d=curve(item['points'],item.get('tension',1)),
                       fill='none',stroke=item['stroke'],attrib={'stroke-width':str(item['width'])})
     ids = set()
@@ -259,4 +533,4 @@ def vector_set(inkscape, recipe, inputs, out):
                                    lumaDeviation=ImageStat.Stat(flat.convert('L')).stddev[0]))
     if not proofs:
         raise ValueError('Choose delivery sizes and backgrounds')
-    return dict(main='editable.svg',bounds=bounds,proofs=proofs,booleans=performed,typography=typography)
+    return dict(main='editable.svg',bounds=bounds,proofs=proofs,booleans=performed,typography=typography,strokes=strokes)

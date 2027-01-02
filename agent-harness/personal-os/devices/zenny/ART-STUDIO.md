@@ -300,3 +300,13 @@ Check if the player's action remains readable through the effect. These
 are review techniques, not installed third-party skills.
 
 For an editable vector layout, spectral palette, Blender blockout and interactive Godot contact test, see the [dock study](scene_study/README.md).
+
+### Local art direction and delivery
+
+Use [production](technique/production.md#variable-ink-and-paragraph-balance)
+for expressive paths and balanced live type, [figures](technique/figures.md#editable-game-expressions)
+for animated game expressions, and [comparison](technique/comparison.md#find-a-change-and-preserve-the-decision)
+for region evidence and lesson retrieval. The Dashboard recipe picker, art
+produce and zenny_art_produce share vector and compare. Character tracks
+use normal Blender plans. New fields are optional. Preserve the original
+plan, source and rejected versions when making a correction.

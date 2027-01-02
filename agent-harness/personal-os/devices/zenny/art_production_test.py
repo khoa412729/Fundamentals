@@ -99,6 +99,36 @@ class Production(unittest.TestCase):
         with Image.open(self.out/result['main']) as proof:
             proof.verify()
 
+    def test_flip(self):
+        try:
+            import cv2
+            from PIL import Image
+            import numpy as np
+        except ImportError:
+            self.skipTest('OpenCV or Pillow unavailable')
+        from art_flip import flip_map
+        a=np.zeros((48,64,3),np.uint8)
+        a[9:31,15:45,1]=255
+        b=np.roll(a,3,axis=1)
+        # Means from NVlabs FLIP.h CPU LDR 6540b71 with linear RGB input.
+        for ppd,mean in [(30,.0994551),(60,.151495),(90,.194523)]:
+            measure=flip_map(ppd)
+            self.assertAlmostEqual(float(measure(a,b).mean()),mean,places=5)
+            self.assertFalse(measure(a,a).any())
+        for value in (0,-1,True,float('nan'),float('inf')):
+            with self.assertRaises(ValueError):
+                flip_map(value)
+        paths={}
+        for key,data in (('a',a),('b',b)):
+            paths[key]=str(self.out/(key+'.png'))
+            Image.fromarray(data).save(paths[key])
+        self.embedded(['art_compare','art_flip'],dict(operation='compare',flipPpd=60,
+                      regions={'field':[0,0,1,1]}),paths)
+        row=json.loads((self.out/'observations.json').read_text())['rows'][1]
+        self.assertEqual(row['changes']['metric'],'FLIP')
+        self.assertEqual(row['changes']['pixels'],132)
+        self.assertAlmostEqual(row['regions']['field']['meanDifference'],.151495,places=4)
+
     def test_proofs(self):
         try:
             import cv2

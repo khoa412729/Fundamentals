@@ -264,7 +264,7 @@ def parse(raw):
     design = p.get('design', {})
     fields = {'arm':(), 'joint':(), 'sentinel':(), 'gantry':('poses','ribs','pendulum'),
               'pilot':('height','look','reach','acting','gesture','wrist','hair','uniform','stance'), 'quay':('poses','ribs','seed','pendulum'),
-              'alloy':('profile','blades'),'character':('rig','bones','offsets','targets','figure','point','curl'),'compose':('materials','parts','camera','lights','clearance')}
+              'alloy':('profile','blades'),'character':('rig','bones','offsets','targets','figure','point','curl','expressions'),'compose':('materials','parts','camera','lights','clearance')}
     name = p['assembly']
     valid(name in fields and type(design) is dict,'assembly')
     allowed=set(fields[name])|{'direction','center','scale','compute'}
@@ -296,6 +296,13 @@ def parse(raw):
     if name=='character':
         valid(design.get('rig') in ('game_engine','rigify.human'),'MPFB rig')
         valid(all(type(design.get(k,{})) is dict for k in ('bones','offsets')),'bone tracks')
+        expressions=design.get('expressions',{})
+        valid(type(expressions) is dict and set(expressions)<={'Smile','JawOpen','BrowRaise'}
+              and (not expressions or design['rig']=='game_engine'),'game expressions')
+        for keys in expressions.values():
+            valid(type(keys) is list and keys and all(type(k) is list and len(k)==2 and type(k[0]) is int
+                  and 1<=k[0]<=frame_count(p)+1 and number(k[1]) and 0<=k[1]<=1 for k in keys)
+                  and all(a[0]<b[0] for a,b in zip(keys,keys[1:])), 'expression track')
         figure=design.get('figure',{})
         valid(type(figure) is dict and set(figure)<={'skin','hair','scarf','coat','trousers','hem','wind','gaze','brow'},'figure')
         for k in figure.keys() & {'skin','hair','scarf','coat','trousers'}:
@@ -1392,6 +1399,13 @@ def character(root,d):
             dome('Eye',head,black,(side*.03,-.137,1.55),(.017,.012,.011))
             dome('Iris',head,light,(side*.03,-.148,1.55),(.005,.005,.006))
             dome('Receiver',head,brass,(side*.098,-.036,1.534),(.022,.043,.052))
+    if d.get('expressions'):
+        game_topology(rig)
+        expression_tracks(base,d['expressions'])
+        if 'BrowRaise' in d['expressions']:
+            for brow in rig.children:
+                if brow.name.split('.')[0]=='Brow':
+                    expression_tracks(brow,{'BrowRaise':d['expressions']['BrowRaise']})
     for name,rows in d.get('offsets',{}).items():
         valid(name in rig.pose.bones,'unknown bone '+name)
         bone=rig.pose.bones[name]
@@ -1602,14 +1616,191 @@ def setup_render(p, scene):
     return dict(mode='cpu')
 
 
-def clip_seconds(path):
+def expression_tracks(obj,tracks):
+    """Add authored relative keys without replacing MPFB's body parameters."""
+    if not tracks:
+        return
+    if not obj.data.shape_keys:
+        obj.shape_key_add(name='Basis')
+    basis=obj.data.shape_keys.reference_key
+    for name,rows in tracks.items():
+        key=obj.shape_key_add(name=name,from_mix=False)
+        for src,dest in zip(basis.data,key.data):
+            x,y,z=src.co
+            if y>-.08 or z<1.415 or z>1.62:
+                continue
+            # Blend across the cheek and chin. Preserve the bridge of the
+            # nose and let the corners travel farther than the upper lip.
+            side=1 if x>0 else -1
+            def field(cx,cz,rx,rz):
+                return math.exp(-((abs(x)-cx)/rx)**2-((z-cz)/rz)**2)*min(1,(-y-.08)/.04)
+            if name=='Smile':
+                w=field(.024,1.478,.022,.021)
+                dest.co+=Vector((side*.005*min(1,abs(x)/.01),.002,.006))*w
+            elif name=='JawOpen':
+                w=field(0,1.45,.056,.05)*min(1,max(0,(1.479-z)/.011))
+                dest.co+=Vector((0,.003,-.010))*w
+            elif name=='BrowRaise':
+                w=field(.027,1.568,.04,.014)
+                dest.co+=Vector((0,0,.007))*w
+        for frame,value in rows:
+            key.value=value
+            key.keyframe_insert('value',frame=frame)
+
+
+def game_topology(rig):
+    """Check the MPFB game chains, excluding controls from other rig types."""
+    paths=['Root pelvis spine_01 spine_02 spine_03 neck_01 head']
+    for side in 'lr':
+        paths.extend(chain.replace('@',side) for chain in (
+            'spine_03 clavicle_@ upperarm_@ lowerarm_@ hand_@',
+            'pelvis thigh_@ calf_@ foot_@ ball_@',
+            *(f'hand_@ {finger}_01_@ {finger}_02_@ {finger}_03_@'
+              for finger in ('thumb','index','middle','ring','pinky'))))
+    parents={bone.name:bone.parent.name if bone.parent else None for bone in rig.data.bones}
+    for path in paths:
+        chain=path.split()
+        for a,b in zip(chain,chain[1:]):
+            valid(parents.get(b)==a,'game rig chain '+a+' to '+b)
+    return parents
+
+
+def export_expressions(scene,path,options,report,tracks):
+    """Evaluate the neutral, masked MPFB mesh once on a disposable copy."""
+    original=next(o for o in bpy.data.collections['Mechanism'].objects if o.get('studio_body'))
+    parents=game_topology(original.parent)
+    temp=original.copy()
+    source=original.data.copy()
+    temp.data=source
+    scene.collection.objects.link(temp)
+    original.select_set(False)
+    containers=list(original.users_collection)
+    suspended=[]
+    clean=None
+    frame=scene.frame_current
+    try:
+        # An explicit source index follows each surviving point through
+        # MPFB's helper mask and any clothing mask. Never sample posed skin.
+        index=source.attributes.new('studio_index','INT','POINT')
+        index.data.foreach_set('value',list(range(len(source.vertices))))
+        source.shape_keys.animation_data_clear()
+        for name in tracks:
+            source.shape_keys.key_blocks[name].value=0
+        for mod in temp.modifiers:
+            mod.show_viewport=mod.type=='MASK' and mod.show_render
+        bpy.context.view_layer.update()
+        deps=bpy.context.evaluated_depsgraph_get()
+        clean=bpy.data.meshes.new_from_object(temp.evaluated_get(deps),preserve_all_data_layers=True,depsgraph=deps)
+        mapping=clean.attributes[index.name]
+        ids=[v.value for v in mapping.data]
+        valid(0<len(ids)<len(source.vertices) and len(set(ids))==len(ids),'masked character topology')
+        clean.attributes.remove(mapping)
+        # Retire the evaluated mask carrier. The export object must never
+        # inherit dependency graph caches for a different vertex count.
+        bpy.data.objects.remove(temp,do_unlink=True)
+        temp=bpy.data.objects.new('GameBody',clean)
+        scene.collection.objects.link(temp)
+        temp.parent=original.parent
+        temp.matrix_local=original.matrix_local.copy()
+        temp.modifiers.new('Game skin','ARMATURE').object=original.parent
+        valid(len(temp.vertex_groups)==len(original.vertex_groups),'game body weights')
+        valid(not clean.shape_keys,'expected evaluated basis')
+        neutral=temp.shape_key_add(name='Basis')
+        for name,rows in tracks.items():
+            key=temp.shape_key_add(name=name,from_mix=False)
+            src=source.shape_keys.key_blocks[name]
+            basis=source.shape_keys.reference_key
+            for i,j in enumerate(ids):
+                key.data[i].co=neutral.data[i].co+(src.data[j].co-basis.data[j].co)
+            for f,value in rows:
+                key.value=value
+                key.keyframe_insert('value',frame=f)
+        # Hidden objects still participate in the depsgraph. Detach the
+        # animated, masked master entirely while glTF samples frame_set.
+        for collection in containers:
+            collection.objects.unlink(original)
+        # GLB reads rest geometry, skin weights, armature transforms and
+        # shape curves. Avoid concurrently evaluating a second deformed
+        # preview of every mesh while the exporter samples the timeline.
+        for obj in scene.objects:
+            if obj.type=='MESH':
+                for mod in obj.modifiers:
+                    if mod.show_viewport:
+                        suspended.append(mod)
+                        mod.show_viewport=False
+        bpy.context.view_layer.update()
+        temp.select_set(True)
+        scene.frame_set(scene.frame_start)
+        export_glb(scene,path,dict(options,export_apply=False,export_morph=True),report)
+        report['actor']['gameMorphs']=check_game_glb(glb_document(path),tracks,parents,len(ids))
+    finally:
+        for mod in suspended:
+            mod.show_viewport=True
+        bpy.data.objects.remove(temp,do_unlink=True)
+        for mesh in (source,clean):
+            if mesh is not None and mesh.users==0:
+                bpy.data.meshes.remove(mesh)
+        for collection in containers:
+            if original.name not in collection.objects:
+                collection.objects.link(original)
+        bpy.context.view_layer.update()
+        original.select_set(True)
+        scene.frame_set(frame)
+
+
+def check_game_glb(doc,tracks,parents,vertices):
+    nodes=doc['nodes']
+    family={child:i for i,node in enumerate(nodes) for child in node.get('children',())}
+    targets=set()
+    body=None
+    displacements=set()
+    weighted=set()
+    for animation in doc.get('animations',[]):
+        for channel in animation['channels']:
+            if channel['target']['path']=='weights':
+                weighted.add(channel['target']['node'])
+    for i,node in enumerate(nodes):
+        if 'mesh' not in node:
+            continue
+        mesh=doc['meshes'][node['mesh']]
+        names=mesh.get('extras',{}).get('targetNames',[])
+        if not names:
+            valid(not any(p.get('targets') for p in mesh['primitives']),'unnamed character targets')
+            continue
+        valid(len(set(names))==len(names) and set(names)<=tracks.keys() and 'skin' in node,'unexpected character targets')
+        targets.update(names)
+        for prim in mesh['primitives']:
+            attrs=prim['attributes']
+            valid('JOINTS_0' in attrs and 'WEIGHTS_0' in attrs and len(prim['targets'])==len(names),'skinned morph')
+            for name,target in zip(names,prim['targets']):
+                positions=doc['accessors'][target['POSITION']]
+                valid(positions['count']==doc['accessors'][attrs['POSITION']]['count'],'morph vertex count')
+                if node['name']=='GameBody' and any(positions['min']+positions['max']):
+                    displacements.add(name)
+        if node['name']=='GameBody' and set(names)==tracks.keys():
+            body=i
+    valid(body is not None and targets==tracks.keys() and displacements==targets,'missing character targets')
+    moving=any(len({v for _,v in rows})>1 for rows in tracks.values())
+    valid(not moving or body in weighted,'missing character animation')
+    joints=doc['skins'][nodes[body]['skin']]['joints']
+    joint_ids=set(joints)
+    actual={nodes[i]['name']:nodes[family[i]]['name'] if family.get(i) in joint_ids else None for i in joints}
+    valid(len(joints)==len(parents) and actual==parents,'game GLB joint hierarchy')
+    return dict(targets=sorted(targets),joints=len(joints),bodyVertices=vertices,animated=body in weighted)
+
+
+def glb_document(path):
     import struct
     with path.open('rb') as stream:
         header=stream.read(20)
         magic,version,size,length,kind=struct.unpack('<4sIII4s',header)
         valid((magic,version,size,kind)==(b'glTF',2,path.stat().st_size,b'JSON') and length<=size-20,
               'invalid binary glTF metadata')
-        doc=json.loads(stream.read(length))
+        return json.loads(stream.read(length))
+
+
+def clip_seconds(path):
+    doc=glb_document(path)
     times=[doc['accessors'][s['input']] for clip in doc.get('animations',[]) for s in clip['samplers']]
     if times:
         return max(t['max'][0] for t in times)-min(t['min'][0] for t in times)
@@ -1750,7 +1941,10 @@ def main(root):
                                export_apply=not (design.get('cage',False) or design.get('acting')),
                                export_anim_slide_to_zero=True)
                 scene.frame_end=count+1
-            export_glb(scene,path,options,report)
+            if design.get('expressions'):
+                export_expressions(scene,path,options,report,design['expressions'])
+            else:
+                export_glb(scene,path,options,report)
             scene.frame_end=count
         elif fmt=='obj':
             bpy.ops.wm.obj_export(filepath=str(path),export_selected_objects=True)

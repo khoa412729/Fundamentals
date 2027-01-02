@@ -16,6 +16,48 @@ def plan(rig='rigify.human',**design):
 
 
 class Plans(unittest.TestCase):
+    def test_expression_schema(self):
+        plan('game_engine',expressions={'Smile':[[1,0],[20,.8],[81,0]]})
+        for expressions in ({'Basis':[[1,1]]},{'Smile':[]},{'JawOpen':[[1,1.2]]},
+                            {'Smile':[[1,True]]},{'BrowRaise':[[1,0],[1,1]]},{'Smile':[[82,0]]}):
+            with self.subTest(expressions=expressions),self.assertRaises(ValueError):
+                plan('game_engine',expressions=expressions)
+        with self.assertRaises(ValueError):
+            plan(expressions={'Smile':[[1,1]]})
+
+    @unittest.skipUnless('bpy' in sys.modules,'requires offline Blender and MPFB')
+    def test_game_export(self):
+        import tempfile
+        tracks={'Smile':[[1,0],[7,1],[11,0]],'BrowRaise':[[1,.3],[9,.8]]}
+        p=plan('game_engine',expressions=tracks,figure={})
+        root=art.build(p)
+        scene=art.bpy.context.scene
+        for o in art.bpy.data.collections['Mechanism'].objects:
+            o.select_set(True)
+        master=next(o for o in scene.objects if o.get('studio_body'))
+        keys=list(master.data.shape_keys.key_blocks.keys())
+        vertices=len(master.data.vertices)
+        options=dict(export_animation_mode='SCENE',export_anim_scene_split_object=False,
+                     export_anim_slide_to_zero=True)
+        report={'actor':{}}
+        scene.frame_end=12
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'actor.glb'
+            art.export_expressions(scene,path,options,report,tracks)
+            info=report['actor']['gameMorphs']
+            self.assertTrue(info['animated'])
+            self.assertEqual(info['targets'],sorted(tracks))
+            self.assertLess(info['bodyVertices'],vertices)
+            self.assertEqual(list(master.data.shape_keys.key_blocks.keys()),keys)
+            self.assertTrue(master.select_get())
+            self.assertNotIn('GameBody',scene.objects)
+            data=art.glb_document(path)
+            parents=art.game_topology(master.parent)
+            self.assertEqual(info['joints'],len(parents))
+            parents['head']='pelvis'
+            with self.assertRaisesRegex(ValueError,'joint hierarchy'):
+                art.check_game_glb(data,tracks,parents,info['bodyVertices'])
+
     def test_optional(self):
         self.assertEqual(plan()['design'],{'rig':'rigify.human'})
         plan('game_engine',figure={'hem':.73,'wind':.41,'gaze':[14,-3],'skin':'7C4332'})

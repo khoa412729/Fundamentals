@@ -244,6 +244,34 @@ internal static partial class Art
         return proofs;
     }
 
+    // Keep the decision in a normal lesson and recover its measurements
+    // from the hash-checked observation file, never from caller-supplied paths.
+    static Map RegionStudy(Map note,Map proofs)
+    {
+        if(!note.ContainsKey("studyRegion")) return null;
+        if(!proofs.ContainsKey("comparison")) throw new ArgumentException("Choose a verified comparison");
+        string region=(string)note["studyRegion"];
+        string picked=note.ContainsKey("pickedInput")?(string)note["pickedInput"]:null;
+        if(String.IsNullOrWhiteSpace(region)) throw new ArgumentException("Choose a named region");
+        var board=(Map)proofs["comparison"];
+        var doc=Read(Path.Combine(EditFolder((string)board["revision"]),"observations.json"));
+        if(!Equals(doc["boardSha256"],board["png"])) throw new InvalidDataException("Check board image");
+        var readings=new Map();
+        bool found=picked==null;
+        foreach(Map row in (System.Collections.IEnumerable)doc["rows"])
+        {
+            string label=(string)row["label"];
+            if(!row.ContainsKey("regions") || !((Map)row["regions"]).ContainsKey(region))
+                throw new ArgumentException("Region missing in comparison");
+            if(label==picked && !Equals(row["role"],"reference")) found=true;
+            readings.Add(label,new Map {{"png",row["sha256"]},{"role",row["role"]},
+                {"region",((Map)row["regions"])[region]}});
+        }
+        if(!found) throw new ArgumentException("Choose a non-reference input or omit pickedInput");
+        return new Map {{"name",region},{"pickedInput",picked},{"width",doc["width"]},
+            {"ground",doc["ground"]},{"readings",readings}};
+    }
+
     static Map Recheck(BoundTask.LocalFiles g,string job,Map row)
     {
         if(!row.ContainsKey("proofs")) return new Map(); // Earlier free-form notes.
@@ -269,10 +297,12 @@ internal static partial class Art
             if (Path.GetExtension(source)!=".json" || Digest(source)!=sha) throw new InvalidDataException();
             var note=Read(source);
             if (!(note["project"] is string) || !(note["observation"] is string)) throw new ArgumentException();
+            var proofs=Proofs(g,job,note);
+            RegionStudy(note,proofs);
             string name="lesson-"+Guid.NewGuid().ToString("N")+".json";
             string path=Path.Combine(Folder(job),name);
             g.Bind(path,true);
-            New(path,Zenny.Json(new {job,png=receipt["png"],plan=receipt["plan"],role="observation",kind=Kind(note),proofs=Proofs(g,job,note),
+            New(path,Zenny.Json(new {job,png=receipt["png"],plan=receipt["plan"],role="observation",kind=Kind(note),proofs,
                 before=note.ContainsKey("beforeJob") ? Verify((string)note["beforeJob"])["png"] : null,
                 recordedUtc=DateTime.UtcNow.ToString("o"),note}));
             return new {job,name,sha256=Digest(path)};
@@ -379,7 +409,7 @@ internal static partial class Art
                             var distance=Distances(target,other);
                             int difference=0;
                             for(int i=0;i<target.Length;i++) difference+=Math.Abs(target[i]-other[i]);
-                            rows.Add(new Map {{"proofs",proofs},{"paletteDistance",distance[0]},{"edgeDistance",distance[1]},
+                            rows.Add(new Map {{"proofs",proofs},{"study",RegionStudy(note,proofs)},{"paletteDistance",distance[0]},{"edgeDistance",distance[1]},
                                 {"kind",Kind(note)},{"recipe",source["plan"]},{"job",id},{"meanChannelDistance",difference/(double)target.Length},
                                 {"backend",source["backend"]},{"note",item["note"]},{"sha256",Digest(path)}});
                         }
@@ -419,7 +449,9 @@ internal static partial class Art
                             var row=new JavaScriptSerializer {MaxJsonLength=int.MaxValue}.Deserialize<Map>(text);
                             if (id.Equals(row["job"]) && text.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)
                             {
-                                Recheck(g,id,row);
+                                var proofs=Recheck(g,id,row);
+                                var study=RegionStudy((Map)row["note"],proofs);
+                                if(study!=null) row["study"]=study;
                                 results.Add(row);
                             }
                         }

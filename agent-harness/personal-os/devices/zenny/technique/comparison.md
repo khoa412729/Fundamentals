@@ -76,3 +76,30 @@ Record what visibly improved and what was lost, the rejected option, the
 source hashes and the smallest next change. Preserve the successful region
 and compare again. Use [critique](critique.md) for a deeper review. Keep a
 hypothesis separate from an owner statement and from a permanent preference.
+
+## Find a change and preserve the decision
+
+Use aligned candidates on a common delivery grid. Add these fields to a
+comparison recipe, using your own normalized left, top, right, bottom boxes.
+
+```json
+{"regions":{"wing":[0.32,0.4,0.48,0.59],"sky":[0.68,0.1,0.75,0.2]},
+ "changes":true,"flipPpd":60}
+```
+
+Without flipPpd, changes uses Lab76. A positive flipPpd requests LDR FLIP on
+sRGB proofs and enables changes. Use the display's pixels per degree of
+visual angle, or name the viewing assumption. This is a spatial calculation
+so nearby edits can influence a region outside the edit. Read protectedChanged
+separately for exact pixel preservation on the source. The board omits
+change guides when blind. Inspect the revealed board and observations.json
+after writing your first impression. Regions record mean Lab and adjacent
+horizontal and vertical contrast on 16 lightness levels. Compare at the same
+size and ground. Changes in texture may come from scale or lighting.
+
+In an art note with comparison set to the board revision, add studyRegion
+with an exact region name and optionally pickedInput with the preferred
+non-reference input key. Omit the choice for an undecided reading. Name
+the reason and a counterexample in observation. The verified job image or
+chosen revision must appear on the board. Recall and related recover the
+region readings along with the original decision. No preference is inferred.

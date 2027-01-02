@@ -95,8 +95,8 @@ Check the edge against the original at 100%. An obvious rectangle on water,
 clipped highlights or lost detail are reasons to change the shape or grade.
 For tangencies, perspective or anatomy, fix the editable geometry or drawing.
 
-Run art related JOB for earlier notes ordered by mean RGB thumbnail distance
-on an 8 by 8 grid. This can retrieve a similar pattern of light across
+Run art related JOB for earlier notes compared by layout, color occupancy and edge direction
+on a 32 by 32 grid. This can retrieve a similar pattern of light across
 projects. It cannot recognize pose, meaning, authorship or quality. Recheck
 the original at size, read the failure as well as the correction, then
 adapt one variable. Use art recall QUERY for literal search. Save the
