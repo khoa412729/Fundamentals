@@ -33,6 +33,27 @@ class Production(unittest.TestCase):
         self.assertEqual(bool(run.returncode),fail,run.stderr)
         return run.stderr if fail else json.loads(run.stdout)
 
+    def test_actor_preflight(self):
+        modules=['art_retarget','art_speech','art_blender']
+        source=self.out/'actor.json'
+        motion=dict(sha256='a'*64,contacts=[[1,73,'foot_r']])
+        design=dict(rig='game_engine',retarget=motion,speech=dict(cues=[dict(start=.01,end=.16,ipa='m')]))
+        plan=dict(version=1,backend='BLENDER_NATIVE',assembly='character',lengths=[1,1],
+                  finish='jade',views=['hero'],width=320,engine='cycles',samples=2,
+                  seconds=3,fps=24,exports=['glb'],design=design)
+        def check(fail=False):
+            source.write_text(json.dumps(plan),encoding='utf8')
+            return self.embedded(modules,dict(operation='check_actor'),dict(plan=str(source)),fail)
+        self.assertEqual(check(),dict(valid=True))
+        motion['contacts'][0][1]=74
+        self.assertIn(b'Retarget:',check(True))
+        motion.pop('contacts')
+        design['bones']={'head':[[1,0,0,0]]}
+        self.assertIn(b'retarget supplies',check(True))
+        design.pop('bones')
+        design['expressions']={'MouthClosed':[[1,1]]}
+        self.assertIn(b'both control',check(True))
+
     def test_route_preflight(self):
         settings=dict(relays=[[600,700]],mines=[])
         self.assertIn(b'out of reach',self.embedded(['art_play'],dict(operation='check_route',settings=settings),fail=True))
@@ -98,6 +119,18 @@ class Production(unittest.TestCase):
             hashlib.sha256((self.out/'observations.json').read_bytes()).hexdigest())
         with Image.open(self.out/result['main']) as proof:
             proof.verify()
+
+    def test_critique(self):
+        try:
+            import cv2
+            from PIL import Image
+        except ImportError:
+            self.skipTest('OpenCV or Pillow unavailable')
+        source=self.out/'one.png'
+        Image.new('RGB',(100,100),'black').save(source)
+        rec=dict(operation='compare',regions={'hero':[0,0,.5,1]},critique=dict(subject='hero',proofs=['deutan']))
+        report=self.embedded(['art_critique','art_compare','art_flip'],rec,{'one':str(source)})
+        self.assertEqual(report['critique']['one']['subject'],'hero')
 
     def test_flip(self):
         try:

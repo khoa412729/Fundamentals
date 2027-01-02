@@ -310,6 +310,41 @@ def _ink_beziers(edge, error):
             spans.extend([(split,j),(i,split)])
 
 
+def _ink_damp(samples, distance):
+    """Symmetric pressure response in SVG units, preserving the recorded path.
+
+    Integrate the first-order exponential response exactly over each linear
+    pressure interval. This makes subdivision of a segment immaterial. The
+    complementary pass removes directional lag, with endpoint weights chosen
+    to reproduce linear ramps. A pen lift is a boundary in both directions.
+    """
+    def sweep(indices):
+        result = []
+        for i in indices:
+            point, pressure = samples[i]
+            if not result or pressure == 0:
+                filtered, reach = pressure, 0.
+            else:
+                step = math.dist(previous, point) / distance
+                decay = math.exp(-step)
+                gain = -math.expm1(-step)
+                mean = gain/step if step else 1.
+                filtered = decay*filtered + (mean-decay)*prior + (1-mean)*pressure
+                reach = gain + decay*reach
+            result.append((filtered, reach))
+            previous, prior = point, pressure
+        return result
+
+    indices = range(len(samples))
+    forward, backward = sweep(indices), sweep(reversed(indices))
+    output = []
+    for (point, pressure), (a, left), (b, right) in zip(samples, forward, reversed(backward)):
+        if left and right:
+            pressure = min(1., max(0., (right*a + left*b)/(left+right)))
+        output.append((point, pressure))
+    return output
+
+
 def ink_outline(item):
     """An editable perimeter from explicit pressure, taper lengths and nib angle."""
     def number(v):
@@ -336,6 +371,11 @@ def ink_outline(item):
         samples.append((xy,p))
     if len(samples)<2 or not any(p for _,p in samples):
         raise ValueError('Use a moving pen with nonzero pressure')
+    damping = number(item.get('pressureDamping', 0))
+    if damping < 0:
+        raise ValueError('Use a nonnegative pressure damping distance')
+    if damping:
+        samples = _ink_damp(samples, damping)
     # Insert exact taper breaks, including the crossing of overlapping ramps.
     length = [0.]
     for a,b in zip(samples,samples[1:]):
@@ -446,7 +486,11 @@ def vector_set(inkscape, recipe, inputs, out):
             ET.SubElement(root, ns+'path', id=item['name'], d=outline, fill=item['stroke'], stroke='none')
             strokes.append(dict(name=item['name'], samples=len(item['points']),
                                 cubics=outline.count('C'), lines=outline.count('L')))
+            if 'pressureDamping' in item:
+                strokes[-1]['pressureDamping'] = item['pressureDamping']
             continue
+        if 'pressureDamping' in item:
+            raise ValueError('Pressure damping requires recorded pen pressure')
         ET.SubElement(root,ns+'path',id=item['name'],d=curve(item['points'],item.get('tension',1)),
                       fill='none',stroke=item['stroke'],attrib={'stroke-width':str(item['width'])})
     ids = set()

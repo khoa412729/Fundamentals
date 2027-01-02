@@ -12,6 +12,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 
+if __name__ != 'studio':
+    from art_critique import critique_spec, inspect_read, critique_delta
+
+
 def _rectangle(box, w, h, pixels=False):
     if (not isinstance(box, list) or len(box) != 4 or
             any(type(v) not in ((int,) if pixels else (int, float)) for v in box)):
@@ -301,6 +305,11 @@ class _Board:
         self.show_changes = recipe.get('changes', False) and not self.blind
         if self.show_changes:
             self.columns.append('Change vs baseline')
+        self.views = [] if self.blind else recipe.get('critique',{}).get('proofs',[])
+        self.crop = not self.blind and 'cropAspect' in recipe.get('critique',{})
+        self.columns.extend('Proof / '+key for key in self.views)
+        if self.crop:
+            self.columns.append('Crop study')
         self.cell = max(self.width, 192)
         self.gap = max(14, self.cell//22)
         self.margin = 2*self.gap
@@ -331,7 +340,7 @@ class _Board:
         if recipe.get('regions'):
             draw.text((self.x(1),57),'H / V   local contrast',font=self.small,fill='#adcacc')
         if self.show_changes:
-            start = self.x(len(self.columns)-1)
+            start = self.x(self.columns.index("Change vs baseline"))
             draw.text((start,57),'Low',font=self.small,fill=self.paper)
             draw.text((start+145,57),'High',font=self.small,fill=self.paper)
             gradient = np.tile(np.linspace(0,255,100,dtype=np.uint8),(10,1))
@@ -370,7 +379,7 @@ class _Board:
                     caption = changed
             _label(draw,(x+80,y+48),caption,self.small,self.ink,self.cell-80)
 
-    def row(self, number, row, panels, plate, difference):
+    def row(self, number, row, panels, plate, difference, probes):
         width, h = row['display']
         page = Image.new('RGB', (self.span, self.row_height(row)), self.paper)
         draw = ImageDraw.Draw(page)
@@ -421,6 +430,14 @@ class _Board:
                 c = row['changes']
                 captions.append(f"{c['metric']}   /   {c['pixels']} changed px")
             page.paste(difference, (self.x(len(captions)-1)+(self.cell-width)//2,47))
+        for key,preview in zip(self.views,probes):
+            page.paste(Image.fromarray(preview),(self.x(len(captions))+(self.cell-width)//2,47))
+            captions.append('Linear luminance' if key=='gray' else 'Machado simulation')
+        if self.crop:
+            crop = row['cropStudy']
+            image = panels[0].crop(crop['boxPx'])
+            page.paste(image,(self.x(len(captions))+(self.cell-image.width)//2,47+(h-image.height)//2))
+            captions.append(f"{crop['subjectFraction']:.0%} of subject box")
         self.region_strip(page,draw,row,panels[0])
         for col, text in enumerate(captions):
             _label(draw, (self.x(col), h+56), text, self.small, self.ink, self.cell)
@@ -464,7 +481,13 @@ def _panorama(recipe, paths, board, rows, flip):
                 difference = _changes(thumb, baseline, row, flip)
                 if 'flipPpd' in recipe:
                     row['changes']['flipPpd'] = recipe['flipPpd']
-        yield board.row(number, row, _panels(thumb, alpha, row), plate, difference)
+        panels = _panels(thumb, alpha, row)
+        probes = []
+        if 'critique' in recipe:
+            probes = inspect_read(recipe['critique'], row, thumb,
+                                  lambda name,w,h: _rectangle(recipe['regions'][name],w,h))
+        yield board.row(number, row, panels, plate, difference, probes)
+        del panels,probes
         del plate, thumb, alpha, difference
 
 
@@ -492,6 +515,8 @@ def compare(recipe, paths, out, flip=None):
             raise ValueError('Choose true or false for delivery changes')
         recipe['changes'] = True
     layout, base = _layout(recipe, paths)
+    if 'critique' in recipe:
+        critique_spec(recipe)
     board = _Board(recipe, layout)
     ref = recipe.get('reference')
     rows = list(layout.values())
@@ -518,6 +543,9 @@ def compare(recipe, paths, out, flip=None):
                 region['minusBaseline'] = _region_delta(region,layout[base]['regions'][name])
             if ref is not None and key != ref:
                 region['minusReference'] = _region_delta(region,layout[ref]['regions'][name])
+    if 'critique' in recipe:
+        for row in rows:
+            critique_delta(row,layout[base],layout.get(ref))
     changed = {k: row['protectedChanged'] for k,row in layout.items()
                if k != base and 'protectedChanged' in row}
     doc = dict(version=1, boardSha256=board_hash, baseline=base, reference=ref,
@@ -532,4 +560,7 @@ def compare(recipe, paths, out, flip=None):
     result = dict(main='board.png', observationsSha256=pin, rows=len(rows))
     if not board.blind:
         result.update(baseline=base, reference=ref, protectedChanged=changed)
+        if 'critique' in recipe:
+            result['critique'] = {k: {name: value for name,value in row['critique'].items()
+                                      if name != 'samples'} for k,row in layout.items()}
     return result

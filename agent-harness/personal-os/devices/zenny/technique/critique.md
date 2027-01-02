@@ -38,3 +38,16 @@ source, rights and task tags when useful. Use owner-feedback only for an
 actual quotation or accurately attributed feedback. Leave persistent
 preferences to explicit owner direction. Use art recall TERM and art related
 JOB [CONTEXT] before reusing a verified plan. Recheck applicability and rights.
+
+## A falsifiable second look
+
+Write one prediction about the first glance and one feature to preserve.
+Inspect a blind compare board at delivery size before reading the key.
+Add critique with a named subject and quiet regions as in the comparison
+guide. Challenge one observation with a small counter-edit. If a bright
+collar draws the eye away from a speaking face, soften only that edge.
+Check the same frames and the original pixels in the protected region.
+A vanished warning can also mean the whole image got duller. Reject the
+edit if the voice, silhouette or gaze reads worse. Save the choice or tie,
+the rejected alternative and evidence as a regional lesson. A single
+successful reading does not set an owner preference.

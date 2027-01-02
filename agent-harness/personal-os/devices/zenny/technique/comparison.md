@@ -103,3 +103,30 @@ non-reference input key. Omit the choice for an undecided reading. Name
 the reason and a counterexample in observation. The verified job image or
 chosen revision must appear on the board. Recall and related recover the
 region readings along with the original decision. No preference is inferred.
+
+## Test a stated intention
+
+For example, add these fields to a compare recipe with width 480.
+
+```json
+{
+  "regions":{"face":[0.3,0.1,0.7,0.5],"sky":[0.7,0,1,0.5],
+             "ink":[0.45,0.3,0.48,0.33],"paper":[0.1,0.1,0.15,0.15]},
+  "critique":{"subject":"face","quiet":["sky"],"widths":[120],
+              "proofs":["gray","deutan","protan"],"pairs":[["ink","paper"]],
+              "cropAspect":1,"swatches":{"ink":"153943","paper":"fff2cf"}}
+}
+```
+
+Use normalized bounds for regions. Measure protected pixels separately in
+original coordinates. Open board.png before reading observations.json.
+Blind hides the questions and guides from the board. The private JSON
+retains the answer key. Read rows[].critique.questions, then compare
+newQuestions and noLongerTriggered on alternatives. Competing edges use
+mean blurred Lab gradients at each size. A clear rim light can be intentional.
+Choose flat patches for median luminance ratios. The color simulations
+approximate two endpoint conditions and do not certify accessibility.
+cropStudy proposes an inscribed viewport in display pixels that keeps the
+most subject and cuts the least boundary detail. Inspect what it leaves out.
+roleColors reports nearest named Lab swatches. directionBitChanges compares
+horizontal and vertical luminance signs. Neither determines taste.

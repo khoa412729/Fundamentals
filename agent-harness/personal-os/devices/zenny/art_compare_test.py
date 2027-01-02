@@ -44,6 +44,49 @@ class Comparison(unittest.TestCase):
             self.assertEqual(display.format, 'PNG')
         return result, doc
 
+    def test_critique_and_recheck(self):
+        for role,active in [('view1',True),('view2',False)]:
+            with Image.open(self.paths[role]) as im:
+                im.paste('#008080',(60,0,120,240))
+                if active:
+                    im.paste('white',(300,0,360,240))
+                im.save(self.paths[role])
+        regions = dict(hero=[0,0,.5,1],quiet=[.5,0,1,1],lit=[.64,.2,.7,.7],dark=[.8,.2,.9,.7])
+        spec = dict(subject='hero',quiet=['quiet'],widths=[60],
+                    pairs=[['lit','dark']],proofs=['gray','protan','deutan'],
+                    swatches=dict(black='000000',ink='008080',paper='ffffff'),cropAspect=.5)
+        data,doc=self.produce(regions=regions,critique=spec,changes=True)
+        a,b=doc['rows']
+        self.assertEqual(len(a['critique']['samples']),8)
+        self.assertEqual(a['critique']['samples'][0]['contrasts'][0]['ratio'],21)
+        self.assertEqual(a['cropStudy']['subjectFraction'],.5)
+        self.assertEqual(a['roleColors']['ink']['fraction'],.125)
+        self.assertTrue(any(q['issue']=='competing-edges' for q in
+                            data['critique']['view2']['noLongerTriggered']))
+        self.assertEqual(b['regions']['hero']['directionBitChanges']['baseline'],0)
+        self.assertGreater(b['regions']['quiet']['directionBitChanges']['baseline'],0)
+        data,doc=self.produce(regions=regions,critique=spec,blind=True)
+        self.assertNotIn('critique',data)
+        self.assertIn('critique',doc['rows'][0])
+
+    def test_gray_does_not_lose_luminance_to_quantization(self):
+        with Image.open(self.paths['view1']) as im:
+            im.paste('red',(0,0,240,240))
+            im.save(self.paths['view1'])
+        _,doc=self.produce(regions=dict(red=[.1,0,.4,1],dark=[.6,0,.9,1]),
+                           critique=dict(subject='red',pairs=[['red','dark']],proofs=['gray']))
+        result=doc['rows'][0]['critique']
+        original,gray=result['samples']
+        self.assertEqual(original['contrasts'],gray['contrasts'])
+        self.assertEqual(result['questions'],[])
+
+    def test_critique_bounds(self):
+        for wrong in (dict(subject='missing'),dict(quiet=['hero']),dict(proofs=['unsupported']),
+                      dict(pairs=[['hero','hero']]),dict(cropAspect=0),dict(widths=[True]),
+                      dict(widths=[321]),dict(swatches={'a':'    72'})):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                self.produce(regions={'hero':[0,.25,1,.75]},critique={'subject':'hero',**wrong})
+
     def test_defaults_and_flat(self):
         result, doc = self.produce(focus=[0,0,.5,.5])
         self.assertEqual(result['baseline'], 'view1')

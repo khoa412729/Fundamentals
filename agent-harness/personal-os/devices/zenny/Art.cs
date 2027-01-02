@@ -131,7 +131,7 @@ internal static partial class Art
         return Path.Combine(Root,id);
     }
 
-    internal static string Plan(string source, string digest, string parent = null, int through = 0, string replay = null, string plate = null, string plateHash = null)
+    internal static string Plan(string source, string digest, string parent = null, int through = 0, string replay = null, string plate = null, string plateHash = null, string cachedMotion = null)
     {
         using (var g = new BoundTask.LocalFiles())
         {
@@ -141,10 +141,17 @@ internal static partial class Art
             string backend = (string)spec["backend"];
             if (backend!="KRITA_NATIVE" && backend!="BLENDER_NATIVE" && backend!="PHYSICAL_PAINT" && backend!="GODOT_PROJECT" && backend!="THREE_VIEWER" && backend!="ART_DIRECTION")
                 throw new NotSupportedException();
+            Map character=null;
+            if(backend=="BLENDER_NATIVE" && Equals(spec["assembly"],"character") && spec.ContainsKey("design"))
+                character=(Map)spec["design"];
+            bool retarget=character!=null && character.ContainsKey("retarget");
+            if(character!=null && (retarget || character.ContainsKey("speech") || character.ContainsKey("expressions")))
+                PythonTask(g,new {tools=new Map(),recipe=new {operation="check_actor"},
+                    inputs=new {plan=source},folder=Root},"art_retarget.py","art_speech.py","art_blender.py");
             if (parent!=null && plate!=null) throw new ArgumentException();
             if (backend=="THREE_VIEWER" && parent==null) throw new ArgumentException("Choose a Blender export");
             if ((parent!=null || plate!=null) && backend!="KRITA_NATIVE" && backend!="ART_DIRECTION" &&
-                backend!="THREE_VIEWER" && backend!="GODOT_PROJECT")
+                backend!="THREE_VIEWER" && backend!="GODOT_PROJECT" && !(retarget && plate==null))
                 throw new ArgumentException();
             if (backend=="ART_DIRECTION" && parent==null && plate==null) throw new ArgumentException("Choose an image");
             if (plate!=null)
@@ -163,6 +170,26 @@ internal static partial class Art
                 PythonTask(g,new {tools=new Map(),recipe=new {operation="check_route",settings=options},inputs=new Map(),folder=Root},"art_play.py");
             }
             var origin=parent==null ? null : Verify(parent);
+            string motion=null,motionSource=null;
+            if(retarget)
+            {
+                var settings=(Map)character["retarget"];
+                motion=(string)settings["sha256"];
+                if(settings.ContainsKey("path")== (parent!=null))
+                    throw new ArgumentException("Use either a verified Blender parent or a pinned GLB path");
+                if(parent!=null)
+                {
+                    if(!Equals(origin["backend"],"BLENDER_NATIVE") || !Equals(((Map)origin["exports"])["glb"],motion))
+                        throw new InvalidDataException("Check parent motion export");
+                    motionSource=Path.Combine(Folder(parent),"mechanism.glb");
+                }
+                else motionSource=cachedMotion ?? (string)settings["path"];
+                g.Bind(motionSource,false);
+                if(!String.Equals(Path.GetExtension(motionSource),".glb",StringComparison.OrdinalIgnoreCase) ||
+                   !Equals(Digest(motionSource),motion)) throw new InvalidDataException("Changed motion GLB");
+                PythonTask(g,new {tools=new Map(),recipe=new {operation="check_motion",settings},
+                    inputs=new {motion=motionSource},folder=Root},"art_retarget.py");
+            }
             bool native=backend=="KRITA_NATIVE" && spec.ContainsKey("nativeSource") && Equals(spec["nativeSource"],true);
             if(native && (origin==null || !"KRITA_NATIVE".Equals(origin["backend"]) || spec.ContainsKey("plateFit")))
                 throw new ArgumentException("nativeSource requires a verified Krita parent and no plateFit");
@@ -195,7 +222,15 @@ internal static partial class Art
             }
             string model=null,sourceKra=null;
             Map libraries=null;
-            if (parent!=null)
+            if(retarget)
+            {
+                string dest=Path.Combine(dir,"motion.glb");
+                g.Bind(dest,true);
+                File.Copy(motionSource,dest);
+                g.Bind(dest,false);
+                if(!Equals(Digest(dest),motion)) throw new InvalidDataException("Motion copy changed");
+            }
+            else if (parent!=null)
             {
                 if(native)
                 {
@@ -222,8 +257,8 @@ internal static partial class Art
                 File.Copy(img,Path.Combine(dir,"render.png"));
             }
             if (plate!=null) File.Copy(plate,Path.Combine(dir,"render.png"));
-            New(Path.Combine(dir,"intent.json"),Zenny.Json(new {job=id,backend,plan=digest,parent,replay,model,libraries,sourceKra,generation=2,
-                render=parent==null && plate==null ? null : Digest(Path.Combine(dir,"render.png"))}));
+            New(Path.Combine(dir,"intent.json"),Zenny.Json(new {job=id,backend,plan=digest,parent,replay,model,libraries,sourceKra,motion,generation=2,
+                render=retarget || (parent==null && plate==null) ? null : Digest(Path.Combine(dir,"render.png"))}));
             return id;
         }
     }
@@ -242,6 +277,14 @@ internal static partial class Art
         {
             guard.Bind(plate,false);
             if (Digest(plate)!=(string)intent["render"]) throw new InvalidDataException();
+        }
+        if(intent.ContainsKey("motion") && intent["motion"]!=null)
+        {
+            string glb=Path.Combine(dir,"motion.glb");
+            guard.Bind(glb,false);
+            if(!Equals(Digest(glb),intent["motion"]) ||
+               !Equals(((Map)((Map)Read(plan)["design"])["retarget"])["sha256"],intent["motion"]))
+                throw new InvalidDataException("Check staged motion");
         }
         if(intent.ContainsKey("sourceKra") && intent["sourceKra"]!=null)
         {
@@ -505,7 +548,8 @@ internal static partial class Art
             try
             {
                 if (Directory.GetDirectories(dir).Length!=0 ||
-                    Directory.GetFiles(dir).Length!=(backend=="THREE_VIEWER" || (intent.ContainsKey("sourceKra") && intent["sourceKra"]!=null) ? 4 : intent["render"]==null ? 2 : 3))
+                    Directory.GetFiles(dir).Length!=(backend=="THREE_VIEWER" || (intent.ContainsKey("sourceKra") && intent["sourceKra"]!=null)
+                    ? 4 : intent["render"]!=null || (intent.ContainsKey("motion") && intent["motion"]!=null) ? 3 : 2))
                     throw new InvalidOperationException("Inspect existing job");
                 if (!project && (Process.GetProcessesByName("krita").Length!=0 || Process.GetProcessesByName("blender").Length!=0))
                     throw new InvalidOperationException("Host occupied");
@@ -517,9 +561,10 @@ internal static partial class Art
                     else if (backend=="BLENDER_NATIVE")
                     {
                         string script=Path.Combine(dir,"scene.py");
-                        New(script,Resource("art_blender.py"));
+                        string code=Resource("art_retarget.py")+"\n"+Resource("art_speech.py")+"\n"+Resource("art_blender.py");
+                        New(script,code);
                         g.Bind(script,false);
-                        if (File.ReadAllText(script,Utf)!=Resource("art_blender.py")) throw new InvalidDataException();
+                        if (File.ReadAllText(script,Utf)!=code) throw new InvalidDataException();
                         metrics=RunWorker(app,"-b --factory-startup --disable-autoexec --offline-mode --python-exit-code 1 -P \""+script+"\" -- \""+dir+"\"",dir,null);
                     }
                     else if (project)
@@ -559,6 +604,9 @@ internal static partial class Art
             {
                 verify("editable.blend","blend");
                 var plan=Read(Path.Combine(dir,"plan.json"));
+                if(intent.ContainsKey("motion") && intent["motion"]!=null &&
+                   !Equals(((Map)((Map)data["actor"])["retarget"])["sourceSha256"],intent["motion"]))
+                    throw new InvalidDataException("Verify retarget evidence");
                 var views=(Map)data["views"];
                 foreach (string face in (System.Collections.IEnumerable)plan["views"])
                 {
@@ -690,7 +738,7 @@ internal static partial class Art
                    cancelled.ContainsKey("plan") && !Equals(cancelled["plan"],intent["plan"]))
                     throw new InvalidOperationException("Only confirmed cancellation can be retried. Inspect uncertain effects.");
                 string input=intent["parent"]==null && intent["render"]!=null ? Path.Combine(dir,"render.png") : null;
-                return Prepared(Plan(Path.Combine(dir,"plan.json"),(string)intent["plan"],(string)intent["parent"],0,null,input,(string)intent["render"]));
+                return Prepared(Plan(Path.Combine(dir,"plan.json"),(string)intent["plan"],(string)intent["parent"],0,null,input,(string)intent["render"],Path.Combine(dir,"motion.glb")));
             }
             if (op=="status" || op=="preview")
             {

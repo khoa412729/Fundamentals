@@ -65,3 +65,32 @@ The following are design references only. None is an installed dependency of the
   (BSD-3-Clause for this part) informed regional contrast in art_compare.py.
   ArtProject.cs lessons retain the viewing context and a human or agent reading.
   Other tracing, palette, brush and rig libraries remain research candidates.
+
+## Performance and review follow-up
+
+Source decisions below build on manual bone tracks, three expression channels,
+raw pressure and comparison by region. The implementations use existing hosts.
+Private studies and host verification stay separate from source evidence.
+
+| Source at revision | Evidence and disposition |
+|---|---|
+| makehumancommunity/mpfb2 113dd36d0fc0 | GPL-3.0-or-later, bundled assets CC0. services/humanservice.py, faceservice.py and standard rig data. Keep the installed extension. art_blender.py uses stock HM08 loops and editable accessories. |
+| saturday06/VRM-Addon-for-Blender 589393c875c4 | MIT or GPL-3.0-or-later. common/vrm1/expression_preset.py and editor/vrm1/property_group.py informed separate gaze and blink channels. No VRM exporter. |
+| PieroFra/FlexForge 815d8379f895 | GPLv3. tests/test_muscle_anim_bake.py informed GLB weight checks. Retain native keys and verify playback instead of a muscle dependency. |
+| DanielSWolf/rhubarb-lip-sync db4fcbfa0c51 | MIT. json-exporter.cpp, animation-rules.cpp and tweening.cpp. art_speech.py reads inline drawings and implements continuous transitions. No recognizer bundled. |
+| Premik/blender_rhubarb_lipsync_ng 482830340f1e | MIT. mouth_cues.py and mouth_shape_info.py. Independent absolute-time sampling with short closures. |
+| espeak-ng/espeak-ng dd0b123d3975 | GPL-3.0-or-later interface. speak_lib.h and vi_rules. External Linux speech test with phoneme timing, corrected against the intended transcription. No runtime dependency. |
+| vrm-c/vrm-specification 94e82dd346fa | VRMC_vrm_animation-1.0. Reference only, no blanket license assumed. art_retarget.py recognizes humanoid hints. |
+| pixiv/three-vrm d381848d37a6 | MIT. VRMHumanoidRig.ts and VRMHumanBoneName.ts. Semantic chains and normalized motion informed independent mapping. |
+| godotengine/godot b729a56c8996 | MIT. scene/3d/retarget_modifier_3d.cpp. Rest-frame compensation and target hierarchy checks in art_retarget.py. Test both source and game playback. |
+| KhronosGroup/glTF af88c0b9fedc | CC BY 4.0 specification/2.0/Specification.adoc. Independent packed buffer, channel and sampler reader including cubic splines. No external URI resolution. |
+| google/ink 1d4be1fb10e5 and google/ink-stroke-modeler 5e12994d5054 | Apache-2.0. brush_tip_modeler_helpers.cc and stylus_state_modeler.cc. art_vector.py filters pressure bidirectionally by travel while retaining lifts. No pointer prediction or C++ runtime. |
+| DaltonLens/DaltonLens-Python 3cba5e6a7c8f | MIT. simulate.py, Machado endpoint matrices in art_critique.py with DaltonLens-LICENSE.txt. Proofs in linear light. |
+| JohannesBuchner/imagehash 60556dfd72fb | BSD-2-Clause. imagehash/__init__.py, dhash. Independent regional directional comparisons. |
+| jwagner/smartcrop.js 0e207ed91062 | MIT. smartcrop.js importance and crop generation. Prefer explicit subject coverage and boundary cuts to inferred saliency. |
+| facelessuser/coloraide 73347d6acf22 | MIT. contrast/wcag21.py. Compare median linear luminance of stated pairs. This cannot certify text contrast. |
+| material-foundation/material-color-utilities 8423f34a2301 | Apache-2.0. cpp/quantize/wsmeans.cc. Fixed palette roles in Lab for cross-shot comparisons. No cluster learning or theme generation. |
+
+Run art_face_test.py, art_retarget_test.py and art_gesture_test.py in offline
+Blender for host cases. Run art_speech_test, art_compare_test, art_vector_test
+and art_production_test with unittest for timing, review and adapter checks.

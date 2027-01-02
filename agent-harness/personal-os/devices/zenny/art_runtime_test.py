@@ -44,8 +44,10 @@ scene.render.resolution_x, scene.render.resolution_y = 960,540
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.cycles.samples = 4
-scene.cycles.use_denoising = True
-for name in ['CYCLES','BLENDER_EEVEE']:
+import _cycles
+scene.cycles.use_denoising = getattr(_cycles,'with_openimagedenoise',True)
+report['denoising'] = scene.cycles.use_denoising
+for name in ['CYCLES','BLENDER_EEVEE_NEXT' if bpy.app.version < (5,0,0) else 'BLENDER_EEVEE']:
     start = time.monotonic()
     try:
         scene.render.engine = name
