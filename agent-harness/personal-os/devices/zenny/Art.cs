@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using System.Drawing;
 using System.Threading;
+using System.Runtime.InteropServices;
 using Map = System.Collections.Generic.Dictionary<string,object>;
 
 internal static partial class Art
@@ -365,6 +366,81 @@ internal static partial class Art
             reasons.Count==1 && "IDENTITY_MISMATCH".Equals(reasons[0]);
     }
 
+    [DllImport("kernel32.dll")] static extern uint WTSGetActiveConsoleSessionId();
+    [DllImport("wtsapi32.dll",SetLastError=true)] static extern bool WTSGetChildSessionId(out uint id);
+    [DllImport("wtsapi32.dll")] static extern bool WTSIsChildSessionsEnabled(out bool enabled);
+    [DllImport("wtsapi32.dll")] static extern bool WTSQuerySessionInformationW(
+        IntPtr server,int session,int field,out IntPtr data,out int size);
+    [DllImport("wtsapi32.dll")] static extern void WTSFreeMemory(IntPtr data);
+
+    // Inside a child, WTSGetChildSessionId asks about a further nested
+    // session. A missing ID is meaningful only after checking the caller,
+    // its active WTS connection, console parent and the exact live viewer.
+    static bool NestedView(Map state,int caller,int workerSession,Map viewer)
+    {
+        var snap=(Map)state["snapshot"];
+        var h=(Map)snap["health"];
+        var reasons=(System.Collections.IList)state["reasons"];
+        int parent=Convert.ToInt32(h["parent"]);
+        return "BLOCKED".Equals(state["status"]) && reasons.Count==2 &&
+            reasons.Contains("SESSION_NOT_LIVE") && reasons.Contains("IDENTITY_MISMATCH") &&
+            false.Equals(snap["live"]) && false.Equals(snap["identity_ok"]) &&
+            true.Equals(snap["listener_denied"]) && snap["session"]==null &&
+            caller>0 && parent>0 && caller!=parent && caller==workerSession &&
+            caller==Convert.ToInt32(h["session"]) && "IDLE".Equals(h["state"]) &&
+            Equals(snap["pending_jobs"],0) && Equals(snap["unresolved_current_jobs"],0) &&
+            "READY".Equals(snap["host_status"]) && "READY".Equals(viewer["status"]) &&
+            "background".Equals(viewer["phase"]) && true.Equals(viewer["phase_applied"]) &&
+            true.Equals(viewer["active"]) && true.Equals(viewer["connected_event"]) &&
+            true.Equals(viewer["login_event"]) && Equals(viewer["parent"],parent) &&
+            Equals(viewer["child_session_id"],caller);
+    }
+
+    static bool LocalChild(Map state,int caller,int workerSession)
+    {
+        var pins=Device.Pins();
+        if(pins==null || pins.Length!=6 || !Regex.IsMatch(pins[5],@"\A[a-f0-9]{64}\z")) return false;
+        uint id;
+        bool enabled;
+        if(caller<=0 || caller!=workerSession || WTSGetChildSessionId(out id) ||
+            Marshal.GetLastWin32Error()!=1168 || !WTSIsChildSessionsEnabled(out enabled) || !enabled) return false;
+        IntPtr data;
+        int bytes;
+        if(!WTSQuerySessionInformationW(IntPtr.Zero,caller,8,out data,out bytes)) return false;
+        try { if(data==IntPtr.Zero || bytes!=4 || Marshal.ReadInt32(data)!=0) return false; }
+        finally { WTSFreeMemory(data); }
+
+        string dir=Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\')).FullName,
+            "ZennyHarness.Worker-"+pins[5],"engine");
+        using(var guard=new BoundTask.LocalFiles())
+        {
+            string path=Path.Combine(dir,"live-receipt.json");
+            guard.Bind(path,false);
+            var viewer=Read(path);
+            if(!NestedView(state,caller,workerSession,viewer) ||
+                WTSGetActiveConsoleSessionId()!=Convert.ToUInt32(viewer["parent"])) return false;
+            // The parent-oriented queue cannot attribute an unresolved job
+            // to a null session. Recheck using the actual worker session.
+            foreach(string folder in Directory.EnumerateDirectories(dir,"apps-job-*"))
+            {
+                string started=Path.Combine(folder,"started.json");
+                guard.Bind(started,true);
+                if(!File.Exists(started)) continue;
+                string receipt=Path.Combine(folder,"receipt.json");
+                guard.Bind(receipt,true);
+                if(!File.Exists(receipt))
+                {
+                    var row=Read(started);
+                    if(!row.ContainsKey("session") || row["session"]==null ||
+                        Convert.ToInt32(row["session"])==caller) return false;
+                }
+            }
+            string finish=Path.Combine(dir,"finish.flag");
+            guard.Bind(finish,true);
+            return !File.Exists(finish);
+        }
+    }
+
     internal static object ChildStudio(string op,string id,string expected)
     {
         bool preparing=op=="prepare";
@@ -373,13 +449,16 @@ internal static partial class Art
         var blocked=new {status="BLOCKED",readiness=state};
         if(!state.ContainsKey("snapshot")) return blocked;
         var snap=(Map)state["snapshot"];
-        if(!true.Equals(snap["live"])) return blocked;
         var health=(Map)snap["health"];
+        if(!true.Equals(snap["live"]) && (preparing || !health.ContainsKey("pid") ||
+            !"IDLE".Equals(health["state"]) || snap["session"]!=null)) return blocked;
         int session=Process.GetCurrentProcess().SessionId;
         using(var worker=Process.GetProcessById(Convert.ToInt32(health["pid"])))
         using(var guard=new BoundTask.LocalFiles())
         {
-            if(!ChildRole(state,preparing,session,worker.SessionId)) return blocked;
+            bool nested=!true.Equals(snap["live"]);
+            if(nested ? !LocalChild(state,session,worker.SessionId) :
+                !ChildRole(state,preparing,session,worker.SessionId)) return blocked;
             string dir=Folder(id),intent=Path.Combine(dir,"intent.json");
             guard.Bind(intent,false);
             if(Digest(intent)!=expected) throw new InvalidDataException("Changed child intent");
@@ -404,7 +483,7 @@ internal static partial class Art
             if(preparing) return new {status="READY",job=id,parent,child,parentEvidence};
             var name="child-"+Guid.NewGuid().ToString("N")+".json";
             object result=op=="run" ? (object)Run(id) : op=="edit" ? Edit(id,"edit") : Verify(id);
-            var record=new {job=id,operation=op,session,parent,parentEvidence,intentSha256=expected,utc=DateTime.UtcNow.ToString("o"),result};
+            var record=new {job=id,operation=op,session,parent,parentEvidence,nested,intentSha256=expected,utc=DateTime.UtcNow.ToString("o"),result};
             var path=Path.Combine(dir,name);
             guard.Bind(path,true);
             New(path,Zenny.Json(record));

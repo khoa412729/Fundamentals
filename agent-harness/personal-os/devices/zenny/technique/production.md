@@ -85,3 +85,11 @@ from a parent process. After an interruption recheck status and evidence.
   layout. Existing text, file references, actions and geometry are never
   loaded from the style source. Keep the actual fonts and rights with the
   project. Compare optical size on rendered proofs.
+
+On Windows the child itself may report no further child (error 1168).
+Use the dedicated build bound to the same worker in both sessions. With
+this local view, Art Studio checks the console parent, current active WTS
+connection, enabled state, background viewer, worker lifetime, queue and
+finish flag in addition to the parent's READY evidence. Missing evidence
+still blocks the call. A successful receipt marks this case with nested
+true. Check job status and existing receipts before retrying a blocked run.
