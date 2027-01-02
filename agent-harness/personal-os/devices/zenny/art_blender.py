@@ -264,7 +264,7 @@ def parse(raw):
     design = p.get('design', {})
     fields = {'arm':(), 'joint':(), 'sentinel':(), 'gantry':('poses','ribs','pendulum'),
               'pilot':('height','look','reach','acting','gesture','wrist','hair','uniform','stance'), 'quay':('poses','ribs','seed','pendulum'),
-              'alloy':('profile','blades'),'character':('rig','bones','offsets','targets','figure','point','curl','expressions'),'compose':('materials','parts','camera','lights','clearance')}
+              'alloy':('profile','blades'),'character':('rig','bones','offsets','targets','figure','point','curl','expressions','speech'),'compose':('materials','parts','camera','lights','clearance')}
     name = p['assembly']
     valid(name in fields and type(design) is dict,'assembly')
     allowed=set(fields[name])|{'direction','center','scale','compute'}
@@ -297,8 +297,17 @@ def parse(raw):
         valid(design.get('rig') in ('game_engine','rigify.human'),'MPFB rig')
         valid(all(type(design.get(k,{})) is dict for k in ('bones','offsets')),'bone tracks')
         expressions=design.get('expressions',{})
-        valid(type(expressions) is dict and set(expressions)<={'Smile','JawOpen','BrowRaise'}
+        valid(type(expressions) is dict and set(expressions)<=FACE_TRACKS
               and (not expressions or design['rig']=='game_engine'),'game expressions')
+        if 'speech' in design:
+            valid(design['rig']=='game_engine','game speech')
+            convert=globals().get('speech_expressions')
+            if convert is None:
+                from art_speech import speech_expressions as convert
+            speech=convert(design.pop('speech'),p.get('fps',frame_count(p)/(p['seconds'] or 5)),frame_count(p))
+            conflict=(set(speech)|{'JawOpen'})&expressions.keys()
+            valid(not conflict,'speech and manual tracks both control '+', '.join(sorted(conflict)))
+            expressions=design['expressions']={**speech,**expressions}
         for keys in expressions.values():
             valid(type(keys) is list and keys and all(type(k) is list and len(k)==2 and type(k[0]) is int
                   and 1<=k[0]<=frame_count(p)+1 and number(k[1]) and 0<=k[1]<=1 for k in keys)
@@ -1268,17 +1277,18 @@ def character(root,d):
         wool=material('Wool',f.get('coat','1b565c'),0,.68)
         cloth=material('Twill',f.get('trousers','202837'),0,.72)
         scarf=material('Scarf',f.get('scarf','bf3523'),0,.56)
-        lips=material('Mouth','793036',0,.56)
+        sclera=material('Sclera','c6bcb0',0,.38)
+        iris=material('Iris','3e3128',0,.24)
+        pupil=material('Pupil','151417',0,.24)
         base.data.materials.clear()
-        for mat in (cloth,wool,skin,lips):
+        for mat in (cloth,wool,skin):
             base.data.materials.append(mat)
         for face in base.data.polygons:
             x,y,z=face.center
             # Use a plane across the forearm, rather than a global X cutoff,
             # to keep thumb and palm on the same side of the cuff.
             hand=abs(x)>.348 and (abs(x)-.42)*.51-(y+.14)*.68-(z-1.05)*.52>0
-            lip=y<-.147 and abs(x)<.024 and abs(z-1.478)<.006
-            face.material_index=(3 if lip else 2 if (z>1.395 and abs(x)<.09) or hand else
+            face.material_index=(2 if (z>1.395 and abs(x)<.09) or hand else
                                  1 if z>.97 else 0)
 
         # Suppress the shirt under the rigidly attached front panel. Keep
@@ -1360,14 +1370,19 @@ def character(root,d):
                    (side*.076,-.092,1.548),(side*.072,-.102,1.505)],[.002,.019,.013,.0015])
             strand('Brow',head,hair,[(side*.014,-.15,1.566+f.get('brow',0)),
                    (side*.034,-.149,1.57),(side*.054,-.137,1.564)],[.002,.0035,.0007])
-            dome('Eye',head,ivory,(side*.031,-.126,1.546),(.014,.010,.007))
-            strand('Upper lid',head,hair,[(side*.018,-.134,1.545),(side*.026,-.135,1.551),
-                   (side*.035,-.134,1.551),(side*.046,-.128,1.547)],[.0006,.001,.0013,.0004])
+            # Place the globe behind the MPFB eyelid rims. The previous
+            # attachment sat below the anatomical opening.
+            center=Vector((side*.0296,-.1201,1.5517))
+            dome('Eye',head,sclera,center,(.0136,.013,.0122))
+            strand('Lash',head,hair,[(side*.018,-.1328,1.5519),(side*.023,-.135,1.5549),
+                   (side*.029,-.1356,1.556),(side*.036,-.1339,1.5558),
+                   (side*.042,-.1283,1.5525)],[.00035,.00048,.00061,.00079,.0003])
             yaw,pitch=map(math.radians,f.get('gaze',[0,0]))
-            direction=Vector((math.sin(yaw)*math.cos(pitch),-math.cos(yaw)*math.cos(pitch),math.sin(pitch)))
-            eye=Vector((side*.031,-.126,1.546))+.0095*direction
-            dome('Iris',head,hair,eye,(.0054,.0017,.0054))
-            dome('Catchlight',head,ivory,eye+.0018*direction+Vector((-.001,0,.002)),(.0013,)*3)
+            sight=Vector((math.sin(yaw)*math.cos(pitch),-math.cos(yaw)*math.cos(pitch),math.sin(pitch)))
+            eye=center+.0126*sight
+            dome('Iris',head,iris,eye,(.0051,.001,.0052))
+            dome('Pupil',head,pupil,eye+.0008*sight,(.0026,.00055,.0027))
+            dome('Glint',head,ivory,eye+.00132*sight+Vector((-.0013,0,.0016)),(.00073,)*3)
     else:
         shell('Coat',hips,paint,[(.688,.24,.159,0),(.725,.245,.164,0),(.88,.203,.14,0),(.991,.16,.133,0)])
         shell('Sash',hips,brass,[(.916,.198,.158,0),(.988,.18,.157,0)])
@@ -1399,13 +1414,38 @@ def character(root,d):
             dome('Eye',head,black,(side*.03,-.137,1.55),(.017,.012,.011))
             dome('Iris',head,light,(side*.03,-.148,1.55),(.005,.005,.006))
             dome('Receiver',head,brass,(side*.098,-.036,1.534),(.022,.043,.052))
+    if 'figure' in d or d.get('expressions'):
+        # MPFB already has an oral surface reaching behind the lips. Colour
+        # the interior by edge flow, not a rectangular patch on the chin.
+        rings=lip_loops(base.data)
+        offset=len(base.data.materials)
+        base.data.materials.append(material('Vermilion','884039',0,.5))
+        base.data.materials.append(material('Oral lining','451921',0,.73))
+        for face in base.data.polygons:
+            if all(i in rings for i in face.vertices):
+                depth=min(rings[i][0] for i in face.vertices)
+                if depth>=1:
+                    face.material_index=offset+int(depth>=6)
+        enamel=material('Dental enamel','eee5ce',0,.48)
+        gum=material('Tongue','b8585c',0,.5)
+        for upper in (True,False):
+            for sign in (-1,1):
+                for t,(x,rx) in enumerate(((.0037,.00386),(.0105,.00322),(.0162,.00279))):
+                    z=1.4878 if upper else 1.4755
+                    tooth=dome('Upper tooth' if upper else 'Lower tooth',head,enamel,
+                               (sign*x,-.1401+.00125*t*t,z), (rx,.0021,.005))
+                    for v in tooth.data.vertices:
+                        # Squared incisors with softened incisal corners.
+                        u=(v.co.x-sign*x)/rx
+                        v.co.x=sign*x+rx*math.copysign(abs(u)**.54,u)
+        dome('Tongue',head,gum,(0,-.1248,1.472),(.016,.013,.0067))
     if d.get('expressions'):
         game_topology(rig)
-        expression_tracks(base,d['expressions'])
-        if 'BrowRaise' in d['expressions']:
-            for brow in rig.children:
-                if brow.name.split('.')[0]=='Brow':
-                    expression_tracks(brow,{'BrowRaise':d['expressions']['BrowRaise']})
+        expression_tracks(base,d['expressions'],lips=rings)
+        for part in rig.children:
+            role=part.name.split('.')[0]
+            if role in ('Lash','Eye','Iris','Pupil','Glint','Brow','Lower tooth','Tongue'):
+                expression_tracks(part,d['expressions'],role)
     for name,rows in d.get('offsets',{}).items():
         valid(name in rig.pose.bones,'unknown bone '+name)
         bone=rig.pose.bones[name]
@@ -1616,36 +1656,151 @@ def setup_render(p, scene):
     return dict(mode='cpu')
 
 
-def expression_tracks(obj,tracks):
-    """Add authored relative keys without replacing MPFB's body parameters."""
+# Travel in millimetres at full weight. Positive spread pulls the corners
+# apart. Project the lips forwards independently of mandibular rotation.
+#                  jaw drop, spread, protrusion, upper lift, lower tuck
+ARTICULATION={
+    'MouthClosed':(-1.05,0,.4,-.78,0),
+    'MouthOpen':(14,.3,0,1.35,0),
+    'MouthWide':(4,5.8,-.5,2.1,0),
+    'MouthRound':(11,-7,5.5,.4,0),
+    'MouthPucker':(2.2,-8.6,8,-.3,0),
+    'LipBite':(1.2,1.5,0,2,3.3),
+    'TongueUp':(7,1,0,1.5,0),
+    'JawOpen':(13,0,0,.4,0),
+}
+GAZE={'LookLeft':(1,0),'LookRight':(-1,0),'LookUp':(0,1),'LookDown':(0,-1)}
+BLINK={'Blink','BlinkLeft','BlinkRight'}
+FACE_TRACKS=ARTICULATION.keys()|GAZE.keys()|BLINK|{'Smile','BrowRaise'}
+
+
+def lip_loops(mesh):
+    """Follow opposite quad edges on the reviewed HM08 layout from the
+    lower midline around the commissures and back across the upper lip."""
+    neighbors={}
+    opposite={}
+    for poly in mesh.polygons:
+        vertices=list(poly.vertices)
+        for i,b in enumerate(vertices):
+            a=vertices[i-1]
+            neighbors.setdefault(b,set()).add(a)
+            opposite.setdefault((a,b),set()).update(vertices)
+            opposite.setdefault((b,a),set()).update(vertices)
+    lips={}
+    # Sources are paired HM08 landmark indices, not contiguous face ranges.
+    for depth,(a,b) in enumerate(((492,7241),(496,7245),(495,7244),(513,7260),
+                                  (494,7243),(493,7242),(523,7264),(540,7279),
+                                  (557,7294),(574,7309),(591,7324))):
+        loop=[a]
+        while b not in loop:
+            loop.append(b)
+            onward=neighbors[b]-opposite[(a,b)]
+            valid(len(onward)==1,'MPFB mouth edge flow')
+            a,b=b,onward.pop()
+        valid(len(loop)==38 and b==loop[0],'MPFB mouth topology')
+        for step,index in enumerate(loop):
+            # Fade towards either corner. Sign separates upper and lower
+            # even where the two surfaces approach within a fraction of a mm.
+            lips[index]=(depth,math.cos(math.tau*step/len(loop)))
+    return lips
+
+
+def face_delta(name,point,role,lip):
+    x,y,z=point*1000
+    side=1 if x>0 else -1
+    def field(cx,cz,rx,rz):
+        return math.exp(-((abs(x)-cx)/rx)**2-((z-cz)/rz)**2)*min(1,max(0,(-y-70)/45))
+    eye_zone=role in ('Eye','Iris','Pupil','Glint')
+    if name in BLINK:
+        if (name=='BlinkLeft' and x<0) or (name=='BlinkRight' and x>0):
+            return
+        if eye_zone:
+            return (0,4,0)
+        # Upper lid travels farther than lower. Roll the edge over the globe.
+        w=field(29,1552,13,11)
+        if role=='Lash':
+            return (0,-.35*w,-6.2*w)
+        if role=='Body' and 1540<z<1568 and 12<abs(x)<47:
+            lift=-min(6.9,(z-1549.1)) if z>1551 else min(1.9,1549.7-z)
+            return (0,-1.6*w,lift*min(1,1.4*w))
+    elif name in GAZE:
+        dx,dz=GAZE[name]
+        if role in ('Iris','Pupil','Glint'):
+            return (4.3*dx,.55 if dx else .19,2.4*dz)
+        if role in ('Body','Lash'):
+            w=field(29,1554,14,8)
+            return (.24*dx*w,0,1.15*dz*w)
+    elif name=='BrowRaise' and role in ('Body','Brow'):
+        return (0,0,6.4*field(27,1568,40,12))
+    elif name=='Smile' and role=='Body':
+        w=field(23,1486,17,19)
+        return (side*4.2*min(1,abs(x)/10)*w,1.9*w,5.5*w+1.4*field(36,1520,18,19))
+    elif name in ARTICULATION:
+        drop,spread,project,lift,tuck=ARTICULATION[name]
+        if role=='Lower tooth':
+            return (0,drop*.17,-drop*.95)
+        if role=='Tongue':
+            if name=='TongueUp':
+                return (0,-3.9,6.7)
+            return (0,drop*.08,-drop*.43)
+        if role!='Body' or z>1518 or abs(x)>75:
+            return
+        if lip:
+            depth,arc=lip
+            lower=max(0,arc)**1.5
+            upper=max(0,-arc)
+            contact=.25+.75*abs(arc)
+            width=1-.45*max(0,depth-6)/4
+            return (spread*x/22*width,contact*(-project*width+tuck*lower+drop*.14*lower),
+                    -drop*(.12+.88*lower)+upper*lift+.12*drop*upper+tuck*lower*.18)
+        # Spread stress into the cheeks and carry the chin with the jaw.
+        chin=field(0,1456,46,39)*max(0,min(1,(1487-z)/15))
+        around=field(0,1486,29,14)
+        return (spread*x/22*around,drop*.18*chin-project*around,-drop*chin+lift*around*.4)
+
+
+def expression_tracks(obj,tracks,role='Body',lips=None):
+    """Key relative deltas from the actual neutral MPFB mix, independent
+    of the helper masks and the shape keys which set body proportions."""
     if not tracks:
         return
     if not obj.data.shape_keys:
         obj.shape_key_add(name='Basis')
-    basis=obj.data.shape_keys.reference_key
+    if role=='Body':
+        neutral=obj.shape_key_add(name='Neutral sample',from_mix=True)
+        points=[(i,v.co.copy()) for i,v in enumerate(neutral.data) if
+                v.co.y<-.065 and 1.411<v.co.z<1.615 and abs(v.co.x)<.095]
+        obj.shape_key_remove(neutral)
+    else:
+        points=[(v.index,v.co.copy()) for v in obj.data.vertices]
+    lips=lips or {}
     for name,rows in tracks.items():
+        offsets=[]
+        for i,point in points:
+            delta=face_delta(name,point,role,lips.get(i))
+            if delta and any(delta):
+                offsets.append((i,delta))
+        if not offsets:
+            continue
         key=obj.shape_key_add(name=name,from_mix=False)
-        for src,dest in zip(basis.data,key.data):
-            x,y,z=src.co
-            if y>-.08 or z<1.415 or z>1.62:
-                continue
-            # Blend across the cheek and chin. Preserve the bridge of the
-            # nose and let the corners travel farther than the upper lip.
-            side=1 if x>0 else -1
-            def field(cx,cz,rx,rz):
-                return math.exp(-((abs(x)-cx)/rx)**2-((z-cz)/rz)**2)*min(1,(-y-.08)/.04)
-            if name=='Smile':
-                w=field(.024,1.478,.022,.021)
-                dest.co+=Vector((side*.005*min(1,abs(x)/.01),.002,.006))*w
-            elif name=='JawOpen':
-                w=field(0,1.45,.056,.05)*min(1,max(0,(1.479-z)/.011))
-                dest.co+=Vector((0,.003,-.010))*w
-            elif name=='BrowRaise':
-                w=field(.027,1.568,.04,.014)
-                dest.co+=Vector((0,0,.007))*w
+        for i,delta in offsets:
+            key.data[i].co+=Vector(delta)*.001
+        key_expression(key,rows,name)
+
+
+def key_expression(key,rows,name):
+    # Speech poses crossfade as a partition of unity. Ease each track
+    # independently and the combined jaw can overshoot between cue samples.
+    settings=bpy.context.preferences.edit
+    previous=settings.keyframe_new_interpolation_type
+    try:
+        if name in ARTICULATION:
+            settings.keyframe_new_interpolation_type='LINEAR'
         for frame,value in rows:
             key.value=value
             key.keyframe_insert('value',frame=frame)
+    finally:
+        settings.keyframe_new_interpolation_type=previous
 
 
 def game_topology(rig):
@@ -1712,9 +1867,7 @@ def export_expressions(scene,path,options,report,tracks):
             basis=source.shape_keys.reference_key
             for i,j in enumerate(ids):
                 key.data[i].co=neutral.data[i].co+(src.data[j].co-basis.data[j].co)
-            for f,value in rows:
-                key.value=value
-                key.keyframe_insert('value',frame=f)
+            key_expression(key,rows,name)
         # Hidden objects still participate in the depsgraph. Detach the
         # animated, masked master entirely while glTF samples frame_set.
         for collection in containers:
