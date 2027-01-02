@@ -30,3 +30,20 @@ An example `design` fragment for a weight shift and a rising hand follows.
 - `point` uses [frame, dx, dy, dz, rollDegrees] for a nonzero hand axis and twist from rest. `curl` distributes [frame, thumb, index, middle, ring, pinky] flexion in degrees over the three joints. Each side has its own tracks. Use raw `bones` for independent joint angles, or `offsets` for control translations. Avoid writing the same channel twice.
 - Only Rigify has these high-level tracks. Both rigs accept optional `figure` styling on MPFB's stock proportions. Omit it to retain the original armour. Skin, hair, coat, scarf and trousers take six hex digits under lowercase keys. `hem` adds a flared panel from the given height up to the hip seam at 0.88 m. Signed `wind` extends the two scarf tails along X in metres. `gaze` gives yaw and elevation in degrees and `brow` shifts the inside edge in metres. These are editable sculptural accents. Large gaze changes need a head turn. Cloth uses bone attachments and requires visual clearance checks in extreme poses.
 - Inspect `done.json` under `actor.ik`. For each requested target frame, compare `errorMetres` at the evaluated hand or foot joint (torso control for torso), and `lengthRatio` against the rest lengths of both limbs. A stretched arm can hit an impossible target exactly. Move the torso closer or reblock the elbow. Inspect in-betweens, wrist direction and contacts in the reopened blend before approving a shot.
+
+## Editable game expressions
+
+For a character with design.rig set to game_engine choose glb in exports and
+add the desired tracks inside design. Keys are increasing frame numbers and
+weights from zero through one. Edit the source shape keys to tune the acting.
+
+```json
+{"expressions":{"Smile":[[1,0],[19,1],[57,0]],"BrowRaise":[[1,0],[24,0.85],[57,0]],
+ "JawOpen":[[1,0],[35,1],[57,0]]}}
+```
+
+The game derivative bakes the body mask on a copy, checks the hierarchy,
+and exports the selected shapes without the MPFB construction keys.
+Inspect actor.gameMorphs in done.json, then check the imported animation in
+Godot. Watch silhouettes, brow clearance and lip contact at the peaks and
+the return. JawOpen is a stylized deformation with no teeth or tongue.

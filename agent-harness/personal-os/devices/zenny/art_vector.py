@@ -352,35 +352,80 @@ def ink_outline(item):
                 t = (s-length[i])/(length[i+1]-length[i])
                 dense.append((tuple(x+t*(y-x) for x,y in zip(a,b)),p+t*(q-p),s))
     dense.append((*samples[-1],total))
-    left,right = [],[]
+    # Pressure and taper are separately linear. Sample their quadratic product
+    # inside each interval so a two-sample pen lift still has visible ink.
+    def ramp(s):
+        return min(1,s/start if start else 1,(total-s)/end if end else 1)
+
+    def intermediate():
+        for (a,p,s),(b,q,t) in zip(dense,dense[1:]):
+            yield a,p*ramp(s),s
+            slope = (q-p)*(ramp(t)-ramp(s))
+            if slope:
+                peak = -((q-p)*ramp(s)+p*(ramp(t)-ramp(s)))/(2*slope)
+                for k in sorted({.5,peak}):
+                    if 0 < k < 1:
+                        at = s+k*(t-s)
+                        if s < at < t:
+                            yield tuple(x+k*(y-x) for x,y in zip(a,b)),(p+k*(q-p))*ramp(at),at
+        yield dense[-1][0],dense[-1][1]*ramp(total),total
+
+    # Work in circular nib space. Split backtracking turns before fitting
+    # either rail, with a round join at the shared pen sample.
     c,h = math.cos(angle),math.sin(angle)
-    for i,((x,y),p,s) in enumerate(dense):
-        a,b = dense[max(0,i-1)][0],dense[min(i+1,len(dense)-1)][0]
-        if a==b:
-            a=(x,y)
-        # Support point of a rotated elliptical nib on the local normal.
-        nx,ny = a[1]-b[1], b[0]-a[0]
-        u,v = c*nx+h*ny, (c*ny-h*nx)*ratio
-        radius = width*.5*p*min(1,s/start if start else 1,(total-s)/end if end else 1)
-        scale = radius/math.hypot(u,v)
-        dx,dy = scale*(c*u-h*v*ratio),scale*(h*u+c*v*ratio)
-        left.append((x+dx,y+dy))
-        right.append((x-dx,y-dy))
-    if left == right:
+    knots = []
+    for (x,y),p,s in intermediate():
+        pos = (c*x+h*y, (c*y-h*x)/ratio)
+        if not knots or pos != knots[-1][0]:
+            knots.append((pos,width*.5*p,s))
+    if len(knots)<2 or not any(r for _,r,_ in knots):
         raise ValueError('No visible ink remains after tapering')
+    normals = []
+    for (a,_,_),(b,_,_) in zip(knots,knots[1:]):
+        d = math.dist(a,b)
+        normals.append(((a[1]-b[1])/d,(b[0]-a[0])/d))
+
+    def dot(i):
+        return sum(x*y for x,y in zip(normals[i-1],normals[i]))
+
     def fmt(p):
         if not all(map(math.isfinite,p)):
             raise ValueError('Invalid pen geometry')
         return f'{p[0]:.12g},{p[1]:.12g}'
-    path = ['M'+fmt(left[0])]
-    for edge in (left,right[::-1]):
-        if edge is not left:
-            path.append('L'+fmt(edge[0]))
+
+    def world(x,y):
+        return (c*x-h*y*ratio,h*x+c*y*ratio)
+
+    def rail(edge, anchors):
         if error==0:
-            path.extend('L'+fmt(pt) for pt in edge[1:])
-        else:
-            path.extend('C'+' '.join(map(fmt,segment)) for segment in _ink_beziers(edge,error))
-    return ' '.join(path)+'Z'
+            return ['L'+fmt(pt) for pt in edge[1:]]
+        return ['C'+' '.join(map(fmt,segment))
+                for i,j in zip(anchors,anchors[1:])
+                for segment in _ink_beziers(edge[i:j+1],error)]
+
+    turns = [0]+[i for i in range(1,len(normals)) if dot(i)<=0]+[len(normals)]
+    path = []
+    for first,last in zip(turns,turns[1:]):
+        left,right,anchors = [],[],[]
+        for i in range(first,last+1):
+            (x,y),r,s = knots[i]
+            if i==first or i==last or not r or s in breaks:
+                anchors.append(i-first)
+            if i==first or i==last:
+                u,v = normals[first if i==first else last-1]
+            else:
+                u,v = ((a+b)/(1+dot(i)) for a,b in zip(normals[i-1],normals[i]))
+            left.append(world(x+r*u,y+r*v))
+            right.append(world(x-r*u,y-r*v))
+        path.append('M'+fmt(left[0]))
+        path.extend(rail(left,anchors))
+        radius = knots[last][1]
+        join = (f'A{fmt((radius,radius*ratio))} {math.degrees(angle):.12g} 0 0 '
+                if radius and last<len(normals) else 'L')
+        path.append(join+fmt(right[-1]))
+        path.extend(rail(right[::-1],[last-first-k for k in reversed(anchors)]))
+        path.append('Z')
+    return ' '.join(path)
 
 
 def vector_set(inkscape, recipe, inputs, out):

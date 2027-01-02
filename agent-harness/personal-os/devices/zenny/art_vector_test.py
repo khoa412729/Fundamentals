@@ -29,6 +29,29 @@ class VectorTest(unittest.TestCase):
             </g>
         </svg>''', encoding='utf8')
 
+    def test_pen_geometry(self):
+        from art_vector import ink_outline
+        pen = dict(points=[[0,0],[100,0]], pressure=[1,0], width=30, taper=[100,0])
+        self.assertIn('50,3.75',ink_outline({**pen,'fit':0}))
+        pen.update(points=[[0,0],[100,0],[0,0]],pressure=[1,1,1],taper=[0,0])
+        path = ink_outline(pen)
+        self.assertEqual(path.count('M'),2)
+        self.assertIn('A15,15',path)
+        for bad in (dict(width=-1),dict(pressure=[1]),dict(pressure=[1,1,2]),
+                    dict(angle=float('nan')),dict(aspect=0),dict(pressure=[0,0,0])):
+            with self.assertRaises(ValueError):
+                ink_outline({**pen,**bad})
+
+    @unittest.skipUnless(shutil.which("inkscape"), "Local Inkscape")
+    def test_turn_round_trip(self):
+        pen = dict(name='turn',points=[[10,70],[100,70],[10,70]],pressure=[1,1,1],
+                   width=20,stroke='#ff0000')
+        result = vector_set('inkscape',dict(widths=[160],curves=[pen]),dict(svg=self.input),self.root)
+        self.assertEqual(result['strokes'][0]['samples'],3)
+        with self.image.open(self.root/'160.png') as proof:
+            for x,y in [(87,63),(87,77),(108,70)]:
+                self.assertEqual(proof.convert('RGB').getpixel((x,y)),(255,0,0))
+
     def compose(self, *operations):
         recipe = dict(widths=[160], booleans=[dict(op=op,ids=ids) for op,ids in operations])
         return vector_set('inkscape', recipe, dict(svg=self.input), self.root)

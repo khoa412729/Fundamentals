@@ -78,3 +78,9 @@ these files and reports stale links under skipped. Inspect a revision or
 board through zenny_art_inspect with its revision ID. Use art recall with
 the project name to transfer context. Only the owner can designate lasting
 preferences. Project choices and AI hypotheses retain their own scope.
+
+For a disputed region, use regions and changes from the comparison guide.
+Look for both a gain and a cost. A sharper foot may improve contact even
+while added strokes at the throat pull attention from the eye. Keep these
+decisions separately using studyRegion on a lesson. Recheck at the actual
+delivery width before carrying the same marks to another piece.

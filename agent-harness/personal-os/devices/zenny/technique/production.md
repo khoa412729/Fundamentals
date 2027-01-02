@@ -93,3 +93,27 @@ connection, enabled state, background viewer, worker lifetime, queue and
 finish flag in addition to the parent's READY evidence. Missing evidence
 still blocks the call. A successful receipt marks this case with nested
 true. Check job status and existing receipts before retrying a blocked run.
+
+## Variable ink and paragraph balance
+
+For a vector recipe add a curve with explicit normalized pressure per point.
+The width is the full diameter at pressure one. Taper lengths follow the
+path in document units. Aspect is minor over major axis, angle is the
+major axis rotation in SVG degrees. A positive fit approximates each
+rail with cubic segments using sampled deviations in document units.
+Use zero for polygonal rails. Check at size for self-crossing, tiny gaps
+and unintended smoothing. Keep the recipe alongside the editable SVG.
+
+```json
+{"curves":[{"name":"wing","stroke":"#103947","width":14,
+ "points":[[5,55],[50,19],[93,24],[131,6]],"pressure":[0.2,1,0.7,0.1],
+ "angle":-35,"aspect":0.55,"taper":[12,18],"fit":0.25}]}
+```
+
+For a typography block set wrap to balanced and keep to a list such as
+["Nhịp chuông","bến đêm"]. Explicit newlines remain boundaries. The worker
+measures repeated text in Inkscape, chooses few lines then balances slack,
+and measures complete lines again before fitting by role. It considers
+ordinary spaces and tabs, with basic punctuation handling. Specify breaks
+manually for scripts needing other break rules. Inspect lines and lineWidths
+in the handoff. Check names and accents before approving the thumbnail.

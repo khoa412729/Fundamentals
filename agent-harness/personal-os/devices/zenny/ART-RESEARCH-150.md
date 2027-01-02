@@ -42,3 +42,26 @@ The following are design references only. None is an installed dependency of the
 | synfig/synfig @83317696ffcb | GPL-3.0. synfig-core/src/synfig/keyframe.cpp key identity. Keep knowledge for curve editing. No duplicate timeline host. |
 | opentoonz/opentoonz @2ea5a69a8797 | Modified BSD terms, assets separate. toonz/sources/common/tparam/tdoublekeyframe.cpp ease and linked handles. Retain as drawing animation knowledge pending a native sheet workflow. |
 | mltframework/mlt @6287c49b5ef8 | LGPL-2.1 core, check modules individually. src/modules/core/filter_luma.c period and duration. Existing single-sequence delivery works via FFmpeg. No multi-track video editor claimed. |
+
+## January 2027 · Pen, perception, type and expression
+
+* [NVlabs/flip](https://github.com/NVlabs/flip/blob/6540b718977062a930874cd054e82b866a2e8a70/src/cpp/FLIP.h)
+  (BSD-3-Clause, FLIP-LICENSE.txt). Adapted the CPU LDR color, point and edge
+  filters in art_flip.py with existing NumPy and OpenCV. Compare the embedded
+  adapter against reference means in art_production_test.py. No CUDA or HDR.
+* [perfect-freehand](https://github.com/steveruizok/perfect-freehand/blob/176e00f2399f4969e1b0965c5921d96a3e50ce9f/packages/perfect-freehand/src/getStrokeOutlinePoints.ts)
+  and [fit-curve](https://github.com/soswow/fit-curve/blob/ac27af13e8cb17c119a9147a819eb75ab6910762/src/fit-curve.js)
+  (MIT) supplied comparison implementations. art_vector.py independently
+  computes elliptical nib offsets and fits handles with chord parameters
+  and iterative subdivision after Schneider (Graphics Gems, 1990).
+* [Typst](https://github.com/typst/typst/blob/172df910adba27499c471d187b2b4461ea109828/crates/typst-layout/src/inline/linebreak.rs)
+  (Apache-2.0) informed paragraph-wide selection. Independent Inkscape
+  measurement and balancing use live text and protected phrases.
+* [VRM Addon](https://github.com/saturday06/VRM-Addon-for-Blender/blob/589393c875c454b11cd4ba399db4ebfd2b46caea/src/io_scene_vrm/common/human_bone_mapper/mpfb_mapping.py)
+  (MIT or GPL-3.0-or-later) provided a role cross-check for MPFB game.
+  art_blender.py validates the game skeleton and selected expressive morphs.
+  Full Rigify retargeting and learned muscle models remain separate work.
+* [scikit-image](https://github.com/scikit-image/scikit-image/blob/52119f7c079d200725812d32f4c8cfe7be1d2d74/src/_skimage2/feature/texture.py)
+  (BSD-3-Clause for this part) informed regional contrast in art_compare.py.
+  ArtProject.cs lessons retain the viewing context and a human or agent reading.
+  Other tracing, palette, brush and rig libraries remain research candidates.
