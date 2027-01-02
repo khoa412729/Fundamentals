@@ -107,7 +107,7 @@ try {
         $digest = & "$PSScriptRoot/build.ps1" $stage -PythonPath $PythonPath -PythonSha256 $PythonSha256 -AgentSha256 $AgentSha256 -RuntimePins $RuntimePins -WorkerId $WorkerId | Select-Object -Last 1
         $notices = Join-Path $root ("notices-" + $digest)
         [void][IO.Directory]::CreateDirectory($notices)
-        foreach ($name in 'DeskDive-LICENSE-APACHE.txt','DeskDive-LICENSE-MIT.txt','DeskDive-NOTICE.txt','MiniSkydive-LICENSE.txt','RESEARCH.md') {
+        foreach ($name in 'DeskDive-LICENSE-APACHE.txt','DeskDive-LICENSE-MIT.txt','DeskDive-NOTICE.txt','MiniSkydive-LICENSE.txt','RESEARCH.md','FLIP-LICENSE.txt') {
             $source = Join-Path $PSScriptRoot $name
             $dest = Join-Path $notices $name
             if (!(Test-Path -LiteralPath $dest)) { [IO.File]::Copy($source,$dest) }

@@ -117,7 +117,7 @@ internal static partial class Art
             else if(op=="mix") modules=new[]{"art_media.py","art_audacity.py"};
             else if(op=="package") modules=new[]{"art_assets.py"};
             else if(op=="archive" || op=="restore") modules=new[]{"art_archive.py"};
-            else if(op=="compare") modules=new[]{"art_compare.py"};
+            else if(op=="compare") modules=new[]{"art_compare.py","art_flip.py"};
             else if(op=="cut")
             {
                 tools["ffmpeg"]=ProgramPath("ffmpeg",g);

@@ -161,6 +161,130 @@ def _vector_type(inkscape, config, root, ids, ns, out):
     return evidence
 
 
+
+def _ink_beziers(edge, error):
+    """Chord parameters and tangent-constrained least squares (Schneider, 1990).
+    Split iteratively so long pen records don't exhaust Python's call stack.
+    """
+    def unit(i):
+        a, b = edge[max(i-1,0)], edge[min(i+1,len(edge)-1)]
+        d = math.dist(a,b)
+        return ((b[0]-a[0])/d, (b[1]-a[1])/d) if d else (0,0)
+
+    def handle(p, v, length):
+        return p[0]+v[0]*length, p[1]+v[1]*length
+
+    spans = [(0,len(edge)-1)]
+    while spans:
+        i,j = spans.pop()
+        a,b = edge[i],edge[j]
+        u,v = unit(i),unit(j)
+        s = [0.]
+        for k in range(i,j):
+            s.append(s[-1]+math.dist(edge[k],edge[k+1]))
+        if not s[-1]:
+            continue
+        if j == i+1:
+            yield handle(a,u,s[-1]/3),handle(b,v,-s[-1]/3),b
+            continue
+        rows = []
+        aa = bb = ab = ax = bx = 0.
+        for k in range(i+1,j):
+            t = s[k-i]/s[-1]
+            f,g = 3*t*(1-t)**2, -3*t*t*(1-t)
+            mix = t*t*(3-2*t)
+            x,y = (edge[k][q]-a[q]-(b[q]-a[q])*mix for q in (0,1))
+            rows.append((x,y,f,g))
+            aa += f*f
+            bb += g*g
+            ab += f*g*(u[0]*v[0]+u[1]*v[1])
+            ax += f*(x*u[0]+y*u[1])
+            bx += g*(x*v[0]+y*v[1])
+        det = aa*bb-ab*ab
+        l,r = ((bb*ax-ab*bx)/det, (aa*bx-ab*ax)/det) if det>0 else (0,0)
+        if not (0 < l <= s[-1] and 0 < r <= s[-1]):
+            l = r = s[-1]/3
+        miss,split = max((math.hypot(x-f*l*u[0]-g*r*v[0],y-f*l*u[1]-g*r*v[1]),k)
+                         for k,(x,y,f,g) in enumerate(rows,i+1))
+        if miss <= error:
+            yield handle(a,u,l),handle(b,v,-r),b
+        else:
+            spans.extend([(split,j),(i,split)])
+
+
+def ink_outline(item):
+    """An editable perimeter from explicit pressure, taper lengths and nib angle."""
+    def number(v):
+        if type(v) not in (int,float) or not math.isfinite(v):
+            raise ValueError('Use finite pen measurements')
+        return v
+
+    width = number(item['width'])
+    error = number(item.get('fit',width/32))
+    ratio = number(item.get('aspect',1))
+    angle = math.radians(number(item.get('angle',0)))
+    start,end = map(number,item.get('taper',[0,0]))
+    points,pressure = item['points'],item['pressure']
+    if (width<=0 or error<0 or min(start,end)<0 or not 0<ratio<=1 or
+            not isinstance(pressure,list) or len(points)!=len(pressure)):
+        raise ValueError('Check width, fit, aspect, taper lengths and one pressure per point')
+    samples = []
+    for (x,y),p in zip(points,pressure):
+        if not 0<=number(p)<=1:
+            raise ValueError('Pressure must be in [0,1]')
+        xy = (number(x),number(y))
+        if samples and samples[-1][0]==xy:
+            samples.pop()
+        samples.append((xy,p))
+    if len(samples)<2 or not any(p for _,p in samples):
+        raise ValueError('Use a moving pen with nonzero pressure')
+    # Insert exact taper breaks, including the crossing of overlapping ramps.
+    length = [0.]
+    for a,b in zip(samples,samples[1:]):
+        length.append(length[-1]+math.dist(a[0],b[0]))
+    total = length[-1]
+    breaks = {start,total-end}
+    if start+end>total:
+        breaks.add(total*start/(start+end))
+    dense = []
+    for i,((a,p),(b,q)) in enumerate(zip(samples,samples[1:])):
+        dense.append((a,p,length[i]))
+        for s in sorted(breaks):
+            if length[i]<s<length[i+1]:
+                t = (s-length[i])/(length[i+1]-length[i])
+                dense.append((tuple(x+t*(y-x) for x,y in zip(a,b)),p+t*(q-p),s))
+    dense.append((*samples[-1],total))
+    left,right = [],[]
+    c,h = math.cos(angle),math.sin(angle)
+    for i,((x,y),p,s) in enumerate(dense):
+        a,b = dense[max(0,i-1)][0],dense[min(i+1,len(dense)-1)][0]
+        if a==b:
+            a=(x,y)
+        # Support point of a rotated elliptical nib on the local normal.
+        nx,ny = a[1]-b[1], b[0]-a[0]
+        u,v = c*nx+h*ny, (c*ny-h*nx)*ratio
+        radius = width*.5*p*min(1,s/start if start else 1,(total-s)/end if end else 1)
+        scale = radius/math.hypot(u,v)
+        dx,dy = scale*(c*u-h*v*ratio),scale*(h*u+c*v*ratio)
+        left.append((x+dx,y+dy))
+        right.append((x-dx,y-dy))
+    if left == right:
+        raise ValueError('No visible ink remains after tapering')
+    def fmt(p):
+        if not all(map(math.isfinite,p)):
+            raise ValueError('Invalid pen geometry')
+        return f'{p[0]:.12g},{p[1]:.12g}'
+    path = ['M'+fmt(left[0])]
+    for edge in (left,right[::-1]):
+        if edge is not left:
+            path.append('L'+fmt(edge[0]))
+        if error==0:
+            path.extend('L'+fmt(pt) for pt in edge[1:])
+        else:
+            path.extend('C'+' '.join(map(fmt,segment)) for segment in _ink_beziers(edge,error))
+    return ' '.join(path)+'Z'
+
+
 def vector_set(inkscape, recipe, inputs, out):
     from PIL import Image, ImageStat
     svg = (inputs['svg'].read_text(encoding='utf-8-sig') if 'svg' in inputs else
@@ -172,7 +296,14 @@ def vector_set(inkscape, recipe, inputs, out):
     root = ET.fromstring(svg)
     if root.tag != ns+'svg':
         raise ValueError('Expected SVG')
+    strokes = []
     for item in recipe.get('curves',[]):
+        if 'pressure' in item:
+            outline = ink_outline(item)
+            ET.SubElement(root, ns+'path', id=item['name'], d=outline, fill=item['stroke'], stroke='none')
+            strokes.append(dict(name=item['name'], samples=len(item['points']),
+                                cubics=outline.count('C'), lines=outline.count('L')))
+            continue
         ET.SubElement(root,ns+'path',id=item['name'],d=curve(item['points'],item.get('tension',1)),
                       fill='none',stroke=item['stroke'],attrib={'stroke-width':str(item['width'])})
     ids = set()
@@ -259,4 +390,4 @@ def vector_set(inkscape, recipe, inputs, out):
                                    lumaDeviation=ImageStat.Stat(flat.convert('L')).stddev[0]))
     if not proofs:
         raise ValueError('Choose delivery sizes and backgrounds')
-    return dict(main='editable.svg',bounds=bounds,proofs=proofs,booleans=performed,typography=typography)
+    return dict(main='editable.svg',bounds=bounds,proofs=proofs,booleans=performed,typography=typography,strokes=strokes)

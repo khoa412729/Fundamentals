@@ -66,6 +66,8 @@ def produce(data):
     if op in ('archive','restore'):
         return archive(recipe, paths, out)
     if op == 'compare':
+        if 'flipPpd' in recipe:
+            return compare(recipe, paths, out, flip=flip_map(recipe['flipPpd']))
         return compare(recipe, paths, out)
     if op == 'cut':
         return cut(Path(tools['ffmpeg']), Path(tools['ffprobe']), recipe, paths, out)
